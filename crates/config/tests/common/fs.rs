@@ -34,8 +34,7 @@ impl TempDir {
         let n = COUNTER.fetch_add(1, Ordering::SeqCst);
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or_default();
+            .map_or_default(|d| d.as_nanos());
         let path = std::env::temp_dir().join(format!(
             "symfony-config-test-{}-{n}-{nanos}",
             std::process::id()
@@ -104,8 +103,7 @@ pub fn os(path: &[u8]) -> PathBuf {
 pub fn time() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
-        .unwrap_or_default()
+        .map_or_default(|d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
 }
 
 /// `touch($path, $time)`: creates the file if needed and sets its

@@ -413,8 +413,7 @@ impl ResolveBindingsPass {
                 let binding_key = bindings
                     .iter()
                     .find(|(_, b)| b.identical(binding))
-                    .map(|(k, _)| key_string(k))
-                    .unwrap_or_default();
+                    .map_or_default(|(k, _)| key_string(k));
                 let argument_type = binding_key.split(' ').next().unwrap_or_default();
                 self.error_messages.push(format!(
                     "Did you forget to add the type \"{argument_type}\" to argument \"${}\" of method \"{method_class}::{}()\"?",
@@ -509,9 +508,7 @@ impl AbstractRecursivePass for ResolveBindingsPass {
 
         for (key, binding) in bindings.iter() {
             let key_name = key_string(key);
-            let values = BoundArgument::from_value(binding)
-                .map(|b| b.values())
-                .unwrap_or_default();
+            let values = BoundArgument::from_value(binding).map_or_default(|b| b.values());
             let at = |i: i64| values.get(&Key::Int(i)).cloned().unwrap_or_default();
             let (binding_value, binding_id, used, binding_type, file) =
                 (at(0), at(1), at(2), at(3), at(4));
@@ -591,8 +588,7 @@ impl AbstractRecursivePass for ResolveBindingsPass {
             let method = call
                 .get(&Key::Int(0))
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
             calls.push((k.clone(), call, CallMethod::Name(method)));
         }
 

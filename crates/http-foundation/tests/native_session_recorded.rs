@@ -863,14 +863,11 @@ fn set_up(scenario: &Json, dir: &std::path::Path) -> Result<Vec<u8>, TestError> 
     php_session::header_remove("X-Powered-By");
     php_session::header("Content-Type: text/plain; charset=utf-8", true);
     FAIL.with(|f| {
-        *f.borrow_mut() = scenario["fail"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|m| m.as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
+        *f.borrow_mut() = scenario["fail"].as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|m| m.as_str().map(str::to_owned))
+                .collect()
+        });
     });
     if let Some(store) = scenario["store"].as_object() {
         for (tag, entries) in store {

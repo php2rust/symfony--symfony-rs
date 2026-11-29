@@ -67,14 +67,12 @@ fn enums() -> Registry {
 
 fn text(v: &Value) -> String {
     v.as_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 fn list(v: &Value) -> Vec<Value> {
     v.as_array()
-        .map(|a| a.values().cloned().collect())
-        .unwrap_or_default()
+        .map_or_default(|a| a.values().cloned().collect())
 }
 
 fn array(v: &Value) -> PhpArray {

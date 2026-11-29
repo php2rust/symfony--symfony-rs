@@ -152,8 +152,7 @@ impl ServicesResetter {
                 .reset_methods
                 .iter()
                 .find(|(i, _)| *i == id)
-                .map(|(_, m)| m.clone())
-                .unwrap_or_default();
+                .map_or_default(|(_, m)| m.clone());
             reset_instance(&service, &methods, &mut throwable);
         }
 

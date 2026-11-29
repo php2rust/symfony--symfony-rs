@@ -345,7 +345,7 @@ fn match_comment(e: &[u8], i: usize) -> Option<usize> {
         return None;
     }
     let rest = &e[i + 2..];
-    let close = rest.windows(2).position(|w| w == b"*/")?;
+    let close = rest.array_windows().position(|w| w == b"*/")?;
     Some(2 + close + 2)
 }
 

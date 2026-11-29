@@ -819,8 +819,7 @@ fn rtrim_slashes(path: &[u8]) -> Vec<u8> {
 fn string_of(value: &Value) -> String {
     value
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 /// `$r->getAttributes(Attribute\$short::class[, IS_INSTANCEOF])`.

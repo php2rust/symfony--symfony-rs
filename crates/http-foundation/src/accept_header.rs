@@ -164,8 +164,7 @@ fn first_string(part: &PhpArray) -> Vec<u8> {
     match part.first() {
         Some((_, value)) => value
             .to_php_string()
-            .map(|s| s.as_bytes().to_vec())
-            .unwrap_or_default(),
+            .map_or_default(|s| s.as_bytes().to_vec()),
         None => Vec::new(),
     }
 }
@@ -345,8 +344,7 @@ fn canonical_key(item: &AcceptHeaderItem) -> Key {
         key.push(b'=');
         let value = value
             .to_php_string()
-            .map(|s| s.as_bytes().to_vec())
-            .unwrap_or_default();
+            .map_or_default(|s| s.as_bytes().to_vec());
         if value.iter().any(|b| {
             matches!(
                 b,

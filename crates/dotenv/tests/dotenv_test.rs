@@ -37,14 +37,11 @@ fn provider(test: &str) -> Vec<Vec<Value>> {
         .unwrap_or_else(|| panic!("no rows for {test}"))
         .iter()
         .map(|row| {
-            row[1]
-                .as_array()
-                .map(|args| {
-                    args.iter()
-                        .map(|a| decode(a).unwrap_or(Value::Null))
-                        .collect()
-                })
-                .unwrap_or_default()
+            row[1].as_array().map_or_default(|args| {
+                args.iter()
+                    .map(|a| decode(a).unwrap_or(Value::Null))
+                    .collect()
+            })
         })
         .collect()
 }
@@ -61,12 +58,11 @@ fn rows(test: &str, unix_only: usize) -> Vec<Vec<Value>> {
 fn text(value: &Value) -> String {
     value
         .as_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 fn bytes(value: &Value) -> Vec<u8> {
-    value.as_string().map(|s| s.to_vec()).unwrap_or_default()
+    value.as_string().map_or_default(|s| s.to_vec())
 }
 
 /// `$array[$name]`, as a string.

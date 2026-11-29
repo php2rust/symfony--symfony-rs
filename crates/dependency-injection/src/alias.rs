@@ -74,8 +74,7 @@ impl ObjectData for AliasData {
             Value::Array(
                 self.deprecation
                     .as_ref()
-                    .map(Deprecation::to_array)
-                    .unwrap_or_default(),
+                    .map_or_default(Deprecation::to_array),
             ),
         );
         properties

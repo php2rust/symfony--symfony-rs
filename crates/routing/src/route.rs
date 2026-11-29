@@ -613,7 +613,7 @@ fn sanitize_requirement(key: &[u8], regex: &[u8]) -> Result<PhpString, Error> {
     if let Some(rest) = regex.strip_suffix(b"$") {
         regex = rest;
     } else if regex.len() >= 2
-        && regex.windows(2).position(|w| w == br"\z") == Some(regex.len() - 2)
+        && regex.array_windows().position(|w| w == br"\z") == Some(regex.len() - 2)
     {
         // `strlen($regex) - 2 === strpos($regex, '\\z')`: the first `\z`
         // must be the last two bytes

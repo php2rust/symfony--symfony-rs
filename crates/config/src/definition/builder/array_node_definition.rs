@@ -662,7 +662,7 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
     let parent = def.parent_node(BASE_NODE)?;
     let (name, separator, array, default, default_value, allow_empty, required) = def.read(|s| {
         (
-            s.name.as_ref().map(|n| n.to_vec()).unwrap_or_default(),
+            s.name.as_ref().map_or_default(|n| n.to_vec()),
             s.path_separator.clone(),
             s.array.as_deref().cloned().unwrap_or_default(),
             s.default,

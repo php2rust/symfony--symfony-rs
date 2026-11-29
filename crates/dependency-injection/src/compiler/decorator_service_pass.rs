@@ -75,10 +75,7 @@ fn delay_decorators_of_decorators(
     let mut remaining: IdMap<i64> = IdMap::new();
 
     for (id, definition) in &definitions {
-        let inner = definition
-            .decorated_service()
-            .map(|d| d.id)
-            .unwrap_or_default();
+        let inner = definition.decorated_service().map_or_default(|d| d.id);
         decorated_ids.insert(id.as_str(), inner.clone());
         *remaining.get_or_insert_with(&inner, || 0) += 1;
     }

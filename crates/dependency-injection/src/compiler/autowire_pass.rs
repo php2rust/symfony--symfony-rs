@@ -174,8 +174,7 @@ fn exclude_list(value: Option<Value>) -> Vec<String> {
             .collect(),
         Some(other) => other
             .to_php_string()
-            .map(|s| vec![s.to_string_lossy().into_owned()])
-            .unwrap_or_default(),
+            .map_or_default(|s| vec![s.to_string_lossy().into_owned()]),
     }
 }
 
@@ -580,8 +579,7 @@ pub(crate) fn build_inline_definition(
     let definition = if let Some(parent) = isset(service, "parent") {
         let parent = parent
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|s| s.to_string_lossy().into_owned());
         if let Some(rest) = parent.strip_prefix('@') {
             return Err(invalid(format!(
                 "The value of the \"parent\" option for the \"{id}\" service must be the id of the service without the \"@\" prefix (replace \"{parent}\" with \"{rest}\")."
@@ -597,8 +595,7 @@ pub(crate) fn build_inline_definition(
     if let Some(class) = isset(service, "class") {
         let class = class
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|s| s.to_string_lossy().into_owned());
         definition.set_class(Some(&class));
     }
     if let Some(factory) = isset(service, "factory") {
@@ -654,8 +651,7 @@ pub(crate) fn build_inline_definition(
                 (
                     call.get(&Key::Int(0))
                         .and_then(Value::to_php_string)
-                        .map(|s| s.to_string_lossy().into_owned())
-                        .unwrap_or_default(),
+                        .map_or_default(|s| s.to_string_lossy().into_owned()),
                     call.get(&Key::Int(1))
                         .filter(|v| !v.is_null())
                         .cloned()
@@ -709,8 +705,7 @@ pub(crate) fn build_definition(
             Value::Array(list) => list
                 .first()
                 .and_then(|(_, v)| v.to_php_string())
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default(),
+                .map_or_default(|s| s.to_string_lossy().into_owned()),
             _ if !type_.is_empty() => type_.to_string(),
             _ => "Closure".to_string(),
         };
@@ -763,7 +758,7 @@ pub(crate) fn build_definition(
         value.insert("factory", Value::Array(factory));
     }
     let class = declaring_class(registry, reflector);
-    let id = class.as_ref().map(|c| c.name.clone()).unwrap_or_default();
+    let id = class.as_ref().map_or_default(|c| c.name.clone());
     let file = class.and_then(|c| c.file.clone()).unwrap_or_default();
     build_inline_definition(&id, &value, &file)
 }
@@ -969,13 +964,13 @@ fn resolve_alias(container: &ContainerBuilder, id: &str) -> String {
     let mut seen: Vec<String> = Vec::new();
     while container.has_alias(&id) && !seen.contains(&id) {
         seen.push(id.clone());
-        id = container.get_alias(&id).map(|a| a.id()).unwrap_or_default();
+        id = container.get_alias(&id).map_or_default(|a| a.id());
     }
     id
 }
 
 fn alias_target(container: &ContainerBuilder, id: &str) -> String {
-    container.get_alias(id).map(|a| a.id()).unwrap_or_default()
+    container.get_alias(id).map_or_default(|a| a.id())
 }
 
 /// `getCombinedAlias($type, $name, $target)`.
@@ -1053,17 +1048,12 @@ fn first_target(reference: &Reference) -> Option<Value> {
 }
 
 fn targets(reference: &Reference) -> PhpArray {
-    PhpArray::list(
-        reference
-            .attributes()
-            .map(|a| {
-                a.values()
-                    .filter(|v| object_class(v).is_some_and(|c| key(&c) == key(TARGET)))
-                    .cloned()
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default(),
-    )
+    PhpArray::list(reference.attributes().map_or_default(|a| {
+        a.values()
+            .filter(|v| object_class(v).is_some_and(|c| key(&c) == key(TARGET)))
+            .cloned()
+            .collect::<Vec<_>>()
+    }))
 }
 
 /// `getAutowiredReference($reference, $filterType)`.
@@ -1204,8 +1194,7 @@ impl TypesClone {
                     name => format!(
                         "('{}')",
                         name.to_php_string()
-                            .map(|s| s.to_string_lossy().into_owned())
-                            .unwrap_or_default()
+                            .map_or_default(|s| s.to_string_lossy().into_owned())
                     ),
                 };
                 format!("has \"#[Target{target}]\" but no such target exists.{alternatives}")
@@ -1256,8 +1245,7 @@ impl TypesClone {
         let aliases: Vec<String> = self
             .autowiring_aliases
             .get(type_)
-            .map(|a| a.iter().filter(|n| !n.is_empty()).cloned().collect())
-            .unwrap_or_default();
+            .map_or_default(|a| a.iter().filter(|n| !n.is_empty()).cloned().collect());
         if !aliases.is_empty() {
             return Ok(format!(
                 " Did you mean to target{} \"{}\" instead?",
@@ -1648,8 +1636,7 @@ impl AutowirePass {
                 reference = if v_ref.is_typed() {
                     let mut merged: Vec<Value> = v_ref
                         .attributes()
-                        .map(|a| a.values().cloned().collect())
-                        .unwrap_or_default();
+                        .map_or_default(|a| a.values().cloned().collect());
                     merged.extend(attributes.values().cloned());
                     Reference::typed(
                         v_ref.id(),
@@ -1738,8 +1725,7 @@ impl AutowirePass {
             let name = raw
                 .get(&Key::Int(0))
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
             calls.push(Call {
                 key: k.clone(),
                 method: CallMethod::Name(name),

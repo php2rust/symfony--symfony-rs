@@ -87,8 +87,7 @@ fn same(a: &Value, b: &Value) -> bool {
 fn sorted(value: &Value) -> Vec<String> {
     let mut values: Vec<String> = value
         .as_array()
-        .map(|a| a.values().map(|v| format!("{v:?}")).collect())
-        .unwrap_or_default();
+        .map_or_default(|a| a.values().map(|v| format!("{v:?}")).collect());
     values.sort();
     values
 }

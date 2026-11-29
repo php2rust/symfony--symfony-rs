@@ -1156,11 +1156,7 @@ impl Request {
                 .collect();
             let value: Vec<u8> = values
                 .iter()
-                .map(|v| {
-                    v.as_ref()
-                        .map(|v| v.as_bytes().to_vec())
-                        .unwrap_or_default()
-                })
+                .map(|v| v.as_ref().map_or_default(|v| v.as_bytes().to_vec()))
                 .collect::<Vec<_>>()
                 .join(&b", "[..]);
             let name = if matches!(
@@ -1521,7 +1517,7 @@ impl Request {
         let user = self.get_user();
         match self.get_password() {
             Some(pass) if !pass.is_empty() => Some(concat(&[
-                user.as_ref().map(PhpString::as_bytes).unwrap_or_default(),
+                user.as_ref().map_or_default(PhpString::as_bytes),
                 b":",
                 pass.as_bytes(),
             ])),
@@ -1570,8 +1566,7 @@ impl Request {
     pub fn get_uri(&mut self) -> Result<PhpString> {
         let qs = self
             .get_query_string()?
-            .map(|qs| concat(&[b"?", qs.as_bytes()]))
-            .unwrap_or_default();
+            .map_or_default(|qs| concat(&[b"?", qs.as_bytes()]));
         let start = self.get_scheme_and_http_host()?;
         let base_url = self.get_base_url()?;
         let path_info = self.get_path_info()?;
@@ -1787,8 +1782,7 @@ impl Request {
             initialize_formats(s)
                 .iter()
                 .find(|(f, _)| f.as_bytes() == format)
-                .map(|(_, types)| types.clone())
-                .unwrap_or_default()
+                .map_or_default(|(_, types)| types.clone())
         })
     }
 
@@ -2328,8 +2322,7 @@ impl Request {
         for key in ["SCRIPT_NAME", "PHP_SELF", "ORIG_SCRIPT_NAME"] {
             if basename(self.server_string(key)?.as_bytes()) == filename.as_slice() {
                 base_url = nullable_string_of(&self.server.get(key, Value::Null))?
-                    .map(|s| s.as_bytes().to_vec())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.as_bytes().to_vec());
                 found = true;
                 break;
             }
@@ -2524,7 +2517,7 @@ impl Request {
             b"\0",
             own.as_bytes(),
             b"\0",
-            ip.map(PhpString::as_bytes).unwrap_or_default(),
+            ip.map_or_default(PhpString::as_bytes),
             b"\0",
             forwarded_header.as_bytes(),
         ]

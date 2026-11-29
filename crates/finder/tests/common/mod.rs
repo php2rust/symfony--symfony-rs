@@ -31,14 +31,11 @@ pub fn provider(class: &str, test: &str) -> Vec<(String, Vec<Value>)> {
         .iter()
         .map(|row| {
             let name = row[0].as_str().unwrap_or_default().to_string();
-            let args = row[1]
-                .as_array()
-                .map(|args| {
-                    args.iter()
-                        .map(|a| decode(a).unwrap_or_else(|e| panic!("{class}::{test}: {e}")))
-                        .collect()
-                })
-                .unwrap_or_default();
+            let args = row[1].as_array().map_or_default(|args| {
+                args.iter()
+                    .map(|a| decode(a).unwrap_or_else(|e| panic!("{class}::{test}: {e}")))
+                    .collect()
+            });
             (name, args)
         })
         .collect()

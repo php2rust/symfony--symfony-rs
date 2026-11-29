@@ -159,9 +159,7 @@ impl Stopwatch {
             .iter()
             .find(|(key, _)| key == id)
             .map(|(_, section)| section.clone());
-        section
-            .map(|section| section.get_events())
-            .unwrap_or_default()
+        section.map_or_default(|section| section.get_events())
     }
 
     pub fn get_root_section_events(&self) -> Vec<(String, StopwatchEvent)> {

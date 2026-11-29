@@ -305,13 +305,10 @@ pub fn pos(a: &Value) -> Value {
 }
 
 pub fn concat(a: &Value, b: &Value) -> Value {
-    let mut bytes = to_string(a)
-        .map(|s| s.as_bytes().to_vec())
-        .unwrap_or_default();
+    let mut bytes = to_string(a).map_or_default(|s| s.as_bytes().to_vec());
     bytes.extend_from_slice(
         to_string(b)
-            .map(|s| s.as_bytes().to_vec())
-            .unwrap_or_default()
+            .map_or_default(|s| s.as_bytes().to_vec())
             .as_slice(),
     );
     Value::String(PhpString::from(bytes))

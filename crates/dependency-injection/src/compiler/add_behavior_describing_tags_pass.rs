@@ -64,8 +64,7 @@ impl CompilerPassInterface for AddBehaviorDescribingTagsPass {
         for (key, tag) in merged.iter() {
             let text = tag
                 .to_php_string()
-                .map(|s| s.as_bytes().to_vec())
-                .unwrap_or_default();
+                .map_or_default(|s| s.as_bytes().to_vec());
             if seen.contains(&text) {
                 continue;
             }

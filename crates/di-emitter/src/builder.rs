@@ -161,7 +161,7 @@ fn truthy(s: &str) -> bool {
 /// `$callable[0]` and `$callable[1]` of a factory or configurator array.
 fn callable_parts(callable: &PhpArray) -> (Value, String) {
     let first = callable.get(&Key::Int(0)).cloned().unwrap_or_default();
-    let method = callable.get(&Key::Int(1)).map(to_text).unwrap_or_default();
+    let method = callable.get(&Key::Int(1)).map_or_default(to_text);
     (first, method)
 }
 
@@ -425,7 +425,7 @@ impl Reader<'_> {
         let mut calls = Vec::new();
         for call in d.method_calls().values() {
             let Value::Array(call) = call else { continue };
-            let method = self.text(&call.get(&Key::Int(0)).map(to_text).unwrap_or_default());
+            let method = self.text(&call.get(&Key::Int(0)).map_or_default(to_text));
             let returns_clone = call.get(&Key::Int(2)).is_some_and(Value::is_truthy);
             let mut arguments = Vec::new();
             if let Some(Value::Array(values)) = call.get(&Key::Int(1)) {

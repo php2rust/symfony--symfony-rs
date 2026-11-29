@@ -184,16 +184,14 @@ impl ParameterBag {
     pub fn get_env_placeholders(&self) -> EnvPlaceholderMap {
         self.env
             .as_ref()
-            .map(|e| e.lock().placeholders.clone())
-            .unwrap_or_default()
+            .map_or_default(|e| e.lock().placeholders.clone())
     }
 
     /// `getUnusedEnvPlaceholders()`: empty for another bag.
     pub fn get_unused_env_placeholders(&self) -> EnvPlaceholderMap {
         self.env
             .as_ref()
-            .map(|e| e.lock().unused.clone())
-            .unwrap_or_default()
+            .map_or_default(|e| e.lock().unused.clone())
     }
 
     /// `clearUnusedEnvPlaceholders()`.
@@ -242,8 +240,7 @@ impl ParameterBag {
     pub fn get_provided_types(&self) -> IdMap<Vec<String>> {
         self.env
             .as_ref()
-            .map(|e| e.lock().provided_types.clone())
-            .unwrap_or_default()
+            .map_or_default(|e| e.lock().provided_types.clone())
     }
 
     /// The end of `EnvPlaceholderParameterBag::resolve()`: every

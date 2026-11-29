@@ -107,9 +107,7 @@ impl ServiceLocatorTagPass {
         let mut values = PhpArray::new();
         let mut binding_ids = PhpArray::new();
         for (key, binding) in locator.bindings().iter() {
-            let binding_values = BoundArgument::from_value(binding)
-                .map(|b| b.values())
-                .unwrap_or_default();
+            let binding_values = BoundArgument::from_value(binding).map_or_default(|b| b.values());
             values.insert(
                 key.clone(),
                 binding_values
@@ -142,9 +140,8 @@ impl ServiceLocatorTagPass {
         {
             let mut existing = PhpArray::new();
             for (key, binding) in container.get_definition(&id)?.bindings().iter() {
-                let binding_values = BoundArgument::from_value(binding)
-                    .map(|b| b.values())
-                    .unwrap_or_default();
+                let binding_values =
+                    BoundArgument::from_value(binding).map_or_default(|b| b.values());
                 existing.insert(
                     key.clone(),
                     binding_values

@@ -412,7 +412,7 @@ impl YamlReferenceDumper {
             return node.get_children();
         }
 
-        let key_name = key.map(|k| k.to_vec()).unwrap_or_default();
+        let key_name = key.map_or_default(|k| k.to_vec());
         let key_node = if prototype.is_array_node() {
             let key_node = ArrayNode::new(&key_name, Some(node))?;
             let mut children = prototype.get_children()?;

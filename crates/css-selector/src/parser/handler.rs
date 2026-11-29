@@ -45,7 +45,7 @@ impl HandlerInterface for HashHandler {
         let Some(found) = reader.find_pattern(self.patterns.get_hash_pattern()) else {
             return Ok(false);
         };
-        let group = found.get(1).map(Vec::as_slice).unwrap_or_default();
+        let group = found.get(1).map_or_default(Vec::as_slice);
         let value = self.escaping.escape_unicode(group);
         stream.push(Token::of(TokenType::Hash, &value, reader.get_position()));
         reader.move_forward(found[0].len());

@@ -337,8 +337,7 @@ impl AbstractRecursivePass for RegisterServiceSubscribersPass {
             let id = service_map
                 .get(&key)
                 .and_then(Reference::from_value)
-                .map(|r| r.id().to_string())
-                .unwrap_or_default();
+                .map_or_default(|r| r.id().to_string());
             subscriber_map.insert(
                 key.clone(),
                 Value::from(Reference::typed(

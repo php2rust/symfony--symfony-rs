@@ -671,7 +671,7 @@ impl Def {
 
     /// `(string) $this->name`.
     pub(crate) fn name_bytes(&self) -> Vec<u8> {
-        self.read(|s| s.name.as_ref().map(|n| n.to_vec()).unwrap_or_default())
+        self.read(|s| s.name.as_ref().map_or_default(|n| n.to_vec()))
     }
 
     /// `getNode($forceRootNode)`.

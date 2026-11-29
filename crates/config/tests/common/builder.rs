@@ -35,7 +35,7 @@ impl CustomDefinition for BarNodeDefinition {
 
     /// `new BarNode($this->name)`.
     fn create_node(&self, definition: &NodeDefinition) -> Result<Node, Error> {
-        let name = definition.name().map(|n| n.to_vec()).unwrap_or_default();
+        let name = definition.name().map_or_default(|n| n.to_vec());
         Ok(ArrayNode::new(name, None)?.with_class(BAR_NODE))
     }
 }

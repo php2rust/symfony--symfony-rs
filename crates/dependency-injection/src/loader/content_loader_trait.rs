@@ -163,8 +163,7 @@ fn s(value: &Value) -> String {
         Value::Array(_) => "Array".to_string(),
         other => other
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|s| s.to_string_lossy().into_owned()),
     }
 }
 
@@ -1390,7 +1389,7 @@ impl ContentLoader {
                 };
 
                 let class = match argument {
-                    Value::Array(a) => opt(a, "class").map(s).unwrap_or_default(),
+                    Value::Array(a) => opt(a, "class").map_or_default(s),
                     _ => String::new(),
                 };
                 let short = class.rsplit('\\').next().unwrap_or_default();
@@ -1615,7 +1614,7 @@ fn deprecation(value: &Value, file: &str) -> CResult<(String, String, String)> {
     Ok((
         s(package),
         s(version),
-        opt(&deprecation, "message").map(s).unwrap_or_default(),
+        opt(&deprecation, "message").map_or_default(s),
     ))
 }
 

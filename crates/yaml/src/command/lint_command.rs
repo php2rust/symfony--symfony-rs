@@ -388,8 +388,7 @@ impl CommandHandler for LintCommand {
 fn value_string(value: &Value) -> String {
     value
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 /// `displayJson($io, $filesInfo)`: `json_encode($filesInfo,

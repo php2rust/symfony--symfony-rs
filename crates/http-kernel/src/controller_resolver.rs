@@ -1660,7 +1660,7 @@ impl ControllerResolver {
             Value::String(name) => self.classes.class(name.as_bytes()).cloned(),
             _ => None,
         };
-        class.map(|c| c.attributes.clone()).unwrap_or_default()
+        class.map_or_default(|c| c.attributes.clone())
     }
 
     /// `is_a($class, $type, true)`.
@@ -1687,8 +1687,7 @@ impl ControllerResolver {
         }
         self.classes
             .class(name)
-            .map(|c| self.classes.ancestry(c))
-            .unwrap_or_default()
+            .map_or_default(|c| self.classes.ancestry(c))
     }
 
     /// The `preg_replace_callback()` naming anonymous classes

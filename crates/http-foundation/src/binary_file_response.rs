@@ -275,8 +275,7 @@ impl Response {
     pub fn set_auto_etag(&mut self) -> Result<&mut Self> {
         let binary = self.binary()?;
         let etag = hash_file_xxh128(binary.file.get_pathname())
-            .map(|hash| base64_encode(&hash))
-            .unwrap_or_default();
+            .map_or_default(|hash| base64_encode(&hash));
         self.set_etag(Some(&etag), false)
     }
 
@@ -442,9 +441,7 @@ pub(crate) fn prepare(response: &mut Response, request: &mut Request) -> Result<
     } else {
         None
     };
-    let lower = sendfile_type
-        .map(|t| t.as_bytes().to_ascii_lowercase())
-        .unwrap_or_default();
+    let lower = sendfile_type.map_or_default(|t| t.as_bytes().to_ascii_lowercase());
     let kind = SENDFILE_TYPES
         .iter()
         .find(|(name, _)| name.as_bytes() == lower)
@@ -511,8 +508,7 @@ fn sendfile_headers(
             };
             let text = |v: Option<Value>| {
                 v.and_then(|v| v.to_php_string())
-                    .map(|s| s.as_bytes().to_vec())
-                    .unwrap_or_default()
+                    .map_or_default(|s| s.as_bytes().to_vec())
             };
             let (prefix, location) = (text(prefix), text(location));
             if path.starts_with(&prefix) {

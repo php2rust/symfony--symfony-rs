@@ -208,7 +208,7 @@ mod tests {
         logger.notice("m", Context::new());
         logger.info("m", Context::new());
         logger.debug("m", context([("event", "foo")]));
-        let records = logger.0.lock().map(|r| r.clone()).unwrap_or_default();
+        let records = logger.0.lock().map_or_default(|r| r.clone());
         let levels: Vec<&str> = records.iter().map(|(l, _, _)| l.as_str()).collect();
         assert_eq!(
             levels,

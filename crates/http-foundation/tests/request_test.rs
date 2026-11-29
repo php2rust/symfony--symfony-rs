@@ -243,11 +243,7 @@ fn check(
     // assertEquals('', null) holds, as does assertEquals('bar=baz', 'bar=baz')
     assert_eq!(
         query_string.unwrap_or_default(),
-        request
-            .get_query_string()?
-            .as_ref()
-            .map(text)
-            .unwrap_or_default()
+        request.get_query_string()?.as_ref().map_or_default(text)
     );
     assert_int(port, &request.get_port()?, uri);
     assert_eq!(http_host, text(&request.get_http_host()?));
@@ -3590,11 +3586,7 @@ fn testNonstandardRequests() -> TestResult {
         // assertEquals('', null)
         assert_eq!(
             query_string,
-            request
-                .get_query_string()?
-                .as_ref()
-                .map(text)
-                .unwrap_or_default()
+            request.get_query_string()?.as_ref().map_or_default(text)
         );
         assert_int(8080, &request.get_port()?, request_uri);
         assert_eq!("host:8080", text(&request.get_http_host()?));

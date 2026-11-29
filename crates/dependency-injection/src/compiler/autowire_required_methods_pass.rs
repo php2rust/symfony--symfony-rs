@@ -258,8 +258,7 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
                 let method = call
                     .get(&Key::Int(0))
                     .and_then(Value::to_php_string)
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
                 let arguments = match call.get(&Key::Int(1)) {
                     Some(Value::Array(a)) => a.clone(),
                     _ => PhpArray::new(),

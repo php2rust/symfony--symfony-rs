@@ -36,8 +36,7 @@ impl CompilerPassInterface for AutoAliasServicePass {
                 let alias_id = container.get_parameter_bag().resolve_value(format, &[])?;
                 let alias_id = alias_id
                     .to_php_string()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
                 if container.has_definition(&alias_id) || container.has_alias(&alias_id) {
                     let alias =
                         Alias::new(alias_id, container.get_definition(service_id)?.is_public());

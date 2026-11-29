@@ -81,8 +81,7 @@ fn doc_url(node: &ArrayNodeDefinition) -> Result<Vec<u8>, Error> {
         .as_array()
         .and_then(|a| a.get(&Key::from("docUrl")))
         .and_then(Value::as_string)
-        .map(|s| s.to_vec())
-        .unwrap_or_default())
+        .map_or_default(|s| s.to_vec()))
 }
 
 #[test]

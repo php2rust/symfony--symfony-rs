@@ -229,8 +229,7 @@ fn isset<'a>(service: &'a PhpArray, key: &str) -> Option<&'a Value> {
 fn string(value: &Value) -> String {
     value
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 fn key_string(key: &Key) -> String {

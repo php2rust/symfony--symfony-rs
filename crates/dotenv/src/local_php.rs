@@ -54,7 +54,7 @@ impl Reader<'_> {
                     self.i += 1;
                 }
             } else if self.rest().starts_with(b"/*") {
-                match self.rest()[2..].windows(2).position(|w| w == b"*/") {
+                match self.rest()[2..].array_windows().position(|w| w == b"*/") {
                     Some(end) => self.i += 2 + end + 2,
                     None => self.i = self.s.len(),
                 }

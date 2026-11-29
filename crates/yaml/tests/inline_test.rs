@@ -138,8 +138,7 @@ fn realize(value: Value) -> Value {
             let tag = properties
                 .get(&Key::from("tag"))
                 .and_then(Value::as_string)
-                .map(std::string::ToString::to_string)
-                .unwrap_or_default();
+                .map_or_default(std::string::ToString::to_string);
             let inner = properties
                 .get(&Key::from("value"))
                 .cloned()
@@ -177,8 +176,7 @@ fn provider(test: &str) -> Result<Vec<Row>, Box<dyn std::error::Error>> {
 fn text(value: &Value) -> String {
     value
         .as_string()
-        .map(std::string::ToString::to_string)
-        .unwrap_or_default()
+        .map_or_default(std::string::ToString::to_string)
 }
 
 fn int(value: &Value) -> i64 {

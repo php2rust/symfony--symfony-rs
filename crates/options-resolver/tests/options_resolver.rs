@@ -1612,7 +1612,7 @@ fn testResolveFailsIfClosureReturnsFalse() -> TestResult {
 
     assert_eq!(
         Value::Int(42),
-        passed_value.lock().map(|v| v.clone()).unwrap_or_default()
+        passed_value.lock().map_or_default(|v| v.clone())
     );
     Ok(())
 }
@@ -1637,7 +1637,7 @@ fn testResolveSucceedsIfClosureReturnsTrue() -> TestResult {
     assert_equals(php_array!["foo" => "bar"], resolver.resolve(&empty())?);
     assert_eq!(
         Value::from("bar"),
-        passed_value.lock().map(|v| v.clone()).unwrap_or_default()
+        passed_value.lock().map_or_default(|v| v.clone())
     );
     Ok(())
 }
@@ -3329,8 +3329,7 @@ fn testNormalizeNestedOptionValue() -> TestResult {
                 // ksort($value)
                 let mut entries: Vec<_> = value
                     .as_array()
-                    .map(|a| a.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
-                    .unwrap_or_default();
+                    .map_or_default(|a| a.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
                 entries.sort_by(|(a, _), (b, _)| symfony_options_resolver::php::compare_keys(a, b));
                 let mut sorted = PhpArray::new();
                 for (k, v) in entries {

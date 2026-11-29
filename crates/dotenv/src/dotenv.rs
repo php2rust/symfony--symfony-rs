@@ -126,9 +126,7 @@ fn server_or_env<'a>(g: &'a Globals, name: &[u8]) -> Option<&'a Value> {
 
 /// `array_flip(explode(',', $_SERVER['SYMFONY_DOTENV_VARS'] ?? $_ENV['SYMFONY_DOTENV_VARS'] ?? ''))`
 fn dotenv_vars(g: &Globals) -> Names {
-    let list = server_or_env(g, b"SYMFONY_DOTENV_VARS")
-        .map(string)
-        .unwrap_or_default();
+    let list = server_or_env(g, b"SYMFONY_DOTENV_VARS").map_or_default(string);
     Names::parse(&list)
 }
 
@@ -1187,8 +1185,7 @@ impl Dotenv {
         self.values = PhpArray::new();
         self.reset();
 
-        let env_value =
-            |g: &Globals, name: &[u8]| get(&g.env, name).map(string).unwrap_or_default();
+        let env_value = |g: &Globals, name: &[u8]| get(&g.env, name).map_or_default(string);
 
         // Detect variables that were originally defined as self-referencing
         // so their own raw value is hidden during resolution, allowing the

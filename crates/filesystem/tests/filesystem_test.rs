@@ -36,8 +36,7 @@ impl Workspace {
         let n = COUNTER.fetch_add(1, Ordering::SeqCst);
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or_default();
+            .map_or_default(|d| d.as_nanos());
         let path = std::env::temp_dir().join(format!(
             "symfony-filesystem-test-{}-{n}-{nanos}",
             std::process::id()

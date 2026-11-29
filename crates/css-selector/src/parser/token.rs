@@ -116,7 +116,7 @@ impl Token {
     /// when it is false (`""`, `"0"`).
     pub fn to_php_string(&self) -> Vec<u8> {
         let type_ = self.type_.map_or("", TokenType::as_str).as_bytes();
-        let position = self.position.map(|p| p.to_string()).unwrap_or_default();
+        let position = self.position.map_or_default(|p| p.to_string());
         if truthy_opt(self.value.as_deref()) {
             cat(&[
                 b"<",
