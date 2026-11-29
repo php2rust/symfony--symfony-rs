@@ -56,7 +56,7 @@ fn modifiers(pattern: &[u8]) -> &[u8] {
 }
 
 fn has_named_group(pattern: &[u8]) -> bool {
-    pattern.windows(3).enumerate().any(|(i, w)| {
+    pattern.array_windows::<3>().enumerate().any(|(i, w)| {
         let escaped = pattern[..i]
             .iter()
             .rev()

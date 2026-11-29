@@ -303,7 +303,7 @@ impl Command {
             command.set_help(&help);
         }
 
-        for usage in attribute.map(|a| a.usages).unwrap_or_default() {
+        for usage in attribute.map_or_default(|a| a.usages) {
             command.add_usage(&usage);
         }
 

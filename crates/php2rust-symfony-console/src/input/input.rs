@@ -285,8 +285,7 @@ impl Input {
             } else if option.is_array() {
                 for item in parsed
                     .as_array()
-                    .map(|a| a.values().cloned().collect::<Vec<_>>())
-                    .unwrap_or_default()
+                    .map_or_default(|a| a.values().cloned().collect::<Vec<_>>())
                 {
                     out.push(format!("--{name}={}", php_text(&item)));
                 }
@@ -682,7 +681,7 @@ impl Input {
             let Some(shortcut) = shortcut else {
                 // mb_substr($name, $i, 1): the byte index used as a character index
                 let text = String::from_utf8_lossy(name);
-                let shown: String = text.chars().nth(i).map(String::from).unwrap_or_default();
+                let shown: String = text.chars().nth(i).map_or_default(String::from);
                 return Err(ConsoleError::Runtime(format!(
                     "The \"-{shown}\" option does not exist."
                 )));
@@ -902,8 +901,7 @@ pub(crate) fn php_text(value: &Value) -> String {
         Value::Array(_) => "Array".to_owned(),
         other => other
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|s| s.to_string_lossy().into_owned()),
     }
 }
 

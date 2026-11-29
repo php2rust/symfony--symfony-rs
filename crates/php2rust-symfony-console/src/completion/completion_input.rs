@@ -128,7 +128,7 @@ impl CompletionInput {
             };
             self.completion_name = Some(name);
             self.completion_value = match &value {
-                Value::Array(list) => list.last().map(|(_, v)| php_text(v)).unwrap_or_default(),
+                Value::Array(list) => list.last().map_or_default(|(_, v)| php_text(v)),
                 other => php_text(other),
             };
         }

@@ -25,17 +25,14 @@ fn field<'a>(case: &'a PhpArray, name: &str) -> &'a Value {
 }
 
 fn int_pairs(value: &Value) -> Vec<(i64, i64)> {
-    value
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .filter_map(|(k, v)| match (k, v) {
-                    (Key::Int(k), Value::Int(v)) => Some((*k, *v)),
-                    _ => None,
-                })
-                .collect()
-        })
-        .unwrap_or_default()
+    value.as_array().map_or_default(|a| {
+        a.iter()
+            .filter_map(|(k, v)| match (k, v) {
+                (Key::Int(k), Value::Int(v)) => Some((*k, *v)),
+                _ => None,
+            })
+            .collect()
+    })
 }
 
 fn render(case: &PhpArray) -> Result<String, ConsoleError> {

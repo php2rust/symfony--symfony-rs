@@ -40,7 +40,7 @@ fn mock(name: &str) -> Arc<MockHelper> {
 
 /// `->expects($this->once())->method('setHelperSet')->with($this->equalTo($helperset))`.
 fn assert_set_once(helper: &MockHelper, helper_set: &HelperSet) {
-    let calls = helper.calls.lock().map(|c| c.clone()).unwrap_or_default();
+    let calls = helper.calls.lock().map_or_default(|c| c.clone());
     assert_eq!(vec![std::ptr::from_ref(helper_set) as usize], calls);
 }
 

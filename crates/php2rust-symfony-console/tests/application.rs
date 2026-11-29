@@ -425,7 +425,7 @@ fn testAddCommandThrowsExceptionOnInvalidCommand() {
     let error = Application::default()
         .add_code(Code::closure(|_, _| Ok(0)))
         .expect_err("InvalidArgumentException");
-    assert!(matches!(error, ConsoleError::InvalidArgument(_)));
+    std::assert_matches!(&error, ConsoleError::InvalidArgument(_));
     assert_eq!(
         "The command must be an instance of \"Symfony\\Component\\Console\\Command\\Command\", an invokable object or a method of an object.",
         error.message()
@@ -441,7 +441,7 @@ fn testAddCommandThrowsExceptionOnInvalidCommand() {
             call: Arc::new(|_, _| Ok(0)),
         }))
         .expect_err("LogicException");
-    assert!(matches!(error, ConsoleError::Logic(_)));
+    std::assert_matches!(&error, ConsoleError::Logic(_));
     assert_eq!(
         "The command must use the \"Symfony\\Component\\Console\\Attribute\\AsCommand\" attribute.",
         error.message()
@@ -453,7 +453,7 @@ fn testGetInvalidCommand() {
     let error = Application::default()
         .get("foofoo")
         .expect_err("CommandNotFoundException");
-    assert!(matches!(error, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::CommandNotFound(..));
     assert_eq!("The command \"foofoo\" does not exist.", error.message());
 }
 
@@ -495,7 +495,7 @@ fn testFindAmbiguousNamespace() -> R {
     let error = application
         .find_namespace("f")
         .expect_err("NamespaceNotFoundException");
-    assert!(matches!(error, ConsoleError::NamespaceNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::NamespaceNotFound(..));
     assert!(error.message().contains(
         "The namespace \"f\" is ambiguous.\nDid you mean one of these?\n    foo\n    foo1"
     ));
@@ -511,7 +511,7 @@ fn testFindAmbiguousNamespaceSortedAlphabetically() -> R {
     let error = application
         .find_namespace("test")
         .expect_err("NamespaceNotFoundException");
-    assert!(matches!(error, ConsoleError::NamespaceNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::NamespaceNotFound(..));
     assert!(error.message().contains(
         "The namespace \"test\" is ambiguous.\nDid you mean one of these?\n    test-aaa\n    test-bbb\n    test-zzz"
     ));
@@ -539,7 +539,7 @@ fn testFindInvalidNamespace() {
     let error = Application::default()
         .find_namespace("bar")
         .expect_err("NamespaceNotFoundException");
-    assert!(matches!(error, ConsoleError::NamespaceNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::NamespaceNotFound(..));
     assert!(
         error
             .message()
@@ -554,7 +554,7 @@ fn testFindUniqueNameButNamespaceName() -> R {
     application.add_command(foo1())?;
     application.add_command(foo2())?;
     let error = find_error(&mut application, "foo1");
-    assert!(matches!(error, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::CommandNotFound(..));
     assert!(error.message().contains("Command \"foo1\" is not defined"));
     Ok(())
 }
@@ -623,7 +623,7 @@ fn testFindCaseInsensitiveSuggestions() -> R {
     application.add_command(foo_same_case_lowercase())?;
     application.add_command(foo_same_case_uppercase())?;
     let error = find_error(&mut application, "FoO:BaR");
-    assert!(matches!(error, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::CommandNotFound(..));
     assert!(error.message().contains("Command \"FoO:BaR\" is ambiguous"));
     Ok(())
 }
@@ -666,7 +666,7 @@ fn testFindWithAmbiguousAbbreviations() -> R {
         application.add_command(foo1())?;
         application.add_command(foo2())?;
         let error = find_error(&mut application, abbreviation);
-        assert!(matches!(error, ConsoleError::CommandNotFound(..)));
+        std::assert_matches!(&error, ConsoleError::CommandNotFound(..));
         assert!(
             error.message().contains(expected_exception_message),
             "{abbreviation}: {}",
@@ -685,7 +685,7 @@ fn testFindAmbiguousCommandsSortedAlphabetically() -> R {
         application.add_command(Command::new(Some(name), None)?)?;
     }
     let error = find_error(&mut application, "test:");
-    assert!(matches!(error, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&error, ConsoleError::CommandNotFound(..));
     let message = error.message();
     let (a, b, z) = (
         message.find("test:aaa"),
@@ -754,7 +754,7 @@ fn testFindAlternativeExceptionMessageMultiple() -> R {
 
     // Command + plural
     let e = find_error(&mut application, "foo:baR");
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert!(e.message().contains("Did you mean one of these"));
     assert!(e.message().contains("foo1:bar"));
     assert!(e.message().contains("foo:bar"));
@@ -785,7 +785,7 @@ fn testFindAlternativeCommands() -> R {
 
     let command_name = "Unknown command";
     let e = find_error(&mut application, command_name);
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert_eq!(Some(&[][..]), e.alternatives());
     assert_eq!(
         format!("Command \"{command_name}\" is not defined."),
@@ -796,7 +796,7 @@ fn testFindAlternativeCommands() -> R {
     // "foo:bar" as alternative because "bar1" is too far from "foo:bar"
     let command_name = "bar1";
     let e = find_error(&mut application, command_name);
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert_eq!(
         Some(&["afoobar1".to_owned(), "foo:bar1".to_owned()][..]),
         e.alternatives()
@@ -831,7 +831,7 @@ fn testFindAlternativeNamespace() -> R {
     );
 
     let e = find_error(&mut application, "foo2:command");
-    assert!(matches!(e, ConsoleError::NamespaceNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::NamespaceNotFound(..));
     let alternatives = e.alternatives().unwrap_or_default();
     assert_eq!(3, alternatives.len());
     for namespace in ["foo", "foo1", "foo3"] {
@@ -858,7 +858,7 @@ fn testFindAlternativesOutput() -> R {
         "afoobar", "afoobar1", "afoobar2", "foo1:bar", "foo3:bar", "foo:bar", "foo:bar1",
     ];
     let e = find_error(&mut application, "foo");
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert_eq!(
         Some(expected_alternatives.map(str::to_owned).as_slice()),
         e.alternatives()
@@ -876,7 +876,7 @@ fn testFindWithDoubleColonInNameThrowsException() -> R {
     application.add_command(foo())?;
     application.add_command(foo4())?;
     let e = find_error(&mut application, "foo::bar");
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert!(e.message().contains("Command \"foo::bar\" is not defined."));
     Ok(())
 }
@@ -913,7 +913,7 @@ fn testFindAmbiguousHiddenCommands() -> R {
     application.get("test:foo")?.lock().set_hidden(true);
     application.get("test:foobar")?.lock().set_hidden(true);
     let e = find_error(&mut application, "t:f");
-    assert!(matches!(e, ConsoleError::CommandNotFound(..)));
+    std::assert_matches!(&e, ConsoleError::CommandNotFound(..));
     assert!(e.message().contains("The command \"t:f\" does not exist."));
     Ok(())
 }
