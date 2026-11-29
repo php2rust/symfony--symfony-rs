@@ -112,8 +112,7 @@ impl CompilerPassInterface for TagDecoratorPass {
                 }
                 let decorates_tag = decorates_tag
                     .to_php_string()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
 
                 let priority = match tag.get(&Key::from("priority")) {
                     Some(Value::Int(p)) => *p,

@@ -376,8 +376,7 @@ fn call_parts(call: &Value) -> (String, PhpArray) {
     };
     let method = call
         .get(&Key::Int(0))
-        .map(|m| to_php_string(m).to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|m| to_php_string(m).to_string_lossy().into_owned());
     let arguments = match call.get(&Key::Int(1)) {
         Some(Value::Array(arguments)) => arguments.clone(),
         _ => PhpArray::new(),

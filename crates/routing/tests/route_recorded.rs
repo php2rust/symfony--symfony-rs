@@ -201,8 +201,7 @@ fn apply(c: &mut RouteCollection, step: &PhpArray) -> Result<Value, RoutingError
     let text = |i: i64| -> Vec<u8> {
         step.get(&Key::Int(i))
             .and_then(Value::as_string)
-            .map(|s| s.to_vec())
-            .unwrap_or_default()
+            .map_or_default(|s| s.to_vec())
     };
     let kind = text(0);
     match kind.as_slice() {
@@ -240,13 +239,12 @@ fn apply(c: &mut RouteCollection, step: &PhpArray) -> Result<Value, RoutingError
             let names: Vec<Vec<u8>> = step
                 .get(&Key::Int(1))
                 .and_then(Value::as_array)
-                .map(|a| {
+                .map_or_default(|a| {
                     a.values()
                         .filter_map(Value::as_string)
                         .map(|s| s.to_vec())
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             if names.len() == 1 {
                 c.remove(&names[0]);
             } else {

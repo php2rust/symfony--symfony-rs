@@ -144,8 +144,7 @@ impl Scanner {
         let dotenv_vars: Vec<String> = globals
             .server
             .get(&Key::from("SYMFONY_DOTENV_VARS"))
-            .map(value_string)
-            .unwrap_or_default()
+            .map_or_default(value_string)
             .split(',')
             .map(str::to_owned)
             .collect();

@@ -576,8 +576,7 @@ fn string(value: &Value) -> String {
         || {
             value
                 .to_php_string()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
+                .map_or_default(|s| s.to_string_lossy().into_owned())
         },
         |r| r.id().to_string(),
     )

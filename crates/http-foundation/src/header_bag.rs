@@ -404,20 +404,12 @@ impl HeaderBag {
             }
         }
         if is(&key, "cache-control") {
-            let joined: Vec<Vec<u8>> = self
-                .headers
-                .get(&key)
-                .map(|values| {
-                    values
-                        .iter()
-                        .map(|v| {
-                            v.as_ref()
-                                .map(|v| v.as_bytes().to_vec())
-                                .unwrap_or_default()
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
+            let joined: Vec<Vec<u8>> = self.headers.get(&key).map_or_default(|values| {
+                values
+                    .iter()
+                    .map(|v| v.as_ref().map_or_default(|v| v.as_bytes().to_vec()))
+                    .collect()
+            });
             self.cache_control = parse_cache_control(&joined.join(&b", "[..]));
         }
     }

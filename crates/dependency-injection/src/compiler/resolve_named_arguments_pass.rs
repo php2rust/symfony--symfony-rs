@@ -266,8 +266,7 @@ impl AbstractRecursivePass for ResolveNamedArgumentsPass {
             let method = call_array
                 .get(&Key::Int(0))
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
             let arguments = call_array
                 .get(&Key::Int(1))
                 .and_then(Value::as_array)

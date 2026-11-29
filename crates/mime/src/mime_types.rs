@@ -89,8 +89,7 @@ fn lookup(custom: &HashMap<String, Vec<String>>, table: &Table, key: &str) -> Ve
     table
         .get(key)
         .or_else(|| table.get(lower.as_str()))
-        .map(|v| owned(v))
-        .unwrap_or_default()
+        .map_or_default(|v| owned(v))
 }
 
 /// `MimeTypes::$default`.

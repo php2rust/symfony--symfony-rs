@@ -46,7 +46,7 @@ fn with_warning(mut message: Vec<u8>, warning: Option<String>) -> Vec<u8> {
 
 /// `getSchemeAndHierarchy($filename)`.
 fn scheme_and_hierarchy(filename: &[u8]) -> (Option<&[u8]>, &[u8]) {
-    match filename.windows(3).position(|w| w == b"://") {
+    match filename.array_windows().position(|w| w == b"://") {
         Some(at) => (Some(&filename[..at]), &filename[at + 3..]),
         None => (None, filename),
     }

@@ -46,8 +46,7 @@ fn is_lenient(behavior: InvalidBehavior) -> bool {
 fn value_string(value: &Value) -> String {
     value
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 impl CheckExceptionOnInvalidReferenceBehaviorPass {
@@ -66,9 +65,7 @@ impl CheckExceptionOnInvalidReferenceBehaviorPass {
         source_id: &str,
         value: Value,
     ) -> Result<()> {
-        let id = Reference::from_value(reference)
-            .map(|r| r.id().to_string())
-            .unwrap_or_default();
+        let id = Reference::from_value(reference).map_or_default(|r| r.id().to_string());
         let current_id = self.state.current_id.as_deref();
         let mut alternatives = Vec::new();
         for known_id in container.get_service_ids() {
@@ -112,8 +109,7 @@ impl CompilerPassInterface for CheckExceptionOnInvalidReferenceBehaviorPass {
                 .get(&Key::Int(0))
                 .and_then(Value::as_array)
                 .and_then(|t| t.get(&Key::from("id")))
-                .map(value_string)
-                .unwrap_or_default();
+                .map_or_default(value_string);
             self.service_locator_context_ids.insert(id, context);
             container
                 .get_definition(id)?
@@ -233,9 +229,7 @@ impl AbstractRecursivePass for ReferenceFinder {
         if !self.reference.identical(&value) {
             return self.parent_process_value(container, value, is_root);
         }
-        let id = Reference::from_value(&value)
-            .map(|r| r.id().to_string())
-            .unwrap_or_default();
+        let id = Reference::from_value(&value).map_or_default(|r| r.id().to_string());
         let mut source_id = self.source_id.clone();
         if let Some(current_id) = &self.state.current_id
             && *current_id != id

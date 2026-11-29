@@ -213,8 +213,7 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
             let method = factory
                 .get(&Key::Int(1))
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
 
             if method == "__construct" {
                 return Err(Error::runtime(format!(

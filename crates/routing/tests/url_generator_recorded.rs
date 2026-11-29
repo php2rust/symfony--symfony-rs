@@ -74,12 +74,11 @@ impl LoggerInterface for Recorder {
         let given = context
             .iter()
             .find(|(k, _)| k == "given")
-            .map(|(_, v)| match v {
+            .map_or_default(|(_, v)| match v {
                 ContextValue::String(s) => s.clone(),
                 ContextValue::Exception(e) => e.to_string(),
                 ContextValue::Value(v) => format!("{v:?}"),
-            })
-            .unwrap_or_default();
+            });
         if let Ok(mut records) = self.0.lock() {
             records.push((level.as_str().to_owned(), message.to_owned(), given));
         }

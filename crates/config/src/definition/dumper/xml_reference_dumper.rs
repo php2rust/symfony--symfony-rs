@@ -143,7 +143,7 @@ impl XmlReferenceDumper {
                 }
 
                 if prototype.is_prototyped_array_node() {
-                    let key = key.map(|k| k.to_vec()).unwrap_or_default();
+                    let key = key.map_or_default(|k| k.to_vec());
                     prototype.set_name(&key)?;
                     children = vec![(php_value::Key::from_bytes(&key), prototype)];
                 } else if prototype.is_array_node() {

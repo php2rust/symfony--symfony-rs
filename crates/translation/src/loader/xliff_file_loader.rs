@@ -221,7 +221,7 @@ fn text(dom: &Document, el: NodeId) -> String {
 }
 
 fn text_of(dom: &Document, el: Option<NodeId>) -> String {
-    el.map(|e| text(dom, e)).unwrap_or_default()
+    el.map_or_default(|e| text(dom, e))
 }
 
 /// `$el->attributes()`: name and value of each attribute without a
@@ -454,9 +454,7 @@ fn extract_xliff2_pgs_unit(
             continue;
         };
         let element = child(dom, segment, "target").or_else(|| child(dom, segment, "source"));
-        let text = element
-            .map(|e| extract_pgs_segment_text(dom, e, &switches))
-            .unwrap_or_default();
+        let text = element.map_or_default(|e| extract_pgs_segment_text(dom, e, &switches));
         cases.insert(string_key(case), Value::string(text));
     }
 
@@ -635,8 +633,7 @@ fn build_icu_message(switches: &[Switch], cases: &PhpArray) -> String {
         for (case, text) in cases.iter() {
             let text = text
                 .as_string()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
             icu_cases.push(format!("{} {{{text}}}", format_icu_case(case, &outer.kind)));
         }
     } else {

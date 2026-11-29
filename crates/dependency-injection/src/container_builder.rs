@@ -554,8 +554,7 @@ impl ContainerBuilder {
         }
         let class = resolved
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|s| s.to_string_lossy().into_owned());
         if INTERNAL_TYPES.contains(&class.as_str()) {
             return Ok(None);
         }
@@ -1615,8 +1614,7 @@ impl ContainerBuilder {
                                 other.debug_type(),
                                 shown
                                     .to_php_string()
-                                    .map(|s| s.to_string_lossy().into_owned())
-                                    .unwrap_or_default()
+                                    .map_or_default(|s| s.to_string_lossy().into_owned())
                             )));
                         }
                     };
@@ -1689,8 +1687,7 @@ impl ContainerBuilder {
             self.resolve_env_placeholders(Value::from(message), &EnvFormat::Placeholder, None)?;
         let message = resolved
             .to_php_string()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|s| s.to_string_lossy().into_owned());
         self.compiler.log(pass_class, &message);
         Ok(())
     }

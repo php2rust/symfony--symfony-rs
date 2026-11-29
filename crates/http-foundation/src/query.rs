@@ -196,8 +196,7 @@ fn to_entries(array: &PhpArray) -> Vec<(String, QueryValue)> {
                 other => QueryValue::Str(
                     other
                         .to_php_string()
-                        .map(|s| s.to_string_lossy().into_owned())
-                        .unwrap_or_default(),
+                        .map_or_default(|s| s.to_string_lossy().into_owned()),
                 ),
             };
             (key_text(key), value)

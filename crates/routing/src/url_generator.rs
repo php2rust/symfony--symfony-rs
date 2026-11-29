@@ -484,7 +484,7 @@ impl UrlGenerator {
 
         // the path segments "." and ".." are interpreted as relative reference when resolving a URI
         // so they are encoded, as they are not used for this purpose here
-        if url.windows(2).any(|w| w == b"/.") {
+        if url.array_windows().any(|w| w == b"/.") {
             url = url
                 .split(|&c| c == b'/')
                 .map(|segment| match segment {

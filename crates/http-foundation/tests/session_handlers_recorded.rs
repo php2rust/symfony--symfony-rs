@@ -554,8 +554,7 @@ fn handler_chains_answer_as_php() -> Result<(), TestError> {
             let expected = strings(&recorded["marshaller"])?;
             let got = marshaller
                 .as_ref()
-                .map(|m| std::mem::take(&mut *lock(&m.calls)))
-                .unwrap_or_default();
+                .map_or_default(|m| std::mem::take(&mut *lock(&m.calls)));
             if expected != got {
                 failures.push(format!(
                     "script {n} op {i} {op}: marshaller calls {expected:?}, got {got:?}"

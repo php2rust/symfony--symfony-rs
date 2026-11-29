@@ -34,14 +34,12 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 fn text(v: &Value) -> String {
     v.as_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 fn list(v: &Value) -> Vec<Value> {
     v.as_array()
-        .map(|a| a.values().cloned().collect())
-        .unwrap_or_default()
+        .map_or_default(|a| a.values().cloned().collect())
 }
 
 fn truthy(v: &Value) -> bool {
@@ -330,7 +328,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, Error> {
 }
 
 fn php_value_bytes(v: &Value) -> Vec<u8> {
-    v.as_string().map(|s| s.to_vec()).unwrap_or_default()
+    v.as_string().map_or_default(|s| s.to_vec())
 }
 
 fn number(v: &Value) -> php_value::Number {

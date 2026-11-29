@@ -91,10 +91,7 @@ impl<'a> XmlDumper<'a> {
         let mut lines = Vec::new();
         for call in method_calls.values() {
             let Value::Array(call) = call else { continue };
-            let method = call
-                .get(&Key::Int(0))
-                .map(to_php_string)
-                .unwrap_or_default();
+            let method = call.get(&Key::Int(0)).map_or_default(to_php_string);
             let returns_clone = call.get(&Key::Int(2)).is_some_and(Value::is_truthy);
             let xml_attr = format!(
                 " method=\"{}\"{}",
@@ -717,10 +714,7 @@ pub(crate) fn class_identical(definition: &Definition, first: Option<&Value>) ->
 
 /// `$callable[1]`.
 fn callable_method(callable: &PhpArray) -> PhpString {
-    callable
-        .get(&Key::Int(1))
-        .map(to_php_string)
-        .unwrap_or_default()
+    callable.get(&Key::Int(1)).map_or_default(to_php_string)
 }
 
 /// PHP truthiness of a string.

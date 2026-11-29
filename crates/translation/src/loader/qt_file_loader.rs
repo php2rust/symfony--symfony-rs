@@ -130,8 +130,7 @@ impl LoaderInterface for QtFileLoader {
                 let first = |name: &str| {
                     dom.get_elements_by_tag_name(message, name)
                         .first()
-                        .map(|&n| dom.text_content(n))
-                        .unwrap_or_default()
+                        .map_or_default(|&n| dom.text_content(n))
                 };
                 let translation = first("translation");
                 if !translation.is_empty() && translation != "0" {

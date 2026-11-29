@@ -204,10 +204,7 @@ pub fn key_bytes(key: &Key) -> Vec<u8> {
 pub fn scalar_bytes(value: &Value) -> Vec<u8> {
     match value {
         Value::Float(f) => float_to_string(*f).into_bytes(),
-        other => other
-            .to_php_string()
-            .map(|s| s.to_vec())
-            .unwrap_or_default(),
+        other => other.to_php_string().map_or_default(|s| s.to_vec()),
     }
 }
 

@@ -243,8 +243,7 @@ impl<'a> YamlDumper<'a> {
                 code.extend(
                     callable
                         .get(&Key::Int(1))
-                        .map(to_php_string)
-                        .unwrap_or_default()
+                        .map_or_default(to_php_string)
                         .as_bytes(),
                 );
                 code.push(b'\n');
@@ -522,10 +521,7 @@ impl<'a> YamlDumper<'a> {
             return Ok(tagged("service", service));
         }
         if let Some(case) = downcast::<EnumCase>(value) {
-            let class = value
-                .as_object()
-                .map(|o| o.class().to_string())
-                .unwrap_or_default();
+            let class = value.as_object().map_or_default(|o| o.class().to_string());
             return Ok(tagged(
                 "php/enum",
                 Value::from(format!("{class}::{}", case.name())),

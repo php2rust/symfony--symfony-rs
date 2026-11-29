@@ -227,8 +227,7 @@ impl ObjectData for DefinitionData {
             Value::Array(
                 self.deprecation
                     .as_ref()
-                    .map(Deprecation::to_array)
-                    .unwrap_or_default(),
+                    .map_or_default(Deprecation::to_array),
             ),
         );
         p.insert("properties", Value::Array(self.properties.clone()));
@@ -275,7 +274,7 @@ fn normalize_callable(value: Value) -> Value {
     match &value {
         Value::String(s) => {
             let bytes = s.as_bytes();
-            if let Some(at) = bytes.windows(2).position(|w| w == b"::") {
+            if let Some(at) = bytes.array_windows().position(|w| w == b"::") {
                 return Value::Array(PhpArray::list([
                     Value::String(PhpString::from(bytes[..at].to_vec())),
                     Value::String(PhpString::from(bytes[at + 2..].to_vec())),

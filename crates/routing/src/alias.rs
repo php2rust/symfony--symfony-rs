@@ -57,7 +57,8 @@ impl Alias {
         if !message.is_empty() {
             // preg_match('#[\r\n]|\*/#', $message)
             let m = message.as_bytes();
-            if m.iter().any(|&c| c == b'\r' || c == b'\n') || m.windows(2).any(|w| w == b"*/") {
+            if m.iter().any(|&c| c == b'\r' || c == b'\n') || m.array_windows().any(|w| w == b"*/")
+            {
                 return Err(Error::new(
                     Class::InvalidArgument,
                     "Invalid characters found in deprecation template.",

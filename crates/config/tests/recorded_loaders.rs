@@ -229,15 +229,12 @@ fn loader_load_exception_messages() {
     report("loader_load", &failures, cases.len());
 
     for case in data["circular"].as_array().expect("circular cases") {
-        let resources: Vec<Vec<u8>> = case["resources"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str())
-                    .map(|s| s.as_bytes().to_vec())
-                    .collect()
-            })
-            .unwrap_or_default();
+        let resources: Vec<Vec<u8>> = case["resources"].as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str())
+                .map(|s| s.as_bytes().to_vec())
+                .collect()
+        });
         let e = file_loader_import_circular_reference_exception(&resources);
         assert_eq!(
             case["message"].as_str().unwrap_or_default(),
@@ -253,15 +250,12 @@ fn file_locator_locate() {
     let cases = data["locate"].as_array().expect("locate cases");
     let mut failures = Vec::new();
     for case in cases {
-        let paths: Vec<String> = case["paths"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str())
-                    .map(|p| root.abs(p))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let paths: Vec<String> = case["paths"].as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str())
+                .map(|p| root.abs(p))
+                .collect()
+        });
         let locator = FileLocator::new(&paths);
         let name = root.abs(case["name"].as_str().unwrap_or_default());
         let current = opt_str(&case["current"]).map(|c| root.abs(&c));

@@ -58,10 +58,7 @@ impl MockLoader {
     }
 
     pub fn loads(&self) -> Vec<Call> {
-        self.load_calls
-            .lock()
-            .map(|c| c.clone())
-            .unwrap_or_default()
+        self.load_calls.lock().map_or_default(|c| c.clone())
     }
 }
 
@@ -113,7 +110,7 @@ impl MockResolver {
     }
 
     pub fn resolves(&self) -> Vec<Call> {
-        self.calls.lock().map(|c| c.clone()).unwrap_or_default()
+        self.calls.lock().map_or_default(|c| c.clone())
     }
 }
 

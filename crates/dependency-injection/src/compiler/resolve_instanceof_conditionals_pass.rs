@@ -132,8 +132,7 @@ fn process_definition(
     }
     let class = class
         .to_php_string_or_stringable()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|s| s.to_string_lossy().into_owned());
 
     let conditionals = merge_conditionals(
         &autoconfigured_instanceof,

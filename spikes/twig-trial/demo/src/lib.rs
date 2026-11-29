@@ -55,9 +55,7 @@ pub mod ext {
     fn key_text(key: &Key) -> String {
         match key.to_value() {
             Value::Int(i) => i.to_string(),
-            other => to_string(&other)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default(),
+            other => to_string(&other).map_or_default(|s| s.to_string_lossy().into_owned()),
         }
     }
 
@@ -347,7 +345,5 @@ pub mod model {
 
 /// Reports a value as Twig would print it, for tests.
 pub fn print(value: &Value) -> String {
-    twig_trial_runtime::to_string(value)
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+    twig_trial_runtime::to_string(value).map_or_default(|s| s.to_string_lossy().into_owned())
 }

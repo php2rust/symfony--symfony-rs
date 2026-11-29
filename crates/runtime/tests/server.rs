@@ -358,11 +358,7 @@ async fn next_piece(body: &mut Body, wait: Duration) -> Result<Option<Vec<u8>>, 
         Err(_) => Err(()),
         Ok(None) => Ok(None),
         Ok(Some(frame)) => Ok(Some(
-            frame
-                .unwrap()
-                .into_data()
-                .map(|d| d.to_vec())
-                .unwrap_or_default(),
+            frame.unwrap().into_data().map_or_default(|d| d.to_vec()),
         )),
     }
 }
