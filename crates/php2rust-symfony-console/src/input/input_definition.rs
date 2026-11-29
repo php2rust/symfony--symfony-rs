@@ -199,8 +199,7 @@ impl InputDefinition {
         let shortcuts: Vec<String> = option
             .get_shortcut()
             .filter(|s| is_truthy(s))
-            .map(|s| s.split('|').map(str::to_owned).collect())
-            .unwrap_or_default();
+            .map_or_default(|s| s.split('|').map(str::to_owned).collect());
         for shortcut in &shortcuts {
             if let Some(owner) = Self::lookup(&self.shortcuts, shortcut)
                 && let Some(existing) = self.options.iter().find(|o| o.get_name() == owner)

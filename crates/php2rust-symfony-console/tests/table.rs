@@ -668,8 +668,8 @@ fn testWithColspanAndMaxWith() -> R {
 fn testVerticalRender() -> R {
     for p in provider("testVerticalRender") {
         let style = p.args.get(3).map_or_else(|| "default".to_owned(), text);
-        let header_title = p.args.get(4).map(text).unwrap_or_default();
-        let footer_title = p.args.get(5).map(text).unwrap_or_default();
+        let header_title = p.args.get(4).map_or_default(text);
+        let footer_title = p.args.get(5).map_or_default(text);
         let mut output = output_stream(false);
         {
             let mut table = Table::new(&mut output);

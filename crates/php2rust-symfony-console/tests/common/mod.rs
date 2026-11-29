@@ -14,8 +14,7 @@ use symfony_console::helper::{
 pub fn text(value: &Value) -> String {
     value
         .as_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 fn property<'a>(properties: &'a PhpArray, name: &str) -> Option<&'a Value> {
@@ -62,7 +61,7 @@ pub fn cell(value: &Value) -> Cell {
         TableCell::separator(&options)
     } else {
         TableCell::with_options(
-            property(&properties, "value").map(text).unwrap_or_default(),
+            property(&properties, "value").map_or_default(text),
             &options,
         )
     };
@@ -98,8 +97,7 @@ pub fn table_row(value: &Value) -> Row {
 pub fn rows(value: &Value) -> Vec<Row> {
     value
         .as_array()
-        .map(|a| a.values().map(table_row).collect())
-        .unwrap_or_default()
+        .map_or_default(|a| a.values().map(table_row).collect())
 }
 
 /// `setHeaders($headers)`: rows of headers when the first is an array.
