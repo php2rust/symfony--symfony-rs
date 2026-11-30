@@ -13,7 +13,7 @@ symfony-deprecation-contracts = { workspace = true }
 # and configuration processing of later slices use the rest.
 symfony-config = { path = "../config" }
 # PSR-11 for ServiceLocator, ContainerBag and ReverseContainer.
-psr-container = { path = "../psr-container" }
+psr-container = { workspace = true }
 # Globals: $_ENV, $_SERVER and getenv() for EnvVarProcessor.
 symfony-dotenv = { path = "../dotenv" }
 # YamlDumper writes through symfony/yaml's Dumper and reads inline

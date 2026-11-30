@@ -24,7 +24,7 @@ Nothing outside those tables is claimed.
 | [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | HttpKernelRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
-| `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [standalone console crate](https://github.com/php2rust/symfony-console-rs) |
+| `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
@@ -33,8 +33,8 @@ Nothing outside those tables is claimed.
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twig-rs](https://github.com/php2rust/twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine-dbal-rs](https://github.com/php2rust/doctrine-dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
-| [`psr-log`](crates/psr-log/README.md) | `psr/log` | The contracts |
-| `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | Moved on November 27 to [php2rust/symfony-deprecation-contracts-rs](https://github.com/php2rust/symfony-deprecation-contracts-rs) (package `php2rust-symfony-deprecation-contracts`), with its history; used here by a git dependency pinned in the root `Cargo.toml` |
+| [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
+| `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](crates/deprecation-contracts) provides the shared handler |
 | `php-value`, `php-dom`, `php-pcre` | — (PHP itself) | PHP values and engine rules, the DOM extension subset, `preg_*` patterns; written from PHP's recorded behaviour, no PHP source. Moved on November 26 to [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-tools) (packages `php2rust-value`, `php2rust-dom`, `php2rust-regex`), used here by a git dependency pinned in the root `Cargo.toml` |
 | [`request-lab`](examples/request-lab/README.md) | — | Independent example application on the ported kernel (RouterListener, ControllerResolver, ArgumentResolver, HttpKernel) through the HTTP adapter |
 
