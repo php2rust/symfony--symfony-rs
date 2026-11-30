@@ -14,7 +14,7 @@ config = ["dep:symfony-config"]
 [dependencies]
 php-pcre = { workspace = true }
 php-value = { workspace = true }
-psr-log = { path = "../psr-log" }
+psr-log = { workspace = true }
 symfony-config = { path = "../config", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }

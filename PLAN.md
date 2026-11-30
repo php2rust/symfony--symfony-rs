@@ -2037,3 +2037,6 @@ Yaml and Dotenv commands. The standalone port contains the same Console
 source as the former workspace crate and shares the existing compatibility
 and deprecation dependencies. Its parity inventory is preserved as a historical snapshot in
 the standalone repository.
+## Repository boundary alignment (November 30, 2026)
+
+The owner chose source-repository boundaries: Symfony components and contracts remain together here, with crates reflecting package boundaries. Console and deprecation contracts return to this workspace; the existing String crate is shared with Console. Their partial port scope remains unchanged. The November 27 extraction decisions below are historical. Update all consumer repositories to the same Git source and revision before completing the migration so shared values and the deprecation handler are not duplicated.

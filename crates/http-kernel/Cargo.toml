@@ -12,8 +12,8 @@ php-value = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-http-foundation = { path = "../http-foundation" }
-psr-container = { path = "../psr-container" }
-psr-log = { path = "../psr-log" }
+psr-container = { workspace = true }
+psr-log = { workspace = true }
 # realpath() for the welcome page.
 symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }

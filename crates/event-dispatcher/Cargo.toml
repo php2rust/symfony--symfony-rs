@@ -13,7 +13,7 @@ debug = ["dep:symfony-stopwatch", "dep:psr-log"]
 [dependencies]
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-stopwatch = { path = "../stopwatch", optional = true }
-psr-log = { path = "../psr-log", optional = true }
+psr-log = { workspace = true, optional = true }
 
 [dev-dependencies]
 # The tests cover the Debug namespace too.

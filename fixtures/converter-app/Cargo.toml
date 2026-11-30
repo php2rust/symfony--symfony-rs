@@ -9,7 +9,7 @@ description = "M1-D converter fixture: hand-authored, generated-code-shaped Rust
 [dependencies]
 axum = "0.8.9"
 php-value = { workspace = true }
-psr-container = { path = "../../crates/psr-container" }
+psr-container = { workspace = true }
 symfony-event-dispatcher = { path = "../../crates/event-dispatcher" }
 symfony-http-foundation = { path = "../../crates/http-foundation" }
 symfony-http-kernel = { path = "../../crates/http-kernel" }

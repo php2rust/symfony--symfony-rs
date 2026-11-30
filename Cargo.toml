@@ -5,8 +5,8 @@ members = [
     "crates/stopwatch",
     "crates/clock",
     "crates/string",
-    "crates/psr-container",
-    "crates/psr-log",
+    "crates/console",
+    "crates/deprecation-contracts",
     "crates/yaml",
     "crates/dotenv",
     "crates/filesystem",
@@ -40,16 +40,16 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
-symfony-console = { package = "php2rust-symfony-console", git = "https://github.com/php2rust/symfony-console-rs", rev = "8a0e6960e5fcc28f822ae9fd8131c5b8e5703085" }
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "4585a15ed0263257317cdf818ebcad7ed7542db8" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "4585a15ed0263257317cdf818ebcad7ed7542db8" }
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "4585a15ed0263257317cdf818ebcad7ed7542db8" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "4585a15ed0263257317cdf818ebcad7ed7542db8" }
-php-iconv = { package = "php2rust-iconv", git = "https://github.com/php2rust/compatibility-tools", rev = "4585a15ed0263257317cdf818ebcad7ed7542db8" }
-# symfony/deprecation-contracts (`trigger_deprecation()`), in its own
-# repository since November 27. Twig and the other ports use the same git
-# source, so that one deprecation handler sees every deprecation.
-symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", git = "https://github.com/php2rust/symfony-deprecation-contracts-rs", rev = "2089fa1b805329c4e5f0794d51521b5df0a4528c" }
+psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "8228384a17e6e7b32ba5b68792a618238f71ddda" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "ce0a6e50bc5b3ba58459c8e9014ec09e4095d69f" }
+symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+php-iconv = { package = "php2rust-iconv", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+# symfony/deprecation-contracts: local workspace crate.
+symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 
 # Lints for every member that sets `[lints] workspace = true`. Members opt in
 # one at a time, once they pass with `-D warnings`; see PLAN.md
