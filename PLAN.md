@@ -1,7 +1,7 @@
 # symfony-rs plan
 
 This is the maintained runtime plan. The demo keeps a dated snapshot in
-`../symfony-demo-rs/docs/runtime-plan.md`. Paths in "Existing demo code to
+`../symfony--demo-rs/docs/runtime-plan.md`. Paths in "Existing demo code to
 promote" are in symfony-demo-rs. Dependency staging was revised with the
 owner's approval on November 19, 2026; new gates remain pending until proven.
 
