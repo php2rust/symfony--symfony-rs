@@ -75,7 +75,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=ebdd1072a1422d4de2bc10c90e17e18ea44d9171#ebdd1072a1422d4de2bc10c90e17e18ea44d9171"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=ef5903a32e4c895fc8ce210a7f713f05e75d02c6#ef5903a32e4c895fc8ce210a7f713f05e75d02c6"
 dependencies = [
  "fancy-regex",
 ]
@@ -111,7 +111,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=ebdd1072a1422d4de2bc10c90e17e18ea44d9171#ebdd1072a1422d4de2bc10c90e17e18ea44d9171"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=ef5903a32e4c895fc8ce210a7f713f05e75d02c6#ef5903a32e4c895fc8ce210a7f713f05e75d02c6"
 dependencies = [
  "serde_json",
 ]
