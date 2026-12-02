@@ -97,6 +97,7 @@ await_holding_lock = "deny"
 # Lints left off are listed below with their hit counts.
 significant_drop_in_scrutinee = "warn"  # no lock guard lives across a match
 tuple_array_conversions = "warn"  # From<[T; N]> for tuples
+single_option_map = "warn"  # map at the call site
 
 # Code organization
 # #dont-use-glob-imports
