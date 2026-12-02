@@ -1265,10 +1265,11 @@ impl ContentLoader {
                 };
 
                 let mut env_expr = Value::String(env_expr.clone());
-                match lock(fl.container())
+                // The container lock is released before the match.
+                let resolved = lock(fl.container())
                     .get_parameter_bag()
-                    .resolve_value(&env_expr, &[])
-                {
+                    .resolve_value(&env_expr, &[]);
+                match resolved {
                     Ok(resolved) => env_expr = resolved,
                     Err(e) if e.is(&ErrorKind::ParameterNotFound) => {}
                     Err(e) => return Err(cfg(e)),

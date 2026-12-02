@@ -93,6 +93,10 @@ print_stdout = "warn"
 # Converter contract 0.1, section 3: never hold a lock across `.await`.
 await_holding_lock = "deny"
 
+# clippy::nursery, enabled lint by lint (each needed fixes or had no hits).
+# Lints left off are listed below with their hit counts.
+significant_drop_in_scrutinee = "warn"  # no lock guard lives across a match
+
 # Code organization
 # #dont-use-glob-imports
 wildcard_imports = "warn"
