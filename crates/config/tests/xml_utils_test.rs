@@ -16,6 +16,10 @@
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
+#[expect(
+    clippy::disallowed_types,
+    reason = "the mock and the test both read the call count"
+)]
 use std::rc::Rc;
 
 use common::{TestResult, expect_exception};
@@ -50,9 +54,17 @@ fn expect_invalid_argument(result: Result<Document, Error>, contains: &str) {
 }
 
 /// How many times a mocked method was called.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the mock and the test both read the call count"
+)]
 type Calls = Rc<Cell<usize>>;
 
 /// A mocked `Validator::validate()` returning `results` in turn.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the mock and the test both read the call count"
+)]
 fn validator(results: Vec<bool>) -> (Validate, Calls) {
     let calls = Rc::new(Cell::new(0));
     let counter = calls.clone();

@@ -213,6 +213,10 @@ impl FileLoader {
     /// `glob($pattern, $recursive, &$resource, $ignoreErrors,
     /// $forExclusion, $excluded)`: the paths found, and what upstream
     /// assigns to `$resource`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn glob(
         &self,
         pattern: &[u8],

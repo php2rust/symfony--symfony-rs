@@ -20,6 +20,10 @@ use crate::exception::{ErrorKind, Result};
 
 /// `ResolveParameterPlaceHoldersPass`.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ResolveParameterPlaceHoldersPass {
     state: RecursivePassState,
     resolve_arrays: bool,
@@ -76,6 +80,10 @@ impl ResolveParameterPlaceHoldersPass {
         "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveParameterPlaceHoldersPass";
 
     /// `new ResolveParameterPlaceHoldersPass($resolveArrays, $throwOnResolveException)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn new(resolve_arrays: bool, throw_on_resolve_exception: bool) -> Self {
         Self {
             state: RecursivePassState::default(),

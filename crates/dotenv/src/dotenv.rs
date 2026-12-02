@@ -188,6 +188,10 @@ fn to_int(value: &Value) -> i64 {
 
 /// Manages .env files.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Dotenv {
     env_key: String,
     debug_key: String,
@@ -1306,6 +1310,10 @@ impl Dotenv {
 
 /// A `$` variable reference found by [`Dotenv::variable_at`].
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct Variable {
     start: usize,
     end: usize,

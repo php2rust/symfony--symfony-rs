@@ -123,7 +123,7 @@ impl InlineServiceDefinitionsPass {
                     self.connected_ids.insert(id.clone());
                 }
                 if referenced {
-                    self.state.current_id = Some(id.clone());
+                    self.state.current_id = Some(id);
                     self.process_value(container, definition.to_value(), true)?;
                 }
             }

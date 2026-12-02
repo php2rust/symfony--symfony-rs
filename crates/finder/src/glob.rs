@@ -16,6 +16,10 @@ impl Glob {
     /// `Glob::toRegex($glob, $strictLeadingDot, $strictWildcardSlash,
     /// $delimiter)`; an empty delimiter is `''`.
     #[expect(clippy::too_many_lines, reason = "one loop, as upstream's toRegex()")]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn to_regex(
         glob: &[u8],
         strict_leading_dot: bool,

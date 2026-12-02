@@ -50,6 +50,10 @@ use crate::syntax_error::{Class, Error};
 
 /// A node of the AST.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::enum_variant_names,
+    reason = "variants mirror upstream's class names"
+)]
 pub enum Node {
     /// The `Node` class itself: a list of nodes.
     Node(Vec<Node>),

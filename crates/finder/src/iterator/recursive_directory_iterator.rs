@@ -18,6 +18,10 @@ use crate::spl_file_info::SplFileInfo;
 
 /// The `\FilesystemIterator` flags Finder passes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Flags {
     pub follow_symlinks: bool,
     pub unix_paths: bool,

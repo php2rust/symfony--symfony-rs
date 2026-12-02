@@ -346,6 +346,10 @@ impl<'a> Table<'a> {
 
     /// `appendRow($row)`: needs a `ConsoleSectionOutput`, which is not
     /// ported, so it is always refused as PHP refuses another output.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn append_row(&mut self, _row: Row) -> Result<&mut Self> {
         Err(ConsoleError::Runtime(
             "Output should be an instance of \"Symfony\\Component\\Console\\Output\\ConsoleSectionOutput\" when calling \"Symfony\\Component\\Console\\Helper\\Table::appendRow\".".to_owned(),

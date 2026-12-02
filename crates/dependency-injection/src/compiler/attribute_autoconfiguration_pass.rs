@@ -276,7 +276,7 @@ impl AbstractRecursivePass for AttributeAutoconfigurationPass {
                 )?;
 
                 let function = crate::class_metadata::FunctionReflector::Method {
-                    class: declaring.clone(),
+                    class: declaring,
                     method: method.clone(),
                 };
                 for parameter in &method.parameters {

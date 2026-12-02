@@ -30,8 +30,16 @@ pub const INTL_DOMAIN_SUFFIX: &str = "+intl-icu";
 
 /// `MessageCatalogue`.
 #[derive(Clone)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "catalogues and resources are PHP objects shared by handle"
+)]
 pub struct MessageCatalogue(Rc<RefCell<Inner>>);
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "catalogues and resources are PHP objects shared by handle"
+)]
 struct Inner {
     locale: PhpString,
     messages: PhpArray,
@@ -114,6 +122,10 @@ fn message_string(value: &Value) -> PhpString {
 
 impl MessageCatalogue {
     /// `new MessageCatalogue($locale, $messages)`: messages by domain.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "catalogues and resources are PHP objects shared by handle"
+    )]
     pub fn new(locale: impl Into<PhpString>, messages: PhpArray) -> Self {
         Self(Rc::new(RefCell::new(Inner {
             locale: locale.into(),
@@ -326,6 +338,10 @@ impl MessageCatalogue {
         }
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "catalogues and resources are PHP objects shared by handle"
+    )]
     pub fn add_fallback_catalogue(&self, catalogue: &MessageCatalogue) -> Result<(), Error> {
         let circular = || {
             let mut message =
@@ -370,6 +386,10 @@ impl MessageCatalogue {
         self.0.borrow().fallback.clone()
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "catalogues and resources are PHP objects shared by handle"
+    )]
     pub fn get_resources(&self) -> Vec<Rc<dyn ResourceInterface>> {
         self.0
             .borrow()
@@ -381,6 +401,10 @@ impl MessageCatalogue {
 
     /// `addResource()`: keyed by `__toString()`; adding one with the same
     /// text replaces it in place.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "catalogues and resources are PHP objects shared by handle"
+    )]
     pub fn add_resource(&self, resource: Rc<dyn ResourceInterface>) {
         let key = resource.to_string();
         let mut inner = self.0.borrow_mut();

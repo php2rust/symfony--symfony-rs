@@ -1781,6 +1781,10 @@ impl AutowirePass {
         clippy::too_many_lines,
         reason = "upstream's state; one upstream method"
     )]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn autowire_calls(
         &mut self,
         container: &mut ContainerBuilder,
@@ -2064,10 +2068,10 @@ impl AutowirePass {
                                     continue;
                                 }
                                 arguments.insert(
-                                    idx.clone(),
+                                    idx,
                                     Value::from(EnvClosureArgument::new(
-                                        resolved.clone(),
-                                        default.clone(),
+                                        resolved,
+                                        default,
                                         t == "Stringable",
                                     )?),
                                 );
@@ -2082,7 +2086,7 @@ impl AutowirePass {
                         InvalidBehavior::Exception
                     };
                     let mut attribute_list = vec![attribute.clone()];
-                    attribute_list.extend(target.clone());
+                    attribute_list.extend(target);
                     let typed_reference = Reference::typed(
                         if type_.is_empty() {
                             "?"
@@ -2095,7 +2099,7 @@ impl AutowirePass {
                             type_.as_str()
                         },
                         invalid_behavior,
-                        Some(name.clone()),
+                        Some(name),
                         PhpArray::list(attribute_list),
                     );
                     let mut value =
@@ -2106,7 +2110,7 @@ impl AutowirePass {
                                     return Err(Error::autowiring_failed(current_id, e.message())
                                         .with_previous(e));
                                 };
-                                arguments.insert(idx.clone(), marker(default, names_id));
+                                arguments.insert(idx, marker(default, names_id));
                                 continue 'params;
                             }
                             Err(e) => return Err(e),
@@ -2131,13 +2135,13 @@ impl AutowirePass {
                             value = self.get_value(container, &ctx)?;
                         }
                         let Some(reference) = Reference::from_value(&value).cloned() else {
-                            arguments.insert(idx.clone(), value);
+                            arguments.insert(idx, value);
                             continue 'params;
                         };
                         if reference.invalid_behavior() != InvalidBehavior::Exception
                             && !container.has(reference.id())
                         {
-                            arguments.insert(idx.clone(), value);
+                            arguments.insert(idx, value);
                             continue 'params;
                         }
                         let lazy_list: Vec<String> = match &lazy {
@@ -2158,7 +2162,7 @@ impl AutowirePass {
                             && container.has(reference.id())
                             && container.find_definition(reference.id())?.is_lazy()
                         {
-                            arguments.insert(idx.clone(), value);
+                            arguments.insert(idx, value);
                             continue 'params;
                         }
                         let proxy_type = if lazy_list.is_empty() {
@@ -2201,7 +2205,7 @@ impl AutowirePass {
                         container.set_definition(&id, definition)?;
                         value = Value::from(Reference::new(id));
                     }
-                    arguments.insert(idx.clone(), value);
+                    arguments.insert(idx, value);
                     continue 'params;
                 }
 
@@ -2212,7 +2216,7 @@ impl AutowirePass {
                 {
                     let decorated = object(AUTOWIRE_DECORATED, PhpArray::new());
                     let value = self.process_value(container, decorated, false)?;
-                    arguments.insert(idx.clone(), value);
+                    arguments.insert(idx, value);
                     continue 'params;
                 }
             }
@@ -2249,7 +2253,7 @@ impl AutowirePass {
 
                 // specifically pass the default value
                 arguments.insert(
-                    idx.clone(),
+                    idx,
                     marker(
                         container.get_parameter_bag().escape_value(default),
                         names_id,
@@ -2284,7 +2288,7 @@ impl AutowirePass {
                             generation: self.generation,
                             position,
                         },
-                        key: idx.clone(),
+                        key: idx,
                         get_value: ctx,
                     });
                     continue;

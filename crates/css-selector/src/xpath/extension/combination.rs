@@ -3,6 +3,10 @@
 //! Upstream: symfony/css-selector XPath/Extension/CombinationExtension.php
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::{CombinationTranslator, ExtensionInterface, entry};
@@ -44,6 +48,10 @@ impl CombinationExtension {
 }
 
 impl ExtensionInterface for CombinationExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_combination_translators(&self) -> Vec<(Vec<u8>, CombinationTranslator)> {
         vec![
             entry(" ", Rc::new(|x, c| Ok(Self::translate_descendant(x, c)))),

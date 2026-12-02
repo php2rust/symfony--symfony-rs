@@ -27,6 +27,10 @@ pub struct ListenerInfo {
 }
 
 #[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct State {
     called: bool,
     stopped_propagation: bool,

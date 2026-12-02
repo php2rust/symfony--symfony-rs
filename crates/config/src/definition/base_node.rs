@@ -61,6 +61,10 @@ pub(crate) struct Inner {
 
 /// `BaseNode`'s properties.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct Base {
     pub(crate) name: PhpString,
     pub(crate) parent: Option<Node>,

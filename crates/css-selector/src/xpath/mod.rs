@@ -8,6 +8,10 @@ pub mod extension;
 mod xpath_expr;
 
 use std::collections::HashMap;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use extension::{
@@ -36,6 +40,10 @@ pub trait TranslatorInterface {
 /// The default prefix of [`TranslatorInterface::css_to_xpath`].
 pub const DEFAULT_PREFIX: &[u8] = b"descendant-or-self::";
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub struct Translator {
     main_parser: Box<dyn ParserInterface>,
     shortcut_parsers: Vec<Box<dyn ParserInterface>>,
@@ -104,6 +112,10 @@ impl Translator {
         cat(&[b"concat(", &parts.join(&b", "[..]), b")"])
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     pub fn register_extension(
         &mut self,
         extension: impl ExtensionInterface + 'static,

@@ -397,6 +397,11 @@ impl EnglishInflector {
     }
 
     /// `singularize()`, which cannot fail.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn singular_forms(&self, plural: &[u8]) -> Vec<Vec<u8>> {
         // Check if the word is one which is not inflected, return early if so
         if is_uninflected(plural) {
@@ -407,6 +412,11 @@ impl EnglishInflector {
     }
 
     /// `pluralize()`, which cannot fail.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn plural_forms(&self, singular: &[u8]) -> Vec<Vec<u8>> {
         // Check if the word is one which is not inflected, return early if so
         if is_uninflected(singular) {

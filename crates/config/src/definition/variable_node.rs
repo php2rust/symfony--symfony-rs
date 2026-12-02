@@ -29,6 +29,10 @@ pub enum DefaultValue {
 
 /// `VariableNode`'s properties.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct VariableData {
     pub(crate) default_value_set: bool,
     pub(crate) default_value: DefaultValue,

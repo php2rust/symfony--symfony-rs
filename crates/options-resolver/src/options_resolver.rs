@@ -470,6 +470,10 @@ impl<V> Map<V> {
 
 /// The resolver's properties.
 #[derive(Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct State {
     pub(crate) defined: Map<()>,
     pub(crate) defaults: PhpArray,
@@ -1521,6 +1525,10 @@ impl OptionsResolver {
     }
 
     /// `$options[$option] = $value`: not supported.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn offset_set(&self, _option: impl Into<Key>, _value: Value) -> Result<(), Error> {
         Err(Error::new(
             Class::Access,
@@ -1529,6 +1537,10 @@ impl OptionsResolver {
     }
 
     /// `unset($options[$option])`: not supported.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn offset_unset(&self, _option: impl Into<Key>) -> Result<(), Error> {
         Err(Error::new(
             Class::Access,

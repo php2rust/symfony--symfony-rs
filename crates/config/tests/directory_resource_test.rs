@@ -172,7 +172,7 @@ fn testIsFreshCreateFileInSubdirectory() -> TestResult {
         "->isFresh() returns true if an unmodified subdirectory exists"
     );
 
-    let mut file = subdirectory.clone();
+    let mut file = subdirectory;
     file.extend_from_slice(b"/newfile.xml");
     touch(&file, Some(time() + 20));
     assert!(

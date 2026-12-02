@@ -400,6 +400,10 @@ fn format_error(class: &str, message: impl Into<Vec<u8>>) -> crate::Error {
 )]
 #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
 pub fn sprintf(format: &[u8], args: &[Value]) -> Result<Vec<u8>, crate::Error> {
+    #[expect(
+        clippy::struct_excessive_bools,
+        reason = "mirrors the upstream PHP class's bool properties"
+    )]
     struct Spec {
         arg: usize,
         left: bool,

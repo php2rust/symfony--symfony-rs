@@ -266,7 +266,7 @@ fn provideOptions() -> Result<Vec<OptionsCase>, ConsoleError> {
                 opt("foo", Some("f"), None)?,
                 opt("bar", Some("b"), Some(VALUE_OPTIONAL))?,
             ],
-            params(vec![("foo", t.clone()), ("bar", s("bar"))]),
+            params(vec![("foo", t), ("bar", s("bar"))]),
             "->parse() parses short options when they are aggregated as a single one and the last one has an optional value with no separator",
         ),
         (

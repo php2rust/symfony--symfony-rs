@@ -129,6 +129,10 @@ impl UnicodeString {
     }
 
     /// `ascii($rules)`: needs ICU's transliterators; refused.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn ascii(&self) -> Result<Self> {
         Err(Error::Unsupported(
             "ascii() needs ICU transliterators".into(),

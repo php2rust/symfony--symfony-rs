@@ -22,6 +22,10 @@ const TAGGED_ITERATOR: &str =
 
 /// The fields `TaggedIteratorArgument` adds.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct TaggedData {
     pub tag: String,
     pub index_attribute: Option<String>,
@@ -131,6 +135,10 @@ impl IteratorArgument {
 
     /// `new TaggedIteratorArgument($tag, $indexAttribute, $needsIndexes,
     /// $exclude, $excludeSelf)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn tagged(
         tag: &str,
         index_attribute: Option<&str>,
@@ -153,6 +161,10 @@ impl IteratorArgument {
     /// $indexAttribute, $defaultIndexMethod, $needsIndexes,
     /// $defaultPriorityMethod, $exclude, $excludeSelf)`, which triggers a
     /// deprecation.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn tagged_legacy(
         tag: &str,
         index_attribute: Option<&str>,
@@ -178,6 +190,10 @@ impl IteratorArgument {
         )
     }
 
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn build(
         tag: &str,
         index_attribute: Option<&str>,

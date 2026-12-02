@@ -77,10 +77,8 @@ fn project() -> Project {
     let foo_baz = std_class();
     let internal = std_class();
 
-    let get_internal_service = {
-        let internal = internal.clone();
-        move |c: &Container| c.store_private("internal", internal.clone())
-    };
+    let get_internal_service =
+        { move |c: &Container| c.store_private("internal", internal.clone()) };
 
     let class = ContainerClass {
         class: Some(

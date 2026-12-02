@@ -223,6 +223,10 @@ fn push_unique(list: &mut Vec<String>, item: &str) {
 }
 
 /// `ContainerBuilder`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ContainerBuilder {
     // Container
     parameter_bag: ParameterBag,
@@ -1606,7 +1610,7 @@ impl ContainerBuilder {
                         }
                         other => {
                             let shown = self.resolve_env_placeholders(
-                                Value::String(current.clone()),
+                                Value::String(current),
                                 &EnvFormat::Placeholder,
                                 None,
                             )?;

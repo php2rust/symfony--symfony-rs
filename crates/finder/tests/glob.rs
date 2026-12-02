@@ -14,6 +14,10 @@ fn to_regex(glob: &str) -> String {
     to_regex_with(glob, true, true, Some(b'#'))
 }
 
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "forwards Glob::toRegex()'s flags"
+)]
 fn to_regex_with(glob: &str, dot: bool, slash: bool, delimiter: Option<u8>) -> String {
     String::from_utf8_lossy(&Glob::to_regex(glob.as_bytes(), dot, slash, delimiter)).into_owned()
 }

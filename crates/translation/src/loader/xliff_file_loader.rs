@@ -30,6 +30,10 @@
 //!
 //! Upstream: symfony/translation Loader/XliffFileLoader.php Loader/LoaderInterface.php
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 use std::rc::Rc;
 
 use php_dom::{Document, NodeId, NodeType};
@@ -64,6 +68,10 @@ pub trait LoaderInterface {
 pub struct XliffFileLoader;
 
 impl LoaderInterface for XliffFileLoader {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "resources are shared between catalogues, as PHP objects are"
+    )]
     fn load(
         &self,
         resource: &[u8],

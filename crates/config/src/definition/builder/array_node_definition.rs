@@ -730,7 +730,6 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
 
     let mut normalized_types: Vec<Option<ExprType>> = array
         .allowed_types
-        .clone()
         .unwrap_or_default()
         .into_iter()
         .map(Some)

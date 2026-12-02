@@ -80,6 +80,10 @@ impl<'a> SymfonyStyle<'a> {
     }
 
     /// `block($messages, $type, $style, $prefix, $padding, $escape)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn block(
         &mut self,
         messages: &[&str],
@@ -219,6 +223,10 @@ impl<'a> SymfonyStyle<'a> {
     }
 
     /// `outlineBlock($messages, $type, $style, $padding, $escape)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn outline_block(
         &mut self,
         messages: &[&str],
@@ -411,6 +419,10 @@ impl<'a> SymfonyStyle<'a> {
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn create_block(
         &mut self,
         messages: &[&str],
@@ -494,6 +506,10 @@ impl<'a> SymfonyStyle<'a> {
         clippy::cast_possible_wrap,
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
     )]
     fn create_outline_block(
         &mut self,

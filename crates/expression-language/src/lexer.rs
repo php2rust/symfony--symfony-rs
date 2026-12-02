@@ -135,6 +135,11 @@ impl Lexer {
 
     /// `tokenize($expression)`.
     #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn tokenize(&self, expression: impl AsRef<[u8]>) -> Result<TokenStream, Error> {
         let expression: Vec<u8> = expression
             .as_ref()

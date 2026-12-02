@@ -26,6 +26,10 @@ use crate::runtime::framework_bundle::{REDIRECT_CONTROLLER, RedirectController};
 
 /// `%app.greeting%`, `%app.max_length%`, `%app.tags%` (config/services.yaml).
 #[derive(Debug)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "field names mirror upstream's names"
+)]
 pub struct Parameters {
     pub app_greeting: PhpString,
     pub app_max_length: i64,
@@ -59,6 +63,10 @@ impl Container {
 
     /// `Fixture\EventSubscriber\ErrorSubscriber`: stateless, so
     /// application-scoped; added to the dispatcher when the kernel is built.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn error_subscriber(&self) -> ErrorSubscriber {
         ErrorSubscriber
     }

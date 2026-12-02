@@ -18,11 +18,21 @@ impl FormatterHelper {
     }
 
     /// `formatSection($section, $message, $style)`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn format_section(&self, section: &str, message: &str, style: &str) -> String {
         format!("<{style}>[{section}]</{style}> {message}")
     }
 
     /// `formatBlock($messages, $style, $large)`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn format_block(&self, messages: &[&str], style: &str, large: bool) -> String {
         let mut len = 0;
         let mut lines = Vec::with_capacity(messages.len());
@@ -61,6 +71,11 @@ impl FormatterHelper {
     #[expect(
         clippy::cast_possible_wrap,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
     )]
     pub fn truncate(&self, message: &str, length: i64, suffix: &str) -> String {
         let computed_length = length - Helper::width(suffix) as i64;

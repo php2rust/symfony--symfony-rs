@@ -44,7 +44,7 @@ fn testImportWithFileLocatorDelegation() -> TestResult {
 
     let loader_resolver = LoaderResolver::new(vec![
         file_loader.clone() as Arc<dyn LoaderInterface>,
-        additional_loader.clone(),
+        additional_loader,
     ]);
     file_loader.set_resolver(loader_resolver);
 

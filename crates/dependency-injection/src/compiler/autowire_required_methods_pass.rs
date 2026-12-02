@@ -223,7 +223,7 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
                 continue;
             }
 
-            let mut r = (declaring, method.clone());
+            let mut r = (declaring, method);
             loop {
                 if r.1
                     .attributes

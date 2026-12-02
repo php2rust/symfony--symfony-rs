@@ -371,11 +371,11 @@ fn replay() -> Vec<(String, Outcome)> {
         case(&format!("fromCallable {name}"), outcome(Err(e)));
     }
     // A Closure first, or more than two items, passes the check.
-    assert!(LazyString::check_callable_array(&list(vec![closure.clone()]), false).is_ok());
+    assert!(LazyString::check_callable_array(&list(vec![closure]), false).is_ok());
     assert!(LazyString::check_callable_array(&list(vec![Value::from(1); 3]), false).is_ok());
 
     let count = Arc::new(AtomicI64::new(0));
-    let c = count.clone();
+    let c = count;
     let memo = LazyString::from_callable(
         Callable::new("{closure}", move |_| {
             Ok(Returned::from(format!(
@@ -388,7 +388,7 @@ fn replay() -> Vec<(String, Outcome)> {
     case("memoized first", cast(&memo));
     case("memoized second", cast(&memo));
     let tries = Arc::new(AtomicI64::new(0));
-    let t = tries.clone();
+    let t = tries;
     let retry = LazyString::from_callable(
         Callable::new("{closure}", move |_| {
             let n = t.fetch_add(1, Ordering::SeqCst) + 1;

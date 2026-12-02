@@ -69,6 +69,10 @@ impl OutputWrapper {
     }
 
     /// `wrap($text, $width, $break)`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn wrap(&self, text: &str, width: i64, break_: &str) -> Result<String> {
         if width == 0 {
             return Ok(text.to_owned());

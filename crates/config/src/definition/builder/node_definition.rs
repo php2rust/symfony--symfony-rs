@@ -496,6 +496,10 @@ pub(crate) struct EnumState {
 }
 
 /// `NodeDefinition`'s properties, and those of its subclasses.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct State {
     pub(crate) class: DefClass,
     pub(crate) name: Option<PhpString>,

@@ -158,6 +158,10 @@ pub fn classes() -> ResourceClasses {
 /// `createMock(ResourceCheckerInterface::class)` with `willReturn()`
 /// answers (PHPUnit's `false` for a stub), counting the calls.
 #[derive(Debug, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a mock's configured answers, as upstream's test sets them"
+)]
 pub struct MockChecker {
     pub supports: bool,
     pub fresh: bool,
@@ -171,6 +175,10 @@ impl MockChecker {
         Arc::new(Self::default())
     }
 
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "a mock's configured answers, as upstream's test sets them"
+    )]
     pub fn returning(supports: bool, fresh: bool) -> Arc<Self> {
         Arc::new(Self {
             supports,

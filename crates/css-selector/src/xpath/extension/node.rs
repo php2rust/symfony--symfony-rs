@@ -7,6 +7,10 @@
 
 use std::any::Any;
 use std::cell::Cell;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::{ExtensionInterface, NodeTranslator, entry, with_condition};
@@ -19,6 +23,10 @@ use crate::php::{cat, strtolower, substr, truthy};
 use crate::xpath::{Translator, XPathExpr};
 
 #[derive(Debug, Clone, Default)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub struct NodeExtension {
     flags: Rc<Cell<u32>>,
 }
@@ -41,6 +49,10 @@ impl NodeExtension {
     pub const ATTRIBUTE_NAME_IN_LOWER_CASE: u32 = 2;
     pub const ATTRIBUTE_VALUE_IN_LOWER_CASE: u32 = 4;
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     pub fn new(flags: u32) -> Self {
         Self {
             flags: Rc::new(Cell::new(flags)),
@@ -61,6 +73,10 @@ impl NodeExtension {
         self.flags.get() & flag != 0
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_selector(
         &self,
         node: &SelectorNode,
@@ -69,6 +85,10 @@ impl NodeExtension {
         translator.node_to_xpath(node.get_tree())
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_combined_selector(
         &self,
         node: &CombinedSelectorNode,
@@ -81,6 +101,10 @@ impl NodeExtension {
         )
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_negation(
         &self,
         node: &NegationNode,
@@ -124,6 +148,10 @@ impl NodeExtension {
         Ok(xpath)
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_function(
         &self,
         node: &FunctionNode,
@@ -133,6 +161,10 @@ impl NodeExtension {
         translator.add_function(xpath, node)
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_pseudo(
         &self,
         node: &PseudoNode,
@@ -174,6 +206,10 @@ impl NodeExtension {
         translator.add_attribute_matching(xpath, node.get_operator(), &attribute, value.as_deref())
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_class(
         &self,
         node: &ClassNode,
@@ -183,6 +219,10 @@ impl NodeExtension {
         translator.add_attribute_matching(xpath, b"~=", b"@class", Some(node.get_name()))
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_hash(
         &self,
         node: &HashNode,
@@ -218,6 +258,10 @@ impl NodeExtension {
         xpath
     }
 
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn translate_relation(
         &self,
         node: &RelationNode,
@@ -263,6 +307,10 @@ macro_rules! node_translator {
 }
 
 impl ExtensionInterface for NodeExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_node_translators(&self) -> Vec<(Vec<u8>, NodeTranslator)> {
         let matching = {
             let ext = self.clone();

@@ -377,6 +377,10 @@ fn char_class(chars: &[u8]) -> Result<Vec<(u32, u32)>> {
 
 /// `trim()`, `trimStart()` and `trimEnd()`: `preg_replace()` of runs of the
 /// listed code points at either end.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub(crate) fn trim<S: AbstractString>(
     s: &S,
     chars: Option<&[u8]>,

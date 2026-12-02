@@ -13,6 +13,10 @@ mod pseudo_class;
 mod relation;
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 pub use attribute_matching::AttributeMatchingExtension;
@@ -28,12 +32,32 @@ use crate::exception::Exception;
 use crate::node::{FunctionNode, Node};
 
 /// Receives the node and the translator.
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub type NodeTranslator = Rc<dyn Fn(&Node, &Translator) -> Result<XPathExpr, Exception>>;
 /// Receives the left and the right expression.
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub type CombinationTranslator = Rc<dyn Fn(XPathExpr, XPathExpr) -> Result<XPathExpr, Exception>>;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub type FunctionTranslator = Rc<dyn Fn(XPathExpr, &FunctionNode) -> Result<XPathExpr, Exception>>;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub type PseudoClassTranslator = Rc<dyn Fn(XPathExpr) -> Result<XPathExpr, Exception>>;
 /// Receives the expression, the attribute expression and the value.
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 pub type AttributeMatchingTranslator =
     Rc<dyn Fn(XPathExpr, &[u8], Option<&[u8]>) -> Result<XPathExpr, Exception>>;
 

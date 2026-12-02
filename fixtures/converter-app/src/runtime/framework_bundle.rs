@@ -104,6 +104,10 @@ impl PhpObject for RedirectController {
 }
 
 /// The arguments of `urlRedirectAction()`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct UrlRedirect {
     path: PhpString,
     permanent: bool,

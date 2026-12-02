@@ -4,6 +4,10 @@
 //!
 //! Upstream: symfony/translation Tests/MessageCatalogueTest.php
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 use std::rc::Rc;
 
 use php_value::{Key, PhpArray, Value};
@@ -28,10 +32,18 @@ impl ResourceInterface for Stub {
     }
 }
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 fn stub(text: &'static str) -> Rc<dyn ResourceInterface> {
     Rc::new(Stub(text))
 }
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 fn texts(resources: &[Rc<dyn ResourceInterface>]) -> Vec<String> {
     resources
         .iter()
@@ -246,6 +258,10 @@ fn testReplace() {
 }
 
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 fn testAddCatalogue() {
     let r = stub("r");
     let r1 = stub("r1");
@@ -344,6 +360,10 @@ fn testAddCatalogueWhenLocaleIsNotTheSameAsTheCurrentOne() {
 }
 
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 fn testGetAddResource() {
     let catalogue = MessageCatalogue::new("en", PhpArray::new());
     let r = stub("r");

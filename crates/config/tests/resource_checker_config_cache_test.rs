@@ -112,7 +112,7 @@ fn testCacheIsNotFreshWhenUnserializeFails() -> TestResult {
         Some(&[Arc::new(resource) as Arc<dyn ResourceInterface>]),
     )?;
 
-    let mut meta_file = files.cache_file.clone();
+    let mut meta_file = files.cache_file;
     meta_file.extend_from_slice(b".meta");
     let content = text(&read(&meta_file)).replace("FileResource", "ClassNotHere");
     std::fs::write(common::fs::os(&meta_file), content)?;
@@ -140,7 +140,7 @@ fn testCacheIsNotFreshIfNotExistsMetaFile() -> TestResult {
         Some(&[Arc::new(resource) as Arc<dyn ResourceInterface>]),
     )?;
 
-    let mut meta_file = files.cache_file.clone();
+    let mut meta_file = files.cache_file;
     meta_file.extend_from_slice(b".meta");
     unlink(&meta_file);
 
@@ -170,7 +170,7 @@ fn testCacheWithCustomMetaFile() -> TestResult {
 
     assert_ne!(read(&files.meta_file), b"");
 
-    let mut json_file = files.meta_file.clone();
+    let mut json_file = files.meta_file;
     json_file.extend_from_slice(b".json");
     assert_eq!(
         text(&read(&json_file)),
@@ -189,7 +189,7 @@ fn testCacheWithResourceWithLongPropertyId() -> TestResult {
         Some(&[Arc::new(LongNameResource::new(&file)) as Arc<dyn ResourceInterface>]),
     )?;
 
-    let mut meta_file = files.cache_file.clone();
+    let mut meta_file = files.cache_file;
     meta_file.extend_from_slice(b".meta");
     assert_ne!(read(&meta_file), b"");
 

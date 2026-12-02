@@ -389,6 +389,10 @@ pub fn charmask(chars: &[u8]) -> [bool; 256] {
 
 /// `trim($s, $chars)` (`ltrim()` with `right` false, `rtrim()` with `left`
 /// false).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub fn trim(s: &[u8], chars: &[u8], left: bool, right: bool) -> Vec<u8> {
     let mask = charmask(chars);
     let mut from = 0;

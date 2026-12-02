@@ -170,6 +170,10 @@ impl Parser {
         Ok(selectors)
     }
 
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn parser_selector_node(
         &self,
         stream: &mut TokenStream,
@@ -257,6 +261,10 @@ impl Parser {
     /// Parses the next simple selector (hash, class, pseudo, negation);
     /// returns it with its pseudo-element.
     #[expect(clippy::too_many_lines, reason = "one parser function, as upstream's")]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn parse_simple_selector(
         &self,
         stream: &mut TokenStream,

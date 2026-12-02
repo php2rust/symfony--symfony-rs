@@ -53,6 +53,11 @@ impl Terminal {
         COLOR_MODE.set(mode);
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_width(&self) -> i64 {
         if let Some(width) = getenv("COLUMNS") {
             return int_cast(&width);
@@ -60,6 +65,11 @@ impl Terminal {
         dimensions().0.filter(|&w| w != 0).unwrap_or(80)
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_height(&self) -> i64 {
         if let Some(height) = getenv("LINES") {
             return int_cast(&height);

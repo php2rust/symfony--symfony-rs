@@ -3,6 +3,10 @@
 //! Upstream: symfony/css-selector XPath/Extension/HtmlExtension.php
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::function::single_string_argument;
@@ -138,6 +142,10 @@ impl HtmlExtension {
 }
 
 impl ExtensionInterface for HtmlExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_pseudo_class_translators(&self) -> Vec<(Vec<u8>, PseudoClassTranslator)> {
         vec![
             entry("checked", Rc::new(|x| Ok(Self::translate_checked(x)))),
@@ -151,6 +159,10 @@ impl ExtensionInterface for HtmlExtension {
         ]
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_function_translators(&self) -> Vec<(Vec<u8>, FunctionTranslator)> {
         vec![entry("lang", Rc::new(Self::translate_lang))]
     }

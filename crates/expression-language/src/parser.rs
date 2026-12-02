@@ -555,7 +555,7 @@ impl State<'_> {
                             self.expression(),
                         ));
                     }
-                    let arg = ConstantNode::with(token.value.clone(), true, is_null_safe);
+                    let arg = ConstantNode::with(token.value, true, is_null_safe);
                     let mut arguments = ArrayNode::arguments();
                     let kind = if self
                         .stream

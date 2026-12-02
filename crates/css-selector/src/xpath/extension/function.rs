@@ -3,6 +3,10 @@
 //! Upstream: symfony/css-selector XPath/Extension/FunctionExtension.php
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::{ExtensionInterface, FunctionTranslator, entry, with_condition};
@@ -50,6 +54,10 @@ pub(crate) fn single_string_argument(
 }
 
 impl FunctionExtension {
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn translate_nth_child(
         mut xpath: XPathExpr,
         function: &FunctionNode,
@@ -165,6 +173,10 @@ impl FunctionExtension {
 }
 
 impl ExtensionInterface for FunctionExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_function_translators(&self) -> Vec<(Vec<u8>, FunctionTranslator)> {
         vec![
             entry(

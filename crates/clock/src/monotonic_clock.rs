@@ -69,6 +69,10 @@ impl MonotonicClock {
     }
 
     /// `sleep($seconds)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn sleep(&self, seconds: impl Into<Seconds>) {
         native_sleep(seconds.into());
     }

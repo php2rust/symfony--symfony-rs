@@ -593,6 +593,10 @@ struct Block {
 }
 
 /// What `doParse()` keeps across lines.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct Document {
     data: PhpArray,
     context: Option<Context>,

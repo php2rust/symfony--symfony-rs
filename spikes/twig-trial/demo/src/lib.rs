@@ -13,6 +13,10 @@
 /// Generated code: a template that never reads the context or calls an
 /// extension leaves those parameters unused.
 #[allow(unused_variables)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "generated code: every template returns `Result`, even one that cannot fail"
+)]
 pub mod templates {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }

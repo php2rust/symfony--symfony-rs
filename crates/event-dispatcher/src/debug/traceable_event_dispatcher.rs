@@ -686,7 +686,7 @@ mod tests {
     fn testCallStackIsNotLeakingWithNestedSameEventDispatch() -> TestResult {
         let tdispatcher = new();
         let iteration = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let (t, i) = (Arc::downgrade(&tdispatcher), iteration.clone());
+        let (t, i) = (Arc::downgrade(&tdispatcher), iteration);
         tdispatcher.add_listener(
             "foo",
             Listener::closure(move |_, _, _| {

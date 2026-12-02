@@ -25,6 +25,10 @@ pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\PrototypedArray
 
 /// `PrototypedArrayNode`'s own properties.
 #[derive(Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct PrototypedData {
     pub(crate) prototype: Option<Node>,
     pub(crate) key_attribute: Option<PhpString>,

@@ -494,7 +494,7 @@ pub fn get_default(
         )
         .as_bytes(),
     );
-    let Some(default) = rm.returns.clone() else {
+    let Some(default) = rm.returns else {
         return Err(Error::logic(format!(
             "Calling \"{class}::{default_method}()\" needs PHP code to run, which this build-time port does not do; the class metadata must give its return value."
         )));

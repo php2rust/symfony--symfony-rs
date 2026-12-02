@@ -241,7 +241,7 @@ impl CompilerPassInterface for DecoratorServicePass {
 
                 definition.set_tags(array_merge(&decorating_tags, &definition.tags()));
                 decorating_definition.set_tags(reset_tags);
-                decorating_definitions.insert(inner.as_str(), definition.clone());
+                decorating_definitions.insert(inner.as_str(), definition);
             }
 
             container.set_alias(&inner, id.as_str())?.set_public(public);

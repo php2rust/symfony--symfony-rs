@@ -362,7 +362,7 @@ impl EnvVarProcessor {
         if let Some(value) = array.get(&Key::from(key)) {
             return Ok(value.clone());
         }
-        let json = json::encode(&Value::Array(array.clone()), 0, 512)
+        let json = json::encode(&Value::Array(array), 0, 512)
             .ok()
             .and_then(|encoded| encoded.json)
             .unwrap_or_default();

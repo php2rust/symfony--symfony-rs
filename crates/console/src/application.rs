@@ -640,6 +640,10 @@ impl Application {
     }
 
     /// `extractNamespace($name, $limit)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn extract_namespace(&self, name: &str, limit: Option<usize>) -> String {
         extract_namespace(name, limit)
     }
@@ -796,6 +800,10 @@ fn extract_all_namespaces(name: &str) -> Vec<String> {
 /// each colon-separated part of the name starts the candidate's part at
 /// the same place. With `full` (`$` added), the candidate has no more
 /// parts than the name. `caseless` is `/i` (ASCII, no `/u`).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 fn abbreviation_matches(name: &str, candidate: &str, caseless: bool, full: bool) -> bool {
     let wanted: Vec<&str> = name.split(':').collect();
     let parts: Vec<&str> = candidate.split(':').collect();

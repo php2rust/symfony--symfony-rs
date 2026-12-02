@@ -865,8 +865,8 @@ fn testRegisterClassesWithAsAlias() {
             "Prod-env specific",
             "PrototypeAsAlias/WithAsAlias*Env.php",
             vec![
-                (foo.clone(), as_alias("WithAsAliasProdEnv"), false),
-                (bar.clone(), as_alias("WithAsAliasBothEnv"), false),
+                (foo, as_alias("WithAsAliasProdEnv"), false),
+                (bar, as_alias("WithAsAliasBothEnv"), false),
             ],
             Some("prod"),
         ),

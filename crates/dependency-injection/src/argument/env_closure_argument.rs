@@ -50,11 +50,19 @@ impl EnvClosureArgument {
     }
 
     /// `getValues()`: always empty.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn values(&self) -> PhpArray {
         PhpArray::new()
     }
 
     /// `setValues($values)`: refuses any value.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set_values(&self, values: &PhpArray) -> Result<()> {
         if values.is_empty() {
             Ok(())

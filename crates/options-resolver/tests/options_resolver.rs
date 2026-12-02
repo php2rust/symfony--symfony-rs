@@ -2036,7 +2036,7 @@ fn testCaughtExceptionFromNormalizerDoesNotCrashOptionResolver() -> TestResult {
         }),
     )?;
 
-    let t = throw.clone();
+    let t = throw;
     resolver.set_normalizer(
         "thrower",
         closure(move |_, _| {
@@ -2070,7 +2070,7 @@ fn testCaughtExceptionFromLazyDoesNotCrashOptionResolver() -> TestResult {
         }),
     )?;
 
-    let t = throw.clone();
+    let t = throw;
     resolver.set_default(
         "thrower",
         lazy(move |_| {

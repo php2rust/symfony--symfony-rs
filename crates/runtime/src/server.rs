@@ -58,6 +58,10 @@
 use std::cell::RefCell;
 use std::net::SocketAddr;
 use std::pin::Pin;
+#[expect(
+    clippy::disallowed_types,
+    reason = "the delivery state is shared with the finish hook"
+)]
 use std::rc::Rc;
 use std::sync::Arc;
 use std::task::{Context, Poll};
@@ -407,6 +411,10 @@ impl FrontController {
     }
 
     /// One PHP request on this (blocking) thread.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the delivery state is shared with the finish hook"
+    )]
     fn run(&self, cgi: &CgiRequest, head: bool, sender: tokio::sync::oneshot::Sender<Start>) {
         let startup = match sapi::start(cgi, &self.ini) {
             Ok(startup) => startup,
@@ -480,6 +488,10 @@ enum Point {
 /// The SAPI and the web server for one request: the calls the script made
 /// are applied as they come, and what PHP-FPM sent is passed on as nginx
 /// passes it.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the per-request flags PHP's SAPI keeps"
+)]
 struct Delivery {
     sapi: Sapi,
     head: bool,

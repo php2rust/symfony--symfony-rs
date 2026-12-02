@@ -880,6 +880,10 @@ pub(crate) fn match_regex<S: AbstractString>(
 }
 
 /// `replaceMatches()`'s `preg_replace()` / `preg_replace_callback()`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub(crate) fn replace_regex(
     subject: &[u8],
     from_regexp: &[u8],

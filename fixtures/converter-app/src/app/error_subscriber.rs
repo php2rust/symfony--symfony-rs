@@ -32,6 +32,10 @@ fn throwable(error: impl std::error::Error + Send + Sync + 'static) -> Throwable
 
 impl ErrorSubscriber {
     /// `onException(ExceptionEvent $event)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn on_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
         let error = event.get_throwable().clone();
         // match (true) { GreetingException => [422, []], HttpExceptionInterface => [status, headers], default => [null, []] }

@@ -191,7 +191,7 @@ impl AbstractRecursivePass for ServiceLocatorTagPass {
             if let Some(tagged_iterator) = argument.tagged_iterator_argument() {
                 let mut exclude = tagged_iterator.exclude();
                 if tagged_iterator.exclude_self() {
-                    exclude.push(current_id.clone());
+                    exclude.push(current_id);
                 }
                 let values = find_and_sort_tagged_services(&tagged_iterator, container, &exclude)?;
                 argument.set_values(values);

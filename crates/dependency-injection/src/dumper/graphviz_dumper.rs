@@ -41,6 +41,10 @@ struct Node {
 }
 
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct Edge {
     name: String,
     required: bool,
@@ -219,6 +223,10 @@ impl<'a> GraphvizDumper<'a> {
     }
 
     /// `findEdges()`: the edges of the service `id`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn find_edges(
         &mut self,
         arguments: &PhpArray,
