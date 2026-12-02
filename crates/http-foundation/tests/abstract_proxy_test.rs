@@ -4,10 +4,8 @@
 //! own, as PHPUnit runs the session ones in a process of their own.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Proxy/AbstractProxyTest.php
-#![allow(non_snake_case)]
 
-#[path = "native_session/mod.rs"]
-mod native_session;
+use crate::native_session;
 
 use std::sync::Arc;
 

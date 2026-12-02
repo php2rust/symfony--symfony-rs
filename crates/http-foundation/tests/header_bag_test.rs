@@ -4,7 +4,6 @@
 //! PHP's `bool|string` parameter receives it, `"10"`.
 //!
 //! Upstream: symfony/http-foundation Tests/HeaderBagTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::unnecessary_wraps,
     reason = "test code ports PHPUnit tests and helpers as they are"

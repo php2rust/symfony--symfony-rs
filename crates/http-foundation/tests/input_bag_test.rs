@@ -5,9 +5,8 @@
 //! build PHP references, which php-value arrays cannot hold (`n/a`).
 //!
 //! Upstream: symfony/http-foundation Tests/InputBagTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     FOO_ENUM, foo_bar, foo_enum_registry, provide_invalid_filter_array_values,

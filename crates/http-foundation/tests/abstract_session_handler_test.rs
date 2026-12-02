@@ -13,7 +13,6 @@
 //! before 8.6 (`write` where 8.6 calls `updateTimestamp`).
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/AbstractSessionHandlerTest.php
-#![allow(non_snake_case)]
 
 use std::{
     cell::RefCell,

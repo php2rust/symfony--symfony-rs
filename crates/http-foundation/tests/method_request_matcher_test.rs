@@ -5,7 +5,6 @@
 //! A string argument is a list of one.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/MethodRequestMatcherTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::{

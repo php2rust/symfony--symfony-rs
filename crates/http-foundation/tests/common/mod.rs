@@ -265,3 +265,12 @@ pub fn with_null_on_failure(options: Value) -> Value {
     array.insert("flags", Value::Int(flags | FILTER_NULL_ON_FAILURE));
     Value::Array(array)
 }
+
+/// `BinaryFileResponse::$trustXSendfileTypeHeader` is process-wide: a test
+/// that sets it, or that relies on its value, holds this lock, as the
+/// tests share the process.
+pub fn x_sendfile_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}

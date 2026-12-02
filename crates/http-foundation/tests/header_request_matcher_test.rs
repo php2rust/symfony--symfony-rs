@@ -5,7 +5,6 @@
 //! A header given without a name (`['X-foo']`) is set under the key `0`.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/HeaderRequestMatcherTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::{

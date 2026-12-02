@@ -9,13 +9,12 @@
 //! (`&$value`), which php-value arrays cannot hold (`n/a` in the manifest).
 //!
 //! Upstream: symfony/http-foundation Tests/ParameterBagTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::unnecessary_wraps,
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-mod common;
+use crate::common;
 
 use common::{
     FOO_ENUM, foo_bar, foo_enum_registry, provide_invalid_filter_array_values,

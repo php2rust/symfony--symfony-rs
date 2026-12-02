@@ -4,7 +4,6 @@
 //! the reference standing for `$this->array`.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Flash/AutoExpireFlashBagTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, Value};
 use symfony_http_foundation::{

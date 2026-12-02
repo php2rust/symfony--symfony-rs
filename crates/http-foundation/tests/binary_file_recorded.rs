@@ -237,6 +237,7 @@ fn same_result(
 #[test]
 #[allow(clippy::too_many_lines, reason = "one replay, in the recorder's order")]
 fn binary_file_responses_answer_as_php() -> Result<(), TestError> {
+    let _trust = crate::common::x_sendfile_lock();
     let data: Json = serde_json::from_str(DATA)?;
     let scripts = items(&data["scripts"])?;
     assert_eq!(1500, scripts.len());

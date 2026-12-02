@@ -11,7 +11,6 @@
     clippy::unnecessary_wraps,
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

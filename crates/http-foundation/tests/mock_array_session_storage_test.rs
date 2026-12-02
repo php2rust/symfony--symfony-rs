@@ -3,7 +3,6 @@
 //! `setUp()` is [`set_up`].
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MockArraySessionStorageTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

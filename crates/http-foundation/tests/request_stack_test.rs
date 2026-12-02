@@ -9,7 +9,6 @@
     clippy::expect_used,
     reason = "test helpers; a panic is a test failure"
 )]
-#![allow(non_snake_case)]
 
 use php_value::{Handle, PhpString};
 use symfony_http_foundation::{

@@ -3,10 +3,8 @@
 //! each test runs on a thread of its own, with a save path of its own.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/PhpBridgeSessionStorageTest.php
-#![allow(non_snake_case)]
 
-#[path = "native_session/mod.rs"]
-mod native_session;
+use crate::native_session;
 
 use std::sync::Arc;
 

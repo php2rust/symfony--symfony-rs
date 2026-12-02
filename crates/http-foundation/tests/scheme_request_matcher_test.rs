@@ -5,7 +5,6 @@
 //! A string argument is a list of one.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/SchemeRequestMatcherTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::similar_names,
     reason = "upstream's $httpRequest and $httpsRequest"

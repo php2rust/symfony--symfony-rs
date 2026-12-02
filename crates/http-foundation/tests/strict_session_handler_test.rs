@@ -4,10 +4,8 @@
 //! log ([`session_handlers::MockHandler`]).
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/StrictSessionHandlerTest.php
-#![allow(non_snake_case)]
 
-#[path = "session_handlers/mod.rs"]
-mod session_handlers;
+use crate::session_handlers;
 
 use std::sync::Arc;
 

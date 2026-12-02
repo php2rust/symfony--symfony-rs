@@ -9,10 +9,8 @@
 //! place of `expectOutputString()`.
 //!
 //! Upstream: symfony/http-foundation Tests/BinaryFileResponseTest.php
-#![allow(non_snake_case)]
 
-#[path = "files/mod.rs"]
-mod files;
+use crate::files;
 
 use std::sync::Arc;
 
@@ -458,6 +456,7 @@ fn testInvalidRequests() -> TestResult {
 
 #[test]
 fn testXSendfile() -> TestResult {
+    let _trust = crate::common::x_sendfile_lock();
     let readme = String::from_utf8(readme())?;
     for file in [readme.clone(), format!("file://{readme}")] {
         let mut request = Request::create("/")?;
@@ -480,6 +479,7 @@ fn testXSendfile() -> TestResult {
 
 #[test]
 fn testSupportedXSendfileTypes() -> TestResult {
+    let _trust = crate::common::x_sendfile_lock();
     for (kind, header) in [
         ("X-Sendfile", "X-Sendfile"),
         ("x-sendfile", "X-Sendfile"),
@@ -511,6 +511,7 @@ fn testSupportedXSendfileTypes() -> TestResult {
 
 #[test]
 fn testUnsupportedXSendfileTypeIsIgnored() -> TestResult {
+    let _trust = crate::common::x_sendfile_lock();
     for kind in ["X-Leak-Path", "Location"] {
         let mut request = Request::create("/")?;
         set_header(&mut request, "X-Sendfile-Type", kind)?;
@@ -566,6 +567,7 @@ impl FileLike for FakeFile {
 
 #[test]
 fn testXAccelMapping() -> TestResult {
+    let _trust = crate::common::x_sendfile_lock();
     for (realpath, mapping, r#virtual) in [
         (
             "/var/www/var/www/files/foo.txt",
