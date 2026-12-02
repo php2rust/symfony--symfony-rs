@@ -343,7 +343,10 @@ fn run(sapi: &mut Sapi, script: &[Json], answers: &mut Vec<Json>) -> Result<(), 
             "headers_list" => answers.push(answer_list(&sapi.headers_list())),
             "headers_sent" => answers.push(Json::from(sapi.headers_sent())),
             "response_code" => {
-                answers.push(sapi.response_code().map_or(Json::from(false), Json::from));
+                answers.push(
+                    sapi.response_code()
+                        .map_or_else(|| Json::from(false), Json::from),
+                );
             }
             "ob_start" => sapi.ob_start(),
             "ob_end_flush" => answers.push(Json::from(sapi.ob_end_flush())),
@@ -380,7 +383,9 @@ fn sends_what_php_fpm_sends() -> Result<(), TestError> {
             &mut answers,
         )?;
         let final_list = answer_list(&sapi.headers_list());
-        let final_code = sapi.response_code().map_or(Json::from(false), Json::from);
+        let final_code = sapi
+            .response_code()
+            .map_or_else(|| Json::from(false), Json::from);
         let got = sapi.end().to_bytes();
         let expected = b64(&case["stdout"])?;
         if got != expected {

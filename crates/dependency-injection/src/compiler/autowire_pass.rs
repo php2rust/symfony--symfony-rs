@@ -1644,7 +1644,7 @@ impl AutowirePass {
                         v_ref.id(),
                         v_ref.type_().unwrap_or_default(),
                         invalid_behavior,
-                        v_ref.name().or(reference.name()).map(String::from),
+                        v_ref.name().or_else(|| reference.name()).map(String::from),
                         PhpArray::list(merged),
                     )
                 } else {

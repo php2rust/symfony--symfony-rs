@@ -369,7 +369,7 @@ impl ServiceLocator {
             .external_id
             .as_deref()
             .filter(|e| !is_falsy_id(e))
-            .or(caller.map(|c| c.class.as_str()))
+            .or_else(|| caller.map(|c| c.class.as_str()))
             .filter(|e| !is_falsy_id(e));
 
         let mut msg = vec![format!("Service \"{id}\" not found:")];

@@ -180,7 +180,7 @@ fn sha_crypt(password: &[u8], rest: &[u8], sha512: bool) -> Option<Crypt> {
         .iter()
         .take(16)
         .position(|&b| b == b'$')
-        .unwrap_or(salt.len().min(16));
+        .unwrap_or_else(|| salt.len().min(16));
     let salt = &salt[..end];
     let params = sha_crypt::Params::new(rounds.unwrap_or(5000)).ok()?;
 
@@ -265,7 +265,7 @@ fn md5_crypt(password: &[u8], rest: &[u8]) -> Crypt {
         .iter()
         .take(8)
         .position(|&b| b == b'$')
-        .unwrap_or(rest.len().min(8));
+        .unwrap_or_else(|| rest.len().min(8));
     let salt = &rest[..end];
 
     let alternate = Md5::new()

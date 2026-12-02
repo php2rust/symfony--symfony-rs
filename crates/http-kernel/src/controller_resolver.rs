@@ -1726,7 +1726,7 @@ impl ControllerResolver {
                     let base = class
                         .parent
                         .as_deref()
-                        .or(class.interfaces.first().map(String::as_str))
+                        .or_else(|| class.interfaces.first().map(String::as_str))
                         .unwrap_or("class");
                     out.extend_from_slice(base.as_bytes());
                     out.extend_from_slice(b"@anonymous");

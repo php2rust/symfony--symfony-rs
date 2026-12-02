@@ -105,7 +105,7 @@ fn testAttribute() -> TestResult {
         Value::from("default"),
         item.attribute(b"test")
             .cloned()
-            .unwrap_or(Value::from("default"))
+            .unwrap_or_else(|| Value::from("default"))
     );
 
     item.set_attribute(b"test", b"value");
@@ -116,7 +116,7 @@ fn testAttribute() -> TestResult {
         Value::from("value"),
         item.attribute(b"test")
             .cloned()
-            .unwrap_or(Value::from("default"))
+            .unwrap_or_else(|| Value::from("default"))
     );
     Ok(())
 }
