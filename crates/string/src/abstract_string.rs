@@ -125,7 +125,7 @@ impl From<bool> for TruncateMode {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Wrapped<S> {
     String(S),
-    Array(Vec<(Key, Wrapped<S>)>),
+    Array(Vec<(Key, Self)>),
     Other(Value),
 }
 

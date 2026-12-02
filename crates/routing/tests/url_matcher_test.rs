@@ -18,15 +18,15 @@ use crate::url_matcher;
 
 impl Matcher for UrlMatcher {
     fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {
-        UrlMatcher::match_path(self, pathinfo)
+        Self::match_path(self, pathinfo)
     }
 
     fn match_request(&self, request: &mut Request) -> Result<PhpArray, Error> {
-        UrlMatcher::match_request(self, request)
+        Self::match_request(self, request)
     }
 
     fn context(&self) -> &RequestContext {
-        UrlMatcher::context(self)
+        Self::context(self)
     }
 }
 

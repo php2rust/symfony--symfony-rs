@@ -140,7 +140,7 @@ impl Default for TableCellStyle {
             fg: Some("default".to_owned()),
             bg: Some("default".to_owned()),
             options: None,
-            align: TableCellStyle::DEFAULT_ALIGN.to_owned(),
+            align: Self::DEFAULT_ALIGN.to_owned(),
             cell_format: None,
         }
     }

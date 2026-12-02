@@ -578,7 +578,7 @@ impl Def {
         f(&mut self.lock())
     }
 
-    pub(crate) fn same(&self, other: &Def) -> bool {
+    pub(crate) fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
 

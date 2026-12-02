@@ -40,15 +40,15 @@ impl RedirectableUrlMatcherInterface for Empty {
 
 impl<R: RedirectableUrlMatcherInterface> Matcher for RedirectableUrlMatcher<R> {
     fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {
-        RedirectableUrlMatcher::match_path(self, pathinfo)
+        Self::match_path(self, pathinfo)
     }
 
     fn match_request(&self, request: &mut Request) -> Result<PhpArray, Error> {
-        RedirectableUrlMatcher::match_request(self, request)
+        Self::match_request(self, request)
     }
 
     fn context(&self) -> &RequestContext {
-        RedirectableUrlMatcher::context(self)
+        Self::context(self)
     }
 }
 

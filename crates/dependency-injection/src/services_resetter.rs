@@ -171,7 +171,7 @@ impl ServicesResetter {
 
 impl ServicesResetterInterface for ServicesResetter {
     fn reset(&self) -> Result<()> {
-        ServicesResetter::reset(self)
+        Self::reset(self)
     }
 }
 

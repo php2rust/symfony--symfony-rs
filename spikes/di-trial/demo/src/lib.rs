@@ -8,6 +8,7 @@
 #[allow(
     clippy::all,
     clippy::pedantic,
+    clippy::nursery,
     non_camel_case_types,
     unused_imports,
     unused_mut,

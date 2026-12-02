@@ -275,7 +275,7 @@ pub struct Error {
     message: Message,
     code: i64,
     data: Box<Data>,
-    previous: Option<Box<Error>>,
+    previous: Option<Box<Self>>,
     /// A `ParameterNotFoundException`'s message set by [`Error::set_message`],
     /// until a setter rebuilds it.
     message_override: Option<String>,
@@ -458,7 +458,7 @@ impl Error {
 
     /// `$previous`.
     #[must_use]
-    pub fn with_previous(mut self, previous: Error) -> Self {
+    pub fn with_previous(mut self, previous: Self) -> Self {
         self.previous = Some(Box::new(previous));
         self
     }
@@ -496,12 +496,12 @@ impl Error {
         self.code
     }
 
-    pub fn previous(&self) -> Option<&Error> {
+    pub fn previous(&self) -> Option<&Self> {
         self.previous.as_deref()
     }
 
     /// The previous error, to change it in place.
-    pub fn previous_mut(&mut self) -> Option<&mut Error> {
+    pub fn previous_mut(&mut self) -> Option<&mut Self> {
         self.previous.as_deref_mut()
     }
 

@@ -15,7 +15,7 @@ use symfony_http_foundation::query::{Query, QueryValue};
 #[derive(Debug, PartialEq)]
 enum Tree {
     Text(String),
-    Array(Vec<(String, Tree)>),
+    Array(Vec<(String, Self)>),
 }
 
 fn bytes(text: &str) -> Result<Vec<u8>, String> {

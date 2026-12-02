@@ -51,7 +51,7 @@ impl<'a> OptionConfigurator<'a> {
     }
 
     /// `define(string $option)`.
-    pub fn define(&self, option: impl Into<Key>) -> Result<OptionConfigurator<'a>, Error> {
+    pub fn define(&self, option: impl Into<Key>) -> Result<Self, Error> {
         self.resolver.define(option)
     }
 

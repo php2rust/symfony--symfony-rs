@@ -1308,7 +1308,7 @@ impl Block {
                 .filter(|&&n| n >= offset),
         );
 
-        let mut parser = Block::new(None, offset);
+        let mut parser = Self::new(None, offset);
         parser.total_number_of_lines = self.total_number_of_lines;
         parser.skipped_line_numbers = skipped_line_numbers;
         parser.refs_being_parsed.clone_from(&self.refs_being_parsed);

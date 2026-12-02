@@ -359,7 +359,7 @@ impl<'a> SymfonyStyle<'a> {
 
     /// `getErrorStyle()`: a new style on the same output (none here has a
     /// separate error output).
-    pub fn get_error_style(self) -> Result<SymfonyStyle<'a>> {
+    pub fn get_error_style(self) -> Result<Self> {
         SymfonyStyle::new(self.input, self.output)
     }
 

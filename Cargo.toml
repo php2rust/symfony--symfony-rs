@@ -104,6 +104,7 @@ branches_sharing_code = "warn"  # hoist code every branch shares
 derive_partial_eq_without_eq = "warn"  # derive Eq where it holds
 useless_let_if_seq = "warn"  # let x = if .. else ..
 or_fun_call = "warn"  # lazy defaults: or_else / unwrap_or_else
+use_self = "warn"  # Self inside impls
 
 # Code organization
 # #dont-use-glob-imports

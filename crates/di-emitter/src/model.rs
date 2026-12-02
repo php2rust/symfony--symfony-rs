@@ -57,7 +57,7 @@ pub enum ArgDef {
     Value(Value),
     /// A string holding at least one `%env(...)%`.
     Env(Vec<StrPart>),
-    Collection(Vec<(Option<Key>, ArgDef)>),
+    Collection(Vec<(Option<Key>, Self)>),
     Ref {
         id: String,
         on_invalid: OnInvalid,
@@ -68,7 +68,7 @@ pub enum ArgDef {
         on_invalid: OnInvalid,
         origin: Origin,
     },
-    Iterator(Vec<(Option<Key>, ArgDef)>),
+    Iterator(Vec<(Option<Key>, Self)>),
     /// An inline (anonymous) definition: index into `Graph::services`.
     Inline(usize),
     Constant(String),

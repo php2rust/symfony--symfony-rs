@@ -21,7 +21,7 @@ use php_value::{Key, PhpArray, PhpString, Value, url, vars};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QueryValue {
     Str(String),
-    Map(Vec<(String, QueryValue)>),
+    Map(Vec<(String, Self)>),
 }
 
 /// PHP's `max_input_vars` default.

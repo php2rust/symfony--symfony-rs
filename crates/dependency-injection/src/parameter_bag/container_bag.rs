@@ -143,11 +143,11 @@ impl ContainerBag {
 
 impl ContainerBagInterface for ContainerBag {
     fn all(&self) -> PhpArray {
-        ContainerBag::all(self)
+        Self::all(self)
     }
 
     fn resolve_value(&self, value: &Value) -> Result<Value> {
-        ContainerBag::resolve_value(self, value)
+        Self::resolve_value(self, value)
     }
 
     fn escape_value(&self, value: &Value) -> Value {
@@ -163,11 +163,11 @@ impl ContainerBagInterface for ContainerBag {
 impl psr_container::ContainerInterface for ContainerBag {
     fn get(&self, id: &[u8]) -> std::result::Result<Value, psr_container::Throwable> {
         let id = String::from_utf8_lossy(id);
-        ContainerBag::get(self, &id).map_err(|e| Arc::new(e) as _)
+        Self::get(self, &id).map_err(|e| Arc::new(e) as _)
     }
 
     fn has(&self, id: &[u8]) -> bool {
-        std::str::from_utf8(id).is_ok_and(|id| ContainerBag::has(self, id))
+        std::str::from_utf8(id).is_ok_and(|id| Self::has(self, id))
     }
 }
 

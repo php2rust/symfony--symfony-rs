@@ -125,7 +125,7 @@ impl MimeTypes {
     }
 
     /// `MimeTypes::setDefault($default)`.
-    pub fn set_default(default: Arc<MimeTypes>) {
+    pub fn set_default(default: Arc<Self>) {
         let mut slot = DEFAULT
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -134,7 +134,7 @@ impl MimeTypes {
 
     /// `MimeTypes::getDefault()`: the shared instance, created on first
     /// use.
-    pub fn get_default() -> Arc<MimeTypes> {
+    pub fn get_default() -> Arc<Self> {
         if let Some(default) = DEFAULT
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -145,7 +145,7 @@ impl MimeTypes {
         let mut slot = DEFAULT
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        slot.get_or_insert_with(|| Arc::new(MimeTypes::default()))
+        slot.get_or_insert_with(|| Arc::new(Self::default()))
             .clone()
     }
 

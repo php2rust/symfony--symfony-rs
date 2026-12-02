@@ -163,7 +163,7 @@ impl Class {
     }
 
     /// `$this instanceof $class`, for the classes of this module.
-    pub fn is_a(&self, class: &Class) -> bool {
+    pub fn is_a(&self, class: &Self) -> bool {
         match class {
             Self::Exception => self.is_definition_exception(),
             Self::InvalidConfiguration => self.is_invalid_configuration(),
@@ -193,7 +193,7 @@ pub struct Error {
     class: Class,
     message: Vec<u8>,
     code: i64,
-    previous: Option<Box<Error>>,
+    previous: Option<Box<Self>>,
     /// `InvalidConfigurationException`'s path.
     path: Option<PhpString>,
     /// `FileLocatorFileNotFoundException`'s `getPaths()`.
@@ -219,7 +219,7 @@ impl Error {
         class: Class,
         message: impl Into<Vec<u8>>,
         code: i64,
-        previous: Error,
+        previous: Self,
     ) -> Self {
         Self {
             code,
@@ -240,7 +240,7 @@ impl Error {
         self.code
     }
 
-    pub fn get_previous(&self) -> Option<&Error> {
+    pub fn get_previous(&self) -> Option<&Self> {
         self.previous.as_deref()
     }
 

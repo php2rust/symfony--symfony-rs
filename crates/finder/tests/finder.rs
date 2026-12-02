@@ -824,7 +824,7 @@ fn testFilter() -> TestResult {
 #[derive(Clone)]
 enum Node {
     File,
-    Dir(Vec<(&'static str, Node)>),
+    Dir(Vec<(&'static str, Self)>),
 }
 
 fn dir(entries: Vec<(&'static str, Node)>) -> Node {

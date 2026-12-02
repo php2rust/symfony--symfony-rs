@@ -109,7 +109,7 @@ fn routing_error(error: RoutingError) -> Throwable {
 impl RequestMatcherInterface for UrlMatcher {
     fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
         request
-            .with_mut(|r| UrlMatcher::match_request(self, r))
+            .with_mut(|r| Self::match_request(self, r))
             .map_err(routing_error)
     }
 }
@@ -119,7 +119,7 @@ impl<R: RedirectableUrlMatcherInterface + Send + Sync> RequestMatcherInterface
 {
     fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
         request
-            .with_mut(|r| RedirectableUrlMatcher::match_request(self, r))
+            .with_mut(|r| Self::match_request(self, r))
             .map_err(routing_error)
     }
 }

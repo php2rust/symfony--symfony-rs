@@ -99,7 +99,7 @@ impl Node {
     }
 
     /// `getChildren()`: the children by name, in the order they were added.
-    pub fn get_children(&self) -> Result<Vec<(Key, Node)>, Error> {
+    pub fn get_children(&self) -> Result<Vec<(Key, Self)>, Error> {
         self.with_array_data("getChildren", |d| d.children.clone())
     }
 
@@ -149,7 +149,7 @@ impl Node {
     }
 
     /// `addChild()`. A `PrototypedArrayNode` has no concrete children.
-    pub fn add_child(&self, node: &Node) -> Result<(), Error> {
+    pub fn add_child(&self, node: &Self) -> Result<(), Error> {
         match self.kind() {
             Kind::Array(_) => {}
             Kind::Prototyped(..) => {

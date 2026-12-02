@@ -54,25 +54,25 @@ pub enum Expr {
     Constant(Constant),
     Name(String),
     GetAttr {
-        object: Box<Expr>,
+        object: Box<Self>,
         attribute: String,
-        arguments: Vec<Expr>,
+        arguments: Vec<Self>,
         call: CallType,
     },
     /// A sequence or mapping; keys are `None` for sequence elements.
-    Array(Vec<(Option<Expr>, Expr)>),
-    Unary(Unary, Box<Expr>),
-    Binary(Binary, Box<Expr>, Box<Expr>),
-    Ternary(Box<Expr>, Box<Expr>, Box<Expr>),
+    Array(Vec<(Option<Self>, Self)>),
+    Unary(Unary, Box<Self>),
+    Binary(Binary, Box<Self>, Box<Self>),
+    Ternary(Box<Self>, Box<Self>, Box<Self>),
     Function {
         name: String,
-        arguments: Vec<Expr>,
+        arguments: Vec<Self>,
         line: usize,
     },
     Filter {
-        node: Box<Expr>,
+        node: Box<Self>,
         name: String,
-        arguments: Vec<Expr>,
+        arguments: Vec<Self>,
         line: usize,
     },
 }
@@ -83,16 +83,16 @@ pub enum Node {
     Print(Expr, usize),
     If {
         /// (condition, its line, body)
-        tests: Vec<(Expr, usize, Vec<Node>)>,
-        otherwise: Option<Vec<Node>>,
+        tests: Vec<(Expr, usize, Vec<Self>)>,
+        otherwise: Option<Vec<Self>>,
     },
     For {
         key: Option<String>,
         value: String,
         sequence: Expr,
         line: usize,
-        body: Vec<Node>,
-        otherwise: Option<Vec<Node>>,
+        body: Vec<Self>,
+        otherwise: Option<Vec<Self>>,
     },
 }
 

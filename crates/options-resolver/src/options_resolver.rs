@@ -1093,7 +1093,7 @@ impl OptionsResolver {
             let state = self
                 .check_unlocked("Options cannot be resolved from a lazy option or normalizer.")?;
             // Allow this method to be called multiple times
-            OptionsResolver::from_state(state.clone())
+            Self::from_state(state.clone())
         };
         let ignore_undefined = self.state().ignore_undefined;
 
@@ -1295,7 +1295,7 @@ impl OptionsResolver {
                 ));
             };
             state.calling.insert(option.clone(), ());
-            let resolver = OptionsResolver::new();
+            let resolver = Self::new();
             {
                 let mut child = resolver.state();
                 child.prototype = Some(false);
@@ -1475,7 +1475,7 @@ impl OptionsResolver {
     /// `finally`.
     fn resolve_nested(
         &self,
-        resolver: &OptionsResolver,
+        resolver: &Self,
         nested: &[NestedClosure],
         option: &Key,
         value: &PhpArray,

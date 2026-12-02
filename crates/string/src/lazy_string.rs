@@ -457,6 +457,6 @@ impl LazyString {
 
 impl Stringable for LazyString {
     fn to_php_string(&self) -> Result<PhpString, Thrown> {
-        LazyString::to_php_string(self)
+        Self::to_php_string(self)
     }
 }

@@ -202,8 +202,8 @@ enum Type {
         name: String,
         nullable: bool,
     },
-    Union(Vec<Type>),
-    Intersection(Vec<Type>),
+    Union(Vec<Self>),
+    Intersection(Vec<Self>),
 }
 
 /// Splits `text` on `separator` outside parentheses.

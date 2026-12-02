@@ -24,53 +24,53 @@ pub enum V {
     Bool(bool),
     Int(i64),
     Str(Vec<u8>),
-    Array(Vec<(V, V)>),
-    Object(String, Vec<(String, V)>),
+    Array(Vec<(Self, Self)>),
+    Object(String, Vec<(String, Self)>),
     Throws(String, String),
 }
 
 impl V {
     pub fn bytes(&self) -> Vec<u8> {
         match self {
-            V::Str(s) => s.clone(),
+            Self::Str(s) => s.clone(),
             other => panic!("not a string: {other:?}"),
         }
     }
 
     pub fn opt_bytes(&self) -> Option<Vec<u8>> {
         match self {
-            V::Null => None,
+            Self::Null => None,
             other => Some(other.bytes()),
         }
     }
 
     pub fn int(&self) -> i64 {
         match self {
-            V::Int(i) => *i,
+            Self::Int(i) => *i,
             other => panic!("not an int: {other:?}"),
         }
     }
 
-    pub fn list(&self) -> Vec<V> {
+    pub fn list(&self) -> Vec<Self> {
         match self {
-            V::Array(pairs) => pairs.iter().map(|(_, v)| v.clone()).collect(),
+            Self::Array(pairs) => pairs.iter().map(|(_, v)| v.clone()).collect(),
             other => panic!("not an array: {other:?}"),
         }
     }
 
-    pub fn prop(&self, name: &str) -> V {
+    pub fn prop(&self, name: &str) -> Self {
         match self {
-            V::Object(_, props) => props
+            Self::Object(_, props) => props
                 .iter()
                 .find(|(n, _)| n == name)
-                .map_or(V::Null, |(_, v)| v.clone()),
+                .map_or(Self::Null, |(_, v)| v.clone()),
             other => panic!("not an object: {other:?}"),
         }
     }
 
     fn class(&self) -> &str {
         match self {
-            V::Object(class, _) => class.rsplit('\\').next().unwrap_or(class),
+            Self::Object(class, _) => class.rsplit('\\').next().unwrap_or(class),
             other => panic!("not an object: {other:?}"),
         }
     }

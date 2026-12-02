@@ -359,7 +359,7 @@ pub struct Error {
     class: Class,
     message: PhpString,
     code: i64,
-    previous: Option<Box<Error>>,
+    previous: Option<Box<Self>>,
     /// The exception of another type this one carries (`Class::Thrown`).
     thrown: Option<crate::streamed_response::Throwable>,
 }
@@ -412,7 +412,7 @@ impl Error {
         class: Class,
         message: impl Into<PhpString>,
         code: i64,
-        previous: Error,
+        previous: Self,
     ) -> Self {
         Self {
             code,
@@ -433,7 +433,7 @@ impl Error {
     }
 
     /// `getPrevious()`.
-    pub fn previous(&self) -> Option<&Error> {
+    pub fn previous(&self) -> Option<&Self> {
         self.previous.as_deref()
     }
 

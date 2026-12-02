@@ -239,7 +239,7 @@ impl InputOption {
     }
 
     /// `equals($option)`: same name, shortcut, default (`===`) and mode flags.
-    pub fn equals(&self, option: &InputOption) -> bool {
+    pub fn equals(&self, option: &Self) -> bool {
         option.name == self.name
             && option.shortcut == self.shortcut
             && option.default.identical(&self.default)

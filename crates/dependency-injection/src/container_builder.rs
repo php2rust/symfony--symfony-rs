@@ -912,7 +912,7 @@ impl ContainerBuilder {
     }
 
     /// `merge($container)`.
-    pub fn merge(&mut self, container: &ContainerBuilder) -> Result<()> {
+    pub fn merge(&mut self, container: &Self) -> Result<()> {
         if self.compiled {
             return Err(Error::bad_method_call(
                 "Cannot merge on a compiled container.",

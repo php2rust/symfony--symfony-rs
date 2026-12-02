@@ -28,7 +28,7 @@ impl Specificity {
     }
 
     #[must_use]
-    pub fn plus(&self, specificity: &Specificity) -> Self {
+    pub fn plus(&self, specificity: &Self) -> Self {
         Self::new(
             self.a + specificity.a,
             self.b + specificity.b,
@@ -41,7 +41,7 @@ impl Specificity {
     }
 
     /// -1 if this is lower than the argument, 0 if equal, 1 if higher.
-    pub fn compare_to(&self, specificity: &Specificity) -> i32 {
+    pub fn compare_to(&self, specificity: &Self) -> i32 {
         match (self.a, self.b, self.c).cmp(&(specificity.a, specificity.b, specificity.c)) {
             Ordering::Less => -1,
             Ordering::Equal => 0,
@@ -109,7 +109,7 @@ impl Node {
             Self::Matching(n) => n
                 .selector
                 .get_specificity()
-                .plus(&highest(n.arguments.iter().map(Node::get_specificity))),
+                .plus(&highest(n.arguments.iter().map(Self::get_specificity))),
             Self::Negation(n) => n
                 .selector
                 .get_specificity()

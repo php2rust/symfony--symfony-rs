@@ -220,7 +220,7 @@ impl ParameterBag {
     }
 
     /// `mergeEnvPlaceholders($bag)`.
-    pub fn merge_env_placeholders(&self, bag: &ParameterBag) {
+    pub fn merge_env_placeholders(&self, bag: &Self) {
         let Some(env) = &self.env else {
             return;
         };

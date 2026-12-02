@@ -205,7 +205,7 @@ impl File {
     /// `move($directory, $name)`: renames the file into `directory`
     /// (created if needed), under `name` without its directories, or its
     /// own name; the new file's mode is `0666 & ~umask()`.
-    pub fn move_to(&self, directory: &[u8], name: Option<&[u8]>) -> Result<File> {
+    pub fn move_to(&self, directory: &[u8], name: Option<&[u8]>) -> Result<Self> {
         let target = self.get_target_file(directory, name)?;
         let renamed = fs_php::rename(&self.pathname, target.get_pathname());
         if !renamed.value {
@@ -216,7 +216,7 @@ impl File {
     }
 
     /// The `FileException` of a failed move, with the warning PHP gave.
-    pub(crate) fn move_failed(&self, target: &File, warning: Option<&str>) -> Error {
+    pub(crate) fn move_failed(&self, target: &Self, warning: Option<&str>) -> Error {
         let warning = warning.map_or_default(php::html_warning);
         Error::new(
             Class::File,
@@ -246,7 +246,7 @@ impl File {
     }
 
     /// `getTargetFile($directory, $name)`.
-    pub(crate) fn get_target_file(&self, directory: &[u8], name: Option<&[u8]>) -> Result<File> {
+    pub(crate) fn get_target_file(&self, directory: &[u8], name: Option<&[u8]>) -> Result<Self> {
         if !fs::is_dir(directory)
             && !fs_php::mkdir_recursive(directory, 0o777).value
             && !fs::is_dir(directory)
@@ -281,7 +281,7 @@ impl File {
             None => target.extend_from_slice(self.get_basename()),
             Some(name) => target.extend_from_slice(&get_name(name)),
         }
-        Ok(File::unchecked(target))
+        Ok(Self::unchecked(target))
     }
 }
 
