@@ -10,9 +10,8 @@
 //! skips (its SKIP list) are skipped here too.
 //!
 //! Upstream: symfony/yaml Tests/YamlTestSuiteTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::LazyLock;
 

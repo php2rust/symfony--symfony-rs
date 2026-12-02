@@ -5,9 +5,8 @@
 //! rows, from `tests/data/dumper_test.json` (common/replay.rs says how).
 //!
 //! Upstream: symfony/yaml Tests/DumperTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::LazyLock;
 
