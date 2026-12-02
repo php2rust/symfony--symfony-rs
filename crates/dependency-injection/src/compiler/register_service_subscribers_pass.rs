@@ -295,11 +295,12 @@ impl AbstractRecursivePass for RegisterServiceSubscribersPass {
                     key_string(&key)
                 )));
             };
-            let mut optional_behavior = InvalidBehavior::Exception;
-            if let Some(rest) = type_.strip_prefix('?') {
+            let optional_behavior = if let Some(rest) = type_.strip_prefix('?') {
                 type_ = rest.to_string();
-                optional_behavior = InvalidBehavior::Ignore;
-            }
+                InvalidBehavior::Ignore
+            } else {
+                InvalidBehavior::Exception
+            };
             let mut name = match &key {
                 Key::Int(_) => {
                     key = Key::from(type_.as_str());

@@ -296,15 +296,16 @@ impl InputDefinition {
             elements.push("[options]".to_owned());
         } else if !short {
             for option in &self.options {
-                let mut value = String::new();
-                if option.accept_value() {
+                let value = if option.accept_value() {
                     let (open, close) = if option.is_value_optional() {
                         ("[", "]")
                     } else {
                         ("", "")
                     };
-                    value = format!(" {open}{}{close}", option.get_name().to_uppercase());
-                }
+                    format!(" {open}{}{close}", option.get_name().to_uppercase())
+                } else {
+                    String::new()
+                };
                 let shortcut = match option.get_shortcut() {
                     Some(s) if is_truthy(s) => format!("-{s}|"),
                     _ => String::new(),

@@ -1815,12 +1815,13 @@ impl Request {
         mime_type: Option<&[u8]>,
         subtype_fallback: bool,
     ) -> Option<PhpString> {
-        let mut canonical: Option<Vec<u8>> = None;
-        if let Some(mime) = mime_type.filter(|m| truthy(m))
+        let canonical = if let Some(mime) = mime_type.filter(|m| truthy(m))
             && let Some(pos) = mime.iter().position(|&c| c == b';')
         {
-            canonical = Some(php_value::string::trim(&mime[..pos]).to_vec());
-        }
+            Some(php_value::string::trim(&mime[..pos]).to_vec())
+        } else {
+            None
+        };
         let (exact, canonical_format) = statics(|s| {
             let mut exact = None;
             let mut canonical_format = None;

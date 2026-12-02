@@ -745,11 +745,12 @@ impl ResponseHeaderBag {
         let name = Key::from_bytes(name.as_bytes());
         let mut drop_domain = false;
         if let Some(paths) = response.cookies.get_mut(&domain) {
-            let mut drop_path = false;
-            if let Some(names) = paths.get_mut(&path) {
+            let drop_path = if let Some(names) = paths.get_mut(&path) {
                 names.remove(&name);
-                drop_path = names.is_empty();
-            }
+                names.is_empty()
+            } else {
+                false
+            };
             if drop_path || !paths.contains_key(&path) {
                 paths.remove(&path);
                 drop_domain = paths.is_empty();

@@ -254,16 +254,17 @@ pub(crate) fn warn(function: &str, message: impl std::fmt::Display) {
 pub(crate) fn raise(level: i64, message: impl Into<String>) {
     let mut message = message.into();
     with_session(|s| {
-        let mut html = true;
-        if let Some(class) = &s.write_close_handler
+        let html = if let Some(class) = &s.write_close_handler
             && level == E_WARNING
             && message.starts_with("session_write_close():")
         {
             message = format!(
                 "session_write_close(): Failed to write session data with \"{class}\" handler"
             );
-            html = false;
-        }
+            false
+        } else {
+            true
+        };
         s.warnings.push(Warning {
             level,
             message,

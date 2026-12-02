@@ -374,11 +374,12 @@ fn new_tagged_attribute(
                 "\"{given}\" is not a PHP type for key \"{key_text}\"."
             )));
         };
-        let mut optional = InvalidBehavior::Exception;
-        if let Some(rest) = t.strip_prefix('?') {
+        let optional = if let Some(rest) = t.strip_prefix('?') {
             t = rest.to_string();
-            optional = InvalidBehavior::Ignore;
-        }
+            InvalidBehavior::Ignore
+        } else {
+            InvalidBehavior::Exception
+        };
         let (key, name) = match k {
             Key::Int(_) => (Key::from(t.as_str()), None),
             Key::Str(_) => (k.clone(), Some(key_text)),

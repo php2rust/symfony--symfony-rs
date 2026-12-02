@@ -810,8 +810,8 @@ impl<'a> Table<'a> {
         let mut content = sprintf_s(style.get_cell_row_content_format(), &[&text])?;
 
         let mut cell_format = cell_format.to_owned();
-        let mut pad_type = style.get_pad_type();
-        if let Some(cell_style) = cell.as_table_cell().and_then(TableCell::get_style) {
+        let pad_type = if let Some(cell_style) = cell.as_table_cell().and_then(TableCell::get_style)
+        {
             if !styled_by_tag(&text)? {
                 cell_format = if let Some(format) = cell_style.get_cell_format() {
                     format.to_owned()
@@ -830,8 +830,10 @@ impl<'a> Table<'a> {
                 }
             }
 
-            pad_type = cell_style.get_pad_by_align();
-        }
+            cell_style.get_pad_by_align()
+        } else {
+            style.get_pad_type()
+        };
 
         let padded = str_pad(&content, width, style.get_padding_char(), pad_type);
         sprintf_s(&cell_format, &[&padded])
@@ -1223,11 +1225,12 @@ impl<'a> Table<'a> {
 
     /// `getCellWidth($row, $column, $formatter)`.
     fn get_cell_width(&mut self, row: &Cells, column: i64) -> Result<i64> {
-        let mut cell_width = 0;
-        if let Some(cell) = row.get(column).filter(|c| !c.is_null()) {
+        let mut cell_width = if let Some(cell) = row.get(column).filter(|c| !c.is_null()) {
             let text = cell.to_php_string()?;
-            cell_width = self.width_of(&text)?;
-        }
+            self.width_of(&text)?
+        } else {
+            0
+        };
         let column_width = self.column_widths.get(&column).copied().unwrap_or(0);
         cell_width = cell_width.max(column_width);
         Ok(match self.column_max_widths.get(&column) {

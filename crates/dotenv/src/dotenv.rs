@@ -1211,8 +1211,7 @@ impl Dotenv {
                 }
 
                 let is_self = self_referencing.contains(name);
-                let mut backups = None;
-                if is_self {
+                let backups = if is_self {
                     let env_backup = get(&g.env, name).cloned();
                     let server_backup = get(&g.server, name).cloned();
                     if let Some(overridden) = get(&self.overridden_values, name).map(string) {
@@ -1231,8 +1230,10 @@ impl Dotenv {
                             None => g.putenv(name),
                         }
                     }
-                    backups = Some((env_backup, server_backup, getenv_backup));
-                }
+                    Some((env_backup, server_backup, getenv_backup))
+                } else {
+                    None
+                };
 
                 // as upstream, nothing is restored when resolving fails
                 let resolved_value = self.resolve_commands(g, &val, &loaded_vars)?;

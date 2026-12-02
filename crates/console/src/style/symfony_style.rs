@@ -436,11 +436,12 @@ impl<'a> SymfonyStyle<'a> {
         let prefix_length = self.width_without_decoration(prefix)?;
         let mut lines: Vec<String> = Vec::new();
         let kind = kind.map(|k| format!("[{k}] "));
-        let mut line_indentation = String::new();
-        if let Some(kind) = &kind {
+        let line_indentation = if let Some(kind) = &kind {
             indent_length = Helper::width(kind) as i64;
-            line_indentation = " ".repeat(indent_length as usize);
-        }
+            " ".repeat(indent_length as usize)
+        } else {
+            String::new()
+        };
 
         // wrap and add newlines for each element
         let output_wrapper = OutputWrapper::new(false);

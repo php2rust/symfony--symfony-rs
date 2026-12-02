@@ -96,31 +96,32 @@ pub(crate) fn finalize_value(
     if node.is_handling_placeholder() {
         return Ok(value);
     }
-    let mut message = None;
-    if let Some(min) = numeric.min.map(number_value)
-        && php::less(&value, &min)
-    {
-        message = Some(
-            Msg::new("The value ")
-                .b(&php::to_bytes(&value))
-                .s(" is too small for path \"")
-                .b(&node.get_path())
-                .s("\". Should be greater than or equal to ")
-                .b(&php::to_bytes(&min)),
-        );
-    }
-    if let Some(max) = numeric.max.map(number_value)
+    // Upstream checks min, then max; the max message wins when both fail.
+    let message = if let Some(max) = numeric.max.map(number_value)
         && php::greater(&value, &max)
     {
-        message = Some(
+        Some(
             Msg::new("The value ")
                 .b(&php::to_bytes(&value))
                 .s(" is too big for path \"")
                 .b(&node.get_path())
                 .s("\". Should be less than or equal to ")
                 .b(&php::to_bytes(&max)),
-        );
-    }
+        )
+    } else if let Some(min) = numeric.min.map(number_value)
+        && php::less(&value, &min)
+    {
+        Some(
+            Msg::new("The value ")
+                .b(&php::to_bytes(&value))
+                .s(" is too small for path \"")
+                .b(&node.get_path())
+                .s("\". Should be greater than or equal to ")
+                .b(&php::to_bytes(&min)),
+        )
+    } else {
+        None
+    };
     if let Some(message) = message {
         return Err(node.config_error(Class::InvalidConfiguration, message, false));
     }
