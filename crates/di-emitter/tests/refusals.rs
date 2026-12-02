@@ -8,7 +8,6 @@
 //! emitter checks the graph again whatever its source.
 //!
 //! Upstream: none
-#![allow(clippy::unwrap_used)]
 
 use php_value::object::StringableObject;
 use php_value::{PhpArray, Value};

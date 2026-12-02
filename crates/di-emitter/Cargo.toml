@@ -5,6 +5,13 @@ edition = "2024"
 license = "MIT"
 publish = false
 description = "Build-time emitter of a Rust container from a compiled Symfony service graph"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
 
 [dependencies]
 php-dom = { workspace = true }
