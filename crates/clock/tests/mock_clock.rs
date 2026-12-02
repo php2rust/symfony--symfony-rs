@@ -6,14 +6,18 @@
 //! check that the two values live at different addresses: `now()`
 //! returns a copy, as PHP's `clone`.
 //!
+//! The tests that read the global clock (`MockClock::new("now")`) take
+//! `ClockSensitiveTrait::before_test()`: they share the process with the
+//! tests that mock it, and PHPUnit restores it before each test.
+//!
 //! Upstream: symfony/clock Tests/MockClockTest.php
-#![allow(non_snake_case)]
 
 use std::{thread::sleep, time::Duration};
 
 use symfony_clock::{
     MockClock, Seconds,
     php::{DateError, DateTimeImmutable, DateTimeZone},
+    test::ClockSensitiveTrait,
 };
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -24,6 +28,7 @@ fn utc() -> DateTimeZone {
 
 #[test]
 fn testConstruct() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
     let clock = MockClock::new("now", None)?;
     assert_eq!("UTC", clock.now().get_timezone().get_name());
 
@@ -48,6 +53,7 @@ fn testConstruct() -> TestResult {
 
 #[test]
 fn testNow() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
     let before = DateTimeImmutable::now();
     sleep(Duration::from_micros(1));
     let clock = MockClock::new("now", None)?;
@@ -203,6 +209,7 @@ fn testModifyThrowsOnInvalidString() -> TestResult {
 
 #[test]
 fn testWithTimeZone() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
     let clock = MockClock::new("now", None)?;
     let utc_clock = clock.with_time_zone("UTC")?;
 

@@ -5,10 +5,12 @@
 //! PHPUnit runs, in order: the trait's `#[BeforeClass]`
 //! `saveClockBeforeTest()`, the class's `setUpBeforeClass()`, the
 //! `#[Before]` hook, the test, the `#[After]` hook and
-//! `tearDownAfterClass()`. The test calls them in that order.
+//! `tearDownAfterClass()`. The test calls them in that order, after
+//! taking `ClockSensitiveTrait::before_test()` (which only saves the
+//! current clock) so that the class hooks too change the global clock
+//! while no other test of the process uses it.
 //!
 //! Upstream: symfony/clock Tests/ClockBeforeClassTest.php
-#![allow(non_snake_case)]
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -34,9 +36,10 @@ fn tearDownAfterClass() {
 
 #[test]
 fn testMockClock() -> TestResult {
+    let guard = ClockSensitiveTrait::before_test();
     ClockSensitiveTrait::save_clock_before_test(true);
     setUpBeforeClass()?;
-    let guard = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::save_clock_before_test(true);
 
     let saved = class_clock().ok_or("no class clock")?;
     assert!(saved.is::<MockClock>());

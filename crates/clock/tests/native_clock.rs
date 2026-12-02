@@ -3,7 +3,6 @@
 //! PHPUnit's. Like upstream, these run on the system clock.
 //!
 //! Upstream: symfony/clock Tests/NativeClockTest.php
-#![allow(non_snake_case)]
 
 use std::{
     thread::sleep,

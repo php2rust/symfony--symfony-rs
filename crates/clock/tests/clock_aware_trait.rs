@@ -1,13 +1,14 @@
 //! ClockAwareTraitTest.php at symfony/clock
 //! 945ea3b64d6da9c1c2c354fe5c07b27455df6442. Names and assertions are
 //! PHPUnit's. `assertInstanceOf(DatePoint::class, ...)` holds by type.
+//! The test reads the global clock, so it takes
+//! `ClockSensitiveTrait::before_test()` like the tests that mock it.
 //!
 //! Upstream: symfony/clock Tests/ClockAwareTraitTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 
-use symfony_clock::{ClockAware, ClockAwareTrait, MockClock};
+use symfony_clock::{ClockAware, ClockAwareTrait, MockClock, test::ClockSensitiveTrait};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -29,6 +30,7 @@ fn round1(x: f64) -> f64 {
 
 #[test]
 fn testTrait() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
     let sut = ClockAwareTestImplem::default();
 
     let _ = sut.now();
