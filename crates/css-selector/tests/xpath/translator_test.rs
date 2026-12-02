@@ -18,7 +18,7 @@ use symfony_css_selector::xpath::extension::HtmlExtension;
 use symfony_css_selector::xpath::{DEFAULT_PREFIX, Translator, TranslatorInterface, XPathExpr};
 use symfony_css_selector::{Exception, Kind};
 
-use crate::common::{data, decode, provider, show};
+use super::common::{data, decode, provider, show};
 
 const CLASS: &str = "XPath/TranslatorTest";
 

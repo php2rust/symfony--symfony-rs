@@ -5,11 +5,11 @@
 
 use symfony_css_selector::parser::shortcut::ClassParser;
 
-use crate::common::provider;
+use super::common::provider;
 
 #[test]
 fn testParse() {
-    crate::shortcut_parse(
+    super::shortcut_parse(
         &ClassParser,
         &provider("Parser/Shortcut/ClassParserTest", "testParse"),
     );

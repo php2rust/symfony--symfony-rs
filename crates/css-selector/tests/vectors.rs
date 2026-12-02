@@ -7,13 +7,7 @@
 //!
 //! Upstream: none
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-
-mod common;
+use crate::common;
 
 use common::{assert_outcome, data, decode, show};
 use symfony_css_selector::CssSelectorConverter;
