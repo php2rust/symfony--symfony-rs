@@ -10,12 +10,11 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
-use symfony_console::{
-    application::Application,
-    env::putenv,
-    tester::command_tester::{CommandTester, ExecuteOptions},
-};
-use symfony_yaml::{Environment, command::lint_command::LintCommand};
+use symfony_console::application::Application;
+use symfony_console::env::putenv;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_yaml::Environment;
+use symfony_yaml::command::lint_command::LintCommand;
 
 const BASE: &str = "../../target/yl";
 

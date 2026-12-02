@@ -16,17 +16,15 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::files;
-
 use std::path::PathBuf;
 
 use files::{TestResult, fixture};
 use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    file_bag::{FileBag, uploaded_file},
-    php::UPLOAD_ERR_NO_FILE,
-    uploaded_file::UploadedFile,
-};
+use symfony_http_foundation::file_bag::{FileBag, uploaded_file};
+use symfony_http_foundation::php::UPLOAD_ERR_NO_FILE;
+use symfony_http_foundation::uploaded_file::UploadedFile;
+
+use crate::files;
 
 /// `setUp()` / `tearDown()`: a temporary directory for one test.
 struct FormTest(PathBuf);

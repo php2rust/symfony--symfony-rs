@@ -18,11 +18,9 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    Key, PhpString, Value,
-    constants::Registry,
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{Key, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 

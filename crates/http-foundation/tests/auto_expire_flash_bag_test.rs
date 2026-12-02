@@ -6,16 +6,10 @@
 //! Upstream: symfony/http-foundation Tests/Session/Flash/AutoExpireFlashBagTest.php
 
 use php_value::{PhpArray, Value};
-use symfony_http_foundation::{
-    php::Reference,
-    session::{
-        flash::{
-            auto_expire_flash_bag::AutoExpireFlashBag as FlashBag,
-            flash_bag_interface::FlashBagInterface,
-        },
-        session_bag_interface::SessionBagInterface,
-    },
-};
+use symfony_http_foundation::php::Reference;
+use symfony_http_foundation::session::flash::auto_expire_flash_bag::AutoExpireFlashBag as FlashBag;
+use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

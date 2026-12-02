@@ -5,15 +5,14 @@
 //!
 //! Upstream: symfony/config Tests/Definition/ArrayNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};
-use symfony_config::{
-    Class,
-    definition::{ArrayNode, ScalarNode},
-};
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::Class;
+use symfony_config::definition::{ArrayNode, ScalarNode};
 use symfony_deprecation_contracts::collect;
+
+use crate::common;
 
 #[test]
 fn testNormalizeThrowsExceptionWhenFalseIsNotAllowed() -> TestResult {

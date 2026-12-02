@@ -6,8 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, object::GenericObject, php_array};
-use symfony_http_kernel::{controller_metadata::ArgumentMetadata, exception::instance_of};
+use php_value::object::GenericObject;
+use php_value::{Value, php_array};
+use symfony_http_kernel::controller_metadata::ArgumentMetadata;
+use symfony_http_kernel::exception::instance_of;
 
 const FOO: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\Foo";
 

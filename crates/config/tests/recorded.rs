@@ -9,21 +9,16 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    Key, Number, PhpArray, Value,
-    constants::Registry,
-    object::EnumCase,
-    vectors::{Outcome, decode, outcome, phpunit_equals},
-};
+use php_value::constants::Registry;
+use php_value::object::EnumCase;
+use php_value::vectors::{Outcome, decode, outcome, phpunit_equals};
+use php_value::{Key, Number, PhpArray, Value};
 use serde_json::Value as Json;
-use symfony_config::{
-    Error, Node, Processor,
-    definition::{
-        ArrayNode, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode, PrototypedArrayNode,
-        ScalarNode, StringNode, VariableNode,
-    },
-    php,
+use symfony_config::definition::{
+    ArrayNode, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode, PrototypedArrayNode,
+    ScalarNode, StringNode, VariableNode,
 };
+use symfony_config::{Error, Node, Processor, php};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

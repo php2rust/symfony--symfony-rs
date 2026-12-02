@@ -9,13 +9,9 @@
 
 use php_value::{Number, Value};
 
-use crate::{
-    definition::{
-        builder::node_definition::{Definition, class},
-        exception::{Class, Error},
-    },
-    php::{self, Msg},
-};
+use crate::definition::builder::node_definition::{Definition, class};
+use crate::definition::exception::{Class, Error};
+use crate::php::{self, Msg};
 
 fn value(n: Number) -> Value {
     match n {

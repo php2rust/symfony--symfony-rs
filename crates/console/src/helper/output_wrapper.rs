@@ -13,7 +13,8 @@
 //!
 //! Upstream: symfony/console Helper/OutputWrapper.php
 
-use std::{cell::RefCell, collections::HashMap};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 use fancy_regex::Regex;
 

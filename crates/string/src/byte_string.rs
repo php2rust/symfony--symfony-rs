@@ -220,7 +220,7 @@ impl AbstractString for ByteString {
         let mut words = Vec::with_capacity(self.string.len());
         let mut in_run = false;
         for &b in &self.string {
-            if b.is_ascii_alphanumeric() || b >= 0x7F {
+            if b.is_ascii_alphanumeric() || b >= 0x7f {
                 words.push(b);
                 in_run = false;
             } else if !in_run {

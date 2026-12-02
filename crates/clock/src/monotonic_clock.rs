@@ -8,18 +8,14 @@
 //!
 //! Upstream: symfony/clock MonotonicClock.php
 
-use std::{
-    sync::{Arc, OnceLock},
-    time::Instant,
-};
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
 
-use crate::{
-    clock_interface::{
-        ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
-    },
-    date_point::DatePoint,
-    php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get},
+use crate::clock_interface::{
+    ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
 };
+use crate::date_point::DatePoint;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get};
 
 static ORIGIN: OnceLock<Instant> = OnceLock::new();
 

@@ -6,7 +6,8 @@
 
 use std::fmt;
 
-use php_value::{PhpString, Value, compare::loose_equals};
+use php_value::compare::loose_equals;
+use php_value::{PhpString, Value};
 
 /// A token type (`Token::*_TYPE`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

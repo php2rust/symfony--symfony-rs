@@ -7,10 +7,10 @@
 
 #![allow(non_snake_case)]
 
-use crate::common;
-
 use common::{provider, show};
 use symfony_css_selector::CssSelectorConverter;
+
+use crate::common;
 
 fn xpath(converter: &CssSelectorConverter, css: &[u8]) -> String {
     show(&converter.to_xpath(css).unwrap())

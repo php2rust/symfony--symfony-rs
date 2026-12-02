@@ -6,7 +6,8 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionUtils.php
 
-use php_value::{PhpString, url::urlencode};
+use php_value::PhpString;
+use php_value::url::urlencode;
 
 use crate::php_session::{header, header_remove, headers_list};
 

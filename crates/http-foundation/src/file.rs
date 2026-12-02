@@ -21,10 +21,8 @@ use symfony_filesystem::php as fs_php;
 use symfony_finder::fs;
 use symfony_mime::{MimeTypeGuesser, MimeTypes};
 
-use crate::{
-    exception::{Class, Error, Result},
-    php::{self, DIRECTORY_SEPARATOR},
-};
+use crate::exception::{Class, Error, Result};
+use crate::php::{self, DIRECTORY_SEPARATOR};
 
 /// What `BinaryFileResponse` calls on its file: a `File`, or an object of
 /// a subclass that overrides some of these methods (`File\Stream`, or an

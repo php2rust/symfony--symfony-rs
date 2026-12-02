@@ -10,11 +10,9 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Proxy/AbstractProxy.php
 
-use crate::{
-    exception::{Class, Error, Result},
-    php_session::{
-        Status, session_id, session_name, session_status, set_session_id, set_session_name,
-    },
+use crate::exception::{Class, Error, Result};
+use crate::php_session::{
+    Status, session_id, session_name, session_status, set_session_id, set_session_name,
 };
 
 /// `AbstractProxy::class`.

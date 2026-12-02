@@ -16,14 +16,12 @@
 
 use std::cmp::Ordering;
 
-use php_value::{
-    Key, Number, PhpArray, PhpObject, PhpString, Value,
-    compare::loose_equals,
-    numeric::{
-        float_to_string, is_numeric, leading_numeric_value, numeric_value, var_export_float,
-    },
-    object::EnumCase,
+use php_value::compare::loose_equals;
+use php_value::numeric::{
+    float_to_string, is_numeric, leading_numeric_value, numeric_value, var_export_float,
 };
+use php_value::object::EnumCase;
+use php_value::{Key, Number, PhpArray, PhpObject, PhpString, Value};
 
 use crate::syntax_error::{Class, Error};
 

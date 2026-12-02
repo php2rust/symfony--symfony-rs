@@ -15,22 +15,17 @@
 //!
 //! Upstream: symfony/config Loader/FileLoader.php
 
-use std::{
-    cell::RefCell,
-    sync::{Arc, RwLock, Weak},
-};
+use std::cell::RefCell;
+use std::sync::{Arc, RwLock, Weak};
 
 use php_value::{Key, PhpArray, Value};
 use symfony_finder::fs;
 
 use super::{Loader, LoaderInterface};
-use crate::{
-    Class, Error,
-    exception::{file_loader_import_circular_reference_exception, loader_load_exception},
-    file_locator::{FileLocatorInterface, Located},
-    php,
-    resource::{FileExistenceResource, GlobResource},
-};
+use crate::exception::{file_loader_import_circular_reference_exception, loader_load_exception};
+use crate::file_locator::{FileLocatorInterface, Located};
+use crate::resource::{FileExistenceResource, GlobResource};
+use crate::{Class, Error, php};
 
 thread_local! {
     /// `FileLoader::$loading`: the resources being loaded, in order.

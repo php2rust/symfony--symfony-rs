@@ -34,10 +34,9 @@ mod xml;
 
 use std::fmt;
 
-use symfony_dependency_injection::ContainerBuilder;
-
 pub use model::{DumperParameters, Graph};
 pub use scope::Scope;
+use symfony_dependency_injection::ContainerBuilder;
 
 /// Where a refusal points.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -7,12 +7,10 @@
 use php_value::{PhpArray, Value};
 
 use super::Node;
-use crate::{
-    compiler::Compiler,
-    expression_function::Functions,
-    php,
-    syntax_error::{Class, Error},
-};
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// `not x`, `!x`, `-x`, `+x`, `~x`.
 #[derive(Debug, Clone, PartialEq)]

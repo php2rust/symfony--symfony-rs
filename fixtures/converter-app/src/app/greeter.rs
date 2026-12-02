@@ -10,9 +10,9 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString};
 
-use super::{
-    greeting::Greeting, greeting_exception::GreetingException, visit_counter::VisitCounter,
-};
+use super::greeting::Greeting;
+use super::greeting_exception::GreetingException;
+use super::visit_counter::VisitCounter;
 use crate::runtime::php::ucfirst;
 
 #[derive(Debug)]

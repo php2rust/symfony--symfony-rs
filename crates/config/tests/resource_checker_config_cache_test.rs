@@ -5,19 +5,15 @@
 //!
 //! Upstream: symfony/config Tests/ResourceCheckerConfigCacheTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{
-    TestResult,
-    cache::{LongNameResource, MockChecker, ResourceStub, classes, set_up, this_file},
-    fs::{text, unlink},
-};
-use symfony_config::{
-    ConfigCacheInterface, ResourceCheckerConfigCache, ResourceCheckerInterface,
-    resource::{FileResource, ResourceInterface},
-};
+use common::TestResult;
+use common::cache::{LongNameResource, MockChecker, ResourceStub, classes, set_up, this_file};
+use common::fs::{text, unlink};
+use symfony_config::resource::{FileResource, ResourceInterface};
+use symfony_config::{ConfigCacheInterface, ResourceCheckerConfigCache, ResourceCheckerInterface};
+
+use crate::common;
 
 fn cache(
     file: &[u8],

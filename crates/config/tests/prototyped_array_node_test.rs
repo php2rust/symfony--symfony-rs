@@ -8,14 +8,13 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use common::TestResult;
-use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};
-use symfony_config::{
-    Error, Node,
-    definition::{ArrayNode, PrototypedArrayNode, ScalarNode, VariableNode},
-};
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::definition::{ArrayNode, PrototypedArrayNode, ScalarNode, VariableNode};
+use symfony_config::{Error, Node};
+
+use crate::common;
 
 #[track_caller]
 fn assert_equals(expected: impl Into<Value>, actual: Value) {

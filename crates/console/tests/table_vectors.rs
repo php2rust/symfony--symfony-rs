@@ -10,15 +10,14 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::common;
-
 use common::{rows, set_headers, text};
-use php_value::{Key, PhpArray, Value, vectors::decode};
-use symfony_console::{
-    ConsoleError,
-    helper::table::Table,
-    output::output::{StreamOutput, VERBOSITY_NORMAL},
-};
+use php_value::vectors::decode;
+use php_value::{Key, PhpArray, Value};
+use symfony_console::ConsoleError;
+use symfony_console::helper::table::Table;
+use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+
+use crate::common;
 
 fn field<'a>(case: &'a PhpArray, name: &str) -> &'a Value {
     case.get(&Key::from(name)).unwrap_or(&Value::Null)

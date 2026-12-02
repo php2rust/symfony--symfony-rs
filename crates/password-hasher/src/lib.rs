@@ -19,19 +19,19 @@ pub mod php;
 pub mod user;
 
 pub use exception::{Class, Error};
-pub use hasher::{
-    message_digest_password_hasher::MessageDigestPasswordHasher,
-    migrating_password_hasher::MigratingPasswordHasher,
-    native_password_hasher::NativePasswordHasher,
-    password_hasher_aware_interface::PasswordHasherAwareInterface,
-    password_hasher_factory::{HasherConfig, PasswordHasherFactory},
-    password_hasher_factory_interface::{HasherSubject, PasswordHasherFactoryInterface},
-    pbkdf2_password_hasher::Pbkdf2PasswordHasher,
-    plaintext_password_hasher::PlaintextPasswordHasher,
-    sodium_password_hasher::{SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher},
-    user_password_hasher::UserPasswordHasher,
-    user_password_hasher_interface::UserPasswordHasherInterface,
+pub use hasher::message_digest_password_hasher::MessageDigestPasswordHasher;
+pub use hasher::migrating_password_hasher::MigratingPasswordHasher;
+pub use hasher::native_password_hasher::NativePasswordHasher;
+pub use hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
+pub use hasher::password_hasher_factory::{HasherConfig, PasswordHasherFactory};
+pub use hasher::password_hasher_factory_interface::{
+    HasherSubject, PasswordHasherFactoryInterface,
 };
+pub use hasher::pbkdf2_password_hasher::Pbkdf2PasswordHasher;
+pub use hasher::plaintext_password_hasher::PlaintextPasswordHasher;
+pub use hasher::sodium_password_hasher::{SODIUM_CRYPTO_PWHASH_STRPREFIX, SodiumPasswordHasher};
+pub use hasher::user_password_hasher::UserPasswordHasher;
+pub use hasher::user_password_hasher_interface::UserPasswordHasherInterface;
 pub use legacy_password_hasher_interface::LegacyPasswordHasherInterface;
 pub use password_hasher_interface::{MAX_PASSWORD_LENGTH, PasswordHasherInterface};
 pub use php::password::{PASSWORD_ARGON2I, PASSWORD_ARGON2ID, PASSWORD_BCRYPT};

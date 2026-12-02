@@ -8,10 +8,8 @@
 
 use std::sync::LazyLock;
 
-use crate::{
-    exception::Error,
-    pcre::{Pcre, PcreError},
-};
+use crate::exception::Error;
+use crate::pcre::{Pcre, PcreError};
 
 /// `matchRegexps` and `noMatchRegexps`, compiled.
 pub struct MultiplePcreFilter {

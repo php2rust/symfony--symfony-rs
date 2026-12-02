@@ -12,12 +12,10 @@
 
 use std::io::Write;
 
-use crate::{
-    env::{getenv, server},
-    exception::Result,
-    formatter::output_formatter::OutputFormatter,
-    php::strip_tags,
-};
+use crate::env::{getenv, server};
+use crate::exception::Result;
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::php::strip_tags;
 
 pub const VERBOSITY_SILENT: i64 = 8;
 pub const VERBOSITY_QUIET: i64 = 16;

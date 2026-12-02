@@ -4,10 +4,12 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/SessionStorageFactoryInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use super::session_storage_interface::SessionStorageInterface;
-use crate::{exception::Result, request_stack::RequestHandle};
+use crate::exception::Result;
+use crate::request_stack::RequestHandle;
 
 /// `SessionStorageFactoryInterface`.
 pub trait SessionStorageFactoryInterface: fmt::Debug + Send + Sync {

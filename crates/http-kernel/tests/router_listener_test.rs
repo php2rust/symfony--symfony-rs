@@ -10,39 +10,31 @@
 //!
 //! Upstream: symfony/http-kernel Tests/EventListener/RouterListenerTest.php
 
-use std::{
-    collections::HashMap,
-    sync::{
-        Arc, Mutex, OnceLock, Weak,
-        atomic::{AtomicUsize, Ordering},
-    },
-};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
-use symfony_http_foundation::{
-    header_bag::ResponseHeaderBag,
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
 };
-use symfony_http_kernel::{
-    controller::{
-        ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-        Parameter, ResponseHandle,
-    },
-    event::RequestEvent,
-    exception::{HttpException, Throwable, class_of, instance_of, message_of},
-    http_kernel::{HttpKernel, HttpKernelInterface, KernelRef, Options as KernelOptions},
-    router_listener::{
-        Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
-    },
+use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::exception::{HttpException, Throwable, class_of, instance_of, message_of};
+use symfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelRef, Options as KernelOptions,
 };
-use symfony_routing::{
-    exception::{Class, Error as RoutingError},
-    request_context::RequestContext,
+use symfony_http_kernel::router_listener::{
+    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
 };
+use symfony_routing::exception::{Class, Error as RoutingError};
+use symfony_routing::request_context::RequestContext;
 
 const BAD_REQUEST_HTTP: &str = "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException";
 const BAD_REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException";

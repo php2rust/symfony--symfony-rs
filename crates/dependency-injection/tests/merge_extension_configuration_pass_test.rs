@@ -27,8 +27,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use php_value::array::Key;
 use php_value::object::StdClass;
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::{PhpArray, Value, php_array};
 use symfony_config::definition::Processor;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::resource::FileResource;

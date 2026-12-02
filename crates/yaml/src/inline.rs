@@ -16,32 +16,28 @@
 //!
 //! Upstream: symfony/yaml Inline.php
 
-use std::{collections::HashMap, sync::Arc, sync::LazyLock};
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock};
 
-use php_value::{
-    Key, PhpArray, PhpObject, PhpString, Value,
-    constants::Registry,
-    datetime::DateTimeImmutable,
-    numeric::{
-        Number, float_to_string, hexdec, is_numeric, octdec, string_to_float, string_to_int,
-    },
-    object::{ArrayObject, EnumCase, StdClass, to_array},
-    serialize::{Classes, serialize, unserialize},
+use php_value::constants::Registry;
+use php_value::datetime::DateTimeImmutable;
+use php_value::numeric::{
+    Number, float_to_string, hexdec, is_numeric, octdec, string_to_float, string_to_int,
 };
+use php_value::object::{ArrayObject, EnumCase, StdClass, to_array};
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use regex::bytes::Regex;
 
-use crate::{
-    Flags,
-    escaper::{
-        escape_with_double_quotes, escape_with_single_quotes, requires_double_quoting,
-        requires_single_quoting, str_replace,
-    },
-    exception::{DumpException, ParseException},
-    parser_state::ParserState,
-    tag::TaggedValue,
-    timestamp,
-    unescaper::{unescape_double_quoted_string, unescape_single_quoted_string},
+use crate::escaper::{
+    escape_with_double_quotes, escape_with_single_quotes, requires_double_quoting,
+    requires_single_quoting, str_replace,
 };
+use crate::exception::{DumpException, ParseException};
+use crate::parser_state::ParserState;
+use crate::tag::TaggedValue;
+use crate::unescaper::{unescape_double_quoted_string, unescape_single_quoted_string};
+use crate::{Flags, timestamp};
 
 /// What PHP finds in its global state: constants and enums, and the
 /// classes `unserialize()` may create.

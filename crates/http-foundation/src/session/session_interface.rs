@@ -5,11 +5,13 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 
-use super::{session_bag_interface::SessionBagInterface, storage::metadata_bag::MetadataBag};
+use super::session_bag_interface::SessionBagInterface;
+use super::storage::metadata_bag::MetadataBag;
 use crate::exception::Result;
 
 /// `SessionInterface`.

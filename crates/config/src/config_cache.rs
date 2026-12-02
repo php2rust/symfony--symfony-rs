@@ -30,24 +30,22 @@
 //!
 //! Upstream: symfony/config ConfigCacheInterface.php ResourceCheckerInterface.php ResourceCheckerConfigCache.php ConfigCache.php
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::Arc;
 
-use php_value::{
-    PhpArray, PhpString, Value,
-    constants::Registry,
-    json::JsonFlags,
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::json::JsonFlags;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_filesystem::{Filesystem, php as fsphp};
 use symfony_finder::fs;
 
-use crate::{
-    Class, Error,
-    resource::{
-        DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
-        SelfCheckingResourceChecker, SkippingResourceChecker,
-    },
+use crate::resource::{
+    DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
+    SelfCheckingResourceChecker, SkippingResourceChecker,
 };
+use crate::{Class, Error};
 
 pub const RESOURCE_CHECKER_CONFIG_CACHE_CLASS: &str =
     "Symfony\\Component\\Config\\ResourceCheckerConfigCache";

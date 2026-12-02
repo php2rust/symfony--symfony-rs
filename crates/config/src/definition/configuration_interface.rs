@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/config Definition/ConfigurationInterface.php
 
-use crate::definition::{builder::TreeBuilder, exception::Error};
+use crate::definition::builder::TreeBuilder;
+use crate::definition::exception::Error;
 
 /// `ConfigurationInterface`.
 pub trait ConfigurationInterface {

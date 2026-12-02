@@ -6,7 +6,9 @@
 //! Upstream: symfony/finder Iterator/FilecontentFilterIterator.php
 
 use super::{MultiplePcreFilter, next_accepted};
-use crate::{exception::Error, pcre::preg_quote, spl_file_info::FileInfo};
+use crate::exception::Error;
+use crate::pcre::preg_quote;
+use crate::spl_file_info::FileInfo;
 
 /// Filters files by their contents: regexps or strings.
 pub struct FilecontentFilterIterator<I> {

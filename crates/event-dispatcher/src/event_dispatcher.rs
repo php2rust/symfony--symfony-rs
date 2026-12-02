@@ -19,20 +19,18 @@
 //!
 //! Upstream: symfony/event-dispatcher EventDispatcher.php
 
-use std::{
-    cmp::Reverse,
-    collections::HashMap,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::cmp::Reverse;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
-use crate::{
-    interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber, Subscription},
-    listener::{Listener, Object},
+use crate::interface::{
+    BadMethodCallException, EventDispatcherInterface, EventSubscriber, Subscription,
 };
+use crate::listener::{Listener, Object};
 
 /// A stored listener, shared by reference with every list built from it.
 pub(crate) type Slot = Arc<Mutex<Listener>>;

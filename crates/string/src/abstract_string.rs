@@ -23,9 +23,9 @@ use crate::byte_string::ByteString;
 use crate::code_point_string::CodePointString;
 use crate::exception::{Error, Result};
 use crate::mb::{self, CodePage};
-use crate::preg::{self, Regex};
+use crate::php;
+use crate::preg::{self, Regex, SPLIT_OFFSET_CAPTURE};
 use crate::unicode_string::UnicodeString;
-use crate::{php, preg::SPLIT_OFFSET_CAPTURE};
 
 /// A `string|iterable` argument: one string, or several tried in turn.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -414,7 +414,7 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     /// feeds becomes one space, then those are trimmed.
     #[must_use]
     fn collapse_whitespace(&self) -> Self {
-        let ws = |b: u8| matches!(b, b' ' | b'\n' | b'\r' | b'\t' | 0x0C);
+        let ws = |b: u8| matches!(b, b' ' | b'\n' | b'\r' | b'\t' | 0x0c);
         let mut out = Vec::with_capacity(self.as_bytes().len());
         let mut in_run = false;
         for &b in self.as_bytes() {

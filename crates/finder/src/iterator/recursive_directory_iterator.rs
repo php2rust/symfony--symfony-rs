@@ -8,10 +8,13 @@
 //!
 //! Upstream: symfony/finder Iterator/RecursiveDirectoryIterator.php
 
-use std::{collections::HashSet, collections::VecDeque, sync::Arc};
+use std::collections::{HashSet, VecDeque};
+use std::sync::Arc;
 
 use super::RecursiveFileIterator;
-use crate::{exception::Error, fs, spl_file_info::SplFileInfo};
+use crate::exception::Error;
+use crate::fs;
+use crate::spl_file_info::SplFileInfo;
 
 /// The `\FilesystemIterator` flags Finder passes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

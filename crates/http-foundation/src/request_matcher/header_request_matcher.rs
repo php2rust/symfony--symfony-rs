@@ -7,10 +7,9 @@
 //! Upstream: symfony/http-foundation RequestMatcher/HeaderRequestMatcher.php
 
 use super::split_all;
-use crate::{
-    request::Request, request_matcher_interface::RequestMatcherInterface,
-    streamed_response::Throwable,
-};
+use crate::request::Request;
+use crate::request_matcher_interface::RequestMatcherInterface;
+use crate::streamed_response::Throwable;
 
 /// `new HeaderRequestMatcher($headers)`; a string is a list of one.
 #[derive(Debug, Clone)]

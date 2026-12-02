@@ -22,8 +22,6 @@
     clippy::type_complexity
 )]
 
-use crate::loader_support;
-
 use std::sync::{Arc, Weak};
 
 use loader_support::{attr, f};
@@ -40,6 +38,8 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::loader::{FileLoader, SharedContainer, shared};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference};
+
+use crate::loader_support;
 
 const ATTRIBUTE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\";
 

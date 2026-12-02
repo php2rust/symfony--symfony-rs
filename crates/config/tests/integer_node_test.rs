@@ -4,14 +4,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/IntegerNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_class};
-use php_value::{Number, PhpArray, Value, object::StdClass, php_array};
-use symfony_config::{
-    Class,
-    definition::{IntegerNode, reset_placeholders, set_placeholder},
-};
+use php_value::object::StdClass;
+use php_value::{Number, PhpArray, Value, php_array};
+use symfony_config::Class;
+use symfony_config::definition::{IntegerNode, reset_placeholders, set_placeholder};
+
+use crate::common;
 
 fn get_valid_values() -> Vec<i64> {
     vec![1798, -678, 0]

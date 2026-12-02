@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/expression-language Tests/LexerTest.php
 
-use php_value::{Value, vectors::phpunit_equals};
-use symfony_expression_language::{
-    Class, Lexer, Token, TokenStream, TokenType, lexer::operator_regex,
-};
+use php_value::Value;
+use php_value::vectors::phpunit_equals;
+use symfony_expression_language::lexer::operator_regex;
+use symfony_expression_language::{Class, Lexer, Token, TokenStream, TokenType};
 
 fn token(kind: &str, value: impl Into<Value>, cursor: usize) -> Token {
     Token::new(

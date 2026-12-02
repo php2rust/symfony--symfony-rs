@@ -9,19 +9,16 @@
 //!
 //! Upstream: symfony/http-foundation Session/Attribute/AttributeBag.php
 
-use std::{
-    any::Any,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::any::Any;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 
 use super::attribute_bag_interface::AttributeBagInterface;
-use crate::{
-    exception::Result,
-    php::Reference,
-    session::{bag_array, session_bag_interface::SessionBagInterface},
-};
+use crate::exception::Result;
+use crate::php::Reference;
+use crate::session::bag_array;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `AttributeBag::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Session\\Attribute\\AttributeBag";

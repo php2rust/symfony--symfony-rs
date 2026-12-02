@@ -18,7 +18,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterAutoconfigureAttributesPass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::autowire_required_properties_pass::attributes_of;
 use super::compiler_pass_interface::CompilerPassInterface;

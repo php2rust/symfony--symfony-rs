@@ -12,22 +12,22 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/RedirectableUrlMatcherTest.php
 
-use crate::url_matcher;
-
 use std::cell::RefCell;
 
 use php_value::{PhpArray, PhpString};
 use symfony_http_foundation::request::Request;
-use symfony_routing::{
-    exception::Error,
-    redirectable_url_matcher::{RedirectableUrlMatcher, RedirectableUrlMatcherInterface},
-    request_context::RequestContext,
-    route_collection::RouteCollection,
+use symfony_routing::exception::Error;
+use symfony_routing::redirectable_url_matcher::{
+    RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
 };
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route_collection::RouteCollection;
 use url_matcher::{
     Matcher, RESOURCE_NOT_FOUND, TestResult, assert_equals, assert_same, coll, expect_exception,
     method, route, strings,
 };
+
+use crate::url_matcher;
 
 /// The anonymous subclass: `redirect()` returns `[]`.
 struct Empty;

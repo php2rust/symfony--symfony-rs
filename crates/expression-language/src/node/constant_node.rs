@@ -4,10 +4,13 @@
 //!
 //! Upstream: symfony/expression-language Node/ConstantNode.php
 
-use php_value::{Value, numeric::is_numeric};
+use php_value::Value;
+use php_value::numeric::is_numeric;
 
 use super::{dump_string, is_hash};
-use crate::{compiler::Compiler, php, syntax_error::Error};
+use crate::compiler::Compiler;
+use crate::php;
+use crate::syntax_error::Error;
 
 /// A constant value; also a property or method name (`is_identifier`),
 /// which may be reached null-safely (`?.`).

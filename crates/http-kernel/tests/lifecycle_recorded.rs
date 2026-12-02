@@ -27,25 +27,25 @@ use symfony_event_dispatcher::{
     CompiledEventDispatcher, ContractsEventDispatcherInterface, EventDispatcher,
     EventDispatcherInterface, EventObject, Listener, ListenerMap,
 };
-use symfony_http_foundation::{
-    exception::{Class, Error as FoundationError},
-    header_bag::ResponseHeaderBag,
-    php::{Globals, OutputCall, set_globals, with_output},
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
+use symfony_http_foundation::exception::{Class, Error as FoundationError};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
 };
-use symfony_http_kernel::{
-    controller::{
-        ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-        Parameter, ResponseHandle,
-    },
-    event::{
-        ControllerArgumentsEvent, ControllerEvent, ControllerMetadata, ExceptionEvent,
-        FinishRequestEvent, RequestEvent, ResponseEvent, TerminateEvent, ViewEvent,
-    },
-    exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of},
-    http_kernel::{HttpKernel, HttpKernelInterface, KernelEvents, Options, TerminableInterface},
+use symfony_http_kernel::event::{
+    ControllerArgumentsEvent, ControllerEvent, ControllerMetadata, ExceptionEvent,
+    FinishRequestEvent, RequestEvent, ResponseEvent, TerminateEvent, ViewEvent,
+};
+use symfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
+};
+use symfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, Options, TerminableInterface,
 };
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;

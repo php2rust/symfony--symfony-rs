@@ -26,28 +26,22 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::Value;
 
-use crate::{
-    command::{
-        command::{Code, Command},
-        default_commands,
-    },
-    completion::{
-        completion_input::{
-            CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
-        },
-        suggestion::{CompletionSuggestions, Suggestion},
-    },
-    exception::{ConsoleError, Result},
-    helper::{formatter_helper::FormatterHelper, helper::Helper, helper_set::HelperSet},
-    input::{
-        SuggestedValues,
-        input_argument::{self, InputArgument},
-        input_definition::{InputDefinition, Item},
-        input_option::{self, InputOption, Shortcut},
-    },
-    php::{levenshtein, sort_strings, strnatcasecmp},
-    terminal::Terminal,
+use crate::command::command::{Code, Command};
+use crate::command::default_commands;
+use crate::completion::completion_input::{
+    CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
 };
+use crate::completion::suggestion::{CompletionSuggestions, Suggestion};
+use crate::exception::{ConsoleError, Result};
+use crate::helper::formatter_helper::FormatterHelper;
+use crate::helper::helper::Helper;
+use crate::helper::helper_set::HelperSet;
+use crate::input::SuggestedValues;
+use crate::input::input_argument::{self, InputArgument};
+use crate::input::input_definition::{InputDefinition, Item};
+use crate::input::input_option::{self, InputOption, Shortcut};
+use crate::php::{levenshtein, sort_strings, strnatcasecmp};
+use crate::terminal::Terminal;
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)

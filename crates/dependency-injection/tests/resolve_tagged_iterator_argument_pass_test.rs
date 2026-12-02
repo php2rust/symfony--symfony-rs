@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveTaggedIteratorArgumentPassTest.php
 
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveTaggedIteratorArgumentPass,

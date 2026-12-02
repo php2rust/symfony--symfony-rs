@@ -5,10 +5,11 @@
 //!
 //! Upstream: symfony/finder Tests/Iterator/RecursiveDirectoryIteratorTest.php
 
-use crate::common;
-
-use common::{TestResult, fixture::upstream_tests};
+use common::TestResult;
+use common::fixture::upstream_tests;
 use symfony_finder::iterator::{Flags, RecursiveDirectoryIterator};
+
+use crate::common;
 
 #[test]
 fn testTrailingDirectorySeparatorIsStripped() -> TestResult {

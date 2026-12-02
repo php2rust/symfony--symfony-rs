@@ -10,7 +10,8 @@
 use php_value::{Key, PhpArray, Value};
 
 use super::ResourceInterface;
-use crate::{Error, config_cache::ResourceCheckerInterface};
+use crate::Error;
+use crate::config_cache::ResourceCheckerInterface;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Resource\\SkippingResourceChecker";
 

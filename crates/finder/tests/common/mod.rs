@@ -7,7 +7,8 @@
 
 pub mod fixture;
 
-use php_value::{Value, vectors::decode};
+use php_value::Value;
+use php_value::vectors::decode;
 use serde_json::Value as Json;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;

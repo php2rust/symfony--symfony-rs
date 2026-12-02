@@ -13,16 +13,14 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use common::{TestResult, list, s, strings, values};
 use php_value::{PhpArray, PhpString, Value};
-use symfony_routing::{
-    compiled_route::CompiledRoute,
-    exception::Error,
-    route::{Arguments, Route},
-    route_compiler::{RouteCompiler, RouteCompilerInterface},
-};
+use symfony_routing::compiled_route::CompiledRoute;
+use symfony_routing::exception::Error;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_compiler::{RouteCompiler, RouteCompilerInterface};
+
+use crate::common;
 
 /// The `Utf8RouteCompiler` class at the end of RouteCompilerTest.php.
 struct Utf8RouteCompiler;

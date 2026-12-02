@@ -19,20 +19,19 @@ use std::sync::Arc;
 use base64::Engine;
 use php_value::{Handle, Value, vectors};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    argument_resolver::{
-        ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
-    },
-    controller::{Controller, ControllerResult, Parameter, as_request},
-    controller_metadata::{
-        ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
-    },
-    exception::{PhpClass, PhpException, Throwable, class_of, message_of},
-    value_resolver::{
-        DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
-        SessionValueResolver, VariadicValueResolver,
-    },
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::argument_resolver::{
+    ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
+};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
+use symfony_http_kernel::controller_metadata::{
+    ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
+};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, class_of, message_of};
+use symfony_http_kernel::value_resolver::{
+    DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
+    SessionValueResolver, VariadicValueResolver,
 };
 
 const DATA: &str = include_str!("data/argument_resolver.json");

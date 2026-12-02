@@ -14,19 +14,15 @@
 )]
 
 use php_value::PhpArray;
-use symfony_console::{
-    ConsoleError,
-    command::command::{Code, Command, SUCCESS},
-    env::putenv,
-    helper::{
-        table::Row,
-        table_cell::{Cell, CellOption, TableCell},
-    },
-    input::input::Input,
-    output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL},
-    style::symfony_style::{DefinitionItem, SymfonyStyle},
-    tester::command_tester::{CommandTester, ExecuteOptions},
-};
+use symfony_console::ConsoleError;
+use symfony_console::command::command::{Code, Command, SUCCESS};
+use symfony_console::env::putenv;
+use symfony_console::helper::table::Row;
+use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
+use symfony_console::input::input::Input;
+use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use symfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 type R = Result<(), ConsoleError>;
 type Fixture = fn(&mut Input, &mut dyn OutputInterface) -> Result<i64, ConsoleError>;

@@ -5,13 +5,11 @@
 //!
 //! Upstream: symfony/config Definition/Builder/FloatNodeDefinition.php
 
-use crate::definition::{
-    base_node::Node,
-    builder::node_definition::{Def, Definition, class},
-    exception::Error,
-    float_node::FloatNode,
-    numeric_node,
-};
+use crate::definition::base_node::Node;
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::exception::Error;
+use crate::definition::float_node::FloatNode;
+use crate::definition::numeric_node;
 
 /// `FloatNodeDefinition`.
 pub type FloatNodeDefinition<P = ()> = Definition<class::Float, P>;

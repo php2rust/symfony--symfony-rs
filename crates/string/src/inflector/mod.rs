@@ -16,7 +16,8 @@ pub use english::EnglishInflector;
 pub use french::FrenchInflector;
 pub use spanish::SpanishInflector;
 
-use crate::{exception::Result, preg::Regex};
+use crate::exception::Result;
+use crate::preg::Regex;
 
 /// `InflectorInterface`. The French and Spanish inflectors return an
 /// error only where php-pcre fails a match PHP would answer (none of the

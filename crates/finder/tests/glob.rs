@@ -4,10 +4,11 @@
 //!
 //! Upstream: symfony/finder Tests/GlobTest.php
 
-use crate::common;
-
 use common::TestResult;
-use symfony_finder::{Glob, pcre::Pcre};
+use symfony_finder::Glob;
+use symfony_finder::pcre::Pcre;
+
+use crate::common;
 
 fn to_regex(glob: &str) -> String {
     to_regex_with(glob, true, true, Some(b'#'))

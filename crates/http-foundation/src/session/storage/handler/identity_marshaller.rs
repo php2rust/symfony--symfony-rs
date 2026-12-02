@@ -9,7 +9,8 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value};
 
-use super::{HandlerResult, marshaller_interface::MarshallerInterface};
+use super::HandlerResult;
+use super::marshaller_interface::MarshallerInterface;
 use crate::exception::{Class, Error};
 
 /// `IdentityMarshaller::class`.

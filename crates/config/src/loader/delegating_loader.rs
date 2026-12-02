@@ -10,7 +10,8 @@ use std::sync::Arc;
 use php_value::Value;
 
 use super::{Loader, LoaderInterface, LoaderResolverInterface};
-use crate::{Error, exception::loader_load_exception};
+use crate::Error;
+use crate::exception::loader_load_exception;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Loader\\DelegatingLoader";
 

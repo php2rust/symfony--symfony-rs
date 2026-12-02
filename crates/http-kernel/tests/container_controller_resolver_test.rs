@@ -11,29 +11,26 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ContainerControllerResolverTest.php
 
-use crate::test_class;
-
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
+use psr_container::{ContainerInterface, Throwable as ContainerThrowable};
 use psr_log::LoggerInterface;
-use symfony_http_kernel::{
-    controller::Parameter,
-    controller_resolver::{Class, ClassRegistry, ControllerResolver, Method, ResolvedController},
-    exception::{instance_of, message_of},
+use symfony_http_kernel::container_controller_resolver::{
+    ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
 };
+use symfony_http_kernel::controller::Parameter;
+use symfony_http_kernel::controller_resolver::{
+    Class, ClassRegistry, ControllerResolver, Method, ResolvedController,
+};
+use symfony_http_kernel::exception::{instance_of, message_of};
 use test_class::{
     TestClass, class_of_value, create, get_controller, name, parent_getUndefinedControllers,
     program, returns, set,
 };
 
-use psr_container::{ContainerInterface, Throwable as ContainerThrowable};
-use symfony_http_kernel::container_controller_resolver::{
-    ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
-};
+use crate::test_class;
 
 /// `Symfony\Component\DependencyInjection\Container` as the test uses it:
 /// `set($id, $service)`, then `has()` and `get()` of what was set.

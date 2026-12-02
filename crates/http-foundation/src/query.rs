@@ -13,9 +13,8 @@
 //!
 //! Upstream: symfony/http-foundation InputBag.php
 
-use php_value::vars;
 pub(crate) use php_value::vars::Duplicate;
-use php_value::{Key, PhpArray, PhpString, Value, url};
+use php_value::{Key, PhpArray, PhpString, Value, url, vars};
 
 /// A parsed query value: a string, or an array (PHP arrays keep insertion
 /// order; keys are strings here).

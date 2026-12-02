@@ -31,11 +31,10 @@
     clippy::disallowed_names
 )]
 
-use crate::support;
-
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::InvalidBehavior::{Exception, Ignore};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{
@@ -48,6 +47,8 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
+
+use crate::support;
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const SUBSCRIBER: &str = "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";

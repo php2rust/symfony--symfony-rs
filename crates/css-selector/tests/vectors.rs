@@ -7,10 +7,10 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
 use common::{assert_outcome, data, decode, show};
 use symfony_css_selector::CssSelectorConverter;
+
+use crate::common;
 
 #[test]
 fn recorded_cases() {

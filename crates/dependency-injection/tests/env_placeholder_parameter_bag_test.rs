@@ -6,7 +6,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/EnvPlaceholderParameterBagTest.php
 
-use php_value::{PhpArray, Value, array::Key, object::EnumCase};
+use php_value::array::Key;
+use php_value::object::EnumCase;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::{ErrorKind, ParameterBag};
 
 const STRING_BACKED_ENUM: &str =

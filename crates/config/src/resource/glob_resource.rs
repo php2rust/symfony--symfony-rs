@@ -21,7 +21,8 @@
 use std::sync::OnceLock;
 
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_finder::{Finder, Glob, fs, php::strnatcmp};
+use symfony_finder::php::strnatcmp;
+use symfony_finder::{Finder, Glob, fs};
 
 use super::{ResourceInterface, SelfCheckingResourceInterface, resolve, xxh128};
 use crate::{Class, Error, php};

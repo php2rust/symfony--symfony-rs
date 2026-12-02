@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/password-hasher Hasher/UserPasswordHasherInterface.php
 
-use crate::{exception::Error, user::PasswordAuthenticatedUserInterface};
+use crate::exception::Error;
+use crate::user::PasswordAuthenticatedUserInterface;
 
 /// Interface for the user password hasher service.
 pub trait UserPasswordHasherInterface {

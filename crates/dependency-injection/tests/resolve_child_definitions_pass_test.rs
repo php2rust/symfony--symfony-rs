@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveChildDefinitionsPassTest.php
 
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveChildDefinitionsPass};
 use symfony_dependency_injection::{

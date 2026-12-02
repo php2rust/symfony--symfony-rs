@@ -4,15 +4,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NodeBuilderTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::{TestResult, expect_class};
-use symfony_config::{
-    Class,
-    definition::builder::{Builtin, NodeBuilder, NodeClass},
-};
+use symfony_config::Class;
+use symfony_config::definition::builder::{Builtin, NodeBuilder, NodeClass};
+
+use crate::common;
 
 const SOME_NODE_DEFINITION: &str =
     "Symfony\\Component\\Config\\Tests\\Definition\\Builder\\SomeNodeDefinition";

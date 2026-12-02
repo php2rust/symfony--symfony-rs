@@ -4,17 +4,15 @@
 //!
 //! Upstream: symfony/config Tests/Resource/DirectoryResourceTest.php
 
-use crate::common;
-
-use common::{
-    TestResult, expect_class,
-    fs::{TempDir, mkdir, remove_directory, text, time, touch, unlink},
-};
-use symfony_config::{
-    Class,
-    resource::{DirectoryResource, ResourceInterface, SelfCheckingResourceInterface},
+use common::fs::{TempDir, mkdir, remove_directory, text, time, touch, unlink};
+use common::{TestResult, expect_class};
+use symfony_config::Class;
+use symfony_config::resource::{
+    DirectoryResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 use symfony_finder::fs::realpath;
+
+use crate::common;
 
 struct SetUp {
     _dir: TempDir,

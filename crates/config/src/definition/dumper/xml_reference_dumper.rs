@@ -12,13 +12,12 @@
 
 use php_value::{PhpString, Value};
 
-use crate::{
-    definition::{
-        ConfigurationInterface, Node, base_node::undefined_method, boolean_node, enum_node,
-        exception::Error, float_node, integer_node, scalar_node,
-    },
-    php,
+use crate::definition::base_node::undefined_method;
+use crate::definition::exception::Error;
+use crate::definition::{
+    ConfigurationInterface, Node, boolean_node, enum_node, float_node, integer_node, scalar_node,
 };
+use crate::php;
 
 const PHP_EOL: &[u8] = b"\n";
 

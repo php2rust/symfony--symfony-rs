@@ -6,12 +6,9 @@
 
 use php_value::Key;
 
-use crate::{
-    exception::Error,
-    options_resolver::{
-        AllowedValue, AllowedValues, DeprecationMessage, NestedClosure, OptionClosure,
-        OptionsResolver,
-    },
+use crate::exception::Error;
+use crate::options_resolver::{
+    AllowedValue, AllowedValues, DeprecationMessage, NestedClosure, OptionClosure, OptionsResolver,
 };
 
 /// Configures one option of a resolver (`$resolver->define('name')`).

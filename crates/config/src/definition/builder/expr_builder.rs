@@ -11,20 +11,14 @@
 //!
 //! Upstream: symfony/config Definition/Builder/ExprBuilder.php
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{PhpArray, Value};
 
-use crate::{
-    definition::{
-        base_node::Closure,
-        exception::{Class, Error},
-    },
-    php,
-};
+use crate::definition::base_node::Closure;
+use crate::definition::exception::{Class, Error};
+use crate::php;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Builder\\ExprBuilder";
 

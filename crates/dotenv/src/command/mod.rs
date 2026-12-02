@@ -12,7 +12,8 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value, numeric::var_export_float};
+use php_value::numeric::var_export_float;
+use php_value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 
 use crate::globals::Globals;

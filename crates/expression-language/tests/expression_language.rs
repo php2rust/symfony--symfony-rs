@@ -15,24 +15,20 @@
     clippy::cast_possible_truncation
 )]
 
-use crate::common;
-
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use common::vectors::{b64, check, check_text, data, decode, same};
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    constants::Registry,
-    object::{EnumCase, StdClass},
-};
+use php_value::constants::Registry;
+use php_value::object::{EnumCase, StdClass};
+use php_value::{Key, PhpArray, PhpString, Value};
 use serde_json::Value as Json;
 use symfony_expression_language::{
     CacheItemPool, Class, Error, ExpressionFunction, ExpressionFunctionProvider,
     ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES, MethodObject, ParsedExpression, PhpFunctions,
 };
+
+use crate::common;
 
 const FOO_ENUM: &str = "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures\\FooEnum";
 const FOO_BACKED_ENUM: &str =

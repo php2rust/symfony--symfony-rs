@@ -5,13 +5,11 @@
 
 use std::sync::Arc;
 
-use crate::{
-    clock_interface::{
-        ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
-    },
-    date_point::DatePoint,
-    php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get},
+use crate::clock_interface::{
+    ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
 };
+use crate::date_point::DatePoint;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get};
 
 /// `NativeClock`.
 #[derive(Debug, Clone)]

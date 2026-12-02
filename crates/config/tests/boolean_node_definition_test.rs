@@ -3,11 +3,12 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/BooleanNodeDefinitionTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_exception};
 use php_value::Value;
-use symfony_config::{Class, definition::builder::BooleanNodeDefinition};
+use symfony_config::Class;
+use symfony_config::definition::builder::BooleanNodeDefinition;
+
+use crate::common;
 
 #[test]
 fn testCannotBeEmptyThrowsAnException() {

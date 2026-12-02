@@ -6,13 +6,11 @@
 //!
 //! Upstream: symfony/config Tests/FileLocatorTest.php
 
-use crate::common;
-
-use common::{
-    TestResult, expect_class, expect_exception,
-    fs::{TempDir, touch},
-};
+use common::fs::{TempDir, touch};
+use common::{TestResult, expect_class, expect_exception};
 use symfony_config::{Class, FileLocator, FileLocatorInterface, Located};
+
+use crate::common;
 
 fn get_is_absolute_path_tests() -> Vec<&'static str> {
     vec![

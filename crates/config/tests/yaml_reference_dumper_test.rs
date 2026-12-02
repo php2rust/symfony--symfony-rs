@@ -3,11 +3,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/YamlReferenceDumperTest.php
 
-use crate::common;
-
-use common::{TestResult, configuration::ExampleConfiguration};
+use common::TestResult;
+use common::configuration::ExampleConfiguration;
 use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::{builder::TreeBuilder, dumper::YamlReferenceDumper};
+use symfony_config::definition::builder::TreeBuilder;
+use symfony_config::definition::dumper::YamlReferenceDumper;
+
+use crate::common;
 
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()

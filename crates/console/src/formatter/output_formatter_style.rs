@@ -7,11 +7,9 @@
 
 use std::cell::Cell;
 
-use crate::{
-    color::Color,
-    env::{getenv, server},
-    exception::Result,
-};
+use crate::color::Color;
+use crate::env::{getenv, server};
+use crate::exception::Result;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct OutputFormatterStyle {

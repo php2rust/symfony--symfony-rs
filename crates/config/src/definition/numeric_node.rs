@@ -9,15 +9,11 @@
 
 use php_value::{Number, Value};
 
-use crate::{
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind},
-        exception::{Class, Error},
-        scalar_node::scalar,
-        variable_node::{self, VariableData},
-    },
-    php::{self, Msg},
-};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind};
+use crate::definition::exception::{Class, Error};
+use crate::definition::scalar_node::scalar;
+use crate::definition::variable_node::{self, VariableData};
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\NumericNode";
 

@@ -4,15 +4,14 @@
 //!
 //! Upstream: symfony/config Tests/Definition/ScalarNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{PhpArray, Value, object::StdClass, php_array};
-use symfony_config::{
-    Class,
-    definition::{ArrayNode, ScalarNode},
-};
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::Class;
+use symfony_config::definition::{ArrayNode, ScalarNode};
 use symfony_deprecation_contracts::collect;
+
+use crate::common;
 
 fn get_valid_values() -> Vec<Value> {
     vec![

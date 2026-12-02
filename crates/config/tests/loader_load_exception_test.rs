@@ -5,7 +5,8 @@
 //! Upstream: symfony/config Tests/Exception/LoaderLoadExceptionTest.php
 
 use php_value::Value;
-use symfony_config::{Class, Error, exception::loader_load_exception};
+use symfony_config::exception::loader_load_exception;
+use symfony_config::{Class, Error};
 
 fn exception(message: &str) -> Error {
     Error::new(

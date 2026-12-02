@@ -15,10 +15,8 @@
 
 use php_value::{PhpString, base64, clock};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    cookie::{Cookie, Expire, Options},
-    exception::{Class, Result},
-};
+use symfony_http_foundation::cookie::{Cookie, Expire, Options};
+use symfony_http_foundation::exception::{Class, Result};
 
 fn bytes(field: &Json) -> Option<Vec<u8>> {
     field

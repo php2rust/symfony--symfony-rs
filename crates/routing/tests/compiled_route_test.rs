@@ -11,21 +11,17 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use common::{TestResult, list, s};
-use php_value::{
-    PhpArray, PhpObject, PhpString, Value,
-    constants::Registry,
-    object::GenericObject,
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::object::GenericObject;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_routing::compiled_route::{CLASS, CompiledRoute};
+
+use crate::common;
 
 #[test]
 fn testAccessors() {

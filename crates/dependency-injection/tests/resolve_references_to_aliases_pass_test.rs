@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveReferencesToAliasesPassTest.php
 
-use php_value::{Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{Value, php_array};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveReferencesToAliasesPass,
 };

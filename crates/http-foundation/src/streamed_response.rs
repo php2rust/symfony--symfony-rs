@@ -24,17 +24,16 @@
 //!
 //! Upstream: symfony/http-foundation StreamedResponse.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::PhpString;
 
-use crate::{
-    event_stream_response::EventStream,
-    exception::Result,
-    header_bag::ResponseHeaderBag,
-    php::{OutputCall, with_output},
-    response::Response,
-};
+use crate::event_stream_response::EventStream;
+use crate::exception::Result;
+use crate::header_bag::ResponseHeaderBag;
+use crate::php::{OutputCall, with_output};
+use crate::response::Response;
 
 /// `StreamedResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\StreamedResponse";

@@ -12,7 +12,9 @@
 
 use std::sync::{Arc, OnceLock};
 
-use crate::{clock::Clock, clock_interface::PsrClockInterface, date_point::DatePoint};
+use crate::clock::Clock;
+use crate::clock_interface::PsrClockInterface;
+use crate::date_point::DatePoint;
 
 /// The `$clock` property the trait adds.
 #[derive(Debug, Default)]

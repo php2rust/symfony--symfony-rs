@@ -6,10 +6,8 @@
 //!
 //! Upstream: symfony/http-foundation ServerBag.php
 
-use php_value::{
-    Value,
-    vectors::{Outcome, decode, outcome},
-};
+use php_value::Value;
+use php_value::vectors::{Outcome, decode, outcome};
 use serde_json::Value as Json;
 use symfony_http_foundation::server_bag::ServerBag;
 

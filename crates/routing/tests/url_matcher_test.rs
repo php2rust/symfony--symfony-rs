@@ -6,15 +6,15 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/UrlMatcherTest.php
 
-use crate::url_matcher;
-
 use php_value::PhpArray;
 use symfony_http_foundation::request::Request;
-use symfony_routing::{
-    exception::Error, request_context::RequestContext, route_collection::RouteCollection,
-    url_matcher::UrlMatcher,
-};
+use symfony_routing::exception::Error;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_matcher::UrlMatcher;
 use url_matcher::{Matcher, TestResult};
+
+use crate::url_matcher;
 
 impl Matcher for UrlMatcher {
     fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {

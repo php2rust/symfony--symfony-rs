@@ -32,8 +32,9 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_value::array::Key;
 use php_value::object::GenericObject;
-use php_value::{PhpArray, Value, array::Key};
+use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::abstract_recursive_pass::{

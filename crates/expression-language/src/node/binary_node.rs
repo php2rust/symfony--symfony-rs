@@ -8,12 +8,10 @@ use php_pcre::{Pcre, PcreError};
 use php_value::{PhpArray, PhpString, Value};
 
 use super::Node;
-use crate::{
-    compiler::Compiler,
-    expression_function::Functions,
-    php,
-    syntax_error::{Class, Error},
-};
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// The PHP code `matches` compiles to, before its two arguments.
 pub const MATCHES_FUNCTION: &str = "(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \\Symfony\\Component\\ExpressionLanguage\\SyntaxError(sprintf('Regexp \"%s\" passed to \"matches\" is not valid', $regexp).substr($m, 12))); try { return preg_match($regexp, (string) $str); } finally { restore_error_handler(); } })(";

@@ -9,7 +9,8 @@
 //! Upstream: symfony/console Output/NullOutput.php
 
 use super::output::{OutputInterface, VERBOSITY_SILENT};
-use crate::{exception::Result, formatter::output_formatter::OutputFormatter};
+use crate::exception::Result;
+use crate::formatter::output_formatter::OutputFormatter;
 
 /// `NullOutput`: suppresses all output.
 #[derive(Debug, Default)]

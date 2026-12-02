@@ -8,12 +8,10 @@
 //!
 //! Upstream: symfony/config Definition/Builder/BooleanNodeDefinition.php
 
-use crate::definition::{
-    base_node::Node,
-    boolean_node::{self, BooleanNode},
-    builder::node_definition::{Def, Definition, class},
-    exception::Error,
-};
+use crate::definition::base_node::Node;
+use crate::definition::boolean_node::{self, BooleanNode};
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::exception::Error;
 
 /// `BooleanNodeDefinition`.
 pub type BooleanNodeDefinition<P = ()> = Definition<class::Boolean, P>;

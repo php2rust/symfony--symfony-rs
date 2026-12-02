@@ -14,13 +14,12 @@
 //!
 //! Upstream: symfony/dotenv Dotenv.php
 
-use php_value::{PhpArray, PhpString, Value, numeric::string_to_int};
+use php_value::numeric::string_to_int;
+use php_value::{PhpArray, PhpString, Value};
 
-use crate::{
-    exception::{Error, FormatException, FormatExceptionContext, PathException},
-    globals::{Globals, get, isset, key, string},
-    local_php,
-};
+use crate::exception::{Error, FormatException, FormatExceptionContext, PathException};
+use crate::globals::{Globals, get, isset, key, string};
+use crate::local_php;
 
 /// `Dotenv::VARNAME_REGEX`, as upstream writes it.
 pub const VARNAME_REGEX: &str = "(?i:_*[A-Z][A-Z0-9_]*+)";

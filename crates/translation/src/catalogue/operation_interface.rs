@@ -4,8 +4,9 @@
 //!
 //! Upstream: symfony/translation Catalogue/OperationInterface.php
 
-use crate::{Error, MessageCatalogue};
 use php_value::PhpArray;
+
+use crate::{Error, MessageCatalogue};
 
 pub trait OperationInterface {
     fn get_domains(&mut self) -> PhpArray;

@@ -12,51 +12,44 @@
 
 #![forbid(unsafe_code)]
 
-use std::{
-    net::SocketAddr,
-    sync::{Arc, LazyLock},
-};
+use std::net::SocketAddr;
+use std::sync::{Arc, LazyLock};
 
 use axum::Router;
-use php_value::{
-    Handle, PhpArray, PhpString, Value,
-    json::{
-        JSON_FORCE_OBJECT, JSON_INVALID_UTF8_SUBSTITUTE, JSON_UNESCAPED_SLASHES,
-        JSON_UNESCAPED_UNICODE,
-    },
+use php_value::json::{
+    JSON_FORCE_OBJECT, JSON_INVALID_UTF8_SUBSTITUTE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
+use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
-use symfony_http_foundation::{
-    POST_MAX_SIZE,
-    header_bag::ResponseHeaderBag,
-    json_response::JsonResponse,
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
-    sapi::Ini,
+use symfony_http_foundation::POST_MAX_SIZE;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::json_response::JsonResponse;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::sapi::Ini;
+use symfony_http_kernel::argument_resolver::ArgumentResolver;
+use symfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request,
 };
-use symfony_http_kernel::{
-    argument_resolver::ArgumentResolver,
-    controller::{Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request},
-    controller_resolver::{Class, ClassRegistry, ControllerResolver, Method},
-    event::ExceptionEvent,
-    exception::{
-        HTTP_EXCEPTION_INTERFACE, HttpArgs, HttpException, Throwable, instance_of, message_of,
-    },
-    http_kernel::{HttpKernel, KernelEvents, Options as KernelOptions, response_handle},
-    router_listener::{Matcher, Options as RouterOptions, RouterListener},
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, ControllerResolver, Method};
+use symfony_http_kernel::event::ExceptionEvent;
+use symfony_http_kernel::exception::{
+    HTTP_EXCEPTION_INTERFACE, HttpArgs, HttpException, Throwable, instance_of, message_of,
 };
-use symfony_routing::{
-    exception::Error as RoutingError,
-    redirectable_url_matcher::{RedirectableUrlMatcher, RedirectableUrlMatcherInterface},
-    request_context::RequestContext,
-    route::Route,
-    route_collection::RouteCollection,
+use symfony_http_kernel::http_kernel::{
+    HttpKernel, KernelEvents, Options as KernelOptions, response_handle,
 };
-use symfony_runtime::{
-    http_kernel_runner::RunnableKernel,
-    server::{FrontController, ServerConfig},
+use symfony_http_kernel::router_listener::{Matcher, Options as RouterOptions, RouterListener};
+use symfony_routing::exception::Error as RoutingError;
+use symfony_routing::redirectable_url_matcher::{
+    RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
 };
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_runtime::http_kernel_runner::RunnableKernel;
+use symfony_runtime::server::{FrontController, ServerConfig};
 
 /// The controller class the routes name.
 const LAB: &str = "App\\Controller\\LabController";

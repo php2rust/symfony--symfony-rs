@@ -10,11 +10,9 @@
 
 use std::sync::Arc;
 
-use symfony_clock::{
-    Clock, MockClock, NativeClock, PsrClockInterface, Seconds, now,
-    php::{DateError, DateTimeImmutable},
-    test::ClockSensitiveTrait,
-};
+use symfony_clock::php::{DateError, DateTimeImmutable};
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_clock::{Clock, MockClock, NativeClock, PsrClockInterface, Seconds, now};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

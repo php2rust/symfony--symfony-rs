@@ -16,13 +16,11 @@ use std::sync::Arc;
 use php_value::PhpString;
 
 use super::abstract_proxy::AbstractProxy;
-use crate::{
-    exception::Result,
-    php_session::ini_get,
-    session::storage::handler::{
-        HandlerResult, SessionHandlerInterface, SessionIdInterface,
-        SessionUpdateTimestampHandlerInterface,
-    },
+use crate::exception::Result;
+use crate::php_session::ini_get;
+use crate::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 
 /// `SessionHandlerProxy::class`.

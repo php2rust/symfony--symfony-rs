@@ -7,10 +7,12 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/SessionStorageInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use super::metadata_bag::MetadataBag;
-use crate::{exception::Result, session::session_bag_interface::SessionBagInterface};
+use crate::exception::Result;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `SessionStorageInterface`.
 pub trait SessionStorageInterface: fmt::Debug + Send + Sync {

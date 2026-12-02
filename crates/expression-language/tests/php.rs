@@ -14,15 +14,13 @@
     clippy::cast_possible_truncation
 )]
 
-use crate::common;
-
 use common::vectors::{b64, check, check_text, data, decode, language, text};
 use php_value::{Key, PhpArray, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_expression_language::{
-    Functions, Lexer,
-    node::{BinaryNode, ConstantNode, Node, UnaryNode},
-};
+use symfony_expression_language::node::{BinaryNode, ConstantNode, Node, UnaryNode};
+use symfony_expression_language::{Functions, Lexer};
+
+use crate::common;
 
 /// Fails with the first differences, after counting them all.
 fn report(name: &str, total: usize, failures: &[String]) {

@@ -15,17 +15,13 @@
 //!
 //! Upstream: symfony/mime MimeTypes.php MimeTypesInterface.php MimeTypeGuesserInterface.php
 
-use std::{
-    collections::HashMap,
-    sync::{Arc, OnceLock, RwLock},
-};
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock, RwLock};
 
-use crate::{
-    exception::{Class, Error, Result},
-    file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser,
-    fileinfo_mime_type_guesser::FileinfoMimeTypeGuesser,
-    map,
-};
+use crate::exception::{Class, Error, Result};
+use crate::file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;
+use crate::fileinfo_mime_type_guesser::FileinfoMimeTypeGuesser;
+use crate::map;
 
 /// `MimeTypeGuesserInterface`: guesses the MIME type of a file.
 pub trait MimeTypeGuesser: Send + Sync + std::fmt::Debug {

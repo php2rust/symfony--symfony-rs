@@ -22,11 +22,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::{
-    exception::{Class, Error},
-    option_configurator::OptionConfigurator,
-    php,
-};
+use crate::exception::{Class, Error};
+use crate::option_configurator::OptionConfigurator;
+use crate::php;
 
 /// `OptionsResolver::VALIDATION_FUNCTIONS`: the type names checked with
 /// an `is_*()` function rather than `instanceof`.

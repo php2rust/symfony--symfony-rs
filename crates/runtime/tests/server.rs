@@ -12,39 +12,31 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::{
-    net::SocketAddr,
-    sync::{
-        Arc, Mutex,
-        mpsc::{Receiver, channel},
-    },
-    time::Duration,
-};
+use std::net::SocketAddr;
+use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-use axum::{
-    body::{Body, HttpBody, to_bytes},
-    http::{Request, StatusCode},
-};
+use axum::body::{Body, HttpBody, to_bytes};
+use axum::http::{Request, StatusCode};
 use php_value::{Handle, PhpString};
-use symfony_http_foundation::{
-    event_stream_response::{self, EventCallback, Events},
-    header_bag::ResponseHeaderBag,
-    php::{FinishRequest, OutputCall, set_globals, take_globals, with_output},
-    request::Request as PhpRequest,
-    request_stack::RequestHandle,
-    response::Response,
-    sapi::{CgiResponse, Ini},
-    server_event::ServerEvent,
-    streamed_response::{self, CallbackOrChunks},
+use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::php::{
+    FinishRequest, OutputCall, set_globals, take_globals, with_output,
 };
-use symfony_http_kernel::{
-    controller::ResponseHandle,
-    exception::{PhpClass, PhpException, Throwable},
-    http_kernel::{HttpKernelInterface, TerminableInterface},
-};
-use symfony_runtime::{
-    http_kernel_runner::{HttpKernelRunner, RunnableKernel},
-    server::{FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response},
+use symfony_http_foundation::request::Request as PhpRequest;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::sapi::{CgiResponse, Ini};
+use symfony_http_foundation::server_event::ServerEvent;
+use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
+use symfony_runtime::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
+use symfony_runtime::server::{
+    FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response,
 };
 use tower::ServiceExt;
 

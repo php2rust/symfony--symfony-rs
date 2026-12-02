@@ -4,7 +4,10 @@
 //!
 //! Upstream: none
 
-use std::{env, fmt::Write as _, fs, path::Path, process::ExitCode};
+use std::fmt::Write as _;
+use std::path::Path;
+use std::process::ExitCode;
+use std::{env, fs};
 
 use symfony_di_emitter::{Config, DumperParameters, Graph, compile};
 

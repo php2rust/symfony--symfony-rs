@@ -22,24 +22,18 @@
 //!
 //! Upstream: symfony/http-foundation HeaderBag.php ResponseHeaderBag.php
 
-use std::{
-    fmt,
-    ops::{Deref, DerefMut},
-};
+use std::fmt;
+use std::ops::{Deref, DerefMut};
 
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    array::compare_keys,
-    clock::time,
-    dateparse::create_from_format_rfc2822,
-    datetime::{DateTimeImmutable, gmdate},
-};
+use php_value::array::compare_keys;
+use php_value::clock::time;
+use php_value::dateparse::create_from_format_rfc2822;
+use php_value::datetime::{DateTimeImmutable, gmdate};
+use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    cookie::{Cookie, Options},
-    exception::{Class, Error, Result},
-    header_utils,
-};
+use crate::cookie::{Cookie, Options};
+use crate::exception::{Class, Error, Result};
+use crate::header_utils;
 
 /// The values of one header.
 pub type Values = Vec<Option<PhpString>>;

@@ -4,16 +4,17 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/GetAttrNodeTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions};
-use php_value::{PhpArray, Value, object::ArrayObject, php_array};
-use symfony_expression_language::{
-    Class, Functions, MethodObject,
-    node::{ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node},
+use php_value::object::ArrayObject;
+use php_value::{PhpArray, Value, php_array};
+use symfony_expression_language::node::{
+    ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
 };
+use symfony_expression_language::{Class, Functions, MethodObject};
+
+use crate::common;
 
 fn obj() -> Value {
     MethodObject::new("Obj")

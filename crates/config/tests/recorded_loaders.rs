@@ -18,20 +18,22 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{fs::TempDir, loaders::TestFileLoader};
-use php_value::{Key, PhpArray, Value, base64, object::StdClass};
+use common::fs::TempDir;
+use common::loaders::TestFileLoader;
+use php_value::object::StdClass;
+use php_value::{Key, PhpArray, Value, base64};
 use serde_json::Value as Json;
-use symfony_config::{
-    Error, FileLocator, FileLocatorInterface, Located,
-    exception::{file_loader_import_circular_reference_exception, loader_load_exception},
-    file_locator::parse_url_scheme,
-    resource::{DirectoryResource, GlobResource, ResourceInterface},
+use symfony_config::exception::{
+    file_loader_import_circular_reference_exception, loader_load_exception,
 };
+use symfony_config::file_locator::parse_url_scheme;
+use symfony_config::resource::{DirectoryResource, GlobResource, ResourceInterface};
+use symfony_config::{Error, FileLocator, FileLocatorInterface, Located};
 use symfony_filesystem::php::{UrlScheme, parse_url_scheme_value};
+
+use crate::common;
 
 fn data() -> Json {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/loaders.json");

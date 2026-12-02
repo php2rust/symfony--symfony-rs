@@ -4,18 +4,14 @@
 //!
 //! Upstream: symfony/finder Iterator/VcsIgnoredFilterIterator.php
 
-use std::{
-    collections::HashMap,
-    sync::{Arc, LazyLock},
-};
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock};
 
-use crate::{
-    exception::Error,
-    fs,
-    gitignore::{Gitignore, patterns, preg_split},
-    pcre::Pcre,
-    spl_file_info::FileInfo,
-};
+use crate::exception::Error;
+use crate::fs;
+use crate::gitignore::{Gitignore, patterns, preg_split};
+use crate::pcre::Pcre;
+use crate::spl_file_info::FileInfo;
 
 static TRAILING_SPACES: LazyLock<Option<Pcre>> = LazyLock::new(|| Pcre::new(br"~(?<!\\) +$~").ok());
 static GITDIR: LazyLock<Option<Pcre>> = LazyLock::new(|| Pcre::new(br"~^gitdir:\s*(.+)~i").ok());

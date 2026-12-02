@@ -5,16 +5,13 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use php_value::{
-    PhpArray, PhpString, Value,
-    constants::Registry,
-    filter::{
-        FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
-        FILTER_VALIDATE_BOOLEAN, FILTER_VALIDATE_INT,
-    },
-    object::{Closure, EnumCase, StdClass},
-    php_array,
+use php_value::constants::Registry;
+use php_value::filter::{
+    FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
+    FILTER_VALIDATE_BOOLEAN, FILTER_VALIDATE_INT,
 };
+use php_value::object::{Closure, EnumCase, StdClass};
+use php_value::{PhpArray, PhpString, Value, php_array};
 
 pub const FOO_ENUM: &str = "Symfony\\Component\\HttpFoundation\\Tests\\Fixtures\\FooEnum";
 

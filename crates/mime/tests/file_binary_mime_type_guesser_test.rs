@@ -6,10 +6,10 @@
 //!
 //! Upstream: symfony/mime Tests/FileBinaryMimeTypeGuesserTest.php
 
-use crate::common;
-
 use common::TestResult;
 use symfony_mime::FileBinaryMimeTypeGuesser;
+
+use crate::common;
 
 fn guesser() -> FileBinaryMimeTypeGuesser {
     FileBinaryMimeTypeGuesser::new()

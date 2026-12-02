@@ -5,19 +5,15 @@
 //!
 //! Upstream: symfony/config Tests/ConfigCacheTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{
-    TestResult,
-    cache::{ResourceStub, classes, set_up, this_file},
-    fs::unlink,
-};
-use symfony_config::{
-    ConfigCache, ConfigCacheInterface,
-    resource::{FileResource, ResourceInterface, SelfCheckingResourceChecker},
-};
+use common::TestResult;
+use common::cache::{ResourceStub, classes, set_up, this_file};
+use common::fs::unlink;
+use symfony_config::resource::{FileResource, ResourceInterface, SelfCheckingResourceChecker};
+use symfony_config::{ConfigCache, ConfigCacheInterface};
+
+use crate::common;
 
 fn debug_modes() -> [bool; 2] {
     [true, false]

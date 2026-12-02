@@ -15,18 +15,14 @@
 use php_value::Value;
 
 use super::command::{Command, CommandHandler};
-use crate::{
-    attribute::as_command::AsCommand,
-    env::server,
-    exception::{ConsoleError, Result},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::{self, InputArgument},
-        input_option::{self, InputOption, Shortcut},
-    },
-    output::output::OutputInterface,
-};
+use crate::attribute::as_command::AsCommand;
+use crate::env::server;
+use crate::exception::{ConsoleError, Result};
+use crate::input::SuggestedValues;
+use crate::input::input::Input;
+use crate::input::input_argument::{self, InputArgument};
+use crate::input::input_option::{self, InputOption, Shortcut};
+use crate::output::output::OutputInterface;
 
 /// `getDefaultCommands()`.
 pub fn all() -> Result<Vec<Command>> {

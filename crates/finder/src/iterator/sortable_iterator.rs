@@ -9,13 +9,13 @@
 //!
 //! Upstream: symfony/finder Iterator/SortableIterator.php
 
-use std::{cmp::Ordering, fmt, sync::Arc};
+use std::cmp::Ordering;
+use std::fmt;
+use std::sync::Arc;
 
-use crate::{
-    exception::Error,
-    php::{strcasecmp, strcmp, strnatcasecmp, strnatcmp},
-    spl_file_info::SplFileInfo,
-};
+use crate::exception::Error;
+use crate::php::{strcasecmp, strcmp, strnatcasecmp, strnatcmp};
+use crate::spl_file_info::SplFileInfo;
 
 /// A comparison callback.
 pub type Compare = Arc<dyn Fn(&SplFileInfo, &SplFileInfo) -> Ordering + Send + Sync>;

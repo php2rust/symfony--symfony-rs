@@ -4,7 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpString, Value, value::PhpObject};
+use php_value::value::PhpObject;
+use php_value::{PhpString, Value};
 use symfony_dependency_injection::argument::EnvClosure;
 use symfony_dependency_injection::{Error, ErrorKind};
 

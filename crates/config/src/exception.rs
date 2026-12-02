@@ -15,10 +15,8 @@
 
 use php_value::Value;
 
-use crate::{
-    Class, Error,
-    php::{self, implode},
-};
+use crate::php::{self, implode};
+use crate::{Class, Error};
 
 /// `new LoaderLoadException($resource, $sourceResource, $code, $previous,
 /// $type)`.

@@ -6,7 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, object::StdClass};
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, RemoveUnusedDefinitionsPass, ResolveParameterPlaceHoldersPass,
 };

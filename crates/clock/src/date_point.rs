@@ -11,11 +11,9 @@
 
 use std::ops::Deref;
 
-use crate::{
-    clock::Clock,
-    native_clock::NativeClock,
-    php::{DateError, DateTimeImmutable, DateTimeZone, FormatError, Timestamp},
-};
+use crate::clock::Clock;
+use crate::native_clock::NativeClock;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone, FormatError, Timestamp};
 
 /// `DatePoint`.
 #[derive(Debug, Clone, PartialEq, PartialOrd)]

@@ -10,12 +10,10 @@
 
 use std::sync::Arc;
 
-use crate::{
-    Error,
-    config_cache::{
-        ConfigCache, ConfigCacheInterface, ResourceCheckerConfigCache, ResourceCheckerInterface,
-        ResourceClasses,
-    },
+use crate::Error;
+use crate::config_cache::{
+    ConfigCache, ConfigCacheInterface, ResourceCheckerConfigCache, ResourceCheckerInterface,
+    ResourceClasses,
 };
 
 /// The callback a factory calls to fill a cache that is not fresh.

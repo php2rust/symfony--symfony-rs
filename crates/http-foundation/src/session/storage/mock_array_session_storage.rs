@@ -20,11 +20,11 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::PhpArray;
 
-use super::{metadata_bag::MetadataBag, session_storage_interface::SessionStorageInterface};
-use crate::{
-    exception::{Class, Error, Result},
-    session::{Data, session_bag_interface::SessionBagInterface},
-};
+use super::metadata_bag::MetadataBag;
+use super::session_storage_interface::SessionStorageInterface;
+use crate::exception::{Class, Error, Result};
+use crate::session::Data;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `MockArraySessionStorage::class`.
 pub const CLASS: &str =

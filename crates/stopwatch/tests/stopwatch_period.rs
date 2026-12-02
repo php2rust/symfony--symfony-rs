@@ -6,9 +6,8 @@
 // 3.14 is upstream's test data, not an approximation of pi.
 #![allow(clippy::approx_constant)]
 
-use symfony_stopwatch::{Number, StopwatchPeriod};
-
 use Number::{Float, Int};
+use symfony_stopwatch::{Number, StopwatchPeriod};
 
 fn provide_time_values() -> [(Number, bool, Number); 6] {
     [

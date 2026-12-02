@@ -4,11 +4,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/EnumNodeDefinitionTest.php
 
-use crate::common;
-
 use common::{TestResult, enums, expect_exception, fixture};
-use php_value::{PhpArray, Value, vectors::phpunit_equals};
-use symfony_config::{Class, definition::builder::EnumNodeDefinition};
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value};
+use symfony_config::Class;
+use symfony_config::definition::builder::EnumNodeDefinition;
+
+use crate::common;
 
 fn list(values: Vec<Value>) -> Value {
     Value::Array(PhpArray::list(values))

@@ -5,15 +5,13 @@
 //!
 //! Upstream: symfony/config Tests/Resource/FileExistenceResourceTest.php
 
-use crate::common;
-
-use common::{
-    TestResult,
-    fs::{TempDir, text, time, touch, unlink},
-};
+use common::TestResult;
+use common::fs::{TempDir, text, time, touch, unlink};
 use symfony_config::resource::{
     FileExistenceResource, ResourceInterface, SelfCheckingResourceInterface,
 };
+
+use crate::common;
 
 struct SetUp {
     _dir: TempDir,

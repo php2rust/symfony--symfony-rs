@@ -32,38 +32,33 @@
 //!
 //! Upstream: symfony/http-foundation Request.php
 
-use std::{
-    cell::RefCell,
-    collections::{HashMap, HashSet},
-    rc::Rc,
-    sync::{Arc, LazyLock},
-};
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
+use std::sync::{Arc, LazyLock};
 
 use php_pcre::Pcre;
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    compare::loose_equals,
-    html::html_entity_decode,
-    json::decode_assoc,
-    numeric::{float_to_string, string_to_int},
-    path::{basename, dirname},
-    url::{QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode},
-    vars::parse_str,
+use php_value::compare::loose_equals;
+use php_value::html::html_entity_decode;
+use php_value::json::decode_assoc;
+use php_value::numeric::{float_to_string, string_to_int};
+use php_value::path::{basename, dirname};
+use php_value::url::{
+    QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode,
 };
+use php_value::vars::parse_str;
+use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    accept_header::AcceptHeader,
-    exception::{Class, Error, Result},
-    file_bag::FileBag,
-    header_bag::{HeaderBag, HeaderValues},
-    header_utils,
-    input_bag::InputBag,
-    ip_utils,
-    parameter_bag::ParameterBag,
-    php::{Stream, with_globals},
-    server_bag::ServerBag,
-    session::session_interface::SessionInterface,
-};
+use crate::accept_header::AcceptHeader;
+use crate::exception::{Class, Error, Result};
+use crate::file_bag::FileBag;
+use crate::header_bag::{HeaderBag, HeaderValues};
+use crate::input_bag::InputBag;
+use crate::parameter_bag::ParameterBag;
+use crate::php::{Stream, with_globals};
+use crate::server_bag::ServerBag;
+use crate::session::session_interface::SessionInterface;
+use crate::{header_utils, ip_utils};
 
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Request";
 
@@ -2104,7 +2099,7 @@ impl Request {
             .headers
             .get("If-None-Match", Some(""))
             .unwrap_or_default();
-        let space = |c: &u8| matches!(c, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r');
+        let space = |c: &u8| matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r');
         let pieces: Vec<&[u8]> = header.as_bytes().split(|&c| c == b',').collect();
         let last = pieces.len() - 1;
         pieces

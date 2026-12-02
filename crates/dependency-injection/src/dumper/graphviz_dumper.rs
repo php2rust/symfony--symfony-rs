@@ -11,8 +11,9 @@
 
 use std::fmt::Write as _;
 
+use php_value::array::Key;
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::{PhpArray, PhpString, Value};
 
 use super::{Dumper, DumperInterface, to_php_string};
 use crate::argument::Argument;

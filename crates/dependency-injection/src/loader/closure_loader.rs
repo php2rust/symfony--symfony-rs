@@ -13,7 +13,8 @@
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-use php_value::{PhpArray, Value, value::PhpObject};
+use php_value::value::PhpObject;
+use php_value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::{Loader, LoaderInterface, LoaderResolverInterface};
 

@@ -29,11 +29,9 @@ use php_value::{Handle, Key, PhpArray, Value};
 use symfony_event_dispatcher::{Event, EventObject};
 use symfony_http_foundation::request_stack::RequestHandle;
 
-use crate::{
-    controller::{Controller, Parameter, ResponseHandle},
-    exception::Throwable,
-    http_kernel::{HttpKernelInterface, KernelRef},
-};
+use crate::controller::{Controller, Parameter, ResponseHandle};
+use crate::exception::Throwable;
+use crate::http_kernel::{HttpKernelInterface, KernelRef};
 
 /// What every kernel event holds (`KernelEvent`).
 #[derive(Clone)]

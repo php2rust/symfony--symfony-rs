@@ -7,17 +7,15 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Handler/StrictSessionHandler.php
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::PhpString;
 
+use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
-    abstract_session_handler::{AbstractSessionHandler, Backend},
 };
 use crate::exception::{Class, Error, Result};
 

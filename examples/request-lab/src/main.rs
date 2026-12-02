@@ -2,7 +2,8 @@
 //!
 //! Upstream: none
 
-use std::{net::SocketAddr, process::ExitCode};
+use std::net::SocketAddr;
+use std::process::ExitCode;
 
 #[tokio::main]
 async fn main() -> ExitCode {

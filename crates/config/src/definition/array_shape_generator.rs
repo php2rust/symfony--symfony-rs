@@ -6,17 +6,15 @@
 //!
 //! Upstream: symfony/config Definition/ArrayShapeGenerator.php
 
-use php_value::{PhpString, Value, json::JsonFlags};
+use php_value::json::JsonFlags;
+use php_value::{PhpString, Value};
 
-use crate::{
-    definition::{
-        base_node::{BASE_NODE, Node},
-        boolean_node, enum_node,
-        exception::{Class, Error},
-        float_node, integer_node, numeric_node, scalar_node, string_node,
-    },
-    php,
+use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::exception::{Class, Error};
+use crate::definition::{
+    boolean_node, enum_node, float_node, integer_node, numeric_node, scalar_node, string_node,
 };
+use crate::php;
 
 /// `\Symfony\Component\Config\Loader\ParamConfigurator::class`.
 pub const PARAM_CONFIGURATOR: &str = "Symfony\\Component\\Config\\Loader\\ParamConfigurator";

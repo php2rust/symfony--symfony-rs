@@ -10,15 +10,14 @@
 //!
 //! Upstream: symfony/password-hasher Hasher/SodiumPasswordHasher.php
 
-use crate::{
-    PasswordHasherInterface,
-    exception::Error,
-    hasher::{
-        check_password_length_trait::is_password_too_long,
-        native_password_hasher::{MEMLIMIT_INTERACTIVE, OPSLIMIT_INTERACTIVE, bcrypt_prehash},
-    },
-    php::{argon2, password::password_verify},
+use crate::PasswordHasherInterface;
+use crate::exception::Error;
+use crate::hasher::check_password_length_trait::is_password_too_long;
+use crate::hasher::native_password_hasher::{
+    MEMLIMIT_INTERACTIVE, OPSLIMIT_INTERACTIVE, bcrypt_prehash,
 };
+use crate::php::argon2;
+use crate::php::password::password_verify;
 
 /// `SODIUM_CRYPTO_PWHASH_STRPREFIX`.
 pub const SODIUM_CRYPTO_PWHASH_STRPREFIX: &str = "$argon2id$";

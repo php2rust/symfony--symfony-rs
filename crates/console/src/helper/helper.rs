@@ -8,7 +8,8 @@
 
 use symfony_string::{AbstractString, UnicodeString};
 
-use crate::{exception::Result, formatter::output_formatter::OutputFormatter};
+use crate::exception::Result;
+use crate::formatter::output_formatter::OutputFormatter;
 
 pub struct Helper;
 
@@ -19,7 +20,7 @@ impl Helper {
         if string.is_empty() {
             return 0;
         }
-        if string.bytes().all(|b| (0x20..=0x7E).contains(&b)) {
+        if string.bytes().all(|b| (0x20..=0x7e).contains(&b)) {
             return string.len();
         }
         // preg_replace('/[\p{Cc}\x7F]++/u', '', $string, -1, $count)

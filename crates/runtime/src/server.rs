@@ -55,28 +55,24 @@
 //!
 //! Upstream: none
 
-use std::{
-    cell::RefCell,
-    net::SocketAddr,
-    pin::Pin,
-    rc::Rc,
-    sync::Arc,
-    task::{Context, Poll},
-};
+use std::cell::RefCell;
+use std::net::SocketAddr;
+use std::pin::Pin;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::task::{Context, Poll};
 
-use axum::{
-    Router,
-    body::{Body, Bytes, HttpBody, to_bytes},
-    extract::{ConnectInfo, Request},
-    http::{HeaderName, HeaderValue, StatusCode, Version, request::Parts},
-    response::{IntoResponse, Response},
-};
-use php_value::{Handle, PhpString, clock::microtime};
-use symfony_http_foundation::{
-    php::{set_flush_hook, set_globals, take_globals, with_output},
-    request::Request as PhpRequest,
-    sapi::{self, CgiRequest, CgiResponse, Ini, Sapi},
-};
+use axum::Router;
+use axum::body::{Body, Bytes, HttpBody, to_bytes};
+use axum::extract::{ConnectInfo, Request};
+use axum::http::request::Parts;
+use axum::http::{HeaderName, HeaderValue, StatusCode, Version};
+use axum::response::{IntoResponse, Response};
+use php_value::clock::microtime;
+use php_value::{Handle, PhpString};
+use symfony_http_foundation::php::{set_flush_hook, set_globals, take_globals, with_output};
+use symfony_http_foundation::request::Request as PhpRequest;
+use symfony_http_foundation::sapi::{self, CgiRequest, CgiResponse, Ini, Sapi};
 use symfony_http_kernel::exception::Throwable;
 
 use crate::http_kernel_runner::{HttpKernelRunner, RunnableKernel};

@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/ArrayNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
 use php_value::php_array;
 use symfony_expression_language::node::{ArrayNode, Node};
+
+use crate::common;
 
 fn get_array_node() -> Node {
     let mut array = ArrayNode::new();

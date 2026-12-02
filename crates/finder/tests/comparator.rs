@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/finder Tests/Comparator/ComparatorTest.php
 
-use crate::common;
-
 use common::{TestResult, provider, string};
 use symfony_finder::Comparator;
+
+use crate::common;
 
 #[test]
 fn testInvalidOperator() {

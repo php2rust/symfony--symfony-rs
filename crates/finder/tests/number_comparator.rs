@@ -4,11 +4,12 @@
 //!
 //! Upstream: symfony/finder Tests/Comparator/NumberComparatorTest.php
 
-use crate::common;
-
 use common::{TestResult, bytes, provider};
 use php_value::Value;
-use symfony_finder::{NumberComparator, php::Scalar};
+use symfony_finder::NumberComparator;
+use symfony_finder::php::Scalar;
+
+use crate::common;
 
 fn list(v: &Value) -> Vec<Value> {
     match v {

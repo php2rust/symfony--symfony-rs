@@ -21,12 +21,10 @@
 //!
 //! Upstream: symfony/event-dispatcher Debug/TraceableEventDispatcher.php
 
-use std::{
-    cmp::Ordering,
-    collections::HashMap,
-    num::NonZeroU64,
-    sync::{Arc, Mutex, MutexGuard, PoisonError, Weak},
-};
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::num::NonZeroU64;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use psr_log::{Context, LoggerInterface, context};
 use symfony_event_dispatcher_contracts::{
@@ -35,10 +33,8 @@ use symfony_event_dispatcher_contracts::{
 use symfony_stopwatch::Stopwatch;
 
 use super::wrapped_listener::{ListenerInfo, WrappedListener, as_wrapped, wrapped};
-use crate::{
-    interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber},
-    listener::Listener,
-};
+use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
+use crate::listener::Listener;
 
 /// A request's identity, as PHP's `spl_object_id()` gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

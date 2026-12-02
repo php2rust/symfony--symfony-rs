@@ -19,14 +19,13 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{PhpString, Value, numeric::numeric_value};
+use php_value::numeric::numeric_value;
+use php_value::{PhpString, Value};
 
-use crate::{
-    php,
-    syntax_error::Error,
-    token::{Token, TokenType},
-    token_stream::TokenStream,
-};
+use crate::php;
+use crate::syntax_error::Error;
+use crate::token::{Token, TokenType};
+use crate::token_stream::TokenStream;
 
 /// The operators, as `generate_operator_regex.php` lists them.
 pub const OPERATORS: [&str; 34] = [

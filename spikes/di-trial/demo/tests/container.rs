@@ -9,7 +9,9 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::{collections::BTreeMap, sync::Arc, thread};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::thread;
 
 use di_trial_demo::container::{Container, RequestScope, SERVICES, classes, parameter};
 use di_trial_runtime::{Arg, Factory, Instance, Service, Value, describe};

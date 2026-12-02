@@ -11,26 +11,22 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::configuration::CustomNode;
-use php_value::{
-    Number, PhpString, Value,
-    constants::Registry,
-    object::EnumCase,
-    vectors::{Outcome, decode, outcome},
-};
+use php_value::constants::Registry;
+use php_value::object::EnumCase;
+use php_value::vectors::{Outcome, decode, outcome};
+use php_value::{Number, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_config::{
-    Error, Node,
-    definition::{
-        ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode,
-        PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
-        dumper::{XmlReferenceDumper, YamlReferenceDumper},
-    },
+use symfony_config::definition::dumper::{XmlReferenceDumper, YamlReferenceDumper};
+use symfony_config::definition::{
+    ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode,
+    PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
 };
+use symfony_config::{Error, Node};
+
+use crate::common;
 
 type Fail = Box<dyn std::error::Error + Send + Sync>;
 type TestResult = Result<(), Fail>;

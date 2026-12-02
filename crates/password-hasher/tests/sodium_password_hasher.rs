@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/SodiumPasswordHasherTest.php
 
+use symfony_password_hasher::php::password::{PasswordAlgorithm, PasswordOptions, password_hash};
 use symfony_password_hasher::{
     Class, NativePasswordHasher, PASSWORD_BCRYPT, PasswordHasherInterface, SodiumPasswordHasher,
-    php::password::{PasswordAlgorithm, PasswordOptions, password_hash},
 };
 
 fn hasher() -> SodiumPasswordHasher {

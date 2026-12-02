@@ -7,11 +7,12 @@
 //!
 //! Upstream: symfony/finder Tests/GitignoreTest.php
 
-use crate::common;
-
 use common::{TestResult, bytes, provider};
 use php_value::Value;
-use symfony_finder::{Gitignore, pcre::Pcre};
+use symfony_finder::Gitignore;
+use symfony_finder::pcre::Pcre;
+
+use crate::common;
 
 fn list(v: &Value) -> Vec<Vec<u8>> {
     match v {

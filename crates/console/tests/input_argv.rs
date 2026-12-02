@@ -4,19 +4,15 @@
 //! Upstream: symfony/console Tests/Input/ArgvInputTest.php
 
 use php_value::{Key, PhpArray, Value};
-use symfony_console::{
-    ConsoleError, env,
-    input::{
-        SuggestedValues,
-        input::{Input, escapeshellarg},
-        input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED},
-        input_definition::{InputDefinition, Item},
-        input_option::{
-            InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
-            VALUE_REQUIRED,
-        },
-    },
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::{Input, escapeshellarg};
+use symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+use symfony_console::input::input_definition::{InputDefinition, Item};
+use symfony_console::input::input_option::{
+    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
+    VALUE_REQUIRED,
 };
+use symfony_console::{ConsoleError, env};
 
 type R = Result<(), ConsoleError>;
 

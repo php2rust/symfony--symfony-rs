@@ -7,7 +7,9 @@
 
 #![forbid(unsafe_code)]
 
-use std::{cmp::Ordering, fmt, sync::Arc};
+use std::cmp::Ordering;
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::numeric::{float_to_string, numeric_value};
 pub use php_value::{Key, PhpArray, PhpObject, PhpString, Value};

@@ -5,20 +5,18 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/StrictSessionHandlerTest.php
 
-use crate::session_handlers;
-
 use std::sync::Arc;
 
 use php_value::PhpString;
 use session_handlers::{MockHandler, TestResult};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    session::storage::handler::{
-        SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-        strict_session_handler::StrictSessionHandler,
-    },
-    streamed_response::Throwable,
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
+use symfony_http_foundation::streamed_response::Throwable;
+
+use crate::session_handlers;
 
 fn strict(handler: &Arc<MockHandler>) -> Result<StrictSessionHandler, Box<dyn std::error::Error>> {
     Ok(StrictSessionHandler::new(handler.clone())?)

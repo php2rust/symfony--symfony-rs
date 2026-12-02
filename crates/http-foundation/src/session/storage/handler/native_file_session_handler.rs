@@ -10,13 +10,12 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Handler/NativeFileSessionHandler.php
 
-use php_value::{PhpString, Value, path::to_path};
+use php_value::path::to_path;
+use php_value::{PhpString, Value};
 
 use super::{HandlerResult, SessionHandlerInterface, SessionIdInterface};
-use crate::{
-    exception::{Class, Error, Result},
-    php_session::{SessionHandler, ini_get, ini_set},
-};
+use crate::exception::{Class, Error, Result};
+use crate::php_session::{SessionHandler, ini_get, ini_set};
 
 /// `NativeFileSessionHandler::class`.
 pub const CLASS: &str =

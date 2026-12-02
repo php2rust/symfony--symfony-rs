@@ -8,8 +8,6 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/DirectoryLoaderTest.php
 
-use crate::loader_support;
-
 use std::sync::Arc;
 
 use loader_support::assert_error;
@@ -20,6 +18,8 @@ use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::{
     DirectoryLoader, IniFileLoader, SharedContainer, YamlFileLoader, shared,
 };
+
+use crate::loader_support;
 
 fn set_up() -> Option<(SharedContainer, Arc<DirectoryLoader>)> {
     let fixtures = loader_support::fixtures()?;

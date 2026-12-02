@@ -9,14 +9,13 @@
 //!
 //! Upstream: symfony/event-dispatcher EventDispatcherInterface.php EventSubscriberInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcherInterface;
 
-use crate::{
-    event_dispatcher::EventDispatcher,
-    listener::{Callable, Listener},
-};
+use crate::event_dispatcher::EventDispatcher;
+use crate::listener::{Callable, Listener};
 
 /// PHP's `\BadMethodCallException`, thrown by an unmodifiable dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -9,16 +9,15 @@
 //!
 //! Upstream: symfony/expression-language Node/GetAttrNode.php
 
-use php_value::{Key, PhpArray, Value, object::ArrayObject, object::Closure};
+use php_value::object::{ArrayObject, Closure};
+use php_value::{Key, PhpArray, Value};
 
 use super::{ArrayNode, Flag, Node};
-use crate::{
-    compiler::Compiler,
-    expression_function::Functions,
-    object::MethodObject,
-    php,
-    syntax_error::{Class, Error},
-};
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::object::MethodObject;
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// How a [`GetAttrNode`] reaches its attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -12,15 +12,11 @@ use php_value::{PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_foundation::{
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    response::Response,
-};
-use symfony_http_kernel::{
-    event::ExceptionEvent,
-    exception::{HttpException, Throwable, message_of},
-    http_kernel::{KernelEvents, response_handle},
-};
+use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::event::ExceptionEvent;
+use symfony_http_kernel::exception::{HttpException, Throwable, message_of};
+use symfony_http_kernel::http_kernel::{KernelEvents, response_handle};
 
 use super::greeting_exception::GreetingException;
 use crate::runtime::NotPorted;

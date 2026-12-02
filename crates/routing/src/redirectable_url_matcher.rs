@@ -23,13 +23,11 @@
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 
-use crate::{
-    exception::Error,
-    php::string_argument,
-    request_context::RequestContext,
-    route_collection::RouteCollection,
-    url_matcher::{State, UrlMatcher},
-};
+use crate::exception::Error;
+use crate::php::string_argument;
+use crate::request_context::RequestContext;
+use crate::route_collection::RouteCollection;
+use crate::url_matcher::{State, UrlMatcher};
 
 const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\Routing\\Exception\\ExceptionInterface";
 const RESOURCE_NOT_FOUND: &str =

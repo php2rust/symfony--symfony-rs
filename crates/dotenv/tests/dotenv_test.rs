@@ -13,12 +13,11 @@
 //!
 //! Upstream: symfony/dotenv Tests/DotenvTest.php
 
-use std::{
-    path::PathBuf,
-    sync::atomic::{AtomicUsize, Ordering},
-};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, PhpArray, Value, php_array, vectors::decode};
+use php_value::vectors::decode;
+use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_dotenv::{Dotenv, Error, Globals};
 

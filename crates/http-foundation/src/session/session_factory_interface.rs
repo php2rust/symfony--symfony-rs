@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionFactoryInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use super::session_interface::SessionInterface;
 use crate::exception::Result;

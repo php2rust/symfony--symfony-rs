@@ -23,9 +23,6 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::doc_markdown)]
 
-use crate::containers;
-use crate::loader_support;
-
 use std::path::Path;
 use std::sync::Arc;
 
@@ -39,6 +36,8 @@ use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 use symfony_di_emitter::model::ArgDef;
 use symfony_di_emitter::{Config, DumperParameters, Error, Graph, Location, compile};
+
+use crate::{containers, loader_support};
 
 /// What both readers make of a container.
 #[derive(Debug)]

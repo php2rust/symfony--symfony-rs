@@ -10,27 +10,20 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::{
-    path::PathBuf,
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
-};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, Value};
 use regex::Regex;
-use symfony_console::{
-    ConsoleError,
-    application::{Application, SharedCommand},
-    env::{getenv, putenv},
-    output::output::VERBOSITY_VERBOSE,
-    tester::{
-        command_completion_tester::CommandCompletionTester,
-        command_tester::{CommandTester, ExecuteOptions},
-    },
-};
-use symfony_yaml::{Environment, command::lint_command::LintCommand};
+use symfony_console::ConsoleError;
+use symfony_console::application::{Application, SharedCommand};
+use symfony_console::env::{getenv, putenv};
+use symfony_console::output::output::VERBOSITY_VERBOSE;
+use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_yaml::Environment;
+use symfony_yaml::command::lint_command::LintCommand;
 
 type R = Result<(), ConsoleError>;
 

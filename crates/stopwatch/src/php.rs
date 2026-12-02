@@ -19,11 +19,9 @@
 //!
 //! Upstream: none
 
-use std::{
-    fmt,
-    ops::{Add, Sub},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::fmt;
+use std::ops::{Add, Sub};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// What PHP asks its host for. Tests substitute a mocked clock, as
 /// symfony/phpunit-bridge's `ClockMock` does for `time-sensitive` tests.

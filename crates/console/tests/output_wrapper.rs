@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/console Tests/Helper/OutputWrapperTest.php
 
-use symfony_console::{ConsoleError, helper::output_wrapper::OutputWrapper};
+use symfony_console::ConsoleError;
+use symfony_console::helper::output_wrapper::OutputWrapper;
 
 const BASE_TEXT_WITH_UTF8_AND_URL: &str = "Árvíztűrőtükörfúrógép https://github.com/symfony/symfony Lorem ipsum <comment>dolor</comment> sit amet, consectetur adipiscing elit. Praesent vestibulum nulla quis urna maximus porttitor. Donec ullamcorper risus at <error>libero ornare</error> efficitur.";
 

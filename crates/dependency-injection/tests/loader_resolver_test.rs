@@ -9,8 +9,6 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/LoaderResolverTest.php
 
-use crate::loader_support;
-
 use std::sync::Arc;
 
 use php_value::Value;
@@ -20,6 +18,8 @@ use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::{
     ClosureLoader, IniFileLoader, YamlFileLoader, ini_file_loader, shared, yaml_file_loader,
 };
+
+use crate::loader_support;
 
 fn set_up() -> Option<Arc<LoaderResolver>> {
     let fixtures = loader_support::fixtures()?;

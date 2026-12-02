@@ -102,36 +102,27 @@
 //!
 //! Upstream: none
 
-use std::{
-    collections::hash_map::RandomState,
-    hash::{BuildHasher, Hasher},
-    io::Write as _,
-    path::{Path, PathBuf},
-    sync::{
-        Arc,
-        atomic::{AtomicU64, Ordering},
-    },
-};
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::{
-    Key, PhpArray, PhpString, Value, base64,
-    path::from_path,
-    url::rawurlencode,
-    vars::{self, Duplicate},
-};
+use php_value::path::from_path;
+use php_value::url::rawurlencode;
+use php_value::vars::{self, Duplicate};
+use php_value::{Key, PhpArray, PhpString, Value, base64};
 
-use crate::{
-    BodyFormat,
-    cookies::Cookies,
-    multipart::{self, FilePart},
-    php::{
-        FinishRequest, Globals, Output, OutputCall, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_INI_SIZE,
-        UPLOAD_ERR_NO_FILE, UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL, register_uploaded_file,
-    },
-    query::Query,
-    response::STATUS_TEXTS,
-    trim_ows,
+use crate::cookies::Cookies;
+use crate::multipart::{self, FilePart};
+use crate::php::{
+    FinishRequest, Globals, Output, OutputCall, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_INI_SIZE,
+    UPLOAD_ERR_NO_FILE, UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL, register_uploaded_file,
 };
+use crate::query::Query;
+use crate::response::STATUS_TEXTS;
+use crate::{BodyFormat, trim_ows};
 
 /// The php.ini settings PHP-FPM's behaviour here depends on.
 #[derive(Debug, Clone)]

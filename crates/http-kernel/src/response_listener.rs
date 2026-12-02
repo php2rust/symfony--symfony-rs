@@ -16,11 +16,9 @@ use symfony_event_dispatcher::{
 };
 use symfony_http_foundation::exception::Error as FoundationError;
 
-use crate::{
-    event::ResponseEvent,
-    exception::{PhpClass, PhpException, Throwable},
-    http_kernel::KernelEvents,
-};
+use crate::event::ResponseEvent;
+use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::http_kernel::KernelEvents;
 
 /// `Symfony\Component\HttpKernel\EventListener\ResponseListener`.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\ResponseListener";

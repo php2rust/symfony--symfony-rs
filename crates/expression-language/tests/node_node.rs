@@ -4,19 +4,15 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/NodeTest.php
 
-use crate::common;
-
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::c;
 use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_expression_language::{
-    Compiler, ExpressionFunction, Functions,
-    node::{FunctionNode, Node},
-};
+use symfony_expression_language::node::{FunctionNode, Node};
+use symfony_expression_language::{Compiler, ExpressionFunction, Functions};
+
+use crate::common;
 
 #[test]
 fn testToString() {

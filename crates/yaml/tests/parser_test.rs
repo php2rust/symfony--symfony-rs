@@ -13,14 +13,14 @@
 //!
 //! Upstream: symfony/yaml Tests/ParserTest.php
 
-use crate::common;
-
 use std::sync::LazyLock;
 
 use common::replay::{self, TestResult, same};
 use php_value::{Value, php_array};
 use serde_json::Value as Json;
 use symfony_yaml::{Flags, Parser};
+
+use crate::common;
 
 fn recording() -> &'static Json {
     static DATA: LazyLock<Json> =
@@ -811,12 +811,10 @@ fn testParsingNonExistentFilesThrowsException() -> TestResult {
 #[cfg(unix)]
 #[test]
 fn testParsingNotReadableFilesThrowsException() -> TestResult {
-    use std::{
-        fs,
-        os::unix::fs::{DirBuilderExt, PermissionsExt},
-        path::PathBuf,
-        time::{SystemTime, UNIX_EPOCH},
-    };
+    use std::fs;
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    use std::path::PathBuf;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     struct Directory(PathBuf);
     impl Drop for Directory {

@@ -12,20 +12,16 @@
 //!
 //! Upstream: symfony/config Definition/Builder/TreeBuilder.php
 
-use std::{
-    fmt,
-    marker::PhantomData,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::marker::PhantomData;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::definition::{
-    base_node::Node,
-    builder::{
-        node_builder::NodeBuilder,
-        node_definition::{Def, Definition, IntoName, Parent, ParentHandle, class},
-    },
-    exception::{Class, Error},
+use crate::definition::base_node::Node;
+use crate::definition::builder::node_builder::NodeBuilder;
+use crate::definition::builder::node_definition::{
+    Def, Definition, IntoName, Parent, ParentHandle, class,
 };
+use crate::definition::exception::{Class, Error};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder";
 

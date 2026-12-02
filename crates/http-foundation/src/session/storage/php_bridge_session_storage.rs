@@ -10,10 +10,8 @@
 
 use std::sync::Arc;
 
-use super::{
-    metadata_bag::MetadataBag,
-    native_session_storage::{NativeSessionStorage, SaveHandler},
-};
+use super::metadata_bag::MetadataBag;
+use super::native_session_storage::{NativeSessionStorage, SaveHandler};
 use crate::exception::Result;
 
 /// `PhpBridgeSessionStorage::class`.

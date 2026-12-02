@@ -3,11 +3,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/BooleanNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{PhpArray, Value, object::StdClass, php_array};
-use symfony_config::{Class, definition::BooleanNode};
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::Class;
+use symfony_config::definition::BooleanNode;
+
+use crate::common;
 
 fn get_valid_values() -> Vec<bool> {
     vec![false, true]

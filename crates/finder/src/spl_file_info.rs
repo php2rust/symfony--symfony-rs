@@ -6,9 +6,11 @@
 //!
 //! Upstream: symfony/finder SplFileInfo.php
 
-use std::{fmt, sync::OnceLock};
+use std::fmt;
+use std::sync::OnceLock;
 
-use crate::{exception::Error, fs, php};
+use crate::exception::Error;
+use crate::{fs, php};
 
 /// A file found by Finder, with its path relative to the searched
 /// directory.

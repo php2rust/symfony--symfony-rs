@@ -6,7 +6,9 @@
 //! Upstream: symfony/finder Iterator/PathFilterIterator.php
 
 use super::{MultiplePcreFilter, next_accepted};
-use crate::{exception::Error, pcre::preg_quote, spl_file_info::FileInfo};
+use crate::exception::Error;
+use crate::pcre::preg_quote;
+use crate::spl_file_info::FileInfo;
 
 /// Filters files by relative path: a regexp or a dirname (`/` separated).
 pub struct PathFilterIterator<I> {

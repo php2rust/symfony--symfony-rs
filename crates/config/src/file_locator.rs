@@ -16,7 +16,9 @@
 
 use symfony_finder::fs;
 
-use crate::{Class, Error, exception::file_locator_file_not_found_exception, php::implode};
+use crate::exception::file_locator_file_not_found_exception;
+use crate::php::implode;
+use crate::{Class, Error};
 
 /// What `locate()` returns: a path (`$first`), or every path found.
 #[derive(Debug, Clone, PartialEq, Eq)]

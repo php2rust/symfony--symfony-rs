@@ -14,8 +14,9 @@
 
 use std::sync::Arc;
 
+use php_value::array::Key;
 use php_value::object::EnumCase;
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     AbstractArgument, BoundArgument, INSTANCEOF_BINDING, IteratorArgument, ServiceLocatorArgument,
 };

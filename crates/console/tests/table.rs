@@ -12,19 +12,16 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::common;
-
 use common::{rows, set_headers, text};
-use php_value::{PhpArray, Value, vectors::decode};
-use symfony_console::{
-    ConsoleError,
-    helper::{
-        table::{Row, Table},
-        table_cell::{Cell, CellOption, TableCell, TableCellStyle},
-        table_style::TableStyle,
-    },
-    output::output::{StreamOutput, VERBOSITY_NORMAL},
-};
+use php_value::vectors::decode;
+use php_value::{PhpArray, Value};
+use symfony_console::ConsoleError;
+use symfony_console::helper::table::{Row, Table};
+use symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
+use symfony_console::helper::table_style::TableStyle;
+use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+
+use crate::common;
 
 type R = Result<(), ConsoleError>;
 

@@ -26,9 +26,8 @@ use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 
-use php_value::Number;
-use php_value::net;
 use php_value::numeric::{compare_string_with_int, int_argument, leading_numeric_value};
+use php_value::{Number, net};
 
 use crate::exception::{Class, Error, Result};
 
@@ -276,7 +275,7 @@ pub fn check_ip6(request_ip: &str, ip: &str) -> Result<bool> {
             // a float shift count is truncated toward zero
             Number::Float(n) => (n - 16.0 * f64::from(i - 1)).min(16.0).trunc() as i64,
         };
-        let mask = !(0xFFFFu32 >> left.clamp(0, 31)) & 0xFFFF;
+        let mask = !(0xffffu32 >> left.clamp(0, 31)) & 0xffff;
         let index = (i - 1) as usize;
         if u32::from(word(&bytes_addr, index)) & mask != u32::from(word(&bytes_test, index)) & mask
         {

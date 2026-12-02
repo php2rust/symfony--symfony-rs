@@ -5,19 +5,18 @@
 //!
 //! Upstream: symfony/expression-language Parser.php
 
-use php_value::{Key, PhpArray, PhpString, Value, compare::loose_equals};
+use php_value::compare::loose_equals;
+use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    expression_function::Functions,
-    lexer::match_name,
-    node::{
-        ArrayNode, BinaryNode, ConditionalNode, ConstantNode, FunctionNode, GetAttrNode,
-        GetAttrType, NameNode, Node, NullCoalesceNode, NullCoalescedNameNode, UnaryNode,
-    },
-    syntax_error::Error,
-    token::TokenType,
-    token_stream::TokenStream,
+use crate::expression_function::Functions;
+use crate::lexer::match_name;
+use crate::node::{
+    ArrayNode, BinaryNode, ConditionalNode, ConstantNode, FunctionNode, GetAttrNode, GetAttrType,
+    NameNode, Node, NullCoalesceNode, NullCoalescedNameNode, UnaryNode,
 };
+use crate::syntax_error::Error;
+use crate::token::TokenType;
+use crate::token_stream::TokenStream;
 
 /// `Parser::IGNORE_UNKNOWN_VARIABLES`.
 pub const IGNORE_UNKNOWN_VARIABLES: u32 = 1;

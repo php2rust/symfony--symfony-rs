@@ -7,34 +7,26 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/NativeSessionStorageTest.php
 
-use crate::native_session;
-
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    php::with_globals,
-    php_session::{
-        self, SessionVar, ini_get, ini_set, session_get_cookie_params, session_id, session_start,
-    },
-    session::{
-        attribute::attribute_bag::AttributeBag,
-        flash::flash_bag::FlashBag,
-        session_bag_interface::{SessionBagInterface, same_bag},
-        storage::{
-            handler::{
-                native_file_session_handler::NativeFileSessionHandler,
-                null_session_handler::NullSessionHandler,
-            },
-            native_session_storage::{
-                NativeSessionStorage, SaveHandler, SaveHandlerProxy, session_value,
-            },
-            proxy::session_handler_proxy::SessionHandlerProxy,
-            session_storage_interface::SessionStorageInterface,
-        },
-    },
+use symfony_http_foundation::php::with_globals;
+use symfony_http_foundation::php_session::{
+    self, SessionVar, ini_get, ini_set, session_get_cookie_params, session_id, session_start,
 };
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::session_bag_interface::{SessionBagInterface, same_bag};
+use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler, SaveHandlerProxy, session_value,
+};
+use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+
+use crate::native_session;
 
 fn options(pairs: &[(&str, Value)]) -> PhpArray {
     let mut array = PhpArray::new();

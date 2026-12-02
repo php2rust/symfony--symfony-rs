@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/ConditionalNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
 use symfony_expression_language::node::{ConditionalNode, Node};
+
+use crate::common;
 
 fn node(condition: bool) -> Node {
     Node::Conditional(ConditionalNode::new(c(condition), c(1), c(2)))

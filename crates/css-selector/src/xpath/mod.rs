@@ -10,17 +10,17 @@ mod xpath_expr;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use extension::{
+    AttributeMatchingExtension, AttributeMatchingTranslator, CombinationExtension,
+    CombinationTranslator, ExtensionInterface, FunctionExtension, FunctionTranslator,
+    NodeExtension, NodeTranslator, PseudoClassExtension, PseudoClassTranslator, RelationExtension,
+};
 pub use xpath_expr::XPathExpr;
 
 use crate::exception::Exception;
 use crate::node::{FunctionNode, Node, SelectorNode};
 use crate::parser::{Parser, ParserInterface};
 use crate::php::{cat, strpos, substr};
-use extension::{
-    AttributeMatchingExtension, AttributeMatchingTranslator, CombinationExtension,
-    CombinationTranslator, ExtensionInterface, FunctionExtension, FunctionTranslator,
-    NodeExtension, NodeTranslator, PseudoClassExtension, PseudoClassTranslator, RelationExtension,
-};
 
 /// `TranslatorInterface`.
 pub trait TranslatorInterface {

@@ -5,7 +5,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, constants::Registry};
+use php_value::Value;
+use php_value::constants::Registry;
 use symfony_expression_language::{Class, ExpressionFunction, PhpFunctions};
 
 /// PHP's functions, with the test file's `fn_namespaced()`.

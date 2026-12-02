@@ -6,13 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, object::StdClass};
-use symfony_http_foundation::{
-    exception::Error,
-    session::storage::handler::{
-        identity_marshaller::IdentityMarshaller, marshaller_interface::MarshallerInterface,
-    },
-};
+use php_value::object::StdClass;
+use php_value::{PhpArray, PhpString, Value};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
+use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

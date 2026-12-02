@@ -10,15 +10,13 @@
 use std::cmp::Ordering;
 
 use serde_json::Value as Json;
-use symfony_console::{
-    ConsoleError,
-    application::Application,
-    command::command::Command,
-    env::putenv,
-    helper::output_wrapper::OutputWrapper,
-    input::string_input::{stripcslashes, tokenize},
-    php::{compare_strings, levenshtein, strnatcasecmp},
-};
+use symfony_console::ConsoleError;
+use symfony_console::application::Application;
+use symfony_console::command::command::Command;
+use symfony_console::env::putenv;
+use symfony_console::helper::output_wrapper::OutputWrapper;
+use symfony_console::input::string_input::{stripcslashes, tokenize};
+use symfony_console::php::{compare_strings, levenshtein, strnatcasecmp};
 
 type Failures = Vec<String>;
 

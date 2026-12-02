@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/ServiceClosureArgument.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{ObjectData, Shared};

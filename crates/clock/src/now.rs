@@ -2,7 +2,9 @@
 //!
 //! Upstream: symfony/clock Resources/now.php
 
-use crate::{clock::Clock, date_point::DatePoint, php::DateError};
+use crate::clock::Clock;
+use crate::date_point::DatePoint;
+use crate::php::DateError;
 
 /// `now($modifier)`; `now()` is `now("now")`.
 ///

@@ -22,7 +22,8 @@
 //!
 //! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 

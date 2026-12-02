@@ -8,23 +8,21 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
-use symfony_console::{
-    ConsoleError,
-    application::Application,
-    attribute::as_command::AsCommand,
-    command::command::{Code, CodeFn, Command, CommandHandler, Method, SUCCESS},
-    env::set_server,
-    helper::{formatter_helper::FormatterHelper, helper_set::HelperInterface},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::{InputArgument, OPTIONAL},
-        input_definition::InputDefinition,
-        input_option::{InputOption, Shortcut, VALUE_OPTIONAL},
-    },
-    output::{null_output::NullOutput, output::OutputInterface},
-    tester::command_tester::{CommandTester, ExecuteOptions},
-};
+use symfony_console::ConsoleError;
+use symfony_console::application::Application;
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Code, CodeFn, Command, CommandHandler, Method, SUCCESS};
+use symfony_console::env::set_server;
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::helper_set::HelperInterface;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
+use symfony_console::input::input_definition::InputDefinition;
+use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_OPTIONAL};
+use symfony_console::output::null_output::NullOutput;
+use symfony_console::output::output::OutputInterface;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 type R = Result<(), ConsoleError>;
 

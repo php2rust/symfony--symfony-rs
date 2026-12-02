@@ -7,16 +7,14 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    Object, PhpString, Value,
-    constants::Registry,
-    object::EnumCase,
-    vectors::{self, Error},
-};
+use php_value::constants::Registry;
+use php_value::object::EnumCase;
+use php_value::vectors::{self, Error};
+use php_value::{Object, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    exception::Error as BagError, input_bag::InputBag, parameter_bag::ParameterBag,
-};
+use symfony_http_foundation::exception::Error as BagError;
+use symfony_http_foundation::input_bag::InputBag;
+use symfony_http_foundation::parameter_bag::ParameterBag;
 
 fn registry() -> Registry {
     let mut registry = Registry::empty();

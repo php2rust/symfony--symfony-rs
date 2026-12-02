@@ -19,28 +19,27 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::common;
-
-use std::{
-    collections::BTreeMap,
-    os::unix::fs::PermissionsExt,
-    path::{Path, PathBuf},
-    sync::Arc,
-    time::{Duration, UNIX_EPOCH},
-};
+use std::collections::BTreeMap;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, UNIX_EPOCH};
 
 use common::cache::{LongNameResource, ResourceStub, classes};
 use php_value::{PhpArray, Value, base64, vectors};
 use serde_json::Value as Json;
+use symfony_config::resource::{
+    DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
+    SelfCheckingResourceChecker, SkippingResourceChecker, file_resource,
+};
 use symfony_config::{
     ConfigCache, ConfigCacheInterface, Error, ResourceCheckerConfigCache, ResourceCheckerInterface,
     ResourceClasses,
-    resource::{
-        DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
-        SelfCheckingResourceChecker, SkippingResourceChecker, file_resource,
-    },
 };
-use symfony_filesystem::{Filesystem, php::umask};
+use symfony_filesystem::Filesystem;
+use symfony_filesystem::php::umask;
+
+use crate::common;
 
 const T: i64 = 1_000_000_000;
 const RECORDED_BASE: &[u8] = b"/tmp/cc-00000000";

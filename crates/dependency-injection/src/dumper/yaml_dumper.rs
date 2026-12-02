@@ -7,12 +7,12 @@
 //!
 //! Upstream: symfony/dependency-injection Dumper/YamlDumper.php
 
+use std::fmt::Write as _;
 use std::sync::Arc;
 
-use std::fmt::Write as _;
-
+use php_value::array::Key;
 use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_yaml::{Flags, Parser, TaggedValue};
 
 use super::xml_dumper::{

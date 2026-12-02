@@ -2,11 +2,12 @@
 //! Symfony tests copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Tests/Catalogue/TargetOperationTest.php Tests/Catalogue/AbstractOperationTestCase.php
-use crate::common;
 use common::{TestResult, catalogue, messages, same_catalogue};
 use php_value::{PhpArray, Value};
 use symfony_translation::catalogue::{Batch, TargetOperation as Operation};
 use symfony_translation::{Class, MessageCatalogue};
+
+use crate::common;
 const MERGE: bool = false;
 const ALL: &[(&str, &str)] = &[("a", "old_a"), ("c", "new_c")];
 const OBSOLETE: &[(&str, &str)] = &[("b", "old_b")];

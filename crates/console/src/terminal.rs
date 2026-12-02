@@ -10,12 +10,11 @@
 //!
 //! Upstream: symfony/console Terminal.php
 
-use std::{
-    cell::Cell,
-    process::{Command, Stdio},
-};
+use std::cell::Cell;
+use std::process::{Command, Stdio};
 
-use crate::{env::getenv, output::ansi_color_mode::AnsiColorMode};
+use crate::env::getenv;
+use crate::output::ansi_color_mode::AnsiColorMode;
 
 thread_local! {
     static COLOR_MODE: Cell<Option<AnsiColorMode>> = const { Cell::new(None) };

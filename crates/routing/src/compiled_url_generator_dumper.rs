@@ -15,17 +15,16 @@
 //!
 //! [`CompiledUrlGenerator`]: crate::compiled_url_generator::CompiledUrlGenerator
 
-use php_value::{Key, PhpArray, PhpString, Value, compare::loose_equals};
+use php_value::compare::loose_equals;
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::{
-    compiled_url_generator::{CompiledRoute, CompiledRoutes},
-    exception::{Class, Error, concat},
-    php::{isset, string_argument},
-    route::Route,
-    route_collection::RouteCollection,
-    url_generator::cast,
-};
+use crate::compiled_url_generator::{CompiledRoute, CompiledRoutes};
+use crate::exception::{Class, Error, concat};
+use crate::php::{isset, string_argument};
+use crate::route::Route;
+use crate::route_collection::RouteCollection;
+use crate::url_generator::cast;
 
 /// `CompiledUrlGeneratorDumper`.
 #[derive(Debug, Clone)]

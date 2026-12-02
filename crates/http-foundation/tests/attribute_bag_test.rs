@@ -6,13 +6,10 @@
 //! Upstream: symfony/http-foundation Tests/Session/Attribute/AttributeBagTest.php
 
 use php_value::{PhpArray, Value};
-use symfony_http_foundation::{
-    php::Reference,
-    session::{
-        attribute::{attribute_bag::AttributeBag, attribute_bag_interface::AttributeBagInterface},
-        session_bag_interface::SessionBagInterface,
-    },
-};
+use symfony_http_foundation::php::Reference;
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

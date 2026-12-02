@@ -5,7 +5,8 @@
 //! Upstream: symfony/finder Iterator/DepthRangeFilterIterator.php
 
 use super::{RecursiveFileIterator, RecursiveIteratorIterator};
-use crate::{exception::Error, spl_file_info::SplFileInfo};
+use crate::exception::Error;
+use crate::spl_file_info::SplFileInfo;
 
 /// Limits the directory depth: `$minDepth` filters, `$maxDepth` stops the
 /// descent (`i64::MAX` is `PHP_INT_MAX`, no limit).

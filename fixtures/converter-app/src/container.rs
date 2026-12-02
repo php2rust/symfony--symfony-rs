@@ -17,18 +17,12 @@ use php_value::{PhpArray, PhpObject, PhpString, Value};
 use psr_container::{ContainerInterface, Throwable};
 use symfony_http_kernel::container_controller_resolver::DependencyInjectionContainer;
 
-use crate::{
-    app::{
-        error_subscriber::ErrorSubscriber,
-        greet_controller::{self, GreetController},
-        greeter::Greeter,
-        visit_counter::VisitCounter,
-    },
-    runtime::{
-        NotPorted,
-        framework_bundle::{REDIRECT_CONTROLLER, RedirectController},
-    },
-};
+use crate::app::error_subscriber::ErrorSubscriber;
+use crate::app::greet_controller::{self, GreetController};
+use crate::app::greeter::Greeter;
+use crate::app::visit_counter::VisitCounter;
+use crate::runtime::NotPorted;
+use crate::runtime::framework_bundle::{REDIRECT_CONTROLLER, RedirectController};
 
 /// `%app.greeting%`, `%app.max_length%`, `%app.tags%` (config/services.yaml).
 #[derive(Debug)]

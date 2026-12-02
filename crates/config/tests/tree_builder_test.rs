@@ -3,24 +3,18 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php
 
-use crate::common;
-
-use common::{
-    TestResult,
-    builder::{
-        BAR_NODE, BAR_NODE_DEFINITION, CUSTOM_NODE_BUILDER, VARIABLE_NODE_DEFINITION, bar_node,
-        custom_node_builder,
-    },
+use common::TestResult;
+use common::builder::{
+    BAR_NODE, BAR_NODE_DEFINITION, CUSTOM_NODE_BUILDER, VARIABLE_NODE_DEFINITION, bar_node,
+    custom_node_builder,
 };
 use php_value::{Key, Value, php_array};
-use symfony_config::{
-    Node,
-    definition::{
-        base_node::BASE_NODE,
-        boolean_node,
-        builder::{Builtin, TreeBuilder},
-    },
-};
+use symfony_config::Node;
+use symfony_config::definition::base_node::BASE_NODE;
+use symfony_config::definition::boolean_node;
+use symfony_config::definition::builder::{Builtin, TreeBuilder};
+
+use crate::common;
 
 fn child(children: &[(Key, Node)], name: &str) -> Node {
     children

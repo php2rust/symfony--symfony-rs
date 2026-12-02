@@ -13,12 +13,11 @@
 //!
 //! Upstream: symfony/routing CompiledRoute.php
 
-use php_value::{PhpArray, PhpString, Value, object::GenericObject};
+use php_value::object::GenericObject;
+use php_value::{PhpArray, PhpString, Value};
 
-use crate::{
-    exception::{Class, Error},
-    php,
-};
+use crate::exception::{Class, Error};
+use crate::php;
 
 pub const CLASS: &str = "Symfony\\Component\\Routing\\CompiledRoute";
 

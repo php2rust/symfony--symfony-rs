@@ -10,10 +10,8 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 
-use crate::{
-    Environment, Error, Number,
-    parser::{Binary, CallType, Constant, Expr, Node, Unary},
-};
+use crate::parser::{Binary, CallType, Constant, Expr, Node, Unary};
+use crate::{Environment, Error, Number};
 
 struct Emitter<'a> {
     env: &'a Environment,

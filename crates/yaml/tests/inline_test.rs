@@ -18,18 +18,14 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{
-    Key, PhpArray, Value,
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-    object::EnumCase,
-    php_array,
-    serialize::serialize,
-    vectors::decode,
-};
+use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php_value::object::EnumCase;
+use php_value::serialize::serialize;
+use php_value::vectors::decode;
+use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
-use symfony_yaml::{
-    Environment, Flags, Inline, ParseException, Parser, References, TaggedValue, inline::is_hash,
-};
+use symfony_yaml::inline::is_hash;
+use symfony_yaml::{Environment, Flags, Inline, ParseException, Parser, References, TaggedValue};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

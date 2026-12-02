@@ -8,14 +8,10 @@
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    definition::{
-        base_node::Node,
-        configuration_interface::ConfigurationInterface,
-        exception::{Class, Error},
-    },
-    php,
-};
+use crate::definition::base_node::Node;
+use crate::definition::configuration_interface::ConfigurationInterface;
+use crate::definition::exception::{Class, Error};
+use crate::php;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Processor";
 

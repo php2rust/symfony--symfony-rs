@@ -9,7 +9,8 @@
 //!
 //! Upstream: none
 
-use std::{cell::RefCell, collections::HashMap};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 #[derive(Default)]
 struct Overlay {

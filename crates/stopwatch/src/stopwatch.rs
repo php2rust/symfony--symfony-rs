@@ -6,17 +6,13 @@
 //!
 //! Upstream: symfony/stopwatch Stopwatch.php
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::{
-    LogicException,
-    php::{Host, SystemHost},
-    section::Section,
-    stopwatch_event::StopwatchEvent,
-};
+use crate::LogicException;
+use crate::php::{Host, SystemHost};
+use crate::section::Section;
+use crate::stopwatch_event::StopwatchEvent;
 
 pub const ROOT: &str = "__root__";
 

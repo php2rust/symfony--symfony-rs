@@ -18,12 +18,11 @@ use std::path::{Path, PathBuf};
 use php_dom::{
     Document, LibxmlError, libxml_use_internal_errors, load_xml, schema_validate_source,
 };
-use php_value::{
-    Value,
-    vectors::{base64, decode},
-};
+use php_value::Value;
+use php_value::vectors::{base64, decode};
 use serde_json::Value as Json;
-use symfony_config::{Class, Error, XmlUtils, util::Validation};
+use symfony_config::util::Validation;
+use symfony_config::{Class, Error, XmlUtils};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type TestResult = Result<(), BoxError>;

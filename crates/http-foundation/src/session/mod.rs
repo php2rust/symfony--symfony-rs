@@ -17,17 +17,13 @@
 //!
 //! Upstream: symfony/http-foundation Session/Session.php
 
-use std::sync::{
-    Arc, Mutex, PoisonError,
-    atomic::{AtomicI64, Ordering},
-};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    exception::{Class, Error, Result},
-    php::Reference,
-};
+use crate::exception::{Class, Error, Result};
+use crate::php::Reference;
 
 pub mod attribute;
 pub mod flash;
@@ -40,13 +36,16 @@ pub mod session_interface;
 pub mod session_utils;
 pub mod storage;
 
-use attribute::{attribute_bag::AttributeBag, attribute_bag_interface::AttributeBagInterface};
-use flash::{flash_bag::FlashBag, flash_bag_interface::FlashBagInterface};
+use attribute::attribute_bag::AttributeBag;
+use attribute::attribute_bag_interface::AttributeBagInterface;
+use flash::flash_bag::FlashBag;
+use flash::flash_bag_interface::FlashBagInterface;
 use flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
 use session_bag_interface::SessionBagInterface;
 use session_bag_proxy::SessionBagProxy;
 use session_interface::SessionInterface;
-use storage::{metadata_bag::MetadataBag, session_storage_interface::SessionStorageInterface};
+use storage::metadata_bag::MetadataBag;
+use storage::session_storage_interface::SessionStorageInterface;
 
 /// `Session::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Session\\Session";

@@ -7,13 +7,12 @@
 //!
 //! Upstream: none
 
-use axum::{
-    body::{Body, to_bytes},
-    extract::Request,
-    http::{HeaderValue, StatusCode, header},
-    response::{IntoResponse, Response},
-};
 use std::sync::{Arc, Mutex};
+
+use axum::body::{Body, to_bytes};
+use axum::extract::Request;
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
 use symfony_http_kernel::{
     ControllerEvent, Exception, ExceptionEvent, Kernel, Listener, RequestEvent, ResponseEvent,
 };

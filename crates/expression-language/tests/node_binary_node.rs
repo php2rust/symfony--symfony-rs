@@ -5,14 +5,13 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/BinaryNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions, no_values};
 use php_value::{Value, php_array};
-use symfony_expression_language::{
-    Class, Compiler, Functions,
-    node::{ArrayNode, BinaryNode, NameNode, Node, binary_node::MATCHES_FUNCTION},
-};
+use symfony_expression_language::node::binary_node::MATCHES_FUNCTION;
+use symfony_expression_language::node::{ArrayNode, BinaryNode, NameNode, Node};
+use symfony_expression_language::{Class, Compiler, Functions};
+
+use crate::common;
 
 fn b(operator: &str, left: impl Into<Value>, right: impl Into<Value>) -> Node {
     Node::Binary(BinaryNode::new(operator, c(left), c(right)))

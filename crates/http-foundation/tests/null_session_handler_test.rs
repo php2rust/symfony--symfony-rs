@@ -9,20 +9,18 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    php_session::{ini_get, set_session_id},
-    session::{
-        Session,
-        session_interface::SessionInterface,
-        storage::{
-            handler::{
-                HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-                abstract_session_handler::{AbstractSessionHandler, Backend},
-                null_session_handler::NullSessionHandler,
-            },
-            native_session_storage::{NativeSessionStorage, SaveHandler},
-        },
-    },
+use symfony_http_foundation::php_session::{ini_get, set_session_id};
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+    AbstractSessionHandler, Backend,
+};
+use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+};
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler,
 };
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

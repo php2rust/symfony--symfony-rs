@@ -6,7 +6,8 @@
 
 use std::net::{IpAddr, SocketAddr};
 
-use axum::{extract::ConnectInfo, http::request::Parts};
+use axum::extract::ConnectInfo;
+use axum::http::request::Parts;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scheme {

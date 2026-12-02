@@ -31,23 +31,20 @@
 //!
 //! Upstream: symfony/routing Matcher/UrlMatcher.php Matcher/UrlMatcherInterface.php Matcher/RequestMatcherInterface.php
 
-use std::{
-    collections::HashMap,
-    sync::{Arc, LazyLock, Mutex},
-};
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex};
 
 use php_pcre::{Pcre, PcreError};
-use php_value::{Key, PhpArray, PhpString, Value, url::rawurldecode};
+use php_value::url::rawurldecode;
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 
-use crate::{
-    compiled_route::CompiledRoute,
-    exception::{Class, Error, concat},
-    php::{isset, preg_match, truthy},
-    request_context::RequestContext,
-    route::Route,
-    route_collection::RouteCollection,
-};
+use crate::compiled_route::CompiledRoute;
+use crate::exception::{Class, Error, concat};
+use crate::php::{isset, preg_match, truthy};
+use crate::request_context::RequestContext;
+use crate::route::Route;
+use crate::route_collection::RouteCollection;
 
 /// `UrlMatcher::REQUIREMENT_MATCH`, `REQUIREMENT_MISMATCH` and
 /// `ROUTE_MATCH`: what `handleRouteRequirements()` reports.

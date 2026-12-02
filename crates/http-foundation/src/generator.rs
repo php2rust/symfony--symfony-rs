@@ -29,10 +29,8 @@
 //!
 //! Upstream: none
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 

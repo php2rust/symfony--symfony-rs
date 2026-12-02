@@ -27,20 +27,16 @@
 //! Upstream: symfony/dependency-injection Tests/Loader/YamlFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::disallowed_names)]
 
-use crate::loader_support;
-
 use std::path::Path;
 use std::sync::Arc;
 
 use loader_support::{assert_error, di, f, message};
-use php_value::PhpObject;
 use php_value::object::EnumCase;
 use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::Error as ConfigError;
-use symfony_config::FileLocator;
+use php_value::{Key, PhpArray, PhpObject, Value, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
+use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_dependency_injection::argument::{
     BoundArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
@@ -57,6 +53,8 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
 use symfony_yaml::Environment;
+
+use crate::loader_support;
 
 const FOO_UNIT_ENUM: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooUnitEnum";
 

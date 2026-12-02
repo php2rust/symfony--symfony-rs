@@ -7,14 +7,14 @@
 //!
 //! Upstream: symfony/finder Iterator/ExcludeDirectoryFilterIterator.php
 
-use std::{collections::HashSet, sync::Arc};
+use std::collections::HashSet;
+use std::sync::Arc;
 
-use super::{RecursiveFileIterator, custom_filter_iterator::Filter};
-use crate::{
-    exception::Error,
-    pcre::{Pcre, preg_quote},
-    spl_file_info::SplFileInfo,
-};
+use super::RecursiveFileIterator;
+use super::custom_filter_iterator::Filter;
+use crate::exception::Error;
+use crate::pcre::{Pcre, preg_quote};
+use crate::spl_file_info::SplFileInfo;
 
 /// A directory to exclude, or a prune callback.
 #[derive(Clone)]

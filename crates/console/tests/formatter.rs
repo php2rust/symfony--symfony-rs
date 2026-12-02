@@ -4,14 +4,11 @@
 //!
 //! Upstream: symfony/console Tests/Formatter/OutputFormatterTest.php Tests/Formatter/OutputFormatterStyleTest.php Tests/Formatter/OutputFormatterStyleStackTest.php
 
-use symfony_console::{
-    ConsoleError,
-    env::{getenv, putenv, server, set_server},
-    formatter::{
-        output_formatter::OutputFormatter, output_formatter_style::OutputFormatterStyle,
-        output_formatter_style_stack::OutputFormatterStyleStack,
-    },
-};
+use symfony_console::ConsoleError;
+use symfony_console::env::{getenv, putenv, server, set_server};
+use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::formatter::output_formatter_style::OutputFormatterStyle;
+use symfony_console::formatter::output_formatter_style_stack::OutputFormatterStyleStack;
 
 type R = Result<(), ConsoleError>;
 

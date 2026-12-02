@@ -16,28 +16,21 @@
 //!
 //! Upstream: symfony/config Definition/Builder/NodeBuilder.php
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::definition::{
-    builder::{
-        array_node_definition::{self, ArrayNodeDefinition},
-        boolean_node_definition::BooleanNodeDefinition,
-        enum_node_definition::EnumNodeDefinition,
-        float_node_definition::FloatNodeDefinition,
-        integer_node_definition::IntegerNodeDefinition,
-        node_definition::{
-            Builtin, Def, Definition, IntoName, NodeClass, NodeDefinition, Parent, ParentHandle,
-            class,
-        },
-        scalar_node_definition::ScalarNodeDefinition,
-        string_node_definition::StringNodeDefinition,
-        variable_node_definition::VariableNodeDefinition,
-    },
-    exception::{Class, Error},
+use crate::definition::builder::array_node_definition::{self, ArrayNodeDefinition};
+use crate::definition::builder::boolean_node_definition::BooleanNodeDefinition;
+use crate::definition::builder::enum_node_definition::EnumNodeDefinition;
+use crate::definition::builder::float_node_definition::FloatNodeDefinition;
+use crate::definition::builder::integer_node_definition::IntegerNodeDefinition;
+use crate::definition::builder::node_definition::{
+    Builtin, Def, Definition, IntoName, NodeClass, NodeDefinition, Parent, ParentHandle, class,
 };
+use crate::definition::builder::scalar_node_definition::ScalarNodeDefinition;
+use crate::definition::builder::string_node_definition::StringNodeDefinition;
+use crate::definition::builder::variable_node_definition::VariableNodeDefinition;
+use crate::definition::exception::{Class, Error};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Builder\\NodeBuilder";
 

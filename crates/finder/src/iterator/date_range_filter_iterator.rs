@@ -5,7 +5,9 @@
 //! Upstream: symfony/finder Iterator/DateRangeFilterIterator.php
 
 use super::next_accepted;
-use crate::{comparator::DateComparator, exception::Error, spl_file_info::FileInfo};
+use crate::comparator::DateComparator;
+use crate::exception::Error;
+use crate::spl_file_info::FileInfo;
 
 /// Keeps files whose last modification passes every comparator.
 pub struct DateRangeFilterIterator<I> {

@@ -30,19 +30,15 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    PhpArray, PhpObject, PhpString, Value,
-    json::{EncodeFailure, JSON_NUMERIC_CHECK, JSON_THROW_ON_ERROR, encode},
-};
+use php_value::json::{EncodeFailure, JSON_NUMERIC_CHECK, JSON_THROW_ON_ERROR, encode};
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 
-use crate::{
-    exception::{Class, Error, Result},
-    generator::Generator,
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    json_response::{JsonResponseError, json_exception},
-    response::Response,
-    streamed_response::{CallbackOrChunks, Subclass, Throwable, echo, new_subclass},
-};
+use crate::exception::{Class, Error, Result};
+use crate::generator::Generator;
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::json_response::{JsonResponseError, json_exception};
+use crate::response::Response;
+use crate::streamed_response::{CallbackOrChunks, Subclass, Throwable, echo, new_subclass};
 
 /// `StreamedJsonResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\StreamedJsonResponse";

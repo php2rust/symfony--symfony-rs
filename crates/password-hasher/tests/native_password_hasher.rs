@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/NativePasswordHasherTest.php
 
+use symfony_password_hasher::php::password::{PasswordAlgorithm, PasswordOptions, password_hash};
 use symfony_password_hasher::{
     Class, NativePasswordHasher, PASSWORD_BCRYPT, PasswordHasherInterface,
-    php::password::{PasswordAlgorithm, PasswordOptions, password_hash},
 };
 
 fn expect_invalid_argument(

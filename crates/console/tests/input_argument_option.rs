@@ -6,18 +6,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, object::GenericObject};
-use symfony_console::{
-    ConsoleError,
-    completion::{completion_input::CompletionInput, suggestion::CompletionSuggestions},
-    input::{
-        SuggestedValues,
-        input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED},
-        input_option::{
-            InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
-            VALUE_REQUIRED,
-        },
-    },
+use php_value::object::GenericObject;
+use php_value::{PhpArray, Value};
+use symfony_console::ConsoleError;
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+use symfony_console::input::input_option::{
+    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
+    VALUE_REQUIRED,
 };
 use symfony_deprecation_contracts::collect;
 

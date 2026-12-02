@@ -18,13 +18,12 @@
 //!
 //! Upstream: symfony/routing RequestContext.php
 
-use php_value::{Key, PhpArray, PhpString, Value, url::parse_url};
+use php_value::url::parse_url;
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 
-use crate::{
-    exception::Error,
-    php::{int_argument, nullable_string_argument},
-};
+use crate::exception::Error;
+use crate::php::{int_argument, nullable_string_argument};
 
 const SET_HTTP_PORT: &str = r"Symfony\Component\Routing\RequestContext::setHttpPort";
 const SET_HTTPS_PORT: &str = r"Symfony\Component\Routing\RequestContext::setHttpsPort";

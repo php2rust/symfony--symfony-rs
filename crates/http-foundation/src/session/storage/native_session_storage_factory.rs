@@ -10,13 +10,12 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 
-use super::{
-    metadata_bag::MetadataBag,
-    native_session_storage::{NativeSessionStorage, SaveHandler},
-    session_storage_factory_interface::SessionStorageFactoryInterface,
-    session_storage_interface::SessionStorageInterface,
-};
-use crate::{exception::Result, request_stack::RequestHandle};
+use super::metadata_bag::MetadataBag;
+use super::native_session_storage::{NativeSessionStorage, SaveHandler};
+use super::session_storage_factory_interface::SessionStorageFactoryInterface;
+use super::session_storage_interface::SessionStorageInterface;
+use crate::exception::Result;
+use crate::request_stack::RequestHandle;
 
 /// `new NativeSessionStorageFactory($options, $handler, $metaBag, $secure)`.
 #[derive(Debug, Default)]

@@ -17,14 +17,12 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value, clock, vectors};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    event_stream_response::{self, EventCallback, Events},
-    exception::Error,
-    header_bag::HeaderValues,
-    php::{Globals, OutputCall, set_globals, with_output},
-    response::Response,
-    server_event::{EventData, ServerEvent},
-};
+use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::header_bag::HeaderValues;
+use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::server_event::{EventData, ServerEvent};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

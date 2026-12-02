@@ -17,27 +17,25 @@
 //!
 //! Upstream: symfony/yaml Command/LintCommand.php
 
-use std::{io::Read, sync::Arc};
+use std::io::Read;
+use std::sync::Arc;
 
-use php_value::{
-    Value,
-    json::{JsonFlags, encode_string},
+use php_value::Value;
+use php_value::json::{JsonFlags, encode_string};
+use symfony_console::ConsoleError;
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::ci::github_action_reporter::GithubActionReporter;
+use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::IS_ARRAY;
+use symfony_console::input::input_option::{
+    Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_REQUIRED,
 };
-use symfony_console::{
-    ConsoleError,
-    attribute::as_command::AsCommand,
-    ci::github_action_reporter::GithubActionReporter,
-    command::command::{Command, CommandHandler},
-    completion::{completion_input::CompletionInput, suggestion::CompletionSuggestions},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::IS_ARRAY,
-        input_option::{Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_REQUIRED},
-    },
-    output::output::OutputInterface,
-    style::symfony_style::SymfonyStyle,
-};
+use symfony_console::output::output::OutputInterface;
+use symfony_console::style::symfony_style::SymfonyStyle;
 
 use crate::{Environment, Flags, Parser};
 

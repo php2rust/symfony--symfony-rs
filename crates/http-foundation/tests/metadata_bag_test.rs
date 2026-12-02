@@ -5,12 +5,10 @@
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MetadataBagTest.php
 
 use php_value::{PhpArray, Value, clock};
-use symfony_http_foundation::{
-    php::Reference,
-    session::{
-        session_bag_interface::SessionBagInterface,
-        storage::metadata_bag::{CREATED, LIFETIME, MetadataBag, UPDATED},
-    },
+use symfony_http_foundation::php::Reference;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use symfony_http_foundation::session::storage::metadata_bag::{
+    CREATED, LIFETIME, MetadataBag, UPDATED,
 };
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

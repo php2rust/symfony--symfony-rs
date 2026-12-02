@@ -8,20 +8,16 @@
 //!
 //! Upstream: symfony/http-foundation Tests/StreamedResponseTest.php
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpString, Value};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    header_bag::ResponseHeaderBag,
-    php::{Globals, OutputCall, set_globals, with_output},
-    request::{Create, Request},
-    response::Response,
-    streamed_response::{self, Callback, CallbackOrChunks, echo},
-};
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::{self, Callback, CallbackOrChunks, echo};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

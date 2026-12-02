@@ -6,10 +6,8 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/UserPasswordHasherTest.php Tests/Fixtures/TestLegacyPasswordAuthenticatedUser.php Tests/Fixtures/TestPasswordAuthenticatedUser.php
 
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use symfony_password_hasher::{
     Error, HasherConfig, HasherSubject, LegacyPasswordAuthenticatedUserInterface,

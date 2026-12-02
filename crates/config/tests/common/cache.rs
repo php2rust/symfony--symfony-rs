@@ -10,16 +10,12 @@
 //!
 //! Upstream: symfony/config Tests/Resource/ResourceStub.php Tests/Fixtures/ResourceWithVeryVeryVeryVeryVeryVeryVeryVeryLongName.php
 
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::{Key, PhpArray, Value};
-use symfony_config::{
-    Error, ResourceCheckerInterface, ResourceClasses,
-    resource::{ResourceInterface, SelfCheckingResourceInterface},
-};
+use symfony_config::resource::{ResourceInterface, SelfCheckingResourceInterface};
+use symfony_config::{Error, ResourceCheckerInterface, ResourceClasses};
 
 use super::fs::TempDir;
 

@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/NullCoalescedNameNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, no_functions, no_values};
 use php_value::Value;
 use symfony_expression_language::node::{Node, NullCoalescedNameNode};
+
+use crate::common;
 
 fn node() -> Node {
     Node::NullCoalescedName(NullCoalescedNameNode::new("foo"))

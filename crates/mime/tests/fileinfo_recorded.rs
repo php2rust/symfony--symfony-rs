@@ -14,8 +14,9 @@
 //!
 //! Upstream: none
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
 use serde_json::Value;
 use symfony_mime::{FileinfoMimeTypeGuesser, MimeTypeGuesser};

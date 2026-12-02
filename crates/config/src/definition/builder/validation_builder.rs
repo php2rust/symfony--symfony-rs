@@ -6,10 +6,8 @@
 //!
 //! Upstream: symfony/config Definition/Builder/ValidationBuilder.php
 
-use crate::definition::{
-    base_node::Closure,
-    builder::expr_builder::{Expr, ExprRef},
-};
+use crate::definition::base_node::Closure;
+use crate::definition::builder::expr_builder::{Expr, ExprRef};
 
 /// `ValidationBuilder`'s properties.
 #[derive(Clone, Default)]

@@ -12,19 +12,17 @@
 //!
 //! Upstream: symfony/http-foundation Session/Flash/AutoExpireFlashBag.php
 
-use std::{
-    any::Any,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::any::Any;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 
-use super::{flash_bag_interface::FlashBagInterface, messages};
-use crate::{
-    exception::{Class, Error, Result},
-    php::{Reference, array_return, push_onto},
-    session::{bag_array, require_array, session_bag_interface::SessionBagInterface},
-};
+use super::flash_bag_interface::FlashBagInterface;
+use super::messages;
+use crate::exception::{Class, Error, Result};
+use crate::php::{Reference, array_return, push_onto};
+use crate::session::session_bag_interface::SessionBagInterface;
+use crate::session::{bag_array, require_array};
 
 /// `AutoExpireFlashBag::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Session\\Flash\\AutoExpireFlashBag";

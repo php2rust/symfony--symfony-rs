@@ -6,10 +6,8 @@ use std::sync::Arc;
 
 use php_value::Value;
 
-use crate::{
-    completion::completion_input::CompletionInput,
-    exception::{ConsoleError, Result},
-};
+use crate::completion::completion_input::CompletionInput;
+use crate::exception::{ConsoleError, Result};
 
 #[allow(clippy::module_inception)]
 pub mod input;

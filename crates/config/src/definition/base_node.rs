@@ -24,29 +24,23 @@
 //!
 //! Upstream: symfony/config Definition/BaseNode.php Definition/NodeInterface.php Definition/PrototypeNodeInterface.php
 
-use std::{
-    cell::RefCell,
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::cell::RefCell;
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts as deprecation;
 
-use crate::{
-    definition::{
-        array_node::{self, ArrayData},
-        boolean_node, enum_node,
-        enum_node::EnumData,
-        exception::{Class, Error},
-        float_node, integer_node, numeric_node,
-        numeric_node::NumericData,
-        prototyped_array_node::{self, PrototypedData},
-        scalar_node, string_node,
-        variable_node::{self, VariableData},
-    },
-    php::{self, Msg},
+use crate::definition::array_node::{self, ArrayData};
+use crate::definition::enum_node::EnumData;
+use crate::definition::exception::{Class, Error};
+use crate::definition::numeric_node::NumericData;
+use crate::definition::prototyped_array_node::{self, PrototypedData};
+use crate::definition::variable_node::{self, VariableData};
+use crate::definition::{
+    boolean_node, enum_node, float_node, integer_node, numeric_node, scalar_node, string_node,
 };
+use crate::php::{self, Msg};
 
 /// `BaseNode::DEFAULT_PATH_SEPARATOR`.
 pub const DEFAULT_PATH_SEPARATOR: &str = ".";

@@ -3,7 +3,8 @@
 //!
 //! Upstream: none
 
-use std::{env, fs, path::Path};
+use std::path::Path;
+use std::{env, fs};
 
 use twig_trial_compiler::{Callable, Environment, compile};
 

@@ -4,19 +4,15 @@
 //! Upstream: symfony/console Tests/Input/StringInputTest.php Tests/Output/NullOutputTest.php
 
 use php_value::Value;
-use symfony_console::{
-    ConsoleError,
-    formatter::output_formatter::OutputFormatter,
-    input::{
-        SuggestedValues,
-        input::{Input, escapeshellarg},
-        input_definition::InputDefinition,
-        input_option::{InputOption, Shortcut, VALUE_REQUIRED},
-    },
-    output::{
-        null_output::NullOutput,
-        output::{OutputInterface, VERBOSITY_NORMAL, VERBOSITY_SILENT, VERBOSITY_VERBOSE},
-    },
+use symfony_console::ConsoleError;
+use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::{Input, escapeshellarg};
+use symfony_console::input::input_definition::InputDefinition;
+use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use symfony_console::output::null_output::NullOutput;
+use symfony_console::output::output::{
+    OutputInterface, VERBOSITY_NORMAL, VERBOSITY_SILENT, VERBOSITY_VERBOSE,
 };
 
 type R = Result<(), ConsoleError>;

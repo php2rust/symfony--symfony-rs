@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/EnvClosureArgument.php
 
-use php_value::{PhpArray, Value, value::PhpObject};
+use php_value::value::PhpObject;
+use php_value::{PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{downcast, object_value};

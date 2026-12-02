@@ -10,10 +10,8 @@
 )]
 
 use php_value::{Key, PhpArray, Value};
-use symfony_console::helper::{
-    table::{Arr, Row, Table},
-    table_cell::{Cell, CellOption, TableCell, TableCellStyle},
-};
+use symfony_console::helper::table::{Arr, Row, Table};
+use symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
 
 pub fn text(value: &Value) -> String {
     value

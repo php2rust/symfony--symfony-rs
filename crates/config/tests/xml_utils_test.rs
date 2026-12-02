@@ -14,18 +14,17 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::common;
-
-use std::{
-    cell::Cell,
-    path::{Path, PathBuf},
-    rc::Rc,
-};
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use common::{TestResult, expect_exception};
 use php_dom::{Document, LibxmlError, libxml_use_internal_errors, load_xml};
 use php_value::{Key, PhpArray, Value};
-use symfony_config::{Class, Error, XmlUtils, util::Validation};
+use symfony_config::util::Validation;
+use symfony_config::{Class, Error, XmlUtils};
+
+use crate::common;
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/Util")

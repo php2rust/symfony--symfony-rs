@@ -34,11 +34,10 @@ use super::{
     send_cache_limiter, send_session_cookie, serializers, session_name, session_status,
     valid_prefix, warn, with_session,
 };
-use crate::{
-    exception::Error,
-    session::{Data, storage::handler::SessionHandlerInterface},
-    streamed_response::Throwable,
-};
+use crate::exception::Error;
+use crate::session::Data;
+use crate::session::storage::handler::SessionHandlerInterface;
+use crate::streamed_response::Throwable;
 
 /// What a session function gives: PHP's value, or the exception a save
 /// handler threw.

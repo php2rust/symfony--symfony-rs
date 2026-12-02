@@ -28,25 +28,25 @@ pub mod null_coalesce_node;
 pub mod null_coalesced_name_node;
 pub mod unary_node;
 
-use std::{
-    fmt,
-    sync::atomic::{AtomicBool, Ordering},
-};
+use std::fmt;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::{PhpArray, PhpString, Value};
 
-pub use self::{
-    array_node::ArrayNode, binary_node::BinaryNode, conditional_node::ConditionalNode,
-    constant_node::ConstantNode, function_node::FunctionNode, get_attr_node::GetAttrNode,
-    get_attr_node::GetAttrType, name_node::NameNode, null_coalesce_node::NullCoalesceNode,
-    null_coalesced_name_node::NullCoalescedNameNode, unary_node::UnaryNode,
-};
-use crate::{
-    compiler::Compiler,
-    expression_function::Functions,
-    php,
-    syntax_error::{Class, Error},
-};
+pub use self::array_node::ArrayNode;
+pub use self::binary_node::BinaryNode;
+pub use self::conditional_node::ConditionalNode;
+pub use self::constant_node::ConstantNode;
+pub use self::function_node::FunctionNode;
+pub use self::get_attr_node::{GetAttrNode, GetAttrType};
+pub use self::name_node::NameNode;
+pub use self::null_coalesce_node::NullCoalesceNode;
+pub use self::null_coalesced_name_node::NullCoalescedNameNode;
+pub use self::unary_node::UnaryNode;
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// A node of the AST.
 #[derive(Debug, Clone, PartialEq)]

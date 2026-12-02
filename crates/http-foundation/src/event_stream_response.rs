@@ -25,14 +25,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use crate::{
-    exception::Result,
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    php::with_output,
-    response::Response,
-    server_event::ServerEvent,
-    streamed_response::{CallbackOrChunks, Stream, Throwable, echo},
-};
+use crate::exception::Result;
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::php::with_output;
+use crate::response::Response;
+use crate::server_event::ServerEvent;
+use crate::streamed_response::{CallbackOrChunks, Stream, Throwable, echo};
 
 /// `EventStreamResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\EventStreamResponse";

@@ -11,18 +11,16 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::{TestResult, list, s, strings};
 use php_value::{PhpArray, PhpString};
 use symfony_config::resource::{FileResource, ResourceInterface};
-use symfony_routing::{
-    exception::Error,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-};
+use symfony_routing::exception::Error;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
+
+use crate::common;
 
 fn route(path: &str) -> Result<Route, Error> {
     Route::new(path)

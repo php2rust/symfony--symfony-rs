@@ -15,15 +15,11 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{
-    Key, PhpString,
-    clock::{self, MockClock, time},
-    datetime::gmdate,
-};
-use symfony_http_foundation::{
-    cookie::{Cookie, Options},
-    header_bag::{ClearCookie, Cookies, HeaderValues, ResponseHeaderBag},
-};
+use php_value::clock::{self, MockClock, time};
+use php_value::datetime::gmdate;
+use php_value::{Key, PhpString};
+use symfony_http_foundation::cookie::{Cookie, Options};
+use symfony_http_foundation::header_bag::{ClearCookie, Cookies, HeaderValues, ResponseHeaderBag};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

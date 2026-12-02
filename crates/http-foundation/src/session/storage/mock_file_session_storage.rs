@@ -19,23 +19,18 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    Key, Value,
-    constants::Registry,
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{Key, Value};
 use symfony_filesystem::php as fs_php;
 use symfony_finder::fs;
 
-use super::{
-    metadata_bag::MetadataBag,
-    mock_array_session_storage::{MockArraySessionStorage, random_hex},
-    session_storage_interface::SessionStorageInterface,
-};
-use crate::{
-    exception::{Class, Error, Result},
-    session::{Data, session_bag_interface::SessionBagInterface},
-};
+use super::metadata_bag::MetadataBag;
+use super::mock_array_session_storage::{MockArraySessionStorage, random_hex};
+use super::session_storage_interface::SessionStorageInterface;
+use crate::exception::{Class, Error, Result};
+use crate::session::Data;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `new MockFileSessionStorage($savePath, $name, $metaBag)`.
 #[derive(Debug)]

@@ -9,10 +9,9 @@
 //!
 //! Upstream: symfony/event-dispatcher Tests/EventDispatcherTest.php Tests/ChildEventDispatcherTest.php
 
-use std::sync::{
-    Arc, Mutex, Weak,
-    atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst},
-};
+use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
+use std::sync::{Arc, Mutex, Weak};
 
 use symfony_event_dispatcher::{
     CallListeners, Callable, Closure, ContractsEventDispatcherInterface, Event, EventDispatcher,

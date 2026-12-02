@@ -16,20 +16,18 @@
 //!
 //! Upstream: none
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, PhpString, Value, clock, vectors};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    php::{Globals, Output, OutputCall, set_globals, with_output},
-    request::{Parameters, Request},
-    response::Response,
-    streamed_response::{self, Callback, CallbackOrChunks, Throwable, echo, flush},
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
+use symfony_http_foundation::php::{Globals, Output, OutputCall, set_globals, with_output};
+use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::{
+    self, Callback, CallbackOrChunks, Throwable, echo, flush,
 };
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;

@@ -19,24 +19,18 @@
 //!
 //! Upstream: symfony/http-foundation JsonResponse.php
 
-use std::{
-    ops::{Deref, DerefMut},
-    sync::OnceLock,
-};
+use std::ops::{Deref, DerefMut};
+use std::sync::OnceLock;
 
 use php_pcre::Pcre;
-use php_value::{
-    PhpString, Thrown, Value,
-    json::{EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_object, encode},
-    numeric::float_to_string,
-    object::ArrayObject,
-};
+use php_value::json::{EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_object, encode};
+use php_value::numeric::float_to_string;
+use php_value::object::ArrayObject;
+use php_value::{PhpString, Thrown, Value};
 
-use crate::{
-    exception::{Class, Error},
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    response::Response,
-};
+use crate::exception::{Class, Error};
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::response::Response;
 
 /// `JsonResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\JsonResponse";

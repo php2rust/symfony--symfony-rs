@@ -6,16 +6,15 @@
 //!
 //! Upstream: symfony/event-dispatcher Tests/Debug/TraceableEventDispatcherTest.php
 
-use std::sync::{
-    Arc, Mutex, OnceLock,
-    atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst},
-};
+use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
+use symfony_event_dispatcher::debug::{ListenerInfo, Options, TraceableEventDispatcher};
 use symfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
     EventObject, EventSubscriber, Listener, Subscription, Throwable, UndefinedMethod,
-    debug::{ListenerInfo, Options, TraceableEventDispatcher},
 };
 use symfony_stopwatch::Stopwatch;
 

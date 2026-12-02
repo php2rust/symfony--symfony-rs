@@ -14,10 +14,8 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::{
-    path::PathBuf,
-    sync::atomic::{AtomicUsize, Ordering},
-};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use symfony_filesystem::{Class, Error, Filesystem, php};
 

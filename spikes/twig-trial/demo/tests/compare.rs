@@ -12,15 +12,11 @@
 
 use std::fs;
 
-use php_value::{
-    PhpArray,
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-};
+use php_value::PhpArray;
+use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
 use serde_json::Value as Json;
-use twig_trial_demo::{
-    model::{App, Collection, InputBag, Post, Request, Tag, User},
-    render,
-};
+use twig_trial_demo::model::{App, Collection, InputBag, Post, Request, Tag, User};
+use twig_trial_demo::render;
 use twig_trial_runtime::{Obj, Value};
 
 fn load(path: &str) -> Json {

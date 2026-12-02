@@ -181,12 +181,12 @@ impl TokenizerEscaping {
                 if c < 0x80 {
                     vec![c as u8]
                 } else if c < 0x800 {
-                    vec![0xC0 | (c >> 6) as u8, 0x80 | (c & 0x3F) as u8]
+                    vec![0xc0 | (c >> 6) as u8, 0x80 | (c & 0x3f) as u8]
                 } else if c < 0x10000 {
                     vec![
-                        0xE0 | (c >> 12) as u8,
-                        0x80 | ((c >> 6) & 0x3F) as u8,
-                        0x80 | (c & 0x3F) as u8,
+                        0xe0 | (c >> 12) as u8,
+                        0x80 | ((c >> 6) & 0x3f) as u8,
+                        0x80 | (c & 0x3f) as u8,
                     ]
                 } else {
                     Vec::new()

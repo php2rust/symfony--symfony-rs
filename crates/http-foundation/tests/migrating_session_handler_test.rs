@@ -5,16 +5,16 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php
 
-use crate::session_handlers;
-
 use std::sync::Arc;
 
 use php_value::PhpString;
 use session_handlers::{MockHandler, TestResult};
+use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
 use symfony_http_foundation::session::storage::handler::{
     SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-    migrating_session_handler::MigratingSessionHandler,
 };
+
+use crate::session_handlers;
 
 fn dual(
     current: &Arc<MockHandler>,

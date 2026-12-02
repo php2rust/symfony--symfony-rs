@@ -18,26 +18,23 @@
 //!
 //! Upstream: none
 
-use std::{
-    sync::Arc,
-    time::{Duration, SystemTime},
-};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
-use php_value::{PhpArray, PhpString, Value, clock, url::rawurlencode, vectors};
+use php_value::url::rawurlencode;
+use php_value::{PhpArray, PhpString, Value, clock, vectors};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    binary_file_response::{
-        self, FileArgument, TempFile, distrust_x_sendfile_type_header, trust_x_sendfile_type_header,
-    },
-    exception::Error,
-    file::{File, FileLike},
-    file_stream::Stream,
-    header_bag::HeaderValues,
-    php::{Globals, OutputCall, set_globals, with_output},
-    request::{Create, Request},
-    response::Response,
-    streamed_response::Throwable,
+use symfony_http_foundation::binary_file_response::{
+    self, FileArgument, TempFile, distrust_x_sendfile_type_header, trust_x_sendfile_type_header,
 };
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::file::{File, FileLike};
+use symfony_http_foundation::file_stream::Stream;
+use symfony_http_foundation::header_bag::HeaderValues;
+use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::Throwable;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -75,7 +72,7 @@ fn crc32(data: &[u8]) -> u32 {
         crc ^= u32::from(byte);
         for _ in 0..8 {
             crc = if crc & 1 == 1 {
-                (crc >> 1) ^ 0xEDB8_8320
+                (crc >> 1) ^ 0xedb8_8320
             } else {
                 crc >> 1
             };

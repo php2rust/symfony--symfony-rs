@@ -16,20 +16,19 @@
 //!
 //! Upstream: symfony/config Definition/EnumNode.php
 
-use php_value::{
-    Object, PhpObject, Value, constants::Registry, json::JsonFlags, numeric::is_numeric,
-    numeric::string_to_float, object::EnumCase,
-};
+use php_value::constants::Registry;
+use php_value::json::JsonFlags;
+use php_value::numeric::{is_numeric, string_to_float};
+use php_value::object::EnumCase;
+use php_value::{Object, PhpObject, Value};
 
-use crate::{
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind, undefined_method},
-        exception::{Class, Error},
-        scalar_node::{self, scalar},
-        variable_node::{self, VariableData},
-    },
-    php::{self, Msg},
+use crate::definition::base_node::{
+    DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind, undefined_method,
 };
+use crate::definition::exception::{Class, Error};
+use crate::definition::scalar_node::{self, scalar};
+use crate::definition::variable_node::{self, VariableData};
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\EnumNode";
 

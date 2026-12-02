@@ -13,16 +13,12 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
-use symfony_console::{
-    ConsoleError,
-    application::Application,
-    tester::command_tester::{CommandTester, ExecuteOptions},
-};
-use symfony_dotenv::{
-    Globals,
-    command::{SharedGlobals, dotenv_dump_command::DotenvDumpCommand},
-    local_php,
-};
+use symfony_console::ConsoleError;
+use symfony_console::application::Application;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_dotenv::command::SharedGlobals;
+use symfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
+use symfony_dotenv::{Globals, local_php};
 
 type R = Result<(), ConsoleError>;
 

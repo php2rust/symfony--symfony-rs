@@ -8,19 +8,17 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NodeDefinitionTest.php
 
-use crate::common;
-
 use std::sync::{Arc, Mutex};
 
 use common::{TestResult, expect_exception};
 use php_value::{Key, PhpArray, Value};
-use symfony_config::{
-    Class, Error, Node, composer,
-    definition::builder::{
-        ArrayNodeDefinition, Builtin, Call, CustomDefinition, NodeClass, NodeDefinition, Parent,
-        node_definition::NODE_DEFINITION,
-    },
+use symfony_config::definition::builder::node_definition::NODE_DEFINITION;
+use symfony_config::definition::builder::{
+    ArrayNodeDefinition, Builtin, Call, CustomDefinition, NodeClass, NodeDefinition, Parent,
 };
+use symfony_config::{Class, Error, Node, composer};
+
+use crate::common;
 
 #[derive(Default)]
 struct MockDefinition {

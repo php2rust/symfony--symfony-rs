@@ -23,17 +23,16 @@ use std::collections::HashSet;
 #[cfg(feature = "config")]
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, compare::loose_equals};
+use php_value::compare::loose_equals;
+use php_value::{PhpArray, PhpString, Value};
 #[cfg(feature = "config")]
 use symfony_config::resource::ResourceInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::{
-    alias::Alias,
-    exception::{Class, Error, concat},
-    ordered::Ordered,
-    route::Route,
-};
+use crate::alias::Alias;
+use crate::exception::{Class, Error, concat};
+use crate::ordered::Ordered;
+use crate::route::Route;
 
 /// `RouteCollection`: a set of named routes. Adding a route under an
 /// existing name removes the old one first, so the new one comes last.

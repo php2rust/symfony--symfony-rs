@@ -24,26 +24,22 @@
 //! Upstream: symfony/http-foundation Response.php
 
 use php_pcre::Pcre;
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    clock::time,
-    compare::loose_equals,
-    dateparse::strtotime,
-    datetime::{DateTimeImmutable, TimeZone, gmdate},
-    numeric::{int_argument, string_to_int},
-};
+use php_value::clock::time;
+use php_value::compare::loose_equals;
+use php_value::dateparse::strtotime;
+use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php_value::numeric::{int_argument, string_to_int};
+use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    binary_file_response::BinaryFile,
-    exception::{Class, Error, Result},
-    header_bag::{HeaderValues, ResponseHeaderBag, Values},
-    php::{
-        FinishRequest, OutputCall, PHP_OUTPUT_HANDLER_CLEANABLE, PHP_OUTPUT_HANDLER_FLUSHABLE,
-        PHP_OUTPUT_HANDLER_REMOVABLE, with_output,
-    },
-    request::Request,
-    streamed_response::{Stream, Throwable},
+use crate::binary_file_response::BinaryFile;
+use crate::exception::{Class, Error, Result};
+use crate::header_bag::{HeaderValues, ResponseHeaderBag, Values};
+use crate::php::{
+    FinishRequest, OutputCall, PHP_OUTPUT_HANDLER_CLEANABLE, PHP_OUTPUT_HANDLER_FLUSHABLE,
+    PHP_OUTPUT_HANDLER_REMOVABLE, with_output,
 };
+use crate::request::Request;
+use crate::streamed_response::{Stream, Throwable};
 
 /// `Response::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Response";
@@ -217,7 +213,7 @@ fn stripos(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 /// `preg_split('/[\s,]+/', $item)`: empty pieces kept.
 fn split_vary(item: &[u8]) -> Vec<PhpString> {
-    let separator = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r' | b',');
+    let separator = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r' | b',');
     let mut pieces = Vec::new();
     let mut start = 0;
     let mut at = 0;

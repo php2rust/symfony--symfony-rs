@@ -16,14 +16,10 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    definition::{
-        array_node::{ArrayData, expect_array, remap_xml},
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method},
-        exception::{Class, Error},
-    },
-    php::{self, Msg},
-};
+use crate::definition::array_node::{ArrayData, expect_array, remap_xml};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
+use crate::definition::exception::{Class, Error};
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\PrototypedArrayNode";
 

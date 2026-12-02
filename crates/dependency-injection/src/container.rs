@@ -36,8 +36,7 @@
 //!
 //! Upstream: symfony/dependency-injection Container.php
 
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 

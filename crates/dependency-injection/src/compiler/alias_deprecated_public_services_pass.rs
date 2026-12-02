@@ -6,7 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AliasDeprecatedPublicServicesPass.php
 
-use php_value::{Value, array::Key};
+use php_value::Value;
+use php_value::array::Key;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,

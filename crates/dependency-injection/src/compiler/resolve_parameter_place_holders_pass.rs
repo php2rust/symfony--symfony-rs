@@ -6,7 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveParameterPlaceHoldersPass.php
 
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, PhpString, Value};
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,

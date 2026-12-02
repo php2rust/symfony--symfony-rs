@@ -12,15 +12,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Handle, Key, PhpArray, Value};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    request::{Create, Duplicate, Request, SessionFactory},
-    request_stack::{RequestHandle, RequestStack},
-    session::{
-        Session, session_interface::SessionInterface,
-        storage::mock_array_session_storage::MockArraySessionStorage,
-    },
-};
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::request::{Create, Duplicate, Request, SessionFactory};
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 
 type TestError = Box<dyn std::error::Error>;
 

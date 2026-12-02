@@ -16,21 +16,18 @@
 //!
 //! Upstream: symfony/console Helper/Table.php Helper/TableRows.php
 
-use std::{cell::RefCell, collections::HashMap};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 use fancy_regex::Regex;
 
-use super::{
-    helper::Helper,
-    table_cell::{Cell, CellOption, TableCell},
-    table_style::{PadType, TableStyle},
-};
-use crate::{
-    exception::{ConsoleError, Result},
-    formatter::output_formatter::OutputFormatter,
-    output::output::OutputInterface,
-    php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad},
-};
+use super::helper::Helper;
+use super::table_cell::{Cell, CellOption, TableCell};
+use super::table_style::{PadType, TableStyle};
+use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::output::output::OutputInterface;
+use crate::php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad};
 
 /// A PHP array with integer keys, in insertion order.
 #[derive(Debug, Clone, PartialEq)]

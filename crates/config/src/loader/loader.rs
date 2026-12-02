@@ -10,7 +10,8 @@ use std::sync::{Arc, RwLock, Weak};
 use php_value::Value;
 
 use super::{LoaderInterface, LoaderResolverInterface};
-use crate::{Class, Error, exception::loader_load_exception};
+use crate::exception::loader_load_exception;
+use crate::{Class, Error};
 
 /// `abstract class Loader`, embedded in a concrete loader.
 pub struct Loader {

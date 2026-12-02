@@ -12,12 +12,10 @@
 
 #![forbid(unsafe_code)]
 
-use std::{
-    any::Any,
-    fmt,
-    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError},
-    thread::{self, ThreadId},
-};
+use std::any::Any;
+use std::fmt;
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, ThreadId};
 
 pub use php_value::{Key, PhpString, Value};
 

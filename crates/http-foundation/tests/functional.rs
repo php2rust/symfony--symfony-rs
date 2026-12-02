@@ -27,16 +27,14 @@
 use std::path::{Path, PathBuf};
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    cookie::{Cookie, Options},
-    file_bag::uploaded_file,
-    header_bag::ResponseHeaderBag,
-    json_response::JsonResponse,
-    php::{Globals, set_globals, take_globals, with_output},
-    request::Request,
-    response::Response,
-    sapi::{self, CgiRequest, Ini, Sapi, SetCookie},
-};
+use symfony_http_foundation::cookie::{Cookie, Options};
+use symfony_http_foundation::file_bag::uploaded_file;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::json_response::JsonResponse;
+use symfony_http_foundation::php::{Globals, set_globals, take_globals, with_output};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::sapi::{self, CgiRequest, Ini, Sapi, SetCookie};
 
 fn param(name: &str, value: &str) -> (PhpString, PhpString) {
     (PhpString::from(name), PhpString::from(value))

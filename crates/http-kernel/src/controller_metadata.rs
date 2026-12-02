@@ -20,11 +20,9 @@
 
 use php_value::Value;
 
-use crate::{
-    argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolver},
-    controller::{Controller, Parameter},
-    exception::{PhpClass, PhpException, Throwable},
-};
+use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolver};
+use crate::controller::{Controller, Parameter};
+use crate::exception::{PhpClass, PhpException, Throwable};
 
 /// `ArgumentMetadata`'s class name.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadata";

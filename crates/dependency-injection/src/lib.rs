@@ -46,6 +46,7 @@ pub mod tagged_container_interface;
 
 pub use alias::{Alias, Deprecation};
 pub use class_metadata::{ClassMetadata, ClassRegistry};
+pub use container::{Container, ContainerClass, EnvProcessor, EnvProcessorObject, ServiceFactory};
 pub use container_builder::ContainerBuilder;
 pub use container_interface::{ContainerInterface, InvalidBehavior};
 pub use definition::{DecoratedService, Definition, DefinitionError, Index};
@@ -56,8 +57,6 @@ pub use exception::{Error, ErrorKind, Result};
 pub use id_map::IdMap;
 pub use parameter_bag::ParameterBag;
 pub use reference::{Parameter, Reference, Variable};
-
-pub use container::{Container, ContainerClass, EnvProcessor, EnvProcessorObject, ServiceFactory};
 pub use reverse_container::ReverseContainer;
 pub use service_locator::{Caller, LocatorEntry, ServiceLocator};
 pub use service_object::ServiceObject;

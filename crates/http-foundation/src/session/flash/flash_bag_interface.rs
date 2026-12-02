@@ -10,7 +10,8 @@
 
 use php_value::{PhpArray, Value};
 
-use crate::{exception::Result, session::session_bag_interface::SessionBagInterface};
+use crate::exception::Result;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `FlashBagInterface`.
 pub trait FlashBagInterface: SessionBagInterface {

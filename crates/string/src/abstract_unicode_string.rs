@@ -165,19 +165,19 @@ pub(crate) fn from_code_points<S: AbstractString>(codes: &[i64]) -> Result<S> {
         if code < 0x80 {
             string.push(code as u8);
         } else if code < 0x800 {
-            string.extend([0xC0 | (code >> 6) as u8, 0x80 | (code & 0x3F) as u8]);
+            string.extend([0xc0 | (code >> 6) as u8, 0x80 | (code & 0x3f) as u8]);
         } else if code < 0x10000 {
             string.extend([
-                0xE0 | (code >> 12) as u8,
-                0x80 | (code >> 6 & 0x3F) as u8,
-                0x80 | (code & 0x3F) as u8,
+                0xe0 | (code >> 12) as u8,
+                0x80 | (code >> 6 & 0x3f) as u8,
+                0x80 | (code & 0x3f) as u8,
             ]);
         } else {
             string.extend([
-                0xF0 | (code >> 18) as u8,
-                0x80 | (code >> 12 & 0x3F) as u8,
-                0x80 | (code >> 6 & 0x3F) as u8,
-                0x80 | (code & 0x3F) as u8,
+                0xf0 | (code >> 18) as u8,
+                0x80 | (code >> 12 & 0x3f) as u8,
+                0x80 | (code >> 6 & 0x3f) as u8,
+                0x80 | (code & 0x3f) as u8,
             ]);
         }
     }
@@ -494,18 +494,18 @@ fn remove_ansi(line: &str) -> String {
     let mut at = 0;
     let in_range = |b: u8, lo: u8, hi: u8| (lo..=hi).contains(&b);
     while at < bytes.len() {
-        if bytes[at] == 0x1B {
+        if bytes[at] == 0x1b {
             let next = at + 1;
             // \[ [\x30-\x3F]*+ [\x20-\x2F]*+ [\x40-\x7E]
             if bytes.get(next) == Some(&b'[') {
                 let mut k = next + 1;
-                while bytes.get(k).is_some_and(|&b| in_range(b, 0x30, 0x3F)) {
+                while bytes.get(k).is_some_and(|&b| in_range(b, 0x30, 0x3f)) {
                     k += 1;
                 }
-                while bytes.get(k).is_some_and(|&b| in_range(b, 0x20, 0x2F)) {
+                while bytes.get(k).is_some_and(|&b| in_range(b, 0x20, 0x2f)) {
                     k += 1;
                 }
-                if bytes.get(k).is_some_and(|&b| in_range(b, 0x40, 0x7E)) {
+                if bytes.get(k).is_some_and(|&b| in_range(b, 0x40, 0x7e)) {
                     at = k + 1;
                     continue;
                 }
@@ -519,10 +519,10 @@ fn remove_ansi(line: &str) -> String {
             }
             // [\x20-\x2F]*+ [\x30-\x7E]?
             let mut k = next;
-            while bytes.get(k).is_some_and(|&b| in_range(b, 0x20, 0x2F)) {
+            while bytes.get(k).is_some_and(|&b| in_range(b, 0x20, 0x2f)) {
                 k += 1;
             }
-            if bytes.get(k).is_some_and(|&b| in_range(b, 0x30, 0x7E)) {
+            if bytes.get(k).is_some_and(|&b| in_range(b, 0x30, 0x7e)) {
                 k += 1;
             }
             at = k;
@@ -541,7 +541,7 @@ fn remove_ansi(line: &str) -> String {
 pub(crate) fn is_emoji(c: char) -> bool {
     let cp = c as u32;
     matches!(c, '#' | '*' | '0'..='9')
-        || (0x1F1E6..=0x1F1FF).contains(&cp)
+        || (0x1f1e6..=0x1f1ff).contains(&cp)
         || in_table(tables::EXTPICT, cp)
 }
 
@@ -576,48 +576,48 @@ fn wcswidth(string: &str) -> i64 {
             }
         }
         let cp = c as u32;
-        if (0x20..0x7F).contains(&cp) {
+        if (0x20..0x7f).contains(&cp) {
             width += 1;
             last_char = Some(c);
             last_width = 1;
             continue;
         }
         if cp == 0
-            || cp == 0x034F
-            || cp == 0x061C
-            || (0x1160..=0x11FF).contains(&cp)
-            || cp == 0x180E
-            || (0x200B..=0x200F).contains(&cp)
+            || cp == 0x034f
+            || cp == 0x061c
+            || (0x1160..=0x11ff).contains(&cp)
+            || cp == 0x180e
+            || (0x200b..=0x200f).contains(&cp)
             || cp == 0x2028
             || cp == 0x2029
-            || (0x202A..=0x202E).contains(&cp)
-            || (0x2060..=0x206F).contains(&cp)
-            || (0xD7B0..=0xD7FF).contains(&cp)
-            || cp == 0xFEFF
-            || (0xFFF0..=0xFFFB).contains(&cp)
+            || (0x202a..=0x202e).contains(&cp)
+            || (0x2060..=0x206f).contains(&cp)
+            || (0xd7b0..=0xd7ff).contains(&cp)
+            || cp == 0xfeff
+            || (0xfff0..=0xfffb).contains(&cp)
         {
-            joined = cp == 0x200D && joinable(last_char);
+            joined = cp == 0x200d && joinable(last_char);
             continue;
         }
-        if cp < 0xA0 {
+        if cp < 0xa0 {
             return -1;
         }
-        if cp == 0xFE0F {
+        if cp == 0xfe0f {
             if last_char.is_some_and(is_emoji) && last_width == 1 {
                 width += 1;
                 last_width = 2;
             }
             continue;
         }
-        if cp > 0xFFFF {
-            if (0x13430..=0x1343F).contains(&cp)
-                || (0x1BCA0..=0x1BCA3).contains(&cp)
-                || (0x1D173..=0x1D17A).contains(&cp)
-                || (0xE0000..=0xE0FFF).contains(&cp)
+        if cp > 0xffff {
+            if (0x13430..=0x1343f).contains(&cp)
+                || (0x1bca0..=0x1bca3).contains(&cp)
+                || (0x1d173..=0x1d17a).contains(&cp)
+                || (0xe0000..=0xe0fff).contains(&cp)
             {
                 continue;
             }
-            if (0x1F3FB..=0x1F3FF).contains(&cp) && joinable(last_char) {
+            if (0x1f3fb..=0x1f3ff).contains(&cp) && joinable(last_char) {
                 if last_width == 1 {
                     width += 1;
                     last_width = 2;

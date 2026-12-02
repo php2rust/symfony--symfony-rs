@@ -5,18 +5,14 @@
 //!
 //! Upstream: symfony/config Tests/Resource/FileResourceTest.php
 
-use crate::common;
-
-use common::{
-    TestResult, expect_class,
-    fs::{TempDir, text, time, touch, unlink},
-};
+use common::fs::{TempDir, text, time, touch, unlink};
+use common::{TestResult, expect_class};
 use php_value::serialize;
-use symfony_config::{
-    Class,
-    resource::{FileResource, ResourceInterface},
-};
+use symfony_config::Class;
+use symfony_config::resource::{FileResource, ResourceInterface};
 use symfony_finder::fs::realpath;
+
+use crate::common;
 
 struct SetUp {
     _dir: TempDir,

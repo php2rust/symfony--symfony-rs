@@ -19,11 +19,9 @@
 
 use symfony_finder::fs;
 
-use crate::{
-    Class, Error,
-    path::Path,
-    php::{self, Boxed},
-};
+use crate::path::Path;
+use crate::php::{self, Boxed};
+use crate::{Class, Error};
 
 /// `PHP_MAXPATHLEN` on Linux.
 pub const PHP_MAXPATHLEN: usize = 4096;

@@ -7,23 +7,21 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Proxy/SessionHandlerProxyTest.php
 
-use crate::session_handlers;
-
 use std::sync::Arc;
 
 use php_value::PhpArray;
 use session_handlers::{MockHandler, TestResult};
-use symfony_http_foundation::{
-    php_session::SessionHandler,
-    session::storage::{
-        handler::{
-            SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-            strict_session_handler::StrictSessionHandler,
-        },
-        native_session_storage::{NativeSessionStorage, SaveHandler},
-        proxy::session_handler_proxy::SessionHandlerProxy,
-    },
+use symfony_http_foundation::php_session::SessionHandler;
+use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler,
+};
+use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+
+use crate::session_handlers;
 
 fn proxy(handler: &Arc<MockHandler>) -> SessionHandlerProxy {
     SessionHandlerProxy::new(handler.clone())

@@ -8,11 +8,10 @@
 use std::sync::Arc;
 
 use php_value::{Handle, PhpArray, PhpObject, Value};
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    controller::{Controller, ControllerResult, Parameter},
-    controller_resolver::{Class, ClassRegistry, ControllerResolver, Method},
-};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, ControllerResolver, Method};
 
 const CLASS: &str = "App\\Counter";
 

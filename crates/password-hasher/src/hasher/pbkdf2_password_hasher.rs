@@ -15,12 +15,10 @@
 //!
 //! Upstream: symfony/password-hasher Hasher/Pbkdf2PasswordHasher.php
 
-use crate::{
-    LegacyPasswordHasherInterface, PasswordHasherInterface,
-    exception::{Class, Error},
-    hasher::check_password_length_trait::is_password_too_long,
-    php::hash::{HashAlgorithm, base64_encode, bin2hex, hash_equals},
-};
+use crate::exception::{Class, Error};
+use crate::hasher::check_password_length_trait::is_password_too_long;
+use crate::php::hash::{HashAlgorithm, base64_encode, bin2hex, hash_equals};
+use crate::{LegacyPasswordHasherInterface, PasswordHasherInterface};
 
 /// Hashes with `hash_pbkdf2()`.
 #[derive(Debug, Clone)]

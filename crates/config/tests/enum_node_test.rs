@@ -6,14 +6,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/EnumNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, case, enums, expect_exception, fixture};
-use php_value::{PhpArray, Value, object::StdClass, php_array};
-use symfony_config::{
-    Class,
-    definition::{EnumNode, reset_placeholders, set_placeholder},
-};
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::Class;
+use symfony_config::definition::{EnumNode, reset_placeholders, set_placeholder};
+
+use crate::common;
 
 #[test]
 fn testFinalizeValue() -> TestResult {

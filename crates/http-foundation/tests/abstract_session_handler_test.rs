@@ -14,38 +14,35 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/AbstractSessionHandlerTest.php
 
-use std::{
-    cell::RefCell,
-    path::PathBuf,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    php::with_globals,
-    php_session::{
-        self, SessionVar, header, header_remove, headers_list, ini_set, session_id,
-        session_set_save_handler, session_start, session_write_close, take_warnings,
-    },
-    sapi::SetCookie,
-    session::{
-        Data,
-        flash::{flash_bag::FlashBag, flash_bag_interface::FlashBagInterface},
-        storage::{
-            handler::{
-                HandlerResult, SessionHandlerInterface, SessionIdInterface,
-                SessionUpdateTimestampHandlerInterface,
-                abstract_session_handler::{AbstractSessionHandler, Backend},
-                migrating_session_handler::MigratingSessionHandler,
-                strict_session_handler::StrictSessionHandler,
-            },
-            native_session_storage::{NativeSessionStorage, SaveHandler},
-            session_storage_interface::SessionStorageInterface,
-        },
-    },
-    streamed_response::Throwable,
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::php::with_globals;
+use symfony_http_foundation::php_session::{
+    self, SessionVar, header, header_remove, headers_list, ini_set, session_id,
+    session_set_save_handler, session_start, session_write_close, take_warnings,
 };
+use symfony_http_foundation::sapi::SetCookie;
+use symfony_http_foundation::session::Data;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+    AbstractSessionHandler, Backend,
+};
+use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
+use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    SessionUpdateTimestampHandlerInterface,
+};
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler,
+};
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use symfony_http_foundation::streamed_response::Throwable;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

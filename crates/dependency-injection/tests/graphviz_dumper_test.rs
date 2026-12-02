@@ -11,12 +11,12 @@
 //! Upstream: symfony/dependency-injection Tests/Dumper/GraphvizDumperTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
-use crate::containers;
-
 use containers::*;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::dumper::{DumperInterface, GraphvizDumper};
+
+use crate::containers;
 
 fn dump(container: &mut ContainerBuilder, options: &PhpArray) -> String {
     let out = GraphvizDumper::new(container).dump(options).unwrap();

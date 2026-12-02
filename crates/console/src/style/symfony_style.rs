@@ -15,24 +15,19 @@
 //!
 //! Upstream: symfony/console Style/SymfonyStyle.php Style/OutputStyle.php Style/StyleInterface.php
 
-use crate::{
-    exception::Result,
-    formatter::output_formatter::OutputFormatter,
-    helper::{
-        helper::Helper,
-        output_wrapper::OutputWrapper,
-        table::{Row, Table},
-        table_cell::{Cell, CellOption, TableCell},
-    },
-    input::input::Input,
-    output::{
-        output::{OUTPUT_NORMAL, OutputInterface},
-        trimmed_buffer_output::TrimmedBufferOutput,
-    },
-    php::sprintf_s,
-    terminal::Terminal,
-};
 use std::fmt::Write as _;
+
+use crate::exception::Result;
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::helper::helper::Helper;
+use crate::helper::output_wrapper::OutputWrapper;
+use crate::helper::table::{Row, Table};
+use crate::helper::table_cell::{Cell, CellOption, TableCell};
+use crate::input::input::Input;
+use crate::output::output::{OUTPUT_NORMAL, OutputInterface};
+use crate::output::trimmed_buffer_output::TrimmedBufferOutput;
+use crate::php::sprintf_s;
+use crate::terminal::Terminal;
 
 pub const MAX_LINE_LENGTH: i64 = 120;
 

@@ -8,15 +8,12 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, json::JsonFlags};
+use php_value::Value;
+use php_value::json::JsonFlags;
 
-use crate::{
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method},
-        exception::{Class, Error},
-    },
-    php::{self, Msg},
-};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
+use crate::definition::exception::{Class, Error};
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\VariableNode";
 

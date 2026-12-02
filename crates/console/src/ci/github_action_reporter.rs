@@ -5,7 +5,9 @@
 //!
 //! Upstream: symfony/console CI/GithubActionReporter.php
 
-use crate::{env::getenv, exception::Result, output::output::OutputInterface};
+use crate::env::getenv;
+use crate::exception::Result;
+use crate::output::output::OutputInterface;
 
 /// `ESCAPED_DATA`: `strtr()` with single-character keys.
 fn escape_data(s: &str) -> String {

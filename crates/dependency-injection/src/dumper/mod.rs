@@ -23,10 +23,9 @@ mod yaml_dumper;
 pub use dumper::Dumper;
 pub use dumper_interface::DumperInterface;
 pub use graphviz_dumper::GraphvizDumper;
+use php_value::{PhpString, Value};
 pub use xml_dumper::XmlDumper;
 pub use yaml_dumper::YamlDumper;
-
-use php_value::{PhpString, Value};
 
 use crate::reference::Reference;
 

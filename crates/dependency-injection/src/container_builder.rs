@@ -41,7 +41,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, PhpString, Value};
 use symfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface, xxh128,
 };

@@ -22,11 +22,10 @@ pub use bound_argument::{BoundArgument, DEFAULTS_BINDING, INSTANCEOF_BINDING, SE
 pub use env_closure::EnvClosure;
 pub use env_closure_argument::EnvClosureArgument;
 pub use iterator_argument::{IteratorArgument, TaggedData};
+use php_value::{PhpArray, Value};
 pub use rewindable_generator::RewindableGenerator;
 pub use service_closure_argument::ServiceClosureArgument;
 pub use service_locator_argument::ServiceLocatorArgument;
-
-use php_value::{PhpArray, Value};
 
 use crate::exception::Result;
 

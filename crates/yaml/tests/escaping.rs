@@ -3,10 +3,10 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
 use common::{TestResult, base64, load, rows};
 use symfony_yaml::{escaper, unescaper};
+
+use crate::common;
 
 #[test]
 fn escaper_matches_symfony() -> TestResult {

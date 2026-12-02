@@ -11,12 +11,12 @@
 //!
 //! Upstream: symfony/yaml Tests/YamlTestSuiteTest.php
 
-use crate::common;
-
 use std::sync::LazyLock;
 
 use common::replay::{self, TestResult};
 use serde_json::Value as Json;
+
+use crate::common;
 
 fn recording() -> &'static Json {
     static DATA: LazyLock<Json> =

@@ -105,7 +105,7 @@ pub fn ucwords(s: &[u8]) -> Vec<u8> {
         if start {
             b.make_ascii_uppercase();
         }
-        start = matches!(*b, b' ' | b'\t' | b'\r' | b'\n' | 0x0C | 0x0B);
+        start = matches!(*b, b' ' | b'\t' | b'\r' | b'\n' | 0x0c | 0x0b);
     }
     out
 }

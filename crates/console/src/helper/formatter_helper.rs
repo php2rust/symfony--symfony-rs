@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/console Helper/FormatterHelper.php
 
-use super::{helper::Helper, helper_set::HelperInterface};
+use super::helper::Helper;
+use super::helper_set::HelperInterface;
 use crate::formatter::output_formatter::OutputFormatter;
 
 /// `FormatterHelper`.

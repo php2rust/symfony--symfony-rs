@@ -8,18 +8,14 @@
 //!
 //! Upstream: symfony/event-dispatcher Debug/WrappedListener.php
 
-use std::{
-    any::Any,
-    sync::{Arc, Mutex, MutexGuard, PoisonError, Weak},
-};
+use std::any::Any;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use symfony_event_dispatcher_contracts::{EventObject, Throwable};
 use symfony_stopwatch::Stopwatch;
 
-use crate::{
-    interface::EventDispatcherInterface,
-    listener::{Callable, Closure, Listener, Object, UndefinedMethod},
-};
+use crate::interface::EventDispatcherInterface;
+use crate::listener::{Callable, Closure, Listener, Object, UndefinedMethod};
 
 /// `getInfo()`: what the profiler shows for one listener.
 #[derive(Debug, Clone, PartialEq, Eq)]

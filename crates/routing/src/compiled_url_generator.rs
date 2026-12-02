@@ -14,21 +14,20 @@
 //!
 //! Upstream: symfony/routing Generator/CompiledUrlGenerator.php
 
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
+use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::{
-    alias::Deprecation,
-    exception::{Class, Error, concat},
-    request_context::RequestContext,
-    route_collection::RouteCollection,
-    url_generator::{
-        ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
-        for_each_locale, localize_parameters, requested_locale,
-    },
+use crate::alias::Deprecation;
+use crate::exception::{Class, Error, concat};
+use crate::request_context::RequestContext;
+use crate::route_collection::RouteCollection;
+use crate::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
+    for_each_locale, localize_parameters, requested_locale,
 };
 
 /// One compiled route or alias.

@@ -14,13 +14,12 @@
 
 use std::ops::{Deref, DerefMut};
 
-use php_value::{PhpString, html::htmlspecialchars};
+use php_value::PhpString;
+use php_value::html::htmlspecialchars;
 
-use crate::{
-    exception::{Class, Error, Result},
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    response::Response,
-};
+use crate::exception::{Class, Error, Result};
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::response::Response;
 
 /// `Symfony\Component\HttpFoundation\RedirectResponse`.
 #[derive(Debug, Clone, PartialEq)]
