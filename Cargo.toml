@@ -100,6 +100,7 @@ tuple_array_conversions = "warn"  # From<[T; N]> for tuples
 single_option_map = "warn"  # map at the call site
 needless_collect = "warn"  # iterate without an intermediate Vec
 iter_on_single_items = "warn"  # std::iter::once for one item
+branches_sharing_code = "warn"  # hoist code every branch shares
 
 # Code organization
 # #dont-use-glob-imports

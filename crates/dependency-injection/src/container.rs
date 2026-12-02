@@ -631,15 +631,14 @@ impl Container {
         let mut p = 0;
         while p < first.len() {
             let b = first[p];
+            second.push(b);
             if (b.is_ascii_lowercase() || b.is_ascii_digit())
                 && first.get(p + 1).is_some_and(u8::is_ascii_uppercase)
             {
-                second.push(b);
                 second.push(b'_');
                 second.push(first[p + 1]);
                 p += 2;
             } else {
-                second.push(b);
                 p += 1;
             }
         }

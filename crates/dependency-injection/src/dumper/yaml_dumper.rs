@@ -246,13 +246,12 @@ impl<'a> YamlDumper<'a> {
                         .map_or_default(to_php_string)
                         .as_bytes(),
                 );
-                code.push(b'\n');
             } else {
                 let callable = self.dump_callable(&factory)?;
                 code.extend_from_slice(b"        factory: ");
                 code.extend(self.yaml(&callable, 0, 0)?);
-                code.push(b'\n');
             }
+            code.push(b'\n');
         }
 
         let configurator = definition.configurator();

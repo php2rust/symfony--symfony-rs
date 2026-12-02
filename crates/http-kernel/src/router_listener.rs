@@ -718,12 +718,12 @@ fn map_attributes(parameters: &PhpArray, mapping: &Value) -> Result<PhpArray, Th
             Some(attribute) => (attribute, name.to_value()),
         };
 
-        if !isset(&mapped_attributes, &attribute)? {
-            let attribute_key = key(&attribute)?;
+        let is_set = isset(&mapped_attributes, &attribute)?;
+        let attribute_key = key(&attribute)?;
+        if !is_set {
             attributes.insert(attribute_key.clone(), value.clone());
             mapped_attributes.insert(attribute_key, parameter);
         } else {
-            let attribute_key = key(&attribute)?;
             let mapped = mapped_attributes
                 .get(&attribute_key)
                 .cloned()

@@ -159,14 +159,12 @@ fn export(value: &Value, indent: usize, out: &mut Vec<u8>) {
             out.push(b')');
         }
         Value::Object(o) => {
+            out.push(b'\\');
+            out.extend_from_slice(o.class().as_bytes());
             if let Some(case) = o.downcast_ref::<EnumCase>() {
-                out.push(b'\\');
-                out.extend_from_slice(o.class().as_bytes());
                 out.extend_from_slice(b"::");
                 out.extend_from_slice(case.name().as_bytes());
             } else {
-                out.push(b'\\');
-                out.extend_from_slice(o.class().as_bytes());
                 out.extend_from_slice(b"::__set_state(");
                 export(&Value::Array(o.properties()), indent, out);
                 out.push(b')');

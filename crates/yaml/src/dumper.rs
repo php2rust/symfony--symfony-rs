@@ -329,10 +329,8 @@ impl Dumper {
         let mut output = Vec::new();
 
         for row in value.split(|&b| b == b'\n') {
-            if row.is_empty() {
-                output.push(b'\n');
-            } else {
-                output.push(b'\n');
+            output.push(b'\n');
+            if !row.is_empty() {
                 output.extend_from_slice(prefix);
                 output.extend(std::iter::repeat_n(b' ', self.indentation));
                 output.extend_from_slice(row);

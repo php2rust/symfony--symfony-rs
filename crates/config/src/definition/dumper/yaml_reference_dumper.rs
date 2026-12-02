@@ -371,7 +371,6 @@ impl YamlReferenceDumper {
             let mut line = prefix.to_vec();
             if is_indexed {
                 line.extend_from_slice(b"- ");
-                line.extend(val);
             } else {
                 // sprintf('%s%-20s %s', $prefix, Inline::dump($key).':', $val)
                 let mut k = self.inline_dump(&key.to_value())?;
@@ -381,8 +380,8 @@ impl YamlReferenceDumper {
                 }
                 line.extend(k);
                 line.push(b' ');
-                line.extend(val);
             }
+            line.extend(val);
             self.write_line(&line, depth * 4);
 
             if let Value::Array(inner) = value {
