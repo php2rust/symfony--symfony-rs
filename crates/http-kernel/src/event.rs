@@ -733,6 +733,10 @@ kernel_event!(TerminateEvent, "TerminateEvent", base);
 
 /// `ExceptionEvent`: a listener may set a response for the throwable, or
 /// replace the throwable.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ExceptionEvent {
     request_event: RequestEvent,
     throwable: Throwable,

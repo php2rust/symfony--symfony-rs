@@ -157,6 +157,10 @@ impl RequestContext {
 
     /// `fromRequest($request)`: the context of a request.
     #[expect(clippy::similar_names, reason = "upstream's httpPort and httpsPort")]
+    #[expect(
+        clippy::wrong_self_convention,
+        reason = "mirrors the upstream PHP method's name"
+    )]
     pub fn from_request(&mut self, request: &mut Request) -> Result<&mut Self, Error> {
         self.set_base_url(request.get_base_url()?);
         self.set_path_info(request.get_path_info()?);

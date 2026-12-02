@@ -146,6 +146,10 @@ impl AbstractSessionHandler {
 
     /// `updateTimestamp($sessionId, $data)`: empty data destroys the
     /// session.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn update_timestamp(
         &self,
         backend: &dyn Backend,

@@ -84,6 +84,10 @@ impl From<DateTimeImmutable> for Expire {
 
 /// The constructor's arguments after the name, with PHP's defaults.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Options {
     pub value: Option<PhpString>,
     pub expire: Expire,

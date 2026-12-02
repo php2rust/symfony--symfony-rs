@@ -29,6 +29,10 @@ pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\ControllerMetadata\\Arg
 
 /// Responsible for storing metadata of an argument.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ArgumentMetadata {
     name: String,
     type_name: Option<String>,
@@ -49,6 +53,10 @@ impl ArgumentMetadata {
     /// $controllerName = 'n/a')`: nullable also without a type or with a
     /// `null` default.
     #[expect(clippy::too_many_arguments, reason = "upstream's constructor")]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn new(
         name: impl Into<String>,
         type_name: Option<&str>,
@@ -75,6 +83,10 @@ impl ArgumentMetadata {
     }
 
     /// The five required arguments, with upstream's defaults for the rest.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn simple(
         name: impl Into<String>,
         type_name: Option<&str>,

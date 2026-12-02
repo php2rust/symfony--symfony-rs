@@ -423,7 +423,7 @@ fn testGenerateWithCircularObjectReference() -> TestResult {
         generate(
             &generator(routes),
             "test",
-            values(vec![("foo", Value::Object(a.clone()))]),
+            values(vec![("foo", Value::Object(a))]),
             AbsolutePath,
         ),
         INVALID_PARAMETER,

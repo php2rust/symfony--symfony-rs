@@ -169,7 +169,7 @@ pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
         CallbackOrChunks::None,
         status,
         ResponseHeaderBag::new(all)?,
-        events.clone(),
+        events,
     )?;
     if let (Some(callback), Some(stream)) = (callback, response.stream_mut()) {
         stream.set_event_callback(callback);

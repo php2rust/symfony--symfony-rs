@@ -456,7 +456,7 @@ fn testRoutingContextOfTheParentIsRestoredAfterNestedMainRequest() {
 
     let request = create("http://example.com/");
     let main = {
-        let (weak, context, resolver) = (weak.clone(), context.clone(), resolver.clone());
+        let resolver = resolver.clone();
         Controller::new(move |_| {
             let kernel = weak.get().and_then(Weak::upgrade).unwrap();
             let nested_request = create("https://example.org/");

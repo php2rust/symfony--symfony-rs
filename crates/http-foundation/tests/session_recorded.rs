@@ -104,6 +104,10 @@ fn normalize(value: Value) -> Value {
     }
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the fields of a recorded PHP vector"
+)]
 struct Config {
     file: bool,
     dir: String,

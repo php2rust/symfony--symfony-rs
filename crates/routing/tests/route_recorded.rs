@@ -177,7 +177,7 @@ fn recorded_requirements() -> Result<(), Error> {
             recorded(&case[1])?,
             actual,
             "{:?}",
-            PhpString::from(requirement.clone())
+            PhpString::from(requirement)
         );
     }
     Ok(())
@@ -280,6 +280,10 @@ fn apply(c: &mut RouteCollection, step: &PhpArray) -> Result<Value, RoutingError
 type State = (Value, Value, Vec<(Answer, Vec<Vec<u8>>)>);
 
 /// The recorder's `collection_state()`.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the handler and the caller both read the collected list"
+)]
 fn collection_state(c: &RouteCollection, probe: &[&str]) -> State {
     let mut all = Vec::new();
     for (name, route) in c.all() {

@@ -256,7 +256,7 @@ fn recorded_file_bags() {
             panic!("{row}");
         };
         let case = format!("{given:?}");
-        match (FileBag::new(given.clone()), outcome(&row[1]).unwrap()) {
+        match (FileBag::new(given), outcome(&row[1]).unwrap()) {
             (Ok(bag), Outcome::Value(expected)) => {
                 assert_eq!(expected, unfix(&Value::Array(bag.all().clone())), "{case}");
             }

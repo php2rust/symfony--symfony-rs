@@ -112,6 +112,10 @@ impl PhpObject for Anonymous {
 }
 
 /// The recorder's generator: item by item, as PHP runs its body.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the fields of a recorded PHP vector"
+)]
 struct Body {
     items: Vec<Json>,
     echoes: bool,

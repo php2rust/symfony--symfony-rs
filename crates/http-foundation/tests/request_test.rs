@@ -4183,6 +4183,10 @@ fn testDirectPropertyWriteIsDeprecated() {
 /// `createFromGlobals()` go through the factory, and `setFactory(null)`
 /// restores `new static(...)`.
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "the factory callable is shared, as a PHP closure is"
+)]
 fn factory_creates_the_request() -> TestResult {
     let _t = TearDown;
     Request::set_factory(Some(std::rc::Rc::new(|parameters: Parameters| {

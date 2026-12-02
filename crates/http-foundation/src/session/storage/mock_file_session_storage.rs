@@ -197,7 +197,7 @@ impl SessionStorageInterface for MockFileSessionStorage {
             }
         }
         let meta = Key::from_bytes(meta_key.as_bytes());
-        if data.keys() == [meta.clone()] {
+        if data.keys() == [meta] {
             data.remove(&meta_key);
         }
 

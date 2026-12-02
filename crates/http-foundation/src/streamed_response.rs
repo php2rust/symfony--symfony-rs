@@ -58,6 +58,10 @@ pub enum CallbackOrChunks {
 
 /// The state `StreamedResponse` adds to `Response`.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Stream {
     /// `$this->callback`.
     callback: Option<Callback>,

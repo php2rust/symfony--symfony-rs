@@ -43,6 +43,10 @@ fn ts(text: &str) -> i64 {
 /// `Cookie::create($name, $value, $expire, $path, $domain, $secure,
 /// $httpOnly, $raw, $sameSite)` with PHP's positional arguments.
 #[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 fn create(
     name: &str,
     value: Option<&str>,

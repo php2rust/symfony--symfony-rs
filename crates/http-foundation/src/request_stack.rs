@@ -95,6 +95,10 @@ impl RequestStack {
     }
 
     /// `resetRequestFormats()`: `Request::$formats` back to the defaults.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn reset_request_formats(&self) {
         Request::reset_formats();
     }

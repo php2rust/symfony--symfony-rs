@@ -92,6 +92,10 @@ impl SaveHandlerProxy {
 }
 
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct State {
     /// `$this->bags`, by name, in order.
     bags: Vec<(String, Arc<dyn SessionBagInterface>)>,
@@ -197,6 +201,10 @@ impl NativeSessionStorage {
     /// `setOptions($options)`: the valid ones given to `ini_set()`, unless
     /// headers are sent or a session is active; `cookie_secure` `'auto'`
     /// is left out.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set_options(&self, options: &PhpArray) {
         if php_session::headers_sent() || session_status() == Status::Active {
             return;

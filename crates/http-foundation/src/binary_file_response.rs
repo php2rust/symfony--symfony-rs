@@ -168,6 +168,10 @@ impl BinaryFile {
 /// `FileException` for a file that cannot be read, and
 /// `\InvalidArgumentException` for a status code or disposition that is
 /// not valid.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
     file: FileArgument,
     status: i64,
@@ -209,6 +213,10 @@ impl Response {
 
     /// `setFile($file, $contentDisposition, $autoEtag,
     /// $autoLastModified)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn set_file(
         &mut self,
         file: FileArgument,

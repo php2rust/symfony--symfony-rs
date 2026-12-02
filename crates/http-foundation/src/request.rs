@@ -34,6 +34,10 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+#[expect(
+    clippy::disallowed_types,
+    reason = "the factory callable is shared, as a PHP closure is"
+)]
 use std::rc::Rc;
 use std::sync::{Arc, LazyLock};
 
@@ -142,6 +146,10 @@ pub struct Duplicate {
 
 /// `setFactory()`'s callable. PHP checks that it returns a `Request`; the
 /// type does here.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the factory callable is shared, as a PHP closure is"
+)]
 pub type Factory = Rc<dyn Fn(Parameters) -> Result<Request>>;
 
 /// `setSessionFactory()`'s callable: `Ok(None)` is a factory that returns
@@ -393,6 +401,10 @@ fn substr(s: &[u8], start: i64, length: Option<i64>) -> &[u8] {
 
 /// `filter_var($value, FILTER_VALIDATE_IP)`, with `FILTER_FLAG_IPV4`
 /// and `FILTER_FLAG_IPV6` as `v4` and `v6` (neither: both).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 fn validate_ip(value: &[u8], v4: bool, v6: bool) -> bool {
     php_value::net::validate_ip(value, v4, v6)
 }
@@ -609,6 +621,10 @@ macro_rules! bag {
 /// `Symfony\Component\HttpFoundation\Request`.
 #[expect(clippy::struct_field_names, reason = "upstream's property names")]
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Request {
     attributes: ParameterBag,
     request: InputBag,
@@ -1089,6 +1105,10 @@ impl Request {
     }
 
     /// `__toString()`.
+    #[expect(
+        clippy::wrong_self_convention,
+        reason = "mirrors the upstream PHP method's name"
+    )]
     pub fn to_php_string(&mut self) -> Result<PhpString> {
         let content = match self.get_content(false)? {
             ContentValue::String(s) => s,
@@ -1767,6 +1787,10 @@ impl Request {
     }
 
     /// `getMimeType($format)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_mime_type(&self, format: &[u8]) -> Option<PhpString> {
         Self::get_mime_types(format).into_iter().next()
     }
@@ -1782,6 +1806,10 @@ impl Request {
     }
 
     /// `getFormat($mimeType, $subtypeFallback)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_format(
         &self,
         mime_type: Option<&[u8]>,
@@ -1841,6 +1869,10 @@ impl Request {
     }
 
     /// `setFormat($format, $mimeTypes)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set_format<P: Into<PhpString>>(
         &self,
         format: impl Into<PhpString>,
@@ -2014,6 +2046,10 @@ impl Request {
 
     /// `getContent($asResource)`: the body, read from `php://input` when
     /// none was given.
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "keeps the fallible signature of the upstream method, like its siblings"
+    )]
     pub fn get_content(&mut self, as_resource: bool) -> Result<ContentValue> {
         let input = || with_globals(|g| g.input.clone());
         if as_resource {
@@ -2084,6 +2120,10 @@ impl Request {
     }
 
     /// `toArray()`: the JSON body.
+    #[expect(
+        clippy::wrong_self_convention,
+        reason = "mirrors the upstream PHP method's name"
+    )]
     pub fn to_array(&mut self) -> Result<PhpArray> {
         let content = self.content_string()?;
         if content.is_empty() {
@@ -2238,6 +2278,10 @@ impl Request {
     }
 
     /// `getAcceptableContentTypes()`.
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "keeps the fallible signature of the upstream method, like its siblings"
+    )]
     pub fn get_acceptable_content_types(&mut self) -> Result<Vec<PhpString>> {
         if self.acceptable_content_types.is_none() {
             self.acceptable_content_types = Some(self.accept_keys("Accept"));

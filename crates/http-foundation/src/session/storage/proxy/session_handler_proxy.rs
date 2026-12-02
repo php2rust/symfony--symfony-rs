@@ -64,6 +64,10 @@ impl SessionHandlerProxy {
     }
 
     /// `isSessionHandlerInterface()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn is_session_handler_interface(&self) -> bool {
         true
     }

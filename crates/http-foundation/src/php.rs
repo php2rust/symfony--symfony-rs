@@ -299,6 +299,10 @@ pub enum OutputCall {
 /// applies a call as PHP's SAPI would (status lines, `Location`'s 302,
 /// replacing a header); the HTTP adapter does that from [`Output::calls`].
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Output {
     /// `PHP_SAPI`.
     pub sapi: PhpString,

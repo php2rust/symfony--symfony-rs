@@ -623,6 +623,10 @@ pub enum Cookies {
 /// `clearCookie()`'s arguments after the name, path and domain, with
 /// PHP's defaults.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ClearCookie {
     pub secure: bool,
     pub http_only: bool,

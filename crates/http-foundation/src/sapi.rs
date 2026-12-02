@@ -543,11 +543,8 @@ fn uploaded_files(
             (Vec::new(), Vec::new(), 0)
         };
         for (entry, value) in [
-            ("name", Value::String(PhpString::from(base.clone()))),
-            (
-                "full_path",
-                Value::String(PhpString::from(full_path.clone())),
-            ),
+            ("name", Value::String(PhpString::from(base))),
+            ("full_path", Value::String(PhpString::from(full_path))),
             ("type", Value::String(PhpString::from(kind))),
             ("tmp_name", Value::String(PhpString::from(tmp_name))),
             ("error", Value::Int(error)),
@@ -628,6 +625,10 @@ impl CgiResponse {
 
 /// `setcookie()`'s and `setrawcookie()`'s arguments.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct SetCookie {
     pub name: PhpString,
     pub value: PhpString,

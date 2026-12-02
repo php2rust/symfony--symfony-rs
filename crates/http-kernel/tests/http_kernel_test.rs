@@ -727,7 +727,7 @@ fn testTerminateWithExceptionSendsHeadersUnlessAlreadySent() {
         let response = response_with("boo", 500);
 
         let dispatcher = Arc::new(EventDispatcher::new());
-        let set = response.clone();
+        let set = response;
         listen(
             &dispatcher,
             KernelEvents::EXCEPTION,

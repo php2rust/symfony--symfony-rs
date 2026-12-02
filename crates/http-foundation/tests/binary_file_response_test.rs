@@ -349,7 +349,7 @@ fn testRangeRequestsWithoutLastModifiedDate() -> TestResult {
     )?;
     set_header(&mut request, "Range", "bytes=1-4")?;
 
-    let mut response = response.clone();
+    let mut response = response;
     response.prepare(&mut request)?;
     assert_eq!(gif()?, send_content(&mut response)?);
 
@@ -406,7 +406,7 @@ fn testRangeOnPostMethod() -> TestResult {
 
     let data = gif()?[..35].to_vec();
 
-    let mut response = response.clone();
+    let mut response = response;
     response.prepare(&mut request)?;
     assert_eq!(data, send_content(&mut response)?);
 
@@ -422,7 +422,7 @@ fn testUnpreparedResponseSendsFullFile() -> TestResult {
 
     let data = gif()?;
 
-    let mut response = response.clone();
+    let mut response = response;
     assert_eq!(data, send_content(&mut response)?);
 
     assert_eq!(200, response.get_status_code());

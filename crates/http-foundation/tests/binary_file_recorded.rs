@@ -256,13 +256,13 @@ fn binary_file_responses_answer_as_php() -> Result<(), TestError> {
         let name = bytes(&script["name"])?;
         let path = dir.file(&name);
         let file = match text(&script["kind"])? {
-            "path" => FileArgument::Path(path.clone()),
-            "file" => match File::new(path.clone(), true) {
+            "path" => FileArgument::Path(path),
+            "file" => match File::new(path, true) {
                 Ok(file) => FileArgument::File(Arc::new(file)),
                 Err(e) => return Err(format!("script {n}: {e}").into()),
             },
             "stream" => {
-                let stream: Arc<dyn FileLike> = Arc::new(Stream::new(path.clone(), true)?);
+                let stream: Arc<dyn FileLike> = Arc::new(Stream::new(path, true)?);
                 FileArgument::File(stream)
             }
             "temp" => {

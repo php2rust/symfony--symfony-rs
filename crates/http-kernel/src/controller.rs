@@ -41,6 +41,10 @@ pub enum ControllerResult {
 
 /// One parameter, as `\ReflectionParameter` describes it.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Parameter {
     pub name: String,
     pub variadic: bool,

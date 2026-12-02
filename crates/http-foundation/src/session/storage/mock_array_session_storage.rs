@@ -32,6 +32,10 @@ pub const CLASS: &str =
 
 /// The storage's state (its protected properties).
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct State {
     pub(crate) id: String,
     pub(crate) name: String,

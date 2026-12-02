@@ -915,7 +915,7 @@ impl ClassRegistry {
                     method.name.clone(),
                     Some(called.name.clone()),
                     false,
-                    method.attributes.clone(),
+                    method.attributes,
                     controller,
                 )
             }

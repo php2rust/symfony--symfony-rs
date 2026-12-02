@@ -380,10 +380,7 @@ pub fn testAllowedControllerTypes<T: TestClass>() {
 
     let request = create("/");
     let controller = new_object(&resolver, "ControllerTest");
-    let callable = Value::Array(PhpArray::list([
-        controller.clone(),
-        Value::string("publicAction"),
-    ]));
+    let callable = Value::Array(PhpArray::list([controller, Value::string("publicAction")]));
     set(&request, "_controller", callable.clone());
     set(&request, "_check_controller_is_allowed", Value::Bool(true));
 
