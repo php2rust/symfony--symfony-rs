@@ -4,7 +4,6 @@
 //! resources' class and `__toString()`.
 //!
 //! Upstream: symfony/translation Tests/Loader/QtFileLoaderTest.php
-#![allow(non_snake_case)]
 
 use php_value::{Key, PhpArray, Value};
 use symfony_config::resource::{FileResource, ResourceInterface, file_resource};

@@ -149,8 +149,7 @@ fn recorded_qt() -> Result<(), BoxError> {
     // PHP's realpath(), as FileResource computes it (no `\\?\` prefix,
     // `/` separators on Windows)
     let real_base = symfony_finder::fs::realpath(&base).ok_or("realpath")?;
-    let previous_cwd = std::env::current_dir()?;
-    std::env::set_current_dir(&dir)?;
+    let cwd = crate::common::CurrentDir::enter(&dir)?;
 
     let mut failures = Vec::new();
     let mut count = 0;
@@ -263,7 +262,7 @@ fn recorded_qt() -> Result<(), BoxError> {
             }
         }
     }
-    std::env::set_current_dir(previous_cwd)?;
+    drop(cwd);
 
     let xml = b64(&data["xpath_document"])?;
     let doc = load_xml(&xml, LoadOptions::default())?
