@@ -387,7 +387,7 @@ impl XmlUtils {
 
 /// `isOctal($str)`.
 fn is_octal(s: &[u8]) -> bool {
-    let digits = s.strip_prefix(b"-").unwrap_or(s);
+    let digits = s.trim_prefix(b"-");
     let mut expected = b"0".to_vec();
     expected.extend_from_slice(decoct(intval_octal(digits)).as_bytes());
     digits == expected
@@ -396,13 +396,13 @@ fn is_octal(s: &[u8]) -> bool {
 /// `preg_match('/^…*$/')` over the rest of a subject: every byte matches,
 /// except that `$` also matches before a final newline.
 fn matches_to_end(rest: &[u8], class: impl Fn(u8) -> bool) -> bool {
-    let rest = rest.strip_suffix(b"\n").unwrap_or(rest);
+    let rest = rest.trim_suffix(b"\n");
     rest.iter().all(|&b| class(b))
 }
 
 /// `preg_match('/^[+-]?[0-9]+(\.[0-9]+)?$/', $value)`.
 fn is_decimal(value: &[u8]) -> bool {
-    let s = value.strip_suffix(b"\n").unwrap_or(value);
+    let s = value.trim_suffix(b"\n");
     let s = s
         .strip_prefix(b"+")
         .or_else(|| s.strip_prefix(b"-"))

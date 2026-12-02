@@ -108,7 +108,7 @@ pub fn escaping_strategy(name: &str) -> Option<&'static str> {
     if name.ends_with('/') || name.ends_with('\\') {
         return Some("html");
     }
-    let name = name.strip_suffix(".twig").unwrap_or(name);
+    let name = name.trim_suffix(".twig");
     let file = name.rsplit(['/', '\\']).next().unwrap_or(name);
     match file.rsplit_once('.').map(|(_, e)| e) {
         Some("js") => Some("js"),

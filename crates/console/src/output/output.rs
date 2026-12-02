@@ -277,7 +277,7 @@ fn supports_color_term(term: &str) -> bool {
         return true;
     }
     // `$` also matches before a final newline.
-    let term = term.strip_suffix('\n').unwrap_or(term);
+    let term = term.trim_suffix('\n');
     ["-256", "-256color", "-256-bce", "-256color-bce"]
         .iter()
         .any(|s| term.ends_with(s))

@@ -90,8 +90,8 @@ fn is_fqcn(s: &str) -> bool {
 /// The type pattern of `processValue()`: an optional `?`, then class
 /// names joined by `|` only or by `&` only.
 fn is_valid_type(type_: &str) -> bool {
-    let type_ = type_.strip_suffix('\n').unwrap_or(type_);
-    let type_ = type_.strip_prefix('?').unwrap_or(type_);
+    let type_ = type_.trim_suffix('\n');
+    let type_ = type_.trim_prefix('?');
     let separator = if type_.contains('|') { '|' } else { '&' };
     type_.split(separator).all(is_fqcn)
 }

@@ -47,7 +47,7 @@ impl InputOption {
         default: Value,
         suggested_values: SuggestedValues,
     ) -> Result<Self> {
-        let name = name.strip_prefix("--").unwrap_or(name);
+        let name = name.trim_prefix("--");
         // `!$name`: '' and '0' are empty.
         if name.is_empty() || name == "0" {
             return Err(ConsoleError::InvalidArgument(
@@ -67,13 +67,7 @@ impl InputOption {
                     .trim_start_matches('-')
                     .split('|')
                     .enumerate()
-                    .map(|(i, p)| {
-                        if i > 0 {
-                            p.strip_prefix('-').unwrap_or(p)
-                        } else {
-                            p
-                        }
-                    })
+                    .map(|(i, p)| if i > 0 { p.trim_prefix('-') } else { p })
                     .filter(|p| !p.is_empty())
                     .collect();
                 let joined = parts.join("|");

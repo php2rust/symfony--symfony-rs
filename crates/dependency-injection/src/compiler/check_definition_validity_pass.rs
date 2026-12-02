@@ -43,7 +43,7 @@ pub(crate) fn is_anonymous_id(id: &str) -> bool {
     };
     let tail = &rest[at + 1..];
     // `$` also matches before a final newline.
-    let tail = tail.strip_suffix('\n').unwrap_or(tail);
+    let tail = tail.trim_suffix('\n');
     tail.len() == 7
         && tail
             .bytes()

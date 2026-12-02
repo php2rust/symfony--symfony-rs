@@ -99,7 +99,7 @@ pub fn named_type(type_: Option<&str>) -> Option<&str> {
     if type_.contains(['|', '&', '(']) {
         return None;
     }
-    Some(type_.strip_prefix('?').unwrap_or(type_))
+    Some(type_.trim_prefix('?'))
 }
 
 fn argument(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<Value> {

@@ -201,7 +201,7 @@ impl NodeClass {
                     }
                     return Err(Error::new(
                         Class::Error,
-                        format!("Class \"{}\" not found", n.strip_prefix('\\').unwrap_or(n)),
+                        format!("Class \"{}\" not found", n.trim_prefix('\\')),
                     ));
                 }
             }

@@ -307,7 +307,7 @@ impl<'a> GraphvizDumper<'a> {
 
         for (id, definition) in container.get_definitions().iter() {
             let class = definition.class().unwrap_or_default();
-            let class = class.strip_prefix('\\').unwrap_or(&class).to_string();
+            let class = class.trim_prefix('\\').to_string();
 
             let class = match container
                 .get_parameter_bag()
@@ -395,7 +395,7 @@ fn call_parts(call: &Value) -> (String, PhpArray) {
 
 /// `preg_match('/^%([^%]+)%$/', $argument, $match) ? $match[1] : null`.
 fn whole_placeholder(bytes: &[u8]) -> Option<String> {
-    let bytes = bytes.strip_suffix(b"\n").unwrap_or(bytes);
+    let bytes = bytes.trim_suffix(b"\n");
     let inner = bytes.strip_prefix(b"%")?.strip_suffix(b"%")?;
     if inner.is_empty() || inner.contains(&b'%') {
         return None;

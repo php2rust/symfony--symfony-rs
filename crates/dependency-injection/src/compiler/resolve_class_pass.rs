@@ -41,7 +41,7 @@ fn is_label_char(b: u8) -> bool {
 /// a final newline.
 pub(crate) fn looks_like_fqcn(id: &str) -> bool {
     let bytes = id.as_bytes();
-    let bytes = bytes.strip_suffix(b"\n").unwrap_or(bytes);
+    let bytes = bytes.trim_suffix(b"\n");
     let mut segments = 0;
     for segment in bytes.split(|&b| b == b'\\') {
         match segment.split_first() {

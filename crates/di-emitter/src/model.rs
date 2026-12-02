@@ -206,7 +206,7 @@ pub fn split(s: &str, parameters: &Parameters, depth: u32) -> Result<Vec<StrPart
             continue;
         };
         rest = &after[name.len() + 1..];
-        if let Some(env) = name.strip_prefix("env(").and_then(|e| e.strip_suffix(')')) {
+        if let Some(env) = name.strip_circumfix("env(", ')') {
             if !text.is_empty() {
                 parts.push(StrPart::Text(std::mem::take(&mut text)));
             }

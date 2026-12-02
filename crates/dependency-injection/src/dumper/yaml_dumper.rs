@@ -87,7 +87,7 @@ impl<'a> YamlDumper<'a> {
         code.extend(self.yaml(&Value::String(PhpString::from(id.to_vec())), 0, 0)?);
         code.extend_from_slice(b":\n");
         if let Some(class) = definition.class().filter(|c| !c.is_empty() && c != "0") {
-            let class = class.strip_prefix('\\').unwrap_or(&class).to_string();
+            let class = class.trim_prefix('\\').to_string();
             let class = self.resolve(Value::from(class))?;
             code.extend_from_slice(b"        class: ");
             code.extend(self.yaml(&class, 0, 0)?);

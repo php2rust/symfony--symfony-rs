@@ -210,7 +210,7 @@ fn is_locator_type(type_: &str) -> bool {
                         .all(|&b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f)
             })
     }
-    let type_ = type_.strip_prefix('?').unwrap_or(type_);
+    let type_ = type_.trim_prefix('?');
     if type_.contains('|') && type_.contains('&') {
         return false;
     }

@@ -124,7 +124,7 @@ pub(crate) fn export_type(
     let mut types: Vec<String> = Vec::new();
     for part in parts {
         let part = part.trim();
-        if let Some(inner) = part.strip_prefix('(').and_then(|p| p.strip_suffix(')')) {
+        if let Some(inner) = part.strip_circumfix('(', ')') {
             let mut inner_types: Vec<String> = split_top(inner, '&')
                 .into_iter()
                 .filter_map(|n| export_named(n, no_builtin, class))

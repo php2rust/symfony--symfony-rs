@@ -86,8 +86,8 @@ fn compare_numbers(a: Num, b: Num) -> Option<Ordering> {
 /// one and fits, else a float.
 fn numeric_string(s: &[u8]) -> Num {
     let trimmed = s.trim_ascii();
-    let digits = trimmed.strip_prefix(b"+").unwrap_or(trimmed);
-    let unsigned = digits.strip_prefix(b"-").unwrap_or(digits);
+    let digits = trimmed.trim_prefix(b"+");
+    let unsigned = digits.trim_prefix(b"-");
     if !unsigned.is_empty()
         && unsigned.iter().all(u8::is_ascii_digit)
         && let Some(i) = std::str::from_utf8(digits)

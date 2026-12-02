@@ -124,7 +124,7 @@ impl<'a> XmlDumper<'a> {
             let _ = write!(xml_attr, " id=\"{}\"", encode(id.as_bytes(), true));
         }
         if let Some(class) = definition.class().filter(|c| truthy(c)) {
-            let class = class.strip_prefix('\\').unwrap_or(&class);
+            let class = class.trim_prefix('\\');
             let _ = write!(xml_attr, " class=\"{}\"", encode(class.as_bytes(), true));
         }
         if !definition.is_shared() {
@@ -740,7 +740,7 @@ pub(crate) fn default_prefix(attribute: &str) -> String {
 
 /// `$` without `D`: the subject, less one final `"\n"`.
 fn without_final_newline(bytes: &[u8]) -> &[u8] {
-    bytes.strip_suffix(b"\n").unwrap_or(bytes)
+    bytes.trim_suffix(b"\n")
 }
 
 /// `preg_match('/^0b[01]*$/', $value)`.

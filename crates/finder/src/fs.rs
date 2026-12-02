@@ -312,7 +312,7 @@ pub fn realpath(path: &[u8]) -> Option<Vec<u8>> {
     if cfg!(windows) {
         let text = String::from_utf8_lossy(&bytes).into_owned();
         let text = text.strip_prefix(r"\\?\UNC\").map_or_else(
-            || text.strip_prefix(r"\\?\").unwrap_or(&text).to_string(),
+            || text.trim_prefix(r"\\?\").to_string(),
             |rest| format!(r"\\{rest}"),
         );
         return Some(text.replace('\\', "/").into_bytes());

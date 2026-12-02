@@ -74,7 +74,7 @@ fn merge_into(into: &mut EnvPlaceholderMap, from: &EnvPlaceholderMap) {
 /// prefixes of `[-.\w\\]`, then a name of `[\w.]` (`\w` is ASCII without
 /// the `u` flag; `$` also matches before a final newline).
 fn is_valid_env_name(env: &str) -> bool {
-    let env = env.strip_suffix('\n').unwrap_or(env);
+    let env = env.trim_suffix('\n');
     let word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let mut parts: Vec<&str> = env.split(':').collect();
     let last = parts.pop().unwrap_or_default();

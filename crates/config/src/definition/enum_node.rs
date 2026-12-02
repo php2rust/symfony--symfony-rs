@@ -302,7 +302,7 @@ fn int_from_string(s: &[u8]) -> Option<i64> {
         return None;
     }
     let trimmed = s.trim_ascii();
-    let digits = trimmed.strip_prefix(b"+").unwrap_or(trimmed);
+    let digits = trimmed.trim_prefix(b"+");
     if let Some(i) = std::str::from_utf8(digits)
         .ok()
         .and_then(|t| t.parse::<i64>().ok())

@@ -33,7 +33,7 @@ impl Default for CheckArgumentsValidityPass {
 /// the key as a string.
 fn is_name(key: &Key) -> bool {
     let bytes = key.bytes();
-    let bytes = bytes.strip_suffix(b"\n").unwrap_or(&bytes);
+    let bytes = bytes.trim_suffix(b"\n");
     let Some((first, rest)) = bytes.split_first() else {
         return false;
     };

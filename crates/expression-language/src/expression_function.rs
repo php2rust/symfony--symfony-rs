@@ -263,7 +263,7 @@ impl PhpFunctions {
 
 /// `constant($name)` on `constants`.
 pub(crate) fn constant(constants: &Registry, name: &[u8]) -> Result<Value, Error> {
-    let name = name.strip_prefix(b"\\").unwrap_or(name);
+    let name = name.trim_prefix(b"\\");
     let text = String::from_utf8_lossy(name);
     if let Some(value) = constants.constant(&text) {
         return Ok(value.clone());
