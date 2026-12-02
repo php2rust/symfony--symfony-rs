@@ -15,7 +15,7 @@
     clippy::cast_possible_truncation
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::{
     Arc, Mutex,

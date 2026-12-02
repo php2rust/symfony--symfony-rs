@@ -3,7 +3,6 @@
 //! PHPUnit does (`phpunit_equals`).
 //!
 //! Upstream: symfony/expression-language Tests/LexerTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
 use php_value::{Value, vectors::phpunit_equals};
 use symfony_expression_language::{

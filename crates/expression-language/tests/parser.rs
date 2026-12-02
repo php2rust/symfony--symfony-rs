@@ -2,7 +2,6 @@
 //! assertions are PHPUnit's; `assertEquals` on node trees is `==`.
 //!
 //! Upstream: symfony/expression-language Tests/ParserTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_expression_language::{

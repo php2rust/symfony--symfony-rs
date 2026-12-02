@@ -2,9 +2,8 @@
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/expression-language Tests/Node/NameNodeTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
-mod common;
+use crate::common;
 
 use common::{assert_compile, assert_dump, assert_evaluate, no_functions};
 use php_value::php_array;

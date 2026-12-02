@@ -2,7 +2,6 @@
 //! PHP functions `fromPhp()` can find are a `PhpFunctions` table.
 //!
 //! Upstream: symfony/expression-language Tests/ExpressionFunctionTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 

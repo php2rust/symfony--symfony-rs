@@ -14,7 +14,7 @@
     clippy::cast_possible_truncation
 )]
 
-mod common;
+use crate::common;
 
 use common::vectors::{b64, check, check_text, data, decode, language, text};
 use php_value::{Key, PhpArray, PhpString, Value};
