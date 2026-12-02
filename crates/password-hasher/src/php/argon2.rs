@@ -266,5 +266,5 @@ pub fn scan_options(after_variant: &[u8]) -> (u64, u64, u64) {
         }
         rest = after;
     }
-    (values[0], values[1], values[2])
+    values.into()
 }

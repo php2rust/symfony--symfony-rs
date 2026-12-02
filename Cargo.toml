@@ -96,6 +96,7 @@ await_holding_lock = "deny"
 # clippy::nursery, enabled lint by lint (each needed fixes or had no hits).
 # Lints left off are listed below with their hit counts.
 significant_drop_in_scrutinee = "warn"  # no lock guard lives across a match
+tuple_array_conversions = "warn"  # From<[T; N]> for tuples
 
 # Code organization
 # #dont-use-glob-imports
