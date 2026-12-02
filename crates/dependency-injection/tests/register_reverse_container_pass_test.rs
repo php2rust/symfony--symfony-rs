@@ -8,9 +8,8 @@
 //! `fills_the_locator_argument` runs the pass alone on their container.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RegisterReverseContainerPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod support;
+use crate::support;
 
 use php_value::{PhpArray, Value, array::Key};
 use symfony_dependency_injection::argument::ServiceLocatorArgument;

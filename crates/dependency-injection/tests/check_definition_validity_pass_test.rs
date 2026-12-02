@@ -4,7 +4,6 @@
 //! anonymous `new class {}` attribute values are `stdClass` objects.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckDefinitionValidityPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, object::StdClass};
 use symfony_dependency_injection::compiler::{CheckDefinitionValidityPass, CompilerPassInterface};

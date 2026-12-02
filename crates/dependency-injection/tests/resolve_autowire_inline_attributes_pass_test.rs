@@ -10,7 +10,6 @@
 //!   build-time port refuses.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

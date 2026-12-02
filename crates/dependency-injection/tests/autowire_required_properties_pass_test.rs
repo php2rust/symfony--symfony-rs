@@ -6,7 +6,6 @@
 //! metadata.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AutowireRequiredPropertiesPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

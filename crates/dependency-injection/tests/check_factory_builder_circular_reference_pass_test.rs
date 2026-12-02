@@ -7,9 +7,8 @@
 //! ported yet (nothing is autowired in these containers).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckFactoryBuilderCircularReferencePassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod support;
+use crate::support;
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference, Result};

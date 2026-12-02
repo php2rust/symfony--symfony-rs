@@ -7,7 +7,6 @@
 //! keeps its first half: the pass does not fail.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/DefinitionErrorExceptionPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::PhpArray;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, DefinitionErrorExceptionPass};

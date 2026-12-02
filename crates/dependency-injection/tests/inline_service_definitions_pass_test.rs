@@ -8,9 +8,8 @@
 //! autowired).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/InlineServiceDefinitionsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod support;
+use crate::support;
 
 use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value, array::Key};

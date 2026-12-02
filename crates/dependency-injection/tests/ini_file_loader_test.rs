@@ -8,9 +8,8 @@
 //! loader with PHP's own `INI_SCANNER_TYPED` parsing (no PHP here).
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/IniFileLoaderTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod loader_support;
+use crate::loader_support;
 
 use std::sync::Arc;
 

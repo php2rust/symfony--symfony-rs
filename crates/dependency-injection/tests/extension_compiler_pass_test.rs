@@ -17,7 +17,7 @@
     clippy::unnecessary_literal_bound
 )]
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

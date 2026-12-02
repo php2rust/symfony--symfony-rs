@@ -4,7 +4,6 @@
 //! are class metadata.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckAliasValidityPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveNoPreloadPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::PhpArray;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveNoPreloadPass};

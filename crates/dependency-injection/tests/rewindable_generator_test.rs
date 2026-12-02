@@ -4,7 +4,6 @@
 //! PHPUnit's; `assertCount()` is `count()`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/RewindableGeneratorTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};

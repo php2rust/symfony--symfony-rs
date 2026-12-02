@@ -5,7 +5,6 @@
 //! [`ContainerBag::instance_of`] and checks the Rust traits.
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/ContainerBagTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{Value, php_array};
 use symfony_dependency_injection::parameter_bag::{ContainerBag, ContainerBagInterface};

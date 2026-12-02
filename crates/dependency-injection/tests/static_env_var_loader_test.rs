@@ -2,7 +2,6 @@
 //! 9b34cad8. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/StaticEnvVarLoaderTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::{Arc, Mutex};
 

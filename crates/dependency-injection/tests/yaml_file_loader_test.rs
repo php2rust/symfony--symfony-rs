@@ -27,7 +27,7 @@
 //! Upstream: symfony/dependency-injection Tests/Loader/YamlFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::disallowed_names)]
 
-mod loader_support;
+use crate::loader_support;
 
 use std::path::Path;
 use std::sync::Arc;

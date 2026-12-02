@@ -3,7 +3,6 @@
 //! PHPUnit's; a data provider's cases run in one test, in order.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AliasDeprecatedPublicServicesPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::{

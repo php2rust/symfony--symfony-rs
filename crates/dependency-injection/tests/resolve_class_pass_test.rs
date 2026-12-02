@@ -5,7 +5,6 @@
 //! interface is not registered (it fails to load, as in PHP).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveClassPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

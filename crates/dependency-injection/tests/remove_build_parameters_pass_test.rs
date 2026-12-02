@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RemoveBuildParametersPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::ContainerBuilder;

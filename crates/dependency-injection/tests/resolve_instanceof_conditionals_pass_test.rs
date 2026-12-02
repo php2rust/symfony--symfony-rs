@@ -8,7 +8,6 @@
 //! order of the keys, as PHPUnit's does.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveInstanceofConditionalsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

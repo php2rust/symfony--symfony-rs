@@ -11,7 +11,7 @@
 //! Upstream: symfony/dependency-injection Tests/Compiler/ValidateEnvPlaceholdersPassTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::too_many_lines)]
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Mutex};
 

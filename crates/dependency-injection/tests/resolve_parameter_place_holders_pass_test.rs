@@ -3,7 +3,6 @@
 //! PHPUnit's; `setUp()` is [`set_up`].
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveParameterPlaceHoldersPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, array::Key, php_array};
 use symfony_dependency_injection::argument::BoundArgument;

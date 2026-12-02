@@ -7,7 +7,6 @@
 //! `ExpressionLanguage`'s `Expression`, which the port does not have).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AnalyzeServiceReferencesPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::IteratorArgument;

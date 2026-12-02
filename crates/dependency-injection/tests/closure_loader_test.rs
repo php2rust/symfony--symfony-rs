@@ -3,7 +3,6 @@
 //! `LoaderClosure`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/ClosureLoaderTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{Value, php_array};
 use symfony_config::loader::LoaderInterface;

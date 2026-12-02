@@ -2,7 +2,6 @@
 //! 9b34cad8. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/TagDecoratorPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::{

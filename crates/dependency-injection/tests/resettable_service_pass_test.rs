@@ -12,9 +12,8 @@
 //! services).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResettableServicePassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

@@ -3,7 +3,6 @@
 //! PHPUnit's; `$x::class` is the definition's object class.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveChildDefinitionsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, array::Key, php_array};
 use symfony_dependency_injection::argument::BoundArgument;

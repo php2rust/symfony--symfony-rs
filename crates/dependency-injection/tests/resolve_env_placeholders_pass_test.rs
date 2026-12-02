@@ -4,7 +4,6 @@
 //! `Placeholder`, `true` is `Resolve`).
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveEnvPlaceholdersPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::Value;
 use symfony_dependency_injection::ContainerBuilder;
