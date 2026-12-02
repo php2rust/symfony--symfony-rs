@@ -413,7 +413,7 @@ impl CombinedSelectorNode {
 }
 
 /// `<namespace>|<element>`.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ElementNode {
     namespace: Option<Vec<u8>>,
     element: Option<Vec<u8>>,

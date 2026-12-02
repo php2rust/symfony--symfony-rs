@@ -101,6 +101,7 @@ single_option_map = "warn"  # map at the call site
 needless_collect = "warn"  # iterate without an intermediate Vec
 iter_on_single_items = "warn"  # std::iter::once for one item
 branches_sharing_code = "warn"  # hoist code every branch shares
+derive_partial_eq_without_eq = "warn"  # derive Eq where it holds
 
 # Code organization
 # #dont-use-glob-imports

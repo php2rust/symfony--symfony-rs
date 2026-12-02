@@ -50,7 +50,7 @@ impl SameSite {
 }
 
 /// `int|string|\DateTimeInterface $expire`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Expire {
     Timestamp(i64),
     /// A numeric string is a timestamp; any other is read by `strtotime()`.
@@ -83,7 +83,7 @@ impl From<DateTimeImmutable> for Expire {
 }
 
 /// The constructor's arguments after the name, with PHP's defaults.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "mirrors the upstream PHP class's bool properties"
@@ -119,7 +119,7 @@ impl Default for Options {
 
 /// A cookie.
 #[expect(clippy::struct_excessive_bools, reason = "upstream's fields")]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cookie {
     name: PhpString,
     value: Option<PhpString>,

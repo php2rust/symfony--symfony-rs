@@ -51,7 +51,7 @@ pub fn s(string: impl AsRef<[u8]>) -> Str {
 }
 
 /// What `s()` returns.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Str {
     Unicode(UnicodeString),
     Byte(ByteString),

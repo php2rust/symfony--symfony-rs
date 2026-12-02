@@ -45,7 +45,7 @@ pub enum OnInvalid {
 }
 
 /// One part of a string that may hold `%env(...)%` placeholders.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StrPart {
     Text(String),
     Env(String),

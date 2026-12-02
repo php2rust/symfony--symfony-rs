@@ -30,7 +30,7 @@ use crate::output::output::OutputInterface;
 use crate::php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad};
 
 /// A PHP array with integer keys, in insertion order.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Arr<T>(Vec<(i64, T)>);
 
 impl<T> Default for Arr<T> {

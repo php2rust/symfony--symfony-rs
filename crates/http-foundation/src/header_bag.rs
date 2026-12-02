@@ -83,7 +83,7 @@ impl From<Values> for HeaderValues {
 
 /// An ordered map with PHP array semantics: assigning an existing key
 /// keeps its place.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ordered<T>(Vec<(Key, T)>);
 
 impl<T> Default for Ordered<T> {
@@ -612,7 +612,7 @@ impl fmt::Display for HeaderBag {
 }
 
 /// `ResponseHeaderBag::getCookies()`'s result.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cookies {
     /// `COOKIES_FLAT`.
     Flat(Vec<Cookie>),

@@ -204,7 +204,7 @@ pub enum Detail {
 }
 
 /// An exception thrown by routing.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
     class: Class,
     message: PhpString,
