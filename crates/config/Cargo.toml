@@ -35,6 +35,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-yaml = { path = "../yaml", optional = true }
 
 [dev-dependencies]
+php2rust-test-support = { workspace = true }
 # The tests cover YamlReferenceDumper too.
 symfony-config = { path = ".", features = ["yaml"] }
 symfony-yaml = { path = "../yaml" }

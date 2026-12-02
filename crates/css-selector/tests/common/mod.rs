@@ -5,9 +5,8 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use std::sync::OnceLock;
-
 use php_value::vectors::base64;
+use php2rust_test_support::vectors;
 use serde_json::Value as Json;
 use symfony_css_selector::node::{
     AttributeNode, ClassNode, CombinedSelectorNode, ElementNode, FunctionNode, HashNode,
@@ -114,29 +113,18 @@ pub fn decode(json: &Json) -> V {
 }
 
 pub fn data() -> &'static Json {
-    static DATA: OnceLock<Json> = OnceLock::new();
-    DATA.get_or_init(|| serde_json::from_str(include_str!("../data/php.json")).expect("php.json"))
+    php2rust_test_support::vectors!("php.json")
+        .expect("tests/data/php.json (scripts/record.sh css-selector)")
 }
 
 /// The rows of `test`'s provider in upstream test class `class` (its path
 /// under Tests/, e.g. `Parser/ParserTest`): (row name, arguments).
 pub fn provider(class: &str, test: &str) -> Vec<(String, Vec<V>)> {
-    let rows = data()["providers"][class][test]["rows"]
-        .as_array()
-        .unwrap_or_else(|| panic!("no provider rows for {class}::{test}"));
+    let rows = vectors::provider(data(), class, test)
+        .unwrap_or_else(|e| panic!("no provider rows for {class}::{test}: {e}"));
     assert!(!rows.is_empty(), "{class}::{test} has no rows");
-    rows.iter()
-        .map(|row| {
-            (
-                row[0].as_str().unwrap_or_default().to_owned(),
-                row[1]
-                    .as_array()
-                    .expect("arguments")
-                    .iter()
-                    .map(decode)
-                    .collect(),
-            )
-        })
+    rows.into_iter()
+        .map(|row| (row.name, row.args.iter().map(decode).collect()))
         .collect()
 }
 

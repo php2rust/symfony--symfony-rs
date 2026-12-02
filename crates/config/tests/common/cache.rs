@@ -242,8 +242,6 @@ pub fn this_file(name: &str) -> Vec<u8> {
 /// `SelfCheckingResourceChecker`'s answers are process-wide (upstream's
 /// `private static $cache`): a test that clears or relies on them holds
 /// this lock, as the tests share the process.
-pub fn checker_cache_lock() -> std::sync::MutexGuard<'static, ()> {
-    static LOCK: Mutex<()> = Mutex::new(());
-    LOCK.lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+pub fn checker_cache_lock() -> php2rust_test_support::GlobalLock {
+    php2rust_test_support::global_lock("symfony/config SelfCheckingResourceChecker::$cache")
 }

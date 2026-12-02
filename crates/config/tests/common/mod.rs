@@ -17,6 +17,7 @@ pub mod loaders;
 use php_value::Value;
 use php_value::constants::Registry;
 use php_value::object::EnumCase;
+use php2rust_test_support::Thrown;
 use symfony_config::{Class, Error};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -27,23 +28,25 @@ pub const FIXTURES: &str = "Symfony\\Component\\Config\\Tests\\Fixtures";
 /// error is an instance of `class` and its message contains `message`.
 #[track_caller]
 pub fn expect_exception<T: std::fmt::Debug>(result: Result<T, Error>, class: Class, message: &str) {
-    match result {
-        Ok(v) => panic!("expected {} ({message:?}), got Ok({v:?})", class.name()),
-        Err(e) => {
-            assert!(e.class().is_a(&class), "expected {}, got {e}", class.name());
-            let actual = String::from_utf8_lossy(e.get_message());
-            assert!(
-                actual.contains(message),
-                "message {actual:?} does not contain {message:?}"
-            );
-        }
-    }
+    php2rust_test_support::expect_exception(thrown(result, &class), class.name(), message);
 }
 
 /// `expectException($class)` alone.
 #[track_caller]
 pub fn expect_class<T: std::fmt::Debug>(result: Result<T, Error>, class: Class) {
-    expect_exception(result, class, "");
+    php2rust_test_support::expect_exception_class(thrown(result, &class), class.name());
+}
+
+/// The error as a `Thrown`, an instance of `class` when it `is_a()` one.
+fn thrown<T>(result: Result<T, Error>, class: &Class) -> Result<T, Thrown> {
+    result.map_err(|e| {
+        let thrown = Thrown::new(e.class().name(), String::from_utf8_lossy(e.get_message()));
+        if e.class().is_a(class) {
+            thrown.extending(class.name())
+        } else {
+            thrown
+        }
+    })
 }
 
 /// The fixtures' enums, registered as PHP would load them.

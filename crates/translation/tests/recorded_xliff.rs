@@ -127,7 +127,7 @@ fn recorded_xliff() -> Result<(), BoxError> {
     // PHP's realpath(), as FileResource computes it (no `\\?\` prefix,
     // `/` separators on Windows)
     let real_base = symfony_finder::fs::realpath(&base).ok_or("realpath")?;
-    let cwd = crate::common::CurrentDir::enter(&dir)?;
+    let cwd = php2rust_test_support::CurrentDir::enter(&dir)?;
 
     let mut failures = Vec::new();
     let mut known = 0;
