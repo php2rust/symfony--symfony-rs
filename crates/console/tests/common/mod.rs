@@ -114,6 +114,6 @@ pub fn set_headers(table: &mut Table<'_>, value: &Value) {
     {
         table.set_header_rows(headers.values().map(table_row).collect());
     } else {
-        table.set_headers(headers.values().map(cell).collect::<Vec<_>>());
+        table.set_headers(headers.values().map(cell));
     }
 }

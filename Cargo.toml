@@ -98,6 +98,7 @@ await_holding_lock = "deny"
 significant_drop_in_scrutinee = "warn"  # no lock guard lives across a match
 tuple_array_conversions = "warn"  # From<[T; N]> for tuples
 single_option_map = "warn"  # map at the call site
+needless_collect = "warn"  # iterate without an intermediate Vec
 
 # Code organization
 # #dont-use-glob-imports

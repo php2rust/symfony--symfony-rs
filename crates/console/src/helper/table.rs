@@ -448,7 +448,9 @@ impl<'a> Table<'a> {
             }
             let divider = Cell::Table(TableCell::new("").into_separator());
 
-            for source in self.rows.values().cloned().collect::<Vec<_>>() {
+            // A snapshot: the loop body borrows `self` mutably.
+            let sources: Vec<Row> = self.rows.values().cloned().collect();
+            for source in sources {
                 let Row::Cells(source) = source else {
                     continue;
                 };
