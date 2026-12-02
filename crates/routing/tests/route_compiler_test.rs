@@ -7,14 +7,13 @@
 //! is `RouteCompiler::compile_with_separators()` under its class name.
 //!
 //! Upstream: symfony/routing Tests/RouteCompilerTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::too_many_lines,
     clippy::unnecessary_wraps,
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, list, s, strings, values};
 use php_value::{PhpArray, PhpString, Value};

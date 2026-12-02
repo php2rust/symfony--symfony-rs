@@ -1,0 +1,28 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+//!
+//! Upstream: none
+
+#![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+
+mod common;
+mod url_matcher;
+
+mod compiled_route_test;
+mod compiled_url_generator_dumper_test;
+mod compiled_url_generator_recorded;
+mod from_request_recorded;
+mod redirect_in;
+mod redirectable_url_matcher_test;
+mod request_context_recorded;
+mod request_context_test;
+mod route_collection_test;
+mod route_compiler_test;
+mod route_recorded;
+mod route_test;
+mod upstream;
+mod url_generator_recorded;
+mod url_generator_test;
+mod url_matcher_recorded;
+mod url_matcher_test;
