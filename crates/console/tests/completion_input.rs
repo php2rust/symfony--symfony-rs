@@ -1,7 +1,6 @@
 //! `CompletionInputTest`, with upstream's names, assertions and provider rows.
 //!
 //! Upstream: symfony/console Tests/Completion/CompletionInputTest.php
-#![allow(non_snake_case)]
 
 use php_value::Value;
 use symfony_console::{

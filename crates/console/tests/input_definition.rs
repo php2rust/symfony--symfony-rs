@@ -2,7 +2,6 @@
 //! keyed by name compare as the ordered lists of their items.
 //!
 //! Upstream: symfony/console Tests/Input/InputDefinitionTest.php
-#![allow(non_snake_case)]
 
 use php_value::{Key, PhpArray, Value};
 use symfony_console::{

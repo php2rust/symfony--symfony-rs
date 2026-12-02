@@ -2,7 +2,6 @@
 //! provider rows (transcribed: they build objects).
 //!
 //! Upstream: symfony/console Tests/Input/InputTest.php Tests/Input/ArrayInputTest.php
-#![allow(non_snake_case)]
 
 use php_value::{Key, PhpArray, Value};
 use symfony_console::{

@@ -3,7 +3,6 @@
 //! `symfony_deprecation_contracts::collect`.
 //!
 //! Upstream: symfony/console Tests/Input/InputArgumentTest.php Tests/Input/InputOptionTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

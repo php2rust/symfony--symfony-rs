@@ -4,6 +4,10 @@
 //! Upstream: none
 
 #![allow(dead_code)]
+#![allow(
+    clippy::expect_used,
+    reason = "a recorded table that does not decode is a test failure"
+)]
 
 use php_value::{Key, PhpArray, Value};
 use symfony_console::helper::{

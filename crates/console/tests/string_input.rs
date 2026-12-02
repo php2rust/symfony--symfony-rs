@@ -2,7 +2,6 @@
 //! and provider rows.
 //!
 //! Upstream: symfony/console Tests/Input/StringInputTest.php Tests/Output/NullOutputTest.php
-#![allow(non_snake_case)]
 
 use php_value::Value;
 use symfony_console::{

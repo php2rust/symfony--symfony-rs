@@ -10,7 +10,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-mod common;
+use crate::common;
 
 use common::{rows, set_headers, text};
 use php_value::{Key, PhpArray, Value, vectors::decode};

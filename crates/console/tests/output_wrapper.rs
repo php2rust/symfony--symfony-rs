@@ -1,7 +1,6 @@
 //! `OutputWrapperTest`, with upstream's names, assertions and provider rows.
 //!
 //! Upstream: symfony/console Tests/Helper/OutputWrapperTest.php
-#![allow(non_snake_case)]
 
 use symfony_console::{ConsoleError, helper::output_wrapper::OutputWrapper};
 
