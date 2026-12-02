@@ -12,8 +12,8 @@
 // "made" hashes change on each recording; tests only verify them.
 //
 // When crates/password-hasher/tests/data/rust_hashes.json exists (written
-// by `cargo test -p symfony-password-hasher --test php -- --ignored
-// write_rust_hashes`), PHP verifies those hashes too ("rust_hashes").
+// by `cargo test -p symfony-password-hasher --test integration --
+// --ignored php::write_rust_hashes`), PHP verifies those hashes too ("rust_hashes").
 
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Symfony\\Component\\PasswordHasher\\';

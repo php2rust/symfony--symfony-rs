@@ -6,7 +6,6 @@
 //! and its parents.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/PasswordHasherFactoryTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

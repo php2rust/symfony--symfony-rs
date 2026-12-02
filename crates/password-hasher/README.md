@@ -39,9 +39,9 @@ and writes `tests/data/php.json`; `tests/php.rs` checks them. The
 digest, PBKDF2, `crypt()` and raw Argon2 vectors re-record byte for byte;
 the hashes made by `password_hash()` and `sodium_crypto_pwhash_str()` have
 random salts and change on each recording. To let PHP verify hashes made
-here, run `cargo test -p symfony-password-hasher --test php -- --ignored
-write_rust_hashes` (it writes `tests/data/rust_hashes.json`) and record
-again. The current file has 30 Rust hashes (bcrypt, Argon2i, Argon2id,
+here, run `cargo test -p symfony-password-hasher --test integration --
+--ignored php::write_rust_hashes` (it writes
+`tests/data/rust_hashes.json`) and record again. The current file has 30 Rust hashes (bcrypt, Argon2i, Argon2id,
 sodium), and PHP verifies all of them.
 
 ## Differences

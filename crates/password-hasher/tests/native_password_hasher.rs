@@ -5,7 +5,6 @@
 //! (src/php/password.rs).
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/NativePasswordHasherTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_password_hasher::{
     Class, NativePasswordHasher, PASSWORD_BCRYPT, PasswordHasherInterface,

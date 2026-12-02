@@ -4,7 +4,6 @@
 //! their arguments.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/MigratingPasswordHasherTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::{
     Arc,
