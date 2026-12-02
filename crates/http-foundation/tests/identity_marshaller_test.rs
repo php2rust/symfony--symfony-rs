@@ -3,7 +3,6 @@
 //! each data set of a provider is a case of the same test.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/IdentityMarshallerTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

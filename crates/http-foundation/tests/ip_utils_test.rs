@@ -5,7 +5,6 @@
 //! present here, and PHP skips it too unless built with `disable-ipv6`.
 //!
 //! Upstream: symfony/http-foundation Tests/IpUtilsTest.php
-#![allow(non_snake_case)]
 
 use symfony_http_foundation::ip_utils::{
     PRIVATE_RANGES, PRIVATE_SUBNETS, anonymize, check_ip, check_ip4, check_ip6, checked_ips_count,

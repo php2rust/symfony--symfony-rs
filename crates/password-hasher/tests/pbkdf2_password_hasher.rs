@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/Pbkdf2PasswordHasherTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_password_hasher::{Class, PasswordHasherInterface, Pbkdf2PasswordHasher};
 

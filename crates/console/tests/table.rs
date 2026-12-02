@@ -11,9 +11,8 @@
     clippy::expect_used,
     reason = "test helpers; a panic is a test failure"
 )]
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{rows, set_headers, text};
 use php_value::{PhpArray, Value, vectors::decode};

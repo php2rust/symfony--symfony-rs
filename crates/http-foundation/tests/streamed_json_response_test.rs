@@ -7,7 +7,6 @@
 //! recorded output in place of `ob_start()`/`ob_get_clean()`.
 //!
 //! Upstream: symfony/http-foundation Tests/StreamedJsonResponseTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

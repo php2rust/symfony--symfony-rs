@@ -3,7 +3,6 @@
 //! the bag is initialized with is a [`Reference`].
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Flash/FlashBagTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

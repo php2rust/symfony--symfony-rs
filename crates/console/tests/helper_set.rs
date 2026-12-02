@@ -3,7 +3,6 @@
 //! `setHelperSet()` calls.
 //!
 //! Upstream: symfony/console Tests/Helper/HelperSetTest.php Tests/Helper/FormatterHelperTest.php
-#![allow(non_snake_case)]
 
 use std::sync::{Arc, Mutex};
 

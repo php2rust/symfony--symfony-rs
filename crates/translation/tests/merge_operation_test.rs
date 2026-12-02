@@ -2,8 +2,7 @@
 //! Symfony tests copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Tests/Catalogue/MergeOperationTest.php Tests/Catalogue/AbstractOperationTestCase.php
-#![allow(non_snake_case)]
-mod common;
+use crate::common;
 use common::{TestResult, catalogue, messages, same_catalogue};
 use php_value::{PhpArray, Value};
 use symfony_translation::catalogue::{Batch, MergeOperation as Operation};

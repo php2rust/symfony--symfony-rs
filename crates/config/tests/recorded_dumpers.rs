@@ -10,9 +10,8 @@
 //! ", called in <file> on line <n>".
 //!
 //! Upstream: none
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

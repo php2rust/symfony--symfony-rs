@@ -5,7 +5,6 @@
 //! the mocks check their arguments and count their calls.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/UserPasswordHasherTest.php Tests/Fixtures/TestLegacyPasswordAuthenticatedUser.php Tests/Fixtures/TestPasswordAuthenticatedUser.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::{
     Arc, Mutex,

@@ -10,9 +10,8 @@
 //! tests run on `RealIteratorTestCase`'s tree, one per test class.
 //!
 //! Upstream: symfony/finder Tests/Iterator/CustomFilterIteratorTest.php Tests/Iterator/DateRangeFilterIteratorTest.php Tests/Iterator/DepthRangeFilterIteratorTest.php Tests/Iterator/ExcludeDirectoryFilterIteratorTest.php Tests/Iterator/FileTypeFilterIteratorTest.php Tests/Iterator/FilecontentFilterIteratorTest.php Tests/Iterator/FilenameFilterIteratorTest.php Tests/Iterator/LazyIteratorTest.php Tests/Iterator/MultiplePcreFilterIteratorTest.php Tests/Iterator/PathFilterIteratorTest.php Tests/Iterator/SizeRangeFilterIteratorTest.php Tests/Iterator/MockSplFileInfo.php Tests/Iterator/RealIteratorTestCase.php Tests/Iterator/IteratorTestCase.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::{
     Arc, OnceLock,

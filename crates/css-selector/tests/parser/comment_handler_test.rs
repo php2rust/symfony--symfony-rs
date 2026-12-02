@@ -6,7 +6,7 @@
 use symfony_css_selector::parser::handler::*;
 
 #[allow(unused_imports)]
-use crate::{common::provider, escaping, patterns};
+use super::{common::provider, escaping, patterns};
 
 const CLASS: &str = "Parser/Handler/CommentHandlerTest";
 
@@ -18,7 +18,7 @@ fn generate_handler() -> Box<dyn HandlerInterface> {
 fn testHandleValue() {
     // comments are ignored (not pushed as token in stream); the 2nd
     // argument only exists for inherited method compatibility
-    crate::handle_value_without_token(
+    super::handle_value_without_token(
         generate_handler().as_ref(),
         &provider(CLASS, "testHandleValue"),
     );
@@ -26,7 +26,7 @@ fn testHandleValue() {
 
 #[test]
 fn testDontHandleValue() {
-    crate::dont_handle_value(
+    super::dont_handle_value(
         generate_handler().as_ref(),
         &provider(CLASS, "testDontHandleValue"),
     );

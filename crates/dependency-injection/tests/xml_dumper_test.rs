@@ -17,8 +17,7 @@
 //! Upstream: symfony/dependency-injection Tests/Dumper/XmlDumperTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
-#[path = "support/containers.rs"]
-mod containers;
+use crate::containers;
 
 use containers::*;
 use php_value::PhpArray;

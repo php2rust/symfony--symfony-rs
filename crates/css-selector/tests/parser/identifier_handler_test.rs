@@ -6,7 +6,7 @@
 use symfony_css_selector::parser::handler::*;
 
 #[allow(unused_imports)]
-use crate::{common::provider, escaping, patterns};
+use super::{common::provider, escaping, patterns};
 
 const CLASS: &str = "Parser/Handler/IdentifierHandlerTest";
 
@@ -16,7 +16,7 @@ fn generate_handler() -> Box<dyn HandlerInterface> {
 
 #[test]
 fn testHandleValue() {
-    crate::handle_value(
+    super::handle_value(
         generate_handler().as_ref(),
         &provider(CLASS, "testHandleValue"),
     );
@@ -24,7 +24,7 @@ fn testHandleValue() {
 
 #[test]
 fn testDontHandleValue() {
-    crate::dont_handle_value(
+    super::dont_handle_value(
         generate_handler().as_ref(),
         &provider(CLASS, "testDontHandleValue"),
     );

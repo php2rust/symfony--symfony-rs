@@ -3,7 +3,6 @@
 //! class `\Exception`.
 //!
 //! Upstream: symfony/config Tests/Exception/LoaderLoadExceptionTest.php
-#![allow(non_snake_case)]
 
 use php_value::Value;
 use symfony_config::{Class, Error, exception::loader_load_exception};

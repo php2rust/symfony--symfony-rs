@@ -4,7 +4,6 @@
 //! `php_value::url`'s.
 //!
 //! Upstream: symfony/http-foundation Tests/HeaderUtilsTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::needless_pass_by_value,
     reason = "test code ports PHPUnit tests and helpers as they are"

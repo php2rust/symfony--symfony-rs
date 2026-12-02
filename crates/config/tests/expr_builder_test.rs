@@ -3,14 +3,13 @@
 //! literals.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/ExprBuilderTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::needless_pass_by_value,
     clippy::unnecessary_wraps,
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_class, expect_exception};
 use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};

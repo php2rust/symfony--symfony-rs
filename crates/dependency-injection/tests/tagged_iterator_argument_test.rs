@@ -5,7 +5,6 @@
 //! upstream's do through their argument types.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/TaggedIteratorArgumentTest.php
-#![allow(non_snake_case)]
 
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_deprecation_contracts::collect;

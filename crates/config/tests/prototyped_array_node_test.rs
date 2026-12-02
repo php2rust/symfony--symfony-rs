@@ -3,13 +3,12 @@
 //! literals (their node objects created once, as PHPUnit's providers are).
 //!
 //! Upstream: symfony/config Tests/Definition/PrototypedArrayNodeTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::needless_pass_by_value,
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-mod common;
+use crate::common;
 
 use common::TestResult;
 use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};

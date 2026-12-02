@@ -2,9 +2,8 @@
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/BooleanNodeDefinitionTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_exception};
 use php_value::Value;

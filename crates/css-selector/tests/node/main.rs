@@ -3,15 +3,9 @@
 //!
 //! Upstream: none
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
 #![allow(non_snake_case)]
 
-#[path = "../common/mod.rs"]
-mod common;
+use crate::common;
 
 mod attribute_node_test;
 mod class_node_test;

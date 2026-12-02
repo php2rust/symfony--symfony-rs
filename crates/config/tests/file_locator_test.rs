@@ -5,9 +5,8 @@
 //! public here.
 //!
 //! Upstream: symfony/config Tests/FileLocatorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult, expect_class, expect_exception,

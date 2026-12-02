@@ -4,9 +4,8 @@
 //! `__serialize()`.
 //!
 //! Upstream: symfony/config Tests/Resource/FileExistenceResourceTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult,

@@ -12,7 +12,6 @@
 //! the same variable with `printenv`.
 //!
 //! Upstream: symfony/dotenv Tests/DotenvTest.php
-#![allow(non_snake_case)]
 
 use std::{
     path::PathBuf,

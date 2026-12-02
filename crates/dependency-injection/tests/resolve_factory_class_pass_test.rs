@@ -3,7 +3,6 @@
 //! PHPUnit's; the data provider is a loop.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveFactoryClassPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, array::Key};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveFactoryClassPass};

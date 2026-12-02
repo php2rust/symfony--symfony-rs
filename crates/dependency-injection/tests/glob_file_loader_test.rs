@@ -9,7 +9,7 @@
 //! Upstream: symfony/dependency-injection Tests/Loader/GlobFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::unnecessary_literal_bound)]
 
-mod loader_support;
+use crate::loader_support;
 
 use std::sync::{Arc, Weak};
 

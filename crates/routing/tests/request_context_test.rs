@@ -9,7 +9,6 @@
 //! Rust value; `n/a` in the manifest).
 //!
 //! Upstream: symfony/routing Tests/RequestContextTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;

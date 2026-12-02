@@ -1,5 +1,5 @@
 # FileinfoMimeTypeGuesser: files where the port's answer is not PHP 8.4's.
-# Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test fileinfo_recorded`.
+# Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
 # upstream: 12525 of 12843 files match

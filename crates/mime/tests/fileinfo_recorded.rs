@@ -14,12 +14,6 @@
 //!
 //! Upstream: none
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-
 use std::fmt::Write as _;
 use std::{collections::BTreeMap, path::Path};
 
@@ -72,7 +66,7 @@ fn listed() -> Differences {
 fn write(differences: &Differences, counts: &BTreeMap<String, (usize, usize)>) {
     let mut out = String::from(
         "# FileinfoMimeTypeGuesser: files where the port's answer is not PHP 8.4's.\n\
-         # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test fileinfo_recorded`.\n\
+         # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.\n\
          # set\tpath\tPHP finfo\tport\n",
     );
     for (set, (same, all)) in counts {

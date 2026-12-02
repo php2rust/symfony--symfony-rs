@@ -14,7 +14,6 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ServiceLocatorTest.php
 //! Upstream: symfony/service-contracts Test/ServiceLocatorTestCase.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};

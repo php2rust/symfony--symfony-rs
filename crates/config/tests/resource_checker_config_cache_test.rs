@@ -4,9 +4,8 @@
 //! an `\ArrayIterator` of checkers is any Rust iterator.
 //!
 //! Upstream: symfony/config Tests/ResourceCheckerConfigCacheTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

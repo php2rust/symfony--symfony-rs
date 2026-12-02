@@ -14,9 +14,8 @@
     clippy::expect_used,
     reason = "test helpers; a panic is a test failure"
 )]
-#![allow(non_snake_case)]
 
-mod files;
+use crate::files;
 
 use files::{Scratch, TestResult, exists, fixture, fixtures, realpath, skipped_without_guesser};
 use php_value::{Number, PhpString};

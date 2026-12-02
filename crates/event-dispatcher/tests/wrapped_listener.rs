@@ -11,7 +11,6 @@
 //! instead of a mocked `StopwatchEvent`.
 //!
 //! Upstream: symfony/event-dispatcher Tests/Debug/WrappedListenerTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RemoveUnusedDefinitionsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

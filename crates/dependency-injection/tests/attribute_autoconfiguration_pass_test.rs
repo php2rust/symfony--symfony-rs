@@ -9,7 +9,6 @@
 //! parameter dispatch, which upstream tests elsewhere.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AttributeAutoconfigurationPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::{Arc, Mutex};
 

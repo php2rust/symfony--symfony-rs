@@ -4,10 +4,8 @@
 //! (parity manifest): a Rust handler cannot be given to `serialize()`.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php
-#![allow(non_snake_case)]
 
-#[path = "session_handlers/mod.rs"]
-mod session_handlers;
+use crate::session_handlers;
 
 use std::sync::Arc;
 

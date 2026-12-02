@@ -6,7 +6,6 @@
 //! `WitherStaticReturnType.php` are given as class metadata.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AutowireRequiredMethodsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

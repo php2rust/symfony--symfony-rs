@@ -2,8 +2,7 @@
 //! Symfony tests copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Tests/Catalogue/MessageCatalogueTest.php
-#![allow(non_snake_case)]
-mod common;
+use crate::common;
 use common::{catalogue, messages};
 use php_value::Value;
 #[test]

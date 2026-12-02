@@ -5,10 +5,8 @@
 //! set of the provider is a case of the same test.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php
-#![allow(non_snake_case)]
 
-#[path = "native_session/mod.rs"]
-mod native_session;
+use crate::native_session;
 
 use std::sync::Arc;
 

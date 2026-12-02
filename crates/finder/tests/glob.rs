@@ -3,9 +3,8 @@
 //! PHPUnit's; `preg_match` is pcre.rs.
 //!
 //! Upstream: symfony/finder Tests/GlobTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::TestResult;
 use symfony_finder::{Glob, pcre::Pcre};

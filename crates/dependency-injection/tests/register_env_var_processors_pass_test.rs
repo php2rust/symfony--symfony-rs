@@ -8,7 +8,6 @@
 //! checked instead.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RegisterEnvVarProcessorsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

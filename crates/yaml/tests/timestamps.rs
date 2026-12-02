@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-mod common;
+use crate::common;
 
 use common::{TestResult, load, rows};
 use php_value::{

@@ -4,7 +4,6 @@
 //! the `_in` variants (Rust cannot change its environment safely).
 //!
 //! Upstream: symfony/filesystem Tests/PathTest.php
-#![allow(non_snake_case)]
 
 use symfony_filesystem::{Class, Env, Path};
 

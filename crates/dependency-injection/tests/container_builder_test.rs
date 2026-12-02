@@ -60,7 +60,7 @@
     clippy::disallowed_names
 )]
 
-mod support;
+use crate::support;
 
 use std::collections::HashMap;
 use std::path::PathBuf;

@@ -2,7 +2,6 @@
 //! (transcribed: they build objects).
 //!
 //! Upstream: symfony/console Tests/Input/ArgvInputTest.php
-#![allow(non_snake_case)]
 
 use php_value::{Key, PhpArray, Value};
 use symfony_console::{

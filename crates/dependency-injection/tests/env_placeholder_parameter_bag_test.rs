@@ -5,7 +5,6 @@
 //! (`EnvConfigurator` is a loader class, not ported).
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/EnvPlaceholderParameterBagTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, array::Key, object::EnumCase};
 use symfony_dependency_injection::{ErrorKind, ParameterBag};

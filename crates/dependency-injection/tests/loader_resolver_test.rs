@@ -8,9 +8,8 @@
 //! and is not ported).
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/LoaderResolverTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
-mod loader_support;
+use crate::loader_support;
 
 use std::sync::Arc;
 

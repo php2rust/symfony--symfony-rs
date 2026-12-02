@@ -1,0 +1,34 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+#[path = "common/controller_resolver_test_class.rs"]
+mod test_class;
+
+mod argument_metadata_factory_test;
+mod argument_metadata_test;
+mod argument_resolver_recorded;
+mod argument_resolver_test;
+mod container_controller_resolver_test;
+mod controller_resolver_recorded;
+mod controller_resolver_test;
+mod controller_resolver_this;
+mod http_exception_test;
+mod http_kernel_test;
+mod lifecycle;
+mod lifecycle_recorded;
+mod request_attribute_value_resolver_test;
+mod request_value_resolver_test;
+mod response_listener_recorded;
+mod response_listener_test;
+mod router_listener_recorded;
+mod router_listener_test;

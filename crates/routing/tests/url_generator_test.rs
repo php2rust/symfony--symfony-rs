@@ -5,9 +5,8 @@
 //! the logger mock counts `error()` calls.
 //!
 //! Upstream: symfony/routing Tests/Generator/UrlGeneratorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::{Arc, Mutex, OnceLock};
 

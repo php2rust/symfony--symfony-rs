@@ -3,9 +3,8 @@
 //! `scripts/record.sh string`).
 //!
 //! Upstream: symfony/string Tests/Inflector/FrenchInflectorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::provider;
 use symfony_string::{FrenchInflector, Inflector};

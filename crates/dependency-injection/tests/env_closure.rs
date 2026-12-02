@@ -3,7 +3,6 @@
 //! pin `__invoke()` and `__toString()`.
 //!
 //! Upstream: none
-#![allow(clippy::unwrap_used)]
 
 use php_value::{PhpString, Value, value::PhpObject};
 use symfony_dependency_injection::argument::EnvClosure;

@@ -588,8 +588,8 @@ fn factory_configurations() {
 const RUST_HASHES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/rust_hashes.json");
 
 /// Writes hashes made by this port for the recorder to verify with PHP:
-/// `cargo test -p symfony-password-hasher --test php -- --ignored
-/// write_rust_hashes`, then `scripts/record.sh password-hasher`.
+/// `cargo test -p symfony-password-hasher --test integration -- --ignored
+/// php::write_rust_hashes`, then `scripts/record.sh password-hasher`.
 #[test]
 #[ignore = "writes tests/data/rust_hashes.json"]
 fn write_rust_hashes() {

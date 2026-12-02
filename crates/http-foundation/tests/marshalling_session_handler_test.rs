@@ -5,10 +5,8 @@
 //! given to `serialize()`, and igbinary is absent here as in the oracle.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php
-#![allow(non_snake_case)]
 
-#[path = "session_handlers/mod.rs"]
-mod session_handlers;
+use crate::session_handlers;
 
 use std::sync::Arc;
 

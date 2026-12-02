@@ -2,7 +2,6 @@
 //! provider rows.
 //!
 //! Upstream: symfony/console Tests/CI/GithubActionReporterTest.php
-#![allow(non_snake_case)]
 
 use symfony_console::{
     ConsoleError,

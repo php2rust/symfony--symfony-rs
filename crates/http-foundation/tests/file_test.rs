@@ -4,9 +4,8 @@
 //! `#[RequiresPhpExtension('fileinfo')]`).
 //!
 //! Upstream: symfony/http-foundation Tests/File/FileTest.php
-#![allow(non_snake_case)]
 
-mod files;
+use crate::files;
 
 use files::{Scratch, TestResult, exists, fixture, realpath, skipped_without_guesser};
 use symfony_http_foundation::file::File;

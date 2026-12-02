@@ -3,9 +3,8 @@
 //! method `foo()`) is a `MethodObject`.
 //!
 //! Upstream: symfony/expression-language Tests/Node/GetAttrNodeTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

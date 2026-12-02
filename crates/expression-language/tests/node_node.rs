@@ -3,9 +3,8 @@
 //! whose compiler and evaluator count their calls.
 //!
 //! Upstream: symfony/expression-language Tests/Node/NodeTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::expect_used)]
 
-mod common;
+use crate::common;
 
 use std::sync::{
     Arc,

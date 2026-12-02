@@ -19,13 +19,13 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-mod common;
+use crate::common;
 
 use std::{
     collections::BTreeMap,
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
+    sync::Arc,
     time::{Duration, UNIX_EPOCH},
 };
 
@@ -44,9 +44,6 @@ use symfony_filesystem::{Filesystem, php::umask};
 
 const T: i64 = 1_000_000_000;
 const RECORDED_BASE: &[u8] = b"/tmp/cc-00000000";
-
-/// The checker's shared answers are process-wide.
-static SHARED: Mutex<()> = Mutex::new(());
 
 fn data() -> Json {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/cache.json");
@@ -348,9 +345,7 @@ fn listed_write(case: &Json) -> bool {
 
 #[test]
 fn write_files_as_php() {
-    let _shared = SHARED
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _shared = common::cache::checker_cache_lock();
     let base = Base::new(1);
     let data = data();
     let cases = data["write"].as_array().expect("write cases");
@@ -474,9 +469,7 @@ fn listed_fresh(case: &Json) -> bool {
 
 #[test]
 fn is_fresh_as_php() {
-    let _shared = SHARED
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _shared = common::cache::checker_cache_lock();
     let base = Base::new(2);
     let data = data();
     let cases = data["fresh"].as_array().expect("fresh cases");
@@ -569,6 +562,7 @@ fn expected_listing(recorded: &Json) -> Json {
 #[test]
 #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
 fn filesystem_as_php() {
+    let _cwd = common::fs::CurrentDir::hold().expect("getcwd");
     let base = Base::new(3);
     let data = data();
     let cases = data["filesystem"].as_array().expect("filesystem cases");

@@ -3,7 +3,6 @@
 //! PHPUnit's; a provider's cases run in a loop, every row kept.
 //!
 //! Upstream: symfony/http-foundation Tests/AcceptHeaderTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::too_many_lines,
     clippy::unnecessary_wraps,

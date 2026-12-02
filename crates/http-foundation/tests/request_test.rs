@@ -5,7 +5,6 @@
 //! ends. `assertEquals(80, $port)` compares loosely, as PHPUnit does.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::too_many_lines,
     clippy::unnecessary_wraps,

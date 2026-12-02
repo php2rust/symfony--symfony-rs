@@ -12,9 +12,8 @@
 //! root-oracle recording was skipped. scripts/linux-test.sh runs non-root.
 //!
 //! Upstream: symfony/yaml Tests/ParserTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::LazyLock;
 

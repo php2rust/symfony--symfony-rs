@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/css-selector Tests/Node/HashNodeTest.php Tests/Node/AbstractNodeTestCase.php
 
-use crate::common::provider;
+use super::common::provider;
 
 #[test]
 fn testToStringConversion() {
-    crate::to_string_conversion(
+    super::to_string_conversion(
         "Node/HashNodeTest",
         &provider("Node/HashNodeTest", "testToStringConversion"),
     );
@@ -16,5 +16,5 @@ fn testToStringConversion() {
 
 #[test]
 fn testSpecificityValue() {
-    crate::specificity_value(&provider("Node/HashNodeTest", "testSpecificityValue"));
+    super::specificity_value(&provider("Node/HashNodeTest", "testSpecificityValue"));
 }

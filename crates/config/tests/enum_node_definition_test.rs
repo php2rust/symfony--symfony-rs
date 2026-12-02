@@ -3,9 +3,8 @@
 //! Registry (`common::enums()`).
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/EnumNodeDefinitionTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, enums, expect_exception, fixture};
 use php_value::{PhpArray, Value, vectors::phpunit_equals};

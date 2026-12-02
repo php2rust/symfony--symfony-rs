@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AddBehaviorDescribingTagsPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value, php_array};

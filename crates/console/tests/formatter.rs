@@ -3,7 +3,6 @@
 //! provider rows (transcribed: they are literals).
 //!
 //! Upstream: symfony/console Tests/Formatter/OutputFormatterTest.php Tests/Formatter/OutputFormatterStyleTest.php Tests/Formatter/OutputFormatterStyleStackTest.php
-#![allow(non_snake_case)]
 
 use symfony_console::{
     ConsoleError,

@@ -129,8 +129,7 @@ fn recorded_xliff() -> Result<(), BoxError> {
     // PHP's realpath(), as FileResource computes it (no `\\?\` prefix,
     // `/` separators on Windows)
     let real_base = symfony_finder::fs::realpath(&base).ok_or("realpath")?;
-    let previous_cwd = std::env::current_dir()?;
-    std::env::set_current_dir(&dir)?;
+    let cwd = crate::common::CurrentDir::enter(&dir)?;
 
     let mut failures = Vec::new();
     let mut known = 0;
@@ -254,7 +253,7 @@ fn recorded_xliff() -> Result<(), BoxError> {
     }
     eprintln!("{known} recorded loads differ as listed in is_known()");
 
-    std::env::set_current_dir(previous_cwd)?;
+    drop(cwd);
     let _ = std::fs::remove_dir_all(&dir);
 
     for pair in data["file_urls"].as_array().ok_or("file_urls")? {

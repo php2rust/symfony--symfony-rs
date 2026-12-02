@@ -4,7 +4,6 @@
 //! classes `Bar` and `FactoryDummy` are class metadata.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AbstractRecursivePassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 

@@ -3,7 +3,6 @@
 //! PHPUnit's; the fixture classes are only names here.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AutoAliasServicePassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::compiler::{AutoAliasServicePass, CompilerPassInterface};

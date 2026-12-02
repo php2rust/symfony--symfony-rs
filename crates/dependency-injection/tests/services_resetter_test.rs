@@ -11,7 +11,6 @@
 //! a [`ResetMap`].
 //!
 //! Upstream: symfony/dependency-injection Tests/ServicesResetterTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};

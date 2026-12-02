@@ -32,3 +32,33 @@ pub fn same_catalogue(expected: &MessageCatalogue, actual: &MessageCatalogue) {
     assert_eq!(expected.get_resources().len(), actual.get_resources().len());
     assert!(actual.get_fallback_catalogue().is_none());
 }
+
+/// The process's current directory, held by a test that moves into a
+/// directory of its own: the recorded loader tests share the process.
+/// Dropping the guard moves back.
+pub struct CurrentDir {
+    previous: std::path::PathBuf,
+    _lock: std::sync::MutexGuard<'static, ()>,
+}
+
+impl CurrentDir {
+    /// Waits for the other tests that hold one, then `chdir($dir)`.
+    pub fn enter(dir: &std::path::Path) -> std::io::Result<Self> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let lock = LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let previous = std::env::current_dir()?;
+        std::env::set_current_dir(dir)?;
+        Ok(Self {
+            previous,
+            _lock: lock,
+        })
+    }
+}
+
+impl Drop for CurrentDir {
+    fn drop(&mut self) {
+        let _ = std::env::set_current_dir(&self.previous);
+    }
+}

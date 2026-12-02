@@ -7,7 +7,6 @@
 //! reference is an atomic counter.
 //!
 //! Upstream: symfony/http-foundation Tests/StreamedResponseTest.php
-#![allow(non_snake_case)]
 
 use std::sync::{
     Arc,

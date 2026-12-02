@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/css-selector Tests/Node/SpecificityTest.php
 
-use crate::common::{provider, specificity};
+use super::common::{provider, specificity};
 use symfony_css_selector::node::Specificity;
 
 #[test]

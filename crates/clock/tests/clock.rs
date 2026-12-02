@@ -7,7 +7,6 @@
 //! test checks that `now()` succeeds.
 //!
 //! Upstream: symfony/clock Tests/ClockTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

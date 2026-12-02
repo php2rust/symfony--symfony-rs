@@ -8,7 +8,7 @@ use symfony_css_selector::node::Node;
 use symfony_css_selector::parser::{Parser, ParserInterface};
 use symfony_css_selector::{Exception, Kind};
 
-use crate::common::{provider, show};
+use super::common::{provider, show};
 
 const CLASS: &str = "Parser/ParserTest";
 

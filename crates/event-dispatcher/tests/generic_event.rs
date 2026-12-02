@@ -3,7 +3,6 @@
 //! PHPUnit's; `\stdClass` is a unit struct compared by address.
 //!
 //! Upstream: symfony/event-dispatcher Tests/GenericEventTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

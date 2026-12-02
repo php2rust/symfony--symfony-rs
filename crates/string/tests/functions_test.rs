@@ -2,7 +2,6 @@
 //! upstream's provider rows (PHP's `null` input is Rust's `""`).
 //!
 //! Upstream: symfony/string Tests/FunctionsTest.php
-#![allow(non_snake_case)]
 
 use symfony_string::{ByteString, Str, UnicodeString, b, s, u};
 

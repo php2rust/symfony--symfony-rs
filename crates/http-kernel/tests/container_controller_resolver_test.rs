@@ -11,15 +11,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ContainerControllerResolverTest.php
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-#![allow(non_snake_case)]
-
-#[path = "common/controller_resolver_test_class.rs"]
-mod test_class;
+use crate::test_class;
 
 use std::{
     collections::HashMap,

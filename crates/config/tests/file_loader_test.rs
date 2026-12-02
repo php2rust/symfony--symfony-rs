@@ -5,9 +5,8 @@
 //! `willReturn(...)` with several values does.
 //!
 //! Upstream: symfony/config Tests/Loader/FileLoaderTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

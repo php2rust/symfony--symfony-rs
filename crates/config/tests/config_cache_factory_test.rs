@@ -3,9 +3,8 @@
 //! the manifest); this file checks what `cache()` does with a callable.
 //!
 //! Upstream: none
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, cache::set_up, fs::unlink};
 use symfony_config::{

@@ -3,7 +3,6 @@
 //! php-value's mocked clock, so `sleep(1)` moves it on at once.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MetadataBagTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, Value, clock};
 use symfony_http_foundation::{

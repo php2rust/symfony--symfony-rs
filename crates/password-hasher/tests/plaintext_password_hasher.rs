@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/PlaintextPasswordHasherTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_password_hasher::{Class, PasswordHasherInterface, PlaintextPasswordHasher};
 

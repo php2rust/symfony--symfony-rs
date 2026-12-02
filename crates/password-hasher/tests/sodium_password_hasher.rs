@@ -3,7 +3,6 @@
 //! PHPUnit's. `setUp()` skips without libsodium; the port always has it.
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/SodiumPasswordHasherTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_password_hasher::{
     Class, NativePasswordHasher, PASSWORD_BCRYPT, PasswordHasherInterface, SodiumPasswordHasher,

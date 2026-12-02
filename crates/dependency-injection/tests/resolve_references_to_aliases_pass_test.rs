@@ -4,7 +4,6 @@
 //! the pass triggers.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveReferencesToAliasesPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{Value, array::Key, php_array};
 use symfony_dependency_injection::compiler::{

@@ -5,9 +5,8 @@
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/routing Tests/Matcher/UrlMatcherTest.php
-#![allow(non_snake_case)]
 
-mod url_matcher;
+use crate::url_matcher;
 
 use php_value::PhpArray;
 use symfony_http_foundation::request::Request;

@@ -5,7 +5,6 @@
 //! the tests in parallel.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/MockFileSessionStorageTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

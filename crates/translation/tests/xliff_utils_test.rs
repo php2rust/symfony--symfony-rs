@@ -3,7 +3,6 @@
 //! `getFileUrl()` is public here (upstream reaches it by reflection).
 //!
 //! Upstream: symfony/translation Tests/Util/XliffUtilsTest.php
-#![allow(non_snake_case)]
 
 use php_dom::{LoadOptions, load_xml};
 use symfony_translation::XliffUtils;

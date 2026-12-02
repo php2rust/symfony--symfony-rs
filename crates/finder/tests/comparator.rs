@@ -3,9 +3,8 @@
 //! PHPUnit's; provider rows are replayed from tests/data/providers.json.
 //!
 //! Upstream: symfony/finder Tests/Comparator/ComparatorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, provider, string};
 use symfony_finder::Comparator;

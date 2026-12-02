@@ -5,7 +5,6 @@
 //! `AbstractSessionHandler` with `NullSessionHandler`'s abstract methods.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/NullSessionHandlerTest.php
-#![allow(non_snake_case)]
 
 use std::sync::{Arc, Mutex, PoisonError};
 

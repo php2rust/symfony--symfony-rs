@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckExceptionOnInvalidReferenceBehaviorPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::argument::BoundArgument;

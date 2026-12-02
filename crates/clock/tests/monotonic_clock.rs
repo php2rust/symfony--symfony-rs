@@ -6,7 +6,6 @@
 //! the system clock and really sleep.
 //!
 //! Upstream: symfony/clock Tests/MonotonicClockTest.php
-#![allow(non_snake_case)]
 
 use std::{
     thread::sleep,

@@ -23,10 +23,8 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::doc_markdown)]
 
-#[path = "../../dependency-injection/tests/support/containers.rs"]
-mod containers;
-#[path = "../../dependency-injection/tests/loader_support/mod.rs"]
-mod loader_support;
+use crate::containers;
+use crate::loader_support;
 
 use std::path::Path;
 use std::sync::Arc;

@@ -3,7 +3,6 @@
 //! `CompilerPassInterface`s are a pass that does nothing.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/PassConfigTest.php
-#![allow(non_snake_case)]
 
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassConfig, PassType};

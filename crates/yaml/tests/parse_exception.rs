@@ -3,7 +3,6 @@
 //! PHPUnit's. The tests after them pin the message rules PHP applies.
 //!
 //! Upstream: symfony/yaml Tests/ParseExceptionTest.php
-#![allow(non_snake_case)]
 
 use symfony_yaml::ParseException;
 

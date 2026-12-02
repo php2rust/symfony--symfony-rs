@@ -3,7 +3,6 @@
 //! whose `__toString()` returns the stubbed text.
 //!
 //! Upstream: symfony/translation Tests/MessageCatalogueTest.php
-#![allow(non_snake_case)]
 
 use std::rc::Rc;
 

@@ -2,7 +2,6 @@
 //! Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterTest.php
-#![allow(non_snake_case)]
 
 use symfony_dependency_injection::Parameter;
 

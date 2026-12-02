@@ -4,7 +4,6 @@
 //! written from them: their attributes become `AsCommand` values.
 //!
 //! Upstream: symfony/console Tests/Command/CommandTest.php Tests/Fixtures/TestCommand.php Tests/Fixtures/InvokableTestCommand.php Tests/Fixtures/MethodBasedTestCommand.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

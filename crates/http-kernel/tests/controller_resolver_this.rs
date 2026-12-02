@@ -5,12 +5,6 @@
 //!
 //! Upstream: none
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-
 use std::sync::Arc;
 
 use php_value::{Handle, PhpArray, PhpObject, Value};

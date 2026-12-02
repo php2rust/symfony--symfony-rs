@@ -3,7 +3,6 @@
 //! (the fluent interface) is `ptr_eq`.
 //!
 //! Upstream: symfony/dependency-injection Tests/DefinitionTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::{

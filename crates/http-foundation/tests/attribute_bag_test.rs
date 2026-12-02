@@ -4,7 +4,6 @@
 //! is initialized with is a [`Reference`].
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Attribute/AttributeBagTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, Value};
 use symfony_http_foundation::{

@@ -2,9 +2,8 @@
 //! PHPUnit's; the `#[TestWith]` rows are upstream's.
 //!
 //! Upstream: symfony/config Tests/Definition/StringNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_class};
 use php_value::{PhpArray, Value, php_array};

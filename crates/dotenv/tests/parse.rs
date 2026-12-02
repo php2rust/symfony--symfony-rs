@@ -3,7 +3,6 @@
 //! same values, or the same exception class and message.
 //!
 //! Upstream: none
-#![allow(non_snake_case)]
 
 use php_value::{
     Value,

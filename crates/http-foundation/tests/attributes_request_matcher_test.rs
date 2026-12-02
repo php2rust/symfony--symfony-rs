@@ -3,7 +3,6 @@
 //! of the same test.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/AttributesRequestMatcherTest.php
-#![allow(non_snake_case)]
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::{

@@ -4,11 +4,10 @@
 //! it through reflection) hold a lock, since Rust runs tests in parallel.
 //!
 //! Upstream: symfony/config Tests/ConfigCacheTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use common::{
     TestResult,
@@ -19,8 +18,6 @@ use symfony_config::{
     ConfigCache, ConfigCacheInterface,
     resource::{FileResource, ResourceInterface, SelfCheckingResourceChecker},
 };
-
-static SHARED_CACHE: Mutex<()> = Mutex::new(());
 
 fn debug_modes() -> [bool; 2] {
     [true, false]
@@ -65,9 +62,7 @@ fn testIsFreshWhenNoResourceProvided() -> TestResult {
 
 #[test]
 fn testFreshResourceInDebug() -> TestResult {
-    let _lock = SHARED_CACHE
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _lock = common::cache::checker_cache_lock();
     SelfCheckingResourceChecker::clear_cache();
     let files = set_up();
     let fresh = ResourceStub::new();
@@ -80,9 +75,7 @@ fn testFreshResourceInDebug() -> TestResult {
 
 #[test]
 fn testStaleResourceInDebug() -> TestResult {
-    let _lock = SHARED_CACHE
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _lock = common::cache::checker_cache_lock();
     SelfCheckingResourceChecker::clear_cache();
     let files = set_up();
     let stale = ResourceStub::new();

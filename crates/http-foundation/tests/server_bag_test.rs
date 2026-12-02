@@ -4,7 +4,6 @@
 //! compare sorted pairs; `assertSame()` compares in order.
 //!
 //! Upstream: symfony/http-foundation Tests/ServerBagTest.php
-#![allow(non_snake_case)]
 
 use php_value::{Key, PhpArray, Value, base64};
 use symfony_http_foundation::server_bag::ServerBag;

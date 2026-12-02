@@ -3,7 +3,6 @@
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckReferenceValidityPassTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_dependency_injection::compiler::{CheckReferenceValidityPass, CompilerPassInterface};
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};

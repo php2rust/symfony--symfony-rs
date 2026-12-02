@@ -4,7 +4,6 @@
 //! the `Arc`s' addresses.
 //!
 //! Upstream: symfony/http-foundation Tests/Session/SessionTest.php
-#![allow(non_snake_case)]
 
 use std::sync::{Arc, Mutex, atomic::AtomicI64};
 

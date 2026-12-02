@@ -2,7 +2,6 @@
 //! Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/AliasTest.php
-#![allow(non_snake_case, clippy::unwrap_used)]
 
 use symfony_dependency_injection::{Alias, ErrorKind};
 

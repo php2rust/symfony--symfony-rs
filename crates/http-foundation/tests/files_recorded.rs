@@ -16,7 +16,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-mod files;
+use crate::files;
 
 use php_value::{
     Number, PhpArray, PhpString, Value,

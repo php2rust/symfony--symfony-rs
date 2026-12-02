@@ -6,7 +6,6 @@
 //! `assertInstanceOf(DatePoint::class, ...)` holds by type.
 //!
 //! Upstream: symfony/clock Tests/DatePointTest.php
-#![allow(non_snake_case)]
 
 use std::sync::Arc;
 

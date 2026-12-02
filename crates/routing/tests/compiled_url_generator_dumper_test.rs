@@ -8,9 +8,8 @@
 //! `context_mut()`.
 //!
 //! Upstream: symfony/routing Tests/Generator/Dumper/CompiledUrlGeneratorDumperTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, s, strings};
 use php_value::{PhpArray, PhpString};

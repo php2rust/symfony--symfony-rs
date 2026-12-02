@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-mod common;
+use crate::common;
 
 use common::{TestResult, base64, load, rows};
 use symfony_yaml::{escaper, unescaper};
