@@ -4,9 +4,8 @@
 //! tests on PHP's ftp:// wrapper (`n/a` in the manifest).
 //!
 //! Upstream: symfony/finder Tests/Iterator/RecursiveDirectoryIteratorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, fixture::upstream_tests};
 use symfony_finder::iterator::{Flags, RecursiveDirectoryIterator};

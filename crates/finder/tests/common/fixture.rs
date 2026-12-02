@@ -263,16 +263,21 @@ pub fn symlink(target: &str, link: &str) -> Option<()> {
     }
 }
 
-/// Whether the system lets this process create symbolic links.
+/// Whether the system lets this process create symbolic links. The probe
+/// runs once: the tests that ask share the process and its probe directory.
 pub fn can_symlink() -> bool {
-    let dir = format!(
-        "{}/symfony_finder_symlink_probe_{}",
-        temp_root(),
-        std::process::id()
-    );
-    remove_dir(&dir);
-    let ok = fs::create_dir(&dir).is_ok() && symlink(".", &format!("{dir}/link")).is_some();
-    remove_dir(&dir);
+    static CAN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let ok = *CAN.get_or_init(|| {
+        let dir = format!(
+            "{}/symfony_finder_symlink_probe_{}",
+            temp_root(),
+            std::process::id()
+        );
+        remove_dir(&dir);
+        let ok = fs::create_dir(&dir).is_ok() && symlink(".", &format!("{dir}/link")).is_some();
+        remove_dir(&dir);
+        ok
+    });
     if !ok {
         eprintln!("symbolic links cannot be created on this system: test not run");
     }
