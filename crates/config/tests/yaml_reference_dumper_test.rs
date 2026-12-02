@@ -2,9 +2,8 @@
 //! assertions are PHPUnit's; the data provider is a list of cases.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/YamlReferenceDumperTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, configuration::ExampleConfiguration};
 use php_value::{PhpArray, Value, php_array};

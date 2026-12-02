@@ -3,9 +3,8 @@
 //! custom node whose `getPath()` returns the stubbed path.
 //!
 //! Upstream: symfony/config Tests/Definition/BaseNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

@@ -3,9 +3,8 @@
 //! directory; `usleep(1500000)` is a sleep of 1.5 s.
 //!
 //! Upstream: symfony/config Tests/Resource/DirectoryResourceTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult, expect_class,

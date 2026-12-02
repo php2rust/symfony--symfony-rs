@@ -9,7 +9,6 @@
 //! here it is a private copy's real path.
 //!
 //! Upstream: none
-#![allow(non_snake_case)]
 #![allow(
     clippy::match_same_arms,
     reason = "test code ports PHPUnit tests and helpers as they are"
@@ -19,7 +18,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

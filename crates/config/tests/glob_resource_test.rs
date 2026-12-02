@@ -6,9 +6,8 @@
 //! `set_glob_brace()`. testPhar is `n/a` (no phar reader).
 //!
 //! Upstream: symfony/config Tests/Resource/GlobResourceTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult,

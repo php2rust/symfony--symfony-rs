@@ -3,9 +3,8 @@
 //! Placeholders are thread-local here, so each test starts from none.
 //!
 //! Upstream: symfony/config Tests/Definition/IntegerNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_class};
 use php_value::{Number, PhpArray, Value, object::StdClass, php_array};

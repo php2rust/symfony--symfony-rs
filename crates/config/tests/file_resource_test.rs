@@ -4,9 +4,8 @@
 //! `from_serialized()`.
 //!
 //! Upstream: symfony/config Tests/Resource/FileResourceTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult, expect_class,

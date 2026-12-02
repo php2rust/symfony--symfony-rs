@@ -3,9 +3,8 @@
 //! `assertStringMatchesFormat()` is written for the `%s` and `%A` it uses.
 //!
 //! Upstream: symfony/config Tests/Definition/ArrayShapeGeneratorTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, enums, fixture};
 use php_value::{Number, Value};

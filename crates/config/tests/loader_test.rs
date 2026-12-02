@@ -3,9 +3,8 @@
 //! `expects($this->once())->with(...)` is checked on its recorded calls.
 //!
 //! Upstream: symfony/config Tests/Loader/LoaderTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

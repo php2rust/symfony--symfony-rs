@@ -2,9 +2,8 @@
 //! are PHPUnit's; `assertInstanceOf()` is `is_instance_of()`.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{
     TestResult,

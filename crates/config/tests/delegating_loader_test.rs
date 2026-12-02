@@ -3,9 +3,8 @@
 //! on its call counts.
 //!
 //! Upstream: symfony/config Tests/Loader/DelegatingLoaderTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

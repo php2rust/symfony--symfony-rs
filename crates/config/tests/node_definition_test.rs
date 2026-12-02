@@ -7,9 +7,8 @@
 //! with the version the oracle reports.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NodeDefinitionTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::{Arc, Mutex};
 

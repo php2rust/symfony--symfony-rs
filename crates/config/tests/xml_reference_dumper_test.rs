@@ -3,9 +3,8 @@
 //! `str_replace("\n", PHP_EOL, ...)` leaves the strings as they are.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/XmlReferenceDumperTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, configuration::ExampleConfiguration};
 use symfony_config::definition::{builder::TreeBuilder, dumper::XmlReferenceDumper};

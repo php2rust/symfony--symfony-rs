@@ -279,7 +279,7 @@ fn recorded_xml_utils() -> TestResult {
             .replace(RECORDED_BASE, &base_string);
         std::fs::write(base.join(name), bytes)?;
     }
-    let start = std::env::current_dir()?;
+    let cwd = crate::common::fs::CurrentDir::hold()?;
     std::env::set_current_dir(&base)?;
     let paths = Paths {
         base: base_string.clone(),
@@ -388,7 +388,7 @@ fn recorded_xml_utils() -> TestResult {
         }
     }
 
-    std::env::set_current_dir(start)?;
+    drop(cwd);
     let _ = std::fs::remove_dir_all(&base);
 
     assert!(

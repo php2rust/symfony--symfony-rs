@@ -5,9 +5,8 @@
 //! tests reset them at the end (upstream leaves them set).
 //!
 //! Upstream: symfony/config Tests/Definition/EnumNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, case, enums, expect_exception, fixture};
 use php_value::{PhpArray, Value, object::StdClass, php_array};

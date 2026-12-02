@@ -4,9 +4,8 @@
 //! here. The deprecation handler is [`symfony_deprecation_contracts`]'s.
 //!
 //! Upstream: symfony/config Tests/Definition/ArrayNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_class, expect_exception};
 use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};

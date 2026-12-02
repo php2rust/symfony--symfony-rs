@@ -3,9 +3,8 @@
 //! deprecation handler is [`symfony_deprecation_contracts`]'s.
 //!
 //! Upstream: symfony/config Tests/Definition/ScalarNodeTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use common::{TestResult, expect_class, expect_exception};
 use php_value::{PhpArray, Value, object::StdClass, php_array};

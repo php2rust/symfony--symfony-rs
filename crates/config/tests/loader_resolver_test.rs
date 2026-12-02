@@ -3,9 +3,8 @@
 //! identity, and the resource closure is a PHP `Closure` object.
 //!
 //! Upstream: symfony/config Tests/Loader/LoaderResolverTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 

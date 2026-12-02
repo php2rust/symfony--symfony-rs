@@ -3,9 +3,8 @@
 //! VariableNodeDefinition {}` is a [`NodeClass::Subclass`].
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NodeBuilderTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 
