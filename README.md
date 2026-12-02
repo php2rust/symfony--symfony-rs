@@ -70,6 +70,17 @@ scripts/sources.sh --check
 scripts/parity-check.sh   # manifest claims and completion status
 ```
 
+## Port check (one command)
+
+`python scripts/port_check.py` (from any directory, Windows or Linux) is
+the full pre-merge gate. It runs, without stopping at the first failure:
+the script unit tests, `cargo +nightly fmt --check` in package batches,
+`cargo clippy --workspace --all-targets -- -D warnings` with and without
+`--all-features`, `cargo test --workspace --all-features`, then
+`scripts/sources.sh --check`, `scripts/parity-check.sh` and
+`scripts/classes.py check`. It reuses `scripts/dev_check.py` and exits
+non-zero if any check failed.
+
 ## Faster local checks (Windows and Linux)
 
 Use Python 3.10+ (standard library only), Git, and Cargo. On Windows,

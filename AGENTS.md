@@ -72,6 +72,17 @@ of real PHP running it. **Read upstream, never edit it.**
 - Every crate keeps `publish = false` until the owner decides naming and
   publication (PLAN.md decision 1).
 
+## Port check (one command)
+
+`python scripts/port_check.py` (from any directory, Windows or Linux) is
+the full pre-merge gate. It runs, without stopping at the first failure:
+the script unit tests, `cargo +nightly fmt --check` in package batches,
+`cargo clippy --workspace --all-targets -- -D warnings` with and without
+`--all-features`, `cargo test --workspace --all-features`, then
+`scripts/sources.sh --check`, `scripts/parity-check.sh` and
+`scripts/classes.py check`. It reuses `scripts/dev_check.py` and exits
+non-zero if any check failed.
+
 ## Checks
 
 Run before calling any step done, and report the real output:
