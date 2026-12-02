@@ -264,8 +264,8 @@ is a design goal, not authorization to publish now.
 
 **Clippy rule set (owner, November 25).** The workspace `Cargo.toml`
 defines `[workspace.lints.clippy]`: `all` and `pedantic` as warnings, minus
-`module_name_repetitions`, `must_use_candidate`, `missing_errors_doc` and
-`missing_panics_doc`; plus `unwrap_used`, `expect_used`, `todo`,
+`module_name_repetitions`, `must_use_candidate` and `missing_errors_doc`
+(`missing_panics_doc` is on since December 2, with the shared lints below); plus `unwrap_used`, `expect_used`, `todo`,
 `unimplemented` and `print_stdout` as warnings, and `dbg_macro` and
 `await_holding_lock` as errors. `clippy.toml` lets test code unwrap, expect
 and print; integration-test files whose helpers unwrap say so with a
@@ -283,6 +283,12 @@ warnings`, so a warning fails it.
   lint is fixed.
 - Generated files are fixed in their generator (`scripts/gen-*.py`,
   `build.rs`), never by hand.
+- Shared Google Rust style lints (December 2): the `[workspace.lints]`
+  entries and clippy.toml settings every php2rust repository uses (from
+  php2rust.io-api), each with its guide `#section`. `missing_docs`,
+  `absolute_paths`, the `Arc` disallowed type and
+  `PoisonError::into_inner` stay commented out with their warning counts
+  until the owner decides.
 - Opted in (November 25): every member. http-foundation and routing
   (the HTTP path, M2-A) opted in last, on the owner's request.
 - PHP-shaped code silences a lint at the function with `#[expect]` and a
