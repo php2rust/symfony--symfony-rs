@@ -129,7 +129,7 @@ pub struct Options {
 
 /// `Symfony\Component\HttpKernel\HttpKernel`.
 pub struct HttpKernel {
-    this: Weak<HttpKernel>,
+    this: Weak<Self>,
     dispatcher: Arc<dyn ContractsEventDispatcherInterface>,
     resolver: Arc<dyn ControllerResolverInterface>,
     request_stack: RequestStack,

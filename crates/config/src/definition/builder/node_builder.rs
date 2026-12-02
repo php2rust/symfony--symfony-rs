@@ -99,7 +99,7 @@ impl Builder {
     }
 
     /// PHPUnit's comparison of two builders.
-    pub(crate) fn equals(&self, other: &Builder) -> bool {
+    pub(crate) fn equals(&self, other: &Self) -> bool {
         if Arc::ptr_eq(&self.0, &other.0) {
             return true;
         }

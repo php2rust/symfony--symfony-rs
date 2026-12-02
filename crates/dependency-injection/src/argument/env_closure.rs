@@ -87,7 +87,7 @@ impl PhpObject for EnvClosure {
 
     /// `(string) $closure`; `None` when `__toString()` throws.
     fn to_php_string(&self) -> Option<PhpString> {
-        EnvClosure::to_string(self).ok()
+        Self::to_string(self).ok()
     }
 
     fn is_stringable(&self) -> bool {

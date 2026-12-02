@@ -7,7 +7,7 @@
 use super::output_formatter_style::OutputFormatterStyle;
 use crate::exception::{ConsoleError, Result};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutputFormatterStyleStack {
     styles: Vec<OutputFormatterStyle>,
     empty_style: OutputFormatterStyle,

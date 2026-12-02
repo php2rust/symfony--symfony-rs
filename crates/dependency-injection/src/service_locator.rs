@@ -369,7 +369,7 @@ impl ServiceLocator {
             .external_id
             .as_deref()
             .filter(|e| !is_falsy_id(e))
-            .or(caller.map(|c| c.class.as_str()))
+            .or_else(|| caller.map(|c| c.class.as_str()))
             .filter(|e| !is_falsy_id(e));
 
         let mut msg = vec![format!("Service \"{id}\" not found:")];
@@ -457,10 +457,10 @@ impl ServiceLocator {
 impl psr_container::ContainerInterface for ServiceLocator {
     fn get(&self, id: &[u8]) -> std::result::Result<Value, psr_container::Throwable> {
         let id = String::from_utf8_lossy(id);
-        ServiceLocator::get(self, &id).map_err(|e| Arc::new(e) as _)
+        Self::get(self, &id).map_err(|e| Arc::new(e) as _)
     }
 
     fn has(&self, id: &[u8]) -> bool {
-        std::str::from_utf8(id).is_ok_and(|id| ServiceLocator::has(self, id))
+        std::str::from_utf8(id).is_ok_and(|id| Self::has(self, id))
     }
 }

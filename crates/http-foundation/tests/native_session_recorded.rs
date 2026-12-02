@@ -1186,11 +1186,11 @@ fn first_difference(expected: &Json, got: &Json) -> String {
                 .iter()
                 .zip(g)
                 .position(|(a, b)| a != b)
-                .unwrap_or(e.len().min(g.len()));
+                .unwrap_or_else(|| e.len().min(g.len()));
             return format!(
                 "{field}[{i}]: expected {}, got {}",
-                e.get(i).map_or("(end)".to_owned(), Json::to_string),
-                g.get(i).map_or("(end)".to_owned(), Json::to_string)
+                e.get(i).map_or_else(|| "(end)".to_owned(), Json::to_string),
+                g.get(i).map_or_else(|| "(end)".to_owned(), Json::to_string)
             );
         }
         return format!("{field}: expected {e}, got {g}");

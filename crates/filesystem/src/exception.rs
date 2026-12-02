@@ -28,12 +28,12 @@ impl Class {
     /// The PHP class name.
     pub fn name(self) -> &'static str {
         match self {
-            Class::Io => "Symfony\\Component\\Filesystem\\Exception\\IOException",
-            Class::InvalidArgument => {
+            Self::Io => "Symfony\\Component\\Filesystem\\Exception\\IOException",
+            Self::InvalidArgument => {
                 "Symfony\\Component\\Filesystem\\Exception\\InvalidArgumentException"
             }
-            Class::Runtime => "Symfony\\Component\\Filesystem\\Exception\\RuntimeException",
-            Class::Unsupported => "(unsupported by the port)",
+            Self::Runtime => "Symfony\\Component\\Filesystem\\Exception\\RuntimeException",
+            Self::Unsupported => "(unsupported by the port)",
         }
     }
 }

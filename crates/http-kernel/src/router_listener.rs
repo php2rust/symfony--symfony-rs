@@ -109,7 +109,7 @@ fn routing_error(error: RoutingError) -> Throwable {
 impl RequestMatcherInterface for UrlMatcher {
     fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
         request
-            .with_mut(|r| UrlMatcher::match_request(self, r))
+            .with_mut(|r| Self::match_request(self, r))
             .map_err(routing_error)
     }
 }
@@ -119,7 +119,7 @@ impl<R: RedirectableUrlMatcherInterface + Send + Sync> RequestMatcherInterface
 {
     fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
         request
-            .with_mut(|r| RedirectableUrlMatcher::match_request(self, r))
+            .with_mut(|r| Self::match_request(self, r))
             .map_err(routing_error)
     }
 }
@@ -718,12 +718,12 @@ fn map_attributes(parameters: &PhpArray, mapping: &Value) -> Result<PhpArray, Th
             Some(attribute) => (attribute, name.to_value()),
         };
 
-        if !isset(&mapped_attributes, &attribute)? {
-            let attribute_key = key(&attribute)?;
+        let is_set = isset(&mapped_attributes, &attribute)?;
+        let attribute_key = key(&attribute)?;
+        if !is_set {
             attributes.insert(attribute_key.clone(), value.clone());
             mapped_attributes.insert(attribute_key, parameter);
         } else {
-            let attribute_key = key(&attribute)?;
             let mapped = mapped_attributes
                 .get(&attribute_key)
                 .cloned()

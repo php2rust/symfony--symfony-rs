@@ -483,7 +483,7 @@ mod tests {
     #[derive(Debug, PartialEq)]
     enum Tree {
         Text(String),
-        Array(Vec<(String, Tree)>),
+        Array(Vec<(String, Self)>),
     }
 
     fn from_php(value: &serde_json::Value) -> Result<Tree, String> {

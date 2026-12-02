@@ -137,11 +137,9 @@ impl Dumper {
     ) -> Result<Vec<u8>, DumpError> {
         let mut output: Vec<u8> = Vec::new();
         let prefix = vec![b' '; indent];
-        let mut dump_object_as_inline_map = true;
-
-        if flags.contains(Flags::DUMP_OBJECT_AS_MAP) && is_map_object(input) {
-            dump_object_as_inline_map = to_array(input).is_empty();
-        }
+        let dump_object_as_inline_map = !(flags.contains(Flags::DUMP_OBJECT_AS_MAP)
+            && is_map_object(input))
+            || to_array(input).is_empty();
 
         let tagged = as_tagged(input);
         if inline <= 0
@@ -240,11 +238,9 @@ impl Dumper {
                     continue;
                 }
 
-                let mut dump_object_as_inline_map = true;
-
-                if flags.contains(Flags::DUMP_OBJECT_AS_MAP) && is_map_object(value) {
-                    dump_object_as_inline_map = to_array(value).is_empty();
-                }
+                let dump_object_as_inline_map = !(flags.contains(Flags::DUMP_OBJECT_AS_MAP)
+                    && is_map_object(value))
+                    || to_array(value).is_empty();
 
                 let is_array = matches!(value, Value::Array(_));
                 let will_be_inlined =
@@ -329,10 +325,8 @@ impl Dumper {
         let mut output = Vec::new();
 
         for row in value.split(|&b| b == b'\n') {
-            if row.is_empty() {
-                output.push(b'\n');
-            } else {
-                output.push(b'\n');
+            output.push(b'\n');
+            if !row.is_empty() {
                 output.extend_from_slice(prefix);
                 output.extend(std::iter::repeat_n(b' ', self.indentation));
                 output.extend_from_slice(row);

@@ -222,39 +222,39 @@ pub trait FileInfo {
 
 impl FileInfo for SplFileInfo {
     fn get_pathname(&self) -> &[u8] {
-        SplFileInfo::get_pathname(self)
+        Self::get_pathname(self)
     }
     fn get_filename(&self) -> &[u8] {
-        SplFileInfo::get_filename(self)
+        Self::get_filename(self)
     }
     fn get_relative_path(&self) -> &[u8] {
-        SplFileInfo::get_relative_path(self)
+        Self::get_relative_path(self)
     }
     fn get_relative_pathname(&self) -> &[u8] {
-        SplFileInfo::get_relative_pathname(self)
+        Self::get_relative_pathname(self)
     }
     fn is_dir(&self) -> bool {
-        SplFileInfo::is_dir(self)
+        Self::is_dir(self)
     }
     fn is_file(&self) -> bool {
-        SplFileInfo::is_file(self)
+        Self::is_file(self)
     }
     fn is_link(&self) -> bool {
-        SplFileInfo::is_link(self)
+        Self::is_link(self)
     }
     fn is_readable(&self) -> bool {
-        SplFileInfo::is_readable(self)
+        Self::is_readable(self)
     }
     fn exists(&self) -> bool {
-        SplFileInfo::exists(self)
+        Self::exists(self)
     }
     fn get_size(&self) -> Result<i64, Error> {
-        SplFileInfo::get_size(self)
+        Self::get_size(self)
     }
     fn get_m_time(&self) -> Result<i64, Error> {
-        SplFileInfo::get_m_time(self)
+        Self::get_m_time(self)
     }
     fn get_contents(&self) -> Result<Option<Vec<u8>>, Error> {
-        SplFileInfo::get_contents(self).map(Some)
+        Self::get_contents(self).map(Some)
     }
 }

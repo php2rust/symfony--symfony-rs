@@ -210,7 +210,7 @@ fn is_locator_type(type_: &str) -> bool {
                         .all(|&b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f)
             })
     }
-    let type_ = type_.strip_prefix('?').unwrap_or(type_);
+    let type_ = type_.trim_prefix('?');
     if type_.contains('|') && type_.contains('&') {
         return false;
     }
@@ -374,11 +374,12 @@ fn new_tagged_attribute(
                 "\"{given}\" is not a PHP type for key \"{key_text}\"."
             )));
         };
-        let mut optional = InvalidBehavior::Exception;
-        if let Some(rest) = t.strip_prefix('?') {
+        let optional = if let Some(rest) = t.strip_prefix('?') {
             t = rest.to_string();
-            optional = InvalidBehavior::Ignore;
-        }
+            InvalidBehavior::Ignore
+        } else {
+            InvalidBehavior::Exception
+        };
         let (key, name) = match k {
             Key::Int(_) => (Key::from(t.as_str()), None),
             Key::Str(_) => (k.clone(), Some(key_text)),
@@ -1643,7 +1644,7 @@ impl AutowirePass {
                         v_ref.id(),
                         v_ref.type_().unwrap_or_default(),
                         invalid_behavior,
-                        v_ref.name().or(reference.name()).map(String::from),
+                        v_ref.name().or_else(|| reference.name()).map(String::from),
                         PhpArray::list(merged),
                     )
                 } else {

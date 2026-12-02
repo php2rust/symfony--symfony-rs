@@ -9,7 +9,7 @@ use php_value::PhpString;
 use crate::compiler::Compiler;
 
 /// An unknown variable on the left of `??`: always `null`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NullCoalescedNameNode {
     pub name: PhpString,
 }

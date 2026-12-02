@@ -174,7 +174,7 @@ struct State {
 
 /// `Container`.
 pub struct Container {
-    this: Weak<Container>,
+    this: Weak<Self>,
     class: String,
     method_map: OrderedMap<String>,
     methods: HashMap<String, ServiceFactory>,
@@ -270,7 +270,7 @@ impl Container {
 
     /// Whether `value` is this container (`$value === $this`).
     pub fn is_self(&self, value: &Value) -> bool {
-        downcast::<Container>(value).is_some_and(|c| std::ptr::eq(c, self))
+        downcast::<Self>(value).is_some_and(|c| std::ptr::eq(c, self))
     }
 
     /// `compile()`: resolves the parameters and freezes the bag.
@@ -631,15 +631,14 @@ impl Container {
         let mut p = 0;
         while p < first.len() {
             let b = first[p];
+            second.push(b);
             if (b.is_ascii_lowercase() || b.is_ascii_digit())
                 && first.get(p + 1).is_some_and(u8::is_ascii_uppercase)
             {
-                second.push(b);
                 second.push(b'_');
                 second.push(first[p + 1]);
                 p += 2;
             } else {
-                second.push(b);
                 p += 1;
             }
         }
@@ -878,31 +877,31 @@ impl Container {
 
 impl ContainerInterface for Container {
     fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
-        Container::set(self, id, service)
+        Self::set(self, id, service)
     }
 
     fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
-        Container::get(self, id, invalid_behavior)
+        Self::get(self, id, invalid_behavior)
     }
 
     fn has(&self, id: &str) -> bool {
-        Container::has(self, id)
+        Self::has(self, id)
     }
 
     fn initialized(&self, id: &str) -> bool {
-        Container::initialized(self, id)
+        Self::initialized(self, id)
     }
 
     fn get_parameter(&self, name: &str) -> Result<Value> {
-        Container::get_parameter(self, name)
+        Self::get_parameter(self, name)
     }
 
     fn has_parameter(&self, name: &str) -> bool {
-        Container::has_parameter(self, name)
+        Self::has_parameter(self, name)
     }
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
-        Container::set_parameter(self, name, value)
+        Self::set_parameter(self, name, value)
     }
 }
 
@@ -914,7 +913,7 @@ impl psr_container::ContainerInterface for Container {
     }
 
     fn has(&self, id: &[u8]) -> bool {
-        std::str::from_utf8(id).is_ok_and(|id| Container::has(self, id))
+        std::str::from_utf8(id).is_ok_and(|id| Self::has(self, id))
     }
 }
 

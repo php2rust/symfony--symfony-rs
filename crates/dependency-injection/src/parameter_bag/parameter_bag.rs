@@ -406,7 +406,7 @@ impl ParameterBag {
     pub fn resolve_string(&self, value: &PhpString, resolving: &[String]) -> Result<Value> {
         let bytes = value.as_bytes();
         // `/^%([^%\s]+)%$/`: `$` also matches before a final "\n".
-        let body = bytes.strip_suffix(b"\n").unwrap_or(bytes);
+        let body = bytes.trim_suffix(b"\n");
         if let Some((name, len)) = placeholder_at(body)
             && len == body.len()
         {

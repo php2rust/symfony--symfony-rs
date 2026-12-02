@@ -50,8 +50,8 @@ impl NativePasswordHasher {
         algorithm: Option<&str>,
     ) -> Result<Self, Error> {
         let cost = cost.unwrap_or(13);
-        let ops_limit = ops_limit.unwrap_or(4.max(OPSLIMIT_INTERACTIVE));
-        let mem_limit = mem_limit.unwrap_or((64 * 1024 * 1024).max(MEMLIMIT_INTERACTIVE));
+        let ops_limit = ops_limit.unwrap_or_else(|| 4.max(OPSLIMIT_INTERACTIVE));
+        let mem_limit = mem_limit.unwrap_or_else(|| (64 * 1024 * 1024).max(MEMLIMIT_INTERACTIVE));
 
         if 3 > ops_limit {
             return Err(Error::invalid_argument("$opsLimit must be 3 or greater."));

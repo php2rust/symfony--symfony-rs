@@ -45,7 +45,7 @@ pub enum OnInvalid {
 }
 
 /// One part of a string that may hold `%env(...)%` placeholders.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StrPart {
     Text(String),
     Env(String),
@@ -57,7 +57,7 @@ pub enum ArgDef {
     Value(Value),
     /// A string holding at least one `%env(...)%`.
     Env(Vec<StrPart>),
-    Collection(Vec<(Option<Key>, ArgDef)>),
+    Collection(Vec<(Option<Key>, Self)>),
     Ref {
         id: String,
         on_invalid: OnInvalid,
@@ -68,7 +68,7 @@ pub enum ArgDef {
         on_invalid: OnInvalid,
         origin: Origin,
     },
-    Iterator(Vec<(Option<Key>, ArgDef)>),
+    Iterator(Vec<(Option<Key>, Self)>),
     /// An inline (anonymous) definition: index into `Graph::services`.
     Inline(usize),
     Constant(String),
@@ -206,7 +206,7 @@ pub fn split(s: &str, parameters: &Parameters, depth: u32) -> Result<Vec<StrPart
             continue;
         };
         rest = &after[name.len() + 1..];
-        if let Some(env) = name.strip_prefix("env(").and_then(|e| e.strip_suffix(')')) {
+        if let Some(env) = name.strip_circumfix("env(", ')') {
             if !text.is_empty() {
                 parts.push(StrPart::Text(std::mem::take(&mut text)));
             }

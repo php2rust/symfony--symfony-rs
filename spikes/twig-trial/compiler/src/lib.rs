@@ -24,8 +24,8 @@ pub enum Number {
 impl fmt::Display for Number {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Number::Int(i) => write!(f, "{i}"),
-            Number::Float(x) => write!(f, "{x}"),
+            Self::Int(i) => write!(f, "{i}"),
+            Self::Float(x) => write!(f, "{x}"),
         }
     }
 }
@@ -108,7 +108,7 @@ pub fn escaping_strategy(name: &str) -> Option<&'static str> {
     if name.ends_with('/') || name.ends_with('\\') {
         return Some("html");
     }
-    let name = name.strip_suffix(".twig").unwrap_or(name);
+    let name = name.trim_suffix(".twig");
     let file = name.rsplit(['/', '\\']).next().unwrap_or(name);
     match file.rsplit_once('.').map(|(_, e)| e) {
         Some("js") => Some("js"),

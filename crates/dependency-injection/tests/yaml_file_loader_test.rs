@@ -246,7 +246,7 @@ impl ExtensionInterface for ProjectExtension {
         let foo = config
             .get(&Key::from("foo"))
             .cloned()
-            .unwrap_or(Value::from("foobar"));
+            .unwrap_or_else(|| Value::from("foobar"));
         configuration
             .register("project.service.bar", Some("FooClass"))?
             .set_public(true);

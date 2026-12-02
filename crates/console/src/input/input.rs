@@ -310,7 +310,6 @@ impl Input {
                     }
                     return Ok(Some(value.clone()));
                 }
-                Ok(None)
             }
             Source::Argv { tokens, .. } => {
                 let mut is_option = false;
@@ -362,9 +361,9 @@ impl Input {
                     }
                     return Ok(Some(Value::string(token.as_str())));
                 }
-                Ok(None)
             }
         }
+        Ok(None)
     }
 
     /// `hasParameterOption($values, $onlyParams)`.
@@ -386,7 +385,6 @@ impl Input {
                         return true;
                     }
                 }
-                false
             }
             Source::Argv { tokens, .. } => {
                 for token in tokens {
@@ -404,9 +402,9 @@ impl Input {
                         }
                     }
                 }
-                false
             }
         }
+        false
     }
 
     /// `getParameterOption($values, $default, $onlyParams)`.
@@ -443,7 +441,6 @@ impl Input {
                         }
                     }
                 }
-                default
             }
             Source::Argv { tokens, .. } => {
                 let mut tokens: VecDeque<&String> = tokens.iter().collect();
@@ -469,9 +466,9 @@ impl Input {
                         }
                     }
                 }
-                default
             }
         }
+        default
     }
 
     /// `ArgvInput::getRawTokens($strip)`.

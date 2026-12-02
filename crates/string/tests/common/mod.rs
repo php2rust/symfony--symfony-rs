@@ -24,9 +24,9 @@ pub enum Arg {
     Bool(bool),
     Int(i64),
     Str(Vec<u8>),
-    Array(Vec<(Arg, Arg)>),
+    Array(Vec<(Self, Self)>),
     /// A class and its properties; symfony/string objects carry `string`.
-    Object(String, Vec<(Arg, Arg)>),
+    Object(String, Vec<(Self, Self)>),
     /// An enum case's name.
     Enum(String),
 }
@@ -84,10 +84,10 @@ impl Arg {
     /// A string, or a symfony/string object's text.
     pub fn bytes(&self) -> Vec<u8> {
         match self {
-            Arg::Str(s) => s.clone(),
-            Arg::Object(_, props) => props
+            Self::Str(s) => s.clone(),
+            Self::Object(_, props) => props
                 .iter()
-                .find(|(k, _)| *k == Arg::Str(b"string".to_vec()))
+                .find(|(k, _)| *k == Self::Str(b"string".to_vec()))
                 .map_or_else(
                     || panic!("object without string: {self:?}"),
                     |(_, v)| v.bytes(),
@@ -98,28 +98,28 @@ impl Arg {
 
     pub fn int(&self) -> i64 {
         match self {
-            Arg::Int(i) => *i,
+            Self::Int(i) => *i,
             other => panic!("not an int: {other:?}"),
         }
     }
 
     pub fn opt_int(&self) -> Option<i64> {
         match self {
-            Arg::Null => None,
+            Self::Null => None,
             other => Some(other.int()),
         }
     }
 
     pub fn bool(&self) -> bool {
         match self {
-            Arg::Bool(b) => *b,
+            Self::Bool(b) => *b,
             other => panic!("not a bool: {other:?}"),
         }
     }
 
-    pub fn values(&self) -> Vec<Arg> {
+    pub fn values(&self) -> Vec<Self> {
         match self {
-            Arg::Array(pairs) => pairs.iter().map(|(_, v)| v.clone()).collect(),
+            Self::Array(pairs) => pairs.iter().map(|(_, v)| v.clone()).collect(),
             other => panic!("not an array: {other:?}"),
         }
     }
@@ -127,7 +127,7 @@ impl Arg {
     /// A `string|iterable` argument.
     pub fn needle(&self) -> Needle {
         match self {
-            Arg::Array(_) => Needle::Many(self.values().iter().map(Arg::bytes).collect()),
+            Self::Array(_) => Needle::Many(self.values().iter().map(Self::bytes).collect()),
             other => Needle::One(other.bytes()),
         }
     }
@@ -137,11 +137,11 @@ impl Arg {
         self.opt_int().map(|i| i as usize)
     }
 
-    pub fn truncate_mode(args: &[Arg], at: usize) -> TruncateMode {
+    pub fn truncate_mode(args: &[Self], at: usize) -> TruncateMode {
         match args.get(at) {
             None => TruncateMode::Char,
-            Some(Arg::Bool(b)) => (*b).into(),
-            Some(Arg::Enum(name)) => match name.as_str() {
+            Some(Self::Bool(b)) => (*b).into(),
+            Some(Self::Enum(name)) => match name.as_str() {
                 "Char" => TruncateMode::Char,
                 "WordBefore" => TruncateMode::WordBefore,
                 "WordAfter" => TruncateMode::WordAfter,

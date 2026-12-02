@@ -82,14 +82,12 @@ const ROWS: [Row; 6] = [
     (Some("bar-baz-qux"), None, Some("getDefaultBarBazQux"), ""),
 ];
 
-fn expected(prefix: Option<&str>, fixed: &str, suffix: &str) -> Option<String> {
-    prefix.map(|p| {
-        if fixed.is_empty() {
-            format!("{p}{suffix}")
-        } else {
-            p.to_string()
-        }
-    })
+fn expected(prefix: &str, fixed: &str, suffix: &str) -> String {
+    if fixed.is_empty() {
+        format!("{prefix}{suffix}")
+    } else {
+        prefix.to_string()
+    }
 }
 
 #[test]
@@ -108,7 +106,7 @@ fn testDefaultIndexMethod() {
             )
             .default_index_method(true)
         });
-        assert_eq!(expected(prefix, fixed, "Name"), method);
+        assert_eq!(prefix.map(|p| expected(p, fixed, "Name")), method);
         assert_eq!(2, deprecations.len());
     }
 }
@@ -129,7 +127,7 @@ fn testDefaultPriorityIndexMethod() {
             )
             .default_priority_method(true)
         });
-        assert_eq!(expected(prefix, fixed, "Priority"), method);
+        assert_eq!(prefix.map(|p| expected(p, fixed, "Priority")), method);
         assert_eq!(2, deprecations.len());
     }
 }

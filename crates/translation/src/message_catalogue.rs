@@ -47,7 +47,7 @@ struct Inner {
     catalogue_metadata: PhpArray,
     resources: Vec<(Vec<u8>, Rc<dyn ResourceInterface>)>,
     fallback: Option<MessageCatalogue>,
-    parent: Option<Weak<RefCell<Inner>>>,
+    parent: Option<Weak<RefCell<Self>>>,
 }
 
 impl fmt::Debug for MessageCatalogue {
@@ -283,7 +283,7 @@ impl MessageCatalogue {
         }
     }
 
-    pub fn add_catalogue(&self, catalogue: &MessageCatalogue) -> Result<(), Error> {
+    pub fn add_catalogue(&self, catalogue: &Self) -> Result<(), Error> {
         let (locale, other) = (self.get_locale(), catalogue.get_locale());
         if other != locale {
             let mut message = b"Cannot add a catalogue for locale \"".to_vec();
@@ -342,7 +342,7 @@ impl MessageCatalogue {
         clippy::disallowed_types,
         reason = "catalogues and resources are PHP objects shared by handle"
     )]
-    pub fn add_fallback_catalogue(&self, catalogue: &MessageCatalogue) -> Result<(), Error> {
+    pub fn add_fallback_catalogue(&self, catalogue: &Self) -> Result<(), Error> {
         let circular = || {
             let mut message =
                 b"Circular reference detected when adding a fallback catalogue for locale \""
@@ -382,7 +382,7 @@ impl MessageCatalogue {
         Ok(())
     }
 
-    pub fn get_fallback_catalogue(&self) -> Option<MessageCatalogue> {
+    pub fn get_fallback_catalogue(&self) -> Option<Self> {
         self.0.borrow().fallback.clone()
     }
 

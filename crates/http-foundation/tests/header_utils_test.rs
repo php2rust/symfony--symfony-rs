@@ -21,7 +21,7 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 #[derive(Clone)]
 enum E {
     S(&'static str),
-    L(Vec<E>),
+    L(Vec<Self>),
 }
 
 use E::{L, S};

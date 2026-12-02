@@ -199,7 +199,7 @@ fn find_matches_php() -> Result<(), Box<dyn std::error::Error>> {
         let mut command = Command::new(Some(text(&c[0])), None)?;
         let aliases: Vec<&str> = c[1]
             .as_array()
-            .map_or(Vec::new(), |a| a.iter().map(text).collect());
+            .map_or_default(|a| a.iter().map(text).collect());
         command.set_aliases(aliases)?;
         command.set_description(text(&c[2]));
         command.set_hidden(c[3].as_bool().unwrap_or_default());

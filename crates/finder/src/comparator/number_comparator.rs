@@ -32,7 +32,7 @@ impl NumberComparator {
         let not_understood = || {
             Error::InvalidArgument(format!(
                 "Don't understand \"{}\" as a number test.",
-                test.map_or("null".into(), String::from_utf8_lossy)
+                test.map_or_else(|| "null".into(), String::from_utf8_lossy)
             ))
         };
         let Some(test) = test else {

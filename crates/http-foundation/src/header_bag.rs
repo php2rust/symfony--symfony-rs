@@ -83,7 +83,7 @@ impl From<Values> for HeaderValues {
 
 /// An ordered map with PHP array semantics: assigning an existing key
 /// keeps its place.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ordered<T>(Vec<(Key, T)>);
 
 impl<T> Default for Ordered<T> {
@@ -612,7 +612,7 @@ impl fmt::Display for HeaderBag {
 }
 
 /// `ResponseHeaderBag::getCookies()`'s result.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cookies {
     /// `COOKIES_FLAT`.
     Flat(Vec<Cookie>),
@@ -745,11 +745,12 @@ impl ResponseHeaderBag {
         let name = Key::from_bytes(name.as_bytes());
         let mut drop_domain = false;
         if let Some(paths) = response.cookies.get_mut(&domain) {
-            let mut drop_path = false;
-            if let Some(names) = paths.get_mut(&path) {
+            let drop_path = if let Some(names) = paths.get_mut(&path) {
                 names.remove(&name);
-                drop_path = names.is_empty();
-            }
+                names.is_empty()
+            } else {
+                false
+            };
             if drop_path || !paths.contains_key(&path) {
                 paths.remove(&path);
                 drop_domain = paths.is_empty();

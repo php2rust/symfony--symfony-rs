@@ -87,7 +87,7 @@ impl<'a> YamlDumper<'a> {
         code.extend(self.yaml(&Value::String(PhpString::from(id.to_vec())), 0, 0)?);
         code.extend_from_slice(b":\n");
         if let Some(class) = definition.class().filter(|c| !c.is_empty() && c != "0") {
-            let class = class.strip_prefix('\\').unwrap_or(&class).to_string();
+            let class = class.trim_prefix('\\').to_string();
             let class = self.resolve(Value::from(class))?;
             code.extend_from_slice(b"        class: ");
             code.extend(self.yaml(&class, 0, 0)?);
@@ -246,13 +246,12 @@ impl<'a> YamlDumper<'a> {
                         .map_or_default(to_php_string)
                         .as_bytes(),
                 );
-                code.push(b'\n');
             } else {
                 let callable = self.dump_callable(&factory)?;
                 code.extend_from_slice(b"        factory: ");
                 code.extend(self.yaml(&callable, 0, 0)?);
-                code.push(b'\n');
             }
+            code.push(b'\n');
         }
 
         let configurator = definition.configurator();

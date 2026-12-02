@@ -16,7 +16,7 @@ use super::table_style::PadType;
 use crate::exception::{ConsoleError, Result};
 
 /// A `TableCell` option's value.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CellOption {
     /// `rowspan` or `colspan`, as PHP's `(int)` of the value given.
     Int(i64),
@@ -25,7 +25,7 @@ pub enum CellOption {
 }
 
 /// `TableCell` (and `TableSeparator`, which is a `TableCell`).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableCell {
     value: String,
     rowspan: i64,
@@ -140,7 +140,7 @@ impl Default for TableCellStyle {
             fg: Some("default".to_owned()),
             bg: Some("default".to_owned()),
             options: None,
-            align: TableCellStyle::DEFAULT_ALIGN.to_owned(),
+            align: Self::DEFAULT_ALIGN.to_owned(),
             cell_format: None,
         }
     }

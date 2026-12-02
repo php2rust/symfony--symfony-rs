@@ -126,11 +126,11 @@ impl YamlReferenceDumper {
 
         // defaults
         if node.is_array_node() {
-            let mut own = node.get_children()?;
-
-            if node.is_prototyped_array_node() {
-                own = self.get_prototype_children(node)?;
-            }
+            let own = if node.is_prototyped_array_node() {
+                self.get_prototype_children(node)?
+            } else {
+                node.get_children()?
+            };
 
             if own.is_empty() {
                 // `$node->hasDefaultValue() && $defaultArray = $node->getDefaultValue()`
@@ -371,7 +371,6 @@ impl YamlReferenceDumper {
             let mut line = prefix.to_vec();
             if is_indexed {
                 line.extend_from_slice(b"- ");
-                line.extend(val);
             } else {
                 // sprintf('%s%-20s %s', $prefix, Inline::dump($key).':', $val)
                 let mut k = self.inline_dump(&key.to_value())?;
@@ -381,8 +380,8 @@ impl YamlReferenceDumper {
                 }
                 line.extend(k);
                 line.push(b' ');
-                line.extend(val);
             }
+            line.extend(val);
             self.write_line(&line, depth * 4);
 
             if let Value::Array(inner) = value {
@@ -411,15 +410,15 @@ impl YamlReferenceDumper {
         let key_name = key.map_or_default(|k| k.to_vec());
         let key_node = if prototype.is_array_node() {
             let key_node = ArrayNode::new(&key_name, Some(node))?;
-            let mut children = prototype.get_children()?;
-
-            if prototype.is_prototyped_array_node()
+            let children = if prototype.is_prototyped_array_node()
                 && prototype
                     .get_key_attribute()?
                     .is_some_and(|k| php::truthy(&Value::String(k)))
             {
-                children = self.get_prototype_children(&prototype)?;
-            }
+                self.get_prototype_children(&prototype)?
+            } else {
+                prototype.get_children()?
+            };
 
             // add children
             for (_, child_node) in &children {

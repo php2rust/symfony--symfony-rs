@@ -86,7 +86,7 @@ impl ServiceObject {
         class: impl Into<String>,
         interfaces: &[&str],
         methods: &[&str],
-        initializer: impl FnOnce() -> Result<ServiceObject> + Send + 'static,
+        initializer: impl FnOnce() -> Result<Self> + Send + 'static,
     ) -> Self {
         Self {
             class: class.into(),
@@ -109,7 +109,7 @@ impl ServiceObject {
     pub fn method(
         mut self,
         name: impl Into<String>,
-        method: impl Fn(&ServiceObject, &[Value]) -> Result<Value> + Send + Sync + 'static,
+        method: impl Fn(&Self, &[Value]) -> Result<Value> + Send + Sync + 'static,
     ) -> Self {
         self.methods.push((name.into(), Some(Arc::new(method))));
         self
@@ -164,7 +164,7 @@ impl ServiceObject {
     }
 
     /// The real instance of a lazy proxy, created on first use.
-    fn instance(&self, lazy: &Mutex<Lazy>) -> Result<Arc<ServiceObject>> {
+    fn instance(&self, lazy: &Mutex<Lazy>) -> Result<Arc<Self>> {
         let state = std::mem::replace(&mut *lock(lazy), Lazy::Initializing);
         match state {
             Lazy::Initialized(real) => {

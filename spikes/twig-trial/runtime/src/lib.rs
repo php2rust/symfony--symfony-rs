@@ -117,7 +117,7 @@ pub struct Obj(pub Arc<dyn TwigObject>);
 
 impl Obj {
     pub fn value(object: impl TwigObject) -> Value {
-        Value::Object(Arc::new(Obj(Arc::new(object))))
+        Value::Object(Arc::new(Self(Arc::new(object))))
     }
 }
 
@@ -141,7 +141,7 @@ pub struct Markup(pub String);
 
 impl Markup {
     pub fn value(html: String) -> Value {
-        Value::Object(Arc::new(Markup(html)))
+        Value::Object(Arc::new(Self(html)))
     }
 }
 

@@ -399,7 +399,7 @@ impl GlobResource {
                 ),
             )
         })?;
-        let base = dir.strip_suffix(b"/").unwrap_or(dir);
+        let base = dir.trim_suffix(b"/");
         for name in names {
             let mut path = base.to_vec();
             path.push(b'/');

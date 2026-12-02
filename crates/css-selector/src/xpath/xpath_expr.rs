@@ -84,7 +84,7 @@ impl XPathExpr {
     pub fn join(
         &mut self,
         combiner: &[u8],
-        expr: &XPathExpr,
+        expr: &Self,
         closing_combiner: Option<&[u8]>,
         has_inner_conditions: bool,
     ) -> &mut Self {

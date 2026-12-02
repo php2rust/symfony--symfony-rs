@@ -240,7 +240,7 @@ impl Node {
     /// `parent::__construct($name, $parent, $pathSeparator)`.
     pub(crate) fn construct(
         name: &[u8],
-        parent: Option<&Node>,
+        parent: Option<&Self>,
         path_separator: &[u8],
         kind: Kind,
     ) -> Result<Self, Error> {
@@ -275,7 +275,7 @@ impl Node {
     /// A node of a [`CustomNode`] class.
     pub fn custom(
         name: &[u8],
-        parent: Option<&Node>,
+        parent: Option<&Self>,
         path_separator: &[u8],
         class: Arc<dyn CustomNode>,
     ) -> Result<Self, Error> {
@@ -302,7 +302,7 @@ impl Node {
     }
 
     /// `===` between two nodes: the same object.
-    pub fn same(&self, other: &Node) -> bool {
+    pub fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
 
@@ -310,8 +310,8 @@ impl Node {
     /// nodes, prototype and parent are shared, as PHP's shallow clone
     /// shares objects.
     #[must_use]
-    pub fn clone_node(&self) -> Node {
-        Node(Arc::new(Mutex::new(self.read(Inner::clone))))
+    pub fn clone_node(&self) -> Self {
+        Self(Arc::new(Mutex::new(self.read(Inner::clone))))
     }
 
     /// `static::class`.
@@ -529,7 +529,7 @@ impl Node {
     /// `getDeprecationMessage($parent)`: the message for the path of
     /// `$parent ?? $this->parent ?? $this`, after "Since $package
     /// $version: " when either is set.
-    pub fn get_deprecation_message(&self, parent: Option<&Node>) -> Result<Vec<u8>, Error> {
+    pub fn get_deprecation_message(&self, parent: Option<&Self>) -> Result<Vec<u8>, Error> {
         let Some(spec) = self.read(|n| n.base.deprecation.clone()) else {
             return Err(self.not_deprecated());
         };
@@ -592,13 +592,13 @@ impl Node {
         }
     }
 
-    pub fn get_parent(&self) -> Option<Node> {
+    pub fn get_parent(&self) -> Option<Self> {
         self.read(|n| n.base.parent.clone())
     }
 
     /// Sets the `parent` property, which upstream's own classes assign
     /// directly.
-    pub(crate) fn set_parent(&self, parent: Option<Node>) {
+    pub(crate) fn set_parent(&self, parent: Option<Self>) {
         self.write(|n| n.base.parent = parent);
     }
 

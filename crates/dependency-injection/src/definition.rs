@@ -886,7 +886,7 @@ impl Definition {
     }
 
     /// `addError($definition)`: its errors are appended.
-    pub fn add_errors_of(&self, other: &Definition) -> &Self {
+    pub fn add_errors_of(&self, other: &Self) -> &Self {
         let errors = other.0.read(|d| d.errors.clone());
         self.0.write(|d| d.errors.extend(errors));
         self

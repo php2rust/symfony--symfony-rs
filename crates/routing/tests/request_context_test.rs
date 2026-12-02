@@ -24,7 +24,7 @@ fn from_uri(uri: &[u8]) -> RequestContext {
 
 #[test]
 fn testConstruct() {
-    let parameters: PhpArray = [("foo", Value::string("bar"))].into_iter().collect();
+    let parameters: PhpArray = std::iter::once(("foo", Value::string("bar"))).collect();
     let request_context = RequestContext::new(
         "foo",
         "post",
@@ -148,7 +148,7 @@ fn testGetParameters() {
     let mut request_context = RequestContext::default();
     assert_eq!(PhpArray::new(), *request_context.parameters());
 
-    let parameters: PhpArray = [("foo", Value::string("bar"))].into_iter().collect();
+    let parameters: PhpArray = std::iter::once(("foo", Value::string("bar"))).collect();
     request_context.set_parameters(parameters.clone());
     assert_eq!(parameters, *request_context.parameters());
 }
@@ -156,7 +156,7 @@ fn testGetParameters() {
 #[test]
 fn testHasParameter() {
     let mut request_context = RequestContext::default();
-    request_context.set_parameters([("foo", Value::string("bar"))].into_iter().collect());
+    request_context.set_parameters(std::iter::once(("foo", Value::string("bar"))).collect());
 
     assert!(request_context.has_parameter(b"foo"));
     assert!(!request_context.has_parameter(b"baz"));
@@ -165,7 +165,7 @@ fn testHasParameter() {
 #[test]
 fn testGetParameter() {
     let mut request_context = RequestContext::default();
-    request_context.set_parameters([("foo", Value::string("bar"))].into_iter().collect());
+    request_context.set_parameters(std::iter::once(("foo", Value::string("bar"))).collect());
 
     assert_eq!(
         Some(&Value::string("bar")),

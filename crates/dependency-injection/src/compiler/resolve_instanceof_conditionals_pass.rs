@@ -78,13 +78,13 @@ impl CompilerPassInterface for ResolveInstanceofConditionalsPass {
             }
         }
 
-        let mut tags_to_keep: Vec<Value> = Vec::new();
-
-        if container.has_parameter(BEHAVIOR_DESCRIBING_TAGS)
+        let tags_to_keep: Vec<Value> = if container.has_parameter(BEHAVIOR_DESCRIBING_TAGS)
             && let Value::Array(tags) = container.get_parameter(BEHAVIOR_DESCRIBING_TAGS)?
         {
-            tags_to_keep = tags.values().cloned().collect();
-        }
+            tags.values().cloned().collect()
+        } else {
+            Vec::new()
+        };
 
         let definitions: Vec<(String, Definition)> = container
             .get_definitions()

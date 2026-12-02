@@ -56,7 +56,7 @@ use crate::syntax_error::{Class, Error};
 )]
 pub enum Node {
     /// The `Node` class itself: a list of nodes.
-    Node(Vec<Node>),
+    Node(Vec<Self>),
     /// `ArrayNode` and `ArgumentsNode`.
     Array(ArrayNode),
     Constant(ConstantNode),
@@ -105,7 +105,7 @@ pub const NAMESPACE: &str = "Symfony\\Component\\ExpressionLanguage\\Node\\";
 
 impl Node {
     /// `new Node($nodes)`.
-    pub fn list(nodes: Vec<Node>) -> Self {
+    pub fn list(nodes: Vec<Self>) -> Self {
         Self::Node(nodes)
     }
 
@@ -139,7 +139,7 @@ impl Node {
     }
 
     /// `$node->nodes`, in upstream's order.
-    pub fn children(&self) -> Vec<&Node> {
+    pub fn children(&self) -> Vec<&Self> {
         match self {
             Self::Node(nodes) => nodes.iter().collect(),
             Self::Array(a) => a.nodes().iter().collect(),

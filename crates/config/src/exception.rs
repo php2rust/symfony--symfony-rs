@@ -39,7 +39,7 @@ pub fn loader_load_exception(
         // Include the previous exception, to help the user see what might
         // be the underlying cause; one trailing period is removed.
         let text = previous.get_message();
-        message.extend_from_slice(text.strip_suffix(b".").unwrap_or(text));
+        message.extend_from_slice(text.trim_suffix(b"."));
         message.extend_from_slice(b" in ");
         message.extend_from_slice(&resource);
         message.push(b' ');

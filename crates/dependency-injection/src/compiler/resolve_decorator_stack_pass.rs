@@ -217,8 +217,7 @@ impl CompilerPassInterface for ResolveDecoratorStackPass {
         container.set_definitions(
             resolved_definitions
                 .iter()
-                .map(|(id, d)| (id.to_string(), d.clone()))
-                .collect::<Vec<_>>(),
+                .map(|(id, d)| (id.to_string(), d.clone())),
         )
     }
 }

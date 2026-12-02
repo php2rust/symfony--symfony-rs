@@ -28,7 +28,7 @@ impl fmt::Display for InvalidArgumentException {
 impl std::error::Error for InvalidArgumentException {}
 
 /// Encapsulates an event's subject and arguments.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenericEvent<S, V> {
     event: Event,
     subject: S,

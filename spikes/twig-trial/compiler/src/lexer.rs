@@ -496,13 +496,14 @@ impl Lexer<'_> {
             Some(i)
         };
         let mut end = digits(0).unwrap_or(1);
-        let mut float = false;
-        if code.get(end) == Some(&b'.')
+        let mut float = if code.get(end) == Some(&b'.')
             && let Some(e) = digits(end + 1)
         {
             end = e;
-            float = true;
-        }
+            true
+        } else {
+            false
+        };
         if matches!(code.get(end), Some(b'e' | b'E')) {
             let sign = usize::from(matches!(code.get(end + 1), Some(b'+' | b'-')));
             if let Some(e) = digits(end + 1 + sign) {

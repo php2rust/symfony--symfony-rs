@@ -256,7 +256,7 @@ impl Filesystem {
             }
             let mode = php::fileperms(filename)
                 .filter(|&m| m != 0)
-                .unwrap_or(0o666 & !php::umask());
+                .unwrap_or_else(|| 0o666 & !php::umask());
             php::chmod(&tmp, mode);
             self.rename(&tmp, filename, true)
         })();

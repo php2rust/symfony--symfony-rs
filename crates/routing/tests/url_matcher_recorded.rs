@@ -81,7 +81,7 @@ impl RedirectableUrlMatcherInterface for Redirecting {
             Value::String(route.clone()),
             scheme.map_or(Value::Null, |s| Value::string(s.to_vec())),
         ]);
-        Ok([("_redirect", Value::Array(target))].into_iter().collect())
+        Ok(std::iter::once(("_redirect", Value::Array(target))).collect())
     }
 }
 

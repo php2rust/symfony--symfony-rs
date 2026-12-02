@@ -764,8 +764,7 @@ fn testGenerateForRouteWithInvalidOptionalParameterNonStrictWithLogger() -> Test
         ""
     );
     let records = logger.0.lock().map_err(|e| e.to_string())?;
-    let errors: Vec<_> = records.iter().filter(|r| r.0 == LogLevel::Error).collect();
-    assert_eq!(errors.len(), 1);
+    assert_eq!(records.iter().filter(|r| r.0 == LogLevel::Error).count(), 1);
     Ok(())
 }
 

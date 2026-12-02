@@ -13,7 +13,7 @@ use super::{LoaderInterface, LoaderResolverInterface};
 
 pub struct LoaderResolver {
     loaders: RwLock<Vec<Arc<dyn LoaderInterface>>>,
-    this: Weak<LoaderResolver>,
+    this: Weak<Self>,
 }
 
 impl LoaderResolver {

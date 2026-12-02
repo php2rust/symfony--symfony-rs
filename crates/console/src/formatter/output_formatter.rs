@@ -16,7 +16,7 @@ use super::output_formatter_style_stack::OutputFormatterStyleStack;
 use crate::exception::{ConsoleError, Result};
 use crate::helper::helper::Helper;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutputFormatter {
     decorated: bool,
     /// Names are lowercase, in the order first set.

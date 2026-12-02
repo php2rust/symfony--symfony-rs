@@ -106,7 +106,7 @@ impl Class {
     }
 
     /// `$this instanceof $class`, for the classes of this module.
-    pub fn is_a(&self, class: &Class) -> bool {
+    pub fn is_a(&self, class: &Self) -> bool {
         match class {
             Self::InvalidArgument => self.is_invalid_argument(),
             Self::Other { class, .. } => self.name() == class,

@@ -254,7 +254,7 @@ fn apply(c: &mut RouteCollection, step: &PhpArray) -> Result<Value, RoutingError
             Ok(Value::Null)
         }
         b"prefix" => {
-            let defaults: PhpArray = [("d", Value::string("v"))].into_iter().collect();
+            let defaults: PhpArray = std::iter::once(("d", Value::string("v"))).collect();
             c.add_prefix(&text(1), &defaults, &PhpArray::new())?;
             Ok(Value::Null)
         }

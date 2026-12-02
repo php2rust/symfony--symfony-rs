@@ -473,7 +473,7 @@ impl Reader<'_> {
         let class = d
             .class()
             .filter(|c| truthy(c))
-            .map(|c| self.text(c.strip_prefix('\\').unwrap_or(&c)));
+            .map(|c| self.text(c.trim_prefix('\\')));
         let factory_value = d.factory();
         let class = if let Some(class) = class {
             class

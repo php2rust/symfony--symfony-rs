@@ -151,7 +151,7 @@ impl FileLocatorInterface for MockLocator {
         Ok(self
             .answers
             .get(n)
-            .or(self.answers.last())
+            .or_else(|| self.answers.last())
             .cloned()
             .unwrap_or(Located::Path(Vec::new())))
     }

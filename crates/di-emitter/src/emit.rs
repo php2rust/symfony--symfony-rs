@@ -65,7 +65,7 @@ fn lit(s: &str) -> Literal {
 #[derive(Default)]
 struct Module {
     types: BTreeSet<String>,
-    children: BTreeMap<String, Module>,
+    children: BTreeMap<String, Self>,
 }
 
 impl Module {

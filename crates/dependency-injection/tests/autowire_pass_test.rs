@@ -1174,11 +1174,11 @@ fn testParentClassNotFoundThrowsException() {
     let rest = message
         .strip_prefix(expected)
         .unwrap_or_else(|| panic!("{message}"));
-    let rest = rest.strip_prefix('"').unwrap_or(rest);
+    let rest = rest.trim_prefix('"');
     let rest = rest
         .strip_prefix("Symfony\\Bug\\NotExistClass")
         .unwrap_or_else(|| panic!("{message}"));
-    let rest = rest.strip_prefix('"').unwrap_or(rest);
+    let rest = rest.trim_prefix('"');
     assert!(rest.starts_with(" not found"), "{message}");
 }
 

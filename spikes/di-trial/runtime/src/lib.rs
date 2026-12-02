@@ -34,7 +34,7 @@ pub enum Arg {
     /// A scalar, as `XmlUtils::phpize()` reads it.
     Value(Value),
     /// A PHP array whose values may hold services (`type="collection"`).
-    Array(Vec<(Option<Key>, Arg)>),
+    Array(Vec<(Option<Key>, Self)>),
     /// A service built before this one (a constructor argument).
     Service(Service),
     /// A service reference that resolved to `null`
@@ -46,7 +46,7 @@ pub enum Arg {
     /// `type="iterator"` (a resolved tagged iterator): services are
     /// `Closure` elements, built when the iterator is walked; other
     /// elements are plain values.
-    Iterator(Vec<(Option<Key>, Arg)>),
+    Iterator(Vec<(Option<Key>, Self)>),
     /// A reference to a `lazy="true"` service: PHP injects a lazy ghost
     /// that is built on first use.
     Lazy(ServiceClosure),
@@ -54,7 +54,7 @@ pub enum Arg {
     /// part of the trial).
     Env(&'static str),
     /// A string with `%env(...)%` parts inside it.
-    Concat(Vec<Arg>),
+    Concat(Vec<Self>),
     /// `type="constant"` (an enum case or class constant).
     Constant(&'static str),
 }

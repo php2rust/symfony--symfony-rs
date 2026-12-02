@@ -1031,15 +1031,12 @@ impl Block {
 
         let mut merge_node = false;
         let mut is_ref = None;
-        let mut merge_ref = None;
-        if is_merge_key {
-            merge_ref = match &value {
-                Some(v) if v.first() == Some(&b'&') => MERGE_REFERENCE
-                    .captures(utf8(v)?.as_bytes())
-                    .map(|c| c["ref"].to_vec()),
-                _ => None,
-            };
-        }
+        let merge_ref = match &value {
+            Some(v) if is_merge_key && v.first() == Some(&b'&') => MERGE_REFERENCE
+                .captures(utf8(v)?.as_bytes())
+                .map(|c| c["ref"].to_vec()),
+            _ => None,
+        };
         if is_merge_key && merge_ref.is_none() {
             merge_node = true;
             doc.allow_overwrite = true;
@@ -1311,7 +1308,7 @@ impl Block {
                 .filter(|&&n| n >= offset),
         );
 
-        let mut parser = Block::new(None, offset);
+        let mut parser = Self::new(None, offset);
         parser.total_number_of_lines = self.total_number_of_lines;
         parser.skipped_line_numbers = skipped_line_numbers;
         parser.refs_being_parsed.clone_from(&self.refs_being_parsed);

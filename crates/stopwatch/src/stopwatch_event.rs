@@ -151,7 +151,7 @@ impl StopwatchEvent {
             .periods
             .iter()
             .cloned()
-            .chain(running.collect::<Vec<_>>())
+            .chain(running)
             .fold(Number::Int(0), |total, period| {
                 total + period.get_duration()
             })

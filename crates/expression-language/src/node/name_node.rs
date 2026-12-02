@@ -9,7 +9,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use crate::compiler::Compiler;
 
 /// A variable.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NameNode {
     pub name: PhpString,
 }

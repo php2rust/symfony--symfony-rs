@@ -174,7 +174,8 @@ impl AbstractRecursivePass for ResolveParameterPlaceHoldersPass {
         if let Some(definition) = Definition::from_value(&value) {
             let bindings =
                 self.process_value(container, Value::Array(definition.bindings()), false)?;
-            definition.set_bindings(bindings.as_array().unwrap_or(&PhpArray::new()));
+            let empty = PhpArray::new();
+            definition.set_bindings(bindings.as_array().unwrap_or(&empty));
             let changes = definition.changes();
             let bag = container.get_parameter_bag();
             if changes.iter().any(|c| c == "class") {
@@ -208,8 +209,9 @@ impl AbstractRecursivePass for ResolveParameterPlaceHoldersPass {
             let keys = container
                 .get_parameter_bag()
                 .resolve_value(&Value::Array(array_keys(array)), &[])?;
+            let empty = PhpArray::new();
             return Ok(Value::Array(array_combine(
-                keys.as_array().unwrap_or(&PhpArray::new()),
+                keys.as_array().unwrap_or(&empty),
                 array,
             )));
         }

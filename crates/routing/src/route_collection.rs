@@ -152,7 +152,7 @@ impl RouteCollection {
 
     /// `addCollection()`: appends the routes of `collection`, replacing
     /// routes of the same names.
-    pub fn add_collection(&mut self, collection: RouteCollection) {
+    pub fn add_collection(&mut self, collection: Self) {
         // we need to remove all routes with the same names first because just replacing them
         // would not place the new route at the end of the merged array
         let order: Vec<PhpString> = collection
@@ -160,7 +160,7 @@ impl RouteCollection {
             .into_iter()
             .map(|(n, _)| n.clone())
             .collect();
-        let RouteCollection {
+        let Self {
             mut routes,
             mut aliases,
             #[cfg(feature = "config")]

@@ -150,7 +150,7 @@ impl Node {
     }
 
     /// `setPrototype(PrototypeNodeInterface $node)`.
-    pub fn set_prototype(&self, node: &Node) -> Result<(), Error> {
+    pub fn set_prototype(&self, node: &Self) -> Result<(), Error> {
         if !self.is_prototyped_array_node() {
             return Err(undefined_method(&self.class(), "setPrototype"));
         }
@@ -167,7 +167,7 @@ impl Node {
         self.with_prototyped("setPrototype", |d| d.prototype = Some(node))
     }
 
-    pub fn get_prototype(&self) -> Result<Node, Error> {
+    pub fn get_prototype(&self) -> Result<Self, Error> {
         self.with_prototyped("getPrototype", |d| d.prototype.clone())?
             .ok_or_else(uninitialized_prototype)
     }

@@ -630,8 +630,7 @@ impl ContentLoader {
             ];
         }
 
-        let mut definition = None;
-        if let Some(first) = get(&service, "0").and_then(Definition::from_value) {
+        let definition = if let Some(first) = get(&service, "0").and_then(Definition::from_value) {
             // array_shift(): the first element out, the int keys renumbered
             let mut rest = PhpArray::new();
             for (k, v) in service.iter().skip(1) {
@@ -643,8 +642,10 @@ impl ContentLoader {
                 }
             }
             service = rest;
-            definition = Some(first);
-        }
+            Some(first)
+        } else {
+            None
+        };
         let r#return = definition.is_some() || r#return;
 
         if isset(&service, "from_callable") {
@@ -1265,10 +1266,11 @@ impl ContentLoader {
                 };
 
                 let mut env_expr = Value::String(env_expr.clone());
-                match lock(fl.container())
+                // The container lock is released before the match.
+                let resolved = lock(fl.container())
                     .get_parameter_bag()
-                    .resolve_value(&env_expr, &[])
-                {
+                    .resolve_value(&env_expr, &[]);
+                match resolved {
                     Ok(resolved) => env_expr = resolved,
                     Err(e) if e.is(&ErrorKind::ParameterNotFound) => {}
                     Err(e) => return Err(cfg(e)),

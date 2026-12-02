@@ -332,15 +332,16 @@ pub fn session_start() -> SessionResult<bool> {
     let name = session_name();
     let module = Module::current();
     let mut id = super::session_id();
-    let mut from_cookie = false;
-    if !with_session(|s| s.id_given)
+    let mut from_cookie = if !with_session(|s| s.id_given)
         && use_cookies
         && let Some(cookie) = super::request_cookie(name.as_bytes())
         && !cookie.as_bytes().is_empty()
     {
         id = cookie;
-        from_cookie = true;
-    }
+        true
+    } else {
+        false
+    };
     if !module.open(path().as_bytes(), name.as_bytes())? {
         module.close()?;
         warn(

@@ -202,8 +202,8 @@ enum Type {
         name: String,
         nullable: bool,
     },
-    Union(Vec<Type>),
-    Intersection(Vec<Type>),
+    Union(Vec<Self>),
+    Intersection(Vec<Self>),
 }
 
 /// Splits `text` on `separator` outside parentheses.
@@ -379,8 +379,8 @@ fn strip_env_placeholders(value: &[u8], prefix: &[u8]) -> (Vec<u8>, usize) {
 
 /// `preg_match('/^%([^%\s]+)%$/', $value)`, for a value starting with `%`.
 fn is_whole_parameter(value: &[u8]) -> bool {
-    let body = value.strip_suffix(b"\n").unwrap_or(value);
-    let Some(inner) = body.strip_prefix(b"%").and_then(|b| b.strip_suffix(b"%")) else {
+    let body = value.trim_suffix(b"\n");
+    let Some(inner) = body.strip_circumfix(b"%", b"%") else {
         return false;
     };
     !inner.is_empty()

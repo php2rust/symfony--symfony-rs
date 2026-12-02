@@ -87,7 +87,7 @@ impl R {
 
     /// `['utf8' => $utf8]` as the options.
     pub fn utf8(mut self, utf8: bool) -> Self {
-        self.arguments.options = [("utf8", Value::Bool(utf8))].into_iter().collect();
+        self.arguments.options = std::iter::once(("utf8", Value::Bool(utf8))).collect();
         self
     }
 
@@ -1503,11 +1503,7 @@ pub fn testMappingwithAlias(get: GetUrlMatcher) -> TestResult {
     let alias = PhpArray::list([Value::string("conference"), Value::string("slug")]);
     expected.insert(
         Key::from_bytes(b"_route_mapping"),
-        Value::Array(
-            [("conferenceSlug", Value::Array(alias))]
-                .into_iter()
-                .collect(),
-        ),
+        Value::Array(std::iter::once(("conferenceSlug", Value::Array(alias))).collect()),
     );
     assert_equals_array(&expected, &matcher.match_path(b"/conference/vienna-2024")?);
     Ok(())
