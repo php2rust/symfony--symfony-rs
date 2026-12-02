@@ -47,6 +47,10 @@ php-value = { package = "php2rust-value", git = "https://github.com/php2rust/com
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
 php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
 php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "ef5903a32e4c895fc8ce210a7f713f05e75d02c6" }
+# Shared test helpers (recorded vectors, PHPUnit-style checks, locks); a
+# dev-dependency only, at a newer rev than the crates above: it depends on
+# no other compatibility-tools crate, so the two revs do not clash.
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "ccd44986cba39f3e277475cf3e906c87dbff5883" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 

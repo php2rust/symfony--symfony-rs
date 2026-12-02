@@ -966,6 +966,14 @@ name = "php2rust-symfony-deprecation-contracts"
 version = "0.1.0"
 
 [[package]]
+name = "php2rust-test-support"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=ccd44986cba39f3e277475cf3e906c87dbff5883#ccd44986cba39f3e277475cf3e906c87dbff5883"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "php2rust-value"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools?rev=ef5903a32e4c895fc8ce210a7f713f05e75d02c6#ef5903a32e4c895fc8ce210a7f713f05e75d02c6"
@@ -1330,6 +1338,7 @@ dependencies = [
  "php2rust-dom",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
+ "php2rust-test-support",
  "php2rust-value",
  "serde_json",
  "symfony-config",
@@ -1343,6 +1352,7 @@ dependencies = [
 name = "symfony-css-selector"
 version = "0.1.0"
 dependencies = [
+ "php2rust-test-support",
  "php2rust-value",
  "regex",
  "serde_json",
@@ -1423,6 +1433,7 @@ name = "symfony-finder"
 version = "0.1.0"
 dependencies = [
  "php2rust-regex",
+ "php2rust-test-support",
  "php2rust-value",
  "serde_json",
 ]
@@ -1436,6 +1447,7 @@ dependencies = [
  "getrandom",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
+ "php2rust-test-support",
  "php2rust-value",
  "serde",
  "serde_json",
@@ -1552,6 +1564,7 @@ name = "symfony-translation"
 version = "0.1.0"
 dependencies = [
  "php2rust-dom",
+ "php2rust-test-support",
  "php2rust-value",
  "serde_json",
  "symfony-config",

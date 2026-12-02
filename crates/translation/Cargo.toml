@@ -19,6 +19,7 @@ php-value = { workspace = true }
 symfony-config = { path = "../config" }
 
 [dev-dependencies]
+php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 symfony-finder = { path = "../finder" }

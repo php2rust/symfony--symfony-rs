@@ -9,35 +9,33 @@ pub mod fixture;
 
 use php_value::Value;
 use php_value::vectors::decode;
+use php2rust_test_support::vectors;
 use serde_json::Value as Json;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
-pub fn providers_json() -> Json {
-    serde_json::from_str(include_str!("../data/providers.json"))
+pub fn providers_json() -> &'static Json {
+    php2rust_test_support::vectors!("providers.json")
         .unwrap_or_else(|e| panic!("providers.json: {e}"))
 }
 
-pub fn php_json() -> Json {
-    serde_json::from_str(include_str!("../data/php.json"))
-        .unwrap_or_else(|e| panic!("php.json: {e}"))
+pub fn php_json() -> &'static Json {
+    php2rust_test_support::vectors!("php.json").unwrap_or_else(|e| panic!("php.json: {e}"))
 }
 
 /// The provider rows of `class::test`: (row name, arguments).
 pub fn provider(class: &str, test: &str) -> Vec<(String, Vec<Value>)> {
-    let json = providers_json();
-    json[class][test]["rows"]
-        .as_array()
-        .unwrap_or_else(|| panic!("no rows for {class}::{test}"))
-        .iter()
+    vectors::lookup(providers_json(), &[class, test, "rows"])
+        .and_then(vectors::named_rows)
+        .unwrap_or_else(|e| panic!("no rows for {class}::{test}: {e}"))
+        .into_iter()
         .map(|row| {
-            let name = row[0].as_str().unwrap_or_default().to_string();
-            let args = row[1].as_array().map_or_default(|args| {
-                args.iter()
-                    .map(|a| decode(a).unwrap_or_else(|e| panic!("{class}::{test}: {e}")))
-                    .collect()
-            });
-            (name, args)
+            let args = row
+                .args
+                .iter()
+                .map(|a| decode(a).unwrap_or_else(|e| panic!("{class}::{test}: {e}")))
+                .collect();
+            (row.name, args)
         })
         .collect()
 }

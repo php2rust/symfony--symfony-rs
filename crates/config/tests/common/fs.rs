@@ -161,30 +161,7 @@ pub fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
-/// The process's current directory, held by a test that moves around:
-/// the tests share the process. Dropping the guard moves back.
-pub struct CurrentDir {
-    previous: PathBuf,
-    _lock: std::sync::MutexGuard<'static, ()>,
-}
-
-impl CurrentDir {
-    /// Waits for the other tests that hold one, then remembers the
-    /// current directory.
-    pub fn hold() -> std::io::Result<Self> {
-        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let lock = LOCK
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        Ok(Self {
-            previous: std::env::current_dir()?,
-            _lock: lock,
-        })
-    }
-}
-
-impl Drop for CurrentDir {
-    fn drop(&mut self) {
-        let _ = std::env::set_current_dir(&self.previous);
-    }
-}
+/// The process's current directory, held by a test that moves around
+/// (`CurrentDir::hold()`): the tests share the process. Dropping the
+/// guard moves back.
+pub use php2rust_test_support::CurrentDir;
