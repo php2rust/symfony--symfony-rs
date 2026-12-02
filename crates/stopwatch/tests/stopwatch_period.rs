@@ -3,7 +3,6 @@
 //! PHPUnit's; each data provider is a loop over its rows.
 //!
 //! Upstream: symfony/stopwatch Tests/StopwatchPeriodTest.php
-#![allow(non_snake_case)]
 // 3.14 is upstream's test data, not an approximation of pi.
 #![allow(clippy::approx_constant)]
 

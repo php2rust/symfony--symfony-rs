@@ -8,7 +8,6 @@
 //! starting and stopping it.
 //!
 //! Upstream: symfony/stopwatch Tests/StopwatchTest.php
-#![allow(non_snake_case)]
 
 use std::{thread::sleep, time::Duration};
 
