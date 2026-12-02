@@ -105,6 +105,49 @@ derive_partial_eq_without_eq = "warn"  # derive Eq where it holds
 useless_let_if_seq = "warn"  # let x = if .. else ..
 or_fun_call = "warn"  # lazy defaults: or_else / unwrap_or_else
 use_self = "warn"  # Self inside impls
+# Nursery lints with no hits in this workspace (clippy 1.100).
+as_ptr_cast_mut = "warn"
+clear_with_drain = "warn"
+coerce_container_to_any = "warn"
+collection_is_never_read = "warn"
+debug_assert_with_mut_call = "warn"
+doc_link_code = "warn"
+equatable_if_let = "warn"
+fallible_impl_from = "warn"
+future_not_send = "warn"
+imprecise_flops = "warn"
+iter_on_empty_collections = "warn"
+iter_with_drain = "warn"
+large_stack_frames = "warn"
+needless_type_cast = "warn"
+non_send_fields_in_send_ty = "warn"
+path_buf_push_overwrite = "warn"
+read_zero_byte_vec = "warn"
+search_is_some = "warn"
+set_contains_or_insert = "warn"
+string_lit_as_bytes = "warn"
+suspicious_operation_groupings = "warn"
+trailing_empty_array = "warn"
+trait_duplication_in_bounds = "warn"
+transmute_undefined_repr = "warn"
+trivial_regex = "warn"
+type_repetition_in_bounds = "warn"
+uninhabited_references = "warn"
+unnecessary_struct_initialization = "warn"
+unused_peekable = "warn"
+unused_rounding = "warn"
+volatile_composites = "warn"
+while_float = "warn"
+# Nursery lints not enabled (hits with clippy 1.100 / reason):
+# clippy::empty_enums  # nursery, not enabled: 9 hits / config's uninhabited marker types; `!` is unstable
+# clippy::suboptimal_flops  # nursery, not enabled: 4 hits / mul_add rounds once, PHP's `a * b + c` rounds twice
+# clippy::needless_pass_by_ref_mut  # nursery, not enabled: 22 hits / PHP-shaped setters and listener signatures (&mut self, &mut Event) over interior mutability
+# clippy::literal_string_with_formatting_args  # nursery, not enabled: 29 hits / all false positives: PSR-3 and Symfony `{placeholder}` strings, shell `${VAR}`
+# clippy::significant_drop_tightening  # nursery, not enabled: 82 hits / mostly noise; moving lock releases is not worth the risk
+# clippy::too_long_first_doc_paragraph  # nursery, not enabled: 134 hits / doc prose churn; 82 are single long sentences ("Port of A.php, B.php, ...") needing rewording
+# clippy::redundant_pub_crate  # nursery, not enabled: 155 hits / noise: pub(crate) in private modules documents intent
+# clippy::option_if_let_else  # nursery, not enabled: 206 hits / over 200; map_or_else chains read worse than if let
+# clippy::missing_const_for_fn  # nursery, not enabled: 586 hits / over 200
 
 # Code organization
 # #dont-use-glob-imports
