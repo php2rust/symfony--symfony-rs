@@ -12,9 +12,10 @@
 
 use std::fmt::Write as _;
 
+use php_value::array::Key;
 use php_value::numeric::is_numeric;
 use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::{PhpArray, PhpString, Value};
 
 use super::{Dumper, DumperInterface, expression_text, to_php_string};
 use crate::alias::Alias;
@@ -825,8 +826,8 @@ fn encode(value: &[u8], compat: bool) -> String {
 /// character at `pos` and where the next one starts, or, for an invalid
 /// sequence, where decoding resumes.
 fn next_utf8_char(s: &[u8], pos: usize) -> std::result::Result<(char, usize), usize> {
-    let lead = |b: u8| b < 0x80 || (0xC2..=0xF4).contains(&b);
-    let trail = |b: u8| (0x80..=0xBF).contains(&b);
+    let lead = |b: u8| b < 0x80 || (0xc2..=0xf4).contains(&b);
+    let trail = |b: u8| (0x80..=0xbf).contains(&b);
     let avail = s.len() - pos;
     let c = s[pos];
     let decode = |cp: u32, len: usize| {
@@ -837,23 +838,23 @@ fn next_utf8_char(s: &[u8], pos: usize) -> std::result::Result<(char, usize), us
     if c < 0x80 {
         return Ok((char::from(c), pos + 1));
     }
-    if c < 0xC2 {
+    if c < 0xc2 {
         return Err(pos + 1);
     }
-    if c < 0xE0 {
+    if c < 0xe0 {
         if avail < 2 {
             return Err(pos + 1);
         }
         if !trail(s[pos + 1]) {
             return Err(pos + if lead(s[pos + 1]) { 1 } else { 2 });
         }
-        let cp = (u32::from(c & 0x1F) << 6) | u32::from(s[pos + 1] & 0x3F);
+        let cp = (u32::from(c & 0x1f) << 6) | u32::from(s[pos + 1] & 0x3f);
         if cp < 0x80 {
             return Err(pos + 2);
         }
         return decode(cp, 2);
     }
-    if c < 0xF0 {
+    if c < 0xf0 {
         if avail < 3 || !trail(s[pos + 1]) || !trail(s[pos + 2]) {
             return Err(if avail < 2 || lead(s[pos + 1]) {
                 pos + 1
@@ -863,15 +864,15 @@ fn next_utf8_char(s: &[u8], pos: usize) -> std::result::Result<(char, usize), us
                 pos + 3
             });
         }
-        let cp = (u32::from(c & 0x0F) << 12)
-            | (u32::from(s[pos + 1] & 0x3F) << 6)
-            | u32::from(s[pos + 2] & 0x3F);
-        if cp < 0x800 || (0xD800..=0xDFFF).contains(&cp) {
+        let cp = (u32::from(c & 0x0f) << 12)
+            | (u32::from(s[pos + 1] & 0x3f) << 6)
+            | u32::from(s[pos + 2] & 0x3f);
+        if cp < 0x800 || (0xd800..=0xdfff).contains(&cp) {
             return Err(pos + 3);
         }
         return decode(cp, 3);
     }
-    if c < 0xF5 {
+    if c < 0xf5 {
         if avail < 4 || !trail(s[pos + 1]) || !trail(s[pos + 2]) || !trail(s[pos + 3]) {
             return Err(if avail < 2 || lead(s[pos + 1]) {
                 pos + 1
@@ -884,10 +885,10 @@ fn next_utf8_char(s: &[u8], pos: usize) -> std::result::Result<(char, usize), us
             });
         }
         let cp = (u32::from(c & 0x07) << 18)
-            | (u32::from(s[pos + 1] & 0x3F) << 12)
-            | (u32::from(s[pos + 2] & 0x3F) << 6)
-            | u32::from(s[pos + 3] & 0x3F);
-        if !(0x1_0000..=0x10_FFFF).contains(&cp) {
+            | (u32::from(s[pos + 1] & 0x3f) << 12)
+            | (u32::from(s[pos + 2] & 0x3f) << 6)
+            | u32::from(s[pos + 3] & 0x3f);
+        if !(0x1_0000..=0x10_ffff).contains(&cp) {
             return Err(pos + 4);
         }
         return decode(cp, 4);

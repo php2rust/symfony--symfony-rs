@@ -10,10 +10,10 @@
 use std::sync::Arc;
 
 use super::split_all;
-use crate::{
-    ip_utils, request::Request, request_matcher_interface::RequestMatcherInterface,
-    streamed_response::Throwable,
-};
+use crate::ip_utils;
+use crate::request::Request;
+use crate::request_matcher_interface::RequestMatcherInterface;
+use crate::streamed_response::Throwable;
 
 /// `new IpsRequestMatcher($ips)`; a string is a list of one.
 #[derive(Debug, Clone)]

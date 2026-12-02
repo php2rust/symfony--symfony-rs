@@ -9,11 +9,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use crate::{
-    clock_interface::{ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput},
-    date_point::DatePoint,
-    php::{DateError, DateTimeImmutable, DateTimeZone},
+use crate::clock_interface::{
+    ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput,
 };
+use crate::date_point::DatePoint;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone};
 
 /// The `\DateTimeImmutable|string $now` argument.
 #[derive(Debug, Clone)]

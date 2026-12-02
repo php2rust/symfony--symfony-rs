@@ -15,22 +15,22 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, compare::loose_equals, php_array};
-use symfony_http_foundation::{
-    exception::Error,
-    file_bag::FileBag,
-    header_bag::HeaderBag,
-    input_bag::InputBag,
-    ip_utils,
-    parameter_bag::ParameterBag,
-    php::{Globals, Stream, set_globals, with_globals},
-    request::{Content, ContentValue, Create, Duplicate, Parameters, Request},
-    server_bag::ServerBag,
-    session::{
-        Session, session_interface::SessionInterface,
-        storage::mock_array_session_storage::MockArraySessionStorage,
-    },
+use php_value::compare::loose_equals;
+use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::file_bag::FileBag;
+use symfony_http_foundation::header_bag::HeaderBag;
+use symfony_http_foundation::input_bag::InputBag;
+use symfony_http_foundation::ip_utils;
+use symfony_http_foundation::parameter_bag::ParameterBag;
+use symfony_http_foundation::php::{Globals, Stream, set_globals, with_globals};
+use symfony_http_foundation::request::{
+    Content, ContentValue, Create, Duplicate, Parameters, Request,
 };
+use symfony_http_foundation::server_bag::ServerBag;
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -4183,6 +4183,10 @@ fn testDirectPropertyWriteIsDeprecated() {
 /// `createFromGlobals()` go through the factory, and `setFactory(null)`
 /// restores `new static(...)`.
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "the factory callable is shared, as a PHP closure is"
+)]
 fn factory_creates_the_request() -> TestResult {
     let _t = TearDown;
     Request::set_factory(Some(std::rc::Rc::new(|parameters: Parameters| {

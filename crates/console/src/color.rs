@@ -4,10 +4,8 @@
 //!
 //! Upstream: symfony/console Color.php
 
-use crate::{
-    exception::{ConsoleError, Result},
-    terminal::Terminal,
-};
+use crate::exception::{ConsoleError, Result};
+use crate::terminal::Terminal;
 
 const COLORS: [(&str, u8); 9] = [
     ("black", 0),

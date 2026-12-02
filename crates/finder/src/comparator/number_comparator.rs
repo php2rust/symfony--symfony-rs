@@ -5,12 +5,14 @@
 //!
 //! Upstream: symfony/finder Comparator/NumberComparator.php
 
-use std::{ops::Deref, sync::LazyLock};
+use std::ops::Deref;
+use std::sync::LazyLock;
 
 use php_value::numeric::{float_to_string, is_numeric, string_to_float, string_to_int};
 
 use super::Comparator;
-use crate::{exception::Error, pcre::Pcre};
+use crate::exception::Error;
+use crate::pcre::Pcre;
 
 static TEST: LazyLock<Option<Pcre>> =
     LazyLock::new(|| Pcre::new(br"#^\s*(==|!=|[<>]=?)?\s*([0-9\.]+)\s*([kmg]i?)?\s*$#i").ok());

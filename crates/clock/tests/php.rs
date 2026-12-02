@@ -13,10 +13,8 @@
 #![allow(clippy::expect_used)]
 
 use serde_json::{Value, json};
-use symfony_clock::{
-    DatePoint, MockClock, Seconds,
-    php::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse},
-};
+use symfony_clock::php::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse};
+use symfony_clock::{DatePoint, MockClock, Seconds};
 
 const F: &str = "Y-m-d H:i:s.u P e T I";
 

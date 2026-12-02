@@ -21,27 +21,21 @@
 //!
 //! Upstream: symfony/routing Generator/UrlGenerator.php Generator/UrlGeneratorInterface.php Generator/ConfigurableRequirementsInterface.php
 
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use php_pcre::{Pcre, PcreError};
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    compare::loose_equals,
-    numeric::float_to_string,
-    url::{QueryEncoding, http_build_query_with, rawurlencode},
-};
+use php_value::compare::loose_equals;
+use php_value::numeric::float_to_string;
+use php_value::url::{QueryEncoding, http_build_query_with, rawurlencode};
+use php_value::{Key, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 
-use crate::{
-    exception::{Class, Error, concat},
-    php::{get, isset, key_bytes, string_argument, truthy},
-    request_context::RequestContext,
-    route::Route,
-    route_collection::RouteCollection,
-};
+use crate::exception::{Class, Error, concat};
+use crate::php::{get, isset, key_bytes, string_argument, truthy};
+use crate::request_context::RequestContext;
+use crate::route::Route;
+use crate::route_collection::RouteCollection;
 
 /// `UrlGeneratorInterface`'s reference types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

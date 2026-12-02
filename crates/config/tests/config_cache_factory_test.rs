@@ -4,13 +4,15 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
-use common::{TestResult, cache::set_up, fs::unlink};
+use common::TestResult;
+use common::cache::set_up;
+use common::fs::unlink;
 use symfony_config::{
     ConfigCacheFactory, ConfigCacheFactoryInterface, ConfigCacheInterface,
     ResourceCheckerConfigCacheFactory,
 };
+
+use crate::common;
 
 #[test]
 fn cache_calls_the_callable_only_when_stale() -> TestResult {

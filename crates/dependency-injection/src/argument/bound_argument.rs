@@ -7,7 +7,8 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use crate::object::{ObjectData, Shared};
 

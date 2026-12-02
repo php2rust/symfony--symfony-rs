@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/UnaryNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
 use php_value::Value;
 use symfony_expression_language::node::{Node, UnaryNode};
+
+use crate::common;
 
 fn u(operator: &str, value: impl Into<Value>) -> Node {
     Node::Unary(UnaryNode::new(operator, c(value)))

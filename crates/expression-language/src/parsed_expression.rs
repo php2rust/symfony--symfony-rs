@@ -8,7 +8,8 @@ use std::fmt;
 
 use php_value::PhpString;
 
-use crate::{expression::Expression, node::Node};
+use crate::expression::Expression;
+use crate::node::Node;
 
 /// An expression and its nodes.
 #[derive(Debug, Clone, PartialEq)]

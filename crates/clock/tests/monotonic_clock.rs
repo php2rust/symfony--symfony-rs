@@ -7,15 +7,11 @@
 //!
 //! Upstream: symfony/clock Tests/MonotonicClockTest.php
 
-use std::{
-    thread::sleep,
-    time::{Duration, SystemTime, UNIX_EPOCH},
-};
+use std::thread::sleep;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use symfony_clock::{
-    MonotonicClock,
-    php::{DateTimeZone, date_default_timezone_get},
-};
+use symfony_clock::MonotonicClock;
+use symfony_clock::php::{DateTimeZone, date_default_timezone_get};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

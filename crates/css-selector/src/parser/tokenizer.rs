@@ -87,32 +87,67 @@ impl TokenizerPatterns {
         Self
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_new_line_escape_pattern(&self) -> &'static Regex {
         &patterns().new_line_escape
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_simple_escape_pattern(&self) -> &'static Regex {
         &patterns().simple_escape
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_unicode_escape_pattern(&self) -> &'static Regex {
         &patterns().unicode_escape
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_identifier_pattern(&self) -> &'static Regex {
         &patterns().identifier
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_hash_pattern(&self) -> &'static Regex {
         &patterns().hash
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_number_pattern(&self) -> &'static Regex {
         &patterns().number
     }
 
     /// For `'` or `"`; `None` for anything else (upstream only asks for
     /// those two).
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_quoted_string_pattern(&self, quote: &[u8]) -> Option<&'static Regex> {
         match quote {
             b"'" => Some(&patterns().quoted_single),
@@ -142,6 +177,10 @@ impl TokenizerEscaping {
         Self { patterns }
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn escape_unicode(&self, value: &[u8]) -> Vec<u8> {
         let value = self.replace_unicode_sequences(value);
         self.patterns
@@ -150,6 +189,10 @@ impl TokenizerEscaping {
             .into_owned()
     }
 
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn escape_unicode_and_new_line(&self, value: &[u8]) -> Vec<u8> {
         let value = self
             .patterns
@@ -181,12 +224,12 @@ impl TokenizerEscaping {
                 if c < 0x80 {
                     vec![c as u8]
                 } else if c < 0x800 {
-                    vec![0xC0 | (c >> 6) as u8, 0x80 | (c & 0x3F) as u8]
+                    vec![0xc0 | (c >> 6) as u8, 0x80 | (c & 0x3f) as u8]
                 } else if c < 0x10000 {
                     vec![
-                        0xE0 | (c >> 12) as u8,
-                        0x80 | ((c >> 6) & 0x3F) as u8,
-                        0x80 | (c & 0x3F) as u8,
+                        0xe0 | (c >> 12) as u8,
+                        0x80 | ((c >> 6) & 0x3f) as u8,
+                        0x80 | (c & 0x3f) as u8,
                     ]
                 } else {
                     Vec::new()

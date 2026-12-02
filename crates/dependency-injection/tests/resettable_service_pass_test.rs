@@ -13,17 +13,18 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResettableServicePassTest.php
 
-use crate::support;
-
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType, ResettableServicePass};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
+
+use crate::support;
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const SERVICES_RESETTER: &str =

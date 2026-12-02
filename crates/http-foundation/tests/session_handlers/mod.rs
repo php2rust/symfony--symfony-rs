@@ -10,19 +10,15 @@
 //! Upstream: symfony/http-foundation Tests/Fixtures/BareSessionHandler.php
 #![allow(dead_code)]
 
-use std::{
-    collections::VecDeque,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    session::storage::handler::{
-        HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-        marshaller_interface::MarshallerInterface,
-    },
-    streamed_response::Throwable,
+use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
+use symfony_http_foundation::streamed_response::Throwable;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 

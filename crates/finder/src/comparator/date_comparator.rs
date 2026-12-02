@@ -7,14 +7,14 @@
 //!
 //! Upstream: symfony/finder Comparator/DateComparator.php
 
-use std::{
-    ops::Deref,
-    sync::LazyLock,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::ops::Deref;
+use std::sync::LazyLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::Comparator;
-use crate::{date, exception::Error, pcre::Pcre};
+use crate::date;
+use crate::exception::Error;
+use crate::pcre::Pcre;
 
 static TEST: LazyLock<Option<Pcre>> = LazyLock::new(|| {
     Pcre::new(br"#^\s*(==|!=|[<>]=?|after|since|before|until)?\s*(.+?)\s*$#i").ok()

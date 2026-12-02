@@ -13,19 +13,17 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use std::fs;
 
-use common::{
-    TestResult,
-    fixture::{
-        assert_iterator, can_symlink, infos, remove_dir, symlink, temp_root, touch, upstream_tests,
-    },
-    provider, string, strings,
+use common::fixture::{
+    assert_iterator, can_symlink, infos, remove_dir, symlink, temp_root, touch, upstream_tests,
 };
+use common::{TestResult, provider, string, strings};
 use php_value::Value;
-use symfony_finder::{Finder, iterator::VcsIgnoredFilterIterator};
+use symfony_finder::Finder;
+use symfony_finder::iterator::VcsIgnoredFilterIterator;
+
+use crate::common;
 
 struct TmpDir(String);
 

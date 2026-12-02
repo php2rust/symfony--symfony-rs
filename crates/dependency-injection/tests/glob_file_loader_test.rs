@@ -9,8 +9,6 @@
 //! Upstream: symfony/dependency-injection Tests/Loader/GlobFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::unnecessary_literal_bound)]
 
-use crate::loader_support;
-
 use std::sync::{Arc, Weak};
 
 use php_value::{PhpArray, Value};
@@ -19,6 +17,8 @@ use symfony_config::resource::GlobResource;
 use symfony_config::{Error, FileLocator};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::{GlobFileLoader, shared};
+
+use crate::loader_support;
 
 /// A loader that supports everything and loads nothing.
 struct NullLoader(Loader);

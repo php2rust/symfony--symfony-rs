@@ -11,27 +11,28 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
-use symfony_console::{
-    ConsoleError,
-    attribute::as_command::AsCommand,
-    command::command::{Command, CommandHandler},
-    completion::{completion_input::CompletionInput, suggestion::CompletionSuggestions},
-    formatter::output_formatter::OutputFormatter,
-    helper::{formatter_helper::FormatterHelper, table::Row, table_cell::Cell},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::{InputArgument, OPTIONAL},
-    },
-    output::output::OutputInterface,
-    php::compare_strings,
-    style::symfony_style::SymfonyStyle,
-};
+use symfony_console::ConsoleError;
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::table::Row;
+use symfony_console::helper::table_cell::Cell;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
+use symfony_console::output::output::OutputInterface;
+use symfony_console::php::compare_strings;
+use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{
     SharedGlobals, basename, console_error, dirname, get_dotenv_path, is_file, lock, value_string,
 };
-use crate::{dotenv::Dotenv, globals::Globals, local_php};
+use crate::dotenv::Dotenv;
+use crate::globals::Globals;
+use crate::local_php;
 
 type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 

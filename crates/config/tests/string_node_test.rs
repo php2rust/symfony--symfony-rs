@@ -3,11 +3,12 @@
 //!
 //! Upstream: symfony/config Tests/Definition/StringNodeTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_class};
 use php_value::{PhpArray, Value, php_array};
-use symfony_config::{Class, definition::StringNode};
+use symfony_config::Class;
+use symfony_config::definition::StringNode;
+
+use crate::common;
 
 #[test]
 fn testNormalize() -> TestResult {

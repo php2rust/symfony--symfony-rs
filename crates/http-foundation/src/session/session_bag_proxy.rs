@@ -11,19 +11,17 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionBagProxy.php
 
-use std::{
-    any::Any,
-    fmt,
-    sync::{
-        Arc, Mutex, PoisonError,
-        atomic::{AtomicI64, Ordering},
-    },
-};
+use std::any::Any;
+use std::fmt;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Value;
 
-use super::{Data, UsageReporter, session_bag_interface::SessionBagInterface};
-use crate::{exception::Result, php::Reference};
+use super::session_bag_interface::SessionBagInterface;
+use super::{Data, UsageReporter};
+use crate::exception::Result;
+use crate::php::Reference;
 
 /// `SessionBagProxy::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Session\\SessionBagProxy";

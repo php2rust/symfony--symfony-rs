@@ -11,7 +11,10 @@
 use php_value::{PhpArray, Value};
 
 use super::{ConstantNode, Node, is_hash};
-use crate::{compiler::Compiler, expression_function::Functions, php, syntax_error::Error};
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::php;
+use crate::syntax_error::Error;
 
 /// An array literal (`[a, b]`, `{k: v}`), or a list of arguments.
 #[derive(Debug, Clone, PartialEq)]

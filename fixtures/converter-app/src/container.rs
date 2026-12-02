@@ -17,21 +17,19 @@ use php_value::{PhpArray, PhpObject, PhpString, Value};
 use psr_container::{ContainerInterface, Throwable};
 use symfony_http_kernel::container_controller_resolver::DependencyInjectionContainer;
 
-use crate::{
-    app::{
-        error_subscriber::ErrorSubscriber,
-        greet_controller::{self, GreetController},
-        greeter::Greeter,
-        visit_counter::VisitCounter,
-    },
-    runtime::{
-        NotPorted,
-        framework_bundle::{REDIRECT_CONTROLLER, RedirectController},
-    },
-};
+use crate::app::error_subscriber::ErrorSubscriber;
+use crate::app::greet_controller::{self, GreetController};
+use crate::app::greeter::Greeter;
+use crate::app::visit_counter::VisitCounter;
+use crate::runtime::NotPorted;
+use crate::runtime::framework_bundle::{REDIRECT_CONTROLLER, RedirectController};
 
 /// `%app.greeting%`, `%app.max_length%`, `%app.tags%` (config/services.yaml).
 #[derive(Debug)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "field names mirror upstream's names"
+)]
 pub struct Parameters {
     pub app_greeting: PhpString,
     pub app_max_length: i64,
@@ -65,6 +63,10 @@ impl Container {
 
     /// `Fixture\EventSubscriber\ErrorSubscriber`: stateless, so
     /// application-scoped; added to the dispatcher when the kernel is built.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn error_subscriber(&self) -> ErrorSubscriber {
         ErrorSubscriber
     }

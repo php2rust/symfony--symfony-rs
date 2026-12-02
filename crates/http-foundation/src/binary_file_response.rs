@@ -23,31 +23,23 @@
 //!
 //! Upstream: symfony/http-foundation BinaryFileResponse.php
 
-use std::{
-    fmt,
-    io::Read,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-};
+use std::fmt;
+use std::io::Read;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{
-    PhpString, Value, clock,
-    datetime::{DateTimeImmutable, TimeZone},
-    url::rawurlencode,
-};
+use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php_value::url::rawurlencode;
+use php_value::{PhpString, Value, clock};
 
-use crate::{
-    exception::{Class, Error, Result},
-    file::{File, FileLike},
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    header_utils,
-    php::{Stream, with_output},
-    request::Request,
-    response::Response,
-    streamed_response::{Throwable, echo},
-};
+use crate::exception::{Class, Error, Result};
+use crate::file::{File, FileLike};
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::header_utils;
+use crate::php::{Stream, with_output};
+use crate::request::Request;
+use crate::response::Response;
+use crate::streamed_response::{Throwable, echo};
 
 /// `BinaryFileResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\BinaryFileResponse";
@@ -176,6 +168,10 @@ impl BinaryFile {
 /// `FileException` for a file that cannot be read, and
 /// `\InvalidArgumentException` for a status code or disposition that is
 /// not valid.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
     file: FileArgument,
     status: i64,
@@ -217,6 +213,10 @@ impl Response {
 
     /// `setFile($file, $contentDisposition, $autoEtag,
     /// $autoLastModified)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn set_file(
         &mut self,
         file: FileArgument,

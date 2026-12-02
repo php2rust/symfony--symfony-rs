@@ -23,7 +23,8 @@
 //!
 //! Upstream: none
 
-use std::{io::Write, path::PathBuf};
+use std::io::Write;
+use std::path::PathBuf;
 
 /// A path as bytes.
 pub use php_value::path::from_os_string as os_bytes;

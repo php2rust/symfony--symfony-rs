@@ -6,12 +6,10 @@
 //!
 //! Upstream: symfony/config Definition/Builder/StringNodeDefinition.php
 
-use crate::definition::{
-    base_node::{BASE_NODE, Node},
-    builder::node_definition::{Def, Definition, class},
-    exception::Error,
-    string_node::StringNode,
-};
+use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::exception::Error;
+use crate::definition::string_node::StringNode;
 
 /// `StringNodeDefinition`.
 pub type StringNodeDefinition<P = ()> = Definition<class::String, P>;

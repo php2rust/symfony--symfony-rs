@@ -17,32 +17,29 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, PhpString, Value, object::GenericObject, php_array};
+use php_value::object::GenericObject;
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, EventObject, Listener};
-use symfony_http_foundation::{
-    header_bag::ResponseHeaderBag,
-    php::{Globals, OutputCall, set_globals, with_output},
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
-    streamed_response::{self, CallbackOrChunks},
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
+use symfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
 };
-use symfony_http_kernel::{
-    controller::{
-        ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-        Parameter, ResponseHandle,
-    },
-    event::{
-        ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent,
-        RequestEvent, ResponseEvent, TerminateEvent, ViewEvent,
-    },
-    exception::{
-        HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of, same,
-    },
-    http_kernel::{
-        HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options, TerminableInterface,
-        same_kernel,
-    },
+use symfony_http_kernel::event::{
+    ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, RequestEvent,
+    ResponseEvent, TerminateEvent, ViewEvent,
+};
+use symfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of, same,
+};
+use symfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options, TerminableInterface,
+    same_kernel,
 };
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -730,7 +727,7 @@ fn testTerminateWithExceptionSendsHeadersUnlessAlreadySent() {
         let response = response_with("boo", 500);
 
         let dispatcher = Arc::new(EventDispatcher::new());
-        let set = response.clone();
+        let set = response;
         listen(
             &dispatcher,
             KernelEvents::EXCEPTION,

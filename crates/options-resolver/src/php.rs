@@ -12,13 +12,12 @@
 //!
 //! Upstream: none
 
-use std::{cmp::Ordering, sync::Arc};
+use std::cmp::Ordering;
+use std::sync::Arc;
 
-use php_value::{
-    Key, PhpArray, PhpObject, PhpString, Value,
-    numeric::{float_to_string, is_numeric, string_to_float},
-    object::EnumCase,
-};
+use php_value::numeric::{float_to_string, is_numeric, string_to_float};
+use php_value::object::EnumCase;
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 /// A PHP resource (`fopen()`'s stream). An `Object` only because
 /// `php_value::Value` has no resource variant; [`is_object`] is false for

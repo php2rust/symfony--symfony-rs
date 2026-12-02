@@ -9,16 +9,15 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{PhpArray, Value, php_array, vectors::phpunit_equals};
-use symfony_config::{
-    Class, Error,
-    definition::builder::{
-        ArrayNodeDefinition, ExprBuilder, NodeBuilder, TreeBuilder, VariableNodeDefinition,
-    },
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::definition::builder::{
+    ArrayNodeDefinition, ExprBuilder, NodeBuilder, TreeBuilder, VariableNodeDefinition,
 };
+use symfony_config::{Class, Error};
+
+use crate::common;
 
 type Key = VariableNodeDefinition<NodeBuilder<ArrayNodeDefinition<TreeBuilder>>>;
 

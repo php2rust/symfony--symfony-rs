@@ -14,14 +14,12 @@
 
 use std::fmt;
 
-use php_value::{
-    PhpString,
-    clock::time,
-    dateparse::strtotime,
-    datetime::{DateTimeImmutable, gmdate},
-    numeric::{Number, numeric_value, string_to_int},
-    url::{rawurlencode, urldecode},
-};
+use php_value::PhpString;
+use php_value::clock::time;
+use php_value::dateparse::strtotime;
+use php_value::datetime::{DateTimeImmutable, gmdate};
+use php_value::numeric::{Number, numeric_value, string_to_int};
+use php_value::url::{rawurlencode, urldecode};
 
 use crate::exception::{Class, Error, Result};
 
@@ -86,6 +84,10 @@ impl From<DateTimeImmutable> for Expire {
 
 /// The constructor's arguments after the name, with PHP's defaults.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Options {
     pub value: Option<PhpString>,
     pub expire: Expire,
@@ -475,8 +477,8 @@ impl Cookie {
                     b'\t' => encoded.extend_from_slice(b"%09"),
                     b'\r' => encoded.extend_from_slice(b"%0D"),
                     b'\n' => encoded.extend_from_slice(b"%0A"),
-                    0x0B => encoded.extend_from_slice(b"%0B"),
-                    0x0C => encoded.extend_from_slice(b"%0C"),
+                    0x0b => encoded.extend_from_slice(b"%0B"),
+                    0x0c => encoded.extend_from_slice(b"%0C"),
                     other => encoded.push(other),
                 }
             }

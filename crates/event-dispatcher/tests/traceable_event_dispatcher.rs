@@ -6,16 +6,15 @@
 //!
 //! Upstream: symfony/event-dispatcher Tests/Debug/TraceableEventDispatcherTest.php
 
-use std::sync::{
-    Arc, Mutex, OnceLock,
-    atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst},
-};
+use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
+use symfony_event_dispatcher::debug::{ListenerInfo, Options, TraceableEventDispatcher};
 use symfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
     EventObject, EventSubscriber, Listener, Subscription, Throwable, UndefinedMethod,
-    debug::{ListenerInfo, Options, TraceableEventDispatcher},
 };
 use symfony_stopwatch::Stopwatch;
 
@@ -435,7 +434,7 @@ fn testDispatchNested() -> TestResult {
     let r#loop = Arc::new(AtomicUsize::new(1));
     let dispatched_events = Arc::new(AtomicUsize::new(0));
     let listener1 = {
-        let (d, r#loop) = (Arc::downgrade(&dispatcher), r#loop.clone());
+        let (d, r#loop) = (Arc::downgrade(&dispatcher), r#loop);
         Listener::closure(move |_, _, _| {
             if r#loop.fetch_add(1, SeqCst) + 1 == 2
                 && let Some(d) = d.upgrade()

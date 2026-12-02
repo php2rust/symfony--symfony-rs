@@ -25,16 +25,12 @@ use php_dom::{
     Document, ErrorLevel, LibxmlError, LoadError, LoadOptions, NodeId, NodeType, Refusal,
     libxml_use_internal_errors, load_xml, schema_validate_source,
 };
-use php_value::{
-    Key, Number, PhpArray, PhpString, Value,
-    numeric::{hexdec, is_numeric, string_to_float, string_to_int},
-};
+use php_value::numeric::{hexdec, is_numeric, string_to_float, string_to_int};
+use php_value::{Key, Number, PhpArray, PhpString, Value};
 
 use super::exception::{invalid_xml, xml_parsing};
-use crate::{
-    Class, Error,
-    php::{bindec, ctype_digit, decoct, intval_octal, trim, truthy},
-};
+use crate::php::{bindec, ctype_digit, decoct, intval_octal, trim, truthy};
+use crate::{Class, Error};
 
 /// A validation callable: `$schemaOrCallable($dom, $internalErrors)`. It
 /// receives the document, the caller's `libxml_use_internal_errors()`

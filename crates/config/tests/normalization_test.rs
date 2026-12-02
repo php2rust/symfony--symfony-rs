@@ -7,14 +7,12 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use common::{TestResult, expect_exception};
 use php_value::{PhpArray, Value, php_array};
-use symfony_config::{
-    Class, Node,
-    definition::builder::{TreeBuilder, class},
-};
+use symfony_config::definition::builder::{TreeBuilder, class};
+use symfony_config::{Class, Node};
+
+use crate::common;
 
 fn array(a: PhpArray) -> Value {
     Value::Array(a)

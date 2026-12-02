@@ -6,11 +6,9 @@
 
 use base64::Engine as _;
 use serde_json::Value;
-use symfony_http_foundation::{
-    cookies::Cookies,
-    form_fields,
-    query::{Query, QueryValue},
-};
+use symfony_http_foundation::cookies::Cookies;
+use symfony_http_foundation::form_fields;
+use symfony_http_foundation::query::{Query, QueryValue};
 
 /// A parsed value: text, or an array of `(key, value)` in order. Bytes
 /// that are not UTF-8 are replaced, as the Rust API stores them.

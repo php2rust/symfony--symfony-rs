@@ -9,13 +9,11 @@
 
 use php_value::{Key, Value};
 
-use crate::{
-    exception::{Class, Error},
-    options_resolver::{
-        AllowedValues, Deprecation, NestedClosure, OptionClosure, OptionsResolver, State,
-    },
-    php::key_bytes,
+use crate::exception::{Class, Error};
+use crate::options_resolver::{
+    AllowedValues, Deprecation, NestedClosure, OptionClosure, OptionsResolver, State,
 };
+use crate::php::key_bytes;
 
 /// Reads an option's definition from a resolver.
 #[derive(Debug)]

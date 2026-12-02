@@ -21,12 +21,11 @@
 
 use std::path::PathBuf;
 
-use php_value::{Key, PhpArray, PhpString, Value, path::from_path, vectors};
+use php_value::path::from_path;
+use php_value::{Key, PhpArray, PhpString, Value, vectors};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    php::is_uploaded_file,
-    sapi::{self, CgiRequest, Ini, Sapi, SetCookie},
-};
+use symfony_http_foundation::php::is_uploaded_file;
+use symfony_http_foundation::sapi::{self, CgiRequest, Ini, Sapi, SetCookie};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

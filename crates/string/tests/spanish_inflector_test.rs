@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/string Tests/Inflector/SpanishInflectorTest.php
 
-use crate::common;
-
 use common::{Arg, provider};
 use symfony_string::{Inflector, SpanishInflector};
+
+use crate::common;
 
 const PROVIDERS: &str = include_str!("data/spanish_inflector_test.json");
 

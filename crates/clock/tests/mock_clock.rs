@@ -12,13 +12,12 @@
 //!
 //! Upstream: symfony/clock Tests/MockClockTest.php
 
-use std::{thread::sleep, time::Duration};
+use std::thread::sleep;
+use std::time::Duration;
 
-use symfony_clock::{
-    MockClock, Seconds,
-    php::{DateError, DateTimeImmutable, DateTimeZone},
-    test::ClockSensitiveTrait,
-};
+use symfony_clock::php::{DateError, DateTimeImmutable, DateTimeZone};
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_clock::{MockClock, Seconds};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

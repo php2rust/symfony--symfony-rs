@@ -6,19 +6,17 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php
 
-use crate::session_handlers;
-
 use std::sync::Arc;
 
 use php_value::{PhpString, Value};
 use session_handlers::{MockHandler, MockMarshaller, TestResult};
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    session::storage::handler::{
-        SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-        marshalling_session_handler::MarshallingSessionHandler,
-    },
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
+
+use crate::session_handlers;
 
 /// `setUp()`: `createMock(AbstractSessionHandler::class)`.
 fn set_up() -> Arc<MockHandler> {

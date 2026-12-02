@@ -9,17 +9,14 @@
 
 use php_value::Value;
 
-use crate::definition::{
-    base_node::{BASE_NODE, Node},
-    builder::{
-        boolean_node_definition, enum_node_definition, float_node_definition,
-        integer_node_definition,
-        node_definition::{Builtin, Def, Definition, class},
-        scalar_node_definition, string_node_definition,
-    },
-    exception::Error,
-    variable_node::VariableNode,
+use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::node_definition::{Builtin, Def, Definition, class};
+use crate::definition::builder::{
+    boolean_node_definition, enum_node_definition, float_node_definition, integer_node_definition,
+    scalar_node_definition, string_node_definition,
 };
+use crate::definition::exception::Error;
+use crate::definition::variable_node::VariableNode;
 
 /// `VariableNodeDefinition`.
 pub type VariableNodeDefinition<P = ()> = Definition<class::Variable, P>;

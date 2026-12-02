@@ -8,15 +8,11 @@
 //!
 //! Upstream: symfony/password-hasher Hasher/PlaintextPasswordHasher.php
 
-use crate::{
-    LegacyPasswordHasherInterface, PasswordHasherInterface,
-    exception::Error,
-    hasher::{
-        check_password_length_trait::is_password_too_long,
-        message_digest_password_hasher::merge_password_and_salt,
-    },
-    php::hash::hash_equals,
-};
+use crate::exception::Error;
+use crate::hasher::check_password_length_trait::is_password_too_long;
+use crate::hasher::message_digest_password_hasher::merge_password_and_salt;
+use crate::php::hash::hash_equals;
+use crate::{LegacyPasswordHasherInterface, PasswordHasherInterface};
 
 /// Stores `password{salt}` as it is.
 #[derive(Debug, Clone, Default)]

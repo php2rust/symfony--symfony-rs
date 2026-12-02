@@ -14,13 +14,13 @@
 use std::sync::Mutex;
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_routing::{
-    exception::Error,
-    redirectable_url_matcher::{RedirectableUrlMatcher, RedirectableUrlMatcherInterface},
-    request_context::RequestContext,
-    route::Route,
-    route_collection::RouteCollection,
+use symfony_routing::exception::Error;
+use symfony_routing::redirectable_url_matcher::{
+    RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
 };
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
 
 /// Records the scheme and HTTP port of each context it is given.
 #[derive(Default)]

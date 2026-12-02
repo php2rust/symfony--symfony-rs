@@ -27,22 +27,17 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    numeric::{string_to_float, string_to_int},
-    object::{StdClass, to_array},
-};
+use php_value::numeric::{string_to_float, string_to_int};
+use php_value::object::{StdClass, to_array};
+use php_value::{Key, PhpArray, PhpString, Value};
 use regex::bytes::Regex;
 
-use crate::{
-    Environment, Flags,
-    exception::{InvalidArgumentException, ParseException},
-    inline::{Inline, References},
-    parser_state::ParserState,
-    tag::TaggedValue,
-};
-
+use crate::exception::{InvalidArgumentException, ParseException};
+use crate::inline::{Inline, References};
+use crate::parser_state::ParserState;
 pub use crate::parser_state::{DEFAULT_MAX_ALIASES_FOR_COLLECTIONS, DEFAULT_MAX_NESTING_LEVEL};
+use crate::tag::TaggedValue;
+use crate::{Environment, Flags};
 
 /// `Parser::TAG_PATTERN`, as upstream writes it.
 pub const TAG_PATTERN: &str = r"(?P<tag>![\w!.\/:-]+)";
@@ -598,6 +593,10 @@ struct Block {
 }
 
 /// What `doParse()` keeps across lines.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct Document {
     data: PhpArray,
     context: Option<Context>,

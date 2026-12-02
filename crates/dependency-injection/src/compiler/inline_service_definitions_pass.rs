@@ -9,7 +9,8 @@
 
 use std::collections::HashSet;
 
-use php_value::{Value, array::Key};
+use php_value::Value;
+use php_value::array::Key;
 
 use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
 use super::analyze_service_references_pass::AnalyzeServiceReferencesPass;
@@ -122,7 +123,7 @@ impl InlineServiceDefinitionsPass {
                     self.connected_ids.insert(id.clone());
                 }
                 if referenced {
-                    self.state.current_id = Some(id.clone());
+                    self.state.current_id = Some(id);
                     self.process_value(container, definition.to_value(), true)?;
                 }
             }

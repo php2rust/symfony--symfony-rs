@@ -18,7 +18,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AbstractRecursivePass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::Argument;
@@ -30,6 +31,10 @@ use crate::reference::Reference;
 
 /// The properties of `AbstractRecursivePass`.
 #[derive(Debug, Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct RecursivePassState {
     /// `$currentId`: the id of the definition being walked.
     pub current_id: Option<String>,

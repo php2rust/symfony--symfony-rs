@@ -7,11 +7,9 @@
 use php_value::{PhpArray, PhpString, Value};
 
 use super::Node;
-use crate::{
-    compiler::Compiler,
-    expression_function::Functions,
-    syntax_error::{Class, Error},
-};
+use crate::compiler::Compiler;
+use crate::expression_function::Functions;
+use crate::syntax_error::{Class, Error};
 
 /// A call of a registered function.
 #[derive(Debug, Clone, PartialEq)]

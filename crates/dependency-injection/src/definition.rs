@@ -20,7 +20,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, PhpString, Value};
 
 use crate::alias::{Deprecation, check_deprecation_template};
 use crate::argument::BoundArgument;

@@ -9,16 +9,13 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicI64, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{PhpArray, PhpString, Value, object::StdClass};
-use symfony_string::{
-    LazyString,
-    lazy_string::{Callable, Invokable, Returned, Stringable, Thrown},
-};
+use php_value::object::StdClass;
+use php_value::{PhpArray, PhpString, Value};
+use symfony_string::LazyString;
+use symfony_string::lazy_string::{Callable, Invokable, Returned, Stringable, Thrown};
 
 /// `new \Exception($message)` as a Stringable: `(string) $e` is
 /// "Exception: message in <file:line>" and the trace.

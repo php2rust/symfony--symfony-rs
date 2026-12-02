@@ -22,41 +22,33 @@
 //!
 //! Upstream: none
 
-use std::{
-    net::SocketAddr,
-    sync::{Arc, LazyLock},
-};
+use std::net::SocketAddr;
+use std::sync::{Arc, LazyLock};
 
 use axum::Router;
 use php_value::Handle;
 use symfony_event_dispatcher::{CompiledEventDispatcher, EventSubscriber, ListenerMap};
-use symfony_http_foundation::{request_stack::RequestStack, sapi::Ini};
-use symfony_http_kernel::{
-    argument_resolver::ArgumentResolver,
-    container_controller_resolver::{ContainerControllerResolver, ControllerContainer},
-    controller_resolver::ClassRegistry,
-    exception::Throwable,
-    http_kernel::{HttpKernel, Options as KernelOptions},
-    response_listener::ResponseListener,
-    router_listener::{Matcher, Options as RouterOptions, RouterListener},
+use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_foundation::sapi::Ini;
+use symfony_http_kernel::argument_resolver::ArgumentResolver;
+use symfony_http_kernel::container_controller_resolver::{
+    ContainerControllerResolver, ControllerContainer,
 };
-use symfony_routing::{
-    redirectable_url_matcher::RedirectableUrlMatcher, request_context::RequestContext,
-};
-use symfony_runtime::{
-    http_kernel_runner::RunnableKernel,
-    server::{FrontController, ServerConfig},
-};
+use symfony_http_kernel::controller_resolver::ClassRegistry;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::{HttpKernel, Options as KernelOptions};
+use symfony_http_kernel::response_listener::ResponseListener;
+use symfony_http_kernel::router_listener::{Matcher, Options as RouterOptions, RouterListener};
+use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcher;
+use symfony_routing::request_context::RequestContext;
+use symfony_runtime::http_kernel_runner::RunnableKernel;
+use symfony_runtime::server::{FrontController, ServerConfig};
 
-use crate::{
-    app::greet_controller,
-    container::{Container, ServiceContainer},
-    routes::routes,
-    runtime::{
-        NotPorted,
-        framework_bundle::{RedirectableCompiledUrlMatcher, redirect_controller_class},
-    },
-};
+use crate::app::greet_controller;
+use crate::container::{Container, ServiceContainer};
+use crate::routes::routes;
+use crate::runtime::NotPorted;
+use crate::runtime::framework_bundle::{RedirectableCompiledUrlMatcher, redirect_controller_class};
 
 /// What the app builds once.
 struct App {

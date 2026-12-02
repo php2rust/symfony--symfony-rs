@@ -11,10 +11,8 @@
 
 use argon2::{Algorithm, Argon2, Params, Version};
 
-use crate::{
-    exception::{Class, Error},
-    php::hash::hash_equals,
-};
+use crate::exception::{Class, Error};
+use crate::php::hash::hash_equals;
 
 /// The two variants PHP hashes with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

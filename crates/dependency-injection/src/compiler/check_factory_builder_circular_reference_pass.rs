@@ -10,7 +10,8 @@
 
 use std::collections::HashSet;
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::ContainerBuilder;

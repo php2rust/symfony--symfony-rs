@@ -30,7 +30,8 @@
 use php_dom::{
     Document, LoadOptions, NodeId, XPathError, libxml_use_internal_errors, load_xml, xpath,
 };
-use php_value::{Key, vectors::base64};
+use php_value::Key;
+use php_value::vectors::base64;
 use serde_json::Value as Json;
 use symfony_translation::{Error, LoaderInterface, Previous, QtFileLoader};
 

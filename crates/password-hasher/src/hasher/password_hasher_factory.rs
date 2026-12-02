@@ -22,18 +22,19 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value, compare::loose_equals, numeric};
+use php_value::compare::loose_equals;
+use php_value::{Key, PhpArray, PhpString, Value, numeric};
 
+use crate::exception::{Class, Error};
+use crate::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
+use crate::hasher::password_hasher_factory_interface::{
+    HasherSubject, PasswordHasherFactoryInterface,
+};
+use crate::php::password::{PASSWORD_ARGON2I, PASSWORD_BCRYPT};
+use crate::user::same_class;
 use crate::{
     MessageDigestPasswordHasher, MigratingPasswordHasher, NativePasswordHasher,
     PasswordHasherInterface, Pbkdf2PasswordHasher, PlaintextPasswordHasher, SodiumPasswordHasher,
-    exception::{Class, Error},
-    hasher::{
-        password_hasher_aware_interface::PasswordHasherAwareInterface,
-        password_hasher_factory_interface::{HasherSubject, PasswordHasherFactoryInterface},
-    },
-    php::password::{PASSWORD_ARGON2I, PASSWORD_BCRYPT},
-    user::same_class,
 };
 
 const NATIVE: &str = "Symfony\\Component\\PasswordHasher\\Hasher\\NativePasswordHasher";

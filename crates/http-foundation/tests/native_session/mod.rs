@@ -6,10 +6,8 @@
 //! Upstream: symfony/http-foundation Tests/Session/Storage/NativeSessionStorageTest.php
 #![allow(dead_code)]
 
-use std::{
-    path::PathBuf,
-    sync::atomic::{AtomicUsize, Ordering},
-};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::path::from_path;
 use symfony_http_foundation::php_session::{ini_set, session_write_close};

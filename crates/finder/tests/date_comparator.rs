@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/finder Tests/Comparator/DateComparatorTest.php
 
-use crate::common;
-
 use common::{TestResult, bytes, provider};
 use php_value::Value;
 use symfony_finder::DateComparator;
+
+use crate::common;
 
 #[test]
 fn testConstructor() {

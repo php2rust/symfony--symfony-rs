@@ -8,14 +8,10 @@
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    definition::{
-        base_node::Node,
-        configuration_interface::ConfigurationInterface,
-        exception::{Class, Error},
-    },
-    php,
-};
+use crate::definition::base_node::Node;
+use crate::definition::configuration_interface::ConfigurationInterface;
+use crate::definition::exception::{Class, Error};
+use crate::php;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\Processor";
 
@@ -30,6 +26,11 @@ impl Processor {
 
     /// `process($configTree, $configs)`: each config normalized and merged
     /// into the previous ones, then the result finalized.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn process(&self, config_tree: &Node, configs: &PhpArray) -> Result<PhpArray, Error> {
         let mut current = Value::Array(PhpArray::new());
         for config in configs.values() {
@@ -50,6 +51,10 @@ impl Processor {
 
     /// `processConfiguration($configuration, $configs)`: `process()` on
     /// the configuration's tree.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn process_configuration(
         &self,
         configuration: &dyn ConfigurationInterface,

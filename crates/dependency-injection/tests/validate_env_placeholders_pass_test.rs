@@ -11,8 +11,6 @@
 //! Upstream: symfony/dependency-injection Tests/Compiler/ValidateEnvPlaceholdersPassTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::too_many_lines)]
 
-use crate::support;
-
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value, php_array};
@@ -25,6 +23,8 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
+
+use crate::support;
 
 const INVALID_CONFIGURATION: &str =
     "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException";

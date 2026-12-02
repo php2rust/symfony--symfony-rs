@@ -24,32 +24,27 @@
 //!
 //! Upstream: symfony/http-kernel HttpKernel.php HttpKernelInterface.php TerminableInterface.php KernelEvents.php
 
-use std::sync::{
-    Arc, Mutex, PoisonError, Weak,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{Handle, PhpString, Value, numeric::float_to_string};
+use php_value::numeric::float_to_string;
+use php_value::{Handle, PhpString, Value};
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface, EventObject};
-use symfony_http_foundation::{
-    exception::{Class, Error as FoundationError},
-    header_bag::HeaderValues,
-    php::with_output,
-    request_stack::{RequestHandle, RequestStack},
-};
+use symfony_http_foundation::exception::{Class, Error as FoundationError};
+use symfony_http_foundation::header_bag::HeaderValues;
+use symfony_http_foundation::php::with_output;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
-use crate::{
-    controller::{
-        ArgumentResolverInterface, ControllerResolverInterface, ControllerResult, ResponseHandle,
-    },
-    event::{
-        ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ControllerMetadata,
-        ExceptionEvent, FinishRequestEvent, RequestEvent, ResponseEvent, TerminateEvent, ViewEvent,
-    },
-    exception::{
-        ControllerDoesNotReturnResponseException, HttpArgs, HttpException,
-        REQUEST_EXCEPTION_INTERFACE, Throwable, instance_of, message_of,
-    },
+use crate::controller::{
+    ArgumentResolverInterface, ControllerResolverInterface, ControllerResult, ResponseHandle,
+};
+use crate::event::{
+    ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ControllerMetadata,
+    ExceptionEvent, FinishRequestEvent, RequestEvent, ResponseEvent, TerminateEvent, ViewEvent,
+};
+use crate::exception::{
+    ControllerDoesNotReturnResponseException, HttpArgs, HttpException, REQUEST_EXCEPTION_INTERFACE,
+    Throwable, instance_of, message_of,
 };
 
 /// `KernelEvents`: the names of the events the kernel dispatches.

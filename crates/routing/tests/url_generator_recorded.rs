@@ -12,14 +12,12 @@ use std::sync::{Arc, Mutex};
 use php_value::{PhpArray, PhpString, Value, vectors};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use serde_json::Value as Json;
-use symfony_routing::{
-    exception::Error,
-    request_context::RequestContext,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-    url_generator::{
-        ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
-    },
+use symfony_routing::exception::Error;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
 };
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;

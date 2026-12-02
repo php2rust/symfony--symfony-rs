@@ -21,7 +21,8 @@
 use std::sync::OnceLock;
 
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_finder::{Finder, Glob, fs, php::strnatcmp};
+use symfony_finder::php::strnatcmp;
+use symfony_finder::{Finder, Glob, fs};
 
 use super::{ResourceInterface, SelfCheckingResourceInterface, resolve, xxh128};
 use crate::{Class, Error, php};
@@ -35,6 +36,10 @@ type Candidate = (Vec<u8>, Option<Vec<u8>>);
 const GLOB_BRACE: bool = true;
 
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct GlobResource {
     prefix: Vec<u8>,
     pattern: Vec<u8>,
@@ -67,6 +72,10 @@ impl GlobResource {
     /// `new GlobResource($prefix, $pattern, $recursive, $forExclusion,
     /// $excludedPrefixes)`. `excluded_prefixes` is upstream's array of
     /// paths (keys) to skip, set when the value is not null.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn new(
         prefix: &[u8],
         pattern: &[u8],
@@ -322,7 +331,7 @@ impl GlobResource {
                     continue;
                 }
                 if self.for_exclusion && matches(&path) {
-                    out.push(path.clone());
+                    out.push(path);
                     continue;
                 }
                 if !(self.recursive || rx.is_some()) || self.is_excluded(&normalize(&path)) {
@@ -359,7 +368,7 @@ impl GlobResource {
             )
             .sort_by_name(false);
         finder
-            .r#in(vec![prefix.clone()])
+            .r#in(vec![prefix])
             .map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
         for item in finder
             .get_iterator()

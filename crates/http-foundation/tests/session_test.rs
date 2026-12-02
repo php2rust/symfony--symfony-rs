@@ -5,22 +5,19 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/SessionTest.php
 
-use std::sync::{Arc, Mutex, atomic::AtomicI64};
+use std::sync::atomic::AtomicI64;
+use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
-use symfony_http_foundation::session::{
-    Data, Session,
-    attribute::attribute_bag::AttributeBag,
-    flash::flash_bag::FlashBag,
-    flash_bag_aware_session_interface::FlashBagAwareSessionInterface,
-    session_bag_interface::{SessionBagInterface, same_bag},
-    session_bag_proxy::SessionBagProxy,
-    session_interface::SessionInterface,
-    storage::{
-        mock_array_session_storage::MockArraySessionStorage,
-        session_storage_interface::SessionStorageInterface,
-    },
-};
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
+use symfony_http_foundation::session::session_bag_interface::{SessionBagInterface, same_bag};
+use symfony_http_foundation::session::session_bag_proxy::SessionBagProxy;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use symfony_http_foundation::session::{Data, Session};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

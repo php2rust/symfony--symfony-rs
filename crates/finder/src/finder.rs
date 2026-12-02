@@ -10,25 +10,20 @@
 //!
 //! Upstream: symfony/finder Finder.php
 
-use std::{
-    cmp::Ordering,
-    sync::{Arc, LazyLock, RwLock},
-};
+use std::cmp::Ordering;
+use std::sync::{Arc, LazyLock, RwLock};
 
-use crate::{
-    Args,
-    comparator::{DateComparator, NumberComparator, Operator},
-    exception::Error,
-    fs,
-    iterator::{
-        CustomFilterIterator, DateRangeFilterIterator, DepthRangeFilterIterator,
-        ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator,
-        FilecontentFilterIterator, FilenameFilterIterator, Filter, Flags, Mode, PathFilterIterator,
-        RecursiveDirectoryIterator, RecursiveFileIterator, RecursiveIteratorIterator,
-        SizeRangeFilterIterator, Sort, SortableIterator, VcsIgnoredFilterIterator, files,
-    },
-    spl_file_info::SplFileInfo,
+use crate::comparator::{DateComparator, NumberComparator, Operator};
+use crate::exception::Error;
+use crate::iterator::{
+    CustomFilterIterator, DateRangeFilterIterator, DepthRangeFilterIterator,
+    ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator, FilecontentFilterIterator,
+    FilenameFilterIterator, Filter, Flags, Mode, PathFilterIterator, RecursiveDirectoryIterator,
+    RecursiveFileIterator, RecursiveIteratorIterator, SizeRangeFilterIterator, Sort,
+    SortableIterator, VcsIgnoredFilterIterator, files,
 };
+use crate::spl_file_info::SplFileInfo;
+use crate::{Args, fs};
 
 pub const IGNORE_VCS_FILES: u8 = 1;
 pub const IGNORE_DOT_FILES: u8 = 2;

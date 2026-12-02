@@ -13,17 +13,15 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
-use symfony_console::{
-    ConsoleError,
-    application::Application,
-    env::putenv,
-    helper::{formatter_helper::FormatterHelper, helper_set::HelperSet},
-    tester::command_tester::{CommandTester, ExecuteOptions},
-};
-use symfony_dotenv::{
-    Dotenv, Globals,
-    command::{debug_command::DebugCommand, dotenv_dump_command::DotenvDumpCommand},
-};
+use symfony_console::ConsoleError;
+use symfony_console::application::Application;
+use symfony_console::env::putenv;
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::helper_set::HelperSet;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_dotenv::command::debug_command::DebugCommand;
+use symfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
+use symfony_dotenv::{Dotenv, Globals};
 
 const RECORDED_ROOT: &str = "/tmp/dotenv-cases";
 

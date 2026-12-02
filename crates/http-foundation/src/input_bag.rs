@@ -11,17 +11,15 @@
 //!
 //! Upstream: symfony/http-foundation InputBag.php
 
-use php_value::{
-    Key, Object, PhpArray, PhpString, Value,
-    constants::Registry,
-    filter::{FILTER_FORCE_ARRAY, FILTER_REQUIRE_ARRAY, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT},
+use php_value::constants::Registry;
+use php_value::filter::{
+    FILTER_FORCE_ARRAY, FILTER_REQUIRE_ARRAY, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT,
 };
+use php_value::{Key, Object, PhpArray, PhpString, Value};
 
-use crate::{
-    exception::{Class, Error, Result},
-    parameter_bag::{
-        self, Flavor, ParameterBag, flags_of, keep, normalize_options, scalar_or_null_flags,
-    },
+use crate::exception::{Class, Error, Result};
+use crate::parameter_bag::{
+    self, Flavor, ParameterBag, flags_of, keep, normalize_options, scalar_or_null_flags,
 };
 
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\InputBag";

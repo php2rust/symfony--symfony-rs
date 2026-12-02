@@ -12,18 +12,16 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/MetadataBag.php
 
-use std::{
-    any::Any,
-    sync::{Mutex, PoisonError},
-};
+use std::any::Any;
+use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, clock::time};
+use php_value::clock::time;
+use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    exception::{Class, Error, Result},
-    php::{Reference, int_return},
-    session::{bag_array, require_array, session_bag_interface::SessionBagInterface},
-};
+use crate::exception::{Class, Error, Result};
+use crate::php::{Reference, int_return};
+use crate::session::session_bag_interface::SessionBagInterface;
+use crate::session::{bag_array, require_array};
 
 /// `MetadataBag::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Session\\Storage\\MetadataBag";

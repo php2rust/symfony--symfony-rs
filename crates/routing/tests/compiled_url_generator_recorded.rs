@@ -12,15 +12,13 @@
 use php_value::{Key, PhpArray, PhpString, Value, vectors};
 use serde_json::Value as Json;
 use symfony_deprecation_contracts::collect;
-use symfony_routing::{
-    compiled_url_generator::{CompiledRoutes, CompiledUrlGenerator},
-    compiled_url_generator_dumper::CompiledUrlGeneratorDumper,
-    exception::Error,
-    request_context::RequestContext,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-    url_generator::{ReferenceType, UrlGenerator, UrlGeneratorInterface},
-};
+use symfony_routing::compiled_url_generator::{CompiledRoutes, CompiledUrlGenerator};
+use symfony_routing::compiled_url_generator_dumper::CompiledUrlGeneratorDumper;
+use symfony_routing::exception::Error;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{ReferenceType, UrlGenerator, UrlGeneratorInterface};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

@@ -30,24 +30,18 @@
 //!
 //! Upstream: none
 
-use std::{
-    cmp::Reverse,
-    collections::HashMap,
-    sync::{
-        Arc, Mutex, OnceLock,
-        atomic::{AtomicBool, Ordering},
-    },
-};
+use std::cmp::Reverse;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
-use crate::{
-    event_dispatcher::{EventDispatcher, Slot, resolve},
-    interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber},
-    listener::Listener,
-};
+use crate::event_dispatcher::{EventDispatcher, Slot, resolve};
+use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
+use crate::listener::Listener;
 
 /// How a compiled dispatcher runs listeners until it thaws.
 pub trait ListenerPipeline: Send + Sync {

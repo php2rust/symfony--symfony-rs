@@ -18,27 +18,25 @@
 //!
 //! Upstream: none
 
-use std::{
-    collections::VecDeque,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Value, vectors};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    exception::{Class, Error},
-    php_session::ini_set,
-    session::storage::handler::{
-        HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
-        abstract_session_handler::{self, AbstractSessionHandler, Backend},
-        identity_marshaller::IdentityMarshaller,
-        marshaller_interface::MarshallerInterface,
-        marshalling_session_handler::MarshallingSessionHandler,
-        migrating_session_handler::MigratingSessionHandler,
-        strict_session_handler::StrictSessionHandler,
-    },
-    streamed_response::Throwable,
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::php_session::ini_set;
+use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+    self, AbstractSessionHandler, Backend,
 };
+use symfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
+use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use symfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
+use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
+use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+};
+use symfony_http_foundation::streamed_response::Throwable;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

@@ -16,20 +16,18 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    Key, PhpArray, PhpString, Value, clock,
-    datetime::{DateTimeImmutable, TimeZone},
-    vectors::{self, Outcome},
-};
+use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php_value::vectors::{self, Outcome};
+use php_value::{Key, PhpArray, PhpString, Value, clock};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    cookie::{Cookie, Options},
-    exception::{Class, Error},
-    header_bag::{Cookies, HeaderValues, ResponseHeaderBag},
-    php::{Globals, Output, OutputBuffer, OutputCall, set_globals, with_output},
-    request::{Parameters, Request},
-    response::Response,
+use symfony_http_foundation::cookie::{Cookie, Options};
+use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::header_bag::{Cookies, HeaderValues, ResponseHeaderBag};
+use symfony_http_foundation::php::{
+    Globals, Output, OutputBuffer, OutputCall, set_globals, with_output,
 };
+use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::response::Response;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

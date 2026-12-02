@@ -5,14 +5,13 @@
 //!
 //! Upstream: symfony/expression-language Compiler.php
 
-use php_value::{PhpString, Value, numeric::var_export_float};
+use php_value::numeric::var_export_float;
+use php_value::{PhpString, Value};
 
-use crate::{
-    expression_function::{ExpressionFunction, Functions},
-    node::Node,
-    php,
-    syntax_error::Error,
-};
+use crate::expression_function::{ExpressionFunction, Functions};
+use crate::node::Node;
+use crate::php;
+use crate::syntax_error::Error;
 
 /// Compiles nodes to PHP source.
 #[derive(Debug, Clone, Default)]

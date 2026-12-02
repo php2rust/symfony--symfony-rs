@@ -25,25 +25,21 @@
 
 use std::sync::Arc;
 
-use crate::{
-    application::ApplicationHandle,
-    attribute::as_command::AsCommand,
-    completion::{
-        completion_input::{CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE},
-        suggestion::CompletionSuggestions,
-    },
-    env::server,
-    exception::{ConsoleError, Result},
-    helper::helper_set::{HelperInterface, HelperSet},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::InputArgument,
-        input_definition::{InputDefinition, Item},
-        input_option::{InputOption, Shortcut},
-    },
-    output::output::OutputInterface,
+use crate::application::ApplicationHandle;
+use crate::attribute::as_command::AsCommand;
+use crate::completion::completion_input::{
+    CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE,
 };
+use crate::completion::suggestion::CompletionSuggestions;
+use crate::env::server;
+use crate::exception::{ConsoleError, Result};
+use crate::helper::helper_set::{HelperInterface, HelperSet};
+use crate::input::SuggestedValues;
+use crate::input::input::Input;
+use crate::input::input_argument::InputArgument;
+use crate::input::input_definition::{InputDefinition, Item};
+use crate::input::input_option::{InputOption, Shortcut};
+use crate::output::output::OutputInterface;
 
 pub const SUCCESS: i64 = 0;
 pub const FAILURE: i64 = 1;
@@ -59,6 +55,10 @@ pub type CodeFn = Arc<dyn Fn(&mut Input, &mut dyn OutputInterface) -> Result<i64
 /// A method of an object given as a command's code: `$object` (its
 /// `__invoke()`) or `$object->method(...)`.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "field names mirror upstream's names"
+)]
 pub struct Method {
     /// The object's class.
     pub class: String,
@@ -187,6 +187,10 @@ pub struct BaseCommand;
 impl CommandHandler for BaseCommand {}
 
 /// `Command`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Command {
     handler: Option<Box<dyn CommandHandler>>,
     application: Option<ApplicationHandle>,

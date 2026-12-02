@@ -143,6 +143,10 @@ impl ByteString {
         self.string
     }
 
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn trim_with(&self, chars: Option<&[u8]>, left: bool, right: bool) -> Self {
         self.with_string(php::trim(
             &self.string,
@@ -220,7 +224,7 @@ impl AbstractString for ByteString {
         let mut words = Vec::with_capacity(self.string.len());
         let mut in_run = false;
         for &b in &self.string {
-            if b.is_ascii_alphanumeric() || b >= 0x7F {
+            if b.is_ascii_alphanumeric() || b >= 0x7f {
                 words.push(b);
                 in_run = false;
             } else if !in_run {

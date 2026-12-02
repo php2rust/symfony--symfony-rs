@@ -5,10 +5,8 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/MigratingPasswordHasherTest.php
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use symfony_password_hasher::{
     Error, MigratingPasswordHasher, NativePasswordHasher, PasswordHasherInterface,

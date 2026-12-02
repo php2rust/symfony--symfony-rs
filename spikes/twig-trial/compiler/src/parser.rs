@@ -8,10 +8,8 @@
 //! Upstream: twig/twig src/Parser.php src/ExpressionParser/Prefix/LiteralExpressionParser.php src/ExpressionParser/Prefix/UnaryOperatorExpressionParser.php src/ExpressionParser/Infix/BinaryOperatorExpressionParser.php src/ExpressionParser/Infix/ConditionalTernaryExpressionParser.php src/ExpressionParser/Infix/DotExpressionParser.php src/ExpressionParser/Infix/FunctionExpressionParser.php src/ExpressionParser/Infix/FilterExpressionParser.php src/ExpressionParser/Infix/ArgumentsTrait.php src/TokenParser/IfTokenParser.php src/TokenParser/ForTokenParser.php
 //! Upstream: twig/twig src/Extension/CoreExtension.php
 
-use crate::{
-    Error, Number,
-    lexer::{Token, TokenKind},
-};
+use crate::lexer::{Token, TokenKind};
+use crate::{Error, Number};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Constant {

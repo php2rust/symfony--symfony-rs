@@ -8,7 +8,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveDecoratorStackPass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::deep_clone::{deep_clone, deep_clone_definition};

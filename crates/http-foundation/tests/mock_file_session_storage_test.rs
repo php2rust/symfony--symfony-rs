@@ -8,19 +8,15 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    PhpArray, Value,
-    constants::Registry,
-    serialize::{Classes, serialize, unserialize},
-};
-use symfony_http_foundation::session::{
-    attribute::{attribute_bag::AttributeBag, attribute_bag_interface::AttributeBagInterface},
-    flash::{flash_bag::FlashBag, flash_bag_interface::FlashBagInterface},
-    storage::{
-        mock_file_session_storage::MockFileSessionStorage,
-        session_storage_interface::SessionStorageInterface,
-    },
-};
+use php_value::constants::Registry;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{PhpArray, Value};
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use symfony_http_foundation::session::storage::mock_file_session_storage::MockFileSessionStorage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

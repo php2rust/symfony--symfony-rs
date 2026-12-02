@@ -9,8 +9,6 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/IniFileLoaderTest.php
 
-use crate::loader_support;
-
 use std::sync::Arc;
 
 use loader_support::{assert_error, di};
@@ -20,6 +18,8 @@ use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::{IniFileLoader, SharedContainer, shared};
+
+use crate::loader_support;
 
 const PHP_VERSION: &str = "8.4.27";
 
@@ -82,7 +82,7 @@ fn get_type_conversions() -> Vec<(&'static str, Value)> {
             Value::from("1111,2222,3333,4444,5555"),
         ),
         ("0777_number_starting_with_0", Value::Int(0o777)),
-        ("255_hexadecimal", Value::Int(0xFF)),
+        ("255_hexadecimal", Value::Int(0xff)),
         ("100.0_exponential", Value::Float(1e2)),
         ("-120.0_exponential", Value::Float(-1.2E2)),
         ("-10100.1_negative_float", Value::Float(-10100.1)),

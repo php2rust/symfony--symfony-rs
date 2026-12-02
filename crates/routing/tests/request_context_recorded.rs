@@ -6,10 +6,8 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    PhpArray, Value,
-    vectors::{self, Error, base64},
-};
+use php_value::vectors::{self, Error, base64};
+use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_routing::request_context::RequestContext;
 

@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/ConstantNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
 use php_value::{Value, php_array};
 use symfony_expression_language::node::{ConstantNode, Node};
+
+use crate::common;
 
 #[test]
 fn testEvaluate() {

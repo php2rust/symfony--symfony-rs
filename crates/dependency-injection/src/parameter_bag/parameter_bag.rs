@@ -16,7 +16,10 @@
 //!
 //! Upstream: symfony/dependency-injection ParameterBag/ParameterBag.php ParameterBag/FrozenParameterBag.php ParameterBag/ParameterBagInterface.php
 
-use php_value::{PhpArray, PhpString, Value, array::Key, numeric::is_numeric, string::levenshtein};
+use php_value::array::Key;
+use php_value::numeric::is_numeric;
+use php_value::string::levenshtein;
+use php_value::{PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::env_placeholder_parameter_bag::EnvPlaceholders;
@@ -34,6 +37,10 @@ pub struct ParameterDeprecation {
 
 /// `ParameterBag` (and `FrozenParameterBag`).
 #[derive(Debug, Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ParameterBag {
     pub(super) parameters: PhpArray,
     pub(super) resolved: bool,
@@ -408,7 +415,7 @@ impl ParameterBag {
                 return Err(Error::parameter_circular_reference(resolving.to_vec()));
             }
             let mut resolving = resolving.to_vec();
-            resolving.push(key.clone());
+            resolving.push(key);
             let found = self.get_bytes(name)?;
             return if self.resolved {
                 Ok(escape_value(&found))
@@ -465,11 +472,19 @@ impl ParameterBag {
     }
 
     /// `escapeValue($value)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn escape_value(&self, value: &Value) -> Value {
         escape_value(value)
     }
 
     /// `unescapeValue($value)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn unescape_value(&self, value: &Value) -> Value {
         unescape_value(value)
     }

@@ -193,7 +193,7 @@ pub fn create<S: AbstractString>(s: impl AsRef<[u8]>) -> S {
 /// The tests of `AbstractAsciiTestCase`, for `$S` and its providers.
 #[macro_export]
 macro_rules! ascii_tests {
-    ($S:ty, $json:expr, normalize: $normalize:expr) => {
+    ($S:ty, $json:expr,normalize: $normalize:expr) => {
         use common::{Arg, create, provider};
         use symfony_string::{AbstractString, Replacement};
 

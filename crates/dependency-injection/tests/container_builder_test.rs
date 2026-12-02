@@ -60,14 +60,13 @@
     clippy::disallowed_names
 )]
 
-use crate::support;
-
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use php_value::array::Key;
 use php_value::object::StdClass;
-use php_value::{PhpArray, Value, array::Key};
+use php_value::{PhpArray, Value};
 use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, Reflector,
@@ -82,6 +81,8 @@ use symfony_dependency_injection::{
     ParameterBag, Reference, Result,
 };
 use symfony_deprecation_contracts::collect;
+
+use crate::support;
 
 const CONTAINER_INTERFACE: &str = "Symfony\\Component\\DependencyInjection\\ContainerInterface";
 

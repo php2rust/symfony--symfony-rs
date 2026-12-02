@@ -7,17 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    PhpString, Value,
-    object::{ArrayObject, StdClass, to_array},
-};
+use php_value::object::{ArrayObject, StdClass, to_array};
+use php_value::{PhpString, Value};
 
-use crate::{
-    Environment, Flags,
-    exception::{DumpError, InvalidArgumentException},
-    inline::{Inline, is_hash},
-    tag::TaggedValue,
-};
+use crate::exception::{DumpError, InvalidArgumentException};
+use crate::inline::{Inline, is_hash};
+use crate::tag::TaggedValue;
+use crate::{Environment, Flags};
 
 /// PHP truthiness (`!$value` is its negation).
 fn truthy(value: &Value) -> bool {

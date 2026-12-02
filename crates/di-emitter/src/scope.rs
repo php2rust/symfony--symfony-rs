@@ -8,10 +8,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use crate::{
-    Config, Error, Report,
-    model::{ArgDef, FactoryDef, Graph, OnInvalid, StrPart},
-};
+use crate::model::{ArgDef, FactoryDef, Graph, OnInvalid, StrPart};
+use crate::{Config, Error, Report};
 
 /// Where a service lives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

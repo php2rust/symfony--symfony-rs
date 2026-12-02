@@ -11,7 +11,8 @@
 use std::sync::LazyLock;
 
 use super::{Inflector, Rules, apply, compile};
-use crate::{exception::Result, preg::Regex};
+use crate::exception::Result;
+use crate::preg::Regex;
 
 /// The rules for pluralize, in order.
 ///

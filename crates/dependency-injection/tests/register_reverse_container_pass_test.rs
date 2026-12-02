@@ -9,14 +9,15 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RegisterReverseContainerPassTest.php
 
-use crate::support;
-
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, RegisterReverseContainerPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+
+use crate::support;
 
 #[test]
 fn testCompileRemovesUnusedServices() {

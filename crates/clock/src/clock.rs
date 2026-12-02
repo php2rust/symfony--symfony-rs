@@ -13,12 +13,12 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use crate::{
-    clock_interface::{ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput},
-    date_point::DatePoint,
-    native_clock::NativeClock,
-    php::{DateError, DateTimeImmutable, DateTimeZone},
+use crate::clock_interface::{
+    ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput,
 };
+use crate::date_point::DatePoint;
+use crate::native_clock::NativeClock;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone};
 
 static GLOBAL_CLOCK: RwLock<Option<SharedClock>> = RwLock::new(None);
 

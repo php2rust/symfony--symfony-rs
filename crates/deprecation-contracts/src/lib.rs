@@ -71,6 +71,10 @@ pub fn with_handler<R>(handler: impl FnMut(&Deprecation) + 'static, f: impl FnOn
 
 /// Runs `f` and returns what it returned with the deprecations it
 /// triggered, in order.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the handler and the caller both read the collected list"
+)]
 pub fn collect<R>(f: impl FnOnce() -> R) -> (R, Vec<Deprecation>) {
     let seen = std::rc::Rc::new(RefCell::new(Vec::new()));
     let sink = seen.clone();

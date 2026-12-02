@@ -7,10 +7,10 @@
 
 use php_value::PhpString;
 
+use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
-    abstract_session_handler::{AbstractSessionHandler, Backend},
 };
 
 /// `NullSessionHandler::class`.

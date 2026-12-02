@@ -25,14 +25,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use crate::{
-    exception::Result,
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    php::with_output,
-    response::Response,
-    server_event::ServerEvent,
-    streamed_response::{CallbackOrChunks, Stream, Throwable, echo},
-};
+use crate::exception::Result;
+use crate::header_bag::{HeaderValues, ResponseHeaderBag};
+use crate::php::with_output;
+use crate::response::Response;
+use crate::server_event::ServerEvent;
+use crate::streamed_response::{CallbackOrChunks, Stream, Throwable, echo};
 
 /// `EventStreamResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\EventStreamResponse";
@@ -171,7 +169,7 @@ pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
         CallbackOrChunks::None,
         status,
         ResponseHeaderBag::new(all)?,
-        events.clone(),
+        events,
     )?;
     if let (Some(callback), Some(stream)) = (callback, response.stream_mut()) {
         stream.set_event_callback(callback);

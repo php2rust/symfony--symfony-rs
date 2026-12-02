@@ -12,16 +12,16 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_http_foundation::{
-    header_bag::ResponseHeaderBag, request::Request, request_stack::RequestHandle,
-    response::Response,
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request,
 };
-use symfony_http_kernel::{
-    controller::{Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request},
-    controller_resolver::{Class, Method},
-    exception::Throwable,
-    http_kernel::response_handle,
-};
+use symfony_http_kernel::controller_resolver::{Class, Method};
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::response_handle;
 
 use super::greeter::Greeter;
 use crate::runtime::NotPorted;

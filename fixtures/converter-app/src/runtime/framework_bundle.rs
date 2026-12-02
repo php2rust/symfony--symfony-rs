@@ -14,20 +14,19 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_http_foundation::{
-    redirect_response::RedirectResponse, request::Request, request_stack::RequestHandle,
-    response::Response,
+use symfony_http_foundation::redirect_response::RedirectResponse;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request,
 };
-use symfony_http_kernel::{
-    controller::{Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request},
-    controller_resolver::{Class, Method},
-    exception::{HttpArgs, HttpException, Throwable},
-    http_kernel::response_handle,
-};
-use symfony_routing::{
-    exception::Error as RoutingError, redirectable_url_matcher::RedirectableUrlMatcherInterface,
-    request_context::RequestContext,
-};
+use symfony_http_kernel::controller_resolver::{Class, Method};
+use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use symfony_http_kernel::http_kernel::response_handle;
+use symfony_routing::exception::Error as RoutingError;
+use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
+use symfony_routing::request_context::RequestContext;
 
 use super::NotPorted;
 
@@ -105,6 +104,10 @@ impl PhpObject for RedirectController {
 }
 
 /// The arguments of `urlRedirectAction()`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct UrlRedirect {
     path: PhpString,
     permanent: bool,

@@ -52,6 +52,10 @@ pub struct AttributeMetadata {
 
 /// A parameter of a method or function (`\ReflectionParameter`).
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ParameterMetadata {
     pub name: String,
     /// The declared type as PHP prints it (`?Foo`, `int|string`), if any.
@@ -86,6 +90,10 @@ impl ParameterMetadata {
 
 /// A method (`\ReflectionMethod`), as declared by its class.
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct MethodMetadata {
     pub name: String,
     pub visibility: Visibility,
@@ -148,6 +156,10 @@ impl MethodMetadata {
 
 /// A property (`\ReflectionProperty`).
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct PropertyMetadata {
     pub name: String,
     pub visibility: Visibility,
@@ -163,6 +175,10 @@ pub struct PropertyMetadata {
 
 /// A class, interface, trait or enum (`\ReflectionClass`).
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ClassMetadata {
     pub name: String,
     pub kind: ClassKind,

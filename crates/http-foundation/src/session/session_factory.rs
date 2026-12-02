@@ -5,14 +5,15 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionFactory.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
-use super::{
-    Session, UsageReporter, session_factory_interface::SessionFactoryInterface,
-    session_interface::SessionInterface,
-    storage::session_storage_factory_interface::SessionStorageFactoryInterface,
-};
-use crate::{exception::Result, request_stack::RequestStack};
+use super::session_factory_interface::SessionFactoryInterface;
+use super::session_interface::SessionInterface;
+use super::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
+use super::{Session, UsageReporter};
+use crate::exception::Result;
+use crate::request_stack::RequestStack;
 
 /// `new SessionFactory($requestStack, $storageFactory, $usageReporter)`.
 pub struct SessionFactory {

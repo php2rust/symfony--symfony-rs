@@ -7,7 +7,8 @@
 
 use std::sync::Arc;
 
-use super::{flash::flash_bag_interface::FlashBagInterface, session_interface::SessionInterface};
+use super::flash::flash_bag_interface::FlashBagInterface;
+use super::session_interface::SessionInterface;
 use crate::exception::Result;
 
 /// `FlashBagAwareSessionInterface`.

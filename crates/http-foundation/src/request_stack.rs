@@ -13,11 +13,9 @@ use std::sync::Arc;
 
 use php_value::Handle;
 
-use crate::{
-    exception::{Class, Error, Result},
-    request::Request,
-    session::session_interface::SessionInterface,
-};
+use crate::exception::{Class, Error, Result};
+use crate::request::Request;
+use crate::session::session_interface::SessionInterface;
 
 /// A PHP `Request` object handle.
 pub type RequestHandle = Handle<Request>;
@@ -97,6 +95,10 @@ impl RequestStack {
     }
 
     /// `resetRequestFormats()`: `Request::$formats` back to the defaults.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn reset_request_formats(&self) {
         Request::reset_formats();
     }

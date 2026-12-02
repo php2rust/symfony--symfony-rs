@@ -10,11 +10,9 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Proxy/AbstractProxy.php
 
-use crate::{
-    exception::{Class, Error, Result},
-    php_session::{
-        Status, session_id, session_name, session_status, set_session_id, set_session_name,
-    },
+use crate::exception::{Class, Error, Result};
+use crate::php_session::{
+    Status, session_id, session_name, session_status, set_session_id, set_session_name,
 };
 
 /// `AbstractProxy::class`.
@@ -56,6 +54,10 @@ impl AbstractProxy {
     }
 
     /// `isSessionHandlerInterface()`: never, for this proxy.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn is_session_handler_interface(&self) -> bool {
         false
     }
@@ -66,11 +68,19 @@ impl AbstractProxy {
     }
 
     /// `isActive()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn is_active(&self) -> bool {
         session_status() == Status::Active
     }
 
     /// `getId()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_id(&self) -> String {
         session_id().to_string_lossy().into_owned()
     }
@@ -88,6 +98,10 @@ impl AbstractProxy {
     }
 
     /// `getName()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn get_name(&self) -> String {
         session_name().to_string_lossy().into_owned()
     }

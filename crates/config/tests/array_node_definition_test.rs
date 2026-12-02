@@ -11,17 +11,16 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{Key, PhpArray, Value, php_array, vectors::phpunit_equals};
-use symfony_config::{
-    Class, Error, Processor,
-    definition::{
-        builder::{ArrayNodeDefinition, Builtin, NodeDefinition, ScalarNodeDefinition, class},
-        prototyped_array_node,
-    },
+use php_value::vectors::phpunit_equals;
+use php_value::{Key, PhpArray, Value, php_array};
+use symfony_config::definition::builder::{
+    ArrayNodeDefinition, Builtin, NodeDefinition, ScalarNodeDefinition, class,
 };
+use symfony_config::definition::prototyped_array_node;
+use symfony_config::{Class, Error, Processor};
+
+use crate::common;
 
 fn child(node: &ArrayNodeDefinition, name: &str) -> Result<NodeDefinition, Error> {
     node.get_child_node_definitions()

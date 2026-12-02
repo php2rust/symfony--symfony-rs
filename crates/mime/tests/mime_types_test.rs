@@ -7,12 +7,12 @@
 //!
 //! Upstream: symfony/mime Tests/MimeTypesTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::{TestResult, fixture};
 use symfony_mime::{Error, MimeTypeGuesser, MimeTypes, Result};
+
+use crate::common;
 
 fn guesser() -> MimeTypes {
     MimeTypes::default()

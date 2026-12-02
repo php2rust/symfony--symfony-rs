@@ -20,26 +20,19 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
+use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use common::fixture::{
+    assert_iterator, assert_ordered_iterator, can_symlink, real_fixture, remove_dir, symlink,
+    temp_root, touch, upstream_tests,
+};
+use common::{TestResult, provider, strings};
+use symfony_finder::fs::{Stat, StreamWrapper, stream_wrapper_register, stream_wrapper_unregister};
+use symfony_finder::php::strcmp;
+use symfony_finder::{Appended, Error, Finder, SplFileInfo};
+
 use crate::common;
-
-use std::sync::{
-    Arc, Mutex, OnceLock,
-    atomic::{AtomicUsize, Ordering as AtomicOrdering},
-};
-
-use common::{
-    TestResult,
-    fixture::{
-        assert_iterator, assert_ordered_iterator, can_symlink, real_fixture, remove_dir, symlink,
-        temp_root, touch, upstream_tests,
-    },
-    provider, strings,
-};
-use symfony_finder::{
-    Appended, Error, Finder, SplFileInfo,
-    fs::{Stat, StreamWrapper, stream_wrapper_register, stream_wrapper_unregister},
-    php::strcmp,
-};
 
 fn tmp() -> &'static str {
     static TMP: OnceLock<String> = OnceLock::new();

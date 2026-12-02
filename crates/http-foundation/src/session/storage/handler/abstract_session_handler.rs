@@ -25,20 +25,16 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{
-    Key, PhpString, Value,
-    filter::{FILTER_VALIDATE_BOOLEAN, filter_var},
-};
+use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php_value::{Key, PhpString, Value};
 
 use super::HandlerResult;
-use crate::{
-    exception::{Class, Error},
-    php::with_globals,
-    php_session::{header, headers_sent, ini_get, session_get_cookie_params, setcookie},
-    sapi::SetCookie,
-    session::session_utils::pop_session_cookie,
-    streamed_response::Throwable,
-};
+use crate::exception::{Class, Error};
+use crate::php::with_globals;
+use crate::php_session::{header, headers_sent, ini_get, session_get_cookie_params, setcookie};
+use crate::sapi::SetCookie;
+use crate::session::session_utils::pop_session_cookie;
+use crate::streamed_response::Throwable;
 
 /// `AbstractSessionHandler::class`.
 pub const CLASS: &str =
@@ -150,6 +146,10 @@ impl AbstractSessionHandler {
 
     /// `updateTimestamp($sessionId, $data)`: empty data destroys the
     /// session.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn update_timestamp(
         &self,
         backend: &dyn Backend,

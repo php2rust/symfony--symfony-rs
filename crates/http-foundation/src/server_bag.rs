@@ -14,10 +14,8 @@ use std::ops::{Deref, DerefMut};
 
 use php_value::{Key, PhpArray, PhpString, Value, base64};
 
-use crate::{
-    exception::{Class, Error, Result},
-    parameter_bag::ParameterBag,
-};
+use crate::exception::{Class, Error, Result};
+use crate::parameter_bag::ParameterBag;
 
 /// `ServerBag`: a `ParameterBag` over `$_SERVER`.
 #[derive(Debug, Clone)]

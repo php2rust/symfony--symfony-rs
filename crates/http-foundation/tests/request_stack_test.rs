@@ -11,10 +11,8 @@
 )]
 
 use php_value::{Handle, PhpString};
-use symfony_http_foundation::{
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())

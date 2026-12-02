@@ -9,10 +9,8 @@
 
 use std::sync::LazyLock;
 
-use crate::{
-    exception::Error,
-    pcre::{Pcre, preg_quote},
-};
+use crate::exception::Error;
+use crate::pcre::{Pcre, preg_quote};
 
 pub(crate) struct Patterns {
     pub(crate) newline: Pcre,

@@ -4,13 +4,14 @@
 //!
 //! Upstream: symfony/translation Catalogue/TargetOperation.php
 
+use std::ops::{Deref, DerefMut};
+
 use super::AbstractOperation;
 use super::abstract_operation::{
     Messages, add_message, copy_catalogue_metadata, intl_domain, key_bytes,
 };
 use super::operation_interface::implement_operation;
 use crate::{Error, MessageCatalogue};
-use std::ops::{Deref, DerefMut};
 
 #[derive(Debug)]
 pub struct TargetOperation(AbstractOperation);

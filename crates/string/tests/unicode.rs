@@ -110,7 +110,7 @@ fn per_code_point_classes_differ_only_after_unicode_15() {
         ranges(&data["prepend"]["icu"]),
     );
     let (mut e, mut p) = (Vec::new(), Vec::new());
-    for cp in 0..=0x0010_FFFF_u32 {
+    for cp in 0..=0x0010_ffff_u32 {
         let Some(c) = char::from_u32(cp) else {
             continue;
         };
@@ -122,5 +122,5 @@ fn per_code_point_classes_differ_only_after_unicode_15() {
         }
     }
     assert_eq!((e.len(), p.len()), (93, 2), "{e:X?} {p:X?}");
-    assert_eq!(p, [0x113D1, 0x11A3A]);
+    assert_eq!(p, [0x113d1, 0x11a3a]);
 }

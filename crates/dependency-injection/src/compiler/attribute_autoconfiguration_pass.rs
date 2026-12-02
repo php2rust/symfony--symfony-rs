@@ -16,7 +16,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Value, array::Key};
+use php_value::Value;
+use php_value::array::Key;
 
 use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
 use super::autowire_required_methods_pass::class_methods;
@@ -275,7 +276,7 @@ impl AbstractRecursivePass for AttributeAutoconfigurationPass {
                 )?;
 
                 let function = crate::class_metadata::FunctionReflector::Method {
-                    class: declaring.clone(),
+                    class: declaring,
                     method: method.clone(),
                 };
                 for parameter in &method.parameters {

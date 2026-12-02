@@ -16,21 +16,18 @@
 //!
 //! Upstream: symfony/console Helper/Table.php Helper/TableRows.php
 
-use std::{cell::RefCell, collections::HashMap};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 use fancy_regex::Regex;
 
-use super::{
-    helper::Helper,
-    table_cell::{Cell, CellOption, TableCell},
-    table_style::{PadType, TableStyle},
-};
-use crate::{
-    exception::{ConsoleError, Result},
-    formatter::output_formatter::OutputFormatter,
-    output::output::OutputInterface,
-    php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad},
-};
+use super::helper::Helper;
+use super::table_cell::{Cell, CellOption, TableCell};
+use super::table_style::{PadType, TableStyle};
+use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::output::output::OutputInterface;
+use crate::php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad};
 
 /// A PHP array with integer keys, in insertion order.
 #[derive(Debug, Clone, PartialEq)]
@@ -349,6 +346,10 @@ impl<'a> Table<'a> {
 
     /// `appendRow($row)`: needs a `ConsoleSectionOutput`, which is not
     /// ported, so it is always refused as PHP refuses another output.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn append_row(&mut self, _row: Row) -> Result<&mut Self> {
         Err(ConsoleError::Runtime(
             "Output should be an instance of \"Symfony\\Component\\Console\\Output\\ConsoleSectionOutput\" when calling \"Symfony\\Component\\Console\\Helper\\Table::appendRow\".".to_owned(),

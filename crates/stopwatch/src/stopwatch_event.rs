@@ -9,16 +9,12 @@
 //!
 //! Upstream: symfony/stopwatch StopwatchEvent.php
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::{
-    LogicException,
-    php::{Decimal, Fixed2, Host, Number, round},
-    stopwatch_period::StopwatchPeriod,
-};
+use crate::LogicException;
+use crate::php::{Decimal, Fixed2, Host, Number, round};
+use crate::stopwatch_period::StopwatchPeriod;
 
 #[derive(Clone, PartialEq)]
 struct State {

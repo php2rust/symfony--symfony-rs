@@ -13,14 +13,10 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method},
-        exception::{Class, Error},
-        processor::Processor,
-    },
-    php::{self, Msg},
-};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
+use crate::definition::exception::{Class, Error};
+use crate::definition::processor::Processor;
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\ArrayNode";
 
@@ -137,6 +133,10 @@ impl Node {
     }
 
     /// `setIgnoreExtraKeys($boolean, $remove = true)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn set_ignore_extra_keys(&self, ignore: bool, remove: bool) -> Result<(), Error> {
         self.with_array_data("setIgnoreExtraKeys", |d| {
             d.ignore_extra_keys = ignore;

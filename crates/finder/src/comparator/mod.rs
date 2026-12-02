@@ -12,10 +12,8 @@ use std::cmp::Ordering;
 pub use date_comparator::DateComparator;
 pub use number_comparator::NumberComparator;
 
-use crate::{
-    exception::Error,
-    php::{Scalar, compare},
-};
+use crate::exception::Error;
+use crate::php::{Scalar, compare};
 
 /// The comparison operators (`>`, `<`, `>=`, `<=`, `==`, `!=`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -25,10 +25,8 @@
 #![cfg(unix)]
 
 use php_dom::{LoadOptions, libxml_use_internal_errors, load_xml};
-use php_value::{
-    PhpArray, Value,
-    vectors::{base64, decode},
-};
+use php_value::vectors::{base64, decode};
+use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_translation::{Error, LoaderInterface, Previous, XliffFileLoader, XliffUtils};
 

@@ -17,13 +17,11 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::{
-    clock::Clock,
-    clock_interface::SharedClock,
-    mock_clock::MockClock,
-    now::now,
-    php::{DateError, DateTimeImmutable},
-};
+use crate::clock::Clock;
+use crate::clock_interface::SharedClock;
+use crate::mock_clock::MockClock;
+use crate::now::now;
+use crate::php::{DateError, DateTimeImmutable};
 
 /// The `string|\DateTimeImmutable|bool $when` argument.
 #[derive(Debug, Clone)]

@@ -9,14 +9,10 @@
 
 use php_value::Value;
 
-use crate::{
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind},
-        exception::{Class, Error},
-        variable_node::VariableData,
-    },
-    php::Msg,
-};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind};
+use crate::definition::exception::{Class, Error};
+use crate::definition::variable_node::VariableData;
+use crate::php::Msg;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\ScalarNode";
 

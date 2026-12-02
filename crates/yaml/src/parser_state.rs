@@ -5,9 +5,11 @@
 //!
 //! Upstream: symfony/yaml ParserState.php
 
-use php_value::{Value, object::StdClass};
+use php_value::Value;
+use php_value::object::StdClass;
 
-use crate::{exception::ParseException, tag::TaggedValue};
+use crate::exception::ParseException;
+use crate::tag::TaggedValue;
 
 /// `Parser::DEFAULT_MAX_NESTING_LEVEL`.
 pub const DEFAULT_MAX_NESTING_LEVEL: i64 = 128;

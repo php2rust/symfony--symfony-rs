@@ -12,11 +12,9 @@
 
 use php_value::{PhpArray, PhpString, Value, vectors};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    exception::Error,
-    php::{Globals, set_globals, with_globals},
-    request::{Content, Create, Parameters, Request},
-};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::php::{Globals, set_globals, with_globals};
+use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

@@ -16,13 +16,12 @@
 //!
 //! Upstream: symfony/string LazyString.php
 
-use std::{
-    cell::RefCell,
-    fmt,
-    sync::{Arc, Mutex, MutexGuard},
-};
+use std::cell::RefCell;
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard};
 
-use php_value::{Key, PhpArray, PhpString, Value, numeric::float_to_string};
+use php_value::numeric::float_to_string;
+use php_value::{Key, PhpArray, PhpString, Value};
 
 /// `LazyString::class`.
 pub const CLASS: &str = "Symfony\\Component\\String\\LazyString";

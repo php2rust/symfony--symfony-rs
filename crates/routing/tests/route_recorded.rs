@@ -18,19 +18,15 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    constants::Registry,
-    serialize::unserialize,
-    vectors::{self, Error, base64},
-};
+use php_value::constants::Registry;
+use php_value::serialize::unserialize;
+use php_value::vectors::{self, Error, base64};
+use php_value::{Key, PhpArray, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_routing::{
-    compiled_route::CompiledRoute,
-    exception::Error as RoutingError,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-};
+use symfony_routing::compiled_route::CompiledRoute;
+use symfony_routing::exception::Error as RoutingError;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
 
 type Answer = Result<Value, (String, Vec<u8>)>;
 
@@ -181,7 +177,7 @@ fn recorded_requirements() -> Result<(), Error> {
             recorded(&case[1])?,
             actual,
             "{:?}",
-            PhpString::from(requirement.clone())
+            PhpString::from(requirement)
         );
     }
     Ok(())
@@ -284,6 +280,10 @@ fn apply(c: &mut RouteCollection, step: &PhpArray) -> Result<Value, RoutingError
 type State = (Value, Value, Vec<(Answer, Vec<Vec<u8>>)>);
 
 /// The recorder's `collection_state()`.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the handler and the caller both read the collected list"
+)]
 fn collection_state(c: &RouteCollection, probe: &[&str]) -> State {
     let mut all = Vec::new();
     for (name, route) in c.all() {

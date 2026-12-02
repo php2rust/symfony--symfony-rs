@@ -13,19 +13,20 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
-use std::{fs, sync::Arc, thread::sleep, time::Duration};
+use std::fs;
+use std::sync::Arc;
+use std::thread::sleep;
+use std::time::Duration;
 
 use common::fixture::{
     FILES, assert_ordered_iterator, assert_ordered_iterator_for_groups, infos, real_fixture,
     to_absolute, touch,
 };
-use symfony_finder::{
-    SplFileInfo,
-    iterator::{Sort, SortableIterator},
-    php::strcmp,
-};
+use symfony_finder::SplFileInfo;
+use symfony_finder::iterator::{Sort, SortableIterator};
+use symfony_finder::php::strcmp;
+
+use crate::common;
 
 #[test]
 fn testConstructor() {

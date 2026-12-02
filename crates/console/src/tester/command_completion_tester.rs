@@ -4,11 +4,10 @@
 //!
 //! Upstream: symfony/console Tester/CommandCompletionTester.php
 
-use crate::{
-    application::SharedCommand,
-    completion::{completion_input::CompletionInput, suggestion::CompletionSuggestions},
-    exception::Result,
-};
+use crate::application::SharedCommand;
+use crate::completion::completion_input::CompletionInput;
+use crate::completion::suggestion::CompletionSuggestions;
+use crate::exception::Result;
 
 /// `CommandCompletionTester`.
 pub struct CommandCompletionTester {

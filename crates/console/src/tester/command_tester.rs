@@ -12,14 +12,12 @@
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    application::SharedCommand,
-    command::command::{Code, Command},
-    exception::{ConsoleError, Result},
-    formatter::output_formatter::OutputFormatter,
-    input::input::Input,
-    output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL},
-};
+use crate::application::SharedCommand;
+use crate::command::command::{Code, Command};
+use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::input::input::Input;
+use crate::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 
 /// `execute()`'s options.
 #[derive(Debug, Clone, Copy, Default)]

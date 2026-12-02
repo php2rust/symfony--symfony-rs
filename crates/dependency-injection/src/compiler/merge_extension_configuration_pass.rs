@@ -22,7 +22,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/MergeExtensionConfigurationPass.php
 
-use php_value::{PhpArray, Value, serialize::serialize};
+use php_value::serialize::serialize;
+use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::{ContainerBuilder, EnvFormat};

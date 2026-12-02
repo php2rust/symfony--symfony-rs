@@ -122,8 +122,7 @@ fn testProcessesAbstractServicesWithContainerExcludedTag() {
     // Create an abstract service with container.excluded tag and attributes
     let abstract_service = container
         .register("abstract_service", Some(TEST_SERVICE))
-        .unwrap()
-        .clone();
+        .unwrap();
     let mut source = PhpArray::new();
     source.insert("source", Value::from("test"));
     abstract_service

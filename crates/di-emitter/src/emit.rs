@@ -14,11 +14,9 @@ use php_value::{Key, Value};
 use proc_macro2::{Ident, Literal, Span, TokenStream};
 use quote::quote;
 
-use crate::{
-    Error, Location,
-    model::{ArgDef, Definition, FactoryDef, Graph, OnInvalid, Origin, StrPart},
-    scope::{Analysis, Scope},
-};
+use crate::model::{ArgDef, Definition, FactoryDef, Graph, OnInvalid, Origin, StrPart};
+use crate::scope::{Analysis, Scope};
+use crate::{Error, Location};
 
 const CONTAINER_ID: &str = "service_container";
 

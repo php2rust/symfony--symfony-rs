@@ -12,7 +12,9 @@
 //!
 //! Upstream: symfony/event-dispatcher EventDispatcher.php
 
-use std::{any::Any, fmt, sync::Arc};
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
 
 use symfony_event_dispatcher_contracts::{EventObject, Throwable};
 

@@ -19,17 +19,15 @@
 
 use std::ops::Deref;
 
-use php_value::{Number, PhpArray, PhpObject, PhpString, numeric::string_to_int};
+use php_value::numeric::string_to_int;
+use php_value::{Number, PhpArray, PhpObject, PhpString};
 use symfony_mime::MimeTypes;
 
-use crate::{
-    exception::{Class, Error, Result},
-    file::{File, chmod_moved, get_name},
-    php::{
-        self, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION, UPLOAD_ERR_FORM_SIZE,
-        UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_NO_FILE, UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_OK,
-        UPLOAD_ERR_PARTIAL,
-    },
+use crate::exception::{Class, Error, Result};
+use crate::file::{File, chmod_moved, get_name};
+use crate::php::{
+    self, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_INI_SIZE,
+    UPLOAD_ERR_NO_FILE, UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL,
 };
 
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";

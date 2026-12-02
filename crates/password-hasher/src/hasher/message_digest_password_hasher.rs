@@ -8,12 +8,10 @@
 //!
 //! Upstream: symfony/password-hasher Hasher/MessageDigestPasswordHasher.php
 
-use crate::{
-    LegacyPasswordHasherInterface, PasswordHasherInterface,
-    exception::Error,
-    hasher::check_password_length_trait::is_password_too_long,
-    php::hash::{HashAlgorithm, base64_encode, bin2hex, hash_equals},
-};
+use crate::exception::Error;
+use crate::hasher::check_password_length_trait::is_password_too_long;
+use crate::php::hash::{HashAlgorithm, base64_encode, bin2hex, hash_equals};
+use crate::{LegacyPasswordHasherInterface, PasswordHasherInterface};
 
 /// Hashes with `hash($algorithm, ...)`, stretched over `$iterations`.
 #[derive(Debug, Clone)]

@@ -5,12 +5,10 @@
 //!
 //! Upstream: symfony/config Definition/Builder/ScalarNodeDefinition.php
 
-use crate::definition::{
-    base_node::{BASE_NODE, Node},
-    builder::node_definition::{Def, Definition, class},
-    exception::Error,
-    scalar_node::ScalarNode,
-};
+use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::exception::Error;
+use crate::definition::scalar_node::ScalarNode;
 
 /// `ScalarNodeDefinition`.
 pub type ScalarNodeDefinition<P = ()> = Definition<class::Scalar, P>;

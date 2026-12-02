@@ -7,10 +7,8 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use std::{
-    fs,
-    time::{Duration, SystemTime},
-};
+use std::fs;
+use std::time::{Duration, SystemTime};
 
 use symfony_finder::{Error, FileInfo, SplFileInfo};
 

@@ -5,7 +5,9 @@
 //! Upstream: symfony/finder Iterator/SizeRangeFilterIterator.php
 
 use super::next_accepted;
-use crate::{comparator::NumberComparator, exception::Error, spl_file_info::FileInfo};
+use crate::comparator::NumberComparator;
+use crate::exception::Error;
+use crate::spl_file_info::FileInfo;
 
 /// Keeps directories, and files whose size passes every comparator.
 pub struct SizeRangeFilterIterator<I> {

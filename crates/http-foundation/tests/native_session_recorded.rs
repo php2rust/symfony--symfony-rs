@@ -22,42 +22,39 @@
 //!
 //! Upstream: none
 
-use std::{
-    cell::RefCell,
-    collections::HashMap,
-    fmt::Write as _,
-    path::PathBuf,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fmt::Write as _;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value, path::from_path};
+use php_value::path::from_path;
+use php_value::{Key, PhpArray, PhpString, Value};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    exception::Error,
-    php::{OutputCall, html_warning, with_globals, with_output},
-    php_session::{self, SessionVar, Status},
-    sapi::SetCookie,
-    session::{
-        Data,
-        attribute::attribute_bag::AttributeBag,
-        flash::flash_bag::FlashBag,
-        storage::{
-            handler::{
-                HandlerResult, SessionHandlerInterface, SessionIdInterface,
-                SessionUpdateTimestampHandlerInterface,
-                abstract_session_handler::{AbstractSessionHandler, Backend},
-                migrating_session_handler::MigratingSessionHandler,
-                native_file_session_handler::NativeFileSessionHandler,
-                null_session_handler::NullSessionHandler,
-                strict_session_handler::StrictSessionHandler,
-            },
-            native_session_storage::{NativeSessionStorage, SaveHandler},
-            php_bridge_session_storage,
-            session_storage_interface::SessionStorageInterface,
-        },
-    },
-    streamed_response::Throwable,
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::php::{OutputCall, html_warning, with_globals, with_output};
+use symfony_http_foundation::php_session::{self, SessionVar, Status};
+use symfony_http_foundation::sapi::SetCookie;
+use symfony_http_foundation::session::Data;
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+    AbstractSessionHandler, Backend,
 };
+use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
+use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    SessionUpdateTimestampHandlerInterface,
+};
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler,
+};
+use symfony_http_foundation::session::storage::php_bridge_session_storage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use symfony_http_foundation::streamed_response::Throwable;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

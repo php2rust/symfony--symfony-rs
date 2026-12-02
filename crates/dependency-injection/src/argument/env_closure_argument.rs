@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/EnvClosureArgument.php
 
-use php_value::{PhpArray, Value, value::PhpObject};
+use php_value::value::PhpObject;
+use php_value::{PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{downcast, object_value};
@@ -49,11 +50,19 @@ impl EnvClosureArgument {
     }
 
     /// `getValues()`: always empty.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn values(&self) -> PhpArray {
         PhpArray::new()
     }
 
     /// `setValues($values)`: refuses any value.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set_values(&self, values: &PhpArray) -> Result<()> {
         if values.is_empty() {
             Ok(())

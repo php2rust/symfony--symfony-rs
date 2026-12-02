@@ -23,13 +23,14 @@ pub mod response_listener;
 pub mod router_listener;
 pub mod value_resolver;
 
-use std::{cmp::Reverse, future::Future, sync::Arc};
+use std::cmp::Reverse;
+use std::future::Future;
+use std::sync::Arc;
 
-use axum::{
-    extract::Request,
-    http::{HeaderMap, StatusCode, request::Parts},
-    response::Response,
-};
+use axum::extract::Request;
+use axum::http::request::Parts;
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::Response;
 
 /// An explicit application failure. Details are for server-side logging;
 /// the kernel never writes them to an HTTP response on its own.

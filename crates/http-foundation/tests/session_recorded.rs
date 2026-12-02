@@ -17,36 +17,25 @@
 //!
 //! Upstream: none
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicI64, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{
-    Key, PhpArray, Value, clock,
-    constants::Registry,
-    serialize::{Classes, unserialize},
-    vectors,
-};
+use php_value::constants::Registry;
+use php_value::serialize::{Classes, unserialize};
+use php_value::{Key, PhpArray, Value, clock, vectors};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    exception::Error,
-    session::{
-        Session,
-        attribute::attribute_bag::AttributeBag,
-        flash::{
-            auto_expire_flash_bag::AutoExpireFlashBag, flash_bag::FlashBag,
-            flash_bag_interface::FlashBagInterface,
-        },
-        flash_bag_aware_session_interface::FlashBagAwareSessionInterface,
-        session_interface::SessionInterface,
-        storage::{
-            metadata_bag::MetadataBag, mock_array_session_storage::MockArraySessionStorage,
-            mock_file_session_storage::MockFileSessionStorage,
-            session_storage_interface::SessionStorageInterface,
-        },
-    },
-};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::flash::auto_expire_flash_bag::AutoExpireFlashBag;
+use symfony_http_foundation::session::flash::flash_bag::FlashBag;
+use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_http_foundation::session::storage::mock_file_session_storage::MockFileSessionStorage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -115,6 +104,10 @@ fn normalize(value: Value) -> Value {
     }
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the fields of a recorded PHP vector"
+)]
 struct Config {
     file: bool,
     dir: String,

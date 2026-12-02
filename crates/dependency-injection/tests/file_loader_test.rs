@@ -22,8 +22,6 @@
     clippy::type_complexity
 )]
 
-use crate::loader_support;
-
 use std::sync::{Arc, Weak};
 
 use loader_support::{attr, f};
@@ -40,6 +38,8 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::loader::{FileLoader, SharedContainer, shared};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference};
+
+use crate::loader_support;
 
 const ATTRIBUTE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\";
 
@@ -865,8 +865,8 @@ fn testRegisterClassesWithAsAlias() {
             "Prod-env specific",
             "PrototypeAsAlias/WithAsAlias*Env.php",
             vec![
-                (foo.clone(), as_alias("WithAsAliasProdEnv"), false),
-                (bar.clone(), as_alias("WithAsAliasBothEnv"), false),
+                (foo, as_alias("WithAsAliasProdEnv"), false),
+                (bar, as_alias("WithAsAliasBothEnv"), false),
             ],
             Some("prod"),
         ),

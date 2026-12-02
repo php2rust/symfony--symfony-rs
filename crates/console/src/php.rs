@@ -128,7 +128,6 @@ fn find_after(b: &[u8], from: usize, end: &[u8]) -> usize {
 use std::cmp::Ordering;
 
 use php_value::numeric::{is_numeric, string_to_float, string_to_int};
-
 /// `levenshtein($a, $b)` with insertion, replacement and deletion costs 1,
 /// on bytes.
 pub use php_value::string::levenshtein;

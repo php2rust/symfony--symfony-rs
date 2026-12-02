@@ -5,10 +5,8 @@
 //!
 //! Upstream: symfony/http-foundation File/Stream.php
 
-use crate::{
-    exception::Result,
-    file::{File, FileLike},
-};
+use crate::exception::Result;
+use crate::file::{File, FileLike};
 
 /// `new Stream($path, $checkPath)`.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -11,11 +11,9 @@
 //!
 //! Upstream: none
 
-use std::{
-    collections::HashMap,
-    path::PathBuf,
-    sync::{Arc, LazyLock, RwLock},
-};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, LazyLock, RwLock};
 
 /// What `url_stat()` / `stat()` report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

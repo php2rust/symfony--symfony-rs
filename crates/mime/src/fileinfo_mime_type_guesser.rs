@@ -32,13 +32,12 @@
 
 use std::sync::OnceLock;
 
-use pure_magic::{MagicDb, readers::DataReader};
+use pure_magic::MagicDb;
+use pure_magic::readers::DataReader;
 use symfony_finder::fs;
 
-use crate::{
-    exception::{Class, Error, Result},
-    mime_types::MimeTypeGuesser,
-};
+use crate::exception::{Class, Error, Result};
+use crate::mime_types::MimeTypeGuesser;
 
 const CLASS: &str = "Symfony\\Component\\Mime\\FileinfoMimeTypeGuesser";
 

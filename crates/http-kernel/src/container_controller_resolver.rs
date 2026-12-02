@@ -18,21 +18,17 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ContainerControllerResolver.php
 
-use std::{
-    ops::{Deref, DerefMut},
-    sync::Arc,
-};
+use std::ops::{Deref, DerefMut};
+use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use psr_container::ContainerInterface;
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 
-use crate::{
-    controller::{Controller, ControllerResolverInterface},
-    controller_resolver::{ClassRegistry, ControllerResolver},
-    exception::{PhpClass, PhpException, Throwable, instance_of},
-};
+use crate::controller::{Controller, ControllerResolverInterface};
+use crate::controller_resolver::{ClassRegistry, ControllerResolver};
+use crate::exception::{PhpClass, PhpException, Throwable, instance_of};
 
 /// `Symfony\Component\DependencyInjection\Container`, as far as the
 /// resolver reads it: a PSR-11 container that knows the ids the compiler

@@ -7,14 +7,12 @@
 //!
 //! Upstream: symfony/config Tests/Resource/GlobResourceTest.php
 
-use crate::common;
-
-use common::{
-    TestResult,
-    fs::{TempDir, mkdir, rmdir, text, touch, unlink},
-};
+use common::TestResult;
+use common::fs::{TempDir, mkdir, rmdir, text, touch, unlink};
 use php_value::{Key, PhpArray, Value};
 use symfony_config::resource::{GlobResource, ResourceInterface, SelfCheckingResourceInterface};
+
+use crate::common;
 
 fn texts(paths: &[Vec<u8>]) -> Vec<String> {
     paths.iter().map(|p| text(p)).collect()

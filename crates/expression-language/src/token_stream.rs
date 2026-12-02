@@ -8,10 +8,8 @@ use std::fmt;
 
 use php_value::PhpString;
 
-use crate::{
-    syntax_error::Error,
-    token::{Token, TokenType},
-};
+use crate::syntax_error::Error;
+use crate::token::{Token, TokenType};
 
 /// The tokens of one expression, and a pointer to the current one.
 #[derive(Debug, Clone, PartialEq)]

@@ -83,11 +83,19 @@ impl ContainerBag {
     }
 
     /// `escapeValue($value)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn escape_value(&self, value: &Value) -> Value {
         escape_value(value)
     }
 
     /// `unescapeValue($value)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn unescape_value(&self, value: &Value) -> Value {
         unescape_value(value)
     }
@@ -97,21 +105,37 @@ impl ContainerBag {
     }
 
     /// `clear()`: refused, the bag is frozen.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn clear(&self) -> Result<()> {
         Self::frozen().clear()
     }
 
     /// `add($parameters)`: refused, the bag is frozen.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn add(&self, parameters: &PhpArray) -> Result<()> {
         Self::frozen().add(parameters)
     }
 
     /// `set($name, $value)`: refused, the bag is frozen.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set(&self, name: &str, value: Value) -> Result<()> {
         Self::frozen().set(name, value)
     }
 
     /// `remove($name)`: refused, the bag is frozen.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn remove(&self, name: &str) -> Result<()> {
         Self::frozen().remove(name)
     }

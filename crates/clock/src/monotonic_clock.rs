@@ -8,18 +8,14 @@
 //!
 //! Upstream: symfony/clock MonotonicClock.php
 
-use std::{
-    sync::{Arc, OnceLock},
-    time::Instant,
-};
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
 
-use crate::{
-    clock_interface::{
-        ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
-    },
-    date_point::DatePoint,
-    php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get},
+use crate::clock_interface::{
+    ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput, native_sleep,
 };
+use crate::date_point::DatePoint;
+use crate::php::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get};
 
 static ORIGIN: OnceLock<Instant> = OnceLock::new();
 
@@ -73,6 +69,10 @@ impl MonotonicClock {
     }
 
     /// `sleep($seconds)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn sleep(&self, seconds: impl Into<Seconds>) {
         native_sleep(seconds.into());
     }

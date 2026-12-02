@@ -8,15 +8,14 @@
 
 use std::sync::Arc;
 
-use super::{
-    metadata_bag::MetadataBag,
-    native_session_storage::SaveHandler,
-    native_session_storage_factory::{cookie_secure, secure_request},
-    php_bridge_session_storage,
-    session_storage_factory_interface::SessionStorageFactoryInterface,
-    session_storage_interface::SessionStorageInterface,
-};
-use crate::{exception::Result, request_stack::RequestHandle};
+use super::metadata_bag::MetadataBag;
+use super::native_session_storage::SaveHandler;
+use super::native_session_storage_factory::{cookie_secure, secure_request};
+use super::php_bridge_session_storage;
+use super::session_storage_factory_interface::SessionStorageFactoryInterface;
+use super::session_storage_interface::SessionStorageInterface;
+use crate::exception::Result;
+use crate::request_stack::RequestHandle;
 
 /// `new PhpBridgeSessionStorageFactory($handler, $metaBag, $secure)`.
 #[derive(Debug, Default)]

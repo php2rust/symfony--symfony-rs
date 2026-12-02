@@ -15,16 +15,14 @@ use std::sync::{Arc, OnceLock};
 
 use php_value::{PhpArray, Value};
 use serde_json::{Value as Json, json};
+use symfony_password_hasher::php::argon2::{self, Variant};
+use symfony_password_hasher::php::crypt::{Crypt, crypt};
+use symfony_password_hasher::php::hash::{HashAlgorithm, bin2hex};
+use symfony_password_hasher::php::password::password_verify;
 use symfony_password_hasher::{
     Error, HasherConfig, HasherSubject, MessageDigestPasswordHasher, MigratingPasswordHasher,
     NativePasswordHasher, PasswordHasherFactory, PasswordHasherFactoryInterface,
     PasswordHasherInterface, Pbkdf2PasswordHasher, PlaintextPasswordHasher, SodiumPasswordHasher,
-    php::{
-        argon2::{self, Variant},
-        crypt::{Crypt, crypt},
-        hash::{HashAlgorithm, bin2hex},
-        password::password_verify,
-    },
 };
 
 fn data() -> &'static Json {

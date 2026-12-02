@@ -14,15 +14,13 @@
 
 use std::sync::Arc;
 
-use php_value::{
-    PhpArray, Value,
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-    object::{ArrayObject, StdClass},
-    php_array,
-    vectors::{Outcome, outcome},
-};
+use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php_value::object::{ArrayObject, StdClass};
+use php_value::vectors::{Outcome, outcome};
+use php_value::{PhpArray, Value, php_array};
+use symfony_options_resolver::php::ClosureValue;
 use symfony_options_resolver::{
-    AllowedValues, Class, DefaultValue, Error, NestedClosure, OptionsResolver, php::ClosureValue,
+    AllowedValues, Class, DefaultValue, Error, NestedClosure, OptionsResolver,
 };
 
 type Case = Result<Value, Error>;

@@ -16,15 +16,11 @@
 
 use std::sync::Arc;
 
-use symfony_http_foundation::{
-    php::{FinishRequest, OutputCall, with_output},
-    request_stack::RequestHandle,
-    response::Response,
-};
-use symfony_http_kernel::{
-    exception::Throwable,
-    http_kernel::{HttpKernel, HttpKernelInterface, TerminableInterface},
-};
+use symfony_http_foundation::php::{FinishRequest, OutputCall, with_output};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, TerminableInterface};
 
 /// A kernel as the runner holds it: `HttpKernelInterface`, and
 /// `instanceof TerminableInterface`.

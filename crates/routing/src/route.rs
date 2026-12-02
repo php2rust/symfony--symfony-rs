@@ -26,19 +26,15 @@
 use std::sync::{Arc, LazyLock};
 
 use php_pcre::Pcre;
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    constants::Registry,
-    object::GenericObject,
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::object::GenericObject;
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    compiled_route::{self, CompiledRoute},
-    exception::{Class, Error, concat},
-    php,
-    route_compiler::{RouteCompiler, RouteCompilerInterface},
-};
+use crate::compiled_route::{self, CompiledRoute};
+use crate::exception::{Class, Error, concat};
+use crate::php;
+use crate::route_compiler::{RouteCompiler, RouteCompilerInterface};
 
 pub const CLASS: &str = "Symfony\\Component\\Routing\\Route";
 

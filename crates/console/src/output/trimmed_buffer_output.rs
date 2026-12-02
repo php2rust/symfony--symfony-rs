@@ -6,10 +6,8 @@
 //! Upstream: symfony/console Output/TrimmedBufferOutput.php
 
 use super::output::{Output, Sink};
-use crate::{
-    exception::{ConsoleError, Result},
-    formatter::output_formatter::OutputFormatter,
-};
+use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
 
 /// The buffer: its last `max_length` bytes.
 #[derive(Debug, Default)]

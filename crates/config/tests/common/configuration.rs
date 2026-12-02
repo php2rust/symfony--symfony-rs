@@ -8,14 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, constants::Registry};
-use symfony_config::{
-    ConfigurationInterface, Error, Node,
-    definition::{
-        CustomNode as CustomNodeClass,
-        builder::{CustomDefinition, NodeClass, NodeDefinition, TreeBuilder},
-    },
+use php_value::constants::Registry;
+use php_value::{PhpArray, PhpString, Value};
+use symfony_config::definition::CustomNode as CustomNodeClass;
+use symfony_config::definition::builder::{
+    CustomDefinition, NodeClass, NodeDefinition, TreeBuilder,
 };
+use symfony_config::{ConfigurationInterface, Error, Node};
 
 use super::{case, enums, fixture};
 

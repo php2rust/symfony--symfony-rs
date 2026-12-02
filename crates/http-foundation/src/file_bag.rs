@@ -14,16 +14,15 @@
 //!
 //! Upstream: symfony/http-foundation FileBag.php
 
-use std::{ops::Deref, sync::Arc};
+use std::ops::Deref;
+use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::{
-    exception::{Class, Error, Result},
-    parameter_bag::ParameterBag,
-    php::{self, UPLOAD_ERR_NO_FILE},
-    uploaded_file::UploadedFile,
-};
+use crate::exception::{Class, Error, Result};
+use crate::parameter_bag::ParameterBag;
+use crate::php::{self, UPLOAD_ERR_NO_FILE};
+use crate::uploaded_file::UploadedFile;
 
 /// `FileBag::FILE_KEYS`.
 const FILE_KEYS: [&str; 6] = ["error", "full_path", "name", "size", "tmp_name", "type"];

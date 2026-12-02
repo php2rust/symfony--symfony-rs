@@ -9,7 +9,9 @@
 //!
 //! Upstream: symfony/clock ClockInterface.php
 
-use std::{any::Any, fmt, sync::Arc};
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
 
 use crate::php::{DateError, DateTimeImmutable, DateTimeZone};
 

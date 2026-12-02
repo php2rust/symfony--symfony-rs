@@ -10,26 +10,20 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolverTest.php
 
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{
-    Handle, PhpArray, Value,
-    object::{GenericObject, StdClass},
-    php_array,
+use php_value::object::{GenericObject, StdClass};
+use php_value::{Handle, PhpArray, Value, php_array};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::argument_resolver::{
+    ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
 };
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    argument_resolver::{
-        ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
-    },
-    controller::{Controller, ControllerResult, Parameter, as_request},
-    controller_metadata::{ArgumentMetadata, ArgumentMetadataFactory},
-    exception::{PhpClass, PhpException, Throwable, instance_of, message_of},
-    value_resolver::{DefaultValueResolver, RequestAttributeValueResolver},
-};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
+use symfony_http_kernel::controller_metadata::{ArgumentMetadata, ArgumentMetadataFactory};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
+use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
 
 const TEST_CONTROLLER: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolverTestController";

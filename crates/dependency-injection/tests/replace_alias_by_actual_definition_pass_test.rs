@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ReplaceAliasByActualDefinitionPassTest.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ReplaceAliasByActualDefinitionPass,
 };

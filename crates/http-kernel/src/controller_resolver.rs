@@ -39,21 +39,20 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ControllerResolver.php Attribute/AsController.php
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value, string::levenshtein};
+use php_value::string::levenshtein;
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use psr_log::LoggerInterface;
-use symfony_http_foundation::{
-    exception::{Class as FoundationClass, Error as FoundationError},
-    request::Request,
-    request_stack::RequestHandle,
-};
+use symfony_http_foundation::exception::{Class as FoundationClass, Error as FoundationError};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
-use crate::{
-    container_controller_resolver::{ControllerContainer, instantiate_controller},
-    controller::{Controller, ControllerResolverInterface, ControllerResult},
-    exception::{PhpClass, PhpException, Throwable, instance_of, message_of},
-};
+use crate::container_controller_resolver::{ControllerContainer, instantiate_controller};
+use crate::controller::{Controller, ControllerResolverInterface, ControllerResult};
+use crate::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
 
 /// `Symfony\Component\HttpKernel\Attribute\AsController`.
 pub const AS_CONTROLLER: &str = "Symfony\\Component\\HttpKernel\\Attribute\\AsController";
@@ -916,7 +915,7 @@ impl ClassRegistry {
                     method.name.clone(),
                     Some(called.name.clone()),
                     false,
-                    method.attributes.clone(),
+                    method.attributes,
                     controller,
                 )
             }

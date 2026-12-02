@@ -7,7 +7,9 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/CheckExceptionOnInvalidReferenceBehaviorPass.php
 
-use php_value::{Value, array::Key, string::levenshtein};
+use php_value::Value;
+use php_value::array::Key;
+use php_value::string::levenshtein;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,

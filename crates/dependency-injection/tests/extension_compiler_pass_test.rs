@@ -17,8 +17,6 @@
     clippy::unnecessary_literal_bound
 )]
 
-use crate::support;
-
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
@@ -27,6 +25,8 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
+
+use crate::support;
 
 /// `DummyExtension::process()`, as a pass.
 struct DummyPass(String);

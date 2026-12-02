@@ -5,10 +5,8 @@
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/PortRequestMatcherTest.php
 
 use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::{
-    request::{Content, Create, Request},
-    request_matcher_interface::RequestMatcherInterface,
-};
+use symfony_http_foundation::request::{Content, Create, Request};
+use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

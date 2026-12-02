@@ -5,7 +5,8 @@
 //! Upstream: symfony/finder Iterator/FileTypeFilterIterator.php
 
 use super::next_accepted;
-use crate::{exception::Error, spl_file_info::FileInfo};
+use crate::exception::Error;
+use crate::spl_file_info::FileInfo;
 
 /// `ONLY_FILES` (1) or `ONLY_DIRECTORIES` (2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -15,14 +15,13 @@ use std::sync::Arc;
 
 use php_value::PhpString;
 
+use super::strict_session_handler::StrictSessionHandler;
 use super::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
-    SessionUpdateTimestampHandlerInterface, strict_session_handler::StrictSessionHandler,
+    SessionUpdateTimestampHandlerInterface,
 };
-use crate::{
-    exception::{Class, Error, Result},
-    streamed_response::Throwable,
-};
+use crate::exception::{Class, Error, Result};
+use crate::streamed_response::Throwable;
 
 /// `MigratingSessionHandler::class`.
 pub const CLASS: &str =

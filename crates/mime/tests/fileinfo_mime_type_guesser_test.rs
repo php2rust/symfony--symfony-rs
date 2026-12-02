@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/mime Tests/FileinfoMimeTypeGuesserTest.php
 
-use crate::common;
-
 use common::TestResult;
 use symfony_mime::FileinfoMimeTypeGuesser;
+
+use crate::common;
 
 fn guesser() -> FileinfoMimeTypeGuesser {
     FileinfoMimeTypeGuesser::new()

@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/expression-language Tests/Node/NameNodeTest.php
 
-use crate::common;
-
 use common::{assert_compile, assert_dump, assert_evaluate, no_functions};
 use php_value::php_array;
 use symfony_expression_language::node::{NameNode, Node};
+
+use crate::common;
 
 #[test]
 fn testEvaluate() {

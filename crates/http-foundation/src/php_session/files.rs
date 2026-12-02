@@ -14,15 +14,14 @@
 //!
 //! Upstream: none
 
-use std::{
-    fs::{File, OpenOptions},
-    io::{Read, Seek, SeekFrom, Write},
-    path::PathBuf,
-    sync::{Arc, Mutex, PoisonError},
-    time::{Duration, SystemTime},
-};
+use std::fs::{File, OpenOptions};
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, SystemTime};
 
-use php_value::{PhpString, path::to_path};
+use php_value::PhpString;
+use php_value::path::to_path;
 
 use super::{warn, with_session};
 use crate::session::storage::handler::{

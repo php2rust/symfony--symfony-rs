@@ -18,7 +18,9 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value, array::Key, serialize::serialize};
+use php_value::array::Key;
+use php_value::serialize::serialize;
+use php_value::{PhpArray, Value};
 use symfony_config::resource::xxh128;
 
 use super::ParameterBag;

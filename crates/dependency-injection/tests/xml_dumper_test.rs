@@ -17,12 +17,12 @@
 //! Upstream: symfony/dependency-injection Tests/Dumper/XmlDumperTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
-use crate::containers;
-
 use containers::*;
 use php_value::PhpArray;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::dumper::{DumperInterface, XmlDumper};
+
+use crate::containers;
 
 fn dump(container: &mut ContainerBuilder) -> String {
     let out = XmlDumper::new(container).dump(&PhpArray::new()).unwrap();

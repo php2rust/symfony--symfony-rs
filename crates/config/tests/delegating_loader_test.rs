@@ -4,16 +4,15 @@
 //!
 //! Upstream: symfony/config Tests/Loader/DelegatingLoaderTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{TestResult, expect_class, loaders::MockLoader};
+use common::loaders::MockLoader;
+use common::{TestResult, expect_class};
 use php_value::Value;
-use symfony_config::{
-    Class,
-    loader::{DelegatingLoader, LoaderInterface, LoaderResolver},
-};
+use symfony_config::Class;
+use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
+
+use crate::common;
 
 fn same<T: ?Sized, U: ?Sized>(a: &Arc<T>, b: &Arc<U>) -> bool {
     std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))

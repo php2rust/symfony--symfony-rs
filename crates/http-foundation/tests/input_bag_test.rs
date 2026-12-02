@@ -6,19 +6,17 @@
 //!
 //! Upstream: symfony/http-foundation Tests/InputBagTest.php
 
-use crate::common;
-
 use common::{
     FOO_ENUM, foo_bar, foo_enum_registry, provide_invalid_filter_array_values,
     provide_valid_filter_array_values,
 };
-use php_value::{
-    PhpArray, PhpString, Value,
-    filter::{FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FORCE_ARRAY, FILTER_VALIDATE_INT},
-    object::{Closure, GenericObject, StringableObject},
-    php_array,
-};
-use symfony_http_foundation::{exception::Error, input_bag::InputBag};
+use php_value::filter::{FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FORCE_ARRAY, FILTER_VALIDATE_INT};
+use php_value::object::{Closure, GenericObject, StringableObject};
+use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::input_bag::InputBag;
+
+use crate::common;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

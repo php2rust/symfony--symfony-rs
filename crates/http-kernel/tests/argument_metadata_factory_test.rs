@@ -11,12 +11,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, object::GenericObject, php_array};
-use symfony_http_kernel::{
-    controller::{Controller, ControllerResult, Parameter},
-    controller_metadata::{
-        ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
-    },
+use php_value::object::GenericObject;
+use php_value::{PhpArray, Value, php_array};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use symfony_http_kernel::controller_metadata::{
+    ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
 };
 
 const THIS: &str =

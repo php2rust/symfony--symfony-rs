@@ -6,9 +6,11 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value, numeric::float_to_string};
+use php_value::numeric::float_to_string;
+use php_value::{PhpArray, PhpString, Value};
 
-use crate::runtime::{NotPorted, php::implode};
+use crate::runtime::NotPorted;
+use crate::runtime::php::implode;
 
 #[derive(Debug)]
 pub struct Greeting {

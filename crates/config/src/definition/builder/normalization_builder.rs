@@ -10,10 +10,8 @@
 
 use php_value::PhpString;
 
-use crate::definition::{
-    base_node::Closure,
-    builder::expr_builder::{Expr, ExprRef, ExprType},
-};
+use crate::definition::base_node::Closure;
+use crate::definition::builder::expr_builder::{Expr, ExprRef, ExprType};
 
 /// `NormalizationBuilder`'s properties.
 #[derive(Clone, Default)]

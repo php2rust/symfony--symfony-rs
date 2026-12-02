@@ -16,19 +16,15 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::{
-    PhpArray, Value, base64,
-    object::EnumCase,
-    vectors::{Outcome, decode, outcome, phpunit_equals},
-};
+use php_value::object::EnumCase;
+use php_value::vectors::{Outcome, decode, outcome, phpunit_equals};
+use php_value::{PhpArray, Value, base64};
 use serde_json::Value as Json;
-use symfony_config::{
-    Error, Processor, composer,
-    definition::builder::{
-        ArrayNodeDefinition, Builtin, ExprType, FloatNodeDefinition, IntegerNodeDefinition,
-        NodeBuilder, NodeClass, class,
-    },
+use symfony_config::definition::builder::{
+    ArrayNodeDefinition, Builtin, ExprType, FloatNodeDefinition, IntegerNodeDefinition,
+    NodeBuilder, NodeClass, class,
 };
+use symfony_config::{Error, Processor, composer};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

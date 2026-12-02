@@ -22,11 +22,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::{
-    exception::{Class, Error},
-    option_configurator::OptionConfigurator,
-    php,
-};
+use crate::exception::{Class, Error};
+use crate::option_configurator::OptionConfigurator;
+use crate::php;
 
 /// `OptionsResolver::VALIDATION_FUNCTIONS`: the type names checked with
 /// an `is_*()` function rather than `instanceof`.
@@ -472,6 +470,10 @@ impl<V> Map<V> {
 
 /// The resolver's properties.
 #[derive(Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct State {
     pub(crate) defined: Map<()>,
     pub(crate) defaults: PhpArray,
@@ -1523,6 +1525,10 @@ impl OptionsResolver {
     }
 
     /// `$options[$option] = $value`: not supported.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn offset_set(&self, _option: impl Into<Key>, _value: Value) -> Result<(), Error> {
         Err(Error::new(
             Class::Access,
@@ -1531,6 +1537,10 @@ impl OptionsResolver {
     }
 
     /// `unset($options[$option])`: not supported.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn offset_unset(&self, _option: impl Into<Key>) -> Result<(), Error> {
         Err(Error::new(
             Class::Access,

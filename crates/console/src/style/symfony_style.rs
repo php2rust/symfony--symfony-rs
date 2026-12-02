@@ -15,24 +15,19 @@
 //!
 //! Upstream: symfony/console Style/SymfonyStyle.php Style/OutputStyle.php Style/StyleInterface.php
 
-use crate::{
-    exception::Result,
-    formatter::output_formatter::OutputFormatter,
-    helper::{
-        helper::Helper,
-        output_wrapper::OutputWrapper,
-        table::{Row, Table},
-        table_cell::{Cell, CellOption, TableCell},
-    },
-    input::input::Input,
-    output::{
-        output::{OUTPUT_NORMAL, OutputInterface},
-        trimmed_buffer_output::TrimmedBufferOutput,
-    },
-    php::sprintf_s,
-    terminal::Terminal,
-};
 use std::fmt::Write as _;
+
+use crate::exception::Result;
+use crate::formatter::output_formatter::OutputFormatter;
+use crate::helper::helper::Helper;
+use crate::helper::output_wrapper::OutputWrapper;
+use crate::helper::table::{Row, Table};
+use crate::helper::table_cell::{Cell, CellOption, TableCell};
+use crate::input::input::Input;
+use crate::output::output::{OUTPUT_NORMAL, OutputInterface};
+use crate::output::trimmed_buffer_output::TrimmedBufferOutput;
+use crate::php::sprintf_s;
+use crate::terminal::Terminal;
 
 pub const MAX_LINE_LENGTH: i64 = 120;
 
@@ -85,6 +80,10 @@ impl<'a> SymfonyStyle<'a> {
     }
 
     /// `block($messages, $type, $style, $prefix, $padding, $escape)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn block(
         &mut self,
         messages: &[&str],
@@ -224,6 +223,10 @@ impl<'a> SymfonyStyle<'a> {
     }
 
     /// `outlineBlock($messages, $type, $style, $padding, $escape)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn outline_block(
         &mut self,
         messages: &[&str],
@@ -416,6 +419,10 @@ impl<'a> SymfonyStyle<'a> {
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn create_block(
         &mut self,
         messages: &[&str],
@@ -499,6 +506,10 @@ impl<'a> SymfonyStyle<'a> {
         clippy::cast_possible_wrap,
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
     )]
     fn create_outline_block(
         &mut self,

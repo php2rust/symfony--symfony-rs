@@ -14,7 +14,8 @@
 
 use std::fmt;
 
-use php_value::{PhpString, Thrown, string::levenshtein};
+use php_value::string::levenshtein;
+use php_value::{PhpString, Thrown};
 
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]

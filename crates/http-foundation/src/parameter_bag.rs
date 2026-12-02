@@ -14,15 +14,13 @@
 //!
 //! Upstream: symfony/http-foundation ParameterBag.php
 
-use php_value::{
-    Key, Object, PhpArray, PhpString, Value,
-    constants::Registry,
-    filter::{
-        FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
-        FILTER_REQUIRE_SCALAR, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
-    },
-    object::{Closure, backed_enum_from},
+use php_value::constants::Registry;
+use php_value::filter::{
+    FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
+    FILTER_REQUIRE_SCALAR, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
+use php_value::object::{Closure, backed_enum_from};
+use php_value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 

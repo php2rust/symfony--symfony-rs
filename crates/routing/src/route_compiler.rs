@@ -16,12 +16,10 @@ use std::sync::LazyLock;
 use php_pcre::{Pcre, PcreError, preg_quote};
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    compiled_route::CompiledRoute,
-    exception::{Class, Error, concat},
-    php,
-    route::{Route, match_error, pcre},
-};
+use crate::compiled_route::CompiledRoute;
+use crate::exception::{Class, Error, concat};
+use crate::php;
+use crate::route::{Route, match_error, pcre};
 
 /// `RouteCompilerInterface`: compiles a Route to a `CompiledRoute`.
 pub trait RouteCompilerInterface {
@@ -117,8 +115,8 @@ fn first_char(s: &[u8]) -> &[u8] {
     let len = match s.first() {
         None => 0,
         Some(&b) if b < 0x80 => 1,
-        Some(&b) if b >= 0xF0 => 4,
-        Some(&b) if b >= 0xE0 => 3,
+        Some(&b) if b >= 0xf0 => 4,
+        Some(&b) if b >= 0xe0 => 3,
         Some(_) => 2,
     };
     &s[..len.min(s.len())]
@@ -127,7 +125,7 @@ fn first_char(s: &[u8]) -> &[u8] {
 /// The start of the last UTF-8 character of a valid UTF-8 string.
 fn last_char_start(s: &[u8]) -> usize {
     let mut i = s.len().saturating_sub(1);
-    while i > 0 && (s[i] & 0xC0) == 0x80 {
+    while i > 0 && (s[i] & 0xc0) == 0x80 {
         i -= 1;
     }
     i

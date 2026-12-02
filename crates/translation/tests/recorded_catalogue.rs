@@ -2,7 +2,8 @@
 //! arrays, exception classes/text, partial results and lazy cache identity.
 //!
 //! Upstream: none
-use php_value::{Key, PhpArray, Value, vectors::decode};
+use php_value::vectors::decode;
+use php_value::{Key, PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_translation::catalogue::{AbstractOperation, MergeOperation, TargetOperation};
 use symfony_translation::{Error, MessageCatalogue};

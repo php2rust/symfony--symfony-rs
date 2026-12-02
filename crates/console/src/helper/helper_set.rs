@@ -10,7 +10,8 @@
 //!
 //! Upstream: symfony/console Helper/HelperSet.php Helper/HelperInterface.php
 
-use std::{any::Any, sync::Arc};
+use std::any::Any;
+use std::sync::Arc;
 
 use crate::exception::{ConsoleError, Result};
 

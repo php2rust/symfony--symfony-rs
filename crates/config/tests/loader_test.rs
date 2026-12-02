@@ -4,19 +4,15 @@
 //!
 //! Upstream: symfony/config Tests/Loader/LoaderTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{
-    TestResult, expect_class,
-    loaders::{MockLoader, MockResolver, ProjectLoader1},
-};
+use common::loaders::{MockLoader, MockResolver, ProjectLoader1};
+use common::{TestResult, expect_class};
 use php_value::Value;
-use symfony_config::{
-    Class,
-    loader::{LoaderInterface, LoaderResolver, LoaderResolverInterface},
-};
+use symfony_config::Class;
+use symfony_config::loader::{LoaderInterface, LoaderResolver, LoaderResolverInterface};
+
+use crate::common;
 
 fn same<T: ?Sized, U: ?Sized>(a: &Arc<T>, b: &Arc<U>) -> bool {
     std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))

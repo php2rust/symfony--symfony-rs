@@ -12,15 +12,11 @@ use php_value::{PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_foundation::{
-    header_bag::{HeaderValues, ResponseHeaderBag},
-    response::Response,
-};
-use symfony_http_kernel::{
-    event::ExceptionEvent,
-    exception::{HttpException, Throwable, message_of},
-    http_kernel::{KernelEvents, response_handle},
-};
+use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::event::ExceptionEvent;
+use symfony_http_kernel::exception::{HttpException, Throwable, message_of};
+use symfony_http_kernel::http_kernel::{KernelEvents, response_handle};
 
 use super::greeting_exception::GreetingException;
 use crate::runtime::NotPorted;
@@ -36,6 +32,10 @@ fn throwable(error: impl std::error::Error + Send + Sync + 'static) -> Throwable
 
 impl ErrorSubscriber {
     /// `onException(ExceptionEvent $event)`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn on_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
         let error = event.get_throwable().clone();
         // match (true) { GreetingException => [422, []], HttpExceptionInterface => [status, headers], default => [null, []] }

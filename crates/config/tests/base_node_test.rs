@@ -4,16 +4,14 @@
 //!
 //! Upstream: symfony/config Tests/Definition/BaseNodeTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
 use common::TestResult;
 use php_value::{PhpString, Value};
-use symfony_config::{
-    Error, Node,
-    definition::{CustomNode, DEFAULT_PATH_SEPARATOR},
-};
+use symfony_config::definition::{CustomNode, DEFAULT_PATH_SEPARATOR};
+use symfony_config::{Error, Node};
+
+use crate::common;
 
 /// The test's anonymous class: every method returns null or true.
 struct Anonymous;

@@ -23,14 +23,13 @@
 #![allow(dead_code, non_snake_case)]
 
 use php_pcre::preg_quote;
-use php_value::{Key, PhpArray, PhpString, Value, url::rawurlencode};
+use php_value::url::rawurlencode;
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Create, Request};
-use symfony_routing::{
-    exception::{Detail, Error},
-    request_context::RequestContext,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-};
+use symfony_routing::exception::{Detail, Error};
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 

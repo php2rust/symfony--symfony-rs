@@ -16,18 +16,16 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use crate::files;
-
-use php_value::{
-    Number, PhpArray, PhpString, Value,
-    vectors::{Outcome, decode, outcome},
-};
+use php_value::vectors::{Outcome, decode, outcome};
+use php_value::{Number, PhpArray, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_http_foundation::{
-    exception::Error,
-    file_bag::{FileBag, uploaded_file},
-    uploaded_file::{UploadedFile, exception_message, max_filesize, parse_filesize},
+use symfony_http_foundation::exception::Error;
+use symfony_http_foundation::file_bag::{FileBag, uploaded_file};
+use symfony_http_foundation::uploaded_file::{
+    UploadedFile, exception_message, max_filesize, parse_filesize,
 };
+
+use crate::files;
 
 /// The recorder's fixtures directory.
 const RECORDED_FIX: &str = "/work/crates/http-foundation/tests/fixtures/file";
@@ -258,7 +256,7 @@ fn recorded_file_bags() {
             panic!("{row}");
         };
         let case = format!("{given:?}");
-        match (FileBag::new(given.clone()), outcome(&row[1]).unwrap()) {
+        match (FileBag::new(given), outcome(&row[1]).unwrap()) {
             (Ok(bag), Outcome::Value(expected)) => {
                 assert_eq!(expected, unfix(&Value::Array(bag.all().clone())), "{case}");
             }

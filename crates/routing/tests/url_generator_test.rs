@@ -6,26 +6,22 @@
 //!
 //! Upstream: symfony/routing Tests/Generator/UrlGeneratorTest.php
 
-use crate::common;
-
 use std::sync::{Arc, Mutex, OnceLock};
 
 use common::{TestResult, s, strings, values};
-use php_value::{
-    PhpArray, PhpObject, PhpString, Value,
-    object::{GenericObject, StdClass, StringableObject},
-};
+use php_value::object::{GenericObject, StdClass, StringableObject};
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_deprecation_contracts::collect;
-use symfony_routing::{
-    exception::Error,
-    request_context::RequestContext,
-    route::{Arguments, Route},
-    route_collection::RouteCollection,
-    url_generator::{
-        ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
-    },
+use symfony_routing::exception::Error;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
 };
+
+use crate::common;
 
 const INVALID_PARAMETER: &str = "Symfony\\Component\\Routing\\Exception\\InvalidParameterException";
 const MISSING_PARAMETERS: &str =
@@ -427,7 +423,7 @@ fn testGenerateWithCircularObjectReference() -> TestResult {
         generate(
             &generator(routes),
             "test",
-            values(vec![("foo", Value::Object(a.clone()))]),
+            values(vec![("foo", Value::Object(a))]),
             AbsolutePath,
         ),
         INVALID_PARAMETER,

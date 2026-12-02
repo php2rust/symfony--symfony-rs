@@ -5,7 +5,9 @@
 //! Upstream: symfony/finder Iterator/FilenameFilterIterator.php
 
 use super::{MultiplePcreFilter, next_accepted};
-use crate::{exception::Error, glob::Glob, spl_file_info::FileInfo};
+use crate::exception::Error;
+use crate::glob::Glob;
+use crate::spl_file_info::FileInfo;
 
 /// Filters files by name: a regexp, a glob, or a string.
 pub struct FilenameFilterIterator<I> {

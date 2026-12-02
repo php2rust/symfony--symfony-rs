@@ -5,14 +5,13 @@
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestValueResolverTest.php
 
 use php_value::{Handle, Value};
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    argument_resolver::ValueResolverInterface,
-    controller::{REQUEST_CLASS, as_request, request_value},
-    controller_metadata::ArgumentMetadata,
-    exception::instance_of,
-    value_resolver::RequestValueResolver,
-};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::argument_resolver::ValueResolverInterface;
+use symfony_http_kernel::controller::{REQUEST_CLASS, as_request, request_value};
+use symfony_http_kernel::controller_metadata::ArgumentMetadata;
+use symfony_http_kernel::exception::instance_of;
+use symfony_http_kernel::value_resolver::RequestValueResolver;
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())

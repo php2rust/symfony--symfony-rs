@@ -30,21 +30,22 @@
 //!
 //! Upstream: symfony/translation Loader/XliffFileLoader.php Loader/LoaderInterface.php
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "resources are shared between catalogues, as PHP objects are"
+)]
 use std::rc::Rc;
 
 use php_dom::{Document, NodeId, NodeType};
-use php_value::{
-    Key, Number, PhpArray, Value,
-    numeric::{hexdec, is_numeric, string_to_int},
-};
+use php_value::numeric::{hexdec, is_numeric, string_to_int};
+use php_value::{Key, Number, PhpArray, Value};
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
+use super::local::{Location, locate, quoted};
 use crate::exception::{Class, Error, Previous};
 use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::util::xliff_utils::XliffUtils;
-
-use super::local::{Location, locate, quoted};
 
 const XLIFF_12_NS: &str = "urn:oasis:names:tc:xliff:document:1.2";
 const XLIFF_20_NS: &str = "urn:oasis:names:tc:xliff:document:2.0";
@@ -67,6 +68,10 @@ pub trait LoaderInterface {
 pub struct XliffFileLoader;
 
 impl LoaderInterface for XliffFileLoader {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "resources are shared between catalogues, as PHP objects are"
+    )]
     fn load(
         &self,
         resource: &[u8],
@@ -577,8 +582,8 @@ fn collect_pgs_text(dom: &Document, node: NodeId, plural: &[&str], out: &mut Str
                         // past PHP_INT_MAX: a float, above 0x10FFFF
                         Number::Float(_) => continue,
                     };
-                    if codepoint <= 0x0010_FFFF
-                        && !(0xD800..=0xDFFF).contains(&codepoint)
+                    if codepoint <= 0x0010_ffff
+                        && !(0xd800..=0xdfff).contains(&codepoint)
                         && let Some(c) = u32::try_from(codepoint).ok().and_then(char::from_u32)
                     {
                         out.push(c);

@@ -3,6 +3,10 @@
 //! Upstream: symfony/css-selector XPath/Extension/PseudoClassExtension.php
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::{ExtensionInterface, PseudoClassTranslator, entry, with_condition};
@@ -81,6 +85,10 @@ impl PseudoClassExtension {
 }
 
 impl ExtensionInterface for PseudoClassExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_pseudo_class_translators(&self) -> Vec<(Vec<u8>, PseudoClassTranslator)> {
         vec![
             entry("root", Rc::new(|x| Ok(Self::translate_root(x)))),

@@ -14,7 +14,9 @@ pub mod configuration;
 pub mod fs;
 pub mod loaders;
 
-use php_value::{Value, constants::Registry, object::EnumCase};
+use php_value::Value;
+use php_value::constants::Registry;
+use php_value::object::EnumCase;
 use symfony_config::{Class, Error};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;

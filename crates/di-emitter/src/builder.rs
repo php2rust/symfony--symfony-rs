@@ -501,7 +501,7 @@ impl Reader<'_> {
         }
         let index = self.graph.services.len();
         self.graph.services.push(Definition {
-            id: id.clone(),
+            id,
             inline,
             class: class.clone(),
             origin: Origin(Location::Service(owner.to_owned())),

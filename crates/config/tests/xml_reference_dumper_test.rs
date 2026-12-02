@@ -4,10 +4,12 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/XmlReferenceDumperTest.php
 
-use crate::common;
+use common::TestResult;
+use common::configuration::ExampleConfiguration;
+use symfony_config::definition::builder::TreeBuilder;
+use symfony_config::definition::dumper::XmlReferenceDumper;
 
-use common::{TestResult, configuration::ExampleConfiguration};
-use symfony_config::definition::{builder::TreeBuilder, dumper::XmlReferenceDumper};
+use crate::common;
 
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()

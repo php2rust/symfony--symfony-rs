@@ -17,7 +17,8 @@
 //! Upstream: symfony/dependency-injection Tests/Compiler/ServiceLocatorTagPassTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::needless_pass_by_value)]
 
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::array::Key;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     BoundArgument, DEFAULTS_BINDING, ServiceLocatorArgument,
 };

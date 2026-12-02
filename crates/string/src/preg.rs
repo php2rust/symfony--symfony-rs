@@ -96,7 +96,7 @@ impl Regex {
     fn step(&self, subject: &[u8], at: usize) -> usize {
         if self.utf8 {
             let mut next = at + 1;
-            while next < subject.len() && subject[next] & 0xC0 == 0x80 {
+            while next < subject.len() && subject[next] & 0xc0 == 0x80 {
                 next += 1;
             }
             next

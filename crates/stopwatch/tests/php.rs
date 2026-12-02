@@ -6,10 +6,8 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use symfony_stopwatch::{
-    Host, Number, Stopwatch,
-    php::{Decimal, Fixed2, round, to_int},
-};
+use symfony_stopwatch::php::{Decimal, Fixed2, round, to_int};
+use symfony_stopwatch::{Host, Number, Stopwatch};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

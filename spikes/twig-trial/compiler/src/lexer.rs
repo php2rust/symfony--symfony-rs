@@ -124,7 +124,7 @@ struct Lexer<'a> {
 
 fn is_space(b: u8) -> bool {
     // PCRE's \s: space, \t, \n, \v, \f, \r
-    matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r')
+    matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
 fn is_name_start(b: u8) -> bool {

@@ -5,17 +5,16 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Proxy/AbstractProxyTest.php
 
-use crate::native_session;
-
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use symfony_http_foundation::{
-    php_session::{SessionHandler, session_id, session_name, session_start},
-    session::storage::proxy::{
-        abstract_proxy::AbstractProxy, session_handler_proxy::SessionHandlerProxy,
-    },
+use symfony_http_foundation::php_session::{
+    SessionHandler, session_id, session_name, session_start,
 };
+use symfony_http_foundation::session::storage::proxy::abstract_proxy::AbstractProxy;
+use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+
+use crate::native_session;
 
 /// `setUp()`: `new class extends AbstractProxy {}`.
 fn set_up() -> AbstractProxy {

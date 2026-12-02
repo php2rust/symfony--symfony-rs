@@ -8,12 +8,12 @@
 //!
 //! Upstream: symfony/stopwatch Section.php
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::{LogicException, php::Host, stopwatch_event::StopwatchEvent};
+use crate::LogicException;
+use crate::php::Host;
+use crate::stopwatch_event::StopwatchEvent;
 
 #[derive(Clone, PartialEq)]
 struct State {

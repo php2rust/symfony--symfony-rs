@@ -336,7 +336,7 @@ use symfony_string::ByteString;
 /// A deterministic byte source for `from_random_with()` (`from_random()`
 /// reads the operating system).
 fn source() -> impl FnMut(&mut [u8]) {
-    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    let mut state = 0x9e37_79b9_7f4a_7c15u64;
     move |buf: &mut [u8]| {
         for b in buf {
             state ^= state << 13;

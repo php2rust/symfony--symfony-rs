@@ -13,14 +13,15 @@
 //!
 //! Upstream: symfony/expression-language ExpressionFunction.php ExpressionFunctionProviderInterface.php
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, constants::Registry};
+use php_value::constants::Registry;
+use php_value::{PhpArray, PhpString, Value};
 
-use crate::{
-    php,
-    syntax_error::{Class, Error},
-};
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// A function's compiler: the compiled arguments, the PHP source.
 pub type CompilerFn = Arc<dyn Fn(&[PhpString]) -> Result<PhpString, Error> + Send + Sync>;

@@ -11,18 +11,13 @@
 
 use sha2::{Digest, Sha512};
 
-use crate::{
-    PasswordHasherInterface,
-    exception::Error,
-    hasher::check_password_length_trait::is_password_too_long,
-    php::{
-        argon2,
-        hash::base64_encode,
-        password::{
-            PasswordAlgorithm, PasswordOptions, password_hash, password_needs_rehash,
-            password_verify,
-        },
-    },
+use crate::PasswordHasherInterface;
+use crate::exception::Error;
+use crate::hasher::check_password_length_trait::is_password_too_long;
+use crate::php::argon2;
+use crate::php::hash::base64_encode;
+use crate::php::password::{
+    PasswordAlgorithm, PasswordOptions, password_hash, password_needs_rehash, password_verify,
 };
 
 /// `SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE` of libsodium 1.0.18.

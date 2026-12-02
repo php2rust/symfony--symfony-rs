@@ -21,31 +21,24 @@
 //!
 //! Upstream: symfony/config Definition/Builder/NodeDefinition.php Definition/Builder/NodeParentInterface.php
 
-use std::{
-    fmt,
-    marker::PhantomData,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::marker::PhantomData;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, Number, PhpArray, PhpString, Value, constants::Registry};
+use php_value::constants::Registry;
+use php_value::{Key, Number, PhpArray, PhpString, Value};
 
-use crate::{
-    composer,
-    definition::{
-        base_node::{DEFAULT_PATH_SEPARATOR, Node},
-        builder::{
-            array_node_definition::{self, ArrayState},
-            expr_builder::{Expr, ExprBuilder, ExprType, build_expressions},
-            merge_builder::MergeBuilder,
-            normalization_builder::NormalizationBuilder,
-            validation_builder::ValidationBuilder,
-            variable_node_definition,
-        },
-        exception::{Class, Error},
-        variable_node::DefaultValue,
-    },
-    php::{self, Msg},
-};
+use crate::composer;
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node};
+use crate::definition::builder::array_node_definition::{self, ArrayState};
+use crate::definition::builder::expr_builder::{Expr, ExprBuilder, ExprType, build_expressions};
+use crate::definition::builder::merge_builder::MergeBuilder;
+use crate::definition::builder::normalization_builder::NormalizationBuilder;
+use crate::definition::builder::validation_builder::ValidationBuilder;
+use crate::definition::builder::variable_node_definition;
+use crate::definition::exception::{Class, Error};
+use crate::definition::variable_node::DefaultValue;
+use crate::php::{self, Msg};
 
 pub const NODE_DEFINITION: &str = "Symfony\\Component\\Config\\Definition\\Builder\\NodeDefinition";
 pub const NODE_PARENT_INTERFACE: &str =
@@ -503,6 +496,10 @@ pub(crate) struct EnumState {
 }
 
 /// `NodeDefinition`'s properties, and those of its subclasses.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct State {
     pub(crate) class: DefClass,
     pub(crate) name: Option<PhpString>,

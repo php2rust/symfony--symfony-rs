@@ -10,7 +10,8 @@ use std::sync::{Arc, Weak};
 use php_value::Value;
 
 use super::{FileLoader, LoaderInterface, LoaderResolverInterface};
-use crate::{Error, file_locator::FileLocatorInterface};
+use crate::Error;
+use crate::file_locator::FileLocatorInterface;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Loader\\GlobFileLoader";
 

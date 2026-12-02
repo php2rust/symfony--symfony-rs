@@ -21,17 +21,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, object::StdClass};
+use php_value::object::StdClass;
+use php_value::{Handle, PhpArray, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    controller::{Controller, ControllerResult, Parameter},
-    controller_resolver::{
-        AS_CONTROLLER, Class, ClassKind, ClassRegistry, ClosureObject, ControllerResolver,
-        Function, Method, ResolvedController, Visibility,
-    },
-    exception::{Throwable, instance_of, message_of},
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use symfony_http_kernel::controller_resolver::{
+    AS_CONTROLLER, Class, ClassKind, ClassRegistry, ClosureObject, ControllerResolver, Function,
+    Method, ResolvedController, Visibility,
 };
+use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
 
 pub const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\Controller";
 pub const BAD_REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException";
@@ -380,10 +380,7 @@ pub fn testAllowedControllerTypes<T: TestClass>() {
 
     let request = create("/");
     let controller = new_object(&resolver, "ControllerTest");
-    let callable = Value::Array(PhpArray::list([
-        controller.clone(),
-        Value::string("publicAction"),
-    ]));
+    let callable = Value::Array(PhpArray::list([controller, Value::string("publicAction")]));
     set(&request, "_controller", callable.clone());
     set(&request, "_check_controller_is_allowed", Value::Bool(true));
 

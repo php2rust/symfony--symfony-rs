@@ -15,27 +15,19 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use std::{
-    collections::BTreeMap,
-    fmt,
-    sync::{
-        Arc,
-        atomic::{AtomicI64, Ordering},
-    },
-};
+use std::collections::BTreeMap;
+use std::fmt;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    constants::Registry,
-    json::{JsonFlags, encode_string},
-    object::{EnumCase, GenericObject, StdClass},
-    serialize::{Classes, serialize, unserialize},
-};
+use php_value::constants::Registry;
+use php_value::json::{JsonFlags, encode_string};
+use php_value::object::{EnumCase, GenericObject, StdClass};
+use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::{Key, PhpArray, PhpString, Value};
 use serde_json::Value as Json;
-use symfony_string::{
-    LazyString,
-    lazy_string::{CLASS, Callable, Invokable, Returned, Stringable, Thrown},
-};
+use symfony_string::LazyString;
+use symfony_string::lazy_string::{CLASS, Callable, Invokable, Returned, Stringable, Thrown};
 
 const DATA: &str = include_str!("data/lazy.json");
 
@@ -379,11 +371,11 @@ fn replay() -> Vec<(String, Outcome)> {
         case(&format!("fromCallable {name}"), outcome(Err(e)));
     }
     // A Closure first, or more than two items, passes the check.
-    assert!(LazyString::check_callable_array(&list(vec![closure.clone()]), false).is_ok());
+    assert!(LazyString::check_callable_array(&list(vec![closure]), false).is_ok());
     assert!(LazyString::check_callable_array(&list(vec![Value::from(1); 3]), false).is_ok());
 
     let count = Arc::new(AtomicI64::new(0));
-    let c = count.clone();
+    let c = count;
     let memo = LazyString::from_callable(
         Callable::new("{closure}", move |_| {
             Ok(Returned::from(format!(
@@ -396,7 +388,7 @@ fn replay() -> Vec<(String, Outcome)> {
     case("memoized first", cast(&memo));
     case("memoized second", cast(&memo));
     let tries = Arc::new(AtomicI64::new(0));
-    let t = tries.clone();
+    let t = tries;
     let retry = LazyString::from_callable(
         Callable::new("{closure}", move |_| {
             let n = t.fetch_add(1, Ordering::SeqCst) + 1;

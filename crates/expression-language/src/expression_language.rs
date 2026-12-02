@@ -10,28 +10,25 @@
 //!
 //! Upstream: symfony/expression-language ExpressionLanguage.php
 
-use std::{
-    collections::HashMap,
-    fmt,
-    sync::{Arc, Mutex, OnceLock},
-};
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{
-    PhpArray, PhpString, Value, constants::Registry, object::EnumCase, url::rawurlencode,
-};
+use php_value::constants::Registry;
+use php_value::object::EnumCase;
+use php_value::url::rawurlencode;
+use php_value::{PhpArray, PhpString, Value};
 
-use crate::{
-    compiler::Compiler,
-    expression::ExpressionInput,
-    expression_function::{
-        ExpressionFunction, ExpressionFunctionProvider, Functions, PhpFunctions, constant,
-    },
-    lexer::Lexer,
-    parsed_expression::ParsedExpression,
-    parser::Parser,
-    php,
-    syntax_error::{Class, Error},
+use crate::compiler::Compiler;
+use crate::expression::ExpressionInput;
+use crate::expression_function::{
+    ExpressionFunction, ExpressionFunctionProvider, Functions, PhpFunctions, constant,
 };
+use crate::lexer::Lexer;
+use crate::parsed_expression::ParsedExpression;
+use crate::parser::Parser;
+use crate::php;
+use crate::syntax_error::{Class, Error};
 
 /// A PSR-6 cache pool for parsed expressions.
 pub trait CacheItemPool: Send + Sync {

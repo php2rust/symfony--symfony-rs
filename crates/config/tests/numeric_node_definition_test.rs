@@ -3,14 +3,13 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NumericNodeDefinitionTest.php
 
-use crate::common;
-
 use common::{TestResult, expect_exception};
-use php_value::{Value, vectors::phpunit_equals};
-use symfony_config::{
-    Class,
-    definition::builder::{FloatNodeDefinition, IntegerNodeDefinition},
-};
+use php_value::Value;
+use php_value::vectors::phpunit_equals;
+use symfony_config::Class;
+use symfony_config::definition::builder::{FloatNodeDefinition, IntegerNodeDefinition};
+
+use crate::common;
 
 #[test]
 fn testIncoherentMinAssertion() {

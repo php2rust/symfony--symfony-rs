@@ -10,22 +10,22 @@
 //!
 //! Upstream: symfony/http-foundation Tests/BinaryFileResponseTest.php
 
-use crate::files;
-
 use std::sync::Arc;
 
 use files::{TestResult, fixture};
 use php_value::{PhpString, Value, clock};
-use symfony_http_foundation::{
-    binary_file_response::{self, FileArgument, TempFile, trust_x_sendfile_type_header},
-    file::{File, FileLike},
-    file_stream::Stream,
-    header_bag::HeaderValues,
-    header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_INLINE},
-    php::{OutputCall, with_output},
-    request::{Create, Request},
-    response::Response,
+use symfony_http_foundation::binary_file_response::{
+    self, FileArgument, TempFile, trust_x_sendfile_type_header,
 };
+use symfony_http_foundation::file::{File, FileLike};
+use symfony_http_foundation::file_stream::Stream;
+use symfony_http_foundation::header_bag::HeaderValues;
+use symfony_http_foundation::header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_INLINE};
+use symfony_http_foundation::php::{OutputCall, with_output};
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::response::Response;
+
+use crate::files;
 
 const NO_HEADERS: [(&str, HeaderValues); 0] = [];
 
@@ -349,7 +349,7 @@ fn testRangeRequestsWithoutLastModifiedDate() -> TestResult {
     )?;
     set_header(&mut request, "Range", "bytes=1-4")?;
 
-    let mut response = response.clone();
+    let mut response = response;
     response.prepare(&mut request)?;
     assert_eq!(gif()?, send_content(&mut response)?);
 
@@ -406,7 +406,7 @@ fn testRangeOnPostMethod() -> TestResult {
 
     let data = gif()?[..35].to_vec();
 
-    let mut response = response.clone();
+    let mut response = response;
     response.prepare(&mut request)?;
     assert_eq!(data, send_content(&mut response)?);
 
@@ -422,7 +422,7 @@ fn testUnpreparedResponseSendsFullFile() -> TestResult {
 
     let data = gif()?;
 
-    let mut response = response.clone();
+    let mut response = response;
     assert_eq!(data, send_content(&mut response)?);
 
     assert_eq!(200, response.get_status_code());

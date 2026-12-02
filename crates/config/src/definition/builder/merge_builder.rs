@@ -9,6 +9,10 @@
 
 /// `MergeBuilder`'s properties.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct MergeBuilder {
     pub(crate) allow_false: bool,
     pub(crate) allow_overwrite: bool,

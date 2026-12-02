@@ -19,11 +19,9 @@
 
 use symfony_finder::fs;
 
-use crate::{
-    Class, Error,
-    path::Path,
-    php::{self, Boxed},
-};
+use crate::path::Path;
+use crate::php::{self, Boxed};
+use crate::{Class, Error};
 
 /// `PHP_MAXPATHLEN` on Linux.
 pub const PHP_MAXPATHLEN: usize = 4096;
@@ -73,6 +71,11 @@ impl Filesystem {
     }
 
     /// `mkdir($dirs, $mode)` for one directory, recursively.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn mkdir(&self, dir: &[u8], mode: u32) -> Result<(), Error> {
         local_only(dir)?;
         if fs::is_dir(dir) {
@@ -89,6 +92,11 @@ impl Filesystem {
     }
 
     /// `chmod($files, $mode, $umask)` (not recursive): `mode & ~umask`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn chmod(&self, files: &[&[u8]], mode: u32, umask: u32) -> Result<(), Error> {
         for &file in files {
             local_only(file)?;
@@ -104,6 +112,11 @@ impl Filesystem {
     }
 
     /// `rename($origin, $target, $overwrite)`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn rename(&self, origin: &[u8], target: &[u8], overwrite: bool) -> Result<(), Error> {
         local_only(origin)?;
         local_only(target)?;
@@ -153,6 +166,11 @@ impl Filesystem {
 
     /// `readlink($path, false)`: the target as stored, or `None` when
     /// `path` is not a link.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn readlink(&self, path: &[u8]) -> Option<Vec<u8>> {
         if !fs::is_link(path) {
             return None;
@@ -162,6 +180,11 @@ impl Filesystem {
 
     /// `tempnam($dir, $prefix)` (no suffix) for a local directory or a
     /// `file://` one, whose scheme is kept on the result.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn tempnam(&self, dir: &[u8], prefix: &[u8]) -> Result<Vec<u8>, Error> {
         let (scheme, hierarchy) = scheme_and_hierarchy(dir);
         match scheme {
@@ -203,6 +226,10 @@ impl Filesystem {
     }
 
     /// `dumpFile($filename, $content)`: writes atomically.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn dump_file(&self, filename: &[u8], content: &[u8]) -> Result<(), Error> {
         local_only(filename)?;
         let dir = fs::dirname(filename);
@@ -243,6 +270,11 @@ impl Filesystem {
     }
 
     /// `readFile($filename)`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn read_file(&self, filename: &[u8]) -> Result<Vec<u8>, Error> {
         local_only(filename)?;
         if fs::is_dir(filename) {

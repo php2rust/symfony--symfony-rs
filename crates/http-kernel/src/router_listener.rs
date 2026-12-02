@@ -44,32 +44,26 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{
-    Handle, Key, Number, PhpArray, PhpString, Value,
-    numeric::{leading_numeric_value, numeric_value},
-};
+use php_value::numeric::{leading_numeric_value, numeric_value};
+use php_value::{Handle, Key, Number, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_foundation::{
-    header_bag::ResponseHeaderBag,
-    request::Request,
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_routing::exception::{Detail, Error as RoutingError};
+use symfony_routing::redirectable_url_matcher::{
+    RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
 };
-use symfony_routing::{
-    exception::{Detail, Error as RoutingError},
-    redirectable_url_matcher::{RedirectableUrlMatcher, RedirectableUrlMatcherInterface},
-    request_context::RequestContext,
-    url_matcher::UrlMatcher,
-};
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::url_matcher::UrlMatcher;
 
-use crate::{
-    event::{ExceptionEvent, FinishRequestEvent, RequestEvent},
-    exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of},
-    http_kernel::KernelEvents,
-};
+use crate::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
+use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of};
+use crate::http_kernel::KernelEvents;
 
 /// `Symfony\Component\HttpKernel\EventListener\RouterListener`.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\RouterListener";

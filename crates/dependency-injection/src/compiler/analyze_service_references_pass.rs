@@ -8,7 +8,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AnalyzeServiceReferencesPass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -52,6 +53,10 @@ impl AnalyzeServiceReferencesPass {
 
     /// `new AnalyzeServiceReferencesPass($onlyConstructorArguments,
     /// $hasProxyDumper)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn new(only_constructor_arguments: bool, has_proxy_dumper: bool) -> Self {
         let mut state = RecursivePassState::default();
         state.skip_scalars = true;
@@ -107,6 +112,10 @@ impl AnalyzeServiceReferencesPass {
         recursive_process(self, container)
     }
 
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn process_definition(
         &mut self,
         container: &mut ContainerBuilder,

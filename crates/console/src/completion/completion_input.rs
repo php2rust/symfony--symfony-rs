@@ -7,14 +7,10 @@
 
 use php_value::{Key, Value};
 
-use crate::{
-    exception::{ConsoleError, Result},
-    input::{
-        input::{Input, php_text},
-        input_definition::InputDefinition,
-        input_option::InputOption,
-    },
-};
+use crate::exception::{ConsoleError, Result};
+use crate::input::input::{Input, php_text};
+use crate::input::input_definition::InputDefinition;
+use crate::input::input_option::InputOption;
 
 pub const TYPE_ARGUMENT_VALUE: &str = "argument_value";
 pub const TYPE_OPTION_VALUE: &str = "option_value";
@@ -237,7 +233,7 @@ impl CompletionInput {
 /// the whole matches.
 fn split_tokens(input: &str) -> Vec<String> {
     let b = input.as_bytes();
-    let is_space = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C);
+    let is_space = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
     // `$` matches at the end or before a final newline
     let at_end = |i: usize| i == b.len() || (i + 1 == b.len() && b[i] == b'\n');
     let mut tokens = Vec::new();

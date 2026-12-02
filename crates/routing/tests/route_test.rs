@@ -12,25 +12,19 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use crate::common;
-
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use common::{TestResult, list, s, strings, values};
-use php_value::{
-    PhpArray, PhpObject, PhpString, Value,
-    object::{Closure, GenericObject},
-    serialize::serialize,
-};
-use symfony_routing::{
-    compiled_route::CompiledRoute,
-    exception::Error,
-    route::{Arguments, Route},
-    route_compiler::RouteCompilerInterface,
-};
+use php_value::object::{Closure, GenericObject};
+use php_value::serialize::serialize;
+use php_value::{PhpArray, PhpObject, PhpString, Value};
+use symfony_routing::compiled_route::CompiledRoute;
+use symfony_routing::exception::Error;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_compiler::RouteCompilerInterface;
+
+use crate::common;
 
 const CUSTOM_ROUTE_COMPILER: &str =
     "Symfony\\Component\\Routing\\Tests\\Fixtures\\CustomRouteCompiler";

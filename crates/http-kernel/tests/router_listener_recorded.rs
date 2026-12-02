@@ -16,34 +16,28 @@
 //!
 //! Upstream: none
 
-use std::{
-    collections::VecDeque,
-    fmt::Write as _,
-    sync::{Arc, Mutex},
-};
+use std::collections::VecDeque;
+use std::fmt::Write as _;
+use std::sync::{Arc, Mutex};
 
 use base64::Engine;
 use php_value::{Handle, Key, PhpArray, PhpString, Value, vectors};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::{
-    request::{Create, Request},
-    request_stack::{RequestHandle, RequestStack},
-    response::Response,
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
+use symfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
 };
-use symfony_http_kernel::{
-    controller::ResponseHandle,
-    event::{ExceptionEvent, FinishRequestEvent, RequestEvent},
-    exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of},
-    http_kernel::{HttpKernelInterface, KernelRef},
-    router_listener::{
-        Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
-    },
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
+use symfony_http_kernel::router_listener::{
+    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
 };
-use symfony_routing::{
-    exception::{Class, Error as RoutingError},
-    request_context::RequestContext,
-};
+use symfony_routing::exception::{Class, Error as RoutingError};
+use symfony_routing::request_context::RequestContext;
 
 const DATA: &str = include_str!("data/router_listener.json");
 

@@ -105,7 +105,7 @@ pub fn ucwords(s: &[u8]) -> Vec<u8> {
         if start {
             b.make_ascii_uppercase();
         }
-        start = matches!(*b, b' ' | b'\t' | b'\r' | b'\n' | 0x0C | 0x0B);
+        start = matches!(*b, b' ' | b'\t' | b'\r' | b'\n' | 0x0c | 0x0b);
     }
     out
 }
@@ -389,6 +389,10 @@ pub fn charmask(chars: &[u8]) -> [bool; 256] {
 
 /// `trim($s, $chars)` (`ltrim()` with `right` false, `rtrim()` with `left`
 /// false).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 pub fn trim(s: &[u8], chars: &[u8], left: bool, right: bool) -> Vec<u8> {
     let mask = charmask(chars);
     let mut from = 0;

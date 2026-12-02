@@ -8,14 +8,12 @@
 
 use std::sync::Arc;
 
-use crate::{
-    exception::Error,
-    hasher::{
-        password_hasher_factory_interface::{HasherSubject, PasswordHasherFactoryInterface},
-        user_password_hasher_interface::UserPasswordHasherInterface,
-    },
-    user::{LegacyPasswordAuthenticatedUserInterface, PasswordAuthenticatedUserInterface},
+use crate::exception::Error;
+use crate::hasher::password_hasher_factory_interface::{
+    HasherSubject, PasswordHasherFactoryInterface,
 };
+use crate::hasher::user_password_hasher_interface::UserPasswordHasherInterface;
+use crate::user::{LegacyPasswordAuthenticatedUserInterface, PasswordAuthenticatedUserInterface};
 
 /// Hashes and checks a user's password with the hasher the factory gives
 /// for the user.

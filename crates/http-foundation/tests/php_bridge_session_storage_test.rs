@@ -4,24 +4,22 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/PhpBridgeSessionStorageTest.php
 
-use crate::native_session;
-
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
 use php_value::{PhpArray, Value};
-use symfony_http_foundation::{
-    php_session::{self, SessionVar, Status, session_start, session_status},
-    session::{
-        attribute::attribute_bag::AttributeBag,
-        session_bag_interface::SessionBagInterface,
-        storage::{
-            native_session_storage::{NativeSessionStorage, session_value},
-            php_bridge_session_storage,
-            session_storage_interface::SessionStorageInterface,
-        },
-    },
+use symfony_http_foundation::php_session::{
+    self, SessionVar, Status, session_start, session_status,
 };
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, session_value,
+};
+use symfony_http_foundation::session::storage::php_bridge_session_storage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+
+use crate::native_session;
 
 /// `getStorage()`.
 fn get_storage() -> Result<NativeSessionStorage, Box<dyn std::error::Error>> {

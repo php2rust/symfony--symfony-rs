@@ -4,14 +4,10 @@
 //!
 //! Upstream: none
 
-use crate::{
-    exception::{Class, Error},
-    php::{
-        argon2::{self, Variant},
-        crypt::{Crypt, crypt},
-        hash::hash_equals,
-    },
-};
+use crate::exception::{Class, Error};
+use crate::php::argon2::{self, Variant};
+use crate::php::crypt::{Crypt, crypt};
+use crate::php::hash::hash_equals;
 
 /// `PASSWORD_BCRYPT`.
 pub const PASSWORD_BCRYPT: &str = "2y";

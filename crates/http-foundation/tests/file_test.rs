@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/http-foundation Tests/File/FileTest.php
 
-use crate::files;
-
 use files::{Scratch, TestResult, exists, fixture, realpath, skipped_without_guesser};
 use symfony_http_foundation::file::File;
+
+use crate::files;
 
 #[test]
 fn testGetMimeTypeUsesMimeTypeGuessers() -> TestResult {

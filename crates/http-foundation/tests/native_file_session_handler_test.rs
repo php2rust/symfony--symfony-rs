@@ -6,19 +6,18 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php
 
-use crate::native_session;
-
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use php_value::{PhpArray, PhpString, Value, path::from_path};
-use symfony_http_foundation::{
-    php_session::ini_get,
-    session::storage::{
-        handler::native_file_session_handler::NativeFileSessionHandler,
-        native_session_storage::{NativeSessionStorage, SaveHandler},
-    },
+use php_value::path::from_path;
+use php_value::{PhpArray, PhpString, Value};
+use symfony_http_foundation::php_session::ini_get;
+use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use symfony_http_foundation::session::storage::native_session_storage::{
+    NativeSessionStorage, SaveHandler,
 };
+
+use crate::native_session;
 
 fn name_testing() -> PhpArray {
     let mut options = PhpArray::new();

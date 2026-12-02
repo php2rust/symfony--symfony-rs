@@ -13,7 +13,8 @@
 
 use std::sync::Arc;
 
-use crate::{PasswordHasherInterface, exception::Error};
+use crate::PasswordHasherInterface;
+use crate::exception::Error;
 
 /// The best hasher and the hashers of older hashes.
 #[derive(Clone)]

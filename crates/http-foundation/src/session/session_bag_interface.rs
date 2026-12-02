@@ -15,18 +15,16 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionBagInterface.php
 
-use std::{any::Any, fmt, sync::Arc};
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::Value;
 
-use crate::{
-    exception::Result,
-    php::Reference,
-    session::{
-        attribute::attribute_bag_interface::AttributeBagInterface,
-        flash::flash_bag_interface::FlashBagInterface,
-    },
-};
+use crate::exception::Result;
+use crate::php::Reference;
+use crate::session::attribute::attribute_bag_interface::AttributeBagInterface;
+use crate::session::flash::flash_bag_interface::FlashBagInterface;
 
 /// `SessionBagInterface`.
 pub trait SessionBagInterface: Any + fmt::Debug + Send + Sync {

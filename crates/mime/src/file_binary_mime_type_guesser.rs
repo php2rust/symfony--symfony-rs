@@ -19,10 +19,8 @@ use std::sync::OnceLock;
 
 use symfony_finder::fs;
 
-use crate::{
-    exception::{Class, Error, Result},
-    mime_types::MimeTypeGuesser,
-};
+use crate::exception::{Class, Error, Result};
+use crate::mime_types::MimeTypeGuesser;
 
 const CLASS: &str = "Symfony\\Component\\Mime\\FileBinaryMimeTypeGuesser";
 

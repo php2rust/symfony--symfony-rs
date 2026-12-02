@@ -3,7 +3,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResettableServicePass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::IteratorArgument;

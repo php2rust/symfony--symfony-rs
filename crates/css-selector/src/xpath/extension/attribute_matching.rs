@@ -3,6 +3,10 @@
 //! Upstream: symfony/css-selector XPath/Extension/AttributeMatchingExtension.php
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+)]
 use std::rc::Rc;
 
 use super::{AttributeMatchingTranslator, ExtensionInterface, entry, with_condition};
@@ -162,6 +166,10 @@ impl AttributeMatchingExtension {
 }
 
 impl ExtensionInterface for AttributeMatchingExtension {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "translators share their extension, as PHP's [$this, 'method'] callables do"
+    )]
     fn get_attribute_matching_translators(&self) -> Vec<(Vec<u8>, AttributeMatchingTranslator)> {
         vec![
             entry(

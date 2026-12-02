@@ -4,14 +4,21 @@
 //!
 //! Upstream: symfony/expression-language Node/ConstantNode.php
 
-use php_value::{Value, numeric::is_numeric};
+use php_value::Value;
+use php_value::numeric::is_numeric;
 
 use super::{dump_string, is_hash};
-use crate::{compiler::Compiler, php, syntax_error::Error};
+use crate::compiler::Compiler;
+use crate::php;
+use crate::syntax_error::Error;
 
 /// A constant value; also a property or method name (`is_identifier`),
 /// which may be reached null-safely (`?.`).
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ConstantNode {
     pub value: Value,
     pub is_identifier: bool,
@@ -25,6 +32,10 @@ impl ConstantNode {
     }
 
     /// `new ConstantNode($value, $isIdentifier, $isNullSafe)`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub fn with(value: impl Into<Value>, is_identifier: bool, is_null_safe: bool) -> Self {
         Self {
             value: value.into(),

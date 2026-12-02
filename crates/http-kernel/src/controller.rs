@@ -18,10 +18,12 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ControllerResolverInterface.php Controller/ArgumentResolverInterface.php
 
-use std::{fmt, sync::Arc};
+use std::fmt;
+use std::sync::Arc;
 
 use php_value::{Handle, Value};
-use symfony_http_foundation::{request_stack::RequestHandle, response::Response};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
 
 use crate::exception::Throwable;
 
@@ -39,6 +41,10 @@ pub enum ControllerResult {
 
 /// One parameter, as `\ReflectionParameter` describes it.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Parameter {
     pub name: String,
     pub variadic: bool,

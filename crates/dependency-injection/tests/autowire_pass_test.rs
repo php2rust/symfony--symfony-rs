@@ -39,8 +39,9 @@
 
 use std::sync::Arc;
 
+use php_value::array::Key;
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, array::Key, php_array};
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };

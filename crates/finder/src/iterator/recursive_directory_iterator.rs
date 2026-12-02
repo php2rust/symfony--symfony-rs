@@ -8,13 +8,20 @@
 //!
 //! Upstream: symfony/finder Iterator/RecursiveDirectoryIterator.php
 
-use std::{collections::HashSet, collections::VecDeque, sync::Arc};
+use std::collections::{HashSet, VecDeque};
+use std::sync::Arc;
 
 use super::RecursiveFileIterator;
-use crate::{exception::Error, fs, spl_file_info::SplFileInfo};
+use crate::exception::Error;
+use crate::fs;
+use crate::spl_file_info::SplFileInfo;
 
 /// The `\FilesystemIterator` flags Finder passes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Flags {
     pub follow_symlinks: bool,
     pub unix_paths: bool,

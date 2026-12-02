@@ -9,17 +9,13 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use std::sync::{
-    Arc, Mutex, RwLock, Weak,
-    atomic::{AtomicBool, AtomicUsize, Ordering},
-};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, RwLock, Weak};
 
 use php_value::Value;
-use symfony_config::{
-    Class, Error,
-    file_locator::{FileLocatorInterface, Located},
-    loader::{FileLoader, Loader, LoaderInterface, LoaderResolverInterface},
-};
+use symfony_config::file_locator::{FileLocatorInterface, Located};
+use symfony_config::loader::{FileLoader, Loader, LoaderInterface, LoaderResolverInterface};
+use symfony_config::{Class, Error};
 
 type Call = (Value, Option<Vec<u8>>);
 

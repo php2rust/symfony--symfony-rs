@@ -9,10 +9,9 @@
 use php_value::Value;
 
 use super::Pattern;
-use crate::{
-    request::Request, request_matcher_interface::RequestMatcherInterface,
-    streamed_response::Throwable,
-};
+use crate::request::Request;
+use crate::request_matcher_interface::RequestMatcherInterface;
+use crate::streamed_response::Throwable;
 
 /// `new AttributesRequestMatcher($regexps)`: attribute names and
 /// patterns, in order.

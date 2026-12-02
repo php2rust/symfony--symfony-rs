@@ -4,10 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::{
-    Value,
-    vectors::{base64, decode},
-};
+use php_value::Value;
+use php_value::vectors::{base64, decode};
 use serde_json::Value as Json;
 use symfony_dotenv::{Dotenv, Globals};
 

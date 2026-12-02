@@ -9,7 +9,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireRequiredMethodsPass.php
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -222,7 +223,7 @@ impl AbstractRecursivePass for AutowireRequiredMethodsPass {
                 continue;
             }
 
-            let mut r = (declaring, method.clone());
+            let mut r = (declaring, method);
             loop {
                 if r.1
                     .attributes

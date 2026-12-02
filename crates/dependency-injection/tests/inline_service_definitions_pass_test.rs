@@ -9,10 +9,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/InlineServiceDefinitionsPassTest.php
 
-use crate::support;
-
+use php_value::array::Key;
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, array::Key};
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
 use symfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CompilerPassInterface, InlineServiceDefinitionsPass,
@@ -20,6 +19,8 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
+
+use crate::support;
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     InlineServiceDefinitionsPass::new(Some(AnalyzeServiceReferencesPass::default()))

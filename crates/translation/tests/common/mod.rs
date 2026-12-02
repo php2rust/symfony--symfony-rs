@@ -2,7 +2,8 @@
 //!
 //! Upstream: none
 #![allow(dead_code)]
-use php_value::{Key, PhpArray, Value, vectors::phpunit_equals};
+use php_value::vectors::phpunit_equals;
+use php_value::{Key, PhpArray, Value};
 use symfony_translation::MessageCatalogue;
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 pub fn messages(pairs: &[(&str, &str)]) -> PhpArray {

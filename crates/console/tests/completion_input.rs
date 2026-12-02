@@ -3,17 +3,15 @@
 //! Upstream: symfony/console Tests/Completion/CompletionInputTest.php
 
 use php_value::Value;
-use symfony_console::{
-    ConsoleError,
-    completion::completion_input::{
-        CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_NONE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
-    },
-    input::{
-        SuggestedValues,
-        input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED},
-        input_definition::InputDefinition,
-        input_option::{InputOption, Shortcut, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED},
-    },
+use symfony_console::ConsoleError;
+use symfony_console::completion::completion_input::{
+    CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_NONE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
+};
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+use symfony_console::input::input_definition::InputDefinition;
+use symfony_console::input::input_option::{
+    InputOption, Shortcut, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 
 type R = Result<(), ConsoleError>;

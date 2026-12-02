@@ -6,14 +6,13 @@
 //!
 //! Upstream: symfony/config Definition/Builder/EnumNodeDefinition.php
 
-use php_value::{Value, constants::Registry};
+use php_value::Value;
+use php_value::constants::Registry;
 
-use crate::definition::{
-    base_node::Node,
-    builder::node_definition::{Def, Definition, class},
-    enum_node::{self, EnumNode},
-    exception::{Class, Error},
-};
+use crate::definition::base_node::Node;
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::enum_node::{self, EnumNode};
+use crate::definition::exception::{Class, Error};
 
 /// `EnumNodeDefinition`.
 pub type EnumNodeDefinition<P = ()> = Definition<class::Enum, P>;

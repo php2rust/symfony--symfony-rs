@@ -5,12 +5,9 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{
-    Key, PhpArray, PhpObject, PhpString, Value,
-    constants::Registry,
-    object::{ArrayObject, EnumCase, StdClass},
-    vectors,
-};
+use php_value::constants::Registry;
+use php_value::object::{ArrayObject, EnumCase, StdClass};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value, vectors};
 use serde_json::Value as Json;
 use symfony_expression_language::{Error, ExpressionLanguage, MethodObject, php};
 

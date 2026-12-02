@@ -16,28 +16,22 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    definition::{
-        array_node::ArrayNode,
-        base_node::{BASE_NODE, Node},
-        builder::{
-            boolean_node_definition::BooleanNodeDefinition,
-            enum_node_definition::EnumNodeDefinition,
-            expr_builder::ExprType,
-            float_node_definition::FloatNodeDefinition,
-            integer_node_definition::IntegerNodeDefinition,
-            node_builder::{Builder, BuilderParent, NodeBuilder},
-            node_definition::{Def, Definition, NodeDefinition, Parent, class},
-            scalar_node_definition::ScalarNodeDefinition,
-            string_node_definition::StringNodeDefinition,
-            variable_node_definition::VariableNodeDefinition,
-        },
-        exception::{Class, Error},
-        prototyped_array_node::PrototypedArrayNode,
-        variable_node::DefaultValue,
-    },
-    php::{self, Msg},
-};
+use crate::definition::array_node::ArrayNode;
+use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::boolean_node_definition::BooleanNodeDefinition;
+use crate::definition::builder::enum_node_definition::EnumNodeDefinition;
+use crate::definition::builder::expr_builder::ExprType;
+use crate::definition::builder::float_node_definition::FloatNodeDefinition;
+use crate::definition::builder::integer_node_definition::IntegerNodeDefinition;
+use crate::definition::builder::node_builder::{Builder, BuilderParent, NodeBuilder};
+use crate::definition::builder::node_definition::{Def, Definition, NodeDefinition, Parent, class};
+use crate::definition::builder::scalar_node_definition::ScalarNodeDefinition;
+use crate::definition::builder::string_node_definition::StringNodeDefinition;
+use crate::definition::builder::variable_node_definition::VariableNodeDefinition;
+use crate::definition::exception::{Class, Error};
+use crate::definition::prototyped_array_node::PrototypedArrayNode;
+use crate::definition::variable_node::DefaultValue;
+use crate::php::{self, Msg};
 
 /// `ArrayNodeDefinition`.
 pub type ArrayNodeDefinition<P = ()> = Definition<class::Array, P>;
@@ -736,7 +730,6 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
 
     let mut normalized_types: Vec<Option<ExprType>> = array
         .allowed_types
-        .clone()
         .unwrap_or_default()
         .into_iter()
         .map(Some)

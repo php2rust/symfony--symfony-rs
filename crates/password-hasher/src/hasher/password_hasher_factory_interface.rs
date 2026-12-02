@@ -9,11 +9,9 @@
 
 use std::sync::Arc;
 
-use crate::{
-    PasswordHasherInterface,
-    exception::Error,
-    user::{PhpClass, UserObject},
-};
+use crate::PasswordHasherInterface;
+use crate::exception::Error;
+use crate::user::{PhpClass, UserObject};
 
 /// What a password hasher is looked up for.
 #[derive(Clone, Copy)]

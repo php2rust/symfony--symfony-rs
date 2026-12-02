@@ -11,10 +11,8 @@ use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
-use crate::{
-    interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber},
-    listener::Listener,
-};
+use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
+use crate::listener::Listener;
 
 const UNMODIFIABLE: BadMethodCallException = BadMethodCallException {
     message: "Unmodifiable event dispatchers must not be modified.",

@@ -11,29 +11,22 @@
 //!
 //! Upstream: symfony/finder Tests/Iterator/CustomFilterIteratorTest.php Tests/Iterator/DateRangeFilterIteratorTest.php Tests/Iterator/DepthRangeFilterIteratorTest.php Tests/Iterator/ExcludeDirectoryFilterIteratorTest.php Tests/Iterator/FileTypeFilterIteratorTest.php Tests/Iterator/FilecontentFilterIteratorTest.php Tests/Iterator/FilenameFilterIteratorTest.php Tests/Iterator/LazyIteratorTest.php Tests/Iterator/MultiplePcreFilterIteratorTest.php Tests/Iterator/PathFilterIteratorTest.php Tests/Iterator/SizeRangeFilterIteratorTest.php Tests/Iterator/MockSplFileInfo.php Tests/Iterator/RealIteratorTestCase.php Tests/Iterator/IteratorTestCase.php
 
-use crate::common;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
 
-use std::sync::{
-    Arc, OnceLock,
-    atomic::{AtomicUsize, Ordering},
-};
-
-use common::{
-    TestResult,
-    fixture::{assert_iterator, infos, real_fixture, symlink, temp_root, to_absolute},
-    provider, strings,
-};
+use common::fixture::{assert_iterator, infos, real_fixture, symlink, temp_root, to_absolute};
+use common::{TestResult, provider, strings};
 use php_value::Value;
-use symfony_finder::{
-    DateComparator, Error, FileInfo, NumberComparator, SplFileInfo,
-    iterator::{
-        CustomFilterIterator, DateRangeFilterIterator, DepthRangeFilterIterator,
-        ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator,
-        FilecontentFilterIterator, FilenameFilterIterator, Filter, Flags, LazyIterator, Mode,
-        MultiplePcreFilter, PathFilterIterator, RecursiveDirectoryIterator,
-        RecursiveIteratorIterator, SizeRangeFilterIterator, files,
-    },
+use symfony_finder::iterator::{
+    CustomFilterIterator, DateRangeFilterIterator, DepthRangeFilterIterator,
+    ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator, FilecontentFilterIterator,
+    FilenameFilterIterator, Filter, Flags, LazyIterator, Mode, MultiplePcreFilter,
+    PathFilterIterator, RecursiveDirectoryIterator, RecursiveIteratorIterator,
+    SizeRangeFilterIterator, files,
 };
+use symfony_finder::{DateComparator, Error, FileInfo, NumberComparator, SplFileInfo};
+
+use crate::common;
 
 fn tmp() -> &'static str {
     static TMP: OnceLock<String> = OnceLock::new();

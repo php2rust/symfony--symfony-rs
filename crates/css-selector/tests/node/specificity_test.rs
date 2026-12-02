@@ -3,8 +3,9 @@
 //!
 //! Upstream: symfony/css-selector Tests/Node/SpecificityTest.php
 
-use super::common::{provider, specificity};
 use symfony_css_selector::node::Specificity;
+
+use super::common::{provider, specificity};
 
 #[test]
 fn testValue() {

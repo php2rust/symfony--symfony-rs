@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ControllerResolverTest.php
 
-use crate::test_class;
-
 use std::sync::Arc;
 
 use psr_log::LoggerInterface;
 use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
+
+use crate::test_class;
 
 /// `ControllerResolverTest` itself.
 struct ControllerResolverTest;

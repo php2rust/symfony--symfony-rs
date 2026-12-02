@@ -8,7 +8,8 @@
 
 use std::sync::Arc;
 
-use symfony_clock::{ClockAware, ClockAwareTrait, MockClock, test::ClockSensitiveTrait};
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_clock::{ClockAware, ClockAwareTrait, MockClock};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

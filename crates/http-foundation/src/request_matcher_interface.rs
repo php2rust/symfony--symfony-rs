@@ -11,7 +11,8 @@
 
 use std::fmt;
 
-use crate::{request::Request, streamed_response::Throwable};
+use crate::request::Request;
+use crate::streamed_response::Throwable;
 
 /// `RequestMatcherInterface`.
 pub trait RequestMatcherInterface: fmt::Debug + Send + Sync {

@@ -6,10 +6,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use symfony_console::helper::{
-    formatter_helper::FormatterHelper,
-    helper_set::{HelperInterface, HelperSet},
-};
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::helper_set::{HelperInterface, HelperSet};
 
 /// `getGenericMockHelper($name, $helperset)`.
 struct MockHelper {

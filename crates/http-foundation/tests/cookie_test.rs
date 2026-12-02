@@ -17,12 +17,10 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{
-    PhpString,
-    clock::{self, MockClock, time},
-    dateparse::strtotime,
-    datetime::{DateTimeImmutable, TimeZone, gmdate},
-};
+use php_value::PhpString;
+use php_value::clock::{self, MockClock, time};
+use php_value::dateparse::strtotime;
+use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
 use symfony_http_foundation::cookie::{Cookie, Expire, Options, SameSite};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -45,6 +43,10 @@ fn ts(text: &str) -> i64 {
 /// `Cookie::create($name, $value, $expire, $path, $domain, $secure,
 /// $httpOnly, $raw, $sameSite)` with PHP's positional arguments.
 #[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the upstream PHP signature's bool parameters"
+)]
 fn create(
     name: &str,
     value: Option<&str>,

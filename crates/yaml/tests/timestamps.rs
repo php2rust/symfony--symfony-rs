@@ -5,15 +5,13 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
 use common::{TestResult, load, rows};
-use php_value::{
-    Value,
-    datetime::DateTimeImmutable,
-    vectors::{Outcome, outcome, phpunit_equals},
-};
+use php_value::Value;
+use php_value::datetime::DateTimeImmutable;
+use php_value::vectors::{Outcome, outcome, phpunit_equals};
 use symfony_yaml::{Flags, Inline, References};
+
+use crate::common;
 
 fn check(input: &str, flags: Flags, expected: &Outcome) -> Result<(), String> {
     let mut inline = Inline::default();

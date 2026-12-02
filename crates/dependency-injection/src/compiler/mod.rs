@@ -159,7 +159,6 @@ pub use resolve_references_to_aliases_pass::ResolveReferencesToAliasesPass;
 
 mod resolve_service_subscribers_pass;
 pub use resolve_service_subscribers_pass::ResolveServiceSubscribersPass;
-
 pub use tag_decorator_pass::TagDecoratorPass;
 pub use validate_env_placeholders_pass::ValidateEnvPlaceholdersPass;
 

@@ -8,10 +8,9 @@ use php_value::Value;
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::SuggestedValues;
-use crate::{
-    completion::{completion_input::CompletionInput, suggestion::CompletionSuggestions},
-    exception::{ConsoleError, Result},
-};
+use crate::completion::completion_input::CompletionInput;
+use crate::completion::suggestion::CompletionSuggestions;
+use crate::exception::{ConsoleError, Result};
 
 pub const REQUIRED: i64 = 1;
 pub const OPTIONAL: i64 = 2;

@@ -20,23 +20,18 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicBool, AtomicI64, Ordering},
-};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::{Arc, Mutex};
 
-use php_value::{
-    Key, PhpArray, Value,
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-    object::{GenericObject, StdClass},
-    php_array,
-    vectors::{decode, phpunit_equals},
-};
+use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php_value::object::{GenericObject, StdClass};
+use php_value::vectors::{decode, phpunit_equals};
+use php_value::{Key, PhpArray, Value, php_array};
+use symfony_options_resolver::php::{ClosureValue, Resource};
 use symfony_options_resolver::{
     AllowedValue, AllowedValues, Class, DEFAULT_DEPRECATION_MESSAGE, DefaultValue,
     DeprecationMessage, Error, NestedClosure, OptionClosure, OptionsResolver,
     OptionsResolverIntrospector,
-    php::{ClosureValue, Resource},
 };
 
 type TestResult = Result<(), Error>;
@@ -2041,7 +2036,7 @@ fn testCaughtExceptionFromNormalizerDoesNotCrashOptionResolver() -> TestResult {
         }),
     )?;
 
-    let t = throw.clone();
+    let t = throw;
     resolver.set_normalizer(
         "thrower",
         closure(move |_, _| {
@@ -2075,7 +2070,7 @@ fn testCaughtExceptionFromLazyDoesNotCrashOptionResolver() -> TestResult {
         }),
     )?;
 
-    let t = throw.clone();
+    let t = throw;
     resolver.set_default(
         "thrower",
         lazy(move |_| {

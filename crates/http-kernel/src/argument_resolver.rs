@@ -18,21 +18,20 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ArgumentResolver.php Controller/ValueResolverInterface.php Attribute/ValueResolver.php
 
-use std::{collections::HashSet, sync::Arc};
+use std::collections::HashSet;
+use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 
-use crate::{
-    controller::{ArgumentResolverInterface, Controller, Parameter},
-    controller_metadata::{
-        ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
-    },
-    exception::{PhpClass, PhpException, Throwable, instance_of, message_of},
-    value_resolver::{
-        DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
-        SessionValueResolver, VariadicValueResolver,
-    },
+use crate::controller::{ArgumentResolverInterface, Controller, Parameter};
+use crate::controller_metadata::{
+    ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
+};
+use crate::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
+use crate::value_resolver::{
+    DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
+    SessionValueResolver, VariadicValueResolver,
 };
 
 /// `Symfony\Component\HttpKernel\Attribute\ValueResolver`.

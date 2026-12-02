@@ -23,12 +23,10 @@
 
 use std::cmp::Ordering;
 
-use php_value::{
-    Key, PhpArray, PhpString, Value,
-    json::{JsonFlags, encode_string},
-    numeric::{float_to_string, is_numeric, json_float, string_to_float},
-    object::EnumCase,
-};
+use php_value::json::{JsonFlags, encode_string};
+use php_value::numeric::{float_to_string, is_numeric, json_float, string_to_float};
+use php_value::object::EnumCase;
+use php_value::{Key, PhpArray, PhpString, Value};
 
 /// `(bool) $value`.
 pub fn truthy(value: &Value) -> bool {
@@ -402,6 +400,10 @@ fn format_error(class: &str, message: impl Into<Vec<u8>>) -> crate::Error {
 )]
 #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
 pub fn sprintf(format: &[u8], args: &[Value]) -> Result<Vec<u8>, crate::Error> {
+    #[expect(
+        clippy::struct_excessive_bools,
+        reason = "mirrors the upstream PHP class's bool properties"
+    )]
     struct Spec {
         arg: usize,
         left: bool,

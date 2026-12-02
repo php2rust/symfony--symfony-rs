@@ -36,7 +36,8 @@ pub use size_range_filter_iterator::SizeRangeFilterIterator;
 pub use sortable_iterator::{Sort, SortableIterator};
 pub use vcs_ignored_filter_iterator::VcsIgnoredFilterIterator;
 
-use crate::{exception::Error, spl_file_info::SplFileInfo};
+use crate::exception::Error;
+use crate::spl_file_info::SplFileInfo;
 
 /// A PHP `RecursiveIterator` over files: its own entries, and whether and
 /// how to descend into one.

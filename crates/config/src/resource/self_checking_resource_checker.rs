@@ -7,13 +7,12 @@
 //!
 //! Upstream: symfony/config Resource/SelfCheckingResourceChecker.php
 
-use std::{
-    collections::HashMap,
-    sync::{LazyLock, Mutex},
-};
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
 
 use super::ResourceInterface;
-use crate::{Error, config_cache::ResourceCheckerInterface};
+use crate::Error;
+use crate::config_cache::ResourceCheckerInterface;
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Resource\\SelfCheckingResourceChecker";
 

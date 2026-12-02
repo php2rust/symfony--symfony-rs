@@ -16,19 +16,19 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::{
-    definition::{
-        array_node::{ArrayData, expect_array, remap_xml},
-        base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method},
-        exception::{Class, Error},
-    },
-    php::{self, Msg},
-};
+use crate::definition::array_node::{ArrayData, expect_array, remap_xml};
+use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
+use crate::definition::exception::{Class, Error};
+use crate::php::{self, Msg};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\PrototypedArrayNode";
 
 /// `PrototypedArrayNode`'s own properties.
 #[derive(Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub(crate) struct PrototypedData {
     pub(crate) prototype: Option<Node>,
     pub(crate) key_attribute: Option<PhpString>,

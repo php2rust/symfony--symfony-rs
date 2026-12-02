@@ -4,12 +4,12 @@
 //! Upstream: symfony/expression-language Tests/ParserTest.php
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_expression_language::node::{
+    ArrayNode, BinaryNode, ConditionalNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
+    NullCoalesceNode, UnaryNode,
+};
 use symfony_expression_language::{
     Class, Error, Functions, IGNORE_UNKNOWN_FUNCTIONS, IGNORE_UNKNOWN_VARIABLES, Lexer, Parser,
-    node::{
-        ArrayNode, BinaryNode, ConditionalNode, ConstantNode, GetAttrNode, GetAttrType, NameNode,
-        Node, NullCoalesceNode, UnaryNode,
-    },
 };
 
 fn names(list: &[&str]) -> PhpArray {

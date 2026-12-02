@@ -11,8 +11,9 @@
 
 use std::fmt::Write as _;
 
+use php_value::array::Key;
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::{PhpArray, PhpString, Value};
 
 use super::{Dumper, DumperInterface, to_php_string};
 use crate::argument::Argument;
@@ -40,6 +41,10 @@ struct Node {
 }
 
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct Edge {
     name: String,
     required: bool,
@@ -218,6 +223,10 @@ impl<'a> GraphvizDumper<'a> {
     }
 
     /// `findEdges()`: the edges of the service `id`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     fn find_edges(
         &mut self,
         arguments: &PhpArray,

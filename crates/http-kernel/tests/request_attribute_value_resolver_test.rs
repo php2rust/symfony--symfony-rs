@@ -5,11 +5,12 @@
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php
 
 use php_value::{Handle, Value};
-use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
-use symfony_http_kernel::{
-    argument_resolver::ValueResolverInterface, controller_metadata::ArgumentMetadata,
-    exception::instance_of, value_resolver::RequestAttributeValueResolver,
-};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::argument_resolver::ValueResolverInterface;
+use symfony_http_kernel::controller_metadata::ArgumentMetadata;
+use symfony_http_kernel::exception::instance_of;
+use symfony_http_kernel::value_resolver::RequestAttributeValueResolver;
 
 const NOT_FOUND: &str = "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException";
 

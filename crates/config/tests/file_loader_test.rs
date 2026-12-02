@@ -6,20 +6,16 @@
 //!
 //! Upstream: symfony/config Tests/Loader/FileLoaderTest.php
 
-use crate::common;
-
 use std::sync::Arc;
 
-use common::{
-    TestResult,
-    fs::{TempDir, text, touch},
-    loaders::{MockLocator, TestFileLoader},
-};
+use common::TestResult;
+use common::fs::{TempDir, text, touch};
+use common::loaders::{MockLocator, TestFileLoader};
 use php_value::Value;
-use symfony_config::{
-    Class, FileLocator, Located,
-    loader::{LoaderInterface, LoaderResolver},
-};
+use symfony_config::loader::{LoaderInterface, LoaderResolver};
+use symfony_config::{Class, FileLocator, Located};
+
+use crate::common;
 
 fn s(v: &str) -> Value {
     Value::string(v)
@@ -48,7 +44,7 @@ fn testImportWithFileLocatorDelegation() -> TestResult {
 
     let loader_resolver = LoaderResolver::new(vec![
         file_loader.clone() as Arc<dyn LoaderInterface>,
-        additional_loader.clone(),
+        additional_loader,
     ]);
     file_loader.set_resolver(loader_resolver);
 

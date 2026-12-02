@@ -15,11 +15,9 @@
 //!
 //! Upstream: none
 
-use axum::{
-    body::{Body, to_bytes},
-    extract::Request,
-    http::Method,
-};
+use axum::body::{Body, to_bytes};
+use axum::extract::Request;
+use axum::http::Method;
 use converter_fixture_app::router;
 use serde_json::Value;
 use tower::ServiceExt;

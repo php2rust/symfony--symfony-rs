@@ -41,7 +41,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, PhpString, Value};
 use symfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface, xxh128,
 };
@@ -222,6 +223,10 @@ fn push_unique(list: &mut Vec<String>, item: &str) {
 }
 
 /// `ContainerBuilder`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct ContainerBuilder {
     // Container
     parameter_bag: ParameterBag,
@@ -1605,7 +1610,7 @@ impl ContainerBuilder {
                         }
                         other => {
                             let shown = self.resolve_env_placeholders(
-                                Value::String(current.clone()),
+                                Value::String(current),
                                 &EnvFormat::Placeholder,
                                 None,
                             )?;

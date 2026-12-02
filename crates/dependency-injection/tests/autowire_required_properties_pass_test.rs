@@ -9,7 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, array::Key};
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, PropertyMetadata, Visibility,
 };

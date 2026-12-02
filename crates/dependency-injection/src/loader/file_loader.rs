@@ -503,6 +503,10 @@ impl FileLoader {
     }
 
     /// `loadExtensionConfigs()`.
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "keeps the fallible signature of the upstream method, like its siblings"
+    )]
     pub fn load_extension_configs(&self) -> std::result::Result<(), ConfigError> {
         let configs = {
             let mut state = self.state();

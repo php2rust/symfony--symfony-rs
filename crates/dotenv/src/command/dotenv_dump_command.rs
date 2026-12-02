@@ -11,24 +11,21 @@
 //! Upstream: symfony/dotenv Command/DotenvDumpCommand.php
 
 use php_value::{Key, PhpArray, Value};
-use symfony_console::{
-    ConsoleError,
-    attribute::as_command::AsCommand,
-    command::command::{Command, CommandHandler},
-    input::{
-        SuggestedValues,
-        input::Input,
-        input_argument::{InputArgument, OPTIONAL, REQUIRED},
-        input_option::{Shortcut, VALUE_NONE},
-    },
-    output::output::OutputInterface,
-    php::sprintf_s,
-};
+use symfony_console::ConsoleError;
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
+use symfony_console::input::input_option::{Shortcut, VALUE_NONE};
+use symfony_console::output::output::OutputInterface;
+use symfony_console::php::sprintf_s;
 
 use super::{
     SharedGlobals, basename, console_error, get_dotenv_path, lock, value_string, var_export,
 };
-use crate::{dotenv::Dotenv, globals::Globals};
+use crate::dotenv::Dotenv;
+use crate::globals::Globals;
 
 type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 

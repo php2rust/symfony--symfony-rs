@@ -11,14 +11,10 @@
 
 use symfony_string::{AbstractString, UnicodeString};
 
-use super::{
-    output_formatter_style::OutputFormatterStyle,
-    output_formatter_style_stack::OutputFormatterStyleStack,
-};
-use crate::{
-    exception::{ConsoleError, Result},
-    helper::helper::Helper,
-};
+use super::output_formatter_style::OutputFormatterStyle;
+use super::output_formatter_style_stack::OutputFormatterStyleStack;
+use crate::exception::{ConsoleError, Result};
+use crate::helper::helper::Helper;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct OutputFormatter {

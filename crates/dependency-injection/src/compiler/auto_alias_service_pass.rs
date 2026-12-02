@@ -3,7 +3,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutoAliasServicePass.php
 
-use php_value::{Value, array::Key};
+use php_value::Value;
+use php_value::array::Key;
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::alias::Alias;

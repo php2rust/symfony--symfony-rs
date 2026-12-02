@@ -4,18 +4,16 @@
 //!
 //! Upstream: symfony/config Tests/Definition/ArrayShapeGeneratorTest.php
 
-use crate::common;
-
 use common::{TestResult, enums, fixture};
 use php_value::{Number, Value};
-use symfony_config::{
-    Node,
-    definition::{
-        ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode,
-        PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
-        builder::{ArrayNodeDefinition, ExprType},
-    },
+use symfony_config::Node;
+use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
+use symfony_config::definition::{
+    ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode,
+    PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
 };
+
+use crate::common;
 
 fn generate(node: &Node) -> Result<String, symfony_config::Error> {
     Ok(String::from_utf8_lossy(&ArrayShapeGenerator::generate(node)?).into_owned())

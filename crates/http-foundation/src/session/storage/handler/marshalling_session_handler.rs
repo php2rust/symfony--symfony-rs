@@ -20,14 +20,13 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
+use super::marshaller_interface::MarshallerInterface;
 use super::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
-    SessionUpdateTimestampHandlerInterface, marshaller_interface::MarshallerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
-use crate::{
-    exception::{Class, Error, Result},
-    streamed_response::Throwable,
-};
+use crate::exception::{Class, Error, Result};
+use crate::streamed_response::Throwable;
 
 /// `MarshallingSessionHandler::class`.
 pub const CLASS: &str =

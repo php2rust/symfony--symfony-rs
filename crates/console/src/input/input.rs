@@ -338,7 +338,7 @@ impl Input {
                             // noop
                         } else {
                             let resolved = if has(&name) {
-                                name.clone()
+                                name
                             } else {
                                 self.definition.shortcut_to_name(&name)?
                             };

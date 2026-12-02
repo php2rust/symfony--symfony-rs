@@ -10,13 +10,9 @@
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_yaml::{Flags, Inline};
 
-use crate::{
-    definition::{
-        ArrayNode, ConfigurationInterface, Node, ScalarNode, enum_node,
-        exception::{Class, Error},
-    },
-    php,
-};
+use crate::definition::exception::{Class, Error};
+use crate::definition::{ArrayNode, ConfigurationInterface, Node, ScalarNode, enum_node};
+use crate::php;
 
 /// `class YamlReferenceDumper`.
 #[derive(Debug, Default)]

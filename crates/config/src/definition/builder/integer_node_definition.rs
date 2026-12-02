@@ -5,13 +5,11 @@
 //!
 //! Upstream: symfony/config Definition/Builder/IntegerNodeDefinition.php
 
-use crate::definition::{
-    base_node::Node,
-    builder::node_definition::{Def, Definition, class},
-    exception::Error,
-    integer_node::IntegerNode,
-    numeric_node,
-};
+use crate::definition::base_node::Node;
+use crate::definition::builder::node_definition::{Def, Definition, class};
+use crate::definition::exception::Error;
+use crate::definition::integer_node::IntegerNode;
+use crate::definition::numeric_node;
 
 /// `IntegerNodeDefinition`.
 pub type IntegerNodeDefinition<P = ()> = Definition<class::Integer, P>;

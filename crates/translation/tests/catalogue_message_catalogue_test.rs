@@ -2,9 +2,10 @@
 //! Symfony tests copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Tests/Catalogue/MessageCatalogueTest.php
-use crate::common;
 use common::{catalogue, messages};
 use php_value::Value;
+
+use crate::common;
 #[test]
 fn testIcuMetadataKept() {
     let mc = catalogue(&[("messages", messages(&[("a", "new_a")]))]);

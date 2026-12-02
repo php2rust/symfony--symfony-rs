@@ -9,7 +9,8 @@
 
 use php_value::{Key, PhpArray};
 
-use super::{input_argument::InputArgument, input_option::InputOption};
+use super::input_argument::InputArgument;
+use super::input_option::InputOption;
 use crate::exception::{ConsoleError, Result};
 
 /// An item of `new InputDefinition([...])`.

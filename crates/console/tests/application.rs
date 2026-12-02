@@ -13,18 +13,15 @@
 
 use std::sync::Arc;
 
-use symfony_console::{
-    ConsoleError,
-    application::{Application, SharedCommand},
-    attribute::as_command::AsCommand,
-    command::command::{Code, Command, CommandHandler, Method, SUCCESS},
-    env::putenv,
-    helper::{formatter_helper::FormatterHelper, helper_set::HelperSet},
-    input::{
-        input_definition::InputDefinition,
-        input_option::{InputOption, VALUE_NONE},
-    },
-};
+use symfony_console::ConsoleError;
+use symfony_console::application::{Application, SharedCommand};
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Code, Command, CommandHandler, Method, SUCCESS};
+use symfony_console::env::putenv;
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::helper_set::HelperSet;
+use symfony_console::input::input_definition::InputDefinition;
+use symfony_console::input::input_option::{InputOption, VALUE_NONE};
 
 type R = Result<(), ConsoleError>;
 

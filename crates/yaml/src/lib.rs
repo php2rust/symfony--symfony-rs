@@ -21,12 +21,11 @@ pub mod unescaper;
 
 use std::ops::{BitOr, BitOrAssign};
 
-use php_value::{PhpString, Value};
-
 pub use dumper::Dumper;
 pub use exception::{DumpError, DumpException, InvalidArgumentException, ParseException};
 pub use inline::{Environment, Inline, References};
 pub use parser::Parser;
+use php_value::{PhpString, Value};
 pub use tag::TaggedValue;
 
 /// The `Yaml::PARSE_*` and `Yaml::DUMP_*` bit flags, with PHP's values.

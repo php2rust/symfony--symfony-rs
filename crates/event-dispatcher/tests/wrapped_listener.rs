@@ -14,9 +14,10 @@
 
 use std::sync::Arc;
 
+use symfony_event_dispatcher::debug::WrappedListener;
 use symfony_event_dispatcher::{
     Callable, Closure, Event, EventDispatcher, EventDispatcherInterface, EventObject, Factory,
-    Listener, Object, Throwable, UndefinedMethod, debug::WrappedListener,
+    Listener, Object, Throwable, UndefinedMethod,
 };
 use symfony_stopwatch::Stopwatch;
 

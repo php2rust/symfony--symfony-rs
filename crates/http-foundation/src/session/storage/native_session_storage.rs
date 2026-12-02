@@ -19,27 +19,24 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{
-    Key, PhpArray, Value,
-    compare::loose_equals,
-    filter::{FILTER_VALIDATE_BOOLEAN, filter_var},
-};
+use php_value::compare::loose_equals;
+use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php_value::{Key, PhpArray, Value};
 
-use super::{
-    handler::{SessionHandlerInterface, strict_session_handler::StrictSessionHandler},
-    metadata_bag::MetadataBag,
-    proxy::{abstract_proxy::AbstractProxy, session_handler_proxy::SessionHandlerProxy},
-    session_storage_interface::SessionStorageInterface,
+use super::handler::SessionHandlerInterface;
+use super::handler::strict_session_handler::StrictSessionHandler;
+use super::metadata_bag::MetadataBag;
+use super::proxy::abstract_proxy::AbstractProxy;
+use super::proxy::session_handler_proxy::SessionHandlerProxy;
+use super::session_storage_interface::SessionStorageInterface;
+use crate::exception::{Class, Error, Result};
+use crate::php::with_globals;
+use crate::php_session::{
+    self, SessionHandler, SessionVar, Status, ini_get, ini_set_value, session_create_id,
+    session_name, session_status, set_session_id,
 };
-use crate::{
-    exception::{Class, Error, Result},
-    php::with_globals,
-    php_session::{
-        self, SessionHandler, SessionVar, Status, ini_get, ini_set_value, session_create_id,
-        session_name, session_status, set_session_id,
-    },
-    session::{Data, session_bag_interface::SessionBagInterface},
-};
+use crate::session::Data;
+use crate::session::session_bag_interface::SessionBagInterface;
 
 /// `NativeSessionStorage::class`.
 pub const CLASS: &str =
@@ -95,6 +92,10 @@ impl SaveHandlerProxy {
 }
 
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 struct State {
     /// `$this->bags`, by name, in order.
     bags: Vec<(String, Arc<dyn SessionBagInterface>)>,
@@ -200,6 +201,10 @@ impl NativeSessionStorage {
     /// `setOptions($options)`: the valid ones given to `ini_set()`, unless
     /// headers are sent or a session is active; `cookie_secure` `'auto'`
     /// is left out.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     pub fn set_options(&self, options: &PhpArray) {
         if php_session::headers_sent() || session_status() == Status::Active {
             return;

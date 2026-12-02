@@ -5,17 +5,15 @@
 //!
 //! Upstream: none
 
-use crate::common;
-
 use std::cmp::Ordering;
 
 use common::{b64, php_json};
 use serde_json::Value as Json;
-use symfony_finder::{
-    NumberComparator,
-    pcre::{Pcre, PcreError},
-    php::{Scalar, compare, loose_eq, strcasecmp, strnatcasecmp, strnatcmp},
-};
+use symfony_finder::NumberComparator;
+use symfony_finder::pcre::{Pcre, PcreError};
+use symfony_finder::php::{Scalar, compare, loose_eq, strcasecmp, strnatcasecmp, strnatcmp};
+
+use crate::common;
 
 fn ordering(n: i64) -> Ordering {
     n.cmp(&0)

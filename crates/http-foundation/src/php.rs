@@ -29,13 +29,12 @@
 //!
 //! Upstream: none
 
-use std::{
-    cell::RefCell,
-    collections::BTreeSet,
-    sync::{Arc, Mutex},
-};
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, numeric::int_argument};
+use php_value::numeric::int_argument;
+use php_value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 
@@ -136,12 +135,11 @@ pub fn intval_prefixed(s: &[u8], base: u32) -> i64 {
     value
 }
 
+/// `basename($path)` (no suffix), `/` being the separator.
+pub use php_value::path::basename;
 /// `pathinfo($name, PATHINFO_EXTENSION)` of a name without `/`: what
 /// follows its last `.`, or `""`.
 pub use php_value::path::pathinfo_extension;
-
-/// `basename($path)` (no suffix), `/` being the separator.
-pub use php_value::path::basename;
 
 /// The `TypeError` PHP throws for argument `n` of `new UploadedFile()`.
 fn type_error(n: usize, name: &str, expected: &str, given: &Value) -> Error {
@@ -301,6 +299,10 @@ pub enum OutputCall {
 /// applies a call as PHP's SAPI would (status lines, `Location`'s 302,
 /// replacing a header); the HTTP adapter does that from [`Output::calls`].
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors the upstream PHP class's bool properties"
+)]
 pub struct Output {
     /// `PHP_SAPI`.
     pub sapi: PhpString,

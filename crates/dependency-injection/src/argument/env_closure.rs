@@ -9,7 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, value::PhpObject};
+use php_value::value::PhpObject;
+use php_value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Error, ErrorKind, Result};
 

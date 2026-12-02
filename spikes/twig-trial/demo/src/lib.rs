@@ -13,6 +13,10 @@
 /// Generated code: a template that never reads the context or calls an
 /// extension leaves those parameters unused.
 #[allow(unused_variables)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "generated code: every template returns `Result`, even one that cannot fail"
+)]
 pub mod templates {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }
@@ -40,8 +44,10 @@ pub mod ext {
     //! (Routing, M2-A), `component()` (UX `TwigComponent` + Icons, M5) and
     //! `format_datetime` (twig/intl-extra, M5).
 
-    use php_value::{Key, datetime::DateTimeImmutable};
     use std::fmt::Write as _;
+
+    use php_value::Key;
+    use php_value::datetime::DateTimeImmutable;
     use twig_trial_runtime::{Env, Error, Value, escape_html, to_string};
 
     fn arg(arguments: &[Value], index: usize) -> Value {

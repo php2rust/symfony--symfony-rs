@@ -495,6 +495,10 @@ impl ContentLoader {
     /// `parseDefinition($id, $service, $file, $defaults, $return,
     /// $trackBindings)`.
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "mirrors the upstream PHP signature's bool parameters"
+    )]
     pub(crate) fn parse_definition(
         &self,
         fl: &FileLoader,

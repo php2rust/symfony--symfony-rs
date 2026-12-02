@@ -36,7 +36,7 @@ impl Input {
 
 /// `/\s/` without `/u`.
 fn is_space(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r')
+    matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
 /// `tokenize($input)`.
@@ -197,9 +197,9 @@ pub fn stripcslashes(s: &[u8]) -> Vec<u8> {
             b't' => out.push(b'\t'),
             b'r' => out.push(b'\r'),
             b'a' => out.push(0x07),
-            b'v' => out.push(0x0B),
+            b'v' => out.push(0x0b),
             b'b' => out.push(0x08),
-            b'f' => out.push(0x0C),
+            b'f' => out.push(0x0c),
             b'x' if s.get(i + 1).is_some_and(u8::is_ascii_hexdigit) => {
                 let digits = s[i + 1..]
                     .iter()
@@ -221,7 +221,7 @@ pub fn stripcslashes(s: &[u8]) -> Vec<u8> {
                 let value = s[i..i + digits]
                     .iter()
                     .fold(0u32, |v, &d| v * 8 + u32::from(d - b'0'));
-                out.push((value & 0xFF) as u8);
+                out.push((value & 0xff) as u8);
                 i += digits - 1;
             }
             other => out.push(other),
