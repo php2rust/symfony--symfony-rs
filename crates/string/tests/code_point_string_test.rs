@@ -3,9 +3,8 @@
 //! `CodePointStringTest`'s providers (`tests/data/code_point_string_test.json`).
 //!
 //! Upstream: symfony/string Tests/CodePointStringTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 ascii_tests!(
     symfony_string::CodePointString,

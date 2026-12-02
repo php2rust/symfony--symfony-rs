@@ -4,7 +4,6 @@
 //! (a Stringable) is a test type with PHP's `__toString()` layout.
 //!
 //! Upstream: symfony/string Tests/LazyStringTest.php
-#![allow(non_snake_case)]
 #![allow(
     clippy::items_after_statements,
     reason = "test code ports PHPUnit tests and helpers as they are"

@@ -4,9 +4,8 @@
 //! and `UnicodeStringTest`'s own tests.
 //!
 //! Upstream: symfony/string Tests/UnicodeStringTest.php
-#![allow(non_snake_case)]
 
-mod common;
+use crate::common;
 
 ascii_tests!(
     symfony_string::UnicodeString,
