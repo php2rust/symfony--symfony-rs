@@ -6,8 +6,6 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Exception/HttpExceptionTest.php Tests/Exception/AccessDeniedHttpExceptionTest.php Tests/Exception/BadRequestHttpExceptionTest.php Tests/Exception/ConflictHttpExceptionTest.php Tests/Exception/GoneHttpExceptionTest.php Tests/Exception/LengthRequiredHttpExceptionTest.php Tests/Exception/LockedHttpExceptionTest.php Tests/Exception/MethodNotAllowedHttpExceptionTest.php Tests/Exception/NotAcceptableHttpExceptionTest.php Tests/Exception/NotFoundHttpExceptionTest.php Tests/Exception/PreconditionFailedHttpExceptionTest.php Tests/Exception/PreconditionRequiredHttpExceptionTest.php Tests/Exception/ServiceUnavailableHttpExceptionTest.php Tests/Exception/TooManyRequestsHttpExceptionTest.php Tests/Exception/UnauthorizedHttpExceptionTest.php Tests/Exception/UnprocessableEntityHttpExceptionTest.php Tests/Exception/UnsupportedMediaTypeHttpExceptionTest.php
 
-#![allow(non_snake_case)]
-
 use php_value::{PhpArray, PhpString, Value, php_array};
 use symfony_http_kernel::exception::{
     HttpArgs, HttpException, PhpClass, PhpException, Throwable, same,

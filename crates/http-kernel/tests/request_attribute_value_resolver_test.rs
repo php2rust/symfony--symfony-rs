@@ -4,13 +4,6 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-#![allow(non_snake_case)]
-
 use php_value::{Handle, Value};
 use symfony_http_foundation::{request::Request, request_stack::RequestHandle};
 use symfony_http_kernel::{

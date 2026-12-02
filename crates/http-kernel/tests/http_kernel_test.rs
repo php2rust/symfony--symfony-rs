@@ -15,13 +15,6 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpKernelTest.php
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-#![allow(non_snake_case)]
-
 use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, PhpArray, PhpString, Value, object::GenericObject, php_array};

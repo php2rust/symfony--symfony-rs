@@ -5,10 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ControllerResolverTest.php
 
-#![allow(non_snake_case)]
-
-#[path = "common/controller_resolver_test_class.rs"]
-mod test_class;
+use crate::test_class;
 
 use std::sync::Arc;
 
