@@ -65,6 +65,7 @@ fn typed(value: &Value) -> Json {
         Value::Float(f) => json!(["float", format!("{:016x}", f.to_bits())]),
         Value::String(s) => json!(["string", b64(s.as_bytes())]),
         Value::Array(a) => json!(["array", pairs(a)]),
+        Value::Resource(r) => json!(["resource", r.resource_type()]),
         Value::Object(o) => json!(["object", o.class(), pairs(&o.properties())]),
     }
 }

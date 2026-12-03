@@ -1150,7 +1150,7 @@ impl Response {
             let parsed = date
                 .as_object()
                 .and_then(|object| object.downcast_ref::<DateTimeImmutable>())
-                .copied()
+                .cloned()
                 .ok_or_else(|| type_error("setLastModified", "date", "?DateTimeInterface", date))?;
             self.set_last_modified(Some(&parsed))?;
         }

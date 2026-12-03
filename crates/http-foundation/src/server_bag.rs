@@ -50,7 +50,7 @@ fn is_empty(value: Option<&Value>) -> bool {
         Some(Value::Float(f)) => *f == 0.0,
         Some(Value::String(s)) => s.is_empty() || s.as_bytes() == b"0",
         Some(Value::Array(a)) => a.is_empty(),
-        Some(Value::Object(_) | Value::Bool(true)) => false,
+        Some(Value::Object(_) | Value::Resource(_) | Value::Bool(true)) => false,
     }
 }
 

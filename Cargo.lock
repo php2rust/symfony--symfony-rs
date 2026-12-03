@@ -931,7 +931,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=b349f8483401c602788e748664b00086842fdd24#b349f8483401c602788e748664b00086842fdd24"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=dfcd38a1a2585df7af2ef5957d18c703295615a5#dfcd38a1a2585df7af2ef5957d18c703295615a5"
 dependencies = [
  "jiff 1.0.3",
  "php2rust-value",
@@ -940,12 +940,12 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=b349f8483401c602788e748664b00086842fdd24#b349f8483401c602788e748664b00086842fdd24"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=dfcd38a1a2585df7af2ef5957d18c703295615a5#dfcd38a1a2585df7af2ef5957d18c703295615a5"
 
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=b349f8483401c602788e748664b00086842fdd24#b349f8483401c602788e748664b00086842fdd24"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=dfcd38a1a2585df7af2ef5957d18c703295615a5#dfcd38a1a2585df7af2ef5957d18c703295615a5"
 dependencies = [
  "fancy-regex",
 ]
@@ -968,7 +968,7 @@ version = "0.1.0"
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=b349f8483401c602788e748664b00086842fdd24#b349f8483401c602788e748664b00086842fdd24"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=dfcd38a1a2585df7af2ef5957d18c703295615a5#dfcd38a1a2585df7af2ef5957d18c703295615a5"
 dependencies = [
  "serde_json",
 ]
@@ -976,8 +976,9 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=b349f8483401c602788e748664b00086842fdd24#b349f8483401c602788e748664b00086842fdd24"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=dfcd38a1a2585df7af2ef5957d18c703295615a5#dfcd38a1a2585df7af2ef5957d18c703295615a5"
 dependencies = [
+ "jiff 1.0.3",
  "serde_json",
 ]
 
@@ -1046,7 +1047,7 @@ dependencies = [
 [[package]]
 name = "psr-container"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--container-rs?rev=adf75926ae35a3e9174e4585a87b629d6736dbf0#adf75926ae35a3e9174e4585a87b629d6736dbf0"
+source = "git+https://github.com/php2rust/php-fig--container-rs?rev=7ccf677522383816cd43e3792bdd7699a8ffd823#7ccf677522383816cd43e3792bdd7699a8ffd823"
 dependencies = [
  "php2rust-value",
 ]
@@ -1054,7 +1055,7 @@ dependencies = [
 [[package]]
 name = "psr-log"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--log-rs?rev=9faf91bfc48e6c679a6fcd3bbaa6fe823fa140f5#9faf91bfc48e6c679a6fcd3bbaa6fe823fa140f5"
+source = "git+https://github.com/php2rust/php-fig--log-rs?rev=5036af606a7ae964bf038f4e82a173d50341407d#5036af606a7ae964bf038f4e82a173d50341407d"
 dependencies = [
  "php2rust-value",
 ]

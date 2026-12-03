@@ -664,6 +664,7 @@ impl CheckTypeDeclarationsPass {
                         Value::Int(_) => "int",
                         Value::Float(_) => "float",
                         Value::String(_) => "string",
+                        Value::Resource(_) => "resource",
                         Value::Array(_) | Value::Object(_) => "array",
                     }
                     .to_string()

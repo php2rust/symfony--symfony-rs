@@ -65,7 +65,7 @@ fn validate_attributes(id: &str, tag: &str, attributes: &PhpArray, path: &[Strin
                 validate_attributes(id, tag, value, &path)?;
             }
             Value::Null | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {}
-            Value::Object(_) => {
+            Value::Object(_) | Value::Resource(_) => {
                 let mut path = path.to_vec();
                 path.push(name);
                 let name = path.join(".");

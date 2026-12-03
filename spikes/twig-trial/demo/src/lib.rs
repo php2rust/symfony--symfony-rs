@@ -185,7 +185,7 @@ pub mod model {
                 "getTitle" => Value::string(self.title.as_str()),
                 "getSlug" => Value::string(self.slug.as_str()),
                 "getSummary" => Value::string(self.summary.as_str()),
-                "getPublishedAt" => Value::Object(Arc::new(self.published_at)),
+                "getPublishedAt" => Value::Object(Arc::new(self.published_at.clone())),
                 "getAuthor" => self.author.clone(),
                 "getTags" => self.tags.clone(),
                 "getComments" => Obj::value(Collection(Vec::new())),

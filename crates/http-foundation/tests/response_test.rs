@@ -1138,7 +1138,7 @@ fn testSetCache() -> TestResult {
     let now = date_now();
     response.set_cache(&options(vec![(
         "last_modified",
-        Value::Object(Arc::new(now)),
+        Value::Object(Arc::new(now.clone())),
     )]))?;
     assert_eq!(
         now.timestamp(),

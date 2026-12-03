@@ -212,7 +212,7 @@ pub fn to_bool(value: &Value) -> bool {
         Value::Float(f) => *f != 0.0,
         Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
         Value::Array(a) => !a.is_empty(),
-        Value::Object(_) => true,
+        Value::Object(_) | Value::Resource(_) => true,
     }
 }
 
@@ -328,6 +328,7 @@ pub fn to_string(value: &Value) -> Result<PhpString, Error> {
         Value::Int(i) => PhpString::from(i.to_string().as_str()),
         Value::Float(f) => PhpString::from(float_to_string(*f).as_str()),
         Value::String(s) => s.clone(),
+        Value::Resource(r) => PhpString::from(format!("Resource id #{}", r.id()).as_str()),
         Value::Array(_) => return Err(Error::new("Array to string conversion")),
         Value::Object(o) => o.to_php_string().ok_or_else(|| {
             Error::new(format!(

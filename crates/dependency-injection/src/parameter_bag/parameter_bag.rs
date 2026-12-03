@@ -373,7 +373,7 @@ impl ParameterBag {
                                 | Value::Float(_)
                                 | Value::String(_) => true,
                                 Value::Object(o) => o.is_stringable(),
-                                Value::Null | Value::Array(_) => false,
+                                Value::Null | Value::Array(_) | Value::Resource(_) => false,
                             };
                             if !scalar_or_stringable {
                                 return Err(Error::runtime(format!(

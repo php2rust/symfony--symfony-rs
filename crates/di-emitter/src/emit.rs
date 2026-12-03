@@ -185,6 +185,12 @@ fn value_tokens(v: &Value) -> Result<TokenStream, Error> {
                 "an object value cannot be compiled",
             ));
         }
+        Value::Resource(_) => {
+            return Err(Error::new(
+                Location::Unknown,
+                "a resource value cannot be compiled",
+            ));
+        }
     })
 }
 

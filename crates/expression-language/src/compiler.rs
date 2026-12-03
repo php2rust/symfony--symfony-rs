@@ -123,6 +123,12 @@ impl Compiler {
                 })?;
                 self.string(text.as_bytes());
             }
+            Value::Resource(_) => {
+                return Err(Error::type_error(format!(
+                    "Symfony\\Component\\ExpressionLanguage\\Compiler::string(): Argument #1 ($value) must be of type string, {} given",
+                    value.value_name()
+                )));
+            }
         }
         Ok(self)
     }

@@ -64,6 +64,7 @@ fn typed(value: &Value) -> Json {
         }
         Value::String(s) => json!(["string", b64(s.as_bytes())]),
         Value::Array(a) => json!(["array", typed_pairs(a)]),
+        Value::Resource(r) => json!(["resource", r.resource_type()]),
         Value::Object(o) => json!(["unsupported", o.class()]),
     }
 }

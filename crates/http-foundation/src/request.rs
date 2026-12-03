@@ -2728,7 +2728,7 @@ fn port_return(value: Value) -> Result<Value> {
             Some(s) => Ok(Value::String(s)),
             None => Err(port_type_error(&value)),
         },
-        Value::Array(_) => Err(port_type_error(&value)),
+        Value::Array(_) | Value::Resource(_) => Err(port_type_error(&value)),
     }
 }
 
@@ -2737,7 +2737,7 @@ fn port_type_error(value: &Value) -> Error {
         Class::PhpTypeError,
         format!(
             r"Symfony\Component\HttpFoundation\Request::getPort(): Return value must be of type string|int|null, {} returned",
-            value.debug_type()
+            value.value_name()
         ),
     )
 }
