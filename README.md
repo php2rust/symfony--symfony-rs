@@ -3,7 +3,7 @@
 Rust crates that behave like Symfony components, proven against Symfony
 itself. They are the runtime that converted Symfony applications link
 against (php2rust's planned `symfony2rust`), and they are grown component by
-component from the [symfony-demo-rs](https://github.com/php2rust/symfony-demo-rs)
+component from the [symfony--demo-rs](https://github.com/php2rust/symfony--demo-rs)
 port, which stays their first consumer and acceptance test.
 
 **Unofficial.** Not affiliated with or endorsed by Symfony SAS or the Symfony
@@ -30,8 +30,9 @@ Nothing outside those tables is claimed.
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
-| `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twig-rs](https://github.com/php2rust/twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
-| `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine-dbal-rs](https://github.com/php2rust/doctrine-dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
+| `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
+| `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
+| — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](crates/deprecation-contracts) provides the shared handler |
@@ -200,21 +201,18 @@ the size-weighted share. A file is `ported` as soon as one Rust module
 names it, so the share is an upper bound; the test manifests show what is
 still open.
 
-Class snapshot, November 25, 2026 (code lines of mapped files; later
-changes are authoritative in `parity/classes/`): 34,798 of 305,584 code
-lines (11.4%) outside `Resources/data/`, which holds generated tables
-(symfony/intl's ICU data is 391,884 lines); 37,486 of 700,315 (5.4%) with
-them. By vendor, without data: Symfony 15.7%, Twig 0%, Doctrine 0%,
-psr/log 80.4%.
+Class snapshot, December 3, 2026 (code lines of mapped files; later
+changes are authoritative in `parity/classes/`): 50,626 of 221,712 code
+lines (22.8%) outside `Resources/data/`, which holds generated tables
+(mostly symfony/intl's ICU data); 53,314 of 616,443 (8.6%) with them.
+Every package with a class manifest here is now a Symfony package: the
+Doctrine, Twig and PSR packages are tracked in their own repositories.
 
-Manifest snapshot, November 25, 2026 (test methods, not a compatibility
+Manifest snapshot, December 3, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| doctrine/dbal | 2,878 | 0 | 0 | 2,878 |
-| doctrine/orm | 3,208 | 0 | 0 | 3,208 |
-| psr/log | 0 | 0 | 0 | 0 |
 | symfony/asset-mapper | 160 | 0 | 0 | 160 |
 | symfony/asset | 34 | 0 | 0 | 34 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
@@ -222,9 +220,10 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/cache | 1,080 | 0 | 0 | 1,080 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 307 | 2 | 25 |
+| symfony/console | 1,152 | 320 | 11 | 821 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
-| symfony/dependency-injection | 1,436 | 0 | 0 | 1,436 |
+| symfony/dependency-injection | 1,436 | 958 | 1 | 477 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 0 | 0 | 377 |
 | symfony/dom-crawler | 222 | 0 | 0 | 222 |
@@ -240,8 +239,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 0 | 0 | 941 |
-| symfony/http-foundation | 959 | 479 | 10 | 470 |
-| symfony/http-kernel | 1,045 | 200 | 8 | 837 |
+| symfony/http-foundation | 959 | 760 | 16 | 183 |
+| symfony/http-kernel | 1,045 | 229 | 8 | 808 |
 | symfony/intl | 209 | 0 | 0 | 209 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
@@ -275,18 +274,36 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| twig/extra-bundle | 7 | 0 | 0 | 7 |
-| twig/html-extra | 14 | 0 | 0 | 14 |
-| twig/intl-extra | 17 | 0 | 0 | 17 |
-| twig/markdown-extra | 6 | 0 | 0 | 6 |
-| twig/twig | 778 | 0 | 0 | 778 |
-| **Total** | **29,037** | **3,247** | **51** | **25,739** |
+| **Total** | **22,129** | **4,515** | **58** | **17,556** |
+
+The packages that moved to their own php2rust repositories keep their test
+manifests there. Snapshot of those manifests, December 3, 2026 (each
+repository's `parity/` is authoritative):
+
+| Repository | Package | Upstream tests | Ported | N/A | Pending |
+|---|---|---:|---:|---:|---:|
+| [doctrine--collections-rs](https://github.com/php2rust/doctrine--collections-rs) | doctrine/collections | 194 | 193 | 1 | 0 |
+| [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,577 | 116 | 185 |
+| [doctrine--event-manager-rs](https://github.com/php2rust/doctrine--event-manager-rs) | doctrine/event-manager | 8 | 8 | 0 | 0 |
+| [doctrine--inflector-rs](https://github.com/php2rust/doctrine--inflector-rs) | doctrine/inflector | 61 | 61 | 0 | 0 |
+| [doctrine--instantiator-rs](https://github.com/php2rust/doctrine--instantiator-rs) | doctrine/instantiator | 11 | 11 | 0 | 0 |
+| [doctrine--lexer-rs](https://github.com/php2rust/doctrine--lexer-rs) | doctrine/lexer | 19 | 19 | 0 | 0 |
+| [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,116 | 83 | 9 |
+| [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 138 | 1 | 0 |
+| [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
+| [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 0 | 0 | 7 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/html-extra | 14 | 0 | 0 | 14 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 0 | 0 | 17 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 0 | 0 | 6 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 373 | 72 | 333 |
+| **Total** | | **7,340** | **6,496** | **273** | **571** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. Seven packages have no pending rows and are listed in `parity/done.txt`:
-Stopwatch, Clock, Yaml, Dotenv, CssSelector, OptionsResolver and Finder. M1 is
-underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. Eight packages have no pending rows and are listed in `parity/done.txt`:
+Stopwatch, Clock, Yaml, Dotenv, CssSelector, OptionsResolver, Finder
+and ExpressionLanguage. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML
