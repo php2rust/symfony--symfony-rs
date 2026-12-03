@@ -1896,6 +1896,13 @@ with its own parity manifests, so the ORM manifest left here
 (`parity/doctrine/orm.tsv`, its class manifest and its `packages.tsv`
 row) is removed. README.md lists a snapshot of the other repositories'
 manifests.
+December 3: symfony/monolog-bundle moved to
+[php2rust/symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs),
+and the Symfony UX packages (stimulus-bundle, ux-icons, ux-live-component,
+ux-twig-component) to [php2rust/symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs),
+named after their living repositories (symfony/monolog-bundle and the
+symfony/ux monorepo). Their all-pending manifests, class manifests and
+`packages.tsv` rows go with them.
 
 Stack rows (searched November 25):
 

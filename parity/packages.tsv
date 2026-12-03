@@ -36,7 +36,6 @@ symfony/intl	v8.1.5	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02	https://github.com/
 symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
 symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://github.com/symfony/monolog-bridge.git
-symfony/monolog-bundle	v4.1.0	a22de65db405738364af77310761fdd0dce7a40e	https://github.com/symfony/monolog-bundle.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
 symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.com/symfony/process.git
@@ -49,7 +48,6 @@ symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://gi
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
 symfony/security-http	v8.1.9	f3733837bb5ac0b0eed6895b14e374892547c97e	https://github.com/symfony/security-http.git
 symfony/service-contracts	v3.7.3	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257	https://github.com/symfony/service-contracts.git
-symfony/stimulus-bundle	v3.6.0	3a042de9aff0ce706990c8cccd70661222c06e9e	https://github.com/symfony/stimulus-bundle.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
 symfony/translation	v8.1.5	d9e1caba0d6b6f9a26710af8a2f88d37f001215a	https://github.com/symfony/translation.git
@@ -57,9 +55,6 @@ symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	ht
 symfony/twig-bridge	v8.1.10	934f61e24587a2028ea920b651257faf293ccb11	https://github.com/symfony/twig-bridge.git
 symfony/twig-bundle	v8.1.9	127b678d3c8afc3639eea44a212d7db565a45509	https://github.com/symfony/twig-bundle.git
 symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://github.com/symfony/type-info.git
-symfony/ux-icons	v3.6.0	7df597be46d9fb681bdf34dcd5d6102f952db8f4	https://github.com/symfony/ux-icons.git
-symfony/ux-live-component	v3.6.0	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50	https://github.com/symfony/ux-live-component.git
-symfony/ux-twig-component	v3.6.0	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4	https://github.com/symfony/ux-twig-component.git
 symfony/validator	v8.1.9	020b0f92a34367a36ffad5956501f971545a3b9b	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
