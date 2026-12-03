@@ -18,6 +18,7 @@
 
 use std::sync::{Arc, Mutex, RwLock};
 
+use php_value::constants::PHP_EOL;
 use php_value::vectors::{base64, decode};
 use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
@@ -172,6 +173,18 @@ fn env_var_processor_matches_php() {
                     if actual.as_array().is_some_and(PhpArray::is_list)
                         && sorted(&actual) == sorted(&expected) => {}
                 other => failures.push(format!("{label}: {other:?}\n   PHP: {expected:?}")),
+            }
+            continue;
+        }
+        // The oracle runs on Linux: `PHP_EOL` is the platform's end of line.
+        if prefix == "const"
+            && value
+                .as_string()
+                .is_some_and(|s| s.as_bytes() == b"PHP_EOL")
+        {
+            match actual {
+                Ok(actual) if same(&actual, &Value::from(PHP_EOL)) => {}
+                other => failures.push(format!("{label}: {other:?}, want {PHP_EOL:?}")),
             }
             continue;
         }
