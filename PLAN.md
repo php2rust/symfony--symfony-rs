@@ -1888,6 +1888,14 @@ day to [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-
 the [php2rust](https://github.com/php2rust) organization, each named with
 an `-rs` suffix: `symfony-rs`, `symfony-demo-rs`, `compatibility-tools`,
 `doctrine-dbal-rs`, `doctrine-orm-rs`, `twig-rs`.
+December 3: the repositories now carry the upstream owner in their
+names (`symfony--symfony-rs`, `symfony--demo-rs`, `doctrine--dbal-rs`,
+`doctrine--orm-rs`, `twigphp--Twig-rs`; old names redirect). The ORM port
+has started in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs)
+with its own parity manifests, so the ORM manifest left here
+(`parity/doctrine/orm.tsv`, its class manifest and its `packages.tsv`
+row) is removed. README.md lists a snapshot of the other repositories'
+manifests.
 
 Stack rows (searched November 25):
 
