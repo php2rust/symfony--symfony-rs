@@ -911,7 +911,7 @@ pub(crate) fn truthy(value: &Value) -> bool {
         Value::Float(f) => *f != 0.0,
         Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
         Value::Array(a) => !a.is_empty(),
-        Value::Object(_) => true,
+        Value::Object(_) | Value::Resource(_) => true,
     }
 }
 
@@ -950,6 +950,7 @@ pub(crate) fn loose_equals_str(value: &Value, string: &str) -> bool {
                 v.as_bytes() == s
             }
         }
+        Value::Resource(_) => php_value::compare::loose_equals(value, &Value::string(string)),
         Value::Array(_) | Value::Object(_) => false,
     }
 }

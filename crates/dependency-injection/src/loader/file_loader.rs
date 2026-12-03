@@ -916,7 +916,12 @@ fn needs_deep_clone(value: &Value) -> bool {
     };
 
     match &value {
-        Value::Null | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => false,
+        Value::Null
+        | Value::Bool(_)
+        | Value::Int(_)
+        | Value::Float(_)
+        | Value::String(_)
+        | Value::Resource(_) => false,
         Value::Object(_)
             if Reference::from_value(&value).is_some()
                 || Parameter::from_value(&value).is_some()

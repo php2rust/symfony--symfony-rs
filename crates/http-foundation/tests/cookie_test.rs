@@ -452,7 +452,7 @@ fn testConstructorWithDateTime() -> TestResult {
     let _clock = clock();
     // `new \DateTime()`: now, in the default zone.
     let expire = DateTimeImmutable::from_timestamp(time(), 0, TimeZone::Utc);
-    let cookie = create_expire("foo", Some("bar"), expire);
+    let cookie = create_expire("foo", Some("bar"), expire.clone());
 
     assert_eq!(
         expire.format("U"),
@@ -460,7 +460,7 @@ fn testConstructorWithDateTime() -> TestResult {
         "->getExpiresTime() returns the expire date"
     );
 
-    let cookie = create_name("foo").with_expires(expire)?;
+    let cookie = create_name("foo").with_expires(expire.clone())?;
 
     assert_eq!(
         expire.format("U"),
@@ -474,7 +474,7 @@ fn testConstructorWithDateTime() -> TestResult {
 fn testConstructorWithDateTimeImmutable() -> TestResult {
     let _clock = clock();
     let expire = DateTimeImmutable::from_timestamp(time(), 0, TimeZone::Utc);
-    let cookie = create_expire("foo", Some("bar"), expire);
+    let cookie = create_expire("foo", Some("bar"), expire.clone());
 
     assert_eq!(
         expire.format("U"),
@@ -484,7 +484,7 @@ fn testConstructorWithDateTimeImmutable() -> TestResult {
 
     let cookie = create_name("foo")
         .with_value(s("bar"))
-        .with_expires(expire)?;
+        .with_expires(expire.clone())?;
 
     assert_eq!(
         expire.format("U"),

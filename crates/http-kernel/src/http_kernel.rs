@@ -614,6 +614,11 @@ fn var_to_string(var: &Value) -> PhpString {
             let joined = keys.join(", ");
             PhpString::from(format!("an array ([{}])", mb_substr(&joined, 255)))
         }
+        Value::Resource(r) if r.is_open() => {
+            PhpString::from(format!("a resource ({})", r.resource_type()))
+        }
+        // A closed resource is not `is_resource()`: its string form.
+        Value::Resource(r) => PhpString::from(format!("Resource id #{}", r.id())),
         Value::Null => PhpString::from("null"),
         Value::Bool(false) => PhpString::from("a boolean value (false)"),
         Value::Bool(true) => PhpString::from("a boolean value (true)"),

@@ -133,12 +133,12 @@ impl Node {
             Value::Float(f) => vec![Value::from(php::float_string(f))],
             Value::String(s) => vec![Value::String(s)],
             Value::Array(a) => a.values().cloned().collect(),
-            Value::Object(o) => {
+            other @ (Value::Object(_) | Value::Resource(_)) => {
                 return Err(Error::new(
                     Class::TypeError,
                     format!(
                         "{CLASS}::setAddChildrenIfNoneSet(): Argument #1 ($children) must be of type array|string|int|null, {} given",
-                        o.class()
+                        other.debug_type()
                     ),
                 ));
             }

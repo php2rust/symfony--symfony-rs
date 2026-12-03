@@ -144,7 +144,8 @@ pub(crate) fn var_export(value: &Value) -> String {
 
 fn export(value: &Value, indent: usize, out: &mut String) {
     match value {
-        Value::Null => out.push_str("NULL"),
+        // PHP exports a resource as NULL (with a warning).
+        Value::Null | Value::Resource(_) => out.push_str("NULL"),
         Value::Bool(true) => out.push_str("true"),
         Value::Bool(false) => out.push_str("false"),
         Value::Int(i) => out.push_str(&i.to_string()),

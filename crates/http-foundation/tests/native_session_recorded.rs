@@ -78,6 +78,7 @@ fn t(value: &Value) -> Json {
                 .map(|(k, v)| json!([t(&k.to_value()), t(v)]))
                 .collect::<Vec<_>>()
         ]),
+        Value::Resource(r) => json!(["resource", r.resource_type()]),
         other @ Value::Object(_) => json!(["object", other.value_name()]),
     }
 }

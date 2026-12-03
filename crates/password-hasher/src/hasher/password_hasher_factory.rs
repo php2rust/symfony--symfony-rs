@@ -478,7 +478,7 @@ fn memory_cost(config: &Config) -> Result<Value, Error> {
     let unsupported = || {
         Error::new(
             Class::TypeError,
-            format!("Unsupported operand types: {} << int", value.debug_type()),
+            format!("Unsupported operand types: {} << int", value.value_name()),
         )
     };
     let int = match &value {
@@ -490,7 +490,7 @@ fn memory_cost(config: &Config) -> Result<Value, Error> {
             Some(n) => number_to_int(n),
             None => return Err(unsupported()),
         },
-        Value::Array(_) | Value::Object(_) => return Err(unsupported()),
+        Value::Array(_) | Value::Object(_) | Value::Resource(_) => return Err(unsupported()),
     };
     let shifted = int.wrapping_shl(10);
     Ok(if shifted == 0 {
@@ -528,7 +528,7 @@ fn coerce_string(value: &Value) -> Option<PhpString> {
         Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
             value.to_php_string()
         }
-        Value::Null | Value::Array(_) | Value::Object(_) => None,
+        Value::Null | Value::Array(_) | Value::Object(_) | Value::Resource(_) => None,
     }
 }
 

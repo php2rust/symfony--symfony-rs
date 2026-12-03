@@ -1382,6 +1382,18 @@ impl Inline {
         root_level: bool,
     ) -> Result<PhpString, DumpException> {
         let out: Vec<u8> = match value {
+            Value::Resource(resource) if resource.is_open() => {
+                if flags.contains(Flags::DUMP_EXCEPTION_ON_INVALID_TYPE) {
+                    return Err(DumpException::new(format!(
+                        "Unable to dump PHP resources in a YAML file (\"{}\").",
+                        resource.resource_type()
+                    )));
+                }
+                return Ok(dump_null(flags, false));
+            }
+            // A closed resource is not `is_resource()`: PHP writes its
+            // string form.
+            Value::Resource(resource) => format!("Resource id #{}", resource.id()).into_bytes(),
             Value::Object(object) => return self.dump_object(object, flags),
             Value::Array(array) => return self.dump_array(array, flags),
             Value::Null => return Ok(dump_null(flags, root_level)),

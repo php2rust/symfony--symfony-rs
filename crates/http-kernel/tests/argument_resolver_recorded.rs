@@ -60,6 +60,7 @@ fn typed(value: &Value) -> Json {
                 .map(|(k, v)| json!([typed(&k.to_value()), typed(v)]))
                 .collect::<Vec<_>>()
         ]),
+        Value::Resource(r) => json!(["resource", r.resource_type()]),
         Value::Object(o) => json!([
             "object",
             o.class(),

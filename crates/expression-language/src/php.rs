@@ -134,7 +134,8 @@ fn export_string(s: &[u8], out: &mut Vec<u8>) {
 
 fn export(value: &Value, indent: usize, out: &mut Vec<u8>) {
     match value {
-        Value::Null => out.extend_from_slice(b"NULL"),
+        // PHP exports a resource as NULL (with a warning).
+        Value::Null | Value::Resource(_) => out.extend_from_slice(b"NULL"),
         Value::Bool(b) => out.extend_from_slice(if *b { b"true" } else { b"false" }),
         Value::Int(i) => out.extend_from_slice(crate::compiler::int_export(*i).as_bytes()),
         Value::Float(f) => out.extend_from_slice(var_export_float(*f).as_bytes()),
@@ -204,7 +205,8 @@ fn arithmetic_operand(value: &Value) -> Option<Number> {
         Value::Int(i) => Some(Number::Int(*i)),
         Value::Float(f) => Some(Number::Float(*f)),
         Value::String(s) => leading_numeric_value(s.as_bytes()),
-        Value::Array(_) | Value::Object(_) => None,
+        // PHP 8 throws for a resource operand, as for arrays.
+        Value::Array(_) | Value::Object(_) | Value::Resource(_) => None,
     }
 }
 
@@ -578,6 +580,9 @@ pub fn compare(a: &Value, b: &Value) -> Result<i32, Error> {
             }
         }
         (_, Null) => i32::from(a.is_truthy()),
+        // A resource compares as its id.
+        (Value::Resource(r), _) => compare(&Int(r.id()), b)?,
+        (_, Value::Resource(r)) => compare(a, &Int(r.id()))?,
         (String(x), String(y)) => compare_strings(x.as_bytes(), y.as_bytes()),
         // a NAN does not compare, on either side
         (Int(_) | Float(_), String(_)) | (String(_), Int(_) | Float(_)) if nan(a) || nan(b) => 1,

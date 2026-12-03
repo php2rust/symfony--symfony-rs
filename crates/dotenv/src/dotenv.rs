@@ -183,6 +183,7 @@ fn to_int(value: &Value) -> i64 {
         Value::String(s) => string_to_int(s),
         Value::Array(a) => i64::from(!a.is_empty()),
         Value::Object(_) => 1,
+        Value::Resource(r) => r.id(),
     }
 }
 

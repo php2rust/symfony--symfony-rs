@@ -76,7 +76,9 @@ fn int_parameter(value: &Value) -> Option<i64> {
         )]
         Value::Float(f) if f.is_finite() && (-LIMIT..LIMIT).contains(f) => Some(f.trunc() as i64),
         Value::String(s) => int_argument(s),
-        Value::Float(_) | Value::Null | Value::Array(_) | Value::Object(_) => None,
+        Value::Float(_) | Value::Null | Value::Array(_) | Value::Object(_) | Value::Resource(_) => {
+            None
+        }
     }
 }
 
@@ -92,7 +94,7 @@ fn float_parameter(value: &Value) -> Option<f64> {
             Number::Int(i) => Some(i as f64),
             Number::Float(f) => Some(f),
         },
-        Value::Null | Value::Array(_) | Value::Object(_) => None,
+        Value::Null | Value::Array(_) | Value::Object(_) | Value::Resource(_) => None,
     }
 }
 

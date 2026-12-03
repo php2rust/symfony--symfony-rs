@@ -690,7 +690,7 @@ fn write_nested(
                 o.class()
             )));
         }
-        Value::Bool(true) | Value::Int(_) | Value::Float(_) => {
+        Value::Bool(true) | Value::Int(_) | Value::Float(_) | Value::Resource(_) => {
             return Err(error("Cannot use a scalar value as an array"));
         }
     };

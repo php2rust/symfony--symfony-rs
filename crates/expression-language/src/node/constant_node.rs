@@ -64,10 +64,10 @@ impl ConstantNode {
             }
             Value::String(s) if is_numeric(s.as_bytes()) => out.extend_from_slice(s.as_bytes()),
             Value::String(s) => dump_string(s.as_bytes(), out),
-            Value::Object(_) => {
+            Value::Object(_) | Value::Resource(_) => {
                 return Err(Error::type_error(format!(
                     "Symfony\\Component\\ExpressionLanguage\\Node\\Node::dumpString(): Argument #1 ($value) must be of type string, {} given",
-                    value.debug_type()
+                    value.value_name()
                 )));
             }
             Value::Array(array) => {

@@ -40,17 +40,17 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
-psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "adf75926ae35a3e9174e4585a87b629d6736dbf0" }
-psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "9faf91bfc48e6c679a6fcd3bbaa6fe823fa140f5" }
+psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "7ccf677522383816cd43e3792bdd7699a8ffd823" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "5036af606a7ae964bf038f4e82a173d50341407d" }
 symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "b349f8483401c602788e748664b00086842fdd24" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "b349f8483401c602788e748664b00086842fdd24" }
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "b349f8483401c602788e748664b00086842fdd24" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "b349f8483401c602788e748664b00086842fdd24" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "dfcd38a1a2585df7af2ef5957d18c703295615a5" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "dfcd38a1a2585df7af2ef5957d18c703295615a5" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "dfcd38a1a2585df7af2ef5957d18c703295615a5" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "dfcd38a1a2585df7af2ef5957d18c703295615a5" }
 # Shared test helpers (recorded vectors, PHPUnit-style checks, locks); a
 # dev-dependency only, at a newer rev than the crates above: it depends on
 # no other compatibility-tools crate, so the two revs do not clash.
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "b349f8483401c602788e748664b00086842fdd24" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "dfcd38a1a2585df7af2ef5957d18c703295615a5" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 
@@ -218,3 +218,4 @@ opt-level = 3
 [profile.dev-full]
 inherits = "dev"
 debug = 2
+
