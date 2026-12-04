@@ -1161,12 +1161,12 @@ Tests/Exception/InvalidParameterTypeExceptionTest.php	InvalidParameterTypeExcept
 Tests/Extension/AbstractExtensionTest.php	AbstractExtensionTest::testConfiguration	pending	
 Tests/Extension/AbstractExtensionTest.php	AbstractExtensionTest::testLoadExtension	pending	
 Tests/Extension/AbstractExtensionTest.php	AbstractExtensionTest::testPrependExtensionConfig	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testInvalidConfiguration	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testIsConfigEnabledOnNonEnableableConfig	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testIsConfigEnabledReturnsTheResolvedValue	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testNoConfiguration	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testSemiValidConfiguration	pending	
-Tests/Extension/ExtensionTest.php	ExtensionTest::testValidConfiguration	pending	
+Tests/Extension/ExtensionTest.php	ExtensionTest::testInvalidConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testInvalidConfiguration
+Tests/Extension/ExtensionTest.php	ExtensionTest::testIsConfigEnabledOnNonEnableableConfig	ported	crates/dependency-injection/tests/extension_test.rs::testIsConfigEnabledOnNonEnableableConfig
+Tests/Extension/ExtensionTest.php	ExtensionTest::testIsConfigEnabledReturnsTheResolvedValue	ported	crates/dependency-injection/tests/extension_test.rs::testIsConfigEnabledReturnsTheResolvedValue
+Tests/Extension/ExtensionTest.php	ExtensionTest::testNoConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testNoConfiguration
+Tests/Extension/ExtensionTest.php	ExtensionTest::testSemiValidConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testSemiValidConfiguration
+Tests/Extension/ExtensionTest.php	ExtensionTest::testValidConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testValidConfiguration
 Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testBuildHook	pending	
 Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtension	pending	
 Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtensionIsCached	pending	

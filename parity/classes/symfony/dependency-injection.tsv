@@ -129,8 +129,8 @@ ExpressionLanguage.php	ExpressionLanguage	17	pending
 ExpressionLanguageProvider.php	ExpressionLanguageProvider	28	pending	
 Extension/AbstractExtension.php	AbstractExtension	38	pending	
 Extension/ConfigurableExtensionInterface.php	ConfigurableExtensionInterface	9	pending	
-Extension/ConfigurationExtensionInterface.php	ConfigurationExtensionInterface	7	pending	
-Extension/Extension.php	Extension	60	pending	
+Extension/ConfigurationExtensionInterface.php	ConfigurationExtensionInterface	7	ported	crates/dependency-injection/src/extension/base.rs
+Extension/Extension.php	Extension	60	ported	crates/dependency-injection/src/extension/base.rs
 Extension/ExtensionInterface.php	ExtensionInterface	7	ported	crates/dependency-injection/src/extension/mod.rs
 Extension/ExtensionTrait.php	ExtensionTrait	46	pending	
 Extension/PrependExtensionInterface.php	PrependExtensionInterface	6	pending	

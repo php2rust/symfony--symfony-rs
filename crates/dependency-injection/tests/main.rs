@@ -51,6 +51,7 @@ mod env_placeholder_parameter_bag_test;
 mod env_var_processor_test;
 mod env_var_processor_vectors;
 mod extension_compiler_pass_test;
+mod extension_test;
 mod file_loader_test;
 mod frozen_parameter_bag_test;
 mod glob_file_loader_test;
