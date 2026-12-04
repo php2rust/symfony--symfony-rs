@@ -16,7 +16,7 @@
 //!   testStack, testStackDecorates, testStackDecoratesTag
 //! - the fixture holds an `expr()` factory, which the compiler refuses
 //!   without the `ExpressionLanguage` component (not ported): the
-//!   `expression_factory` row of testConfig (testExpressionFactory checks
+//!   `expression_factory` row of testConfig (expression_factory_definition checks
 //!   the definition it loads)
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/PhpFileLoaderTest.php
@@ -959,7 +959,7 @@ fn testConfig() {
 /// compiling (no `ExpressionLanguage`); its definition is as upstream
 /// loads it.
 #[test]
-fn testExpressionFactory() {
+fn expression_factory_definition() {
     let Some(fixtures) = loader_support::fixtures() else {
         return;
     };
