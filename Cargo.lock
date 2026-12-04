@@ -258,7 +258,7 @@ name = "converter-fixture-app"
 version = "0.1.0"
 dependencies = [
  "axum",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "psr-container",
  "serde_json",
  "symfony-event-dispatcher",
@@ -332,7 +332,7 @@ name = "di-trial-demo"
 version = "0.1.0"
 dependencies = [
  "di-trial-runtime",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-di-emitter",
 ]
@@ -341,7 +341,7 @@ dependencies = [
 name = "di-trial-runtime"
 version = "0.1.0"
 dependencies = [
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
 ]
 
 [[package]]
@@ -1085,7 +1085,7 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b#6207ffc46b4bb957696a34d370370a10729def8b"
 dependencies = [
  "jiff 1.0.3",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
 ]
 
 [[package]]
@@ -1100,7 +1100,7 @@ source = "git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb9
 dependencies = [
  "icu_collator",
  "icu_locale_core",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
 ]
 
 [[package]]
@@ -1117,7 +1117,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "php2rust-symfony-deprecation-contracts",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-string",
 ]
@@ -1132,14 +1132,6 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b#6207ffc46b4bb957696a34d370370a10729def8b"
 dependencies = [
  "serde_json",
-]
-
-[[package]]
-name = "php2rust-value"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=152bb9d1ddbea3cc2223688fbbdd1a752adc9066#152bb9d1ddbea3cc2223688fbbdd1a752adc9066"
-dependencies = [
- "jiff 1.0.3",
 ]
 
 [[package]]
@@ -1227,17 +1219,17 @@ dependencies = [
 [[package]]
 name = "psr-container"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--container-rs?rev=2439d431d9ee2ee478f6ff935d7c08f82fa9b7ce#2439d431d9ee2ee478f6ff935d7c08f82fa9b7ce"
+source = "git+https://github.com/php2rust/php-fig--container-rs?rev=22cf878be3dd726366a660a9c2ca94e6a3037da2#22cf878be3dd726366a660a9c2ca94e6a3037da2"
 dependencies = [
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=152bb9d1ddbea3cc2223688fbbdd1a752adc9066)",
+ "php2rust-value",
 ]
 
 [[package]]
 name = "psr-log"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--log-rs?rev=b6f7b6b0a31073662f69464bc00373847273a909#b6f7b6b0a31073662f69464bc00373847273a909"
+source = "git+https://github.com/php2rust/php-fig--log-rs?rev=c7a8e99dfe0813d60f2244410c82c6836efbf59f#c7a8e99dfe0813d60f2244410c82c6836efbf59f"
 dependencies = [
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=152bb9d1ddbea3cc2223688fbbdd1a752adc9066)",
+ "php2rust-value",
 ]
 
 [[package]]
@@ -1315,7 +1307,7 @@ name = "request-lab"
 version = "0.1.0"
 dependencies = [
  "axum",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
@@ -1526,7 +1518,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-test-support",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-config",
  "symfony-filesystem",
@@ -1540,7 +1532,7 @@ name = "symfony-css-selector"
 version = "0.1.0"
 dependencies = [
  "php2rust-test-support",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "regex",
  "serde_json",
 ]
@@ -1550,7 +1542,7 @@ name = "symfony-dependency-injection"
 version = "0.1.0"
 dependencies = [
  "php2rust-symfony-deprecation-contracts",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "psr-container",
  "serde_json",
  "symfony-config",
@@ -1563,7 +1555,7 @@ name = "symfony-di-emitter"
 version = "0.1.0"
 dependencies = [
  "php2rust-dom",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -1578,7 +1570,7 @@ name = "symfony-dotenv"
 version = "0.1.0"
 dependencies = [
  "php2rust-symfony-console",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-dotenv",
 ]
@@ -1602,7 +1594,7 @@ name = "symfony-expression-language"
 version = "0.1.0"
 dependencies = [
  "php2rust-regex",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
 ]
 
@@ -1611,7 +1603,7 @@ name = "symfony-filesystem"
 version = "0.1.0"
 dependencies = [
  "getrandom",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "symfony-finder",
 ]
 
@@ -1621,7 +1613,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-regex",
  "php2rust-test-support",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
 ]
 
@@ -1635,7 +1627,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-test-support",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde",
  "serde_json",
  "symfony-expression-language",
@@ -1652,7 +1644,7 @@ dependencies = [
  "axum",
  "base64",
  "php2rust-symfony-deprecation-contracts",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "psr-container",
  "psr-log",
  "serde_json",
@@ -1669,7 +1661,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-date",
  "php2rust-intl",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
 ]
 
@@ -1688,7 +1680,7 @@ name = "symfony-options-resolver"
 version = "0.1.0"
 dependencies = [
  "php2rust-symfony-deprecation-contracts",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
 ]
 
@@ -1701,7 +1693,7 @@ dependencies = [
  "getrandom",
  "hmac",
  "md-5",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "sha-crypt",
  "sha1",
@@ -1715,7 +1707,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "psr-log",
  "serde_json",
  "symfony-config",
@@ -1729,7 +1721,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "http-body",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -1750,7 +1742,7 @@ version = "0.1.0"
 dependencies = [
  "getrandom",
  "php2rust-regex",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "unicode-normalization",
  "unicode-segmentation",
@@ -1762,7 +1754,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-dom",
  "php2rust-test-support",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "symfony-config",
  "symfony-finder",
@@ -1773,7 +1765,7 @@ name = "symfony-yaml"
 version = "0.1.0"
 dependencies = [
  "php2rust-symfony-console",
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "regex",
  "serde_json",
  "symfony-yaml",
@@ -1965,7 +1957,7 @@ dependencies = [
 name = "twig-trial-demo"
 version = "0.1.0"
 dependencies = [
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
  "serde_json",
  "twig-trial-compiler",
  "twig-trial-runtime",
@@ -1975,7 +1967,7 @@ dependencies = [
 name = "twig-trial-runtime"
 version = "0.1.0"
 dependencies = [
- "php2rust-value 0.1.0 (git+https://github.com/php2rust/compatibility-tools?rev=6207ffc46b4bb957696a34d370370a10729def8b)",
+ "php2rust-value",
 ]
 
 [[package]]

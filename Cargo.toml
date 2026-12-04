@@ -41,8 +41,8 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
-psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2439d431d9ee2ee478f6ff935d7c08f82fa9b7ce" }
-psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "b6f7b6b0a31073662f69464bc00373847273a909" }
+psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "22cf878be3dd726366a660a9c2ca94e6a3037da2" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c7a8e99dfe0813d60f2244410c82c6836efbf59f" }
 symfony-console = { package = "php2rust-symfony-console", path = "src/Symfony/Component/Console" }
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "6207ffc46b4bb957696a34d370370a10729def8b" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "6207ffc46b4bb957696a34d370370a10729def8b" }
