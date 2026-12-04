@@ -35,7 +35,8 @@ pub(crate) const EXPRESSION: &str = "Symfony\\Component\\ExpressionLanguage\\Exp
 /// `(string) $value` of an `Expression`, when `value` is one.
 pub(crate) fn expression_text(value: &Value) -> Option<PhpString> {
     let object = value.as_object()?;
-    if object.class() != EXPRESSION {
+    // `instanceof Expression`: `ExpressionConfigurator` too.
+    if object.class() != EXPRESSION && !object.instance_of(EXPRESSION) {
         return None;
     }
     Some(object.to_php_string().unwrap_or_default())
