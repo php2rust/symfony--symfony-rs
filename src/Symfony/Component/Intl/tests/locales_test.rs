@@ -1,0 +1,110 @@
+//! Upstream: symfony/intl Tests/LocalesTest.php
+#![allow(clippy::expect_used)]
+
+use symfony_intl::Locales;
+
+use crate::resource_bundle_test_case::{
+    assert_missing, constant, diff, entries, for_each_locale, json, keys, locale_aliases, locales,
+    set_up, sorted, values,
+};
+
+#[test]
+fn testGetLocales() {
+    set_up();
+    assert_eq!(locales(), Locales::get_locales().expect("locales"));
+}
+
+#[test]
+fn testGetAliases() {
+    set_up();
+    assert_eq!(
+        *constant("ResourceBundleTestCase", "LOCALE_ALIASES"),
+        json(&Locales::get_aliases().expect("aliases"))
+    );
+}
+
+#[test]
+fn testGetNames() {
+    set_up();
+    let all = locales();
+    for_each_locale(|display_locale| {
+        let locales = sorted(keys(&Locales::get_names(Some(display_locale))?));
+        // We can't assert on exact list of locale, as there's too many variations.
+        // The best we can do is to make sure getNames() returns a subset of what getLocales() returns.
+        assert!(!locales.is_empty());
+        assert_eq!(Vec::<String>::new(), diff(&locales, &all), "{display_locale}");
+        Ok(())
+    });
+}
+
+#[test]
+fn testGetNamesDefaultLocale() {
+    set_up();
+    php_intl::Locale::set_default("de_AT");
+    assert_eq!(
+        json(&Locales::get_names(Some("de_AT")).expect("names")),
+        json(&Locales::get_names(None).expect("names"))
+    );
+}
+
+#[test]
+fn testGetNamesSupportsAliases() {
+    set_up();
+    for (alias, of_locale) in locale_aliases() {
+        // Can't use assertSame(), because some aliases contain scripts with
+        // different collation (=order of output) than their aliased locale
+        // e.g. sr_Latn_ME => sr_ME
+        assert_eq!(
+            entries(&Locales::get_names(Some(&of_locale)).expect("names")),
+            entries(&Locales::get_names(Some(&alias)).expect("names")),
+            "{alias} => {of_locale}"
+        );
+    }
+}
+
+#[test]
+fn testGetName() {
+    set_up();
+    for_each_locale(|display_locale| {
+        let names = Locales::get_names(Some(display_locale))?;
+        for (locale, name) in keys(&names).into_iter().zip(values(&names)) {
+            assert_eq!(name, Locales::get_name(&locale, Some(display_locale))?, "{locale}");
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn testGetNameDefaultLocale() {
+    set_up();
+    php_intl::Locale::set_default("de_AT");
+    let names = Locales::get_names(Some("de_AT")).expect("names");
+    for (locale, name) in keys(&names).into_iter().zip(values(&names)) {
+        assert_eq!(name, Locales::get_name(&locale, None).expect("name"));
+    }
+}
+
+#[test]
+fn testGetNameWithInvalidLocale() {
+    set_up();
+    assert_missing(Locales::get_name("foo", None));
+}
+
+#[test]
+fn testGetNameWithAliasLocale() {
+    set_up();
+    assert_eq!(
+        Locales::get_name("tl_PH", None).expect("name"),
+        Locales::get_name("fil_PH", None).expect("name")
+    );
+}
+
+#[test]
+fn testExists() {
+    set_up();
+    assert!(Locales::exists("nl_NL").expect("exists"));
+    assert!(Locales::exists("tl_PH").expect("exists"));
+    assert!(Locales::exists("fil_PH").expect("exists")); // alias for "tl_PH"
+    assert!(Locales::exists("es_419").expect("exists"));
+    assert!(!Locales::exists("zxx_ZZ").expect("exists"));
+}
