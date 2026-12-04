@@ -1,16 +1,16 @@
 # symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream file	classes	code lines	status	rust files
 Adapter/AbstractAdapter.php	AbstractAdapter	157	pending	
 Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	pending	
-Adapter/AdapterInterface.php	AdapterInterface	10	pending	
+Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	pending	
-Adapter/ArrayAdapter.php	ArrayAdapter	298	pending	
+Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
 Adapter/ChainAdapter.php	ChainAdapter	232	pending	
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
 Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	pending	
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	pending	
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	pending	
 Adapter/MemcachedAdapter.php	MemcachedAdapter	244	pending	
-Adapter/NullAdapter.php	NullAdapter	83	pending	
+Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
 Adapter/PdoAdapter.php	PdoAdapter	310	pending	
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	pending	
@@ -20,19 +20,19 @@ Adapter/Psr16Adapter.php	Psr16Adapter	41	pending
 Adapter/RedisAdapter.php	RedisAdapter	11	pending	
 Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	pending	
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	pending	
-Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	pending	
+Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
 Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	pending	
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	pending	
-CacheItem.php	CacheItem	142	pending	
+CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
 DataCollector/CacheDataCollector.php	CacheDataCollector	138	pending	
 DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	pending	
 DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	pending	
 DependencyInjection/CachePoolPass.php	CachePoolPass	242	pending	
 DependencyInjection/CachePoolPrunerPass.php	CachePoolPrunerPass	22	pending	
-Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallException	12	pending	
-Exception/CacheException.php	CacheException CacheException	12	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	pending	
-Exception/LogicException.php	LogicException LogicException	12	pending	
+Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallException	12	ported	crates/cache/src/exception.rs
+Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	ported	crates/cache/src/exception.rs
+Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
 LockRegistry.php	LockRegistry	138	pending	
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	pending	
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	pending	
@@ -42,9 +42,9 @@ Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	pending
 Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	pending	
 Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	pending	
 Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	pending	
-PruneableInterface.php	PruneableInterface	5	pending	
+PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	pending	
-ResettableInterface.php	ResettableInterface	5	pending	
+ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
 Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	pending	
 Traits/CachedValueInterface.php	CachedValueInterface	5	pending	
 Traits/ContractsTrait.php	ContractsTrait	72	pending	

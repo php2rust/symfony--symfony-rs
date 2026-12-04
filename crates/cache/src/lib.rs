@@ -1,0 +1,37 @@
+//! Port of symfony/cache: [`CacheItem`], the component's exceptions, the
+//! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], and the `ResettableInterface` and
+//! `PruneableInterface` markers.
+//!
+//! Keys are PHP strings (bytes), values php-value `Value`s, errors psr-cache
+//! `Throwable`s (an [`exception::Exception`] for the component's own).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/cache ResettableInterface.php PruneableInterface.php
+
+#![forbid(unsafe_code)]
+
+pub mod adapter;
+pub mod array_adapter;
+pub mod cache_item;
+pub mod exception;
+pub mod null_adapter;
+
+pub use adapter::{AdapterInterface, TagAwareAdapterInterface};
+pub use array_adapter::ArrayAdapter;
+pub use cache_item::CacheItem;
+pub use exception::Exception;
+pub use null_adapter::NullAdapter;
+
+/// `ResettableInterface` (symfony/service-contracts' `ResetInterface`):
+/// a pool that can be reset to its initial state.
+pub trait ResettableInterface {
+    /// `reset()`.
+    fn reset(&self);
+}
+
+/// `PruneableInterface`: a pool that can delete its expired items.
+pub trait PruneableInterface {
+    /// `prune()`: `true` on success.
+    fn prune(&self) -> bool;
+}

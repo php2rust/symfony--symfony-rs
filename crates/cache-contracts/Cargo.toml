@@ -1,0 +1,19 @@
+[package]
+name = "symfony-cache-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/cache-contracts: ItemInterface, CacheInterface, TagAwareCacheInterface and CacheTrait"
+
+[dependencies]
+getrandom = "0.4.3"
+php-value = { workspace = true }
+psr-cache = { workspace = true }
+psr-log = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+php-date = { workspace = true }

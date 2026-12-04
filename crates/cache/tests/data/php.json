@@ -1,0 +1,533 @@
+{
+    "php": "8.4.27",
+    "intervals": [
+        {
+            "spec": "PT10S",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "10.000000"
+        },
+        {
+            "spec": "PT10S",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "10.250000"
+        },
+        {
+            "spec": "PT10S",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-10.000000"
+        },
+        {
+            "spec": "PT10S",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-11.750000"
+        },
+        {
+            "spec": "PT1M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "60.000000"
+        },
+        {
+            "spec": "PT1M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "60.250000"
+        },
+        {
+            "spec": "PT1M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-60.000000"
+        },
+        {
+            "spec": "PT1M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-61.750000"
+        },
+        {
+            "spec": "PT1H",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "3600.000000"
+        },
+        {
+            "spec": "PT1H",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "3600.250000"
+        },
+        {
+            "spec": "PT1H",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-3600.000000"
+        },
+        {
+            "spec": "PT1H",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-3601.750000"
+        },
+        {
+            "spec": "P1D",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "86400.000000"
+        },
+        {
+            "spec": "P1D",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "86400.250000"
+        },
+        {
+            "spec": "P1D",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-86400.000000"
+        },
+        {
+            "spec": "P1D",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-86401.750000"
+        },
+        {
+            "spec": "P1W",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "604800.000000"
+        },
+        {
+            "spec": "P1W",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "604800.250000"
+        },
+        {
+            "spec": "P1W",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-604800.000000"
+        },
+        {
+            "spec": "P1W",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-604801.750000"
+        },
+        {
+            "spec": "P1M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "2678400.000000"
+        },
+        {
+            "spec": "P1M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "2678400.250000"
+        },
+        {
+            "spec": "P1M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-2678400.000000"
+        },
+        {
+            "spec": "P1M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-2678401.750000"
+        },
+        {
+            "spec": "P2M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "5097600.000000"
+        },
+        {
+            "spec": "P2M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "5097600.250000"
+        },
+        {
+            "spec": "P2M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-5270400.000000"
+        },
+        {
+            "spec": "P2M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-5270401.750000"
+        },
+        {
+            "spec": "P11M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "28857600.000000"
+        },
+        {
+            "spec": "P11M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "28857600.250000"
+        },
+        {
+            "spec": "P11M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-28857600.000000"
+        },
+        {
+            "spec": "P11M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-28857601.750000"
+        },
+        {
+            "spec": "P12M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "31536000.000000"
+        },
+        {
+            "spec": "P12M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "31536000.250000"
+        },
+        {
+            "spec": "P12M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-31536000.000000"
+        },
+        {
+            "spec": "P12M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-31536001.750000"
+        },
+        {
+            "spec": "P13M",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "34214400.000000"
+        },
+        {
+            "spec": "P13M",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "34214400.250000"
+        },
+        {
+            "spec": "P13M",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-34214400.000000"
+        },
+        {
+            "spec": "P13M",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-34214401.750000"
+        },
+        {
+            "spec": "P1Y",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "31536000.000000"
+        },
+        {
+            "spec": "P1Y",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "31536000.250000"
+        },
+        {
+            "spec": "P1Y",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-31536000.000000"
+        },
+        {
+            "spec": "P1Y",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-31536001.750000"
+        },
+        {
+            "spec": "P4Y",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "126230400.000000"
+        },
+        {
+            "spec": "P4Y",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "126230400.250000"
+        },
+        {
+            "spec": "P4Y",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-126230400.000000"
+        },
+        {
+            "spec": "P4Y",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-126230401.750000"
+        },
+        {
+            "spec": "P30Y",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "946684800.000000"
+        },
+        {
+            "spec": "P30Y",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "946684800.250000"
+        },
+        {
+            "spec": "P30Y",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-946771200.000000"
+        },
+        {
+            "spec": "P30Y",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-946771201.750000"
+        },
+        {
+            "spec": "P1Y2M3DT4H5M6S",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "36907506.000000"
+        },
+        {
+            "spec": "P1Y2M3DT4H5M6S",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "36907506.250000"
+        },
+        {
+            "spec": "P1Y2M3DT4H5M6S",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-37080306.000000"
+        },
+        {
+            "spec": "P1Y2M3DT4H5M6S",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-37080307.750000"
+        },
+        {
+            "spec": "P31D",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "2678400.000000"
+        },
+        {
+            "spec": "P31D",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "2678400.250000"
+        },
+        {
+            "spec": "P31D",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-2678400.000000"
+        },
+        {
+            "spec": "P31D",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-2678401.750000"
+        },
+        {
+            "spec": "P59D",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "5097600.000000"
+        },
+        {
+            "spec": "P59D",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "5097600.250000"
+        },
+        {
+            "spec": "P59D",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-5097600.000000"
+        },
+        {
+            "spec": "P59D",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-5097601.750000"
+        },
+        {
+            "spec": "P60D",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "5184000.000000"
+        },
+        {
+            "spec": "P60D",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "5184000.250000"
+        },
+        {
+            "spec": "P60D",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-5184000.000000"
+        },
+        {
+            "spec": "P60D",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-5184001.750000"
+        },
+        {
+            "spec": "P365D",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "31536000.000000"
+        },
+        {
+            "spec": "P365D",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "31536000.250000"
+        },
+        {
+            "spec": "P365D",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-31536000.000000"
+        },
+        {
+            "spec": "P365D",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-31536001.750000"
+        },
+        {
+            "spec": "P400Y",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "12622780800.000000"
+        },
+        {
+            "spec": "P400Y",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "12622780800.250000"
+        },
+        {
+            "spec": "P400Y",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-12622780800.000000"
+        },
+        {
+            "spec": "P400Y",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-12622780801.750000"
+        },
+        {
+            "spec": "PT0S",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "0.000000"
+        },
+        {
+            "spec": "PT0S",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "0.250000"
+        },
+        {
+            "spec": "PT0S",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "0.000000"
+        },
+        {
+            "spec": "PT0S",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-1.750000"
+        },
+        {
+            "spec": "PT86400S",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "86400.000000"
+        },
+        {
+            "spec": "PT86400S",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "86400.250000"
+        },
+        {
+            "spec": "PT86400S",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-86400.000000"
+        },
+        {
+            "spec": "PT86400S",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-86401.750000"
+        },
+        {
+            "spec": "P2Y14M40DT30H70M90S",
+            "invert": 0,
+            "microseconds": 0,
+            "seconds": "103360290.000000"
+        },
+        {
+            "spec": "P2Y14M40DT30H70M90S",
+            "invert": 0,
+            "microseconds": 250000,
+            "seconds": "103360290.250000"
+        },
+        {
+            "spec": "P2Y14M40DT30H70M90S",
+            "invert": 1,
+            "microseconds": 0,
+            "seconds": "-103533090.000000"
+        },
+        {
+            "spec": "P2Y14M40DT30H70M90S",
+            "invert": 1,
+            "microseconds": 250000,
+            "seconds": "-103533091.750000"
+        }
+    ]
+}
