@@ -1,6 +1,6 @@
 <?php
 // What Symfony\Component\Config\Util\XmlUtils answers, for
-// crates/config/tests/data/xml_utils.json (scripts/record.sh config-xml-utils).
+// src/Symfony/Component/Config/tests/data/xml_utils.json (scripts/record.sh config-xml-utils).
 //
 // Recorded beyond XmlUtilsTest:
 // - phpize() over a value corpus (upstream's provider, edge cases of every

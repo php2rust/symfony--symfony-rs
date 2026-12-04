@@ -9,14 +9,14 @@
 // look-alikes, floats, int keys, tags with scalar and nested attributes,
 // every argument type, env placeholders, decorations, factories,
 // deprecated and chained aliases. Replayed by
-// crates/dependency-injection/tests/{xml,yaml,graphviz}_dumper_test.rs,
+// src/Symfony/Component/DependencyInjection/tests/{xml,yaml,graphviz}_dumper_test.rs,
 // whose support/containers.rs builds the same containers in Rust.
 //
 // Output: {"<dumper>:<case>": ["ok", base64(output)] |
 // ["throws", class, message]}. The fixtures path in container9's file is
 // written as "%path%", as the upstream fixtures write it.
 //
-// Output: crates/dependency-injection/tests/data/dumpers.json
+// Output: src/Symfony/Component/DependencyInjection/tests/data/dumpers.json
 
 ini_set('display_errors', 'stderr');
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);

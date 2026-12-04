@@ -1,5 +1,5 @@
 <?php
-// RouterListener's welcome page for crates/http-kernel/resources/welcome.html
+// RouterListener's welcome page for src/Symfony/Component/HttpKernel/resources/welcome.html
 // (scripts/record.sh http-kernel-welcome): upstream's
 // Resources/welcome.html.php rendered as RouterListener::createWelcomeResponse()
 // renders it, with Kernel::MAJOR_VERSION.'.'.Kernel::MINOR_VERSION as the

@@ -9,10 +9,10 @@ Upstream symfony/http-foundation at the pin (v8.1.10,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `ParameterBag.php` | `crates/http-foundation/src/parameter_bag.rs` | ParameterBagTest: 39 ported, 2 `n/a`, 1 pending (`testFilter`) |
-| `InputBag.php` | `crates/http-foundation/src/input_bag.rs` | InputBagTest: 23 ported, 2 `n/a` |
-| `Exception/BadRequestException.php`, `UnexpectedValueException.php`, `RequestExceptionInterface.php` | `crates/http-foundation/src/exception.rs` | (through the bag tests) |
-| `HeaderUtils.php` without `makeDisposition()` and `parseQuery()` | `crates/http-foundation/src/header_utils.rs` | HeaderUtilsTest: 6 ported, 7 pending |
+| `ParameterBag.php` | `src/Symfony/Component/HttpFoundation/src/parameter_bag.rs` | ParameterBagTest: 39 ported, 2 `n/a`, 1 pending (`testFilter`) |
+| `InputBag.php` | `src/Symfony/Component/HttpFoundation/src/input_bag.rs` | InputBagTest: 23 ported, 2 `n/a` |
+| `Exception/BadRequestException.php`, `UnexpectedValueException.php`, `RequestExceptionInterface.php` | `src/Symfony/Component/HttpFoundation/src/exception.rs` | (through the bag tests) |
+| `HeaderUtils.php` without `makeDisposition()` and `parseQuery()` | `src/Symfony/Component/HttpFoundation/src/header_utils.rs` | HeaderUtilsTest: 6 ported, 7 pending |
 
 PHP built-ins the bags call, added to `php-value` (written from the PHP
 manual and recorded answers, no PHP source, decision 8):
@@ -34,12 +34,12 @@ two filters are refused.
   22,932 `filter_var()` calls (113 values × the five filters × flag and
   option sets, callbacks by name) and the extension's constants. All match.
 - `oracle/recorders/http_foundation_bags.php` →
-  `crates/http-foundation/tests/data/bags.json`: 2,450 ParameterBag and
+  `src/Symfony/Component/HttpFoundation/tests/data/bags.json`: 2,450 ParameterBag and
   InputBag calls (every getter, `all()`, `getEnum()` with int-, string-
   and unit enums, `filter()`) over 53 stored values and defaults. All
   match.
 - `oracle/recorders/http_foundation_header_utils.php` →
-  `crates/http-foundation/tests/data/header_utils.json`: 3,000 generated
+  `src/Symfony/Component/HttpFoundation/tests/data/header_utils.json`: 3,000 generated
   `split()` calls and 633 `quote()`/`unquote()` strings. All match.
 
 Run with `scripts/record.sh php-value` and `scripts/record.sh

@@ -1,6 +1,6 @@
 <?php
 // BinaryFileResponse answers for what its tests leave open, for
-// crates/http-foundation/tests/data/binary_file.json
+// src/Symfony/Component/HttpFoundation/tests/data/binary_file.json
 // (scripts/record.sh http-foundation-binary-file): 1,500 seeded scripts.
 // Each script recreates a directory of files: contents from a pool
 // (empty, one byte, text, 35 bytes, 20,000 bytes), names from a pool

@@ -1,7 +1,7 @@
 <?php
 // PHP's session extension with NativeSessionStorage and
 // PhpBridgeSessionStorage, for
-// crates/http-foundation/tests/data/native_session.json
+// src/Symfony/Component/HttpFoundation/tests/data/native_session.json
 // (scripts/record.sh http-foundation-native-session): 1,500 seeded
 // scenarios, each run as a request of PHP's built-in web server (the
 // session cookie and the cache limiter's headers exist only there) by

@@ -9,8 +9,8 @@ recorder, `http_foundation_streamed_json.php`.
 
 | PHP file / behaviour | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-foundation `StreamedJsonResponse.php` (v8.1.11) | `crates/http-foundation/src/streamed_json_response.rs` | StreamedJsonResponseTest 15 of 15 |
-| PHP's `\Generator` under `foreach` | `crates/http-foundation/src/generator.rs` | unit tests; through the recorded scripts |
+| symfony/http-foundation `StreamedJsonResponse.php` (v8.1.11) | `src/Symfony/Component/HttpFoundation/src/streamed_json_response.rs` | StreamedJsonResponseTest 15 of 15 |
+| PHP's `\Generator` under `foreach` | `src/Symfony/Component/HttpFoundation/src/generator.rs` | unit tests; through the recorded scripts |
 
 ## Prior art and choice
 

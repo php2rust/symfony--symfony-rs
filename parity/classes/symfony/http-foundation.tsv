@@ -1,106 +1,106 @@
 # symfony/http-foundation at 30fa3efe6e736b0d06f5331cc6abe813582c0a26: upstream file	classes	code lines	status	rust files
-AcceptHeader.php	AcceptHeader	162	ported	crates/http-foundation/src/accept_header.rs
-AcceptHeaderItem.php	AcceptHeaderItem	78	ported	crates/http-foundation/src/accept_header.rs
-BinaryFileResponse.php	BinaryFileResponse	260	ported	crates/http-foundation/src/binary_file_response.rs
-ChainRequestMatcher.php	ChainRequestMatcher	16	ported	crates/http-foundation/src/chain_request_matcher.rs
-Cookie.php	Cookie	278	ported	crates/http-foundation/src/cookie.rs crates/http-foundation/tests/cookie_recorded.rs
-EventStreamResponse.php	EventStreamResponse	59	ported	crates/http-foundation/src/event_stream_response.rs
-Exception/BadRequestException.php	BadRequestException	4	ported	crates/http-foundation/src/exception.rs
-Exception/ConflictingHeadersException.php	ConflictingHeadersException	4	ported	crates/http-foundation/src/exception.rs
+AcceptHeader.php	AcceptHeader	162	ported	src/Symfony/Component/HttpFoundation/src/accept_header.rs
+AcceptHeaderItem.php	AcceptHeaderItem	78	ported	src/Symfony/Component/HttpFoundation/src/accept_header.rs
+BinaryFileResponse.php	BinaryFileResponse	260	ported	src/Symfony/Component/HttpFoundation/src/binary_file_response.rs
+ChainRequestMatcher.php	ChainRequestMatcher	16	ported	src/Symfony/Component/HttpFoundation/src/chain_request_matcher.rs
+Cookie.php	Cookie	278	ported	src/Symfony/Component/HttpFoundation/src/cookie.rs src/Symfony/Component/HttpFoundation/tests/cookie_recorded.rs
+EventStreamResponse.php	EventStreamResponse	59	ported	src/Symfony/Component/HttpFoundation/src/event_stream_response.rs
+Exception/BadRequestException.php	BadRequestException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+Exception/ConflictingHeadersException.php	ConflictingHeadersException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
 Exception/ExpiredSignedUriException.php	ExpiredSignedUriException	10	pending	
-Exception/JsonException.php	JsonException	4	ported	crates/http-foundation/src/exception.rs
+Exception/JsonException.php	JsonException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
 Exception/LogicException.php	LogicException	4	pending	
-Exception/RequestExceptionInterface.php	RequestExceptionInterface	4	ported	crates/http-foundation/src/exception.rs
-Exception/SessionNotFoundException.php	SessionNotFoundException	8	ported	crates/http-foundation/src/exception.rs
+Exception/RequestExceptionInterface.php	RequestExceptionInterface	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+Exception/SessionNotFoundException.php	SessionNotFoundException	8	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
 Exception/SignedUriException.php	SignedUriException	6	pending	
-Exception/SuspiciousOperationException.php	SuspiciousOperationException	4	ported	crates/http-foundation/src/exception.rs
-Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/http-foundation/src/exception.rs
+Exception/SuspiciousOperationException.php	SuspiciousOperationException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
 Exception/UnsignedUriException.php	UnsignedUriException	8	pending	
 Exception/UnverifiedSignedUriException.php	UnverifiedSignedUriException	8	pending	
-File/Exception/AccessDeniedException.php	AccessDeniedException	8	ported	crates/http-foundation/src/exception.rs
-File/Exception/CannotWriteFileException.php	CannotWriteFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/ExtensionFileException.php	ExtensionFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/FileException.php	FileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/FileNotFoundException.php	FileNotFoundException	8	ported	crates/http-foundation/src/exception.rs
-File/Exception/FormSizeFileException.php	FormSizeFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/IniSizeFileException.php	IniSizeFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/NoFileException.php	NoFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/NoTmpDirFileException.php	NoTmpDirFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/PartialFileException.php	PartialFileException	4	ported	crates/http-foundation/src/exception.rs
-File/Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/http-foundation/src/exception.rs
-File/Exception/UploadException.php	UploadException	4	ported	crates/http-foundation/src/exception.rs
-File/File.php	File	70	ported	crates/http-foundation/src/file.rs
-File/Stream.php	Stream	8	ported	crates/http-foundation/src/file_stream.rs
-File/UploadedFile.php	UploadedFile	148	ported	crates/http-foundation/src/uploaded_file.rs crates/http-foundation/tests/files_recorded.rs
-FileBag.php	FileBag	74	ported	crates/http-foundation/src/file_bag.rs crates/http-foundation/tests/files_recorded.rs
-HeaderBag.php	HeaderBag	146	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
-HeaderUtils.php	HeaderUtils	170	ported	crates/http-foundation/src/header_utils.rs
-InputBag.php	InputBag	112	ported	crates/http-foundation/src/input_bag.rs crates/http-foundation/src/query.rs
-IpUtils.php	IpUtils	198	ported	crates/http-foundation/src/ip_utils.rs
-JsonResponse.php	JsonResponse	83	ported	crates/http-foundation/src/json_response.rs
-ParameterBag.php	ParameterBag	155	ported	crates/http-foundation/src/parameter_bag.rs
+File/Exception/AccessDeniedException.php	AccessDeniedException	8	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/CannotWriteFileException.php	CannotWriteFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/ExtensionFileException.php	ExtensionFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/FileException.php	FileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/FileNotFoundException.php	FileNotFoundException	8	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/FormSizeFileException.php	FormSizeFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/IniSizeFileException.php	IniSizeFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/NoFileException.php	NoFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/NoTmpDirFileException.php	NoTmpDirFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/PartialFileException.php	PartialFileException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/Exception/UploadException.php	UploadException	4	ported	src/Symfony/Component/HttpFoundation/src/exception.rs
+File/File.php	File	70	ported	src/Symfony/Component/HttpFoundation/src/file.rs
+File/Stream.php	Stream	8	ported	src/Symfony/Component/HttpFoundation/src/file_stream.rs
+File/UploadedFile.php	UploadedFile	148	ported	src/Symfony/Component/HttpFoundation/src/uploaded_file.rs src/Symfony/Component/HttpFoundation/tests/files_recorded.rs
+FileBag.php	FileBag	74	ported	src/Symfony/Component/HttpFoundation/src/file_bag.rs src/Symfony/Component/HttpFoundation/tests/files_recorded.rs
+HeaderBag.php	HeaderBag	146	ported	src/Symfony/Component/HttpFoundation/src/header_bag.rs src/Symfony/Component/HttpFoundation/tests/header_bags_recorded.rs
+HeaderUtils.php	HeaderUtils	170	ported	src/Symfony/Component/HttpFoundation/src/header_utils.rs
+InputBag.php	InputBag	112	ported	src/Symfony/Component/HttpFoundation/src/input_bag.rs src/Symfony/Component/HttpFoundation/src/query.rs
+IpUtils.php	IpUtils	198	ported	src/Symfony/Component/HttpFoundation/src/ip_utils.rs
+JsonResponse.php	JsonResponse	83	ported	src/Symfony/Component/HttpFoundation/src/json_response.rs
+ParameterBag.php	ParameterBag	155	ported	src/Symfony/Component/HttpFoundation/src/parameter_bag.rs
 RateLimiter/AbstractRequestRateLimiter.php	AbstractRequestRateLimiter	48	pending	
 RateLimiter/PeekableRequestRateLimiterInterface.php	PeekableRequestRateLimiterInterface	7	pending	
 RateLimiter/RequestRateLimiterInterface.php	RequestRateLimiterInterface	8	pending	
-RedirectResponse.php	RedirectResponse	43	ported	crates/http-foundation/src/redirect_response.rs
-Request.php	Request	1267	ported	crates/http-foundation/src/accept_language.rs crates/http-foundation/src/lib.rs crates/http-foundation/src/request.rs crates/http-foundation/src/scheme.rs
-RequestMatcher/AttributesRequestMatcher.php	AttributesRequestMatcher	22	ported	crates/http-foundation/src/request_matcher/attributes_request_matcher.rs
-RequestMatcher/ExpressionRequestMatcher.php	ExpressionRequestMatcher	24	ported	crates/http-foundation/src/request_matcher/expression_request_matcher.rs
-RequestMatcher/HeaderRequestMatcher.php	HeaderRequestMatcher	23	ported	crates/http-foundation/src/request_matcher/header_request_matcher.rs
-RequestMatcher/HostRequestMatcher.php	HostRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/host_request_matcher.rs
-RequestMatcher/IpsRequestMatcher.php	IpsRequestMatcher	19	ported	crates/http-foundation/src/request_matcher/ips_request_matcher.rs
-RequestMatcher/IsJsonRequestMatcher.php	IsJsonRequestMatcher	10	ported	crates/http-foundation/src/request_matcher/is_json_request_matcher.rs
-RequestMatcher/MethodRequestMatcher.php	MethodRequestMatcher	21	ported	crates/http-foundation/src/request_matcher/method_request_matcher.rs
-RequestMatcher/PathRequestMatcher.php	PathRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/path_request_matcher.rs
-RequestMatcher/PortRequestMatcher.php	PortRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/port_request_matcher.rs
-RequestMatcher/QueryParameterRequestMatcher.php	QueryParameterRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/query_parameter_request_matcher.rs
-RequestMatcher/SchemeRequestMatcher.php	SchemeRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/scheme_request_matcher.rs
-RequestMatcherInterface.php	RequestMatcherInterface	5	ported	crates/http-foundation/src/request_matcher_interface.rs
-RequestStack.php	RequestStack	53	ported	crates/http-foundation/src/request_stack.rs
-Response.php	Response	689	ported	crates/http-foundation/src/response.rs crates/http-kernel/src/lib.rs
-ResponseHeaderBag.php	ResponseHeaderBag	171	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
-ServerBag.php	ServerBag	48	ported	crates/http-foundation/src/server_bag.rs crates/http-foundation/tests/server_bag_recorded.rs
-ServerEvent.php	ServerEvent	90	ported	crates/http-foundation/src/server_event.rs
-Session/Attribute/AttributeBag.php	AttributeBag	72	ported	crates/http-foundation/src/session/attribute/attribute_bag.rs
-Session/Attribute/AttributeBagInterface.php	AttributeBagInterface	11	ported	crates/http-foundation/src/session/attribute/attribute_bag_interface.rs
-Session/Flash/AutoExpireFlashBag.php	AutoExpireFlashBag	78	ported	crates/http-foundation/src/session/flash/auto_expire_flash_bag.rs
-Session/Flash/FlashBag.php	FlashBag	73	ported	crates/http-foundation/src/session/flash/flash_bag.rs
-Session/Flash/FlashBagInterface.php	FlashBagInterface	14	ported	crates/http-foundation/src/session/flash/flash_bag_interface.rs
-Session/FlashBagAwareSessionInterface.php	FlashBagAwareSessionInterface	6	ported	crates/http-foundation/src/session/flash_bag_aware_session_interface.rs
-Session/Session.php	Session	150	ported	crates/http-foundation/src/session/mod.rs
-Session/SessionBagInterface.php	SessionBagInterface	8	ported	crates/http-foundation/src/session/session_bag_interface.rs
-Session/SessionBagProxy.php	SessionBagProxy	58	ported	crates/http-foundation/src/session/session_bag_proxy.rs
-Session/SessionFactory.php	SessionFactory	19	ported	crates/http-foundation/src/session/session_factory.rs
-Session/SessionFactoryInterface.php	SessionFactoryInterface	5	ported	crates/http-foundation/src/session/session_factory_interface.rs
-Session/SessionInterface.php	SessionInterface	24	ported	crates/http-foundation/src/session/session_interface.rs
-Session/SessionUtils.php	SessionUtils	32	ported	crates/http-foundation/src/session/session_utils.rs
-Session/Storage/Handler/AbstractSessionHandler.php	AbstractSessionHandler	99	ported	crates/http-foundation/src/session/storage/handler/abstract_session_handler.rs
-Session/Storage/Handler/IdentityMarshaller.php	IdentityMarshaller	18	ported	crates/http-foundation/src/session/storage/handler/identity_marshaller.rs
-Session/Storage/Handler/MarshallingSessionHandler.php	MarshallingSessionHandler	69	ported	crates/http-foundation/src/session/storage/handler/marshalling_session_handler.rs
+RedirectResponse.php	RedirectResponse	43	ported	src/Symfony/Component/HttpFoundation/src/redirect_response.rs
+Request.php	Request	1267	ported	src/Symfony/Component/HttpFoundation/src/accept_language.rs src/Symfony/Component/HttpFoundation/src/lib.rs src/Symfony/Component/HttpFoundation/src/request.rs src/Symfony/Component/HttpFoundation/src/scheme.rs
+RequestMatcher/AttributesRequestMatcher.php	AttributesRequestMatcher	22	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/attributes_request_matcher.rs
+RequestMatcher/ExpressionRequestMatcher.php	ExpressionRequestMatcher	24	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/expression_request_matcher.rs
+RequestMatcher/HeaderRequestMatcher.php	HeaderRequestMatcher	23	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/header_request_matcher.rs
+RequestMatcher/HostRequestMatcher.php	HostRequestMatcher	13	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/host_request_matcher.rs
+RequestMatcher/IpsRequestMatcher.php	IpsRequestMatcher	19	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/ips_request_matcher.rs
+RequestMatcher/IsJsonRequestMatcher.php	IsJsonRequestMatcher	10	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/is_json_request_matcher.rs
+RequestMatcher/MethodRequestMatcher.php	MethodRequestMatcher	21	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/method_request_matcher.rs
+RequestMatcher/PathRequestMatcher.php	PathRequestMatcher	13	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/path_request_matcher.rs
+RequestMatcher/PortRequestMatcher.php	PortRequestMatcher	13	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/port_request_matcher.rs
+RequestMatcher/QueryParameterRequestMatcher.php	QueryParameterRequestMatcher	18	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/query_parameter_request_matcher.rs
+RequestMatcher/SchemeRequestMatcher.php	SchemeRequestMatcher	18	ported	src/Symfony/Component/HttpFoundation/src/request_matcher/scheme_request_matcher.rs
+RequestMatcherInterface.php	RequestMatcherInterface	5	ported	src/Symfony/Component/HttpFoundation/src/request_matcher_interface.rs
+RequestStack.php	RequestStack	53	ported	src/Symfony/Component/HttpFoundation/src/request_stack.rs
+Response.php	Response	689	ported	src/Symfony/Component/HttpFoundation/src/response.rs src/Symfony/Component/HttpKernel/src/lib.rs
+ResponseHeaderBag.php	ResponseHeaderBag	171	ported	src/Symfony/Component/HttpFoundation/src/header_bag.rs src/Symfony/Component/HttpFoundation/tests/header_bags_recorded.rs
+ServerBag.php	ServerBag	48	ported	src/Symfony/Component/HttpFoundation/src/server_bag.rs src/Symfony/Component/HttpFoundation/tests/server_bag_recorded.rs
+ServerEvent.php	ServerEvent	90	ported	src/Symfony/Component/HttpFoundation/src/server_event.rs
+Session/Attribute/AttributeBag.php	AttributeBag	72	ported	src/Symfony/Component/HttpFoundation/src/session/attribute/attribute_bag.rs
+Session/Attribute/AttributeBagInterface.php	AttributeBagInterface	11	ported	src/Symfony/Component/HttpFoundation/src/session/attribute/attribute_bag_interface.rs
+Session/Flash/AutoExpireFlashBag.php	AutoExpireFlashBag	78	ported	src/Symfony/Component/HttpFoundation/src/session/flash/auto_expire_flash_bag.rs
+Session/Flash/FlashBag.php	FlashBag	73	ported	src/Symfony/Component/HttpFoundation/src/session/flash/flash_bag.rs
+Session/Flash/FlashBagInterface.php	FlashBagInterface	14	ported	src/Symfony/Component/HttpFoundation/src/session/flash/flash_bag_interface.rs
+Session/FlashBagAwareSessionInterface.php	FlashBagAwareSessionInterface	6	ported	src/Symfony/Component/HttpFoundation/src/session/flash_bag_aware_session_interface.rs
+Session/Session.php	Session	150	ported	src/Symfony/Component/HttpFoundation/src/session/mod.rs
+Session/SessionBagInterface.php	SessionBagInterface	8	ported	src/Symfony/Component/HttpFoundation/src/session/session_bag_interface.rs
+Session/SessionBagProxy.php	SessionBagProxy	58	ported	src/Symfony/Component/HttpFoundation/src/session/session_bag_proxy.rs
+Session/SessionFactory.php	SessionFactory	19	ported	src/Symfony/Component/HttpFoundation/src/session/session_factory.rs
+Session/SessionFactoryInterface.php	SessionFactoryInterface	5	ported	src/Symfony/Component/HttpFoundation/src/session/session_factory_interface.rs
+Session/SessionInterface.php	SessionInterface	24	ported	src/Symfony/Component/HttpFoundation/src/session/session_interface.rs
+Session/SessionUtils.php	SessionUtils	32	ported	src/Symfony/Component/HttpFoundation/src/session/session_utils.rs
+Session/Storage/Handler/AbstractSessionHandler.php	AbstractSessionHandler	99	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/abstract_session_handler.rs
+Session/Storage/Handler/IdentityMarshaller.php	IdentityMarshaller	18	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/identity_marshaller.rs
+Session/Storage/Handler/MarshallingSessionHandler.php	MarshallingSessionHandler	69	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/marshalling_session_handler.rs
 Session/Storage/Handler/MemcachedSessionHandler.php	MemcachedSessionHandler	61	pending	
-Session/Storage/Handler/MigratingSessionHandler.php	MigratingSessionHandler	73	ported	crates/http-foundation/src/session/storage/handler/migrating_session_handler.rs
+Session/Storage/Handler/MigratingSessionHandler.php	MigratingSessionHandler	73	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/migrating_session_handler.rs
 Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	113	pending	
-Session/Storage/Handler/NativeFileSessionHandler.php	NativeFileSessionHandler	23	ported	crates/http-foundation/src/session/storage/handler/native_file_session_handler.rs
-Session/Storage/Handler/NullSessionHandler.php	NullSessionHandler	28	ported	crates/http-foundation/src/session/storage/handler/null_session_handler.rs
+Session/Storage/Handler/NativeFileSessionHandler.php	NativeFileSessionHandler	23	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/native_file_session_handler.rs
+Session/Storage/Handler/NullSessionHandler.php	NullSessionHandler	28	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/null_session_handler.rs
 Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	615	pending	
 Session/Storage/Handler/RedisSessionHandler.php	RedisSessionHandler	61	pending	
 Session/Storage/Handler/SessionHandlerFactory.php	SessionHandlerFactory	69	pending	
-Session/Storage/Handler/StrictSessionHandler.php	StrictSessionHandler	52	ported	crates/http-foundation/src/session/storage/handler/strict_session_handler.rs
-Session/Storage/MetadataBag.php	MetadataBag	68	ported	crates/http-foundation/src/session/storage/metadata_bag.rs
-Session/Storage/MockArraySessionStorage.php	MockArraySessionStorage	117	ported	crates/http-foundation/src/session/storage/mock_array_session_storage.rs
-Session/Storage/MockFileSessionStorage.php	MockFileSessionStorage	95	ported	crates/http-foundation/src/session/storage/mock_file_session_storage.rs
-Session/Storage/MockFileSessionStorageFactory.php	MockFileSessionStorageFactory	16	ported	crates/http-foundation/src/session/storage/mock_file_session_storage_factory.rs
-Session/Storage/NativeSessionStorage.php	NativeSessionStorage	214	ported	crates/http-foundation/src/session/storage/native_session_storage.rs
-Session/Storage/NativeSessionStorageFactory.php	NativeSessionStorageFactory	22	ported	crates/http-foundation/src/session/storage/native_session_storage_factory.rs
-Session/Storage/PhpBridgeSessionStorage.php	PhpBridgeSessionStorage	28	ported	crates/http-foundation/src/session/storage/php_bridge_session_storage.rs
-Session/Storage/PhpBridgeSessionStorageFactory.php	PhpBridgeSessionStorageFactory	21	ported	crates/http-foundation/src/session/storage/php_bridge_session_storage_factory.rs
-Session/Storage/Proxy/AbstractProxy.php	AbstractProxy	44	ported	crates/http-foundation/src/session/storage/proxy/abstract_proxy.rs
-Session/Storage/Proxy/SessionHandlerProxy.php	SessionHandlerProxy	51	ported	crates/http-foundation/src/session/storage/proxy/session_handler_proxy.rs
-Session/Storage/SessionStorageFactoryInterface.php	SessionStorageFactoryInterface	6	ported	crates/http-foundation/src/session/storage/session_storage_factory_interface.rs
-Session/Storage/SessionStorageInterface.php	SessionStorageInterface	17	ported	crates/http-foundation/src/session/storage/session_storage_interface.rs
-StreamedJsonResponse.php	StreamedJsonResponse	79	ported	crates/http-foundation/src/streamed_json_response.rs
-StreamedResponse.php	StreamedResponse	75	ported	crates/http-foundation/src/streamed_response.rs
+Session/Storage/Handler/StrictSessionHandler.php	StrictSessionHandler	52	ported	src/Symfony/Component/HttpFoundation/src/session/storage/handler/strict_session_handler.rs
+Session/Storage/MetadataBag.php	MetadataBag	68	ported	src/Symfony/Component/HttpFoundation/src/session/storage/metadata_bag.rs
+Session/Storage/MockArraySessionStorage.php	MockArraySessionStorage	117	ported	src/Symfony/Component/HttpFoundation/src/session/storage/mock_array_session_storage.rs
+Session/Storage/MockFileSessionStorage.php	MockFileSessionStorage	95	ported	src/Symfony/Component/HttpFoundation/src/session/storage/mock_file_session_storage.rs
+Session/Storage/MockFileSessionStorageFactory.php	MockFileSessionStorageFactory	16	ported	src/Symfony/Component/HttpFoundation/src/session/storage/mock_file_session_storage_factory.rs
+Session/Storage/NativeSessionStorage.php	NativeSessionStorage	214	ported	src/Symfony/Component/HttpFoundation/src/session/storage/native_session_storage.rs
+Session/Storage/NativeSessionStorageFactory.php	NativeSessionStorageFactory	22	ported	src/Symfony/Component/HttpFoundation/src/session/storage/native_session_storage_factory.rs
+Session/Storage/PhpBridgeSessionStorage.php	PhpBridgeSessionStorage	28	ported	src/Symfony/Component/HttpFoundation/src/session/storage/php_bridge_session_storage.rs
+Session/Storage/PhpBridgeSessionStorageFactory.php	PhpBridgeSessionStorageFactory	21	ported	src/Symfony/Component/HttpFoundation/src/session/storage/php_bridge_session_storage_factory.rs
+Session/Storage/Proxy/AbstractProxy.php	AbstractProxy	44	ported	src/Symfony/Component/HttpFoundation/src/session/storage/proxy/abstract_proxy.rs
+Session/Storage/Proxy/SessionHandlerProxy.php	SessionHandlerProxy	51	ported	src/Symfony/Component/HttpFoundation/src/session/storage/proxy/session_handler_proxy.rs
+Session/Storage/SessionStorageFactoryInterface.php	SessionStorageFactoryInterface	6	ported	src/Symfony/Component/HttpFoundation/src/session/storage/session_storage_factory_interface.rs
+Session/Storage/SessionStorageInterface.php	SessionStorageInterface	17	ported	src/Symfony/Component/HttpFoundation/src/session/storage/session_storage_interface.rs
+StreamedJsonResponse.php	StreamedJsonResponse	79	ported	src/Symfony/Component/HttpFoundation/src/streamed_json_response.rs
+StreamedResponse.php	StreamedResponse	75	ported	src/Symfony/Component/HttpFoundation/src/streamed_response.rs
 Test/Constraint/RequestAttributeValueSame.php	RequestAttributeValueSame	23	pending	
 Test/Constraint/ResponseCookieValueSame.php	ResponseCookieValueSame	43	pending	
 Test/Constraint/ResponseFormatSame.php	ResponseFormatSame	29	pending	

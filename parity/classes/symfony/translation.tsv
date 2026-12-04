@@ -1,9 +1,9 @@
 # symfony/translation at d9e1caba0d6b6f9a26710af8a2f88d37f001215a: upstream file	classes	code lines	status	rust files
-Catalogue/AbstractOperation.php	AbstractOperation	108	ported	crates/translation/src/catalogue/abstract_operation.rs
-Catalogue/MergeOperation.php	MergeOperation	43	ported	crates/translation/src/catalogue/merge_operation.rs
-Catalogue/OperationInterface.php	OperationInterface	10	ported	crates/translation/src/catalogue/operation_interface.rs
-Catalogue/TargetOperation.php	TargetOperation	47	ported	crates/translation/src/catalogue/target_operation.rs
-CatalogueMetadataAwareInterface.php	CatalogueMetadataAwareInterface	7	ported	crates/translation/src/message_catalogue.rs
+Catalogue/AbstractOperation.php	AbstractOperation	108	ported	src/Symfony/Component/Translation/src/catalogue/abstract_operation.rs
+Catalogue/MergeOperation.php	MergeOperation	43	ported	src/Symfony/Component/Translation/src/catalogue/merge_operation.rs
+Catalogue/OperationInterface.php	OperationInterface	10	ported	src/Symfony/Component/Translation/src/catalogue/operation_interface.rs
+Catalogue/TargetOperation.php	TargetOperation	47	ported	src/Symfony/Component/Translation/src/catalogue/target_operation.rs
+CatalogueMetadataAwareInterface.php	CatalogueMetadataAwareInterface	7	ported	src/Symfony/Component/Translation/src/message_catalogue.rs
 Command/TranslationLintCommand.php	TranslationLintCommand	95	pending	
 Command/TranslationPullCommand.php	TranslationPullCommand	134	pending	
 Command/TranslationPushCommand.php	TranslationPushCommand	128	pending	
@@ -29,16 +29,16 @@ Dumper/PoFileDumper.php	PoFileDumper	97	pending
 Dumper/QtFileDumper.php	QtFileDumper	34	pending	
 Dumper/XliffFileDumper.php	XliffFileDumper	168	pending	
 Dumper/YamlFileDumper.php	YamlFileDumper	30	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/translation/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	src/Symfony/Component/Translation/src/exception.rs
 Exception/IncompleteDsnException.php	IncompleteDsnException	11	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/translation/src/exception.rs
-Exception/InvalidResourceException.php	InvalidResourceException	4	ported	crates/translation/src/exception.rs
-Exception/LogicException.php	LogicException	4	ported	crates/translation/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	src/Symfony/Component/Translation/src/exception.rs
+Exception/InvalidResourceException.php	InvalidResourceException	4	ported	src/Symfony/Component/Translation/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	src/Symfony/Component/Translation/src/exception.rs
 Exception/MissingRequiredOptionException.php	MissingRequiredOptionException	9	pending	
-Exception/NotFoundResourceException.php	NotFoundResourceException	4	ported	crates/translation/src/exception.rs
+Exception/NotFoundResourceException.php	NotFoundResourceException	4	ported	src/Symfony/Component/Translation/src/exception.rs
 Exception/ProviderException.php	ProviderException	23	pending	
 Exception/ProviderExceptionInterface.php	ProviderExceptionInterface	5	pending	
-Exception/RuntimeException.php	RuntimeException	4	ported	crates/translation/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	src/Symfony/Component/Translation/src/exception.rs
 Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	41	pending	
 Extractor/AbstractFileExtractor.php	AbstractFileExtractor	34	pending	
 Extractor/ChainExtractor.php	ChainExtractor	22	pending	
@@ -60,19 +60,19 @@ Loader/IcuDatFileLoader.php	IcuDatFileLoader	34	pending
 Loader/IcuResFileLoader.php	IcuResFileLoader	46	pending	
 Loader/IniFileLoader.php	IniFileLoader	8	pending	
 Loader/JsonFileLoader.php	JsonFileLoader	27	pending	
-Loader/LoaderInterface.php	LoaderInterface	8	ported	crates/translation/src/loader/xliff_file_loader.rs
+Loader/LoaderInterface.php	LoaderInterface	8	ported	src/Symfony/Component/Translation/src/loader/xliff_file_loader.rs
 Loader/MoFileLoader.php	MoFileLoader	75	pending	
 Loader/PhpFileLoader.php	PhpFileLoader	15	pending	
 Loader/PoFileLoader.php	PoFileLoader	80	pending	
-Loader/QtFileLoader.php	QtFileLoader	50	ported	crates/translation/src/loader/qt_file_loader.rs
-Loader/XliffFileLoader.php	XliffFileLoader	313	ported	crates/translation/src/loader/xliff_file_loader.rs
+Loader/QtFileLoader.php	QtFileLoader	50	ported	src/Symfony/Component/Translation/src/loader/qt_file_loader.rs
+Loader/XliffFileLoader.php	XliffFileLoader	313	ported	src/Symfony/Component/Translation/src/loader/xliff_file_loader.rs
 Loader/YamlFileLoader.php	YamlFileLoader	28	pending	
 LocaleFallbackProvider.php	LocaleFallbackProvider	52	pending	
 LocaleSwitcher.php	LocaleSwitcher	46	pending	
 LoggingTranslator.php	LoggingTranslator	63	pending	
-MessageCatalogue.php	MessageCatalogue	238	ported	crates/translation/src/message_catalogue.rs
-MessageCatalogueInterface.php	MessageCatalogueInterface	20	ported	crates/translation/src/message_catalogue.rs
-MetadataAwareInterface.php	MetadataAwareInterface	7	ported	crates/translation/src/message_catalogue.rs
+MessageCatalogue.php	MessageCatalogue	238	ported	src/Symfony/Component/Translation/src/message_catalogue.rs
+MessageCatalogueInterface.php	MessageCatalogueInterface	20	ported	src/Symfony/Component/Translation/src/message_catalogue.rs
+MetadataAwareInterface.php	MetadataAwareInterface	7	ported	src/Symfony/Component/Translation/src/message_catalogue.rs
 Provider/AbstractProviderFactory.php	AbstractProviderFactory	18	pending	
 Provider/Dsn.php	Dsn	77	pending	
 Provider/FilteringProvider.php	FilteringProvider	35	pending	
@@ -97,6 +97,6 @@ Translator.php	Translator	297	pending
 TranslatorBag.php	TranslatorBag	69	pending	
 TranslatorBagInterface.php	TranslatorBagInterface	7	pending	
 Util/ArrayConverter.php	ArrayConverter	71	pending	
-Util/XliffUtils.php	XliffUtils	116	ported	crates/translation/src/util/xliff_utils.rs
+Util/XliffUtils.php	XliffUtils	116	ported	src/Symfony/Component/Translation/src/util/xliff_utils.rs
 Writer/TranslationWriter.php	TranslationWriter	28	pending	
 Writer/TranslationWriterInterface.php	TranslationWriterInterface	7	pending	

@@ -1,5 +1,5 @@
 <?php
-// PHP-FPM's answers for crates/http-foundation/tests/data/sapi.json
+// PHP-FPM's answers for src/Symfony/Component/HttpFoundation/tests/data/sapi.json
 // (scripts/record.sh runtime-fpm), in the oracle's FPM image
 // (oracle/fpm.Dockerfile: PHP 8.4.27 on Debian bookworm, no php.ini, as
 // the CLI oracle). Starts php-fpm, installs runtime_fpm_index.php as the

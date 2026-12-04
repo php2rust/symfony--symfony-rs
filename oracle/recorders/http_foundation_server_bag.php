@@ -1,6 +1,6 @@
 <?php
 // ServerBag::getHeaders() answers for what ServerBagTest leaves open, for
-// crates/http-foundation/tests/data/server_bag.json (scripts/record.sh
+// src/Symfony/Component/HttpFoundation/tests/data/server_bag.json (scripts/record.sh
 // http-foundation): every combination of a few $_SERVER entries,
 // Authorization texts and odd values, with the headers and the bag's
 // parameters afterwards (a Digest header is stored as PHP_AUTH_DIGEST).

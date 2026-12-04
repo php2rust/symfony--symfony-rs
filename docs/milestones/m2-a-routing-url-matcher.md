@@ -15,8 +15,8 @@ Upstream symfony/routing at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Matcher/UrlMatcher.php`, `Matcher/UrlMatcherInterface.php` | `crates/routing/src/url_matcher.rs` | UrlMatcherTest 83 of 91 |
-| `Matcher/RedirectableUrlMatcher.php`, `Matcher/RedirectableUrlMatcherInterface.php` | `crates/routing/src/redirectable_url_matcher.rs` | RedirectableUrlMatcherTest 96 of 104 |
+| `Matcher/UrlMatcher.php`, `Matcher/UrlMatcherInterface.php` | `src/Symfony/Component/Routing/src/url_matcher.rs` | UrlMatcherTest 83 of 91 |
+| `Matcher/RedirectableUrlMatcher.php`, `Matcher/RedirectableUrlMatcherInterface.php` | `src/Symfony/Component/Routing/src/redirectable_url_matcher.rs` | RedirectableUrlMatcherTest 96 of 104 |
 
 Pending:
 - The six condition tests (`testCondition`, `testZeroCondition`,
@@ -90,7 +90,7 @@ dependency. The probe answers are pinned in
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | UrlMatcherTest 83 of 91, RedirectableUrlMatcherTest 96 of 104 (inherited tests run on both matchers) | all pass |
-| `match()` on both matchers (`crates/routing/tests/data/url_matcher.json`, `oracle/recorders/routing_url_matcher.php`) | 2,500 generated collections (inline requirements, defaults and mappings, important and adjacent variables, trailing slashes, UTF-8 routes, hosts with variables, schemes, methods, priorities, `_canonical_route`) and 48 edge collections (paths that differ only by a trailing slash, with schemes and methods, in both orders): 11,152 requests in generated contexts, 22,304 answers (attributes compared as whole arrays; exceptions by class, message and allowed methods) | all match |
+| `match()` on both matchers (`src/Symfony/Component/Routing/tests/data/url_matcher.json`, `oracle/recorders/routing_url_matcher.php`) | 2,500 generated collections (inline requirements, defaults and mappings, important and adjacent variables, trailing slashes, UTF-8 routes, hosts with variables, schemes, methods, priorities, `_canonical_route`) and 48 edge collections (paths that differ only by a trailing slash, with schemes and methods, in both orders): 11,152 requests in generated contexts, 22,304 answers (attributes compared as whole arrays; exceptions by class, message and allowed methods) | all match |
 | php-pcre group names | 17 names probed on PHP 8.4.27 | all match |
 
 Mutation checks:

@@ -39,7 +39,7 @@ or panic. Shared crate/upstream fixtures are never chmodded.
 `oracle/recorders/yaml_unreadable.php` runs in the existing pinned PHP
 8.4.27 oracle as UID/GID 1000, with repositories mounted read-only.
 `scripts/record.sh yaml-unreadable` records readable, unreadable and restored
-results into `crates/yaml/tests/data/unreadable_file.json`; normal
+results into `src/Symfony/Component/Yaml/tests/data/unreadable_file.json`; normal
 `yaml`/`all` recording includes it too. Temporary paths are normalized,
 but Symfony's message is otherwise unchanged. Repeated recordings are
 byte-for-byte identical (SHA256

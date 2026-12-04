@@ -30,7 +30,7 @@ symfony/translation is now in `parity/symfony/translation.tsv`: 345 tests,
 ## 2. Recorded
 
 `oracle/recorders/translation_xliff.php` (`scripts/record.sh
-translation-xliff`) writes `crates/translation/tests/data/xliff.json`;
+translation-xliff`) writes `src/Symfony/Component/Translation/tests/data/xliff.json`;
 `tests/recorded_xliff.rs` replays it. Each load gives the catalogue
 (locale, messages, metadata, catalogue metadata, resources as their
 `__toString()`) or the exception chain (class, message, code), and

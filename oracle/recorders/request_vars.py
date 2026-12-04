@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records what PHP makes of query strings and Cookie headers, as the test
 vectors of symfony-http-foundation's query and cookie parsers:
-crates/http-foundation/tests/data/query_vectors.json,
+src/Symfony/Component/HttpFoundation/tests/data/query_vectors.json,
 cookie_vectors.json and content_type_vectors.json.
 
     scripts/record.sh request-vars

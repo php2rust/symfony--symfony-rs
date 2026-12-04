@@ -1,6 +1,6 @@
 <?php
 // The PHP built-ins symfony/stopwatch relies on, as vectors for
-// crates/stopwatch/tests/data/php.json (scripts/record.sh stopwatch):
+// src/Symfony/Component/Stopwatch/tests/data/php.json (scripts/record.sh stopwatch):
 //   round:  round($x, 1), as used by StopwatchEvent::formatTime()
 //   int:    (int) $x, as used by StopwatchPeriod in default precision
 //   d, F:   sprintf('%d', $x) and sprintf('%.2F', $x) of __toString()

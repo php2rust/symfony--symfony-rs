@@ -1,6 +1,6 @@
 <?php
 // Request answers for what RequestTest leaves open, for
-// crates/http-foundation/tests/data/request.json (scripts/record.sh
+// src/Symfony/Component/HttpFoundation/tests/data/request.json (scripts/record.sh
 // http-foundation-request), at the pinned v8.1.11: generated $_SERVER
 // arrays (hosts, ports, HTTPS, request URIs, script names, IIS variables,
 // forwarded headers, Accept headers, method overrides) through new

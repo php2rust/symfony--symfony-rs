@@ -1,7 +1,7 @@
 <?php
 // symfony/string's English, French and Spanish inflectors on a word corpus
 // built here (scripts/record.sh string), for
-// crates/string/tests/inflector_vectors.rs: every word from the three
+// src/Symfony/Component/String/tests/inflector_vectors.rs: every word from the three
 // upstream tests' providers and from the inflectors' own tables (read by
 // reflection), each with case variants, prefixes, a trailing newline and
 // non-ASCII letters, then every inflector's singularize() and pluralize()

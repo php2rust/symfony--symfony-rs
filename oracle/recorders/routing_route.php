@@ -1,6 +1,6 @@
 <?php
 // Route, RouteCompiler, CompiledRoute, RouteCollection and Alias answers
-// for what their tests leave open, for crates/routing/tests/data/route.json
+// for what their tests leave open, for src/Symfony/Component/Routing/tests/data/route.json
 // (scripts/record.sh routing-route):
 //   routes       generated paths and hosts with inline settings, defaults,
 //                requirements and options through new Route(), then

@@ -1,6 +1,6 @@
 <?php
 // What Symfony\Component\Config's caches and the symfony/filesystem calls
-// they make answer, for crates/config/tests/data/cache.json
+// they make answer, for src/Symfony/Component/Config/tests/data/cache.json
 // (scripts/record.sh config-cache).
 //
 // Recorded beyond the upstream tests:

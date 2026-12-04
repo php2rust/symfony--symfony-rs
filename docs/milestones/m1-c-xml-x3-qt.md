@@ -25,7 +25,7 @@ ported, 2 n/a, 288 pending.
 ## 2. Recorded
 
 `oracle/recorders/translation_qt.php` (`scripts/record.sh translation-qt`)
-writes `crates/translation/tests/data/qt.json`; `tests/recorded_qt.rs`
+writes `src/Symfony/Component/Translation/tests/data/qt.json`; `tests/recorded_qt.rs`
 replays it. Each load gives the catalogue (locale, messages with their key
 types, resources) or the throwable chain (class, message, code), and
 `libxml_use_internal_errors()` before and after.

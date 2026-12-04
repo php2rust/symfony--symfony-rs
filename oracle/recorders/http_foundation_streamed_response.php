@@ -1,6 +1,6 @@
 <?php
 // StreamedResponse answers for what StreamedResponseTest leaves open, for
-// crates/http-foundation/tests/data/streamed_response.json
+// src/Symfony/Component/HttpFoundation/tests/data/streamed_response.json
 // (scripts/record.sh http-foundation-streamed-response): 1,500 seeded
 // scripts, each a StreamedResponse built from a callback (echoing parts,
 // flushing between them, counting its calls, or throwing), a list of

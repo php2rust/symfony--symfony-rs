@@ -1,6 +1,6 @@
 <?php
 // RequestContext::fromUri() and setBaseUrl() answers for
-// crates/routing/tests/data/request_context.json (scripts/record.sh
+// src/Symfony/Component/Routing/tests/data/request_context.json (scripts/record.sh
 // routing-request-context): generated URIs (schemes in both cases,
 // authorities with ports, backslashes before and after ? and #, control
 // bytes and spaces at either end), each with a few default hosts, schemes

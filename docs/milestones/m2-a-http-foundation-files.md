@@ -12,19 +12,19 @@ demo's lock (v8.1.10, `8d1232052c9cdef170ed9608b3147bca4f61ff69`).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `File/File.php` | `crates/http-foundation/src/file.rs` | FileTest 9 of 9 |
-| `File/UploadedFile.php` | `crates/http-foundation/src/uploaded_file.rs` | UploadedFileTest 23 of 23 |
-| `FileBag.php` | `crates/http-foundation/src/file_bag.rs` | FileBagTest 9 of 9 |
-| `File/Exception/*.php` (12 classes) | `crates/http-foundation/src/exception.rs` | through the tests above |
-| mime `MimeTypes.php`, `MimeTypesInterface.php`, `MimeTypeGuesserInterface.php` | `crates/mime/src/mime_types.rs`, `map.rs` (generated) | MimeTypesTest 13 of 13 |
-| mime `FileBinaryMimeTypeGuesser.php` | `crates/mime/src/file_binary_mime_type_guesser.rs` | FileBinaryMimeTypeGuesserTest 7 of 8 (1 `n/a`) |
-| mime `Exception/{ExceptionInterface,LogicException,InvalidArgumentException,RuntimeException}.php` | `crates/mime/src/exception.rs` | through the tests above |
+| `File/File.php` | `src/Symfony/Component/HttpFoundation/src/file.rs` | FileTest 9 of 9 |
+| `File/UploadedFile.php` | `src/Symfony/Component/HttpFoundation/src/uploaded_file.rs` | UploadedFileTest 23 of 23 |
+| `FileBag.php` | `src/Symfony/Component/HttpFoundation/src/file_bag.rs` | FileBagTest 9 of 9 |
+| `File/Exception/*.php` (12 classes) | `src/Symfony/Component/HttpFoundation/src/exception.rs` | through the tests above |
+| mime `MimeTypes.php`, `MimeTypesInterface.php`, `MimeTypeGuesserInterface.php` | `src/Symfony/Component/Mime/src/mime_types.rs`, `map.rs` (generated) | MimeTypesTest 13 of 13 |
+| mime `FileBinaryMimeTypeGuesser.php` | `src/Symfony/Component/Mime/src/file_binary_mime_type_guesser.rs` | FileBinaryMimeTypeGuesserTest 7 of 8 (1 `n/a`) |
+| mime `Exception/{ExceptionInterface,LogicException,InvalidArgumentException,RuntimeException}.php` | `src/Symfony/Component/Mime/src/exception.rs` | through the tests above |
 
 The mime manifest (`parity/symfony/mime.tsv`, 395 tests) is new; the
 other 374 rows are `pending`, among them FileinfoMimeTypeGuesserTest's 8
 (decision 18).
 
-PHP built-ins (`crates/http-foundation/src/php.rs`, written from the PHP
+PHP built-ins (`src/Symfony/Component/HttpFoundation/src/php.rs`, written from the PHP
 manual and recorded answers, no PHP source, decision 8): the
 `UPLOAD_ERR_*` constants, `is_uploaded_file()` / `move_uploaded_file()`
 on a list the upload code fills, `intval()` in bases 16 and 8,
@@ -62,7 +62,7 @@ them. File moves, `mkdir()`, `chmod()`, `umask()` and
 
 | What | Cases | Result |
 |---|---|---|
-| `parseFilesize()` (`crates/http-foundation/tests/data/files.json`, `oracle/recorders/http_foundation_files.php`) | 108 texts: units, signs, `0x` and `0` prefixes, whitespace, overflow | all match |
+| `parseFilesize()` (`src/Symfony/Component/HttpFoundation/tests/data/files.json`, `oracle/recorders/http_foundation_files.php`) | 108 texts: units, signs, `0x` and `0` prefixes, whitespace, overflow | all match |
 | `getMaxFilesize()` and the INI_SIZE message | 126 `post_max_size` / `upload_max_filesize` pairs, each in its own `php -d` process | all match |
 | Client names, extensions and paths | 55 names (`..`, `\`, trailing `/`, NUL, non-UTF-8, Cyrillic) | all match |
 | Client MIME types, `guessClientExtension()` | 33 types (null, `""`, `"0"`, case, Unicode case) | all match |

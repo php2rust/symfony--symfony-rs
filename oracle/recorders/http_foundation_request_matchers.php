@@ -1,6 +1,6 @@
 <?php
 // RequestMatcher answers for what their tests leave open, for
-// crates/http-foundation/tests/data/request_matchers.json
+// src/Symfony/Component/HttpFoundation/tests/data/request_matchers.json
 // (scripts/record.sh http-foundation-request-matchers): 1,500 seeded
 // scripts. Each builds a request with Request::create() from pools: a
 // URI (paths with encoded characters, queries with keys in any order and

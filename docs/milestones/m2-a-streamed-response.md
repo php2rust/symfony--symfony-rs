@@ -10,8 +10,8 @@ recorder, `http_foundation_streamed_response.php`.
 
 | PHP file / behaviour | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-foundation `StreamedResponse.php` (v8.1.11) | `crates/http-foundation/src/streamed_response.rs`, with `Response`'s checks for it in `response.rs` | StreamedResponseTest 13 of 13 |
-| `HttpKernel::handle()`'s `finally`: a streamed response's callback re-pushes the request | `crates/http-kernel/src/http_kernel.rs` | HttpKernelTest `testVerifyRequestStackPushPopWithStreamedResponse` |
+| symfony/http-foundation `StreamedResponse.php` (v8.1.11) | `src/Symfony/Component/HttpFoundation/src/streamed_response.rs`, with `Response`'s checks for it in `response.rs` | StreamedResponseTest 13 of 13 |
+| `HttpKernel::handle()`'s `finally`: a streamed response's callback re-pushes the request | `src/Symfony/Component/HttpKernel/src/http_kernel.rs` | HttpKernelTest `testVerifyRequestStackPushPopWithStreamedResponse` |
 | `@ob_flush()` in the process model | `OutputCall::ObFlush`, `Sapi::ob_flush` | through the recorded scripts |
 
 ## Prior art and choice

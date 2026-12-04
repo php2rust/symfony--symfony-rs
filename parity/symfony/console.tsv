@@ -1,13 +1,13 @@
 # symfony/console at 630e74196a2635ec0f06c12bd3fb47cfedf85157: upstream test	method	status	rust test
-Tests/ApplicationTest.php	ApplicationTest::testAddCommand	ported	crates/console/tests/application.rs::testAddCommand
-Tests/ApplicationTest.php	ApplicationTest::testAddCommandThrowsExceptionOnInvalidCommand	ported	crates/console/tests/application.rs::testAddCommandThrowsExceptionOnInvalidCommand
+Tests/ApplicationTest.php	ApplicationTest::testAddCommand	ported	src/Symfony/Component/Console/tests/application.rs::testAddCommand
+Tests/ApplicationTest.php	ApplicationTest::testAddCommandThrowsExceptionOnInvalidCommand	ported	src/Symfony/Component/Console/tests/application.rs::testAddCommandThrowsExceptionOnInvalidCommand
 Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithEmptyConstructor	pending	
-Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithExtendedCommand	ported	crates/console/tests/application.rs::testAddCommandWithExtendedCommand
-Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableCommand	ported	crates/console/tests/application.rs::testAddCommandWithInvokableCommand
+Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithExtendedCommand	ported	src/Symfony/Component/Console/tests/application.rs::testAddCommandWithExtendedCommand
+Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableCommand	ported	src/Symfony/Component/Console/tests/application.rs::testAddCommandWithInvokableCommand
 Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableExtendedCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAddingAlreadySetDefinitionElementData	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAddingOptionWithDuplicateShortcut	pending	
-Tests/ApplicationTest.php	ApplicationTest::testAddingSingleHelperSetOverwritesDefaultValues	ported	crates/console/tests/application.rs::testAddingSingleHelperSetOverwritesDefaultValues
+Tests/ApplicationTest.php	ApplicationTest::testAddingSingleHelperSetOverwritesDefaultValues	ported	src/Symfony/Component/Console/tests/application.rs::testAddingSingleHelperSetOverwritesDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testAlarmDispatchWithoutEventDispatcher	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAlarmInterruptingTheAutoloadOfAClassNeededByALazyListener	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAlarmSubscriber	pending	
@@ -16,15 +16,15 @@ Tests/ApplicationTest.php	ApplicationTest::testAlarmSubscriberNotCalledByDefault
 Tests/ApplicationTest.php	ApplicationTest::testAlarmSubscriberNotCalledForOtherSignals	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAlarmableCommandHandlerCalledAfterEventListener	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAlarmableCommandWithoutInterval	pending	
-Tests/ApplicationTest.php	ApplicationTest::testAll	ported	crates/console/tests/application.rs::testAll
+Tests/ApplicationTest.php	ApplicationTest::testAll	ported	src/Symfony/Component/Console/tests/application.rs::testAll
 Tests/ApplicationTest.php	ApplicationTest::testAllExcludesDisabledLazyCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testAllWithCommandLoader	pending	
-Tests/ApplicationTest.php	ApplicationTest::testApplicationWithoutContainer	ported	crates/console/tests/application.rs::testApplicationWithoutContainer
+Tests/ApplicationTest.php	ApplicationTest::testApplicationWithoutContainer	ported	src/Symfony/Component/Console/tests/application.rs::testApplicationWithoutContainer
 Tests/ApplicationTest.php	ApplicationTest::testAutoExitSetting	pending	
 Tests/ApplicationTest.php	ApplicationTest::testCanRunAlternativeCommandName	pending	
 Tests/ApplicationTest.php	ApplicationTest::testCommandNameMismatchWithCommandLoaderKeyThrows	pending	
 Tests/ApplicationTest.php	ApplicationTest::testConsoleErrorEventIsTriggeredOnCommandNotFound	pending	
-Tests/ApplicationTest.php	ApplicationTest::testConstructor	ported	crates/console/tests/application.rs::testConstructor
+Tests/ApplicationTest.php	ApplicationTest::testConstructor	ported	src/Symfony/Component/Console/tests/application.rs::testConstructor
 Tests/ApplicationTest.php	ApplicationTest::testContainerWiresCommandLoader	pending	
 Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEagerCommands	pending	
 Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEventDispatcher	pending	
@@ -33,48 +33,48 @@ Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeCommandName	pen
 Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeNamespaceName	pending	
 Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByConsoleErrorEvent	pending	
 Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByConsoleErrorEventWithCatchingEnabled	pending	
-Tests/ApplicationTest.php	ApplicationTest::testFind	ported	crates/console/tests/application.rs::testFind
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommands	ported	crates/console/tests/application.rs::testFindAlternativeCommands
+Tests/ApplicationTest.php	ApplicationTest::testFind	ported	src/Symfony/Component/Console/tests/application.rs::testFind
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommands	ported	src/Symfony/Component/Console/tests/application.rs::testFindAlternativeCommands
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommandsWithAnAlias	pending	
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageMultiple	ported	crates/console/tests/application.rs::testFindAlternativeExceptionMessageMultiple
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageSingle	ported	crates/console/tests/application.rs::testFindAlternativeExceptionMessageSingle
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeNamespace	ported	crates/console/tests/application.rs::testFindAlternativeNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageMultiple	ported	src/Symfony/Component/Console/tests/application.rs::testFindAlternativeExceptionMessageMultiple
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageSingle	ported	src/Symfony/Component/Console/tests/application.rs::testFindAlternativeExceptionMessageSingle
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindAlternativeNamespace
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativesDoesNotLoadSameNamespaceCommandsOnExactMatch	pending	
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativesOutput	ported	crates/console/tests/application.rs::testFindAlternativesOutput
-Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousCommandsIfAllAlternativesAreHidden	ported	crates/console/tests/application.rs::testFindAmbiguousCommandsIfAllAlternativesAreHidden
-Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousCommandsSortedAlphabetically	ported	crates/console/tests/application.rs::testFindAmbiguousCommandsSortedAlphabetically
-Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousHiddenCommands	ported	crates/console/tests/application.rs::testFindAmbiguousHiddenCommands
-Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousNamespace	ported	crates/console/tests/application.rs::testFindAmbiguousNamespace
-Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousNamespaceSortedAlphabetically	ported	crates/console/tests/application.rs::testFindAmbiguousNamespaceSortedAlphabetically
-Tests/ApplicationTest.php	ApplicationTest::testFindCaseInsensitiveAsFallback	ported	crates/console/tests/application.rs::testFindCaseInsensitiveAsFallback
-Tests/ApplicationTest.php	ApplicationTest::testFindCaseInsensitiveSuggestions	ported	crates/console/tests/application.rs::testFindCaseInsensitiveSuggestions
-Tests/ApplicationTest.php	ApplicationTest::testFindCaseSensitiveFirst	ported	crates/console/tests/application.rs::testFindCaseSensitiveFirst
-Tests/ApplicationTest.php	ApplicationTest::testFindCommandEqualNamespace	ported	crates/console/tests/application.rs::testFindCommandEqualNamespace
-Tests/ApplicationTest.php	ApplicationTest::testFindCommandWithAmbiguousNamespacesButUniqueName	ported	crates/console/tests/application.rs::testFindCommandWithAmbiguousNamespacesButUniqueName
-Tests/ApplicationTest.php	ApplicationTest::testFindCommandWithMissingNamespace	ported	crates/console/tests/application.rs::testFindCommandWithMissingNamespace
-Tests/ApplicationTest.php	ApplicationTest::testFindHiddenWithExactName	ported	crates/console/tests/application.rs::testFindHiddenWithExactName
-Tests/ApplicationTest.php	ApplicationTest::testFindInvalidNamespace	ported	crates/console/tests/application.rs::testFindInvalidNamespace
-Tests/ApplicationTest.php	ApplicationTest::testFindNamespace	ported	crates/console/tests/application.rs::testFindNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativesOutput	ported	src/Symfony/Component/Console/tests/application.rs::testFindAlternativesOutput
+Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousCommandsIfAllAlternativesAreHidden	ported	src/Symfony/Component/Console/tests/application.rs::testFindAmbiguousCommandsIfAllAlternativesAreHidden
+Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousCommandsSortedAlphabetically	ported	src/Symfony/Component/Console/tests/application.rs::testFindAmbiguousCommandsSortedAlphabetically
+Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousHiddenCommands	ported	src/Symfony/Component/Console/tests/application.rs::testFindAmbiguousHiddenCommands
+Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindAmbiguousNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindAmbiguousNamespaceSortedAlphabetically	ported	src/Symfony/Component/Console/tests/application.rs::testFindAmbiguousNamespaceSortedAlphabetically
+Tests/ApplicationTest.php	ApplicationTest::testFindCaseInsensitiveAsFallback	ported	src/Symfony/Component/Console/tests/application.rs::testFindCaseInsensitiveAsFallback
+Tests/ApplicationTest.php	ApplicationTest::testFindCaseInsensitiveSuggestions	ported	src/Symfony/Component/Console/tests/application.rs::testFindCaseInsensitiveSuggestions
+Tests/ApplicationTest.php	ApplicationTest::testFindCaseSensitiveFirst	ported	src/Symfony/Component/Console/tests/application.rs::testFindCaseSensitiveFirst
+Tests/ApplicationTest.php	ApplicationTest::testFindCommandEqualNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindCommandEqualNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindCommandWithAmbiguousNamespacesButUniqueName	ported	src/Symfony/Component/Console/tests/application.rs::testFindCommandWithAmbiguousNamespacesButUniqueName
+Tests/ApplicationTest.php	ApplicationTest::testFindCommandWithMissingNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindCommandWithMissingNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindHiddenWithExactName	ported	src/Symfony/Component/Console/tests/application.rs::testFindHiddenWithExactName
+Tests/ApplicationTest.php	ApplicationTest::testFindInvalidNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindInvalidNamespace
+Tests/ApplicationTest.php	ApplicationTest::testFindNamespace	ported	src/Symfony/Component/Console/tests/application.rs::testFindNamespace
 Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceDoesNotFailOnDeepSimilarNamespaces	pending	
-Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceWithSubnamespaces	ported	crates/console/tests/application.rs::testFindNamespaceWithSubnamespaces
-Tests/ApplicationTest.php	ApplicationTest::testFindNonAmbiguous	ported	crates/console/tests/application.rs::testFindNonAmbiguous
-Tests/ApplicationTest.php	ApplicationTest::testFindSingleWithAmbiguousAliases	ported	crates/console/tests/application.rs::testFindSingleWithAmbiguousAliases
-Tests/ApplicationTest.php	ApplicationTest::testFindUniqueNameButNamespaceName	ported	crates/console/tests/application.rs::testFindUniqueNameButNamespaceName
-Tests/ApplicationTest.php	ApplicationTest::testFindWithAmbiguousAbbreviations	ported	crates/console/tests/application.rs::testFindWithAmbiguousAbbreviations
-Tests/ApplicationTest.php	ApplicationTest::testFindWithAmbiguousAbbreviationsFindsCommandIfAlternativesAreHidden	ported	crates/console/tests/application.rs::testFindWithAmbiguousAbbreviationsFindsCommandIfAlternativesAreHidden
+Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceWithSubnamespaces	ported	src/Symfony/Component/Console/tests/application.rs::testFindNamespaceWithSubnamespaces
+Tests/ApplicationTest.php	ApplicationTest::testFindNonAmbiguous	ported	src/Symfony/Component/Console/tests/application.rs::testFindNonAmbiguous
+Tests/ApplicationTest.php	ApplicationTest::testFindSingleWithAmbiguousAliases	ported	src/Symfony/Component/Console/tests/application.rs::testFindSingleWithAmbiguousAliases
+Tests/ApplicationTest.php	ApplicationTest::testFindUniqueNameButNamespaceName	ported	src/Symfony/Component/Console/tests/application.rs::testFindUniqueNameButNamespaceName
+Tests/ApplicationTest.php	ApplicationTest::testFindWithAmbiguousAbbreviations	ported	src/Symfony/Component/Console/tests/application.rs::testFindWithAmbiguousAbbreviations
+Tests/ApplicationTest.php	ApplicationTest::testFindWithAmbiguousAbbreviationsFindsCommandIfAlternativesAreHidden	ported	src/Symfony/Component/Console/tests/application.rs::testFindWithAmbiguousAbbreviationsFindsCommandIfAlternativesAreHidden
 Tests/ApplicationTest.php	ApplicationTest::testFindWithCommandLoader	pending	
-Tests/ApplicationTest.php	ApplicationTest::testFindWithDoubleColonInNameThrowsException	ported	crates/console/tests/application.rs::testFindWithDoubleColonInNameThrowsException
-Tests/ApplicationTest.php	ApplicationTest::testGetDefaultHelperSetReturnsDefaultValues	ported	crates/console/tests/application.rs::testGetDefaultHelperSetReturnsDefaultValues
-Tests/ApplicationTest.php	ApplicationTest::testGetDefaultInputDefinitionReturnsDefaultValues	ported	crates/console/tests/application.rs::testGetDefaultInputDefinitionReturnsDefaultValues
+Tests/ApplicationTest.php	ApplicationTest::testFindWithDoubleColonInNameThrowsException	ported	src/Symfony/Component/Console/tests/application.rs::testFindWithDoubleColonInNameThrowsException
+Tests/ApplicationTest.php	ApplicationTest::testGetDefaultHelperSetReturnsDefaultValues	ported	src/Symfony/Component/Console/tests/application.rs::testGetDefaultHelperSetReturnsDefaultValues
+Tests/ApplicationTest.php	ApplicationTest::testGetDefaultInputDefinitionReturnsDefaultValues	ported	src/Symfony/Component/Console/tests/application.rs::testGetDefaultInputDefinitionReturnsDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testGetDisabledLazyCommand	pending	
-Tests/ApplicationTest.php	ApplicationTest::testGetInvalidCommand	ported	crates/console/tests/application.rs::testGetInvalidCommand
-Tests/ApplicationTest.php	ApplicationTest::testGetLongVersion	ported	crates/console/tests/application.rs::testGetLongVersion
+Tests/ApplicationTest.php	ApplicationTest::testGetInvalidCommand	ported	src/Symfony/Component/Console/tests/application.rs::testGetInvalidCommand
+Tests/ApplicationTest.php	ApplicationTest::testGetLongVersion	ported	src/Symfony/Component/Console/tests/application.rs::testGetLongVersion
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersionWithContainer	pending	
-Tests/ApplicationTest.php	ApplicationTest::testGetNamespaces	ported	crates/console/tests/application.rs::testGetNamespaces
+Tests/ApplicationTest.php	ApplicationTest::testGetNamespaces	ported	src/Symfony/Component/Console/tests/application.rs::testGetNamespaces
 Tests/ApplicationTest.php	ApplicationTest::testHasGet	pending	
 Tests/ApplicationTest.php	ApplicationTest::testHasGetWithCommandLoader	pending	
 Tests/ApplicationTest.php	ApplicationTest::testHasReturnsFalseForDisabledLazyCommand	pending	
-Tests/ApplicationTest.php	ApplicationTest::testHelp	ported	crates/console/tests/application.rs::testHelp
+Tests/ApplicationTest.php	ApplicationTest::testHelp	ported	src/Symfony/Component/Console/tests/application.rs::testHelp
 Tests/ApplicationTest.php	ApplicationTest::testItRemovesArgumentsFromInputDefinitionOnSingleCommandApplication	pending	
 Tests/ApplicationTest.php	ApplicationTest::testNestedCommandsIsolateSignalHandlers	pending	
 Tests/ApplicationTest.php	ApplicationTest::testOriginalHandlerRestoredAfterPop	pending	
@@ -82,7 +82,7 @@ Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultHelperSetOverwr
 Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultInputDefinitionOverwritesDefaultValues	pending	
 Tests/ApplicationTest.php	ApplicationTest::testPsrContainerSkipsLazyCommands	pending	
 Tests/ApplicationTest.php	ApplicationTest::testPsrContainerWiresEagerCommands	pending	
-Tests/ApplicationTest.php	ApplicationTest::testRegister	ported	crates/console/tests/application.rs::testRegister
+Tests/ApplicationTest.php	ApplicationTest::testRegister	ported	src/Symfony/Component/Console/tests/application.rs::testRegister
 Tests/ApplicationTest.php	ApplicationTest::testRegisterAmbiguous	pending	
 Tests/ApplicationTest.php	ApplicationTest::testRenderAnonymousException	pending	
 Tests/ApplicationTest.php	ApplicationTest::testRenderException	pending	
@@ -115,13 +115,13 @@ Tests/ApplicationTest.php	ApplicationTest::testRunWithFindError	pending
 Tests/ApplicationTest.php	ApplicationTest::testRunWithGlobalOptionAndNoCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSetCatchErrors	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSetCatchExceptions	pending	
-Tests/ApplicationTest.php	ApplicationTest::testSetGetName	ported	crates/console/tests/application.rs::testSetGetName
-Tests/ApplicationTest.php	ApplicationTest::testSetGetVersion	ported	crates/console/tests/application.rs::testSetGetVersion
+Tests/ApplicationTest.php	ApplicationTest::testSetGetName	ported	src/Symfony/Component/Console/tests/application.rs::testSetGetName
+Tests/ApplicationTest.php	ApplicationTest::testSetGetVersion	ported	src/Symfony/Component/Console/tests/application.rs::testSetGetVersion
 Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomDefaultCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomDefaultCommandWithOption	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomSingleCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSetSignalsToDispatchEvent	pending	
-Tests/ApplicationTest.php	ApplicationTest::testSettingCustomInputDefinitionOverwritesDefaultValues	ported	crates/console/tests/application.rs::testSettingCustomInputDefinitionOverwritesDefaultValues
+Tests/ApplicationTest.php	ApplicationTest::testSettingCustomInputDefinitionOverwritesDefaultValues	ported	src/Symfony/Component/Console/tests/application.rs::testSettingCustomInputDefinitionOverwritesDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testShellVerbosityDoesNotLeakBetweenCommandExecutions	pending	
 Tests/ApplicationTest.php	ApplicationTest::testShellVerbosityIsRemovedAfterCommandExecutionWhenNotSetInitially	pending	
 Tests/ApplicationTest.php	ApplicationTest::testShellVerbosityIsRestoredAfterCommandExecutionWithInitialValue	pending	
@@ -240,55 +240,55 @@ Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValue
 Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValueResolverTest::testResolveVariadicOption	pending	
 Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValueResolverTest::testThrowsWhenArgumentValueIsNotArray	pending	
 Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValueResolverTest::testThrowsWhenOptionValueIsNotArray	pending	
-Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testAnnotationsFormat	ported	crates/console/tests/github_action_reporter.rs::testAnnotationsFormat
-Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testIsGithubActionEnvironment	ported	crates/console/tests/github_action_reporter.rs::testIsGithubActionEnvironment
+Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testAnnotationsFormat	ported	src/Symfony/Component/Console/tests/github_action_reporter.rs::testAnnotationsFormat
+Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testIsGithubActionEnvironment	ported	src/Symfony/Component/Console/tests/github_action_reporter.rs::testIsGithubActionEnvironment
 Tests/ColorTest.php	ColorTest::testAnsi4Colors	pending	
 Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi4	pending	
 Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi8	pending	
 Tests/ColorTest.php	ColorTest::testTrueColors	pending	
-Tests/Command/CommandTest.php	CommandTest::testAddArgument	ported	crates/console/tests/command.rs::testAddArgument
-Tests/Command/CommandTest.php	CommandTest::testAddArgumentFull	ported	crates/console/tests/command.rs::testAddArgumentFull
-Tests/Command/CommandTest.php	CommandTest::testAddGetUsages	ported	crates/console/tests/command.rs::testAddGetUsages
-Tests/Command/CommandTest.php	CommandTest::testAddOption	ported	crates/console/tests/command.rs::testAddOption
-Tests/Command/CommandTest.php	CommandTest::testAddOptionFull	ported	crates/console/tests/command.rs::testAddOptionFull
-Tests/Command/CommandTest.php	CommandTest::testAliasesSetBeforeParentConstructorArePreserved	ported	crates/console/tests/command.rs::testAliasesSetBeforeParentConstructorArePreserved
-Tests/Command/CommandTest.php	CommandTest::testCommandAttribute	ported	crates/console/tests/command.rs::testCommandAttribute
-Tests/Command/CommandTest.php	CommandTest::testCommandNameCannotBeEmpty	ported	crates/console/tests/command.rs::testCommandNameCannotBeEmpty
-Tests/Command/CommandTest.php	CommandTest::testConstructor	ported	crates/console/tests/command.rs::testConstructor
-Tests/Command/CommandTest.php	CommandTest::testDefaultCommand	ported	crates/console/tests/command.rs::testDefaultCommand
-Tests/Command/CommandTest.php	CommandTest::testExecuteMethodNeedsToBeOverridden	ported	crates/console/tests/command.rs::testExecuteMethodNeedsToBeOverridden
-Tests/Command/CommandTest.php	CommandTest::testGetHelper	ported	crates/console/tests/command.rs::testGetHelper
-Tests/Command/CommandTest.php	CommandTest::testGetHelperWithoutHelperSet	ported	crates/console/tests/command.rs::testGetHelperWithoutHelperSet
-Tests/Command/CommandTest.php	CommandTest::testGetNamespaceGetNameSetName	ported	crates/console/tests/command.rs::testGetNamespaceGetNameSetName
-Tests/Command/CommandTest.php	CommandTest::testGetProcessedHelp	ported	crates/console/tests/command.rs::testGetProcessedHelp
-Tests/Command/CommandTest.php	CommandTest::testGetSetAliases	ported	crates/console/tests/command.rs::testGetSetAliases
-Tests/Command/CommandTest.php	CommandTest::testGetSetDescription	ported	crates/console/tests/command.rs::testGetSetDescription
-Tests/Command/CommandTest.php	CommandTest::testGetSetHelp	ported	crates/console/tests/command.rs::testGetSetHelp
-Tests/Command/CommandTest.php	CommandTest::testGetSynopsis	ported	crates/console/tests/command.rs::testGetSynopsis
-Tests/Command/CommandTest.php	CommandTest::testInvalidCommandNames	ported	crates/console/tests/command.rs::testInvalidCommandNames
-Tests/Command/CommandTest.php	CommandTest::testInvokableCommand	ported	crates/console/tests/command.rs::testInvokableCommand
-Tests/Command/CommandTest.php	CommandTest::testMergeApplicationDefinition	ported	crates/console/tests/command.rs::testMergeApplicationDefinition
-Tests/Command/CommandTest.php	CommandTest::testMergeApplicationDefinitionWithoutArgsThenWithArgsAddsArgs	ported	crates/console/tests/command.rs::testMergeApplicationDefinitionWithoutArgsThenWithArgsAddsArgs
-Tests/Command/CommandTest.php	CommandTest::testMethodCommandNameIsPrefixedWithTheClassLevelName	ported	crates/console/tests/command.rs::testMethodCommandNameIsPrefixedWithTheClassLevelName
-Tests/Command/CommandTest.php	CommandTest::testMethodCommandNameMustNotRepeatTheClassLevelName	ported	crates/console/tests/command.rs::testMethodCommandNameMustNotRepeatTheClassLevelName
-Tests/Command/CommandTest.php	CommandTest::testMethodCommandsOfAHiddenClassLevelNameAreHidden	ported	crates/console/tests/command.rs::testMethodCommandsOfAHiddenClassLevelNameAreHidden
-Tests/Command/CommandTest.php	CommandTest::testRunInteractive	ported	crates/console/tests/command.rs::testRunInteractive
-Tests/Command/CommandTest.php	CommandTest::testRunNonInteractive	ported	crates/console/tests/command.rs::testRunNonInteractive
-Tests/Command/CommandTest.php	CommandTest::testRunReturnsAlwaysInteger	ported	crates/console/tests/command.rs::testRunReturnsAlwaysInteger
-Tests/Command/CommandTest.php	CommandTest::testRunWithApplication	ported	crates/console/tests/command.rs::testRunWithApplication
-Tests/Command/CommandTest.php	CommandTest::testRunWithInvalidOption	ported	crates/console/tests/command.rs::testRunWithInvalidOption
-Tests/Command/CommandTest.php	CommandTest::testRunWithProcessTitle	ported	crates/console/tests/command.rs::testRunWithProcessTitle
-Tests/Command/CommandTest.php	CommandTest::testSetAliasesAndHiddenViaName	ported	crates/console/tests/command.rs::testSetAliasesAndHiddenViaName
-Tests/Command/CommandTest.php	CommandTest::testSetApplication	ported	crates/console/tests/command.rs::testSetApplication
-Tests/Command/CommandTest.php	CommandTest::testSetApplicationNull	ported	crates/console/tests/command.rs::testSetApplicationNull
-Tests/Command/CommandTest.php	CommandTest::testSetCode	ported	crates/console/tests/command.rs::testSetCode
+Tests/Command/CommandTest.php	CommandTest::testAddArgument	ported	src/Symfony/Component/Console/tests/command.rs::testAddArgument
+Tests/Command/CommandTest.php	CommandTest::testAddArgumentFull	ported	src/Symfony/Component/Console/tests/command.rs::testAddArgumentFull
+Tests/Command/CommandTest.php	CommandTest::testAddGetUsages	ported	src/Symfony/Component/Console/tests/command.rs::testAddGetUsages
+Tests/Command/CommandTest.php	CommandTest::testAddOption	ported	src/Symfony/Component/Console/tests/command.rs::testAddOption
+Tests/Command/CommandTest.php	CommandTest::testAddOptionFull	ported	src/Symfony/Component/Console/tests/command.rs::testAddOptionFull
+Tests/Command/CommandTest.php	CommandTest::testAliasesSetBeforeParentConstructorArePreserved	ported	src/Symfony/Component/Console/tests/command.rs::testAliasesSetBeforeParentConstructorArePreserved
+Tests/Command/CommandTest.php	CommandTest::testCommandAttribute	ported	src/Symfony/Component/Console/tests/command.rs::testCommandAttribute
+Tests/Command/CommandTest.php	CommandTest::testCommandNameCannotBeEmpty	ported	src/Symfony/Component/Console/tests/command.rs::testCommandNameCannotBeEmpty
+Tests/Command/CommandTest.php	CommandTest::testConstructor	ported	src/Symfony/Component/Console/tests/command.rs::testConstructor
+Tests/Command/CommandTest.php	CommandTest::testDefaultCommand	ported	src/Symfony/Component/Console/tests/command.rs::testDefaultCommand
+Tests/Command/CommandTest.php	CommandTest::testExecuteMethodNeedsToBeOverridden	ported	src/Symfony/Component/Console/tests/command.rs::testExecuteMethodNeedsToBeOverridden
+Tests/Command/CommandTest.php	CommandTest::testGetHelper	ported	src/Symfony/Component/Console/tests/command.rs::testGetHelper
+Tests/Command/CommandTest.php	CommandTest::testGetHelperWithoutHelperSet	ported	src/Symfony/Component/Console/tests/command.rs::testGetHelperWithoutHelperSet
+Tests/Command/CommandTest.php	CommandTest::testGetNamespaceGetNameSetName	ported	src/Symfony/Component/Console/tests/command.rs::testGetNamespaceGetNameSetName
+Tests/Command/CommandTest.php	CommandTest::testGetProcessedHelp	ported	src/Symfony/Component/Console/tests/command.rs::testGetProcessedHelp
+Tests/Command/CommandTest.php	CommandTest::testGetSetAliases	ported	src/Symfony/Component/Console/tests/command.rs::testGetSetAliases
+Tests/Command/CommandTest.php	CommandTest::testGetSetDescription	ported	src/Symfony/Component/Console/tests/command.rs::testGetSetDescription
+Tests/Command/CommandTest.php	CommandTest::testGetSetHelp	ported	src/Symfony/Component/Console/tests/command.rs::testGetSetHelp
+Tests/Command/CommandTest.php	CommandTest::testGetSynopsis	ported	src/Symfony/Component/Console/tests/command.rs::testGetSynopsis
+Tests/Command/CommandTest.php	CommandTest::testInvalidCommandNames	ported	src/Symfony/Component/Console/tests/command.rs::testInvalidCommandNames
+Tests/Command/CommandTest.php	CommandTest::testInvokableCommand	ported	src/Symfony/Component/Console/tests/command.rs::testInvokableCommand
+Tests/Command/CommandTest.php	CommandTest::testMergeApplicationDefinition	ported	src/Symfony/Component/Console/tests/command.rs::testMergeApplicationDefinition
+Tests/Command/CommandTest.php	CommandTest::testMergeApplicationDefinitionWithoutArgsThenWithArgsAddsArgs	ported	src/Symfony/Component/Console/tests/command.rs::testMergeApplicationDefinitionWithoutArgsThenWithArgsAddsArgs
+Tests/Command/CommandTest.php	CommandTest::testMethodCommandNameIsPrefixedWithTheClassLevelName	ported	src/Symfony/Component/Console/tests/command.rs::testMethodCommandNameIsPrefixedWithTheClassLevelName
+Tests/Command/CommandTest.php	CommandTest::testMethodCommandNameMustNotRepeatTheClassLevelName	ported	src/Symfony/Component/Console/tests/command.rs::testMethodCommandNameMustNotRepeatTheClassLevelName
+Tests/Command/CommandTest.php	CommandTest::testMethodCommandsOfAHiddenClassLevelNameAreHidden	ported	src/Symfony/Component/Console/tests/command.rs::testMethodCommandsOfAHiddenClassLevelNameAreHidden
+Tests/Command/CommandTest.php	CommandTest::testRunInteractive	ported	src/Symfony/Component/Console/tests/command.rs::testRunInteractive
+Tests/Command/CommandTest.php	CommandTest::testRunNonInteractive	ported	src/Symfony/Component/Console/tests/command.rs::testRunNonInteractive
+Tests/Command/CommandTest.php	CommandTest::testRunReturnsAlwaysInteger	ported	src/Symfony/Component/Console/tests/command.rs::testRunReturnsAlwaysInteger
+Tests/Command/CommandTest.php	CommandTest::testRunWithApplication	ported	src/Symfony/Component/Console/tests/command.rs::testRunWithApplication
+Tests/Command/CommandTest.php	CommandTest::testRunWithInvalidOption	ported	src/Symfony/Component/Console/tests/command.rs::testRunWithInvalidOption
+Tests/Command/CommandTest.php	CommandTest::testRunWithProcessTitle	ported	src/Symfony/Component/Console/tests/command.rs::testRunWithProcessTitle
+Tests/Command/CommandTest.php	CommandTest::testSetAliasesAndHiddenViaName	ported	src/Symfony/Component/Console/tests/command.rs::testSetAliasesAndHiddenViaName
+Tests/Command/CommandTest.php	CommandTest::testSetApplication	ported	src/Symfony/Component/Console/tests/command.rs::testSetApplication
+Tests/Command/CommandTest.php	CommandTest::testSetApplicationNull	ported	src/Symfony/Component/Console/tests/command.rs::testSetApplicationNull
+Tests/Command/CommandTest.php	CommandTest::testSetCode	ported	src/Symfony/Component/Console/tests/command.rs::testSetCode
 Tests/Command/CommandTest.php	CommandTest::testSetCodeBindToClosure	n/a: PHP binds an unbound closure to the command ($this); a Rust closure captures what it uses	
-Tests/Command/CommandTest.php	CommandTest::testSetCodeWithNonClosureCallable	ported	crates/console/tests/command.rs::testSetCodeWithNonClosureCallable
+Tests/Command/CommandTest.php	CommandTest::testSetCodeWithNonClosureCallable	ported	src/Symfony/Component/Console/tests/command.rs::testSetCodeWithNonClosureCallable
 Tests/Command/CommandTest.php	CommandTest::testSetCodeWithStaticAnonymousFunction	n/a: PHP binds an unbound closure to the command ($this); a Rust closure captures what it uses	
 Tests/Command/CommandTest.php	CommandTest::testSetCodeWithStaticClosure	n/a: PHP binds an unbound closure to the command ($this); a Rust closure captures what it uses	
-Tests/Command/CommandTest.php	CommandTest::testSetGetDefinition	ported	crates/console/tests/command.rs::testSetGetDefinition
-Tests/Command/CommandTest.php	CommandTest::testSetHidden	ported	crates/console/tests/command.rs::testSetHidden
-Tests/Command/CommandTest.php	CommandTest::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod	ported	crates/console/tests/command.rs::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod
+Tests/Command/CommandTest.php	CommandTest::testSetGetDefinition	ported	src/Symfony/Component/Console/tests/command.rs::testSetGetDefinition
+Tests/Command/CommandTest.php	CommandTest::testSetHidden	ported	src/Symfony/Component/Console/tests/command.rs::testSetHidden
+Tests/Command/CommandTest.php	CommandTest::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod	ported	src/Symfony/Component/Console/tests/command.rs::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod
 Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testAdditionalShellSupport	pending	
 Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandInputDefinition	pending	
 Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandName	pending	
@@ -359,11 +359,11 @@ Tests/CommandLoader/FactoryCommandLoaderTest.php	FactoryCommandLoaderTest::testG
 Tests/CommandLoader/FactoryCommandLoaderTest.php	FactoryCommandLoaderTest::testGetCommandNames	pending	
 Tests/CommandLoader/FactoryCommandLoaderTest.php	FactoryCommandLoaderTest::testGetUnknownCommandThrows	pending	
 Tests/CommandLoader/FactoryCommandLoaderTest.php	FactoryCommandLoaderTest::testHas	pending	
-Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBind	ported	crates/console/tests/completion_input.rs::testBind
-Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindArgumentWithDefault	ported	crates/console/tests/completion_input.rs::testBindArgumentWithDefault
-Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindWithLastArrayArgument	ported	crates/console/tests/completion_input.rs::testBindWithLastArrayArgument
-Tests/Completion/CompletionInputTest.php	CompletionInputTest::testFromString	ported	crates/console/tests/completion_input.rs::testFromString
-Tests/Completion/CompletionInputTest.php	CompletionInputTest::testToString	ported	crates/console/tests/completion_input.rs::testToString
+Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBind	ported	src/Symfony/Component/Console/tests/completion_input.rs::testBind
+Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindArgumentWithDefault	ported	src/Symfony/Component/Console/tests/completion_input.rs::testBindArgumentWithDefault
+Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindWithLastArrayArgument	ported	src/Symfony/Component/Console/tests/completion_input.rs::testBindWithLastArrayArgument
+Tests/Completion/CompletionInputTest.php	CompletionInputTest::testFromString	ported	src/Symfony/Component/Console/tests/completion_input.rs::testFromString
+Tests/Completion/CompletionInputTest.php	CompletionInputTest::testToString	ported	src/Symfony/Component/Console/tests/completion_input.rs::testToString
 Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testOptionsOutput	pending	
 Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testValuesOutput	pending	
 Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testOptionsOutput	pending	
@@ -480,38 +480,38 @@ Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testHasStyl
 Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testIsDecorated	pending	
 Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetDecorated	pending	
 Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetStyle	pending	
-Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testInvalidPop	ported	crates/console/tests/formatter.rs::testInvalidPop
-Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPop	ported	crates/console/tests/formatter.rs::testPop
-Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPopEmpty	ported	crates/console/tests/formatter.rs::testPopEmpty
-Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPopNotLast	ported	crates/console/tests/formatter.rs::testPopNotLast
-Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPush	ported	crates/console/tests/formatter.rs::testPush
-Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testBackground	ported	crates/console/tests/formatter.rs::testBackground
-Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testConstructor	ported	crates/console/tests/formatter.rs::testConstructor
-Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testForeground	ported	crates/console/tests/formatter.rs::testForeground
-Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testHref	ported	crates/console/tests/formatter.rs::testHref
-Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testOptions	ported	crates/console/tests/formatter.rs::testOptions
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testAdjacentStyles	ported	crates/console/tests/formatter.rs::testAdjacentStyles
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testBundledStyles	ported	crates/console/tests/formatter.rs::testBundledStyles
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testContentWithLineBreaks	ported	crates/console/tests/formatter.rs::testContentWithLineBreaks
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testDeepNestedStyles	ported	crates/console/tests/formatter.rs::testDeepNestedStyles
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testEmptyTag	ported	crates/console/tests/formatter.rs::testEmptyTag
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatAndWrap	ported	crates/console/tests/formatter.rs::testFormatAndWrap
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatKeepsMultiByteContentUnchanged	ported	crates/console/tests/formatter.rs::testFormatKeepsMultiByteContentUnchanged
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatLongString	ported	crates/console/tests/formatter.rs::testFormatLongString
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatRestoresEscapedText	ported	crates/console/tests/formatter.rs::testFormatRestoresEscapedText
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatToStringObject	ported	crates/console/tests/formatter.rs::testFormatToStringObject
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatterHasStyles	ported	crates/console/tests/formatter.rs::testFormatterHasStyles
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testInlineStyle	ported	crates/console/tests/formatter.rs::testInlineStyle
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testInlineStyleOptions	ported	crates/console/tests/formatter.rs::testInlineStyleOptions
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testLGCharEscaping	ported	crates/console/tests/formatter.rs::testLGCharEscaping
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNestedStyles	ported	crates/console/tests/formatter.rs::testNestedStyles
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNewStyle	ported	crates/console/tests/formatter.rs::testNewStyle
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNonStyleTag	ported	crates/console/tests/formatter.rs::testNonStyleTag
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNotDecoratedFormatterOnIDEALikeEnvironment	ported	crates/console/tests/formatter.rs::testNotDecoratedFormatterOnIDEALikeEnvironment
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNotDecoratedFormatterOnJediTermEmulator	ported	crates/console/tests/formatter.rs::testNotDecoratedFormatterOnJediTermEmulator
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testRedefineStyle	ported	crates/console/tests/formatter.rs::testRedefineStyle
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleEscaping	ported	crates/console/tests/formatter.rs::testStyleEscaping
-Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleMatchingNotGreedy	ported	crates/console/tests/formatter.rs::testStyleMatchingNotGreedy
+Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testInvalidPop	ported	src/Symfony/Component/Console/tests/formatter.rs::testInvalidPop
+Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPop	ported	src/Symfony/Component/Console/tests/formatter.rs::testPop
+Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPopEmpty	ported	src/Symfony/Component/Console/tests/formatter.rs::testPopEmpty
+Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPopNotLast	ported	src/Symfony/Component/Console/tests/formatter.rs::testPopNotLast
+Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPush	ported	src/Symfony/Component/Console/tests/formatter.rs::testPush
+Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testBackground	ported	src/Symfony/Component/Console/tests/formatter.rs::testBackground
+Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testConstructor	ported	src/Symfony/Component/Console/tests/formatter.rs::testConstructor
+Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testForeground	ported	src/Symfony/Component/Console/tests/formatter.rs::testForeground
+Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testHref	ported	src/Symfony/Component/Console/tests/formatter.rs::testHref
+Tests/Formatter/OutputFormatterStyleTest.php	OutputFormatterStyleTest::testOptions	ported	src/Symfony/Component/Console/tests/formatter.rs::testOptions
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testAdjacentStyles	ported	src/Symfony/Component/Console/tests/formatter.rs::testAdjacentStyles
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testBundledStyles	ported	src/Symfony/Component/Console/tests/formatter.rs::testBundledStyles
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testContentWithLineBreaks	ported	src/Symfony/Component/Console/tests/formatter.rs::testContentWithLineBreaks
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testDeepNestedStyles	ported	src/Symfony/Component/Console/tests/formatter.rs::testDeepNestedStyles
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testEmptyTag	ported	src/Symfony/Component/Console/tests/formatter.rs::testEmptyTag
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatAndWrap	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatAndWrap
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatKeepsMultiByteContentUnchanged	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatKeepsMultiByteContentUnchanged
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatLongString	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatLongString
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatRestoresEscapedText	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatRestoresEscapedText
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatToStringObject	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatToStringObject
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testFormatterHasStyles	ported	src/Symfony/Component/Console/tests/formatter.rs::testFormatterHasStyles
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testInlineStyle	ported	src/Symfony/Component/Console/tests/formatter.rs::testInlineStyle
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testInlineStyleOptions	ported	src/Symfony/Component/Console/tests/formatter.rs::testInlineStyleOptions
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testLGCharEscaping	ported	src/Symfony/Component/Console/tests/formatter.rs::testLGCharEscaping
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNestedStyles	ported	src/Symfony/Component/Console/tests/formatter.rs::testNestedStyles
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNewStyle	ported	src/Symfony/Component/Console/tests/formatter.rs::testNewStyle
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNonStyleTag	ported	src/Symfony/Component/Console/tests/formatter.rs::testNonStyleTag
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNotDecoratedFormatterOnIDEALikeEnvironment	ported	src/Symfony/Component/Console/tests/formatter.rs::testNotDecoratedFormatterOnIDEALikeEnvironment
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNotDecoratedFormatterOnJediTermEmulator	ported	src/Symfony/Component/Console/tests/formatter.rs::testNotDecoratedFormatterOnJediTermEmulator
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testRedefineStyle	ported	src/Symfony/Component/Console/tests/formatter.rs::testRedefineStyle
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleEscaping	ported	src/Symfony/Component/Console/tests/formatter.rs::testStyleEscaping
+Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleMatchingNotGreedy	ported	src/Symfony/Component/Console/tests/formatter.rs::testStyleMatchingNotGreedy
 Tests/Helper/DescriptorHelperTest.php	DescriptorHelperTest::testGetFormats	pending	
 Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	pending	
 Tests/Helper/DumperTest.php	DumperTest::testInvoke	pending	
@@ -530,23 +530,23 @@ Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testReadWithPasteDetec
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testReadWithPasteDetectionReturnsPathFromLineInput	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testReadWithPasteDetectionReturnsPathWhenInputEndsWithoutNewline	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testReadWithPasteDetectionStopsAtNewlineBeforePasteStart	pending	
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlock	ported	crates/console/tests/helper_set.rs::testFormatBlock
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockLGEscaping	ported	crates/console/tests/helper_set.rs::testFormatBlockLGEscaping
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockWithDiacriticLetters	ported	crates/console/tests/helper_set.rs::testFormatBlockWithDiacriticLetters
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockWithDoubleWidthDiacriticLetters	ported	crates/console/tests/helper_set.rs::testFormatBlockWithDoubleWidthDiacriticLetters
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatSection	ported	crates/console/tests/helper_set.rs::testFormatSection
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingMessageWithCustomSuffix	ported	crates/console/tests/helper_set.rs::testTruncatingMessageWithCustomSuffix
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithLongerLengthThanMessageWithSuffix	ported	crates/console/tests/helper_set.rs::testTruncatingWithLongerLengthThanMessageWithSuffix
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithNegativeLength	ported	crates/console/tests/helper_set.rs::testTruncatingWithNegativeLength
-Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithShorterLengthThanMessageWithSuffix	ported	crates/console/tests/helper_set.rs::testTruncatingWithShorterLengthThanMessageWithSuffix
-Tests/Helper/HelperSetTest.php	HelperSetTest::testConstructor	ported	crates/console/tests/helper_set.rs::testConstructor
-Tests/Helper/HelperSetTest.php	HelperSetTest::testGet	ported	crates/console/tests/helper_set.rs::testGet
-Tests/Helper/HelperSetTest.php	HelperSetTest::testHas	ported	crates/console/tests/helper_set.rs::testHas
-Tests/Helper/HelperSetTest.php	HelperSetTest::testIteration	ported	crates/console/tests/helper_set.rs::testIteration
-Tests/Helper/HelperSetTest.php	HelperSetTest::testSet	ported	crates/console/tests/helper_set.rs::testSet
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlock	ported	src/Symfony/Component/Console/tests/helper_set.rs::testFormatBlock
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockLGEscaping	ported	src/Symfony/Component/Console/tests/helper_set.rs::testFormatBlockLGEscaping
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockWithDiacriticLetters	ported	src/Symfony/Component/Console/tests/helper_set.rs::testFormatBlockWithDiacriticLetters
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatBlockWithDoubleWidthDiacriticLetters	ported	src/Symfony/Component/Console/tests/helper_set.rs::testFormatBlockWithDoubleWidthDiacriticLetters
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testFormatSection	ported	src/Symfony/Component/Console/tests/helper_set.rs::testFormatSection
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingMessageWithCustomSuffix	ported	src/Symfony/Component/Console/tests/helper_set.rs::testTruncatingMessageWithCustomSuffix
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithLongerLengthThanMessageWithSuffix	ported	src/Symfony/Component/Console/tests/helper_set.rs::testTruncatingWithLongerLengthThanMessageWithSuffix
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithNegativeLength	ported	src/Symfony/Component/Console/tests/helper_set.rs::testTruncatingWithNegativeLength
+Tests/Helper/FormatterHelperTest.php	FormatterHelperTest::testTruncatingWithShorterLengthThanMessageWithSuffix	ported	src/Symfony/Component/Console/tests/helper_set.rs::testTruncatingWithShorterLengthThanMessageWithSuffix
+Tests/Helper/HelperSetTest.php	HelperSetTest::testConstructor	ported	src/Symfony/Component/Console/tests/helper_set.rs::testConstructor
+Tests/Helper/HelperSetTest.php	HelperSetTest::testGet	ported	src/Symfony/Component/Console/tests/helper_set.rs::testGet
+Tests/Helper/HelperSetTest.php	HelperSetTest::testHas	ported	src/Symfony/Component/Console/tests/helper_set.rs::testHas
+Tests/Helper/HelperSetTest.php	HelperSetTest::testIteration	ported	src/Symfony/Component/Console/tests/helper_set.rs::testIteration
+Tests/Helper/HelperSetTest.php	HelperSetTest::testSet	ported	src/Symfony/Component/Console/tests/helper_set.rs::testSet
 Tests/Helper/HelperTest.php	HelperTest::testFormatTime	pending	
 Tests/Helper/HelperTest.php	HelperTest::testRemoveDecoration	pending	
-Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testBasicWrap	ported	crates/console/tests/output_wrapper.rs::testBasicWrap
+Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testBasicWrap	ported	src/Symfony/Component/Console/tests/output_wrapper.rs::testBasicWrap
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapBreaksMalformedUtf8LikeValidText	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapDoesNotDropBytesOfMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapKeepsMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
@@ -698,44 +698,44 @@ Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskThr
 Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionCustomPrompt	pending	
 Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionPadding	pending	
 Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testLabelTrailingBackslash	pending	
-Tests/Helper/TableCellStyleTest.php	TableCellStyleTest::testCreateTableCellStyle	ported	crates/console/tests/table.rs::testCreateTableCellStyle
-Tests/Helper/TableStyleTest.php	TableStyleTest::testSetPadTypeWithInvalidType	ported	crates/console/tests/table.rs::testSetPadTypeWithInvalidType
-Tests/Helper/TableTest.php	TableTest::testAppendRowWithoutSectionOutput	ported	crates/console/tests/table.rs::testAppendRowWithoutSectionOutput
-Tests/Helper/TableTest.php	TableTest::testBoxedStyleWithColspan	ported	crates/console/tests/table.rs::testBoxedStyleWithColspan
-Tests/Helper/TableTest.php	TableTest::testColumnMaxWidths	ported	crates/console/tests/table.rs::testColumnMaxWidths
-Tests/Helper/TableTest.php	TableTest::testColumnMaxWidthsHeaders	ported	crates/console/tests/table.rs::testColumnMaxWidthsHeaders
-Tests/Helper/TableTest.php	TableTest::testColumnMaxWidthsWithTrailingBackslash	ported	crates/console/tests/table.rs::testColumnMaxWidthsWithTrailingBackslash
-Tests/Helper/TableTest.php	TableTest::testColumnMinWidthDoesNotInflateSiblingColumns	ported	crates/console/tests/table.rs::testColumnMinWidthDoesNotInflateSiblingColumns
-Tests/Helper/TableTest.php	TableTest::testColumnStyle	ported	crates/console/tests/table.rs::testColumnStyle
-Tests/Helper/TableTest.php	TableTest::testColumnWidth	ported	crates/console/tests/table.rs::testColumnWidth
-Tests/Helper/TableTest.php	TableTest::testColumnWidthComputedForASpanningRowIsNotReusedByTheNextOne	ported	crates/console/tests/table.rs::testColumnWidthComputedForASpanningRowIsNotReusedByTheNextOne
-Tests/Helper/TableTest.php	TableTest::testColumnWidthIsKeptWhenARowSpansColumns	ported	crates/console/tests/table.rs::testColumnWidthIsKeptWhenARowSpansColumns
-Tests/Helper/TableTest.php	TableTest::testColumnWidths	ported	crates/console/tests/table.rs::testColumnWidths
-Tests/Helper/TableTest.php	TableTest::testGetStyleDefinition	ported	crates/console/tests/table.rs::testGetStyleDefinition
-Tests/Helper/TableTest.php	TableTest::testGithubIssue52101HorizontalFalse	ported	crates/console/tests/table.rs::testGithubIssue52101HorizontalFalse
-Tests/Helper/TableTest.php	TableTest::testGithubIssue52101HorizontalTrue	ported	crates/console/tests/table.rs::testGithubIssue52101HorizontalTrue
-Tests/Helper/TableTest.php	TableTest::testGithubIssue60038WidthOfCellWithEmoji	ported	crates/console/tests/table.rs::testGithubIssue60038WidthOfCellWithEmoji
-Tests/Helper/TableTest.php	TableTest::testIsNotDefinedStyleException	ported	crates/console/tests/table.rs::testIsNotDefinedStyleException
-Tests/Helper/TableTest.php	TableTest::testRender	ported	crates/console/tests/table.rs::testRender
-Tests/Helper/TableTest.php	TableTest::testRenderAddRows	ported	crates/console/tests/table.rs::testRenderAddRows
-Tests/Helper/TableTest.php	TableTest::testRenderAddRowsOneByOne	ported	crates/console/tests/table.rs::testRenderAddRowsOneByOne
-Tests/Helper/TableTest.php	TableTest::testRenderHorizontal	ported	crates/console/tests/table.rs::testRenderHorizontal
-Tests/Helper/TableTest.php	TableTest::testRenderMultiByte	ported	crates/console/tests/table.rs::testRenderMultiByte
-Tests/Helper/TableTest.php	TableTest::testRenderMultiCalls	ported	crates/console/tests/table.rs::testRenderMultiCalls
-Tests/Helper/TableTest.php	TableTest::testRowSeparator	ported	crates/console/tests/table.rs::testRowSeparator
+Tests/Helper/TableCellStyleTest.php	TableCellStyleTest::testCreateTableCellStyle	ported	src/Symfony/Component/Console/tests/table.rs::testCreateTableCellStyle
+Tests/Helper/TableStyleTest.php	TableStyleTest::testSetPadTypeWithInvalidType	ported	src/Symfony/Component/Console/tests/table.rs::testSetPadTypeWithInvalidType
+Tests/Helper/TableTest.php	TableTest::testAppendRowWithoutSectionOutput	ported	src/Symfony/Component/Console/tests/table.rs::testAppendRowWithoutSectionOutput
+Tests/Helper/TableTest.php	TableTest::testBoxedStyleWithColspan	ported	src/Symfony/Component/Console/tests/table.rs::testBoxedStyleWithColspan
+Tests/Helper/TableTest.php	TableTest::testColumnMaxWidths	ported	src/Symfony/Component/Console/tests/table.rs::testColumnMaxWidths
+Tests/Helper/TableTest.php	TableTest::testColumnMaxWidthsHeaders	ported	src/Symfony/Component/Console/tests/table.rs::testColumnMaxWidthsHeaders
+Tests/Helper/TableTest.php	TableTest::testColumnMaxWidthsWithTrailingBackslash	ported	src/Symfony/Component/Console/tests/table.rs::testColumnMaxWidthsWithTrailingBackslash
+Tests/Helper/TableTest.php	TableTest::testColumnMinWidthDoesNotInflateSiblingColumns	ported	src/Symfony/Component/Console/tests/table.rs::testColumnMinWidthDoesNotInflateSiblingColumns
+Tests/Helper/TableTest.php	TableTest::testColumnStyle	ported	src/Symfony/Component/Console/tests/table.rs::testColumnStyle
+Tests/Helper/TableTest.php	TableTest::testColumnWidth	ported	src/Symfony/Component/Console/tests/table.rs::testColumnWidth
+Tests/Helper/TableTest.php	TableTest::testColumnWidthComputedForASpanningRowIsNotReusedByTheNextOne	ported	src/Symfony/Component/Console/tests/table.rs::testColumnWidthComputedForASpanningRowIsNotReusedByTheNextOne
+Tests/Helper/TableTest.php	TableTest::testColumnWidthIsKeptWhenARowSpansColumns	ported	src/Symfony/Component/Console/tests/table.rs::testColumnWidthIsKeptWhenARowSpansColumns
+Tests/Helper/TableTest.php	TableTest::testColumnWidths	ported	src/Symfony/Component/Console/tests/table.rs::testColumnWidths
+Tests/Helper/TableTest.php	TableTest::testGetStyleDefinition	ported	src/Symfony/Component/Console/tests/table.rs::testGetStyleDefinition
+Tests/Helper/TableTest.php	TableTest::testGithubIssue52101HorizontalFalse	ported	src/Symfony/Component/Console/tests/table.rs::testGithubIssue52101HorizontalFalse
+Tests/Helper/TableTest.php	TableTest::testGithubIssue52101HorizontalTrue	ported	src/Symfony/Component/Console/tests/table.rs::testGithubIssue52101HorizontalTrue
+Tests/Helper/TableTest.php	TableTest::testGithubIssue60038WidthOfCellWithEmoji	ported	src/Symfony/Component/Console/tests/table.rs::testGithubIssue60038WidthOfCellWithEmoji
+Tests/Helper/TableTest.php	TableTest::testIsNotDefinedStyleException	ported	src/Symfony/Component/Console/tests/table.rs::testIsNotDefinedStyleException
+Tests/Helper/TableTest.php	TableTest::testRender	ported	src/Symfony/Component/Console/tests/table.rs::testRender
+Tests/Helper/TableTest.php	TableTest::testRenderAddRows	ported	src/Symfony/Component/Console/tests/table.rs::testRenderAddRows
+Tests/Helper/TableTest.php	TableTest::testRenderAddRowsOneByOne	ported	src/Symfony/Component/Console/tests/table.rs::testRenderAddRowsOneByOne
+Tests/Helper/TableTest.php	TableTest::testRenderHorizontal	ported	src/Symfony/Component/Console/tests/table.rs::testRenderHorizontal
+Tests/Helper/TableTest.php	TableTest::testRenderMultiByte	ported	src/Symfony/Component/Console/tests/table.rs::testRenderMultiByte
+Tests/Helper/TableTest.php	TableTest::testRenderMultiCalls	ported	src/Symfony/Component/Console/tests/table.rs::testRenderMultiCalls
+Tests/Helper/TableTest.php	TableTest::testRowSeparator	ported	src/Symfony/Component/Console/tests/table.rs::testRowSeparator
 Tests/Helper/TableTest.php	TableTest::testSectionOutput	pending	
 Tests/Helper/TableTest.php	TableTest::testSectionOutputDoesntClearIfTableIsntRendered	pending	
 Tests/Helper/TableTest.php	TableTest::testSectionOutputHandlesZeroRowsAfterRender	pending	
 Tests/Helper/TableTest.php	TableTest::testSectionOutputWithoutDecoration	pending	
-Tests/Helper/TableTest.php	TableTest::testSetTitle	ported	crates/console/tests/table.rs::testSetTitle
-Tests/Helper/TableTest.php	TableTest::testSetTitleWithoutHeaders	ported	crates/console/tests/table.rs::testSetTitleWithoutHeaders
-Tests/Helper/TableTest.php	TableTest::testStyle	ported	crates/console/tests/table.rs::testStyle
-Tests/Helper/TableTest.php	TableTest::testTableCellWithNumericFloatValue	ported	crates/console/tests/table.rs::testTableCellWithNumericFloatValue
-Tests/Helper/TableTest.php	TableTest::testTableCellWithNumericIntValue	ported	crates/console/tests/table.rs::testTableCellWithNumericIntValue
-Tests/Helper/TableTest.php	TableTest::testThrowsWhenTheCellInAnArray	ported	crates/console/tests/table.rs::testThrowsWhenTheCellInAnArray
-Tests/Helper/TableTest.php	TableTest::testVerticalRender	ported	crates/console/tests/table.rs::testVerticalRender
-Tests/Helper/TableTest.php	TableTest::testWithColspanAndMaxWith	ported	crates/console/tests/table.rs::testWithColspanAndMaxWith
-Tests/Helper/TableTest.php	TableTest::testWithHyperlinkAndMaxWidth	ported	crates/console/tests/table.rs::testWithHyperlinkAndMaxWidth
+Tests/Helper/TableTest.php	TableTest::testSetTitle	ported	src/Symfony/Component/Console/tests/table.rs::testSetTitle
+Tests/Helper/TableTest.php	TableTest::testSetTitleWithoutHeaders	ported	src/Symfony/Component/Console/tests/table.rs::testSetTitleWithoutHeaders
+Tests/Helper/TableTest.php	TableTest::testStyle	ported	src/Symfony/Component/Console/tests/table.rs::testStyle
+Tests/Helper/TableTest.php	TableTest::testTableCellWithNumericFloatValue	ported	src/Symfony/Component/Console/tests/table.rs::testTableCellWithNumericFloatValue
+Tests/Helper/TableTest.php	TableTest::testTableCellWithNumericIntValue	ported	src/Symfony/Component/Console/tests/table.rs::testTableCellWithNumericIntValue
+Tests/Helper/TableTest.php	TableTest::testThrowsWhenTheCellInAnArray	ported	src/Symfony/Component/Console/tests/table.rs::testThrowsWhenTheCellInAnArray
+Tests/Helper/TableTest.php	TableTest::testVerticalRender	ported	src/Symfony/Component/Console/tests/table.rs::testVerticalRender
+Tests/Helper/TableTest.php	TableTest::testWithColspanAndMaxWith	ported	src/Symfony/Component/Console/tests/table.rs::testWithColspanAndMaxWith
+Tests/Helper/TableTest.php	TableTest::testWithHyperlinkAndMaxWidth	ported	src/Symfony/Component/Console/tests/table.rs::testWithHyperlinkAndMaxWidth
 Tests/Helper/TerminalInputHelperTest.php	TerminalInputHelperTest::testFinishFallsBackToSttySaneWhenInitialStateIsInvalid	pending	
 Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	pending	
 Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	pending	
@@ -768,37 +768,37 @@ Tests/Helper/TreeStyleTest.php	TreeStyleTest::testDefaultStyle	pending
 Tests/Helper/TreeStyleTest.php	TreeStyleTest::testLightStyle	pending	
 Tests/Helper/TreeStyleTest.php	TreeStyleTest::testMinimalStyle	pending	
 Tests/Helper/TreeStyleTest.php	TreeStyleTest::testRoundedStyle	pending	
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testConstructor	ported	crates/console/tests/input_argv.rs::testConstructor
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetFirstArgument	ported	crates/console/tests/input_argv.rs::testGetFirstArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetParameterOptionEqualSign	ported	crates/console/tests/input_argv.rs::testGetParameterOptionEqualSign
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetRawTokensFalse	ported	crates/console/tests/input_argv.rs::testGetRawTokensFalse
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetRawTokensTrue	ported	crates/console/tests/input_argv.rs::testGetRawTokensTrue
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOption	ported	crates/console/tests/input_argv.rs::testHasParameterOption
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOptionEdgeCasesAndLimitations	ported	crates/console/tests/input_argv.rs::testHasParameterOptionEdgeCasesAndLimitations
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOptionOnlyOptions	ported	crates/console/tests/input_argv.rs::testHasParameterOptionOnlyOptions
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testInvalidInput	ported	crates/console/tests/input_argv.rs::testInvalidInput
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testInvalidInputNegatable	ported	crates/console/tests/input_argv.rs::testInvalidInputNegatable
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testNoWarningOnInvalidParameterOption	ported	crates/console/tests/input_argv.rs::testNoWarningOnInvalidParameterOption
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArguments	ported	crates/console/tests/input_argv.rs::testParseArguments
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArrayArgument	ported	crates/console/tests/input_argv.rs::testParseArrayArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArrayOption	ported	crates/console/tests/input_argv.rs::testParseArrayOption
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseEmptyStringArgument	ported	crates/console/tests/input_argv.rs::testParseEmptyStringArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseNegativeNumberAfterDoubleDash	ported	crates/console/tests/input_argv.rs::testParseNegativeNumberAfterDoubleDash
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionWithValueOptionalGivenEmptyAndOptionalArgument	ported	crates/console/tests/input_argv.rs::testParseOptionWithValueOptionalGivenEmptyAndOptionalArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionWithValueOptionalGivenEmptyAndRequiredArgument	ported	crates/console/tests/input_argv.rs::testParseOptionWithValueOptionalGivenEmptyAndRequiredArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptions	ported	crates/console/tests/input_argv.rs::testParseOptions
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionsNegatable	ported	crates/console/tests/input_argv.rs::testParseOptionsNegatable
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseSingleDashAsArgument	ported	crates/console/tests/input_argv.rs::testParseSingleDashAsArgument
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testToString	ported	crates/console/tests/input_argv.rs::testToString
-Tests/Input/ArgvInputTest.php	ArgvInputTest::testUnparse	ported	crates/console/tests/input_argv.rs::testUnparse
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testGetFirstArgument	ported	crates/console/tests/input_array.rs::testGetFirstArgument
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testGetParameterOption	ported	crates/console/tests/input_array.rs::testGetParameterOption
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testHasParameterOption	ported	crates/console/tests/input_array.rs::testHasParameterOption
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseArguments	ported	crates/console/tests/input_array.rs::testParseArguments
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseInvalidInput	ported	crates/console/tests/input_array.rs::testParseInvalidInput
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseOptions	ported	crates/console/tests/input_array.rs::testParseOptions
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testToString	ported	crates/console/tests/input_array.rs::testToString
-Tests/Input/ArrayInputTest.php	ArrayInputTest::testUnparse	ported	crates/console/tests/input_array.rs::testUnparse
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testConstructor	ported	src/Symfony/Component/Console/tests/input_argv.rs::testConstructor
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetFirstArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testGetFirstArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetParameterOptionEqualSign	ported	src/Symfony/Component/Console/tests/input_argv.rs::testGetParameterOptionEqualSign
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetRawTokensFalse	ported	src/Symfony/Component/Console/tests/input_argv.rs::testGetRawTokensFalse
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetRawTokensTrue	ported	src/Symfony/Component/Console/tests/input_argv.rs::testGetRawTokensTrue
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOption	ported	src/Symfony/Component/Console/tests/input_argv.rs::testHasParameterOption
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOptionEdgeCasesAndLimitations	ported	src/Symfony/Component/Console/tests/input_argv.rs::testHasParameterOptionEdgeCasesAndLimitations
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testHasParameterOptionOnlyOptions	ported	src/Symfony/Component/Console/tests/input_argv.rs::testHasParameterOptionOnlyOptions
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testInvalidInput	ported	src/Symfony/Component/Console/tests/input_argv.rs::testInvalidInput
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testInvalidInputNegatable	ported	src/Symfony/Component/Console/tests/input_argv.rs::testInvalidInputNegatable
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testNoWarningOnInvalidParameterOption	ported	src/Symfony/Component/Console/tests/input_argv.rs::testNoWarningOnInvalidParameterOption
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArguments	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseArguments
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArrayArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseArrayArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseArrayOption	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseArrayOption
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseEmptyStringArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseEmptyStringArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseNegativeNumberAfterDoubleDash	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseNegativeNumberAfterDoubleDash
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionWithValueOptionalGivenEmptyAndOptionalArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseOptionWithValueOptionalGivenEmptyAndOptionalArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionWithValueOptionalGivenEmptyAndRequiredArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseOptionWithValueOptionalGivenEmptyAndRequiredArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptions	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseOptions
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseOptionsNegatable	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseOptionsNegatable
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testParseSingleDashAsArgument	ported	src/Symfony/Component/Console/tests/input_argv.rs::testParseSingleDashAsArgument
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testToString	ported	src/Symfony/Component/Console/tests/input_argv.rs::testToString
+Tests/Input/ArgvInputTest.php	ArgvInputTest::testUnparse	ported	src/Symfony/Component/Console/tests/input_argv.rs::testUnparse
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testGetFirstArgument	ported	src/Symfony/Component/Console/tests/input_array.rs::testGetFirstArgument
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testGetParameterOption	ported	src/Symfony/Component/Console/tests/input_array.rs::testGetParameterOption
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testHasParameterOption	ported	src/Symfony/Component/Console/tests/input_array.rs::testHasParameterOption
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseArguments	ported	src/Symfony/Component/Console/tests/input_array.rs::testParseArguments
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseInvalidInput	ported	src/Symfony/Component/Console/tests/input_array.rs::testParseInvalidInput
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseOptions	ported	src/Symfony/Component/Console/tests/input_array.rs::testParseOptions
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testToString	ported	src/Symfony/Component/Console/tests/input_array.rs::testToString
+Tests/Input/ArrayInputTest.php	ArrayInputTest::testUnparse	ported	src/Symfony/Component/Console/tests/input_array.rs::testUnparse
 Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupDoesNothingForNonTempFile	pending	
 Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupRemovesTempFile	pending	
 Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataCreatesTemporaryFile	pending	
@@ -823,92 +823,92 @@ Tests/Input/File/InputFileTest.php	InputFileTest::testMoveCreatesDirectory	pendi
 Tests/Input/File/InputFileTest.php	InputFileTest::testMoveNonTemporaryFileCopies	pending	
 Tests/Input/File/InputFileTest.php	InputFileTest::testMoveTemporaryFile	pending	
 Tests/Input/File/InputFileTest.php	InputFileTest::testMoveToNonWritableDirectory	pending	
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testAmbiguousRequirementSpecifierMode	ported	crates/console/tests/input_argument_option.rs::testAmbiguousRequirementSpecifierMode
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteArray	ported	crates/console/tests/input_argument_option.rs::testCompleteArray
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteClosure	ported	crates/console/tests/input_argument_option.rs::testCompleteClosure
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteClosureReturnIncorrectType	ported	crates/console/tests/input_argument_option.rs::testCompleteClosureReturnIncorrectType
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testConstructor	ported	crates/console/tests/input_argument_option.rs::testConstructor
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testGetDefault	ported	crates/console/tests/input_argument_option.rs::testGetDefault
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testGetDescription	ported	crates/console/tests/input_argument_option.rs::testGetDescription
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testInvalidModes	ported	crates/console/tests/input_argument_option.rs::testInvalidModes
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testIsArray	ported	crates/console/tests/input_argument_option.rs::testIsArray
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testModes	ported	crates/console/tests/input_argument_option.rs::testModes
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefault	ported	crates/console/tests/input_argument_option.rs::testSetDefault
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithArrayArgument	ported	crates/console/tests/input_argument_option.rs::testSetDefaultWithArrayArgument
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithObject	ported	crates/console/tests/input_argument_option.rs::testSetDefaultWithObject
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithRequiredArgument	ported	crates/console/tests/input_argument_option.rs::testSetDefaultWithRequiredArgument
-Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithRequiredArrayArgument	ported	crates/console/tests/input_argument_option.rs::testSetDefaultWithRequiredArrayArgument
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddArgument	ported	crates/console/tests/input_definition.rs::testAddArgument
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddArguments	ported	crates/console/tests/input_definition.rs::testAddArguments
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateNegatedOption	ported	crates/console/tests/input_definition.rs::testAddDuplicateNegatedOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateNegatedReverseOption	ported	crates/console/tests/input_definition.rs::testAddDuplicateNegatedReverseOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateOption	ported	crates/console/tests/input_definition.rs::testAddDuplicateOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateShortcutOption	ported	crates/console/tests/input_definition.rs::testAddDuplicateShortcutOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddOption	ported	crates/console/tests/input_definition.rs::testAddOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddOptions	ported	crates/console/tests/input_definition.rs::testAddOptions
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testArgumentsMustHaveDifferentNames	ported	crates/console/tests/input_definition.rs::testArgumentsMustHaveDifferentNames
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testArrayArgumentHasToBeLast	ported	crates/console/tests/input_definition.rs::testArrayArgumentHasToBeLast
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testConstructorArguments	ported	crates/console/tests/input_definition.rs::testConstructorArguments
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testConstructorOptions	ported	crates/console/tests/input_definition.rs::testConstructorOptions
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgument	ported	crates/console/tests/input_definition.rs::testGetArgument
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentCount	ported	crates/console/tests/input_definition.rs::testGetArgumentCount
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentDefaults	ported	crates/console/tests/input_definition.rs::testGetArgumentDefaults
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentRequiredCount	ported	crates/console/tests/input_definition.rs::testGetArgumentRequiredCount
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetInvalidArgument	ported	crates/console/tests/input_definition.rs::testGetInvalidArgument
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetInvalidOption	ported	crates/console/tests/input_definition.rs::testGetInvalidOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOption	ported	crates/console/tests/input_definition.rs::testGetOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionDefaults	ported	crates/console/tests/input_definition.rs::testGetOptionDefaults
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForInvalidShortcut	ported	crates/console/tests/input_definition.rs::testGetOptionForInvalidShortcut
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForMultiShortcut	ported	crates/console/tests/input_definition.rs::testGetOptionForMultiShortcut
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForShortcut	ported	crates/console/tests/input_definition.rs::testGetOptionForShortcut
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetShortSynopsis	ported	crates/console/tests/input_definition.rs::testGetShortSynopsis
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetSynopsis	ported	crates/console/tests/input_definition.rs::testGetSynopsis
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasArgument	ported	crates/console/tests/input_definition.rs::testHasArgument
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasOption	ported	crates/console/tests/input_definition.rs::testHasOption
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasShortcut	ported	crates/console/tests/input_definition.rs::testHasShortcut
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testRequiredArgumentCannotFollowAnOptionalOne	ported	crates/console/tests/input_definition.rs::testRequiredArgumentCannotFollowAnOptionalOne
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetArguments	ported	crates/console/tests/input_definition.rs::testSetArguments
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetOptions	ported	crates/console/tests/input_definition.rs::testSetOptions
-Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetOptionsClearsOptions	ported	crates/console/tests/input_definition.rs::testSetOptionsClearsOptions
-Tests/Input/InputOptionTest.php	InputOptionTest::testArrayModeWithoutValue	ported	crates/console/tests/input_argument_option.rs::testArrayModeWithoutValue
-Tests/Input/InputOptionTest.php	InputOptionTest::testBooleanWithOptional	ported	crates/console/tests/input_argument_option.rs::testBooleanWithOptional
-Tests/Input/InputOptionTest.php	InputOptionTest::testBooleanWithRequired	ported	crates/console/tests/input_argument_option.rs::testBooleanWithRequired
-Tests/Input/InputOptionTest.php	InputOptionTest::testCombiningInvalidModesIsDeprecated	ported	crates/console/tests/input_argument_option.rs::testCombiningInvalidModesIsDeprecated
-Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteArray	ported	crates/console/tests/input_argument_option.rs::testCompleteArray_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteClosure	ported	crates/console/tests/input_argument_option.rs::testCompleteClosure_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteClosureReturnIncorrectType	ported	crates/console/tests/input_argument_option.rs::testCompleteClosureReturnIncorrectType_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testConstructor	ported	crates/console/tests/input_argument_option.rs::testConstructor_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithIsArrayMode	ported	crates/console/tests/input_argument_option.rs::testDefaultValueWithIsArrayMode
-Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithNegatableMode	ported	crates/console/tests/input_argument_option.rs::testDefaultValueWithNegatableMode
-Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithValueNoneMode	ported	crates/console/tests/input_argument_option.rs::testDefaultValueWithValueNoneMode
-Tests/Input/InputOptionTest.php	InputOptionTest::testDoubleDashNameIsInvalid	ported	crates/console/tests/input_argument_option.rs::testDoubleDashNameIsInvalid
-Tests/Input/InputOptionTest.php	InputOptionTest::testEmptyNameIsInvalid	ported	crates/console/tests/input_argument_option.rs::testEmptyNameIsInvalid
-Tests/Input/InputOptionTest.php	InputOptionTest::testEquals	ported	crates/console/tests/input_argument_option.rs::testEquals
-Tests/Input/InputOptionTest.php	InputOptionTest::testGetDefault	ported	crates/console/tests/input_argument_option.rs::testGetDefault_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testGetDescription	ported	crates/console/tests/input_argument_option.rs::testGetDescription_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testInvalidModes	ported	crates/console/tests/input_argument_option.rs::testInvalidModes_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testIsArray	ported	crates/console/tests/input_argument_option.rs::testIsArray_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testModes	ported	crates/console/tests/input_argument_option.rs::testModes_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testSetDefault	ported	crates/console/tests/input_argument_option.rs::testSetDefault_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testSetDefaultWithObject	ported	crates/console/tests/input_argument_option.rs::testSetDefaultWithObject_InputOption
-Tests/Input/InputOptionTest.php	InputOptionTest::testShortcut	ported	crates/console/tests/input_argument_option.rs::testShortcut
-Tests/Input/InputOptionTest.php	InputOptionTest::testSingleDashOptionIsInvalid	ported	crates/console/tests/input_argument_option.rs::testSingleDashOptionIsInvalid
-Tests/Input/InputOptionTest.php	InputOptionTest::testSuggestedValuesErrorIfNoValue	ported	crates/console/tests/input_argument_option.rs::testSuggestedValuesErrorIfNoValue
-Tests/Input/InputTest.php	InputTest::testArguments	ported	crates/console/tests/input_array.rs::testArguments
-Tests/Input/InputTest.php	InputTest::testConstructor	ported	crates/console/tests/input_array.rs::testConstructor
-Tests/Input/InputTest.php	InputTest::testGetInvalidArgument	ported	crates/console/tests/input_array.rs::testGetInvalidArgument
-Tests/Input/InputTest.php	InputTest::testGetInvalidOption	ported	crates/console/tests/input_array.rs::testGetInvalidOption
-Tests/Input/InputTest.php	InputTest::testOptions	ported	crates/console/tests/input_array.rs::testOptions
-Tests/Input/InputTest.php	InputTest::testSetGetInteractive	ported	crates/console/tests/input_array.rs::testSetGetInteractive
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testAmbiguousRequirementSpecifierMode	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testAmbiguousRequirementSpecifierMode
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteArray	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteArray
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteClosure	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteClosure
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteClosureReturnIncorrectType	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteClosureReturnIncorrectType
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testConstructor	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testConstructor
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testGetDefault	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testGetDefault
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testGetDescription	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testGetDescription
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testInvalidModes	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testInvalidModes
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testIsArray	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testIsArray
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testModes	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testModes
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefault	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefault
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithArrayArgument	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefaultWithArrayArgument
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithObject	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefaultWithObject
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithRequiredArgument	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefaultWithRequiredArgument
+Tests/Input/InputArgumentTest.php	InputArgumentTest::testSetDefaultWithRequiredArrayArgument	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefaultWithRequiredArrayArgument
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddArgument	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddArgument
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddArguments	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddArguments
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateNegatedOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddDuplicateNegatedOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateNegatedReverseOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddDuplicateNegatedReverseOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddDuplicateOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddDuplicateShortcutOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddDuplicateShortcutOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testAddOptions	ported	src/Symfony/Component/Console/tests/input_definition.rs::testAddOptions
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testArgumentsMustHaveDifferentNames	ported	src/Symfony/Component/Console/tests/input_definition.rs::testArgumentsMustHaveDifferentNames
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testArrayArgumentHasToBeLast	ported	src/Symfony/Component/Console/tests/input_definition.rs::testArrayArgumentHasToBeLast
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testConstructorArguments	ported	src/Symfony/Component/Console/tests/input_definition.rs::testConstructorArguments
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testConstructorOptions	ported	src/Symfony/Component/Console/tests/input_definition.rs::testConstructorOptions
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgument	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetArgument
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentCount	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetArgumentCount
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentDefaults	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetArgumentDefaults
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetArgumentRequiredCount	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetArgumentRequiredCount
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetInvalidArgument	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetInvalidArgument
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetInvalidOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetInvalidOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionDefaults	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetOptionDefaults
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForInvalidShortcut	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetOptionForInvalidShortcut
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForMultiShortcut	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetOptionForMultiShortcut
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetOptionForShortcut	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetOptionForShortcut
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetShortSynopsis	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetShortSynopsis
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testGetSynopsis	ported	src/Symfony/Component/Console/tests/input_definition.rs::testGetSynopsis
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasArgument	ported	src/Symfony/Component/Console/tests/input_definition.rs::testHasArgument
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasOption	ported	src/Symfony/Component/Console/tests/input_definition.rs::testHasOption
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testHasShortcut	ported	src/Symfony/Component/Console/tests/input_definition.rs::testHasShortcut
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testRequiredArgumentCannotFollowAnOptionalOne	ported	src/Symfony/Component/Console/tests/input_definition.rs::testRequiredArgumentCannotFollowAnOptionalOne
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetArguments	ported	src/Symfony/Component/Console/tests/input_definition.rs::testSetArguments
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetOptions	ported	src/Symfony/Component/Console/tests/input_definition.rs::testSetOptions
+Tests/Input/InputDefinitionTest.php	InputDefinitionTest::testSetOptionsClearsOptions	ported	src/Symfony/Component/Console/tests/input_definition.rs::testSetOptionsClearsOptions
+Tests/Input/InputOptionTest.php	InputOptionTest::testArrayModeWithoutValue	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testArrayModeWithoutValue
+Tests/Input/InputOptionTest.php	InputOptionTest::testBooleanWithOptional	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testBooleanWithOptional
+Tests/Input/InputOptionTest.php	InputOptionTest::testBooleanWithRequired	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testBooleanWithRequired
+Tests/Input/InputOptionTest.php	InputOptionTest::testCombiningInvalidModesIsDeprecated	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCombiningInvalidModesIsDeprecated
+Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteArray	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteArray_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteClosure	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteClosure_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testCompleteClosureReturnIncorrectType	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testCompleteClosureReturnIncorrectType_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testConstructor	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testConstructor_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithIsArrayMode	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testDefaultValueWithIsArrayMode
+Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithNegatableMode	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testDefaultValueWithNegatableMode
+Tests/Input/InputOptionTest.php	InputOptionTest::testDefaultValueWithValueNoneMode	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testDefaultValueWithValueNoneMode
+Tests/Input/InputOptionTest.php	InputOptionTest::testDoubleDashNameIsInvalid	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testDoubleDashNameIsInvalid
+Tests/Input/InputOptionTest.php	InputOptionTest::testEmptyNameIsInvalid	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testEmptyNameIsInvalid
+Tests/Input/InputOptionTest.php	InputOptionTest::testEquals	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testEquals
+Tests/Input/InputOptionTest.php	InputOptionTest::testGetDefault	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testGetDefault_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testGetDescription	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testGetDescription_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testInvalidModes	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testInvalidModes_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testIsArray	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testIsArray_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testModes	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testModes_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testSetDefault	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefault_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testSetDefaultWithObject	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSetDefaultWithObject_InputOption
+Tests/Input/InputOptionTest.php	InputOptionTest::testShortcut	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testShortcut
+Tests/Input/InputOptionTest.php	InputOptionTest::testSingleDashOptionIsInvalid	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSingleDashOptionIsInvalid
+Tests/Input/InputOptionTest.php	InputOptionTest::testSuggestedValuesErrorIfNoValue	ported	src/Symfony/Component/Console/tests/input_argument_option.rs::testSuggestedValuesErrorIfNoValue
+Tests/Input/InputTest.php	InputTest::testArguments	ported	src/Symfony/Component/Console/tests/input_array.rs::testArguments
+Tests/Input/InputTest.php	InputTest::testConstructor	ported	src/Symfony/Component/Console/tests/input_array.rs::testConstructor
+Tests/Input/InputTest.php	InputTest::testGetInvalidArgument	ported	src/Symfony/Component/Console/tests/input_array.rs::testGetInvalidArgument
+Tests/Input/InputTest.php	InputTest::testGetInvalidOption	ported	src/Symfony/Component/Console/tests/input_array.rs::testGetInvalidOption
+Tests/Input/InputTest.php	InputTest::testOptions	ported	src/Symfony/Component/Console/tests/input_array.rs::testOptions
+Tests/Input/InputTest.php	InputTest::testSetGetInteractive	ported	src/Symfony/Component/Console/tests/input_array.rs::testSetGetInteractive
 Tests/Input/InputTest.php	InputTest::testSetGetStream	pending	
-Tests/Input/InputTest.php	InputTest::testSetInvalidArgument	ported	crates/console/tests/input_array.rs::testSetInvalidArgument
-Tests/Input/InputTest.php	InputTest::testSetInvalidOption	ported	crates/console/tests/input_array.rs::testSetInvalidOption
-Tests/Input/InputTest.php	InputTest::testValidate	ported	crates/console/tests/input_array.rs::testValidate
-Tests/Input/InputTest.php	InputTest::testValidateWithMissingArguments	ported	crates/console/tests/input_array.rs::testValidateWithMissingArguments
-Tests/Input/InputTest.php	InputTest::testValidateWithMissingRequiredArguments	ported	crates/console/tests/input_array.rs::testValidateWithMissingRequiredArguments
-Tests/Input/StringInputTest.php	StringInputTest::testInputOptionWithGivenString	ported	crates/console/tests/string_input.rs::testInputOptionWithGivenString
-Tests/Input/StringInputTest.php	StringInputTest::testToString	ported	crates/console/tests/string_input.rs::testToString
-Tests/Input/StringInputTest.php	StringInputTest::testTokenize	ported	crates/console/tests/string_input.rs::testTokenize
+Tests/Input/InputTest.php	InputTest::testSetInvalidArgument	ported	src/Symfony/Component/Console/tests/input_array.rs::testSetInvalidArgument
+Tests/Input/InputTest.php	InputTest::testSetInvalidOption	ported	src/Symfony/Component/Console/tests/input_array.rs::testSetInvalidOption
+Tests/Input/InputTest.php	InputTest::testValidate	ported	src/Symfony/Component/Console/tests/input_array.rs::testValidate
+Tests/Input/InputTest.php	InputTest::testValidateWithMissingArguments	ported	src/Symfony/Component/Console/tests/input_array.rs::testValidateWithMissingArguments
+Tests/Input/InputTest.php	InputTest::testValidateWithMissingRequiredArguments	ported	src/Symfony/Component/Console/tests/input_array.rs::testValidateWithMissingRequiredArguments
+Tests/Input/StringInputTest.php	StringInputTest::testInputOptionWithGivenString	ported	src/Symfony/Component/Console/tests/string_input.rs::testInputOptionWithGivenString
+Tests/Input/StringInputTest.php	StringInputTest::testToString	ported	src/Symfony/Component/Console/tests/string_input.rs::testToString
+Tests/Input/StringInputTest.php	StringInputTest::testTokenize	ported	src/Symfony/Component/Console/tests/string_input.rs::testTokenize
 Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextCanContainAnything	pending	
 Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	pending	
 Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextReplacement	pending	
@@ -954,32 +954,32 @@ Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwrit
 Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteMultipleLines	pending	
 Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteWithMaxHeightOverflow	pending	
 Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testWriteWithoutNewLine	pending	
-Tests/Output/NullOutputTest.php	NullOutputTest::testConstructor	ported	crates/console/tests/string_input.rs::testConstructor
+Tests/Output/NullOutputTest.php	NullOutputTest::testConstructor	ported	src/Symfony/Component/Console/tests/string_input.rs::testConstructor
 Tests/Output/NullOutputTest.php	NullOutputTest::testGetFormatter	n/a: NullOutputFormatter is not ported; OutputInterface returns the concrete OutputFormatter (crate README)	
-Tests/Output/NullOutputTest.php	NullOutputTest::testIsDebug	ported	crates/console/tests/string_input.rs::testIsDebug
-Tests/Output/NullOutputTest.php	NullOutputTest::testIsQuiet	ported	crates/console/tests/string_input.rs::testIsQuiet
-Tests/Output/NullOutputTest.php	NullOutputTest::testIsSilent	ported	crates/console/tests/string_input.rs::testIsSilent
-Tests/Output/NullOutputTest.php	NullOutputTest::testIsVerbose	ported	crates/console/tests/string_input.rs::testIsVerbose
-Tests/Output/NullOutputTest.php	NullOutputTest::testIsVeryVerbose	ported	crates/console/tests/string_input.rs::testIsVeryVerbose
-Tests/Output/NullOutputTest.php	NullOutputTest::testSetDecorated	ported	crates/console/tests/string_input.rs::testSetDecorated
-Tests/Output/NullOutputTest.php	NullOutputTest::testSetFormatter	ported	crates/console/tests/string_input.rs::testSetFormatter
-Tests/Output/NullOutputTest.php	NullOutputTest::testSetVerbosity	ported	crates/console/tests/string_input.rs::testSetVerbosity
-Tests/Output/NullOutputTest.php	NullOutputTest::testVerbosity	ported	crates/console/tests/string_input.rs::testVerbosity
-Tests/Output/OutputTest.php	OutputTest::testConstructor	ported	crates/console/tests/output.rs::testConstructor
-Tests/Output/OutputTest.php	OutputTest::testSetGetVerbosity	ported	crates/console/tests/output.rs::testSetGetVerbosity
-Tests/Output/OutputTest.php	OutputTest::testSetIsDecorated	ported	crates/console/tests/output.rs::testSetIsDecorated
-Tests/Output/OutputTest.php	OutputTest::testWriteAnArrayOfMessages	ported	crates/console/tests/output.rs::testWriteAnArrayOfMessages
-Tests/Output/OutputTest.php	OutputTest::testWriteAnIterableOfMessages	ported	crates/console/tests/output.rs::testWriteAnIterableOfMessages
-Tests/Output/OutputTest.php	OutputTest::testWriteDecoratedMessage	ported	crates/console/tests/output.rs::testWriteDecoratedMessage
-Tests/Output/OutputTest.php	OutputTest::testWriteRawMessage	ported	crates/console/tests/output.rs::testWriteRawMessage
-Tests/Output/OutputTest.php	OutputTest::testWriteWithDecorationTurnedOff	ported	crates/console/tests/output.rs::testWriteWithDecorationTurnedOff
-Tests/Output/OutputTest.php	OutputTest::testWriteWithInvalidStyle	ported	crates/console/tests/output.rs::testWriteWithInvalidStyle
-Tests/Output/OutputTest.php	OutputTest::testWriteWithVerbosityOption	ported	crates/console/tests/output.rs::testWriteWithVerbosityOption
-Tests/Output/OutputTest.php	OutputTest::testWriteWithVerbosityQuiet	ported	crates/console/tests/output.rs::testWriteWithVerbosityQuiet
-Tests/Output/StreamOutputTest.php	StreamOutputTest::testConstructor	ported	crates/console/tests/output.rs::testConstructor_StreamOutput
-Tests/Output/StreamOutputTest.php	StreamOutputTest::testDoWrite	ported	crates/console/tests/output.rs::testDoWrite
-Tests/Output/StreamOutputTest.php	StreamOutputTest::testDoWriteOnFailure	ported	crates/console/tests/output.rs::testDoWriteOnFailure
-Tests/Output/StreamOutputTest.php	StreamOutputTest::testGetStream	ported	crates/console/tests/output.rs::testGetStream
+Tests/Output/NullOutputTest.php	NullOutputTest::testIsDebug	ported	src/Symfony/Component/Console/tests/string_input.rs::testIsDebug
+Tests/Output/NullOutputTest.php	NullOutputTest::testIsQuiet	ported	src/Symfony/Component/Console/tests/string_input.rs::testIsQuiet
+Tests/Output/NullOutputTest.php	NullOutputTest::testIsSilent	ported	src/Symfony/Component/Console/tests/string_input.rs::testIsSilent
+Tests/Output/NullOutputTest.php	NullOutputTest::testIsVerbose	ported	src/Symfony/Component/Console/tests/string_input.rs::testIsVerbose
+Tests/Output/NullOutputTest.php	NullOutputTest::testIsVeryVerbose	ported	src/Symfony/Component/Console/tests/string_input.rs::testIsVeryVerbose
+Tests/Output/NullOutputTest.php	NullOutputTest::testSetDecorated	ported	src/Symfony/Component/Console/tests/string_input.rs::testSetDecorated
+Tests/Output/NullOutputTest.php	NullOutputTest::testSetFormatter	ported	src/Symfony/Component/Console/tests/string_input.rs::testSetFormatter
+Tests/Output/NullOutputTest.php	NullOutputTest::testSetVerbosity	ported	src/Symfony/Component/Console/tests/string_input.rs::testSetVerbosity
+Tests/Output/NullOutputTest.php	NullOutputTest::testVerbosity	ported	src/Symfony/Component/Console/tests/string_input.rs::testVerbosity
+Tests/Output/OutputTest.php	OutputTest::testConstructor	ported	src/Symfony/Component/Console/tests/output.rs::testConstructor
+Tests/Output/OutputTest.php	OutputTest::testSetGetVerbosity	ported	src/Symfony/Component/Console/tests/output.rs::testSetGetVerbosity
+Tests/Output/OutputTest.php	OutputTest::testSetIsDecorated	ported	src/Symfony/Component/Console/tests/output.rs::testSetIsDecorated
+Tests/Output/OutputTest.php	OutputTest::testWriteAnArrayOfMessages	ported	src/Symfony/Component/Console/tests/output.rs::testWriteAnArrayOfMessages
+Tests/Output/OutputTest.php	OutputTest::testWriteAnIterableOfMessages	ported	src/Symfony/Component/Console/tests/output.rs::testWriteAnIterableOfMessages
+Tests/Output/OutputTest.php	OutputTest::testWriteDecoratedMessage	ported	src/Symfony/Component/Console/tests/output.rs::testWriteDecoratedMessage
+Tests/Output/OutputTest.php	OutputTest::testWriteRawMessage	ported	src/Symfony/Component/Console/tests/output.rs::testWriteRawMessage
+Tests/Output/OutputTest.php	OutputTest::testWriteWithDecorationTurnedOff	ported	src/Symfony/Component/Console/tests/output.rs::testWriteWithDecorationTurnedOff
+Tests/Output/OutputTest.php	OutputTest::testWriteWithInvalidStyle	ported	src/Symfony/Component/Console/tests/output.rs::testWriteWithInvalidStyle
+Tests/Output/OutputTest.php	OutputTest::testWriteWithVerbosityOption	ported	src/Symfony/Component/Console/tests/output.rs::testWriteWithVerbosityOption
+Tests/Output/OutputTest.php	OutputTest::testWriteWithVerbosityQuiet	ported	src/Symfony/Component/Console/tests/output.rs::testWriteWithVerbosityQuiet
+Tests/Output/StreamOutputTest.php	StreamOutputTest::testConstructor	ported	src/Symfony/Component/Console/tests/output.rs::testConstructor_StreamOutput
+Tests/Output/StreamOutputTest.php	StreamOutputTest::testDoWrite	ported	src/Symfony/Component/Console/tests/output.rs::testDoWrite
+Tests/Output/StreamOutputTest.php	StreamOutputTest::testDoWriteOnFailure	ported	src/Symfony/Component/Console/tests/output.rs::testDoWriteOnFailure
+Tests/Output/StreamOutputTest.php	StreamOutputTest::testGetStream	ported	src/Symfony/Component/Console/tests/output.rs::testGetStream
 Tests/Output/StreamOutputTest.php	StreamOutputTest::testRawOutputPreservesNewlinesInContent	n/a: runs a PHP fixture script through symfony/process	
 Tests/Output/StreamOutputTest.php	StreamOutputTest::testStreamIsRequired	n/a: a non-stream argument is a type error at compile time in Rust	
 Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testNonTrimmable	pending	
@@ -1034,26 +1034,26 @@ Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoCallbacks
 Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoSignalsSignalsAreHandled	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskAndClearExpectFullSectionCleared	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskQuestionInSectionMatchesNonSectionOutput	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testBlockWithWindowsLineEndings	ported	crates/console/tests/symfony_style.rs::testBlockWithWindowsLineEndings
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testBlockWithWindowsLineEndings	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testBlockWithWindowsLineEndings
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithConsoleOutput	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithoutConsoleOutput	ported	crates/console/tests/symfony_style.rs::testCreateTableWithoutConsoleOutput
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithoutConsoleOutput	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testCreateTableWithoutConsoleOutput
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTree	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithArray	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithConsoleOutput	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithIterable	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testErrorWithMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyle	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable	ported	crates/console/tests/symfony_style.rs::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testInteractiveOutputs	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testMemoryConsumption	n/a: measures memory_get_usage(), which has no Rust equivalent	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputProgressIterate	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputs	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressIterateWithCustomFormat	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressStartWithCustomFormat	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockKeepsSpacePaddingWhenNotDecorated	ported	crates/console/tests/symfony_style.rs::testStyledBlockKeepsSpacePaddingWhenNotDecorated
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockUsesEchPaddingWhenDecorated	ported	crates/console/tests/symfony_style.rs::testStyledBlockUsesEchPaddingWhenDecorated
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockKeepsSpacePaddingWhenNotDecorated	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testStyledBlockKeepsSpacePaddingWhenNotDecorated
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockUsesEchPaddingWhenDecorated	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testStyledBlockUsesEchPaddingWhenDecorated
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testTree	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated	ported	crates/console/tests/symfony_style.rs::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated	ported	src/Symfony/Component/Console/tests/symfony_style.rs::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated
 Tests/Terminal/Image/ITerm2ProtocolTest.php	ITerm2ProtocolTest::testDecodeDetectsGifFormat	pending	
 Tests/Terminal/Image/ITerm2ProtocolTest.php	ITerm2ProtocolTest::testDecodeDetectsJpegFormat	pending	
 Tests/Terminal/Image/ITerm2ProtocolTest.php	ITerm2ProtocolTest::testDecodeDetectsPngFormat	pending	

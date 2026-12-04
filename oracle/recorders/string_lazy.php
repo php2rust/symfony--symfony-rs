@@ -1,6 +1,6 @@
 <?php
 // symfony/string's LazyString where LazyStringTest leaves it open
-// (scripts/record.sh string), for crates/string/tests/lazy_string_vectors.rs:
+// (scripts/record.sh string), for src/Symfony/Component/String/tests/lazy_string_vectors.rs:
 // what each kind of return value becomes, the TypeError texts with each
 // kind of callable's name, retries after a throw, memoization, the
 // fromCallable() argument check, resolve() and isStringable() on every
