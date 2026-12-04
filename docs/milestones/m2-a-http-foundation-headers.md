@@ -10,9 +10,9 @@ does not touch these files (decision 16's move is a separate stage).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Cookie.php` | `crates/http-foundation/src/cookie.rs` | CookieTest: 53 of 53 |
-| `HeaderBag.php`, `ResponseHeaderBag.php` (no `makeDisposition()`) | `crates/http-foundation/src/header_bag.rs` | HeaderBagTest 20 of 20, ResponseHeaderBagTest 19 of 19 |
-| `ServerBag.php` | `crates/http-foundation/src/server_bag.rs` | ServerBagTest: 14 of 14 |
+| `Cookie.php` | `src/Symfony/Component/HttpFoundation/src/cookie.rs` | CookieTest: 53 of 53 |
+| `HeaderBag.php`, `ResponseHeaderBag.php` (no `makeDisposition()`) | `src/Symfony/Component/HttpFoundation/src/header_bag.rs` | HeaderBagTest 20 of 20, ResponseHeaderBagTest 19 of 19 |
+| `ServerBag.php` | `src/Symfony/Component/HttpFoundation/src/server_bag.rs` | ServerBagTest: 14 of 14 |
 
 PHP built-ins they call, added to `php-value` (written from the PHP manual
 and recorded answers, no PHP source, decision 8):

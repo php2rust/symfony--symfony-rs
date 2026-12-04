@@ -1,6 +1,6 @@
 <?php
 // IpUtils answers for what its tests leave open, for
-// crates/http-foundation/tests/data/ip_utils.json (scripts/record.sh
+// src/Symfony/Component/HttpFoundation/tests/data/ip_utils.json (scripts/record.sh
 // http-foundation): the PHP built-ins it calls (filter_var() with
 // FILTER_VALIDATE_IP, inet_pton(), inet_ntop(), ip2long()) over a string
 // corpus, then checkIp4(), checkIp6(), checkIp(), anonymize() and

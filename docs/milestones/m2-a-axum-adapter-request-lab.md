@@ -15,9 +15,9 @@ ported kernel. The converter fixture still uses `Kernel<C>`; it moves next.
 
 | PHP file / behaviour | Rust | Upstream tests |
 |---|---|---|
-| symfony/runtime `Runner/Symfony/HttpKernelRunner.php` (v8.1.9) | `crates/runtime/src/http_kernel_runner.rs` | none covers it (the runtime's 19 PHPUnit tests are for `SymfonyRuntime` and the FrankenPHP runner: pending) |
-| nginx's `fastcgi_params` and Symfony's documented location; the response nginx makes of PHP-FPM's | `crates/runtime/src/server.rs` (Upstream: none) | — |
-| PHP-FPM: superglobals, uploads, `request_parse_body()`, `header()` and output | `crates/http-foundation/src/sapi.rs` (Upstream: none) | RequestFunctionalTest 2 of 2; ResponseFunctionalTest `testCookie` 5 of its 6 fixtures (row pending) |
+| symfony/runtime `Runner/Symfony/HttpKernelRunner.php` (v8.1.9) | `src/Symfony/Component/Runtime/src/http_kernel_runner.rs` | none covers it (the runtime's 19 PHPUnit tests are for `SymfonyRuntime` and the FrankenPHP runner: pending) |
+| nginx's `fastcgi_params` and Symfony's documented location; the response nginx makes of PHP-FPM's | `src/Symfony/Component/Runtime/src/server.rs` (Upstream: none) | — |
+| PHP-FPM: superglobals, uploads, `request_parse_body()`, `header()` and output | `src/Symfony/Component/HttpFoundation/src/sapi.rs` (Upstream: none) | RequestFunctionalTest 2 of 2; ResponseFunctionalTest `testCookie` 5 of its 6 fixtures (row pending) |
 | request-lab | `examples/request-lab/src/lib.rs` | its 4 HTTP tests, unchanged |
 
 ## Prior art and choice
@@ -123,10 +123,10 @@ location does; it is a 404 again, as before.
 
 | What | Cases | Result |
 |---|---|---|
-| FastCGI requests (`crates/http-foundation/tests/data/sapi.json`, `oracle/recorders/runtime_fpm.php` with `runtime_fpm_index.php`) | 115: methods, query strings (incl. `max_input_vars`), cookies, headers, 13 `Authorization` forms, environment overrides, `PATH_INFO`, forms and JSON, multipart with files of every outcome and 18 odd field names, bodies past and at `post_max_size`, PUT/PATCH/DELETE/QUERY bodies | `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `$_REQUEST`, `$_FILES`, uploaded file contents, `php://input` and `request_parse_body()` all match |
+| FastCGI requests (`src/Symfony/Component/HttpFoundation/tests/data/sapi.json`, `oracle/recorders/runtime_fpm.php` with `runtime_fpm_index.php`) | 115: methods, query strings (incl. `max_input_vars`), cookies, headers, 13 `Authorization` forms, environment overrides, `PATH_INFO`, forms and JSON, multipart with files of every outcome and 18 odd field names, bodies past and at `post_max_size`, PUT/PATCH/DELETE/QUERY bodies | `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `$_REQUEST`, `$_FILES`, uploaded file contents, `php://input` and `request_parse_body()` all match |
 | Output scripts (same file) | 946: 173 named for GET and HEAD (status lines, content types, bad lines, removals, cookies, `Response::send()` shapes) and 600 generated | every CGI response byte for byte, every answer, warning (without "output started at"), `headers_list()` and final status match |
 | RequestFunctionalTest, ResponseFunctionalTest | 2 tests (3 methods each); 5 cookie fixtures against upstream's `.expected` | pass |
-| HttpKernelRunner and the adapter (`crates/runtime/tests/server.rs`) | parameters, responses, early response before `terminate()`, a 500, refused paths, 413, upload cleanup, each SAPI's finish | pass |
+| HttpKernelRunner and the adapter (`src/Symfony/Component/Runtime/tests/server.rs`) | parameters, responses, early response before `terminate()`, a 500, refused paths, 413, upload cleanup, each SAPI's finish | pass |
 
 The FPM image is `php:8.4.27-fpm-bookworm` (the CLI oracle's version and
 libc), no php.ini, `display_errors` off; the recorder is its own FastCGI

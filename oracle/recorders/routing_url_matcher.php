@@ -1,6 +1,6 @@
 <?php
 // UrlMatcher::match() and RedirectableUrlMatcher::match() answers for what
-// their tests leave open, for crates/routing/tests/data/url_matcher.json
+// their tests leave open, for src/Symfony/Component/Routing/tests/data/url_matcher.json
 // (scripts/record.sh routing-url-matcher): generated collections (static
 // segments, variables with inline requirements, defaults and mappings,
 // important and adjacent variables, trailing slashes, UTF-8 routes, hosts

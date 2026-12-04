@@ -1,6 +1,6 @@
 <?php
 // CompiledUrlGeneratorDumper and CompiledUrlGenerator answers for
-// crates/routing/tests/data/compiled_url_generator.json (scripts/record.sh
+// src/Symfony/Component/Routing/tests/data/compiled_url_generator.json (scripts/record.sh
 // routing-compiled-url-generator): generated collections of routes
 // (inline settings, defaults, requirements, hosts, schemes, localized
 // variants) and aliases (chains, cycles, missing targets, deprecations,

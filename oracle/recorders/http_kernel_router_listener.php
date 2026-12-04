@@ -1,5 +1,5 @@
 <?php
-// RouterListener answers for crates/http-kernel/tests/data/router_listener.json
+// RouterListener answers for src/Symfony/Component/HttpKernel/tests/data/router_listener.json
 // (scripts/record.sh http-kernel-router-listener): 2,000 seeded scripts. Each
 // builds a RouterListener on a UrlMatcherInterface, a RequestMatcherInterface
 // or a matcher that is both (with or without its own RequestContext), then

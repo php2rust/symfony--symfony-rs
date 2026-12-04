@@ -1,6 +1,6 @@
 <?php
 // What Symfony\Component\Translation\Loader\QtFileLoader and the DOMXPath
-// evaluate() calls it makes answer, for crates/translation/tests/data/qt.json
+// evaluate() calls it makes answer, for src/Symfony/Component/Translation/tests/data/qt.json
 // (scripts/record.sh translation-qt).
 //
 // Recorded beyond QtFileLoaderTest:

@@ -1,6 +1,6 @@
 <?php
 // ParameterBag and InputBag answers for what their tests leave open, for
-// crates/http-foundation/tests/data/bags.json (scripts/record.sh
+// src/Symfony/Component/HttpFoundation/tests/data/bags.json (scripts/record.sh
 // http-foundation). Each case is [bag class, method, stored value,
 // arguments, outcome, notices]; the stored value sits under the key 'k'
 // and the call asks for 'k' (or 'missing' when the case says so).

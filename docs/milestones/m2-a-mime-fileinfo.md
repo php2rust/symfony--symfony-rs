@@ -16,8 +16,8 @@ Upstream symfony/mime at the demo's lock (v8.1.10,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `FileinfoMimeTypeGuesser.php` | `crates/mime/src/fileinfo_mime_type_guesser.rs` | FileinfoMimeTypeGuesserTest 8 of 8 |
-| `MimeTypes.php` (constructor) | `crates/mime/src/mime_types.rs` | MimeTypesTest 13 of 13, unchanged |
+| `FileinfoMimeTypeGuesser.php` | `src/Symfony/Component/Mime/src/fileinfo_mime_type_guesser.rs` | FileinfoMimeTypeGuesserTest 8 of 8 |
+| `MimeTypes.php` (constructor) | `src/Symfony/Component/Mime/src/mime_types.rs` | MimeTypesTest 13 of 13, unchanged |
 
 `MimeTypes::new()` now registers `FileinfoMimeTypeGuesser` after
 `FileBinaryMimeTypeGuesser`, as upstream, so it is asked first.
@@ -52,15 +52,15 @@ pinned with `=`, because a new rule set changes answers.
 `oracle/recorders/mime_fileinfo.php` (`scripts/record.sh mime-fileinfo`)
 runs upstream's own `FileinfoMimeTypeGuesser` on:
 
-- the 124 files of `crates/mime/tests/fixtures/fileinfo`: 71 test files of
+- the 124 files of `src/Symfony/Component/Mime/tests/fixtures/fileinfo`: 71 test files of
   the `file` project at FILE5_45 (BSD licence,
-  `crates/mime/tests/fixtures/fileinfo-COPYING`) and 53 small files of
+  `src/Symfony/Component/Mime/tests/fixtures/fileinfo-COPYING`) and 53 small files of
   common types written for this crate;
 - the 12,843 files of `upstream/symfony` (the pinned checkouts).
 
-`crates/mime/tests/fileinfo_recorded.rs` compares the port with each
+`src/Symfony/Component/Mime/tests/fileinfo_recorded.rs` compares the port with each
 answer. 107 samples and 12,525 upstream files match. The 335 others are
-listed in `crates/mime/tests/data/fileinfo_differences.tsv`, and the test
+listed in `src/Symfony/Component/Mime/tests/data/fileinfo_differences.tsv`, and the test
 fails when a file differs that is not listed, or a listed file no longer
 gives the listed answer. The largest groups:
 

@@ -15,10 +15,10 @@ Upstream symfony/routing and symfony/http-foundation at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `RequestContext.php` (`fromRequest()`) | `crates/routing/src/request_context.rs` | RequestContextTest 17 of 18 (1 `n/a`) |
-| `Matcher/UrlMatcher.php` (`matchRequest()`), `Matcher/RequestMatcherInterface.php` | `crates/routing/src/url_matcher.rs` | UrlMatcherTest 85 of 91 |
-| `Matcher/RedirectableUrlMatcher.php` (inherits `matchRequest()`) | `crates/routing/src/redirectable_url_matcher.rs` | RedirectableUrlMatcherTest 98 of 104 |
-| `Request.php` (`getPort()`, a fix) | `crates/http-foundation/src/request.rs` | covered by the recorded vectors below |
+| `RequestContext.php` (`fromRequest()`) | `src/Symfony/Component/Routing/src/request_context.rs` | RequestContextTest 17 of 18 (1 `n/a`) |
+| `Matcher/UrlMatcher.php` (`matchRequest()`), `Matcher/RequestMatcherInterface.php` | `src/Symfony/Component/Routing/src/url_matcher.rs` | UrlMatcherTest 85 of 91 |
+| `Matcher/RedirectableUrlMatcher.php` (inherits `matchRequest()`) | `src/Symfony/Component/Routing/src/redirectable_url_matcher.rs` | RedirectableUrlMatcherTest 98 of 104 |
+| `Request.php` (`getPort()`, a fix) | `src/Symfony/Component/HttpFoundation/src/request.rs` | covered by the recorded vectors below |
 
 Newly ported tests: `testFromRequest`, and
 `testMatchRequestHonorsTheRequestsMethodOverTheStaticContext` and
@@ -82,8 +82,8 @@ byte for byte as before.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | RequestContextTest 17 of 18, UrlMatcherTest 85 of 91, RedirectableUrlMatcherTest 98 of 104 | all pass |
-| `fromRequest()`, `matchRequest()` on both matchers, and the matchers' contexts afterwards (`crates/routing/tests/data/from_request.json`, `oracle/recorders/routing_from_request.php`) | The 3,538 requests of http-foundation's `request.json` that `create()` accepts, replayed under their trusted-proxy and trusted-host configuration, from three starting contexts. Plus 304 requests whose `SERVER_PORT` (19 values) and `QUERY_STRING` (8 values) are of every type, with and without HTTPS. 3,842 requests, 15,368 answers (contexts and attributes compared with `===`; exceptions by class and message) | all match |
-| `getPort()` of typed `SERVER_PORT` values (`crates/http-foundation/tests/data/request.json`, `ports`) | 23 | all match |
+| `fromRequest()`, `matchRequest()` on both matchers, and the matchers' contexts afterwards (`src/Symfony/Component/Routing/tests/data/from_request.json`, `oracle/recorders/routing_from_request.php`) | The 3,538 requests of http-foundation's `request.json` that `create()` accepts, replayed under their trusted-proxy and trusted-host configuration, from three starting contexts. Plus 304 requests whose `SERVER_PORT` (19 values) and `QUERY_STRING` (8 values) are of every type, with and without HTTPS. 3,842 requests, 15,368 answers (contexts and attributes compared with `===`; exceptions by class and message) | all match |
+| `getPort()` of typed `SERVER_PORT` values (`src/Symfony/Component/HttpFoundation/tests/data/request.json`, `ports`) | 23 | all match |
 
 Mutation checks:
 - `getPort()` returning `SERVER_PORT` unchanged (the stage 5 code) fails

@@ -1,6 +1,6 @@
 <?php
 // HeaderBag and ResponseHeaderBag answers for what their tests leave open,
-// for crates/http-foundation/tests/data/header_bags.json (scripts/record.sh
+// for src/Symfony/Component/HttpFoundation/tests/data/header_bags.json (scripts/record.sh
 // http-foundation): 400 seeded scripts of set/remove/replace/directive/
 // cookie calls, each followed by the bag's all(), keys(), string form,
 // allPreserveCase() (responses) and Cache-Control readers. The clock is

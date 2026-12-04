@@ -1,5 +1,5 @@
 <?php
-// ResponseListener answers for crates/http-kernel/tests/data/response_listener.json
+// ResponseListener answers for src/Symfony/Component/HttpKernel/tests/data/response_listener.json
 // (scripts/record.sh http-kernel-response-listener): 1,500 seeded scripts.
 // Each builds a ResponseListener (a charset, with or without the
 // Content-Language header), a request (URI, method, SERVER_PROTOCOL, a

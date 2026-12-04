@@ -15,9 +15,9 @@ Upstream symfony/http-foundation at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Response.php` | `crates/http-foundation/src/response.rs` | ResponseTest 80 of 81 (1 `n/a`), including ResponseTestCase's test |
+| `Response.php` | `src/Symfony/Component/HttpFoundation/src/response.rs` | ResponseTest 80 of 81 (1 `n/a`), including ResponseTestCase's test |
 | `ResponseHeaderBag.php` (`getCookies()` handing out its objects) | `header_bag.rs`, `cookies_mut()` | covered by `prepare()`'s secure cookies |
-| (PHP's output functions) | `crates/http-foundation/src/php.rs`, `Output` | covered by the recorded calls |
+| (PHP's output functions) | `src/Symfony/Component/HttpFoundation/src/php.rs`, `Output` | covered by the recorded calls |
 
 Not ported here:
 - `ResponseFunctionalTest::testCookie` stays `pending`. It compares what
@@ -83,7 +83,7 @@ rules (Express's, RFC 7234's) and none of `setCache()`, `prepare()` or
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | ResponseTest 80 of 81 (ResponseTestCase's included); `testReasonPhraseDefaultsAgainstIana` on upstream's IANA fixture | all pass |
-| Call scripts (`crates/http-foundation/tests/data/response.json`, `oracle/recorders/http_foundation_response.php`) | 1,200 seeded scripts: construction (32 fail as in PHP), 6,491 calls with the process calls each made, 26,864 reader answers; 33,387 answers in all. `===` for values, class and message for exceptions | all match, except the two scripts stopped at the listed refusal |
+| Call scripts (`src/Symfony/Component/HttpFoundation/tests/data/response.json`, `oracle/recorders/http_foundation_response.php`) | 1,200 seeded scripts: construction (32 fail as in PHP), 6,491 calls with the process calls each made, 26,864 reader answers; 33,387 answers in all. `===` for values, class and message for exceptions | all match, except the two scripts stopped at the listed refusal |
 | `closeOutputBuffers()` | 300 scripted `ob_get_status()` answers (flags, `del`, levels, negative targets) | all match |
 | `prepare()`'s protocol comparisons | 11 versions × 11 typed `SERVER_PROTOCOL` values | all match |
 | php-value dates (`crates/php-value/tests/dates.rs`) | the existing 173 + 209 answers | all match |

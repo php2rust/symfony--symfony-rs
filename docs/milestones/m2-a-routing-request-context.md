@@ -15,8 +15,8 @@ Upstream symfony/routing at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `RequestContext.php` (without `fromRequest()`) | `crates/routing/src/request_context.rs` | RequestContextTest 16 of 18: `testConstructParametersBcLayer` `n/a` (a PHP subclass calling `setParameters()` before the parent constructor), `testFromRequest` pending (needs HttpFoundation's Request) |
-| `Exception/*.php` (all 11) | `crates/routing/src/exception.rs` | none upstream |
+| `RequestContext.php` (without `fromRequest()`) | `src/Symfony/Component/Routing/src/request_context.rs` | RequestContextTest 16 of 18: `testConstructParametersBcLayer` `n/a` (a PHP subclass calling `setParameters()` before the parent constructor), `testFromRequest` pending (needs HttpFoundation's Request) |
+| `Exception/*.php` (all 11) | `src/Symfony/Component/Routing/src/exception.rs` | none upstream |
 
 `php-value` gains `url::parse_url()` (`Url`, `Url::to_array()`), written
 from the PHP manual and recorded answers (no PHP source, decision 8).
@@ -58,7 +58,7 @@ rule on purpose fails the replay.
 |---|---|---|
 | Upstream tests | RequestContextTest 16 ported, 1 `n/a`, 1 pending | all pass |
 | `parse_url()` (`crates/php-value/tests/data/parse_url.json`, `oracle/recorders/php_value_parse_url.php`) | 119 hand-picked, 6,000 generated strings over its special characters, 6,000 generated scheme/authority/path/query/fragment combinations | all match |
-| `fromUri()` (`crates/routing/tests/data/request_context.json`, `oracle/recorders/routing_request_context.php`) | 3,000 generated URIs (both scheme cases, ports, backslashes before and after `?`/`#`, control bytes and spaces at the ends) with varied default hosts, schemes and ports; 10 `setBaseUrl()` | all match |
+| `fromUri()` (`src/Symfony/Component/Routing/tests/data/request_context.json`, `oracle/recorders/routing_request_context.php`) | 3,000 generated URIs (both scheme cases, ports, backslashes before and after `?`/`#`, control bytes and spaces at the ends) with varied default hosts, schemes and ports; 10 `setBaseUrl()` | all match |
 
 ## Checks
 

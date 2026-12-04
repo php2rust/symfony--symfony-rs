@@ -1,6 +1,6 @@
 <?php
 // Session handler answers for what their tests leave open, for
-// crates/http-foundation/tests/data/session_handlers.json
+// src/Symfony/Component/HttpFoundation/tests/data/session_handlers.json
 // (scripts/record.sh http-foundation-session-handlers): 1,200 seeded
 // scripts and the marshaller and constructor cases.
 //

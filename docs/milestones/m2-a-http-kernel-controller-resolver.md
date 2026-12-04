@@ -14,7 +14,7 @@ Upstream symfony/http-kernel at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Controller/ControllerResolver.php`, `Attribute/AsController.php` | `crates/http-kernel/src/controller_resolver.rs` | ControllerResolverTest 15 of 15 |
+| `Controller/ControllerResolver.php`, `Attribute/AsController.php` | `src/Symfony/Component/HttpKernel/src/controller_resolver.rs` | ControllerResolverTest 15 of 15 |
 
 Pending: ContainerControllerResolverTest (21 tests). It needs a service
 container, which is not ported.
@@ -75,7 +75,7 @@ these files records how the PHP program is declared.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | ControllerResolverTest 15 | all pass |
-| Scripts (`crates/http-kernel/tests/data/controller_resolver.json`, `oracle/recorders/http_kernel_controller_resolver.php`) | 4,000 seeded programs, described below | all match |
+| Scripts (`src/Symfony/Component/HttpKernel/tests/data/controller_resolver.json`, `oracle/recorders/http_kernel_controller_resolver.php`) | 4,000 seeded programs, described below | all match |
 
 In each script PHP declares a generated program in its own namespace. The
 program is written to a file and required, so anonymous class names are

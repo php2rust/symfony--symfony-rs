@@ -1,6 +1,6 @@
 <?php
 // UploadedFile and FileBag answers for what UploadedFileTest, FileTest and
-// FileBagTest leave open, for crates/http-foundation/tests/data/files.json
+// FileBagTest leave open, for src/Symfony/Component/HttpFoundation/tests/data/files.json
 // (scripts/record.sh http-foundation-files):
 //
 // - parse_filesize: UploadedFile::parseFilesize() (private) on ini texts;
@@ -27,7 +27,7 @@ require __DIR__.'/lib/typed.php';
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\FileBag;
 
-const FIX = '/work/crates/http-foundation/tests/fixtures/file';
+const FIX = '/work/src/Symfony/Component/HttpFoundation/tests/fixtures/file';
 
 if (($argv[1] ?? '') === 'max') {
     // child process: one ini pair

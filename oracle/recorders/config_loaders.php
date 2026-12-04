@@ -1,7 +1,7 @@
 <?php
 // What Symfony Config's FileLocator, LoaderLoadException, GlobResource,
 // DirectoryResource and FileLoader answer, for
-// crates/config/tests/data/loaders.json (scripts/record.sh config-loaders).
+// src/Symfony/Component/Config/tests/data/loaders.json (scripts/record.sh config-loaders).
 //
 // Recorded beyond the upstream tests:
 // - parse_url($name, PHP_URL_SCHEME) and FileLocator::isAbsolutePath() over
@@ -16,7 +16,7 @@
 //   without; its serialized hash; DirectoryResource::__toString();
 // - FileLoader::import() with globs, exclusions, ignoreErrors and types.
 //
-// Paths: the fixtures (crates/config/tests/fixtures) are copied to $root;
+// Paths: the fixtures (src/Symfony/Component/Config/tests/fixtures) are copied to $root;
 // every path in the output has $root replaced by "{root}".
 
 require '/demo/vendor/autoload.php';
@@ -45,7 +45,7 @@ function copy_tree(string $from, string $to): void
 }
 
 @mkdir('/tmp/loaders');
-copy_tree('/work/crates/config/tests/fixtures', '/tmp/loaders/Fixtures');
+copy_tree('/work/src/Symfony/Component/Config/tests/fixtures', '/tmp/loaders/Fixtures');
 $root = realpath('/tmp/loaders/Fixtures');
 chdir('/tmp/loaders');
 

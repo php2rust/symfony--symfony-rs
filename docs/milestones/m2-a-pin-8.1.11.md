@@ -47,7 +47,7 @@ options-resolver, yaml): outside this move.
 
 ## Ported at v8.1.11
 
-- `IpUtils.php` (`crates/http-foundation/src/ip_utils.rs`): IpUtilsTest
+- `IpUtils.php` (`src/Symfony/Component/HttpFoundation/src/ip_utils.rs`): IpUtilsTest
   18 of 19; `testAnIpv6WithOptionDisabledIpv6` is `n/a` (IPv6 is always
   available; PHP skips it too unless built with `disable-ipv6`).
 - `HeaderUtils::makeDisposition()`: HeaderUtilsTest's three

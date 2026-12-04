@@ -14,7 +14,7 @@ Upstream symfony/routing at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Generator/UrlGenerator.php`, `Generator/UrlGeneratorInterface.php`, `Generator/ConfigurableRequirementsInterface.php` | `crates/routing/src/url_generator.rs` | UrlGeneratorTest 91 of 91 |
+| `Generator/UrlGenerator.php`, `Generator/UrlGeneratorInterface.php`, `Generator/ConfigurableRequirementsInterface.php` | `src/Symfony/Component/Routing/src/url_generator.rs` | UrlGeneratorTest 91 of 91 |
 
 `php-value` gains `compare::loose_equals()` (PHP's `==`, which
 `doGenerate()` uses through `array_udiff_assoc()` to drop query
@@ -68,7 +68,7 @@ since the full upstream tests now live in `tests/url_generator_test.rs`.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | UrlGeneratorTest 91 of 91 (data providers run as loops) | all pass |
-| `generate()` (`crates/routing/tests/data/url_generator.json`, `oracle/recorders/routing_url_generator.php`) | 3,000 generated collections (inline settings, defaults of every type, requirements with look-arounds and alternations, hosts, schemes, localized variants and aliases), contexts, strictness and default locales, one call each: 1,139 URLs (69 through the logger), the rest exceptions of 7 classes, compared by class and message | all match |
+| `generate()` (`src/Symfony/Component/Routing/tests/data/url_generator.json`, `oracle/recorders/routing_url_generator.php`) | 3,000 generated collections (inline settings, defaults of every type, requirements with look-arounds and alternations, hosts, schemes, localized variants and aliases), contexts, strictness and default locales, one call each: 1,139 URLs (69 through the logger), the rest exceptions of 7 classes, compared by class and message | all match |
 | `getRelativePath()` (same file) | 2,000 generated path pairs | all match |
 | `==` (`crates/php-value/tests/data/loose_equals.json`, `oracle/recorders/php_value_loose_equals.php`) | 8,649 ordered pairs of 93 values | all match |
 | `http_build_query()` (`crates/php-value/tests/data/http_build_query.json`, `oracle/recorders/php_value_http_build_query.php`) | 511 arrays, both encodings | all match |

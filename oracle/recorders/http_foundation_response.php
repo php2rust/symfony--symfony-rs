@@ -1,6 +1,6 @@
 <?php
 // Response answers for what ResponseTest leaves open, for
-// crates/http-foundation/tests/data/response.json (scripts/record.sh
+// src/Symfony/Component/HttpFoundation/tests/data/response.json (scripts/record.sh
 // http-foundation-response): 1,200 seeded scripts of constructor, status,
 // content, header, cache, date, ETag, Vary, setCache(), prepare(),
 // isNotModified() and send calls, each call's result and the process

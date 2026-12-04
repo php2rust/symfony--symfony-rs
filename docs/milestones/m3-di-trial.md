@@ -11,7 +11,7 @@ Code: [spikes/di-trial/](../../spikes/di-trial/README.md). This trial
 marks nothing complete.
 
 **November 26:** the trial compiler is now the workspace crate
-[crates/di-emitter](../../crates/di-emitter/README.md)
+[tools/di-emitter](../../tools/di-emitter/README.md)
 (`symfony-di-emitter`; `spikes/di-trial/compiler` is gone). It also reads
 a compiled Rust `ContainerBuilder` directly, and tests show the same graph
 and the same emitted Rust as for that container's `XmlDumper` file. This

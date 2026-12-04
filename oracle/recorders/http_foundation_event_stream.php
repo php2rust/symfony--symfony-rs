@@ -1,6 +1,6 @@
 <?php
 // EventStreamResponse and ServerEvent answers for what their tests leave
-// open, for crates/http-foundation/tests/data/event_stream.json
+// open, for src/Symfony/Component/HttpFoundation/tests/data/event_stream.json
 // (scripts/record.sh http-foundation-event-stream): 1,200 seeded scripts.
 // Each builds an EventStreamResponse from headers (keys in any case), a
 // retry, and a callback that yields events, sends them itself with

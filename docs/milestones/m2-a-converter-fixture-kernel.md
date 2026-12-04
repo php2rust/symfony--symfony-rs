@@ -17,8 +17,8 @@ fixture onto `symfony-runtime`'s front controller and the ported
 
 | PHP file / behaviour | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-kernel `EventListener/ResponseListener.php` (v8.1.11) | `crates/http-kernel/src/response_listener.rs` | ResponseListenerTest 7 of 7 |
-| symfony/http-kernel `Controller/ContainerControllerResolver.php` | `crates/http-kernel/src/container_controller_resolver.rs` | ContainerControllerResolverTest 21 of 21 (6 own, 15 inherited) |
+| symfony/http-kernel `EventListener/ResponseListener.php` (v8.1.11) | `src/Symfony/Component/HttpKernel/src/response_listener.rs` | ResponseListenerTest 7 of 7 |
+| symfony/http-kernel `Controller/ContainerControllerResolver.php` | `src/Symfony/Component/HttpKernel/src/container_controller_resolver.rs` | ContainerControllerResolverTest 21 of 21 (6 own, 15 inherited) |
 | psr/container 2.0.2 (`ContainerInterface.php` and the two exception interfaces) | `crates/psr-container` (new) | none upstream |
 | `$this` in a declared method's body | `Method::with_this` in `controller_resolver.rs` (Upstream: the resolver's) | `tests/controller_resolver_this.rs` (5, not upstream) |
 | `$this->context` in `redirect()` | `RedirectableUrlMatcherInterface::redirect_in` | `tests/redirect_in.rs` (3, not upstream) |

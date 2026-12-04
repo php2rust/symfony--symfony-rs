@@ -1,6 +1,6 @@
 <?php
 // symfony/password-hasher and the PHP functions it calls, as vectors for
-// crates/password-hasher/tests/data/php.json (scripts/record.sh
+// src/Symfony/Component/PasswordHasher/tests/data/php.json (scripts/record.sh
 // password-hasher). Loads the pinned upstream/symfony/password-hasher
 // checkout only (no Security Core class is needed), so it runs on the
 // official php:8.4.27-cli-bookworm image, the oracle image's base, which
@@ -11,7 +11,7 @@
 // password_hash() and sodium_crypto_pwhash_str() salt at random, so the
 // "made" hashes change on each recording; tests only verify them.
 //
-// When crates/password-hasher/tests/data/rust_hashes.json exists (written
+// When src/Symfony/Component/PasswordHasher/tests/data/rust_hashes.json exists (written
 // by `cargo test -p symfony-password-hasher --test integration --
 // --ignored php::write_rust_hashes`), PHP verifies those hashes too ("rust_hashes").
 
@@ -379,7 +379,7 @@ foreach ([
 }
 
 // Hashes made by the Rust port, verified here
-$rustFile = '/work/crates/password-hasher/tests/data/rust_hashes.json';
+$rustFile = '/work/src/Symfony/Component/PasswordHasher/tests/data/rust_hashes.json';
 if (is_file($rustFile)) {
     foreach (json_decode(file_get_contents($rustFile), true) as $r) {
         $r['php_native_verify'] = (new NativePasswordHasher())->verify($r['hash'], $r['password']);

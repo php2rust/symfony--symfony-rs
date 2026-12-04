@@ -1,6 +1,6 @@
 <?php
 // What Symfony\Component\Translation\Loader\XliffFileLoader and
-// Util\XliffUtils answer, for crates/translation/tests/data/xliff.json
+// Util\XliffUtils answer, for src/Symfony/Component/Translation/tests/data/xliff.json
 // (scripts/record.sh translation-xliff).
 //
 // Recorded beyond XliffFileLoaderTest and XliffUtilsTest:

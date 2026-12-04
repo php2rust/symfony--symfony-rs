@@ -15,8 +15,8 @@ Upstream symfony/http-kernel at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `EventListener/RouterListener.php` | `crates/http-kernel/src/router_listener.rs` | RouterListenerTest 10 of 11 (1 pending) |
-| `Resources/welcome.html.php` | `crates/http-kernel/resources/welcome.html`, rendered in the oracle | `testNoRoutingConfigurationResponse` |
+| `EventListener/RouterListener.php` | `src/Symfony/Component/HttpKernel/src/router_listener.rs` | RouterListenerTest 10 of 11 (1 pending) |
+| `Resources/welcome.html.php` | `src/Symfony/Component/HttpKernel/resources/welcome.html`, rendered in the oracle | `testNoRoutingConfigurationResponse` |
 
 Pending: `testWithBadRequest`, which needs ValidateRequestListener and
 ErrorListener.
@@ -85,7 +85,7 @@ package's checkout is not at its pinned commit.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | RouterListenerTest 10 of 11 | all pass |
-| Scripts (`crates/http-kernel/tests/data/router_listener.json`, `oracle/recorders/http_kernel_router_listener.php`) | 2,000 seeded scripts, described below | all match |
+| Scripts (`src/Symfony/Component/HttpKernel/tests/data/router_listener.json`, `oracle/recorders/http_kernel_router_listener.php`) | 2,000 seeded scripts, described below | all match |
 
 Each script builds a listener on one of three matchers: a URL matcher, a
 request matcher, or one that is both, with or without its own context. It

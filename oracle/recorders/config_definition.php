@@ -3,7 +3,7 @@
 // built-ins the port writes from documentation (scripts/record.sh config).
 // Each case is [op, args, outcome]: args and outcome are typed values
 // (lib/typed.php), the outcome being the result or ["throws", class,
-// message]. crates/config/tests/recorded.rs replays them.
+// message]. src/Symfony/Component/Config/tests/recorded.rs replays them.
 
 namespace Oracle\Config;
 

@@ -9,8 +9,8 @@ new; `streamed_response`, `response`, `php`), `symfony-runtime`
 
 | PHP file / behaviour | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-foundation `EventStreamResponse.php` (v8.1.11) | `crates/http-foundation/src/event_stream_response.rs` | EventStreamResponseTest 14 of 14 |
-| `ServerEvent.php` | `crates/http-foundation/src/server_event.rs` | through EventStreamResponseTest |
+| symfony/http-foundation `EventStreamResponse.php` (v8.1.11) | `src/Symfony/Component/HttpFoundation/src/event_stream_response.rs` | EventStreamResponseTest 14 of 14 |
+| `ServerEvent.php` | `src/Symfony/Component/HttpFoundation/src/server_event.rs` | through EventStreamResponseTest |
 | `connection_aborted()` | `php::Output::connection_aborted`, set by the front controller when the client is gone | `tests/server.rs` |
 
 `StreamedJsonResponse.php` is left for its own stage. It walks PHP data
