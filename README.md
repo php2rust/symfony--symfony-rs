@@ -202,11 +202,12 @@ names it, so the share is an upper bound; the test manifests show what is
 still open.
 
 Class snapshot, December 3, 2026 (code lines of mapped files; later
-changes are authoritative in `parity/classes/`): 50,626 of 221,712 code
-lines (22.8%) outside `Resources/data/`, which holds generated tables
-(mostly symfony/intl's ICU data); 53,314 of 616,443 (8.6%) with them.
+changes are authoritative in `parity/classes/`): 50,626 of 210,385 code
+lines (24.1%) outside `Resources/data/`, which holds generated tables
+(mostly symfony/intl's ICU data); 53,314 of 605,116 (8.8%) with them.
 Every package with a class manifest here is now a Symfony package: the
-Doctrine, Twig and PSR packages are tracked in their own repositories.
+Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
+their own repositories.
 
 Manifest snapshot, December 3, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
@@ -245,7 +246,6 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
 | symfony/monolog-bridge | 75 | 0 | 0 | 75 |
-| symfony/monolog-bundle | 108 | 0 | 0 | 108 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
 | symfony/process | 168 | 0 | 0 | 168 |
@@ -258,7 +258,6 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-csrf | 109 | 0 | 0 | 109 |
 | symfony/security-http | 503 | 0 | 0 | 503 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
-| symfony/stimulus-bundle | 36 | 0 | 0 | 36 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
@@ -266,15 +265,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 0 | 0 | 2,021 |
 | symfony/twig-bundle | 43 | 0 | 0 | 43 |
 | symfony/type-info | 175 | 0 | 0 | 175 |
-| symfony/ux-icons | 109 | 0 | 0 | 109 |
-| symfony/ux-live-component | 258 | 0 | 0 | 258 |
-| symfony/ux-twig-component | 212 | 0 | 0 | 212 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
 | symfony/var-dumper | 237 | 0 | 0 | 237 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,129** | **4,515** | **58** | **17,556** |
+| **Total** | **21,406** | **4,515** | **58** | **16,833** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each
@@ -292,12 +288,17 @@ repository's `parity/` is authoritative):
 | [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 138 | 1 | 0 |
 | [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
 | [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
+| [symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs) | symfony/monolog-bundle | 108 | 0 | 0 | 108 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 0 | 0 | 36 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 0 | 0 | 109 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 0 | 0 | 258 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 0 | 0 | 212 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 0 | 0 | 7 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/html-extra | 14 | 0 | 0 | 14 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 0 | 0 | 17 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 0 | 0 | 6 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 373 | 72 | 333 |
-| **Total** | | **7,340** | **6,496** | **273** | **571** |
+| **Total** | | **8,063** | **6,496** | **273** | **1,294** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
