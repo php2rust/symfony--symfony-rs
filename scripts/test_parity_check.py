@@ -45,8 +45,9 @@ class ReferenceParityTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
 
-    def run_check(self, script, fast, *args):
+    def run_check(self, script, fast, *args, extra_env=None):
         env = dict(os.environ)
+        env.update(extra_env or {})
         env.pop("SYMFONY_RS_PYTHON", None)
         if fast:
             env["SYMFONY_RS_PYTHON"] = sys.executable
@@ -71,6 +72,17 @@ class ReferenceParityTests(unittest.TestCase):
         self.assertEqual(fast.returncode, reference.returncode, fast.stderr)
         self.assertEqual(fast.stderr, reference.stderr)
         self.assertEqual((self.root / "parity/sources.tsv").read_bytes(), previous)
+
+    def test_fast_checks_without_msys_path_conversion(self):
+        # Git Bash does not rewrite POSIX paths into Windows ones for a
+        # native interpreter when MSYS_NO_PATHCONV is set (as docker
+        # commands need); the scripts must not hand Python such a path.
+        no_conversion = {"MSYS_NO_PATHCONV": "1"}
+        for script, args in (
+            ("parity-check.sh", ()), ("sources.sh", ()), ("sources.sh", ("--check",)),
+        ):
+            checked = self.run_check(script, True, *args, extra_env=no_conversion)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_valid(self):
         self.compare_parity(0)
