@@ -1,7 +1,9 @@
 //! symfony/intl's exceptions (`Exception/*`), and the PHP exceptions its
 //! classes let through.
 //!
-//! Upstream: symfony/intl Exception/
+//! Upstream: symfony/intl Exception/ExceptionInterface.php Exception/MissingResourceException.php
+//! Upstream: symfony/intl Exception/OutOfBoundsException.php Exception/ResourceBundleNotFoundException.php
+//! Upstream: symfony/intl Exception/RuntimeException.php
 
 use std::error;
 use std::fmt::{self, Display, Formatter};

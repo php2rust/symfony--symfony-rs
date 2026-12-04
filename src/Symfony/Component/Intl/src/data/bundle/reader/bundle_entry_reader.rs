@@ -1,7 +1,7 @@
 //! `BundleEntryReader`: reads an entry of a bundle, falling back to the
 //! parent locales, and merging multi-valued entries with theirs.
 //!
-//! Upstream: symfony/intl Data/Bundle/Reader/BundleEntryReader.php
+//! Upstream: symfony/intl Data/Bundle/Reader/BundleEntryReader.php Data/Bundle/Reader/BundleEntryReaderInterface.php
 
 use std::fmt::Write;
 

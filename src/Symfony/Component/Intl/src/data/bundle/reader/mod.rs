@@ -1,7 +1,7 @@
 //! The bundle readers: `BundleReaderInterface` and its implementations,
 //! and `BundleEntryReader`.
 //!
-//! Upstream: symfony/intl Data/Bundle/Reader/
+//! Upstream: symfony/intl Data/Bundle/Reader/BundleReaderInterface.php
 
 mod buffered_bundle_reader;
 mod bundle_entry_reader;

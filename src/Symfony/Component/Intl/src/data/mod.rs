@@ -1,4 +1,4 @@
-//! Upstream: symfony/intl Data/
+//! Upstream: none
 
 pub mod bundle;
 pub mod util;

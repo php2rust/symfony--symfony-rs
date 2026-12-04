@@ -6,6 +6,12 @@
 //!
 //! Upstream: none
 
+#![forbid(unsafe_code)]
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExample;
+
 pub mod countries;
 pub mod currencies;
 pub mod data;

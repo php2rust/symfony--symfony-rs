@@ -1,3 +1,3 @@
-//! Upstream: symfony/intl Data/Bundle/
+//! Upstream: none
 
 pub mod reader;

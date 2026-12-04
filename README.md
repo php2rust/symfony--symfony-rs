@@ -52,7 +52,7 @@ Nothing outside those tables is claimed.
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
-| [`symfony-yaml`](src/Symfony/Component/Yaml/README.md), [`symfony-dotenv`](src/Symfony/Component/Dotenv/README.md), [`symfony-finder`](src/Symfony/Component/Finder/README.md), [`symfony-css-selector`](src/Symfony/Component/CssSelector/README.md), [`symfony-options-resolver`](src/Symfony/Component/OptionsResolver/README.md), [`symfony-stopwatch`](src/Symfony/Component/Stopwatch/README.md), [`symfony-clock`](src/Symfony/Component/Clock/README.md), [`symfony-expression-language`](src/Symfony/Component/ExpressionLanguage/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
+| [`symfony-yaml`](src/Symfony/Component/Yaml/README.md), [`symfony-dotenv`](src/Symfony/Component/Dotenv/README.md), [`symfony-finder`](src/Symfony/Component/Finder/README.md), [`symfony-css-selector`](src/Symfony/Component/CssSelector/README.md), [`symfony-options-resolver`](src/Symfony/Component/OptionsResolver/README.md), [`symfony-stopwatch`](src/Symfony/Component/Stopwatch/README.md), [`symfony-clock`](src/Symfony/Component/Clock/README.md), [`symfony-expression-language`](src/Symfony/Component/ExpressionLanguage/README.md), [`symfony-intl`](src/Symfony/Component/Intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](src/Symfony/Contracts/Deprecation) provides the shared handler |
 | `php-value`, `php-dom`, `php-pcre` | — (PHP itself) | PHP values and engine rules, the DOM extension subset, `preg_*` patterns; written from PHP's recorded behaviour, no PHP source. Moved on November 26 to [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-tools) (packages `php2rust-value`, `php2rust-dom`, `php2rust-regex`), used here by a git dependency pinned in the root `Cargo.toml` |
@@ -321,9 +321,9 @@ repository's `parity/` is authoritative):
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. Eight packages have no pending rows and are listed in `parity/done.txt`:
-Stopwatch, Clock, Yaml, Dotenv, CssSelector, OptionsResolver, Finder
-and ExpressionLanguage. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. Nine packages have no pending rows and are listed in `parity/done.txt`:
+Stopwatch, Clock, Yaml, Dotenv, CssSelector, OptionsResolver, Finder,
+ExpressionLanguage and Intl. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML
