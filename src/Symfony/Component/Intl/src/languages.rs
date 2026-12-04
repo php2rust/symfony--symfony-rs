@@ -4,9 +4,9 @@
 
 use php_value::PhpArray;
 
+use crate::Error;
 use crate::intl::Intl;
 use crate::resource_bundle::{array_entry, asort, key, string_entry, strings};
-use crate::Error;
 
 /// `Languages`.
 #[derive(Debug)]
@@ -70,7 +70,10 @@ impl Languages {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        asort(&array_entry(&path(), &["Names"], display_locale)?, display_locale)
+        asort(
+            &array_entry(&path(), &["Names"], display_locale)?,
+            display_locale,
+        )
     }
 
     /// `getAlpha3Code($language)`.
@@ -156,4 +159,3 @@ impl Languages {
         Ok(alpha3_names)
     }
 }
-

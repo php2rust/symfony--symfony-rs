@@ -4,8 +4,8 @@
 use symfony_intl::Scripts;
 
 use crate::resource_bundle_test_case::{
-    assert_missing, diff, entries, for_each_locale, json, keys, list, locale_aliases, set_up, sorted,
-    values,
+    assert_missing, diff, entries, for_each_locale, json, keys, list, locale_aliases, set_up,
+    sorted, values,
 };
 
 const T: &str = "ScriptsTest";
@@ -13,7 +13,10 @@ const T: &str = "ScriptsTest";
 #[test]
 fn testGetScriptCodes() {
     set_up();
-    assert_eq!(list(T, "scripts"), Scripts::get_script_codes().expect("codes"));
+    assert_eq!(
+        list(T, "scripts"),
+        Scripts::get_script_codes().expect("codes")
+    );
 }
 
 #[test]
@@ -24,8 +27,12 @@ fn testGetNames() {
         let scripts = sorted(keys(&Scripts::get_names(Some(display_locale))?));
         // We can't assert on exact list of scripts, as there's too many variations between locales.
         // The best we can do is to make sure getNames() returns a subset of what getScripts() returns.
-        assert!(!scripts.is_empty());
-        assert_eq!(Vec::<String>::new(), diff(&scripts, &all), "{display_locale}");
+        assert_ne!(Vec::<String>::new(), scripts);
+        assert_eq!(
+            Vec::<String>::new(),
+            diff(&scripts, &all),
+            "{display_locale}"
+        );
         Ok(())
     });
 }
@@ -61,7 +68,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let names = Scripts::get_names(Some(display_locale))?;
         for (script, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Scripts::get_name(&script, Some(display_locale))?, "{script}");
+            assert_eq!(
+                name,
+                Scripts::get_name(&script, Some(display_locale))?,
+                "{script}"
+            );
         }
         Ok(())
     });

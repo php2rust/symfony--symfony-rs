@@ -21,7 +21,11 @@ const GET_FALLBACK_TESTS: [(Option<&str>, &str); 9] = [
 fn testGetFallback() {
     set_up();
     for (expected, locale) in GET_FALLBACK_TESTS {
-        assert_eq!(expected.map(str::to_owned), Locale::get_fallback(locale), "{locale}");
+        assert_eq!(
+            expected.map(str::to_owned),
+            Locale::get_fallback(locale),
+            "{locale}"
+        );
     }
 }
 

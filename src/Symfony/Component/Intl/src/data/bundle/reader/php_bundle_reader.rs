@@ -10,8 +10,8 @@
 
 use php_value::Value;
 
-use super::json_bundle_reader::{JsonBundleReader, dirname};
 use super::BundleReader;
+use super::json_bundle_reader::{JsonBundleReader, dirname};
 use crate::Error;
 
 /// `PhpBundleReader`.
@@ -21,8 +21,11 @@ pub struct PhpBundleReader;
 impl BundleReader for PhpBundleReader {
     fn read(&mut self, path: &str, locale: &str) -> Result<Value, Error> {
         let file_name = format!("{path}/{locale}.php");
-        let not_found =
-            || Error::ResourceBundleNotFound(format!("The resource bundle \"{file_name}\" does not exist."));
+        let not_found = || {
+            Error::ResourceBundleNotFound(format!(
+                "The resource bundle \"{file_name}\" does not exist."
+            ))
+        };
         // prevent directory traversal attacks
         if dirname(&file_name) != path {
             return Err(not_found());

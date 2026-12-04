@@ -8,10 +8,10 @@ use std::env;
 use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
 use php_value::{PhpArray, Value};
 
+use crate::Error;
 use crate::data::bundle::reader::array_merge;
 use crate::intl::Intl;
 use crate::resource_bundle::{array_entry, asort, key, string_entry, strings};
-use crate::Error;
 
 thread_local! {
     /// `self::$withUserAssigned`.
@@ -189,7 +189,10 @@ impl Countries {
     /// # Errors
     ///
     /// `MissingResourceException` for an unknown code.
-    pub fn get_alpha3_name(alpha3_code: &str, display_locale: Option<&str>) -> Result<String, Error> {
+    pub fn get_alpha3_name(
+        alpha3_code: &str,
+        display_locale: Option<&str>,
+    ) -> Result<String, Error> {
         Self::get_name(&Self::get_alpha2_code(alpha3_code)?, display_locale)
     }
 
@@ -246,4 +249,3 @@ impl Countries {
         })
     }
 }
-

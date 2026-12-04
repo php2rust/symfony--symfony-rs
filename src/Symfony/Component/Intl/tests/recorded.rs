@@ -33,7 +33,7 @@ pub fn setup() {
 }
 
 fn thrown(e: &Error) -> Value {
-    let message = e.message().replace(&Intl::get_data_directory(), ORACLE_DATA);
+    let message = e.message().replace(Intl::get_data_directory(), ORACLE_DATA);
     let mut out = json!({"class": e.class(), "message": message});
     if let Some(previous) = e.previous() {
         out["previous"] = thrown(previous);
@@ -114,7 +114,10 @@ fn call(name: &str, a: &[Value]) -> Value {
         "Currencies::forNumericCode" => answer(Currencies::for_numeric_code(int_arg(a, 0))),
         "Currencies::forCountry" => {
             let date = day(str_arg(a, 3));
-            answer(Currencies::for_country(str_arg(a, 0), &validity(a, 1, &date)))
+            answer(Currencies::for_country(
+                str_arg(a, 0),
+                &validity(a, 1, &date),
+            ))
         }
         "Currencies::isValidInCountry" => {
             let date = day(str_arg(a, 4));
@@ -126,7 +129,10 @@ fn call(name: &str, a: &[Value]) -> Value {
         }
         "Currencies::isValidInAnyCountry" => {
             let date = day(str_arg(a, 3));
-            answer(Currencies::is_valid_in_any_country(str_arg(a, 0), &validity(a, 1, &date)))
+            answer(Currencies::is_valid_in_any_country(
+                str_arg(a, 0),
+                &validity(a, 1, &date),
+            ))
         }
         "Languages::getName" => answer(Languages::get_name(str_arg(a, 0), opt_str(a, 1))),
         "Languages::exists" => answer(Languages::exists(str_arg(a, 0))),
@@ -143,9 +149,10 @@ fn call(name: &str, a: &[Value]) -> Value {
         "Timezones::getName" => answer(Timezones::get_name(str_arg(a, 0), opt_str(a, 1))),
         "Timezones::exists" => answer(Timezones::exists(str_arg(a, 0))),
         "Timezones::getCountryCode" => answer(Timezones::get_country_code(str_arg(a, 0))),
-        "Timezones::getRawOffset" => {
-            answer(Timezones::get_raw_offset(str_arg(a, 0), Some(int_arg(a, 1))))
-        }
+        "Timezones::getRawOffset" => answer(Timezones::get_raw_offset(
+            str_arg(a, 0),
+            Some(int_arg(a, 1)),
+        )),
         "Timezones::getGmtOffset" => answer(Timezones::get_gmt_offset(
             str_arg(a, 0),
             Some(int_arg(a, 1)),
@@ -182,7 +189,12 @@ fn testRecordedCalls() {
             mismatches.push(format!("{name}{args:?}: expected {expected}, got {actual}"));
         }
     }
-    assert!(mismatches.is_empty(), "{} mismatches:\n{}", mismatches.len(), mismatches.join("\n"));
+    assert!(
+        mismatches.is_empty(),
+        "{} mismatches:\n{}",
+        mismatches.len(),
+        mismatches.join("\n")
+    );
 }
 
 /// The keys of `names` in runs of equal names, each run sorted: two
@@ -248,7 +260,10 @@ fn testRecordedNameOrder() {
                 ties += 1;
                 continue;
             }
-            let at = (0..).find(|&i| expected.get(i) != actual.get(i)).unwrap_or_default();
+            let len = expected.as_array().map_or(0, Vec::len);
+            let at = (0..len)
+                .find(|&i| expected.get(i) != actual.get(i))
+                .unwrap_or(len);
             let around = |v: &Value| {
                 (at.saturating_sub(1)..at + 3)
                     .filter_map(|i| v.get(i).cloned())
@@ -262,6 +277,14 @@ fn testRecordedNameOrder() {
         }
     }
     assert_eq!(320, compared);
-    assert!(mismatches.is_empty(), "{} differ:\n{}", mismatches.len(), mismatches.join("\n"));
-    assert_eq!(44, ties, "lists whose equal names end elsewhere than in PHP");
+    assert!(
+        mismatches.is_empty(),
+        "{} differ:\n{}",
+        mismatches.len(),
+        mismatches.join("\n")
+    );
+    assert_eq!(
+        44, ties,
+        "lists whose equal names end elsewhere than in PHP"
+    );
 }

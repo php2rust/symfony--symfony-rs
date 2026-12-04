@@ -31,8 +31,12 @@ fn testGetNames() {
         let locales = sorted(keys(&Locales::get_names(Some(display_locale))?));
         // We can't assert on exact list of locale, as there's too many variations.
         // The best we can do is to make sure getNames() returns a subset of what getLocales() returns.
-        assert!(!locales.is_empty());
-        assert_eq!(Vec::<String>::new(), diff(&locales, &all), "{display_locale}");
+        assert_ne!(Vec::<String>::new(), locales);
+        assert_eq!(
+            Vec::<String>::new(),
+            diff(&locales, &all),
+            "{display_locale}"
+        );
         Ok(())
     });
 }
@@ -68,7 +72,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let names = Locales::get_names(Some(display_locale))?;
         for (locale, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Locales::get_name(&locale, Some(display_locale))?, "{locale}");
+            assert_eq!(
+                name,
+                Locales::get_name(&locale, Some(display_locale))?,
+                "{locale}"
+            );
         }
         Ok(())
     });

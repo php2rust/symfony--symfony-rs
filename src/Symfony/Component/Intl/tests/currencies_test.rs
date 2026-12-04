@@ -7,8 +7,8 @@ use php_date::{DateTimeImmutable, DateTimeZone};
 use symfony_intl::{Currencies, Error, Validity};
 
 use crate::resource_bundle_test_case::{
-    assert_missing, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up, sorted,
-    values,
+    assert_missing, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up,
+    sorted, values,
 };
 
 const T: &str = "CurrenciesTest";
@@ -52,7 +52,10 @@ fn numeric_to_alpha3() -> BTreeMap<i64, Vec<String>> {
 #[test]
 fn testGetCurrencyCodes() {
     set_up();
-    assert_eq!(list(T, "CURRENCIES"), Currencies::get_currency_codes().expect("codes"));
+    assert_eq!(
+        list(T, "CURRENCIES"),
+        Currencies::get_currency_codes().expect("codes")
+    );
 }
 
 #[test]
@@ -64,7 +67,8 @@ fn testGetNames() {
         assert_eq!(currencies, sorted(keys(&names)), "{display_locale}");
 
         // Names should be sorted
-        let sorted_names: Vec<(String, String)> = keys(&names).into_iter().zip(values(&names)).collect();
+        let sorted_names: Vec<(String, String)> =
+            keys(&names).into_iter().zip(values(&names)).collect();
         let mut names = sorted_names.clone();
         let collator = php_intl::Collator::new(display_locale).expect("a collator");
         collator.asort(&mut names).expect("sorted");
@@ -104,7 +108,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let expected = Currencies::get_names(Some(display_locale))?;
         for (currency, name) in keys(&expected).into_iter().zip(values(&expected)) {
-            assert_eq!(name, Currencies::get_name(&currency, Some(display_locale))?, "{currency}");
+            assert_eq!(
+                name,
+                Currencies::get_name(&currency, Some(display_locale))?,
+                "{currency}"
+            );
         }
         Ok(())
     });
@@ -154,7 +162,11 @@ fn testGetRoundingIncrement() {
 fn testGetNumericCode() {
     set_up();
     for (currency, numeric) in alpha3_to_numeric() {
-        assert_eq!(numeric, Currencies::get_numeric_code(&currency).expect("code"), "{currency}");
+        assert_eq!(
+            numeric,
+            Currencies::get_numeric_code(&currency).expect("code"),
+            "{currency}"
+        );
     }
 }
 
@@ -205,26 +217,37 @@ fn testExists() {
 fn testBefCurrencyNoLongerExistIn2025() {
     set_up();
     let date = date("2025-01-01");
-    assert!(!Currencies::is_valid_in_any_country("BEF", &validity(Some(true), Some(true), Some(&date))).expect("valid"));
+    assert!(
+        !Currencies::is_valid_in_any_country("BEF", &validity(Some(true), Some(true), Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testUsdCurrencyExistsInAtLeastOneCountryIn2025() {
     set_up();
     let date = date("2025-01-01");
-    assert!(Currencies::is_valid_in_any_country("USD", &validity(Some(true), Some(true), Some(&date))).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_any_country("USD", &validity(Some(true), Some(true), Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testCheCurrencyIsNotRecognizedLegallyAnywhere() {
     set_up();
-    assert!(Currencies::is_valid_in_any_country("CHE", &validity(None, None, None)).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_any_country("CHE", &validity(None, None, None)).expect("valid")
+    );
 }
 
 #[test]
 fn testEsbCurrencyIsNotLegalTenderSomewhere() {
     set_up();
-    assert!(!Currencies::is_valid_in_any_country("ESB", &validity(Some(true), None, None)).expect("valid"));
+    assert!(
+        !Currencies::is_valid_in_any_country("ESB", &validity(Some(true), None, None))
+            .expect("valid")
+    );
 }
 
 /// USS is only described by an expiry date: it has a "to" but no "from".
@@ -233,28 +256,38 @@ fn testEsbCurrencyIsNotLegalTenderSomewhere() {
 fn testUssCurrencyIsExpiredAfterItsEndDate() {
     set_up();
     let date = date("2025-01-01");
-    assert!(!Currencies::is_valid_in_any_country("USS", &validity(None, Some(true), Some(&date))).expect("valid"));
+    assert!(
+        !Currencies::is_valid_in_any_country("USS", &validity(None, Some(true), Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testUssCurrencyIsActiveBeforeItsEndDate() {
     set_up();
     let date = date("2010-01-01");
-    assert!(Currencies::is_valid_in_any_country("USS", &validity(None, Some(true), Some(&date))).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_any_country("USS", &validity(None, Some(true), Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testUssCurrencyIsReportedAsInactiveAfterItsEndDate() {
     set_up();
     let date = date("2025-01-01");
-    assert!(Currencies::is_valid_in_any_country("USS", &validity(None, Some(false), Some(&date))).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_any_country("USS", &validity(None, Some(false), Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testExpiredUndatedStartCurrenciesAreExcludedFromTheirCountry() {
     set_up();
     let date = date("2025-01-01");
-    let currencies = Currencies::for_country("US", &validity(None, Some(true), Some(&date))).expect("currencies");
+    let currencies = Currencies::for_country("US", &validity(None, Some(true), Some(&date)))
+        .expect("currencies");
     assert!(!currencies.contains(&"USS".to_owned()));
 }
 
@@ -264,14 +297,16 @@ fn testCurrenciesOfSwitzerlandIn2025() {
     let date = date("2025-01-01");
     assert_eq!(
         vec!["CHF"],
-        Currencies::for_country("CH", &validity(Some(true), Some(true), Some(&date))).expect("currencies")
+        Currencies::for_country("CH", &validity(Some(true), Some(true), Some(&date)))
+            .expect("currencies")
     );
 }
 
 #[test]
 fn testBefCurrencyExistedLegallyInTheHistory() {
     set_up();
-    let currencies = Currencies::for_country("BE", &validity(Some(true), None, None)).expect("currencies");
+    let currencies =
+        Currencies::for_country("BE", &validity(Some(true), None, None)).expect("currencies");
     assert!(currencies.contains(&"BEF".to_owned()));
 }
 
@@ -279,20 +314,37 @@ fn testBefCurrencyExistedLegallyInTheHistory() {
 fn testBefCurrencyWasValidIn2001InBelgium() {
     set_up();
     let date = date("2001-01-01");
-    assert!(Currencies::is_valid_in_country("BE", "BEF", &validity(Some(true), Some(true), Some(&date))).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_country(
+            "BE",
+            "BEF",
+            &validity(Some(true), Some(true), Some(&date))
+        )
+        .expect("valid")
+    );
 }
 
 #[test]
 fn testEurCurrencyIsValidIn2025InFrance() {
     set_up();
     let date = date("2025-01-01");
-    assert!(Currencies::is_valid_in_country("FR", "EUR", &validity(Some(true), Some(true), Some(&date))).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_country(
+            "FR",
+            "EUR",
+            &validity(Some(true), Some(true), Some(&date))
+        )
+        .expect("valid")
+    );
 }
 
 #[test]
 fn testCheCurrencyIsValidInSwitzerland() {
     set_up();
-    assert!(Currencies::is_valid_in_country("CH", "CHE", &validity(Some(false), None, None)).expect("valid"));
+    assert!(
+        Currencies::is_valid_in_country("CH", "CHE", &validity(Some(false), None, None))
+            .expect("valid")
+    );
 }
 
 #[test]
@@ -301,7 +353,8 @@ fn testInactiveCurrenciesOfChinaIn2025() {
     let date = date("2025-01-01");
     assert_eq!(
         vec!["CNX"],
-        Currencies::for_country("CN", &validity(None, Some(false), Some(&date))).expect("currencies")
+        Currencies::for_country("CN", &validity(None, Some(false), Some(&date)))
+            .expect("currencies")
     );
 }
 
@@ -309,13 +362,19 @@ fn testInactiveCurrenciesOfChinaIn2025() {
 fn testUsdCurrencyDoesNotExistInFranceIn2025() {
     set_up();
     let date = date("2025-01-01");
-    assert!(!Currencies::is_valid_in_country("FR", "USD", &validity(Some(true), None, Some(&date))).expect("valid"));
+    assert!(
+        !Currencies::is_valid_in_country("FR", "USD", &validity(Some(true), None, Some(&date)))
+            .expect("valid")
+    );
 }
 
 #[test]
 fn testChfCurrencyNotConsideredLegalTender() {
     set_up();
-    assert!(!Currencies::is_valid_in_country("CH", "CHF", &validity(Some(false), None, None)).expect("valid"));
+    assert!(
+        !Currencies::is_valid_in_country("CH", "CHF", &validity(Some(false), None, None))
+            .expect("valid")
+    );
 }
 
 #[test]
@@ -349,24 +408,36 @@ fn testAntarticaHasNoCurrenciesIn2025() {
     let date = date("2025-01-01");
     assert_eq!(
         Vec::<String>::new(),
-        Currencies::for_country("AQ", &validity(None, Some(true), Some(&date))).expect("currencies")
+        Currencies::for_country("AQ", &validity(None, Some(true), Some(&date)))
+            .expect("currencies")
     );
 }
 
 #[test]
 fn testIsValidInCountryWithUnknownCurrencyThrowsException() {
     set_up();
-    let e = Currencies::is_valid_in_country("CH", "UNKNOWN-CURRENCY-FROM-ISO-4217", &Validity::default())
-        .expect_err("an exception");
+    let e = Currencies::is_valid_in_country(
+        "CH",
+        "UNKNOWN-CURRENCY-FROM-ISO-4217",
+        &Validity::default(),
+    )
+    .expect_err("an exception");
     assert!(matches!(e, Error::PhpInvalidArgument(_)));
-    assert_eq!("The currency UNKNOWN-CURRENCY-FROM-ISO-4217 does not exist.", e.message());
+    assert_eq!(
+        "The currency UNKNOWN-CURRENCY-FROM-ISO-4217 does not exist.",
+        e.message()
+    );
 }
 
 #[test]
 fn testIsValidInAnyCountryWithUnknownCurrencyThrowsException() {
     set_up();
-    let e = Currencies::is_valid_in_any_country("UNKNOWN-CURRENCY-FROM-ISO-4217", &Validity::default())
-        .expect_err("an exception");
+    let e =
+        Currencies::is_valid_in_any_country("UNKNOWN-CURRENCY-FROM-ISO-4217", &Validity::default())
+            .expect_err("an exception");
     assert!(matches!(e, Error::PhpInvalidArgument(_)));
-    assert_eq!("The currency UNKNOWN-CURRENCY-FROM-ISO-4217 does not exist.", e.message());
+    assert_eq!(
+        "The currency UNKNOWN-CURRENCY-FROM-ISO-4217 does not exist.",
+        e.message()
+    );
 }

@@ -23,7 +23,7 @@ fn testGetNames() {
     let all = list(T, "ZONES");
     for_each_locale(|display_locale| {
         let zones = sorted(keys(&Timezones::get_names(Some(display_locale))?));
-        assert!(!zones.is_empty());
+        assert_ne!(Vec::<String>::new(), zones);
         assert_eq!(Vec::<String>::new(), diff(&zones, &all), "{display_locale}");
         Ok(())
     });
@@ -60,7 +60,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let names = Timezones::get_names(Some(display_locale))?;
         for (zone, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Timezones::get_name(&zone, Some(display_locale))?, "{zone}");
+            assert_eq!(
+                name,
+                Timezones::get_name(&zone, Some(display_locale))?,
+                "{zone}"
+            );
         }
         Ok(())
     });
@@ -100,9 +104,18 @@ fn testExists() {
 fn testGetRawOffset() {
     set_up();
     // timezones free from DST changes to avoid time-based variance
-    assert_eq!(0, Timezones::get_raw_offset("Etc/UTC", None).expect("offset"));
-    assert_eq!(-10800, Timezones::get_raw_offset("America/Buenos_Aires", None).expect("offset"));
-    assert_eq!(20700, Timezones::get_raw_offset("Asia/Katmandu", None).expect("offset"));
+    assert_eq!(
+        0,
+        Timezones::get_raw_offset("Etc/UTC", None).expect("offset")
+    );
+    assert_eq!(
+        -10800,
+        Timezones::get_raw_offset("America/Buenos_Aires", None).expect("offset")
+    );
+    assert_eq!(
+        20700,
+        Timezones::get_raw_offset("Asia/Katmandu", None).expect("offset")
+    );
 
     // ensure we support identifiers available in php (not compiled from icu)
     Timezones::get_raw_offset("US/Pacific", None).expect("offset");
@@ -113,13 +126,19 @@ fn testGetRawOffsetWithUnknownTimezone() {
     set_up();
     let e = Timezones::get_raw_offset("foobar", None).expect_err("an exception");
     assert!(matches!(e, Error::Date { .. }));
-    assert!(e.message().contains("Unknown or bad timezone (foobar)"), "{}", e.message());
+    assert!(
+        e.message().contains("Unknown or bad timezone (foobar)"),
+        "{}",
+        e.message()
+    );
 }
 
 #[test]
 fn testGetGmtOffset() {
     set_up();
-    let offset = |zone: &str, locale: Option<&str>| Timezones::get_gmt_offset(zone, None, locale).expect("offset");
+    let offset = |zone: &str, locale: Option<&str>| {
+        Timezones::get_gmt_offset(zone, None, locale).expect("offset")
+    };
     // timezones free from DST changes to avoid time-based variance
     assert_eq!("GMT+00:00", offset("Etc/UTC", None));
     assert_eq!("UTC+00:00", offset("Etc/UTC", Some("fr")));
@@ -134,15 +153,27 @@ fn testGetGmtOffset() {
 #[test]
 fn testGetCountryCode() {
     set_up();
-    assert_eq!("NL", Timezones::get_country_code("Europe/Amsterdam").expect("country"));
-    assert_eq!("US", Timezones::get_country_code("America/New_York").expect("country"));
+    assert_eq!(
+        "NL",
+        Timezones::get_country_code("Europe/Amsterdam").expect("country")
+    );
+    assert_eq!(
+        "US",
+        Timezones::get_country_code("America/New_York").expect("country")
+    );
 }
 
 #[test]
 fn testForCountryCode() {
     set_up();
-    assert_eq!(vec!["Europe/Amsterdam"], Timezones::for_country_code("NL").expect("zones"));
-    assert_eq!(vec!["Europe/Berlin", "Europe/Busingen"], Timezones::for_country_code("DE").expect("zones"));
+    assert_eq!(
+        vec!["Europe/Amsterdam"],
+        Timezones::for_country_code("NL").expect("zones")
+    );
+    assert_eq!(
+        vec!["Europe/Berlin", "Europe/Busingen"],
+        Timezones::for_country_code("DE").expect("zones")
+    );
 }
 
 #[test]
@@ -211,7 +242,19 @@ fn testForCountryCodeAvailability() {
 #[test]
 fn testGetRawOffsetChangeTimeCountry() {
     set_up();
-    let at = |text: &str| DateTimeImmutable::new(text, None).expect("a date").get_timestamp();
-    assert_eq!(7200, Timezones::get_raw_offset("Europe/Paris", Some(at("2022-07-16 00:00:00+00:00"))).expect("offset"));
-    assert_eq!(3600, Timezones::get_raw_offset("Europe/Paris", Some(at("2022-02-16 00:00:00+00:00"))).expect("offset"));
+    let at = |text: &str| {
+        DateTimeImmutable::new(text, None)
+            .expect("a date")
+            .get_timestamp()
+    };
+    assert_eq!(
+        7200,
+        Timezones::get_raw_offset("Europe/Paris", Some(at("2022-07-16 00:00:00+00:00")))
+            .expect("offset")
+    );
+    assert_eq!(
+        3600,
+        Timezones::get_raw_offset("Europe/Paris", Some(at("2022-02-16 00:00:00+00:00")))
+            .expect("offset")
+    );
 }

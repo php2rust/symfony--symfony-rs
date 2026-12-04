@@ -17,8 +17,11 @@ pub struct JsonBundleReader;
 impl BundleReader for JsonBundleReader {
     fn read(&mut self, path: &str, locale: &str) -> Result<Value, Error> {
         let file_name = format!("{path}/{locale}.json");
-        let not_found =
-            || Error::ResourceBundleNotFound(format!("The resource bundle \"{file_name}\" does not exist."));
+        let not_found = || {
+            Error::ResourceBundleNotFound(format!(
+                "The resource bundle \"{file_name}\" does not exist."
+            ))
+        };
         // prevent directory traversal attacks: `dirname($fileName) !== $path`
         if dirname(&file_name) != path {
             return Err(not_found());

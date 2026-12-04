@@ -22,7 +22,10 @@ fn codes(name: &str) -> Vec<(String, String)> {
 #[test]
 fn testGetLanguageCodes() {
     set_up();
-    assert_eq!(list(T, "LANGUAGES"), Languages::get_language_codes().expect("codes"));
+    assert_eq!(
+        list(T, "LANGUAGES"),
+        Languages::get_language_codes().expect("codes")
+    );
 }
 
 #[test]
@@ -33,14 +36,21 @@ fn testGetNames() {
     for_each_locale(|display_locale| {
         let names = Languages::get_names(Some(display_locale))?;
         let languages = sorted(keys(&names));
-        assert!(!languages.is_empty());
-        assert_eq!(Vec::<String>::new(), diff(&languages, &languages_list), "{display_locale}");
+        assert_ne!(Vec::<String>::new(), languages);
+        assert_eq!(
+            Vec::<String>::new(),
+            diff(&languages, &languages_list),
+            "{display_locale}"
+        );
 
         let names: HashMap<_, _> = keys(&names).into_iter().zip(values(&names)).collect();
         let alpha3_names = Languages::get_alpha3_names(Some(display_locale))?;
         for (alpha3_code, name) in keys(&alpha3_names).into_iter().zip(values(&alpha3_names)) {
             if let Some(alpha2_code) = alpha3_to_alpha2.get(&alpha3_code) {
-                assert_eq!(name, names[alpha2_code], "{alpha3_code} in {display_locale}");
+                assert_eq!(
+                    name, names[alpha2_code],
+                    "{alpha3_code} in {display_locale}"
+                );
             }
         }
         Ok(())
@@ -78,7 +88,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let names = Languages::get_names(Some(display_locale))?;
         for (language, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Languages::get_name(&language, Some(display_locale))?, "{language}");
+            assert_eq!(
+                name,
+                Languages::get_name(&language, Some(display_locale))?,
+                "{language}"
+            );
         }
         Ok(())
     });
@@ -87,9 +101,18 @@ fn testGetName() {
 #[test]
 fn testLocalizedGetName() {
     set_up();
-    assert_eq!("Australian English", Languages::get_name("en_AU", Some("en")).expect("name"));
-    assert_eq!("Australian English", Languages::get_name("en_AU_Zzzz", Some("en")).expect("name"));
-    assert_eq!("English", Languages::get_name("en_ZZ", Some("en")).expect("name"));
+    assert_eq!(
+        "Australian English",
+        Languages::get_name("en_AU", Some("en")).expect("name")
+    );
+    assert_eq!(
+        "Australian English",
+        Languages::get_name("en_AU_Zzzz", Some("en")).expect("name")
+    );
+    assert_eq!(
+        "English",
+        Languages::get_name("en_ZZ", Some("en")).expect("name")
+    );
 }
 
 #[test]
@@ -113,7 +136,10 @@ fn testGetAlpha3Code() {
 #[test]
 fn testGetAlpha3CodeFailsIfNoAlpha3Equivalent() {
     set_up();
-    let with_alpha3: Vec<String> = codes("ALPHA2_TO_ALPHA3").into_iter().map(|(k, _)| k).collect();
+    let with_alpha3: Vec<String> = codes("ALPHA2_TO_ALPHA3")
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
     for language in diff(&list(T, "LANGUAGES"), &with_alpha3) {
         assert_missing(Languages::get_alpha3_code(&language));
     }
@@ -135,7 +161,10 @@ fn testExists() {
 #[test]
 fn testGetAlpha3Codes() {
     set_up();
-    assert_eq!(list(T, "ALPHA3_CODES"), Languages::get_alpha3_codes().expect("codes"));
+    assert_eq!(
+        list(T, "ALPHA3_CODES"),
+        Languages::get_alpha3_codes().expect("codes")
+    );
 }
 
 #[test]
@@ -149,7 +178,10 @@ fn testGetAlpha2Code() {
 #[test]
 fn testGetAlpha2CodeFailsIfNoAlpha2Equivalent() {
     set_up();
-    let with_alpha2: Vec<String> = codes("ALPHA3_TO_ALPHA2").into_iter().map(|(k, _)| k).collect();
+    let with_alpha2: Vec<String> = codes("ALPHA3_TO_ALPHA2")
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
     for language in diff(&list(T, "ALPHA3_CODES"), &with_alpha2) {
         assert_missing(Languages::get_alpha2_code(&language));
     }
@@ -159,10 +191,16 @@ fn testGetAlpha2CodeFailsIfNoAlpha2Equivalent() {
 fn testAlpha3CodeExists() {
     set_up();
     for code in ["nob", "nld", "ace", "nor", "twi", "tgl"] {
-        assert!(Languages::alpha3_code_exists(code).expect("exists"), "{code}");
+        assert!(
+            Languages::alpha3_code_exists(code).expect("exists"),
+            "{code}"
+        );
     }
     for code in ["en", "foo", "zzz"] {
-        assert!(!Languages::alpha3_code_exists(code).expect("exists"), "{code}");
+        assert!(
+            !Languages::alpha3_code_exists(code).expect("exists"),
+            "{code}"
+        );
     }
 }
 
@@ -172,7 +210,11 @@ fn testGetAlpha3Name() {
     for_each_locale(|display_locale| {
         let names = Languages::get_alpha3_names(Some(display_locale))?;
         for (language, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Languages::get_alpha3_name(&language, Some(display_locale))?, "{language}");
+            assert_eq!(
+                name,
+                Languages::get_alpha3_name(&language, Some(display_locale))?,
+                "{language}"
+            );
         }
         Ok(())
     });
@@ -192,8 +234,12 @@ fn testGetAlpha3Names() {
     for_each_locale(|display_locale| {
         let names = Languages::get_alpha3_names(Some(display_locale))?;
         let languages = sorted(keys(&names));
-        assert!(!languages.is_empty());
-        assert_eq!(Vec::<String>::new(), diff(&languages, &alpha3_codes), "{display_locale}");
+        assert_ne!(Vec::<String>::new(), languages);
+        assert_eq!(
+            Vec::<String>::new(),
+            diff(&languages, &alpha3_codes),
+            "{display_locale}"
+        );
 
         let names: HashMap<_, _> = keys(&names).into_iter().zip(values(&names)).collect();
         let alpha2_names = Languages::get_names(Some(display_locale))?;
@@ -203,7 +249,10 @@ fn testGetAlpha3Names() {
                 .cloned()
                 .or_else(|| (alpha2_code.len() == 3).then(|| alpha2_code.clone()));
             if let Some(alpha3_code) = alpha3_code {
-                assert_eq!(name, names[&alpha3_code], "{alpha3_code} in {display_locale}");
+                assert_eq!(
+                    name, names[&alpha3_code],
+                    "{alpha3_code} in {display_locale}"
+                );
             }
         }
         Ok(())

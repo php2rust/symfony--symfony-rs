@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use symfony_intl::Countries;
 
 use crate::resource_bundle_test_case::{
-    assert_missing, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up, sorted,
-    values,
+    assert_missing, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up,
+    sorted, values,
 };
 
 const T: &str = "CountriesTest";
@@ -30,13 +30,19 @@ fn testAllGettersGenerateTheSameDataSetCount() {
     // we base all on Name count since it is the first to be generated
     assert_eq!(names_count, alpha2_count, "Alpha 2 count does not match");
     assert_eq!(names_count, alpha3_count, "Alpha 3 count does not match");
-    assert_eq!(names_count, numeric_codes_count, "Numeric codes count does not match");
+    assert_eq!(
+        names_count, numeric_codes_count,
+        "Numeric codes count does not match"
+    );
 }
 
 #[test]
 fn testGetCountryCodes() {
     set_up();
-    assert_eq!(list(T, "COUNTRIES"), Countries::get_country_codes().expect("codes"));
+    assert_eq!(
+        list(T, "COUNTRIES"),
+        Countries::get_country_codes().expect("codes")
+    );
 }
 
 #[test]
@@ -81,7 +87,11 @@ fn testGetName() {
     for_each_locale(|display_locale| {
         let names = Countries::get_names(Some(display_locale))?;
         for (country, name) in keys(&names).into_iter().zip(values(&names)) {
-            assert_eq!(name, Countries::get_name(&country, Some(display_locale))?, "{country} in {display_locale}");
+            assert_eq!(
+                name,
+                Countries::get_name(&country, Some(display_locale))?,
+                "{country} in {display_locale}"
+            );
         }
         Ok(())
     });
@@ -99,14 +109,21 @@ fn testLocaleAliasesAreLoaded() {
     php_intl::Locale::set_default("zh");
     let country_name_zh = Countries::get_name("AD", None).expect("name");
 
-    assert_eq!(country_name_zh_tw, country_name_hant_zh_tw, "zh_TW is an alias to zh_Hant_TW");
-    assert_ne!(country_name_zh, country_name_zh_tw, "zh_TW does not fall back to zh");
+    assert_eq!(
+        country_name_zh_tw, country_name_hant_zh_tw,
+        "zh_TW is an alias to zh_Hant_TW"
+    );
+    assert_ne!(
+        country_name_zh, country_name_zh_tw,
+        "zh_TW does not fall back to zh"
+    );
 }
 
 #[test]
 fn testGetNameUsesTheParentLocale() {
     set_up();
-    let name = |country: &str, locale: &str| Countries::get_name(country, Some(locale)).expect("name");
+    let name =
+        |country: &str, locale: &str| Countries::get_name(country, Some(locale)).expect("name");
     assert_eq!(name("NO", "no"), name("NO", "nb"));
     assert_ne!(name("NO", "en"), name("NO", "nb"));
 
@@ -141,7 +158,10 @@ fn testGetAlpha3Code() {
     set_up();
     let alpha2_to_alpha3 = alpha2_to_alpha3();
     for country in list(T, "COUNTRIES") {
-        assert_eq!(alpha2_to_alpha3[&country], Countries::get_alpha3_code(&country).expect("code"));
+        assert_eq!(
+            alpha2_to_alpha3[&country],
+            Countries::get_alpha3_code(&country).expect("code")
+        );
     }
 }
 
@@ -151,7 +171,10 @@ fn testGetAlpha2Code() {
     let alpha2_to_alpha3 = alpha2_to_alpha3();
     for alpha2_code in list(T, "COUNTRIES") {
         let alpha3_code = &alpha2_to_alpha3[&alpha2_code];
-        assert_eq!(alpha2_code, Countries::get_alpha2_code(alpha3_code).expect("code"));
+        assert_eq!(
+            alpha2_code,
+            Countries::get_alpha2_code(alpha3_code).expect("code")
+        );
     }
 }
 
@@ -173,7 +196,11 @@ fn testGetAlpha3Name() {
         let names = Countries::get_names(Some(display_locale))?;
         for (alpha2, name) in keys(&names).into_iter().zip(values(&names)) {
             let alpha3 = &alpha2_to_alpha3[&alpha2];
-            assert_eq!(name, Countries::get_alpha3_name(alpha3, Some(display_locale))?, "{alpha3} in {display_locale}");
+            assert_eq!(
+                name,
+                Countries::get_alpha3_name(alpha3, Some(display_locale))?,
+                "{alpha3} in {display_locale}"
+            );
         }
         Ok(())
     });
@@ -249,7 +276,10 @@ fn testGetAlpha2FromNumeric() {
         .collect();
     for (_, numeric) in &alpha2_to_numeric {
         let numeric = numeric.as_str().expect("a code");
-        assert_eq!(alpha2_lookup[numeric], Countries::get_alpha2_from_numeric(numeric).expect("code"));
+        assert_eq!(
+            alpha2_lookup[numeric],
+            Countries::get_alpha2_from_numeric(numeric).expect("code")
+        );
     }
 }
 

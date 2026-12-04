@@ -6,9 +6,9 @@
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::{Key, PhpArray, Value};
 
+use crate::Error;
 use crate::intl::Intl;
 use crate::resource_bundle::{array_entry, asort, entry, int_entry, key, string_entry, strings};
-use crate::Error;
 
 /// `Currencies`.
 #[derive(Debug)]
@@ -28,7 +28,9 @@ fn path() -> String {
 /// The currency's meta value, else `DEFAULT`'s.
 fn meta_int(currency: &str, index: &str) -> Result<i64, Error> {
     match int_entry(&path(), &["Meta", currency, index], Some("meta")) {
-        Err(e) if e.is_missing_resource() => int_entry(&path(), &["Meta", "DEFAULT", index], Some("meta")),
+        Err(e) if e.is_missing_resource() => {
+            int_entry(&path(), &["Meta", "DEFAULT", index], Some("meta"))
+        }
         result => result,
     }
 }
@@ -60,7 +62,10 @@ impl Validity<'_> {
     fn date(&self) -> Result<DateTimeImmutable, Error> {
         match self.date {
             Some(date) => Ok(date.clone()),
-            None => Ok(DateTimeImmutable::new("today", Some(&DateTimeZone::new("Etc/UTC")?))?),
+            None => Ok(DateTimeImmutable::new(
+                "today",
+                Some(&DateTimeZone::new("Etc/UTC")?),
+            )?),
         }
     }
 
@@ -93,7 +98,11 @@ fn is_legal_tender(metadata: &Value) -> bool {
 }
 
 /// `isDateActive($currencyMetadata, $date, $includeUndated)`.
-fn is_date_active(metadata: &Value, date: &DateTimeImmutable, include_undated: bool) -> Result<bool, Error> {
+fn is_date_active(
+    metadata: &Value,
+    date: &DateTimeImmutable,
+    include_undated: bool,
+) -> Result<bool, Error> {
     let (from, to) = (field(metadata, "from"), field(metadata, "to"));
     if from.is_none() && to.is_none() {
         // Note: currencies that are not legal tender don't have often
@@ -220,8 +229,12 @@ impl Currencies {
     ///
     /// `MissingResourceException` for an unknown numeric code.
     pub fn for_numeric_code(numeric_code: i64) -> Result<Vec<String>, Error> {
-        array_entry(&path(), &["NumericToAlpha3", &numeric_code.to_string()], Some("meta"))
-            .map(|a| strings(&a))
+        array_entry(
+            &path(),
+            &["NumericToAlpha3", &numeric_code.to_string()],
+            Some("meta"),
+        )
+        .map(|a| strings(&a))
     }
 
     /// `forCountry($country, $legalTender, $active, $date,

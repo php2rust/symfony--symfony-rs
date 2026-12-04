@@ -70,10 +70,7 @@ pub(crate) fn asort(list: &PhpArray, locale: Option<&str>) -> Result<PhpArray, E
         CollatorError::ConstructorFailed => Error::Intl(e.message().to_owned()),
         CollatorError::PosixUnsupported => Error::Unsupported(e.message().to_owned()),
     })?;
-    let mut entries: Vec<(Key, String)> = list
-        .iter()
-        .map(|(k, v)| (k.clone(), text(v)))
-        .collect();
+    let mut entries: Vec<(Key, String)> = list.iter().map(|(k, v)| (k.clone(), text(v))).collect();
     collator
         .asort(&mut entries)
         .map_err(|e| Error::Unsupported(e.to_string()))?;
@@ -97,17 +94,17 @@ pub(crate) fn text(value: &Value) -> String {
 
 /// `readEntry()` with the indices as PHP strings (`"1"` is the integer
 /// key 1, as in PHP).
-pub(crate) fn entry(
-    path: &str,
-    indices: &[&str],
-    locale: Option<&str>,
-) -> Result<Value, Error> {
+pub(crate) fn entry(path: &str, indices: &[&str], locale: Option<&str>) -> Result<Value, Error> {
     let indices: Vec<Key> = indices.iter().map(|i| key(i)).collect();
     read_entry(path, &indices, locale, true)
 }
 
 /// An entry that is a string (`: string` methods).
-pub(crate) fn string_entry(path: &str, indices: &[&str], locale: Option<&str>) -> Result<String, Error> {
+pub(crate) fn string_entry(
+    path: &str,
+    indices: &[&str],
+    locale: Option<&str>,
+) -> Result<String, Error> {
     entry(path, indices, locale).and_then(|v| match v {
         Value::String(s) => Ok(String::from_utf8_lossy(s.as_bytes()).into_owned()),
         other => Err(type_error("string", &other)),
@@ -115,7 +112,11 @@ pub(crate) fn string_entry(path: &str, indices: &[&str], locale: Option<&str>) -
 }
 
 /// An entry that is an array (`: array` methods).
-pub(crate) fn array_entry(path: &str, indices: &[&str], locale: Option<&str>) -> Result<PhpArray, Error> {
+pub(crate) fn array_entry(
+    path: &str,
+    indices: &[&str],
+    locale: Option<&str>,
+) -> Result<PhpArray, Error> {
     entry(path, indices, locale).and_then(|v| match v {
         Value::Array(a) => Ok(a),
         other => Err(type_error("array", &other)),
@@ -137,5 +138,8 @@ pub(crate) fn strings(list: &PhpArray) -> Vec<String> {
 
 /// A return type PHP would refuse: the data does not have such entries.
 fn type_error(ty: &str, value: &Value) -> Error {
-    Error::Runtime(format!("Return value must be of type {ty}, {} returned", value.debug_type()))
+    Error::Runtime(format!(
+        "Return value must be of type {ty}, {} returned",
+        value.debug_type()
+    ))
 }

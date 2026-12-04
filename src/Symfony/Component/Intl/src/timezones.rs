@@ -7,10 +7,10 @@ use std::fmt::Write;
 use php_date::{DateTimeImmutable, DateTimeZone, date_default_timezone_get};
 use php_value::PhpArray;
 
+use crate::Error;
 use crate::countries::Countries;
 use crate::intl::Intl;
 use crate::resource_bundle::{array_entry, asort, string_entry, strings};
-use crate::Error;
 
 /// `Timezones`.
 #[derive(Debug)]
@@ -44,7 +44,10 @@ fn sprintf(format: &str, args: &[Arg<'_>]) -> String {
             ("%", _) => out.push('%'),
             (s, Some(Arg::Str(v))) if s.ends_with('s') => out.push_str(v),
             (s, Some(Arg::Int(v))) if s.ends_with('d') => {
-                let width: usize = s[..s.len() - 1].trim_start_matches('0').parse().unwrap_or(0);
+                let width: usize = s[..s.len() - 1]
+                    .trim_start_matches('0')
+                    .parse()
+                    .unwrap_or(0);
                 if s.starts_with('0') {
                     let _ = write!(out, "{v:0width$}");
                 } else {
@@ -101,7 +104,10 @@ impl Timezones {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        asort(&array_entry(&path(), &["Names"], display_locale)?, display_locale)
+        asort(
+            &array_entry(&path(), &["Names"], display_locale)?,
+            display_locale,
+        )
     }
 
     /// `getRawOffset($timezone, $timestamp)`: the zone's offset at the
@@ -138,12 +144,22 @@ impl Timezones {
         let abs = offset.abs();
         let hour_format = string_entry(
             &path(),
-            &["Meta", if offset >= 0 { "HourFormatPos" } else { "HourFormatNeg" }],
+            &[
+                "Meta",
+                if offset >= 0 {
+                    "HourFormatPos"
+                } else {
+                    "HourFormatNeg"
+                },
+            ],
             display_locale,
         )?;
         let gmt_format = string_entry(&path(), &["Meta", "GmtFormat"], display_locale)?;
         // `$abs / 3600` and `$abs / 60 % 60`: `%d` truncates the float.
-        let hours = sprintf(&hour_format, &[Arg::Int(abs / 3600), Arg::Int(abs / 60 % 60)]);
+        let hours = sprintf(
+            &hour_format,
+            &[Arg::Int(abs / 3600), Arg::Int(abs / 60 % 60)],
+        );
         Ok(sprintf(&gmt_format, &[Arg::Str(&hours)]))
     }
 

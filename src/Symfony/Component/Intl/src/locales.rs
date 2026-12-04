@@ -4,9 +4,9 @@
 
 use php_value::{PhpArray, Value};
 
+use crate::Error;
 use crate::intl::Intl;
 use crate::resource_bundle::{array_entry, asort, string_entry, strings};
-use crate::Error;
 
 /// `Locales`.
 #[derive(Debug)]
@@ -59,10 +59,9 @@ impl Locales {
         match string_entry(&path(), &["Names", locale], display_locale) {
             Err(e) if e.is_missing_resource() => {
                 let aliases = Self::get_aliases()?;
-                let Some((alias_key, _)) = aliases
-                    .iter()
-                    .find(|(_, v)| matches!(v, Value::String(s) if s.as_bytes() == locale.as_bytes()))
-                else {
+                let Some((alias_key, _)) = aliases.iter().find(
+                    |(_, v)| matches!(v, Value::String(s) if s.as_bytes() == locale.as_bytes()),
+                ) else {
                     return Err(e);
                 };
                 let target = String::from_utf8_lossy(&alias_key.bytes()).into_owned();
@@ -78,6 +77,9 @@ impl Locales {
     ///
     /// What reading the data and the collator throw.
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
-        asort(&array_entry(&path(), &["Names"], display_locale)?, display_locale)
+        asort(
+            &array_entry(&path(), &["Names"], display_locale)?,
+            display_locale,
+        )
     }
 }

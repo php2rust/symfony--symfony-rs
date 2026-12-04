@@ -7,9 +7,10 @@ use symfony_intl::Intl;
 
 /// `assertStringMatchesFormat('%d.%d', $version)`.
 fn is_version(version: &str) -> bool {
+    let digits = |part: &str| !part.is_empty() && part.bytes().all(|c| c.is_ascii_digit());
     version
         .split_once('.')
-        .is_some_and(|(a, b)| [a, b].iter().all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit())))
+        .is_some_and(|(major, minor)| digits(major) && digits(minor))
 }
 
 #[test]
@@ -24,7 +25,9 @@ fn testGetIcuVersionReadsTheVersionOfInstalledIcuLibrary() {
 
 #[test]
 fn testGetIcuDataVersionReadsTheVersionOfInstalledIcuData() {
-    assert!(is_version(&Intl::get_icu_data_version().expect("a version")));
+    assert!(is_version(
+        &Intl::get_icu_data_version().expect("a version")
+    ));
 }
 
 #[test]

@@ -23,7 +23,10 @@ pub enum Error {
     /// PHP's `\InvalidArgumentException` (`Currencies::isValidIn*()`).
     PhpInvalidArgument(String),
     /// What PHP's date classes throw (`\DateInvalidTimeZoneException`).
-    Date { class: &'static str, message: String },
+    Date {
+        class: &'static str,
+        message: String,
+    },
     /// `IntlException` from `new \Collator()`.
     Intl(String),
     /// What this port does not do (not a PHP exception).
