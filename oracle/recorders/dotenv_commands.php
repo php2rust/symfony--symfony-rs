@@ -5,7 +5,7 @@
 // check only in part. Each case starts from empty $_SERVER and $_ENV
 // (the Rust replay's Globals::new()), writes its project's files, and
 // for debug:dotenv may boot the environment first, as the tests do.
-// COLUMNS=80, which the replay sets too. src/Symfony/Component/Dotenv/tests/
+// COLUMNS=80, which the replay sets too. crates/dotenv/tests/
 // command_vectors.rs replays the cases.
 //
 //   php dotenv_commands.php

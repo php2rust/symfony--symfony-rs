@@ -1,5 +1,5 @@
 <?php
-// YAML timestamps, for src/Symfony/Component/Yaml/tests/data/timestamps.json
+// YAML timestamps, for crates/yaml/tests/data/timestamps.json
 // (scripts/record.sh yaml). Every input matches
 // Symfony's timestamp regex; PHP's date parser decides the rest:
 // per input, DateTimeImmutable's view (or its exception), and what

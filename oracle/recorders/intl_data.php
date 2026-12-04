@@ -2,7 +2,7 @@
 
 // symfony/intl's Resources/data, converted to JSON for the Rust port
 // (scripts/record.sh intl-data writes one file per bundle under
-// src/Symfony/Component/Intl/Resources/data). Each <type>/<locale>.php
+// crates/intl/Resources/data). Each <type>/<locale>.php
 // file is loaded as PhpBundleReader loads it (`include`) and printed as
 // one JSON object keyed "<type>/<locale>". PHP lists become JSON arrays and
 // every other array a JSON object in the same order; the port's reader

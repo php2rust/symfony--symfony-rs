@@ -1,6 +1,6 @@
 <?php
 // symfony/expression-language vectors (scripts/record.sh
-// expression-language) for src/Symfony/Component/ExpressionLanguage/tests/data/php.json,
+// expression-language) for crates/expression-language/tests/data/php.json,
 // as typed JSON (lib/typed.php). What the upstream tests leave open:
 //
 //   values     the operands of the operator tables, by index. Objects of

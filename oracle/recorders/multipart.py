@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records what PHP itself makes of multipart/form-data bodies, as the test
 vectors of symfony-http-foundation's multipart parser:
-src/Symfony/Component/HttpFoundation/tests/data/multipart_vectors.json.
+crates/http-foundation/tests/data/multipart_vectors.json.
 
     scripts/record.sh multipart
 

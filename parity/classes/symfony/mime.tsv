@@ -24,13 +24,13 @@ Encoder/QpEncoder.php	QpEncoder	132	pending
 Encoder/QpMimeHeaderEncoder.php	QpMimeHeaderEncoder	23	pending	
 Encoder/Rfc2231Encoder.php	Rfc2231Encoder	27	pending	
 Exception/AddressEncoderException.php	AddressEncoderException	4	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	ported	src/Symfony/Component/Mime/src/exception.rs
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	src/Symfony/Component/Mime/src/exception.rs
-Exception/LogicException.php	LogicException	4	ported	src/Symfony/Component/Mime/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mime/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/mime/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/mime/src/exception.rs
 Exception/RfcComplianceException.php	RfcComplianceException	4	pending	
-Exception/RuntimeException.php	RuntimeException	4	ported	src/Symfony/Component/Mime/src/exception.rs
-FileBinaryMimeTypeGuesser.php	FileBinaryMimeTypeGuesser	35	ported	src/Symfony/Component/Mime/src/file_binary_mime_type_guesser.rs
-FileinfoMimeTypeGuesser.php	FileinfoMimeTypeGuesser	36	ported	src/Symfony/Component/Mime/src/fileinfo_mime_type_guesser.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/mime/src/exception.rs
+FileBinaryMimeTypeGuesser.php	FileBinaryMimeTypeGuesser	35	ported	crates/mime/src/file_binary_mime_type_guesser.rs
+FileinfoMimeTypeGuesser.php	FileinfoMimeTypeGuesser	36	ported	crates/mime/src/fileinfo_mime_type_guesser.rs
 Header/AbstractHeader.php	AbstractHeader	192	pending	
 Header/DateHeader.php	DateHeader	30	pending	
 Header/HeaderInterface.php	HeaderInterface	15	pending	
@@ -46,9 +46,9 @@ HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterfac
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	pending	
 Message.php	Message	111	pending	
 MessageConverter.php	MessageConverter	87	pending	
-MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	src/Symfony/Component/Mime/src/mime_types.rs
-MimeTypes.php	MimeTypes	3796	ported	src/Symfony/Component/Mime/src/map.rs src/Symfony/Component/Mime/src/mime_types.rs
-MimeTypesInterface.php	MimeTypesInterface	6	ported	src/Symfony/Component/Mime/src/mime_types.rs
+MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
+MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
+MimeTypesInterface.php	MimeTypesInterface	6	ported	crates/mime/src/mime_types.rs
 Part/AbstractMultipartPart.php	AbstractMultipartPart	91	pending	
 Part/AbstractPart.php	AbstractPart	101	pending	
 Part/DataPart.php	DataPart	108	pending	

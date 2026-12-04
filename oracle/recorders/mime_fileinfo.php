@@ -1,8 +1,8 @@
 <?php
 // FileinfoMimeTypeGuesser answers (PHP's finfo, its bundled libmagic) for
-// src/Symfony/Component/Mime/tests/data/fileinfo.json (scripts/record.sh mime-fileinfo):
+// crates/mime/tests/data/fileinfo.json (scripts/record.sh mime-fileinfo):
 //
-// - samples: the files in src/Symfony/Component/Mime/tests/fixtures/fileinfo (test files
+// - samples: the files in crates/mime/tests/fixtures/fileinfo (test files
 //   of the `file` project at FILE5_45, and small files of common types);
 // - upstream: every file under upstream/symfony (the pinned checkouts),
 //   without .git, keyed by its path from the repository root.
@@ -44,7 +44,7 @@ function files(string $dir): array
 }
 
 $samples = [];
-$dir = '/work/src/Symfony/Component/Mime/tests/fixtures/fileinfo';
+$dir = '/work/crates/mime/tests/fixtures/fileinfo';
 foreach (files($dir) as $path) {
     $samples[substr($path, strlen($dir) + 1)] = guess($guesser, $path);
 }

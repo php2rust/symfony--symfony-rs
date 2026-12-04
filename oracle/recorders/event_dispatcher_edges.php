@@ -1,8 +1,8 @@
 <?php
 // EventDispatcher behaviour that the upstream tests leave open, printed one
 // fact per line. scripts/record.sh event-dispatcher writes the output to
-// src/Symfony/Component/EventDispatcher/tests/data/edges.txt; each line is pinned by the
-// Rust test named in its comment (src/Symfony/Component/EventDispatcher/tests/event_dispatcher.rs).
+// crates/event-dispatcher/tests/data/edges.txt; each line is pinned by the
+// Rust test named in its comment (crates/event-dispatcher/tests/event_dispatcher.rs).
 // Each part runs on the base class and on a subclass, like the Rust tests.
 
 require '/demo/vendor/autoload.php';

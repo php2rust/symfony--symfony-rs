@@ -17,7 +17,7 @@ ResolverInterface.php	ResolverInterface	5	pending
 Runner/ClosureRunner.php	ClosureRunner	22	pending	
 Runner/FrankenPhpWorkerRunner.php	FrankenPhpWorkerRunner	46	pending	
 Runner/Symfony/ConsoleApplicationRunner.php	ConsoleApplicationRunner	30	pending	
-Runner/Symfony/HttpKernelRunner.php	HttpKernelRunner	32	ported	src/Symfony/Component/Runtime/src/http_kernel_runner.rs
+Runner/Symfony/HttpKernelRunner.php	HttpKernelRunner	32	ported	crates/runtime/src/http_kernel_runner.rs
 Runner/Symfony/ResponseRunner.php	ResponseRunner	15	pending	
 RunnerInterface.php	RunnerInterface	5	pending	
 RuntimeInterface.php	RuntimeInterface	6	pending	

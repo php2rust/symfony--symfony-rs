@@ -12,8 +12,8 @@ Upstream symfony/routing at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Generator/CompiledUrlGenerator.php` | `src/Symfony/Component/Routing/src/compiled_url_generator.rs` | CompiledUrlGeneratorDumperTest (below) |
-| `Generator/Dumper/CompiledUrlGeneratorDumper.php`, `Generator/Dumper/GeneratorDumper.php` | `src/Symfony/Component/Routing/src/compiled_url_generator_dumper.rs` | CompiledUrlGeneratorDumperTest 21 of 21 |
+| `Generator/CompiledUrlGenerator.php` | `crates/routing/src/compiled_url_generator.rs` | CompiledUrlGeneratorDumperTest (below) |
+| `Generator/Dumper/CompiledUrlGeneratorDumper.php`, `Generator/Dumper/GeneratorDumper.php` | `crates/routing/src/compiled_url_generator_dumper.rs` | CompiledUrlGeneratorDumperTest 21 of 21 |
 
 `Generator/Dumper/GeneratorDumperInterface.php` (only `dump()` and
 `getRoutes()`) is not ported as a trait.
@@ -63,7 +63,7 @@ what the dumped file returns, so the upstream tests use it where they
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | CompiledUrlGeneratorDumperTest 21 of 21 | all pass |
-| Dump (`src/Symfony/Component/Routing/tests/data/compiled_url_generator.json`, `oracle/recorders/routing_compiled_url_generator.php`) | 1,500 generated collections (routes with inline settings, localized names; aliases with chains, cycles, missing targets, deprecations, names equal under `==`; name prefixes through `addCollection()`): 1,230 arrays as `require` returns them, the rest exceptions; deprecations triggered | all match |
+| Dump (`crates/routing/tests/data/compiled_url_generator.json`, `oracle/recorders/routing_compiled_url_generator.php`) | 1,500 generated collections (routes with inline settings, localized names; aliases with chains, cycles, missing targets, deprecations, names equal under `==`; name prefixes through `addCollection()`): 1,230 arrays as `require` returns them, the rest exceptions; deprecations triggered | all match |
 | `generate()` (same file) | 3,690 calls, each through CompiledUrlGenerator on the dump and UrlGenerator on the collection: URL or exception, deprecations | all match |
 
 Mutation checks: dropping a localized alias's `_canonical_route` fails 8

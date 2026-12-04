@@ -1,10 +1,10 @@
 <?php
 // RequestContext::fromRequest() and matchRequest() answers for
-// src/Symfony/Component/Routing/tests/data/from_request.json (scripts/record.sh
+// crates/routing/tests/data/from_request.json (scripts/record.sh
 // routing-from-request), at the pinned symfony/routing and
 // symfony/http-foundation v8.1.11.
 //
-// The requests are those of src/Symfony/Component/HttpFoundation/tests/data/request.json
+// The requests are those of crates/http-foundation/tests/data/request.json
 // (http_foundation_request.php): each case's configuration and input,
 // replayed here, so routing sees the hosts, ports, proxies and script
 // names that recorder generates. Then "edges": SERVER_PORT and QUERY_STRING
@@ -151,7 +151,7 @@ function answers(Request $request, int $i, RouteCollection $routes): array
 }
 
 $routes = routes();
-$data = json_decode(file_get_contents('/work/src/Symfony/Component/HttpFoundation/tests/data/request.json'), true, 512, \JSON_THROW_ON_ERROR);
+$data = json_decode(file_get_contents('/work/crates/http-foundation/tests/data/request.json'), true, 512, \JSON_THROW_ON_ERROR);
 
 $cases = [];
 foreach ($data['cases'] as $i => [$config, $kind, $input]) {

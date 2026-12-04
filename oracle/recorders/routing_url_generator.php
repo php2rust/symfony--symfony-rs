@@ -1,6 +1,6 @@
 <?php
 // UrlGenerator::generate() answers for what its tests leave open, for
-// src/Symfony/Component/Routing/tests/data/url_generator.json (scripts/record.sh
+// crates/routing/tests/data/url_generator.json (scripts/record.sh
 // routing-url-generator): generated collections (a route with inline
 // settings, defaults, requirements, host and schemes; sometimes localized
 // variants with _canonical_route and aliases), contexts, strictness,

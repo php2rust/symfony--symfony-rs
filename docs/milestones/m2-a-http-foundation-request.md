@@ -15,8 +15,8 @@ Upstream symfony/http-foundation at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Request.php` | `src/Symfony/Component/HttpFoundation/src/request.rs` | RequestTest 113 of 120 |
-| `Exception/SuspiciousOperationException.php`, `Exception/ConflictingHeadersException.php`, `Exception/JsonException.php` | `src/Symfony/Component/HttpFoundation/src/exception.rs` | through RequestTest |
+| `Request.php` | `crates/http-foundation/src/request.rs` | RequestTest 113 of 120 |
+| `Exception/SuspiciousOperationException.php`, `Exception/ConflictingHeadersException.php`, `Exception/JsonException.php` | `crates/http-foundation/src/exception.rs` | through RequestTest |
 
 The other 7 RequestTest rows:
 - **`n/a` (3):**
@@ -125,7 +125,7 @@ Prior art (searched November 25; PLAN.md stack row):
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | RequestTest 113 of 120 (every provider row) | all pass |
-| `Request` (`src/Symfony/Component/HttpFoundation/tests/data/request.json`, `oracle/recorders/http_foundation_request.php`) | 2,500 generated `$_SERVER` arrays through `new Request()` and 1,500 generated URIs through `create()` (452 rejected), each under a generated configuration of trusted proxies, header set, trusted hosts and method overrides, answering 42 calls in order (149,016 answers, with every exception class Request throws); 24 `getFormat()` MIME types, 21 `normalizeQueryString()` strings, 13 JSON bodies with the exception's code and previous exception | all match |
+| `Request` (`crates/http-foundation/tests/data/request.json`, `oracle/recorders/http_foundation_request.php`) | 2,500 generated `$_SERVER` arrays through `new Request()` and 1,500 generated URIs through `create()` (452 rejected), each under a generated configuration of trusted proxies, header set, trusted hosts and method overrides, answering 42 calls in order (149,016 answers, with every exception class Request throws); 24 `getFormat()` MIME types, 21 `normalizeQueryString()` strings, 13 JSON bodies with the exception's code and previous exception | all match |
 | `html_entity_decode()` (`crates/php-value/tests/data/html_entity_decode.json`) | every entity in four spellings; numeric references at every boundary and 2,000 random code points, decimal and hex; 3,000 generated strings; two runs of 100,000 `&` | all match |
 | `json_decode()` (`crates/php-value/tests/data/json_decode.json`) | 6,248 documents (edge numbers, escapes, surrogates, UTF-8, control bytes, keys, depth 505 to 515, generated documents and mutations), each with and without `JSON_BIGINT_AS_STRING` | all match |
 

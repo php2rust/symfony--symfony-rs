@@ -1,6 +1,6 @@
 <?php
 // What symfony/clock and the PHP date functions under it answer, for
-// src/Symfony/Component/Clock/tests/data/php.json (scripts/record.sh clock):
+// crates/clock/tests/data/php.json (scripts/record.sh clock):
 //
 // - timezones: new DateTimeZone($name): getName() and timezone_type, or
 //   the exception;

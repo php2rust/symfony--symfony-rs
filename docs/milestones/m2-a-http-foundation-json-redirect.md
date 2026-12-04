@@ -15,8 +15,8 @@ Upstream symfony/http-foundation at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `JsonResponse.php` | `src/Symfony/Component/HttpFoundation/src/json_response.rs` | JsonResponseTest 22 of 22 |
-| `RedirectResponse.php` | `src/Symfony/Component/HttpFoundation/src/redirect_response.rs` | RedirectResponseTest 8 of 8 |
+| `JsonResponse.php` | `crates/http-foundation/src/json_response.rs` | JsonResponseTest 22 of 22 |
+| `RedirectResponse.php` | `crates/http-foundation/src/redirect_response.rs` | RedirectResponseTest 8 of 8 |
 | (PHP's `json_encode()`) | `crates/php-value/src/json/encode.rs`, `json::encode` | covered by the recorded calls |
 | (PHP's `json_decode()` to objects) | `crates/php-value/src/json/decode.rs`, `json::decode_object` | covered by the recorded documents |
 | (PHP's `htmlspecialchars()`) | `crates/php-value/src/html.rs` | covered by the recorded redirects |
@@ -96,7 +96,7 @@ corrected against the recorded calls:
 | Upstream tests | JsonResponseTest 22 of 22, RedirectResponseTest 8 of 8 | all pass |
 | `json_encode()` (`crates/php-value/tests/data/json_encode.json`, `oracle/recorders/php_value_json.php`) | 15,747 calls: every scalar and string vector under 19 flag sets, hand-picked structures under 21 flag sets and 5 depths, nestings around each depth limit (to 513), 6,000 random values (arrays, `stdClass`, `ArrayObject`, enum cases, `JsonSerializable` objects that return or throw) under random flags and depths. Text, `json_last_error()` code and message, or the exception with its previous | all match |
 | `json_decode()` to objects (same file) | 8,154 documents (hand-picked NUL member names around every other error, depth edges, 2,000 generated documents and their mutations), with and without `JSON_BIGINT_AS_STRING` | all match |
-| JsonResponse and RedirectResponse (`src/Symfony/Component/HttpFoundation/tests/data/json_redirect.json`, `oracle/recorders/http_foundation_json_redirect.php`) | 1,500 JsonResponse scripts (324 failed constructions, 4,841 calls, final status, content, options and headers without Date), 3,255 `setCallback()` names (375 accepted), 1,000 RedirectResponse constructions (423 succeed, 103 of them then call `setTargetUrl()`): 11,772 answers | all match |
+| JsonResponse and RedirectResponse (`crates/http-foundation/tests/data/json_redirect.json`, `oracle/recorders/http_foundation_json_redirect.php`) | 1,500 JsonResponse scripts (324 failed constructions, 4,841 calls, final status, content, options and headers without Date), 3,255 `setCallback()` names (375 accepted), 1,000 RedirectResponse constructions (423 succeed, 103 of them then call `setTargetUrl()`): 11,772 answers | all match |
 | Existing php-value vectors (`php.json`'s `json_encode()` strings, `json_decode.json`) | unchanged | all match |
 
 Mutation checks (each rule broken alone, the replay run, the rule

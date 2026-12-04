@@ -10,12 +10,12 @@ Upstream symfony/routing at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Route.php` | `src/Symfony/Component/Routing/src/route.rs` | RouteTest 24 of 24 |
-| `CompiledRoute.php` | `src/Symfony/Component/Routing/src/compiled_route.rs` | CompiledRouteTest 2 of 2 |
-| `RouteCompiler.php`, `RouteCompilerInterface.php` | `src/Symfony/Component/Routing/src/route_compiler.rs` | RouteCompilerTest 10 of 10 |
-| `RouteCollection.php` | `src/Symfony/Component/Routing/src/route_collection.rs` | RouteCollectionTest 24 of 24 |
-| `Alias.php` | `src/Symfony/Component/Routing/src/alias.rs` | (no upstream test class; recorded) |
-| `Exception/ExceptionInterface.php`, `InvalidArgumentException.php`, `RuntimeException.php`, `RouteCircularReferenceException.php` | `src/Symfony/Component/Routing/src/exception.rs` | through the above |
+| `Route.php` | `crates/routing/src/route.rs` | RouteTest 24 of 24 |
+| `CompiledRoute.php` | `crates/routing/src/compiled_route.rs` | CompiledRouteTest 2 of 2 |
+| `RouteCompiler.php`, `RouteCompilerInterface.php` | `crates/routing/src/route_compiler.rs` | RouteCompilerTest 10 of 10 |
+| `RouteCollection.php` | `crates/routing/src/route_collection.rs` | RouteCollectionTest 24 of 24 |
+| `Alias.php` | `crates/routing/src/alias.rs` | (no upstream test class; recorded) |
+| `Exception/ExceptionInterface.php`, `InvalidArgumentException.php`, `RuntimeException.php`, `RouteCircularReferenceException.php` | `crates/routing/src/exception.rs` | through the above |
 
 The crate's existing typed matcher and generator (the demo's subset) are
 unchanged and do not use these classes yet; they come with the matcher
@@ -76,7 +76,7 @@ workspace crates.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | 60 of the 60 methods of the four test classes | all pass |
-| Routes (`src/Symfony/Component/Routing/tests/data/route.json`, `oracle/recorders/routing_route.php`) | 2,000 generated paths and hosts (inline requirements, defaults, mappings and `!`, duplicate, digit-first and over-long names, `_fragment`, `_locale` with `_canonical_route`, UTF-8 and non-UTF-8 bytes, newlines), with defaults, requirements, `utf8` options, schemes and methods: construction (375 throw), `compile()` (894 compile, 731 throw), the route after compiling, `serialize()` bytes | all match |
+| Routes (`crates/routing/tests/data/route.json`, `oracle/recorders/routing_route.php`) | 2,000 generated paths and hosts (inline requirements, defaults, mappings and `!`, duplicate, digit-first and over-long names, `_fragment`, `_locale` with `_canonical_route`, UTF-8 and non-UTF-8 bytes, newlines), with defaults, requirements, `utf8` options, schemes and methods: construction (375 throw), `compile()` (894 compile, 731 throw), the route after compiling, `serialize()` bytes | all match |
 | Requirements | 1,000 generated through `setRequirement()` | all match |
 | Collections | 300 generated scripts (1,373 steps) of add with priorities, aliases, alias deprecations, remove, `addNamePrefix()`, `addPrefix()`, `addCollection()`, each followed by `all()`, the aliases and `get()` of 7 names with their deprecations | all match |
 | `unserialize()` | 131 Route and CompiledRoute payloads with another type (or none) in each property | all match |

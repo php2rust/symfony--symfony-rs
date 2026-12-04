@@ -1,6 +1,6 @@
 <?php
 // HeaderUtils answers for what its tests leave open, for
-// src/Symfony/Component/HttpFoundation/tests/data/header_utils.json (scripts/record.sh
+// crates/http-foundation/tests/data/header_utils.json (scripts/record.sh
 // http-foundation): split() over generated headers and separator lists,
 // quote() and unquote() over generated strings, makeDisposition() over
 // generated names. Strings are base64; a thrown error is ["throw", class,

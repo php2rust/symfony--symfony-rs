@@ -4,7 +4,7 @@
 // YamlReferenceDumper::dumpNode(), dumpAtPath() (through a configuration
 // whose builder returns the tree), XmlReferenceDumper::dumpNode() (with
 // and without a namespace) and ArrayShapeGenerator::generate() give for
-// it, each built afresh. src/Symfony/Component/Config/tests/recorded_dumpers.rs builds
+// it, each built afresh. crates/config/tests/recorded_dumpers.rs builds
 // the same trees in Rust and replays the cases.
 //
 // A spec is {c: class, n: name, ...}: c is array, proto, scalar, bool,

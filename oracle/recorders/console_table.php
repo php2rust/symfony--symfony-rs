@@ -6,7 +6,7 @@
 // styles, the three orientations, column widths and maximum widths,
 // header and footer titles, decorated or not. Each case: its input as
 // typed JSON and the output, or the exception thrown. Deterministic: a
-// fixed seed. src/Symfony/Component/Console/tests/table_vectors.rs replays them.
+// fixed seed. crates/console/tests/table_vectors.rs replays them.
 //
 //   php console_table.php
 

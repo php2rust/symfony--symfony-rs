@@ -8,11 +8,11 @@ description = "Independent consumer of the ported Symfony kernel, served by the 
 
 [dependencies]
 php-value = { workspace = true }
-symfony-event-dispatcher = { path = "../../src/Symfony/Component/EventDispatcher" }
-symfony-http-foundation = { path = "../../src/Symfony/Component/HttpFoundation" }
-symfony-routing = { path = "../../src/Symfony/Component/Routing" }
-symfony-http-kernel = { path = "../../src/Symfony/Component/HttpKernel" }
-symfony-runtime = { path = "../../src/Symfony/Component/Runtime" }
+symfony-event-dispatcher = { path = "../../crates/event-dispatcher" }
+symfony-http-foundation = { path = "../../crates/http-foundation" }
+symfony-routing = { path = "../../crates/routing" }
+symfony-http-kernel = { path = "../../crates/http-kernel" }
+symfony-runtime = { path = "../../crates/runtime" }
 axum = "0.8.9"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net"] }
 

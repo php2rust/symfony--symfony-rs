@@ -1,5 +1,5 @@
 <?php
-// ControllerResolver answers for src/Symfony/Component/HttpKernel/tests/data/controller_resolver.json
+// ControllerResolver answers for crates/http-kernel/tests/data/controller_resolver.json
 // (scripts/record.sh http-kernel-controller-resolver): 4,000 seeded scripts.
 // Each declares a generated PHP program in its own namespace (classes,
 // abstract classes, interfaces and traits with parents, interfaces,

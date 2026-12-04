@@ -1,7 +1,7 @@
 <?php
 
 // symfony/intl's answers on PHP 8.4.27 with ICU 78.3 (the php-icu78
-// service), for src/Symfony/Component/Intl/tests/data/intl.json
+// service), for crates/intl/tests/data/intl.json
 // (scripts/record.sh intl):
 //
 // - "constants": the data constants of the PHPUnit test classes (and

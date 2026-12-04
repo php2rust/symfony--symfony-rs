@@ -11,8 +11,8 @@ No crate, generator or check script changes.
 | Package | Crate | Pin | Upstream tests |
 |---|---|---|---:|
 | psr/log | `crates/psr-log` | 3.0.2 `f16e1d5` | 0 |
-| symfony/deprecation-contracts | `src/Symfony/Contracts/Deprecation` | v3.7.1 `f3202fa` | 0 |
-| symfony/event-dispatcher-contracts | `src/Symfony/Contracts/EventDispatcher` | v3.7.1 `c7de7a0` | 0 |
+| symfony/deprecation-contracts | `crates/deprecation-contracts` | v3.7.1 `f3202fa` | 0 |
+| symfony/event-dispatcher-contracts | `crates/event-dispatcher-contracts` | v3.7.1 `c7de7a0` | 0 |
 
 Generated with `scripts/manifest.sh` on checkouts from
 `scripts/fetch-upstream.sh`. None of the three has a `Tests/` or `tests/`

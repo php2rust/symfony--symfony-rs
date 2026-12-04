@@ -23,7 +23,7 @@ itself needs no SimpleXML or XPath; those belong to the loaders.
 
 `oracle/recorders/config_xml_utils.php` (`scripts/record.sh
 config-xml-utils`, also run by `scripts/record.sh config`) writes
-`src/Symfony/Component/Config/tests/data/xml_utils.json`; `tests/recorded_xml_utils.rs`
+`crates/config/tests/data/xml_utils.json`; `tests/recorded_xml_utils.rs`
 replays it:
 
 - **`phpize()`:** 3,045 values. Upstream's provider, edge cases of every

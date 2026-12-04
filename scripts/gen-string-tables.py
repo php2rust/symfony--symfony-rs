@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Generates src/Symfony/Component/String/src/tables.rs, the data symfony/string's
-wcswidth() reads, and src/Symfony/Component/String/src/case_tables.rs:
+"""Generates crates/string/src/tables.rs, the data symfony/string's
+wcswidth() reads, and crates/string/src/case_tables.rs:
 
 - WIDE and ZERO from upstream/symfony/string/Resources/data/
   wcswidth_table_{wide,zero}.php (Symfony's own generated tables, MIT);
-- EXTPICT from src/Symfony/Component/String/tests/data/unicode.json, the code points the
+- EXTPICT from crates/string/tests/data/unicode.json, the code points the
   oracle's PCRE2 matches with \\p{ExtPict} (EMOJI_REGEX), recorded by
   scripts/record.sh string;
-- case_tables.rs from src/Symfony/Component/String/tests/data/case.tsv: mbstring's
+- case_tables.rs from crates/string/tests/data/case.tsv: mbstring's
   lower, upper, title, full and simple fold mappings, ICU's NFKC_CF, and
   the Cased / Case_Ignorable ranges of mb_strtolower()'s final sigma rule,
   per code point as the oracle answers (oracle/recorders/string_case.php).
@@ -27,10 +27,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "upstream" / "symfony" / "string" / "Resources" / "data"
-VECTORS = ROOT / "src" / "Symfony" / "Component" / "String" / "tests" / "data" / "unicode.json"
-OUT = ROOT / "src" / "Symfony" / "Component" / "String" / "src" / "tables.rs"
-CASE = ROOT / "src" / "Symfony" / "Component" / "String" / "tests" / "data" / "case.tsv"
-CASE_OUT = ROOT / "src" / "Symfony" / "Component" / "String" / "src" / "case_tables.rs"
+VECTORS = ROOT / "crates" / "string" / "tests" / "data" / "unicode.json"
+OUT = ROOT / "crates" / "string" / "src" / "tables.rs"
+CASE = ROOT / "crates" / "string" / "tests" / "data" / "case.tsv"
+CASE_OUT = ROOT / "crates" / "string" / "src" / "case_tables.rs"
 COLUMNS = ["LOWER", "UPPER", "TITLE", "FOLD", "FOLD_SIMPLE", "NFKC_CF"]
 
 

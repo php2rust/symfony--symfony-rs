@@ -9,8 +9,8 @@ Upstream symfony/http-foundation at the pin (v8.1.11,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `AcceptHeader.php`, `AcceptHeaderItem.php` | `src/Symfony/Component/HttpFoundation/src/accept_header.rs` | AcceptHeaderTest 6 of 6, AcceptHeaderItemTest 5 of 5 |
-| `HeaderUtils.php` (`parseQuery()`) | `src/Symfony/Component/HttpFoundation/src/header_utils.rs` | HeaderUtilsTest 13 of 13 (the four `parseQuery` tests added) |
+| `AcceptHeader.php`, `AcceptHeaderItem.php` | `crates/http-foundation/src/accept_header.rs` | AcceptHeaderTest 6 of 6, AcceptHeaderItemTest 5 of 5 |
+| `HeaderUtils.php` (`parseQuery()`) | `crates/http-foundation/src/header_utils.rs` | HeaderUtilsTest 13 of 13 (the four `parseQuery` tests added) |
 
 PHP built-ins added to `php-value` (written from the PHP manual and
 recorded answers, no PHP source, decision 8):

@@ -1,6 +1,6 @@
 <?php
 // Session answers for what its tests leave open, for
-// src/Symfony/Component/HttpFoundation/tests/data/session.json
+// crates/http-foundation/tests/data/session.json
 // (scripts/record.sh http-foundation-session): 1,500 seeded scripts.
 // Each builds a Session on a MockArraySessionStorage or a
 // MockFileSessionStorage (in a fresh directory), with an AttributeBag and

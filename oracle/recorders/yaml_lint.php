@@ -4,10 +4,10 @@
 // what LintCommandTest checks only in part: each YAML content in each
 // format (txt, verbose txt, json, github), several files, --exclude,
 // --parse-tags and a directory with one YAML file and one other file.
-// Files are written under the relative directory ../../../../target/yl, which
-// the Rust replay uses too (its tests run in src/Symfony/Component/Yaml), so paths and
+// Files are written under the relative directory ../../target/yl, which
+// the Rust replay uses too (its tests run in crates/yaml), so paths and
 // the padding SymfonyStyle adds after them are the same.
-// src/Symfony/Component/Yaml/tests/lint_command_vectors.rs replays the cases.
+// crates/yaml/tests/lint_command_vectors.rs replays the cases.
 //
 //   php yaml_lint.php
 
@@ -31,9 +31,9 @@ $contents = [
     'slash_path' => "a/b: {c: d\n",
     'sequence_in_mapping' => "foo: bar\n- baz\n",
 ];
-@mkdir(sys_get_temp_dir().'/a/b/c/d', 0777, true);
-chdir(sys_get_temp_dir().'/a/b/c/d');
-$base = '../../../../target/yl';
+@mkdir(sys_get_temp_dir().'/a/b', 0777, true);
+chdir(sys_get_temp_dir().'/a/b');
+$base = '../../target/yl';
 @mkdir($base, 0777, true);
 foreach ($contents as $name => $content) {
     file_put_contents("$base/$name.yaml", $content);

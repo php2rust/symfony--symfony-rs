@@ -24,12 +24,12 @@ class ClassManifestTests(unittest.TestCase):
         self.write("parity/packages.tsv", "# package\tversion\tref\trepo\nsymfony/example\tv1\t123\tunused\n")
         self.write("parity/sources.tsv", (
             "# rust file\tpackage\tupstream path\treference\n"
-            "src/example/src/a.rs\tsymfony/example\tA.php\t123\n"
-            "src/example/src/b.rs\tsymfony/example\tA.php\t123\n"
-            "src/example/tests/a.rs\tsymfony/example\tTests/ATest.php\t123\n"
+            "crates/example/src/a.rs\tsymfony/example\tA.php\t123\n"
+            "crates/example/src/b.rs\tsymfony/example\tA.php\t123\n"
+            "crates/example/tests/a.rs\tsymfony/example\tTests/ATest.php\t123\n"
         ))
         self.write("parity/classes/symfony/example.tsv", HEADER + (
-            "A.php\tA\t10\tported\tsrc/example/src/a.rs src/example/src/b.rs\n"
+            "A.php\tA\t10\tported\tcrates/example/src/a.rs crates/example/src/b.rs\n"
             "B.php\tB AInterface\t30\tpending\t\n"
             "Resources/data/x.php\t-\t60\tpending\t\n"
             "C.php\t-\t5\tn/a: PHP-only helper\t\n"
@@ -58,15 +58,15 @@ class ClassManifestTests(unittest.TestCase):
 
     def test_pending_but_mapped(self):
         self.write("parity/sources.tsv", (self.root / "parity/sources.tsv").read_text()
-                   + "src/example/src/b2.rs\tsymfony/example\tB.php\t123\n")
+                   + "crates/example/src/b2.rs\tsymfony/example\tB.php\t123\n")
         code, _, err = self.run_mode(classes.check)
         self.assertEqual(code, 1)
-        self.assertIn("B.php is pending but src/example/src/b2.rs ports it", err)
+        self.assertIn("B.php is pending but crates/example/src/b2.rs ports it", err)
 
     def test_sync(self):
         self.write("parity/sources.tsv", (
             "# header\n"
-            "src/example/src/b2.rs\tsymfony/example\tB.php\t123\n"
+            "crates/example/src/b2.rs\tsymfony/example\tB.php\t123\n"
         ))
         code, out, err = self.run_mode(classes.sync)
         self.assertEqual(code, 0, err)
@@ -74,9 +74,9 @@ class ClassManifestTests(unittest.TestCase):
         self.assertEqual(self.run_mode(classes.check)[0], 0)
         text = (self.root / "parity/classes/symfony/example.tsv").read_text()
         self.assertIn("A.php\tA\t10\tpending\t\n", text)
-        self.assertIn("B.php\tB AInterface\t30\tported\tsrc/example/src/b2.rs\n", text)
+        self.assertIn("B.php\tB AInterface\t30\tported\tcrates/example/src/b2.rs\n", text)
         self.assertIn("C.php\t-\t5\tn/a: PHP-only helper\t\n", text)
-        self.write("parity/sources.tsv", "# header\nsrc/x.rs\tsymfony/example\tD.php\t123\n")
+        self.write("parity/sources.tsv", "# header\ncrates/x.rs\tsymfony/example\tD.php\t123\n")
         code, _, err = self.run_mode(classes.sync)
         self.assertEqual(code, 1)
         self.assertIn("run scripts/classes.py generate symfony/example", err)
@@ -89,7 +89,7 @@ class ClassManifestTests(unittest.TestCase):
 
     def test_unlisted_mapped_file(self):
         self.write("parity/sources.tsv", (self.root / "parity/sources.tsv").read_text()
-                   + "src/example/src/d.rs\tsymfony/example\tD.php\t123\n")
+                   + "crates/example/src/d.rs\tsymfony/example\tD.php\t123\n")
         code, _, err = self.run_mode(classes.check)
         self.assertEqual(code, 1)
         self.assertIn("sources.tsv names D.php, which the manifest does not list", err)

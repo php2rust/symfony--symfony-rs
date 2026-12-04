@@ -12,7 +12,7 @@ PLAN stack row now covers session ids. Oracle: a new recorder,
 
 | PHP files (symfony/http-foundation v8.1.11) | Rust | Upstream tests |
 |---|---|---|
-| `Session/Session.php`, `SessionInterface.php`, `FlashBagAwareSessionInterface.php`, `SessionFactory.php`, `SessionFactoryInterface.php` | `src/Symfony/Component/HttpFoundation/src/session/` | SessionTest 24 of 24 |
+| `Session/Session.php`, `SessionInterface.php`, `FlashBagAwareSessionInterface.php`, `SessionFactory.php`, `SessionFactoryInterface.php` | `crates/http-foundation/src/session/` | SessionTest 24 of 24 |
 | `SessionBagInterface.php`, `SessionBagProxy.php` | `session/session_bag_interface.rs`, `session_bag_proxy.rs` | through SessionTest |
 | `Attribute/AttributeBag.php`, `AttributeBagInterface.php` | `session/attribute/` | AttributeBagTest 13 of 13 |
 | `Flash/FlashBag.php`, `AutoExpireFlashBag.php`, `FlashBagInterface.php` | `session/flash/` | FlashBagTest 12 of 12, AutoExpireFlashBagTest 13 of 13 |

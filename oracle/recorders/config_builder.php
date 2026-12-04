@@ -2,7 +2,7 @@
 // Symfony Config's Definition\Builder on generated inputs
 // (scripts/record.sh config). Each case is [op, args, outcome], as in
 // config_definition.php. Trees are built from a list of steps applied to
-// `new ArrayNodeDefinition('root')`; src/Symfony/Component/Config/tests/recorded_builder.rs
+// `new ArrayNodeDefinition('root')`; crates/config/tests/recorded_builder.rs
 // applies the same steps in Rust and replays the cases.
 
 namespace Oracle\Config;

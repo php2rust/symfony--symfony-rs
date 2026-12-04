@@ -16,11 +16,11 @@ Upstream symfony/http-kernel and symfony/http-foundation at the pin
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `HttpKernel.php`, `HttpKernelInterface.php`, `TerminableInterface.php`, `KernelEvents.php` | `src/Symfony/Component/HttpKernel/src/http_kernel.rs` | HttpKernelTest 31 of 37 (5 `n/a`, 1 pending) |
-| `Event/KernelEvent.php`, `RequestEvent.php`, `ControllerEvent.php`, `ControllerArgumentsEvent.php`, `ControllerMetadata.php`, `ControllerArgumentsMetadata.php`, `ViewEvent.php`, `ResponseEvent.php`, `FinishRequestEvent.php`, `TerminateEvent.php`, `ExceptionEvent.php` | `src/Symfony/Component/HttpKernel/src/event.rs` | through HttpKernelTest; the event tests (attributes, `evaluate()`) are a later stage |
-| `Controller/ControllerResolverInterface.php`, `Controller/ArgumentResolverInterface.php` | `src/Symfony/Component/HttpKernel/src/controller.rs` | through HttpKernelTest |
-| `Exception/HttpException.php`, `HttpExceptionInterface.php`, the 16 subclasses, `ControllerDoesNotReturnResponseException.php` | `src/Symfony/Component/HttpKernel/src/exception.rs` | HttpExceptionTest and its 16 subclass tests, 86 of 86 |
-| HttpFoundation `RequestStack.php`, `Exception/SessionNotFoundException.php` | `src/Symfony/Component/HttpFoundation/src/request_stack.rs`, `exception.rs` | RequestStackTest 5 of 5 |
+| `HttpKernel.php`, `HttpKernelInterface.php`, `TerminableInterface.php`, `KernelEvents.php` | `crates/http-kernel/src/http_kernel.rs` | HttpKernelTest 31 of 37 (5 `n/a`, 1 pending) |
+| `Event/KernelEvent.php`, `RequestEvent.php`, `ControllerEvent.php`, `ControllerArgumentsEvent.php`, `ControllerMetadata.php`, `ControllerArgumentsMetadata.php`, `ViewEvent.php`, `ResponseEvent.php`, `FinishRequestEvent.php`, `TerminateEvent.php`, `ExceptionEvent.php` | `crates/http-kernel/src/event.rs` | through HttpKernelTest; the event tests (attributes, `evaluate()`) are a later stage |
+| `Controller/ControllerResolverInterface.php`, `Controller/ArgumentResolverInterface.php` | `crates/http-kernel/src/controller.rs` | through HttpKernelTest |
+| `Exception/HttpException.php`, `HttpExceptionInterface.php`, the 16 subclasses, `ControllerDoesNotReturnResponseException.php` | `crates/http-kernel/src/exception.rs` | HttpExceptionTest and its 16 subclass tests, 86 of 86 |
+| HttpFoundation `RequestStack.php`, `Exception/SessionNotFoundException.php` | `crates/http-foundation/src/request_stack.rs`, `exception.rs` | RequestStackTest 5 of 5 |
 
 `n/a` in HttpKernelTest:
 - Four tests resolve PHP callable forms: an invokable object, a function
@@ -75,7 +75,7 @@ the type-erased dispatcher).
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | HttpKernelTest 31 of 37, HttpExceptionTest and subclasses 86 of 86, RequestStackTest 5 of 5 | all pass |
-| Lifecycles (`src/Symfony/Component/HttpKernel/tests/data/lifecycle.json`, `oracle/recorders/http_kernel_lifecycle.php`) | 1,500 seeded scripts: controllers that return a response, return another value or throw, or are missing; argument resolvers that return or throw; `$catch` and `$handleAllThrowables`; 0–6 prioritized listeners that log and act. Compared: every listener call with what its event showed, the response or throwable, the stack afterwards, `terminate()` / `terminateWithException()` with their listener calls and output, and 71 throwables from `terminate()` given back to `terminateWithException()` | all match |
+| Lifecycles (`crates/http-kernel/tests/data/lifecycle.json`, `oracle/recorders/http_kernel_lifecycle.php`) | 1,500 seeded scripts: controllers that return a response, return another value or throw, or are missing; argument resolvers that return or throw; `$catch` and `$handleAllThrowables`; 0–6 prioritized listeners that log and act. Compared: every listener call with what its event showed, the response or throwable, the stack afterwards, `terminate()` / `terminateWithException()` with their listener calls and output, and 71 throwables from `terminate()` given back to `terminateWithException()` | all match |
 
 Outcomes covered: 569 responses and 931 throwables of 13 classes; the
 eight events fire 3,085 times in all, `kernel.view` 42 times.
