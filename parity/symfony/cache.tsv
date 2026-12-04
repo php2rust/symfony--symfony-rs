@@ -22,34 +22,34 @@ Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testUnserializable	pending
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testVersion	pending	
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWithCliSapi	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefix	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClockAware	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDeleteItemsValidatesEveryKeyBeforeDeleting	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testEnum	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiration	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiresAfterFollowsTheClock	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGet	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesDistinguishesRecordedNullFromMiss	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesHitAndMiss	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesKeepsPlainStaticValuesUnwrapped	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesWithNamedClosure	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxItems	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxLifetime	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNamespaces	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testPrune	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/array_adapter.rs::testClearPrefix
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/array_adapter.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: ArrayAdapter does not validate the prefix	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClockAware	ported	crates/cache/tests/array_adapter.rs::testClockAware
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/array_adapter.rs::testDefaultLifeTime
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDeleteItemsValidatesEveryKeyBeforeDeleting	ported	crates/cache/tests/array_adapter.rs::testDeleteItemsValidatesEveryKeyBeforeDeleting
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/array_adapter.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testEnum	ported	crates/cache/tests/array_adapter.rs::testEnum
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/array_adapter.rs::testErrorsDontInvalidate
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiration	ported	crates/cache/tests/array_adapter.rs::testExpiration
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiresAfterFollowsTheClock	ported	crates/cache/tests/array_adapter.rs::testExpiresAfterFollowsTheClock
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGet	ported	crates/cache/tests/array_adapter.rs::testGet
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetMetadata	n/a: upstream skips it: ArrayAdapter does not keep metadata	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesDistinguishesRecordedNullFromMiss	ported	crates/cache/tests/array_adapter.rs::testGetValuesDistinguishesRecordedNullFromMiss
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesHitAndMiss	ported	crates/cache/tests/array_adapter.rs::testGetValuesHitAndMiss
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesKeepsPlainStaticValuesUnwrapped	ported	crates/cache/tests/array_adapter.rs::testGetValuesKeepsPlainStaticValuesUnwrapped
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesWithNamedClosure	n/a: stores strlen(...) and clones it back through DeepCloner; php-value has no named closures, and closures take DeepCloner's failure path (compatibility-tools deep-copy decision)	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxItems	ported	crates/cache/tests/array_adapter.rs::testMaxItems
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxLifetime	ported	crates/cache/tests/array_adapter.rs::testMaxLifetime
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNamespaces	ported	crates/cache/tests/array_adapter.rs::testNamespaces
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/array_adapter.rs::testNotUnserializable
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/array_adapter.rs::testNullByteInKey
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/array_adapter.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testPrune	n/a: upstream skips it: ArrayAdapter is not a PruneableInterface	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testRecursiveGet	ported	crates/cache/tests/array_adapter.rs::testRecursiveGet
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/array_adapter.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefix	pending	
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithInvalidPrefix	pending	
@@ -216,19 +216,19 @@ Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testPro
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testPrune	pending	
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testRecursiveGet	pending	
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testClear	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testCommit	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeferredSave	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeleteItem	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeleteItems	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGet	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGetItem	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGetItems	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testHasItem	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testInvalidateTags	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testIsHit	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testSave	pending	
-Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testTaggable	pending	
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testClear	ported	crates/cache/tests/null_adapter.rs::testClear
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testCommit	ported	crates/cache/tests/null_adapter.rs::testCommit
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeferredSave	ported	crates/cache/tests/null_adapter.rs::testDeferredSave
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeleteItem	ported	crates/cache/tests/null_adapter.rs::testDeleteItem
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeleteItems	ported	crates/cache/tests/null_adapter.rs::testDeleteItems
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGet	ported	crates/cache/tests/null_adapter.rs::testGet
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGetItem	ported	crates/cache/tests/null_adapter.rs::testGetItem
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testGetItems	ported	crates/cache/tests/null_adapter.rs::testGetItems
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testHasItem	ported	crates/cache/tests/null_adapter.rs::testHasItem
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testInvalidateTags	ported	crates/cache/tests/null_adapter.rs::testInvalidateTags
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testIsHit	ported	crates/cache/tests/null_adapter.rs::testIsHit
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testSave	ported	crates/cache/tests/null_adapter.rs::testSave
+Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testTaggable	ported	crates/cache/tests/null_adapter.rs::testTaggable
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCleanupExpiredItems	pending	
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefix	pending	
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefixWithUnderscore	pending	
@@ -997,11 +997,11 @@ Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::tes
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveDeferredTrace	pending	
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveTrace	pending	
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/CacheItemTest.php	CacheItemTest::testInvalidKey	pending	
-Tests/CacheItemTest.php	CacheItemTest::testInvalidTag	pending	
-Tests/CacheItemTest.php	CacheItemTest::testNonTaggableItem	pending	
-Tests/CacheItemTest.php	CacheItemTest::testTag	pending	
-Tests/CacheItemTest.php	CacheItemTest::testValidKey	pending	
+Tests/CacheItemTest.php	CacheItemTest::testInvalidKey	ported	crates/cache/tests/cache_item.rs::testInvalidKey
+Tests/CacheItemTest.php	CacheItemTest::testInvalidTag	ported	crates/cache/tests/cache_item.rs::testInvalidTag
+Tests/CacheItemTest.php	CacheItemTest::testNonTaggableItem	ported	crates/cache/tests/cache_item.rs::testNonTaggableItem
+Tests/CacheItemTest.php	CacheItemTest::testTag	ported	crates/cache/tests/cache_item.rs::testTag
+Tests/CacheItemTest.php	CacheItemTest::testValidKey	ported	crates/cache/tests/cache_item.rs::testValidKey
 Tests/DataCollector/CacheDataCollectorTest.php	CacheDataCollectorTest::testCollectBeforeEnd	pending	
 Tests/DataCollector/CacheDataCollectorTest.php	CacheDataCollectorTest::testEmptyDataCollector	pending	
 Tests/DataCollector/CacheDataCollectorTest.php	CacheDataCollectorTest::testHitedEventDataCollector	pending	

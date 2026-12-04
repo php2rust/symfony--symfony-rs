@@ -1,6 +1,8 @@
 [workspace]
 members = [
     "crates/event-dispatcher-contracts",
+    "crates/cache-contracts",
+    "crates/cache",
     "crates/event-dispatcher",
     "crates/stopwatch",
     "crates/clock",
@@ -41,20 +43,21 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
-psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "fed62455128e79604e5944e10a5b19bc993b14b9" }
-psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "e3ee537e05f7f95d8f7ec396b5e536cec72466b5" }
+psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "1b17f66c5b967bc6c7d66f80fd0020b4c2692d15" }
+psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "75602a0142d15be4a1fb55a89003f5233119a724" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "270b655614c0fe728aff7570e548fd5eff29b756" }
 symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator
 # (symfony/intl).
-php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
+php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
 # Shared test helpers (recorded vectors, PHPUnit-style checks, locks); a
 # dev-dependency only, at a newer rev than the crates above: it depends on
 # no other compatibility-tools crate, so the two revs do not clash.
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "47d3b82fc0d0bde713ac90e853d373c3d00f2808" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 
