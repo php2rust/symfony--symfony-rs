@@ -33,7 +33,7 @@ assert!(Countries::get_name("ZZ", None).unwrap_err().is_missing_resource());
 | `Intl`: the ICU versions (78.3) and the data directory | `Intl.php` | IntlTest (5) |
 | The readers: `PhpBundleReader` (on the JSON data, messages naming the `.php` file), `JsonBundleReader`, `BufferedBundleReader`, `BundleEntryReader` (aliases, parents, fallbacks, merged multi-valued entries), `RingBuffer`, `RecursiveArrayAccess` | `Data/Bundle/Reader/`, `Data/Util/` | BundleEntryReaderTest (17), PhpBundleReaderTest (5), JsonBundleReaderTest (6), RingBufferTest (8) |
 | Exception classes and messages, e.g. `Couldn't read the indices [Names][ZZ] for the locale "en" in "…/regions". The indices also couldn't be found for the fallback locale(s) "root".` with the previous exception | `Exception/`, all | Oracle calls compare class, message and previous exception |
-| The key order of every `getNames()` | All | Oracle `names`: 40 display locales × 8 methods |
+| The key order of every `getNames()` | All | Oracle `names`: 40 display locales × 8 methods, all 320 lists in exactly PHP's order |
 
 Vectors: `scripts/record.sh intl` runs `oracle/recorders/intl.php` on
 PHP 8.4.27 with ICU 78.3 (the `php-icu78` oracle service) and writes
@@ -44,12 +44,6 @@ providers' locales and code lists the ported tests read), the key order of
 
 ## Differences
 
-- Values the collator calls equal (`America/Buenos_Aires` and
-  `America/Argentina/Buenos_Aires` are both "Argentina Time (Buenos
-  Aires)") can end in another order than PHP's in 44 of the 320 recorded
-  `getNames()` lists: PHP's `asort()` is not stable, and the php-intl
-  pinned here does not yet sort as `zend_sort()` does. All other keys are
-  in PHP's order; `tests/recorded.rs` counts these lists.
 - `getNames()` of `en_US_POSIX`, whose collation php-intl does not
   provide, is refused (`Error::Unsupported`); its names are read.
 - The data update tooling is not ported: the bundle writers and compiler,

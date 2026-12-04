@@ -197,38 +197,16 @@ fn testRecordedCalls() {
     );
 }
 
-/// The keys of `names` in runs of equal names, each run sorted: two
-/// orders with the same runs differ only in where equal names end.
-fn runs(order: &Value, names: &PhpArray) -> Vec<Vec<String>> {
-    let mut runs: Vec<(Option<&php_value::Value>, Vec<String>)> = Vec::new();
-    for key in order.as_array().into_iter().flatten() {
-        let key = key.as_str().expect("a key");
-        let name = names.get(&php_value::Key::from(key));
-        match runs.last_mut() {
-            Some((last, run)) if *last == name => run.push(key.to_owned()),
-            _ => runs.push((name, vec![key.to_owned()])),
-        }
-    }
-    runs.into_iter()
-        .map(|(_, mut run)| {
-            run.sort();
-            run
-        })
-        .collect()
-}
-
-/// The key order of every `getNames()`. Names the collator calls equal
-/// (`America/Buenos_Aires` and `America/Argentina/Buenos_Aires` are both
-/// "Argentina Time (Buenos Aires)") end where PHP's `zend_sort()` leaves
-/// them; the php-intl pinned here sorts them in another order, so those
-/// lists are counted, and must otherwise be PHP's.
+/// The key order of every `getNames()`, exactly PHP's: names the collator
+/// calls equal (`America/Buenos_Aires` and `America/Argentina/Buenos_Aires`
+/// are both "Argentina Time (Buenos Aires)") end where PHP's unstable
+/// `zend_sort()` leaves them.
 #[test]
 fn testRecordedNameOrder() {
     setup();
     let data = data();
     let names = data["names"].as_object().expect("names");
     let mut mismatches = Vec::new();
-    let mut ties = 0;
     let mut compared = 0;
     for (method, by_locale) in names {
         for (locale, expected) in by_locale.as_object().expect("locales") {
@@ -256,10 +234,6 @@ fn testRecordedNameOrder() {
             if *expected == actual {
                 continue;
             }
-            if runs(expected, &array) == runs(&actual, &array) {
-                ties += 1;
-                continue;
-            }
             let len = expected.as_array().map_or(0, Vec::len);
             let at = (0..len)
                 .find(|&i| expected.get(i) != actual.get(i))
@@ -282,9 +256,5 @@ fn testRecordedNameOrder() {
         "{} differ:\n{}",
         mismatches.len(),
         mismatches.join("\n")
-    );
-    assert_eq!(
-        44, ties,
-        "lists whose equal names end elsewhere than in PHP"
     );
 }
