@@ -32,8 +32,8 @@ directories with or without `GLOB_BRACE`; `glob_dirs()` (Finder's
 
 `oracle/recorders/config_loaders.php` (`scripts/record.sh
 config-loaders`, also run by `scripts/record.sh config`) copies
-`src/Symfony/Component/Config/tests/fixtures` and writes
-`src/Symfony/Component/Config/tests/data/loaders.json`; `tests/recorded_loaders.rs`
+`crates/config/tests/fixtures` and writes
+`crates/config/tests/data/loaders.json`; `tests/recorded_loaders.rs`
 replays it on its own copy, every case matching:
 
 - `parse_url($name, PHP_URL_SCHEME)` and `isAbsolutePath()`: 94 names.
@@ -62,7 +62,7 @@ What the recording found, now ported:
 
 ## 3. Differences and open items
 
-Listed in src/Symfony/Component/Config/README.md ("Differences", "Not ported yet"):
+Listed in crates/config/README.md ("Differences", "Not ported yet"):
 `phar://` refused, the iterator's values are paths, `class_exists()` is
 supplied by the caller, `glob()` collects before `import()` loads, SPL's
 directory-open message not recorded.

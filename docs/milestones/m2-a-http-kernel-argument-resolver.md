@@ -13,10 +13,10 @@ Upstream symfony/http-kernel at the pin (v8.1.11).
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| `Controller/ArgumentResolver.php`, `Controller/ValueResolverInterface.php`, `Attribute/ValueResolver.php` | `src/Symfony/Component/HttpKernel/src/argument_resolver.rs` | ArgumentResolverTest 27 of 33 |
-| `ControllerMetadata/ArgumentMetadata.php`, `ArgumentMetadataFactory.php`, `ArgumentMetadataFactoryInterface.php` | `src/Symfony/Component/HttpKernel/src/controller_metadata.rs` | ArgumentMetadataTest 5 of 5, ArgumentMetadataFactoryTest 11 of 12 |
-| `Controller/ArgumentResolver/RequestAttributeValueResolver.php`, `RequestValueResolver.php`, `SessionValueResolver.php`, `DefaultValueResolver.php`, `VariadicValueResolver.php` | `src/Symfony/Component/HttpKernel/src/value_resolver.rs` | RequestAttributeValueResolverTest 10 of 10, RequestValueResolverTest 5 of 6 |
-| `Exception/NearMissValueResolverException.php`, `ResolverNotFoundException.php` | `src/Symfony/Component/HttpKernel/src/exception.rs` | through ArgumentResolverTest |
+| `Controller/ArgumentResolver.php`, `Controller/ValueResolverInterface.php`, `Attribute/ValueResolver.php` | `crates/http-kernel/src/argument_resolver.rs` | ArgumentResolverTest 27 of 33 |
+| `ControllerMetadata/ArgumentMetadata.php`, `ArgumentMetadataFactory.php`, `ArgumentMetadataFactoryInterface.php` | `crates/http-kernel/src/controller_metadata.rs` | ArgumentMetadataTest 5 of 5, ArgumentMetadataFactoryTest 11 of 12 |
+| `Controller/ArgumentResolver/RequestAttributeValueResolver.php`, `RequestValueResolver.php`, `SessionValueResolver.php`, `DefaultValueResolver.php`, `VariadicValueResolver.php` | `crates/http-kernel/src/value_resolver.rs` | RequestAttributeValueResolverTest 10 of 10, RequestValueResolverTest 5 of 6 |
+| `Exception/NearMissValueResolverException.php`, `ResolverNotFoundException.php` | `crates/http-kernel/src/exception.rs` | through ArgumentResolverTest |
 
 `n/a`:
 - `testGetArgumentsInjectsExtendingRequest` and
@@ -65,7 +65,7 @@ these files records how a controller declares what PHP reflects.
 | What | Cases | Result |
 |---|---|---|
 | Upstream tests | ArgumentResolverTest 27, ArgumentMetadataTest 5, ArgumentMetadataFactoryTest 11, RequestAttributeValueResolverTest 10, RequestValueResolverTest 5 | all pass |
-| Scripts (`src/Symfony/Component/HttpKernel/tests/data/argument_resolver.json`, `oracle/recorders/http_kernel_argument_resolver.php`) | 4,000 seeded scripts, described below | all match |
+| Scripts (`crates/http-kernel/tests/data/argument_resolver.json`, `oracle/recorders/http_kernel_argument_resolver.php`) | 4,000 seeded scripts, described below | all match |
 
 In each script PHP evaluates a closure with a generated signature:
 - 0–4 parameters;

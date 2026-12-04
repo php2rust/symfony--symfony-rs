@@ -121,7 +121,7 @@ rule until the owner approves a correction, as AGENTS.md requires asking
 when a check is wrong.
 
 A read-only audit with corrected detection exposes one existing case:
-`src/Symfony/Component/Yaml/tests/parser_test.rs::testParsingNotReadableFilesThrowsException`.
+`crates/yaml/tests/parser_test.rs::testParsingNotReadableFilesThrowsException`.
 The manifest marks it n/a because the recording was skipped as root/on
 Windows. Its recording contains no calls and its Rust replay returns
 success without assertions. Fixing detection alone would therefore fail

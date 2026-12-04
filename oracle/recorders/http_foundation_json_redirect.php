@@ -1,6 +1,6 @@
 <?php
 // JsonResponse and RedirectResponse answers for what their tests leave
-// open, for src/Symfony/Component/HttpFoundation/tests/data/json_redirect.json
+// open, for crates/http-foundation/tests/data/json_redirect.json
 // (scripts/record.sh http-foundation-json-redirect):
 //
 // "json": 1,500 seeded scripts: a constructor (new JsonResponse($data,

@@ -1,30 +1,30 @@
 [workspace]
 members = [
-    "src/Symfony/Contracts/EventDispatcher",
-    "src/Symfony/Component/EventDispatcher",
-    "src/Symfony/Component/Stopwatch",
-    "src/Symfony/Component/Clock",
-    "src/Symfony/Component/String",
-    "src/Symfony/Component/Console",
-    "src/Symfony/Contracts/Deprecation",
-    "src/Symfony/Component/Yaml",
-    "src/Symfony/Component/Dotenv",
-    "src/Symfony/Component/Filesystem",
-    "src/Symfony/Component/Config",
-    "src/Symfony/Component/DependencyInjection",
-    "tools/di-emitter",
-    "src/Symfony/Component/Translation",
-    "src/Symfony/Component/HttpFoundation",
-    "src/Symfony/Component/Routing",
-    "src/Symfony/Component/HttpKernel",
-    "src/Symfony/Component/Runtime",
-    "src/Symfony/Component/CssSelector",
-    "src/Symfony/Component/OptionsResolver",
-    "src/Symfony/Component/PasswordHasher",
-    "src/Symfony/Component/Finder",
-    "src/Symfony/Component/Mime",
-    "src/Symfony/Component/ExpressionLanguage",
-    "src/Symfony/Component/Intl",
+    "crates/event-dispatcher-contracts",
+    "crates/event-dispatcher",
+    "crates/stopwatch",
+    "crates/clock",
+    "crates/string",
+    "crates/console",
+    "crates/deprecation-contracts",
+    "crates/yaml",
+    "crates/dotenv",
+    "crates/filesystem",
+    "crates/config",
+    "crates/dependency-injection",
+    "crates/di-emitter",
+    "crates/translation",
+    "crates/http-foundation",
+    "crates/routing",
+    "crates/http-kernel",
+    "crates/runtime",
+    "crates/css-selector",
+    "crates/options-resolver",
+    "crates/password-hasher",
+    "crates/finder",
+    "crates/mime",
+    "crates/expression-language",
+    "crates/intl",
     "examples/request-lab",
     "fixtures/converter-app",
     "spikes/twig-trial/compiler",
@@ -43,7 +43,7 @@ resolver = "3"
 [workspace.dependencies]
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "fed62455128e79604e5944e10a5b19bc993b14b9" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "e3ee537e05f7f95d8f7ec396b5e536cec72466b5" }
-symfony-console = { package = "php2rust-symfony-console", path = "src/Symfony/Component/Console" }
+symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
 php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
@@ -56,7 +56,7 @@ php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compa
 # no other compatibility-tools crate, so the two revs do not clash.
 php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "2d6944ccd51ef40f4f168c7e2a257547aadf1150" }
 # symfony/deprecation-contracts: local workspace crate.
-symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "src/Symfony/Contracts/Deprecation" }
+symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 
 # Lints for every member that sets `[lints] workspace = true`. Members opt in
 # one at a time, once they pass with `-D warnings`; see PLAN.md

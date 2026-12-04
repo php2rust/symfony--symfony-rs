@@ -1,66 +1,66 @@
 #!/usr/bin/env bash
-# Record test vectors from the PHP oracle (oracle/, Docker) into the crates (src/Symfony/...).
+# Record test vectors from the PHP oracle (oracle/, Docker) into the crates.
 #
-#   scripts/record.sh routing      src/Symfony/Component/Routing/tests/data/matcher.json and route.json
-#   scripts/record.sh routing-route src/Symfony/Component/Routing/tests/data/route.json (Route, RouteCompiler, RouteCollection)
-#   scripts/record.sh routing-request-context src/Symfony/Component/Routing/tests/data/request_context.json
-#   scripts/record.sh routing-from-request src/Symfony/Component/Routing/tests/data/from_request.json (fromRequest(), matchRequest(); reads http-foundation's request.json)
-#   scripts/record.sh routing-url-generator src/Symfony/Component/Routing/tests/data/url_generator.json (UrlGenerator)
-#   scripts/record.sh routing-url-matcher src/Symfony/Component/Routing/tests/data/url_matcher.json (UrlMatcher and RedirectableUrlMatcher)
-#   scripts/record.sh routing-compiled-url-generator src/Symfony/Component/Routing/tests/data/compiled_url_generator.json (CompiledUrlGenerator and its dumper)
-#   scripts/record.sh multipart    src/Symfony/Component/HttpFoundation/tests/data/multipart_vectors.json
-#   scripts/record.sh request-vars src/Symfony/Component/HttpFoundation/tests/data/{query,cookie,content_type}_vectors.json
+#   scripts/record.sh routing      crates/routing/tests/data/matcher.json and route.json
+#   scripts/record.sh routing-route crates/routing/tests/data/route.json (Route, RouteCompiler, RouteCollection)
+#   scripts/record.sh routing-request-context crates/routing/tests/data/request_context.json
+#   scripts/record.sh routing-from-request crates/routing/tests/data/from_request.json (fromRequest(), matchRequest(); reads http-foundation's request.json)
+#   scripts/record.sh routing-url-generator crates/routing/tests/data/url_generator.json (UrlGenerator)
+#   scripts/record.sh routing-url-matcher crates/routing/tests/data/url_matcher.json (UrlMatcher and RedirectableUrlMatcher)
+#   scripts/record.sh routing-compiled-url-generator crates/routing/tests/data/compiled_url_generator.json (CompiledUrlGenerator and its dumper)
+#   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
+#   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
 #   scripts/record.sh second-app-w1 oracle/apps/easyadmin-demo/w1.json (second app, W1)
 #   scripts/record.sh converter-fixture oracle/apps/converter-fixture/responses.json (M1-D fixture)
-#   scripts/record.sh event-dispatcher  src/Symfony/Component/EventDispatcher/tests/data/edges.txt
-#   scripts/record.sh stopwatch    src/Symfony/Component/Stopwatch/tests/data/php.json
-#   scripts/record.sh clock        src/Symfony/Component/Clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
-#   scripts/record.sh intl-data    src/Symfony/Component/Intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
-#   scripts/record.sh intl         src/Symfony/Component/Intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
-#   scripts/record.sh yaml         src/Symfony/Component/Yaml/tests/data/*.json (lint:yaml included)
-#   scripts/record.sh yaml-unreadable src/Symfony/Component/Yaml/tests/data/unreadable_file.json (unprivileged oracle)
-#   scripts/record.sh dotenv       src/Symfony/Component/Dotenv/tests/data/*.json (commands included)
-#   scripts/record.sh config       src/Symfony/Component/Config/tests/data/definition.json, builder.json, dumpers.json, xml_utils.json, loaders.json
-#   scripts/record.sh config-xml-utils src/Symfony/Component/Config/tests/data/xml_utils.json
-#   scripts/record.sh config-loaders src/Symfony/Component/Config/tests/data/loaders.json
-#   scripts/record.sh config-cache src/Symfony/Component/Config/tests/data/cache.json (Filesystem calls included)
-#   scripts/record.sh translation-xliff src/Symfony/Component/Translation/tests/data/xliff.json
-#   scripts/record.sh translation-catalogue src/Symfony/Component/Translation/tests/data/catalogue.json
-#   scripts/record.sh translation-qt src/Symfony/Component/Translation/tests/data/qt.json
-#   scripts/record.sh string       src/Symfony/Component/String/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*
-#   scripts/record.sh css-selector src/Symfony/Component/CssSelector/tests/data/php.json
-#   scripts/record.sh options-resolver src/Symfony/Component/OptionsResolver/tests/data/*.json
-#   scripts/record.sh finder       src/Symfony/Component/Finder/tests/data/{providers,php}.json
-#   scripts/record.sh http-foundation src/Symfony/Component/HttpFoundation/tests/data/{bags,header_utils,cookie,header_bags,server_bag,ip_utils,accept_header}.json
-#   scripts/record.sh http-foundation-files src/Symfony/Component/HttpFoundation/tests/data/files.json (UploadedFile, FileBag)
-#   scripts/record.sh http-foundation-request src/Symfony/Component/HttpFoundation/tests/data/request.json (Request)
-#   scripts/record.sh http-foundation-response src/Symfony/Component/HttpFoundation/tests/data/response.json (Response)
-#   scripts/record.sh http-foundation-streamed-response src/Symfony/Component/HttpFoundation/tests/data/streamed_response.json (StreamedResponse)
-#   scripts/record.sh http-foundation-event-stream src/Symfony/Component/HttpFoundation/tests/data/event_stream.json (EventStreamResponse, ServerEvent)
-#   scripts/record.sh http-foundation-streamed-json src/Symfony/Component/HttpFoundation/tests/data/streamed_json.json (StreamedJsonResponse)
-#   scripts/record.sh http-foundation-binary-file src/Symfony/Component/HttpFoundation/tests/data/binary_file.json (BinaryFileResponse)
-#   scripts/record.sh http-foundation-request-matchers src/Symfony/Component/HttpFoundation/tests/data/request_matchers.json (RequestMatcher, ChainRequestMatcher)
-#   scripts/record.sh http-foundation-session src/Symfony/Component/HttpFoundation/tests/data/session.json (Session, bags, mock storages)
-#   scripts/record.sh http-foundation-session-handlers src/Symfony/Component/HttpFoundation/tests/data/session_handlers.json (Strict, Marshalling, Migrating handlers)
-#   scripts/record.sh http-foundation-native-session src/Symfony/Component/HttpFoundation/tests/data/native_session.json (PHP's session extension, NativeSessionStorage, PhpBridgeSessionStorage)
-#   scripts/record.sh http-foundation-request-session src/Symfony/Component/HttpFoundation/tests/data/request_session.json (Request's and RequestStack's session methods)
-#   scripts/record.sh http-foundation-json-redirect src/Symfony/Component/HttpFoundation/tests/data/json_redirect.json (JsonResponse, RedirectResponse)
-#   scripts/record.sh http-kernel-lifecycle src/Symfony/Component/HttpKernel/tests/data/lifecycle.json (HttpKernel)
-#   scripts/record.sh http-kernel-router-listener src/Symfony/Component/HttpKernel/tests/data/router_listener.json (RouterListener)
-#   scripts/record.sh http-kernel-argument-resolver src/Symfony/Component/HttpKernel/tests/data/argument_resolver.json (ArgumentResolver)
-#   scripts/record.sh http-kernel-controller-resolver src/Symfony/Component/HttpKernel/tests/data/controller_resolver.json (ControllerResolver)
-#   scripts/record.sh http-kernel-container-controller-resolver src/Symfony/Component/HttpKernel/tests/data/container_controller_resolver.json (ContainerControllerResolver)
-#   scripts/record.sh http-kernel-response-listener src/Symfony/Component/HttpKernel/tests/data/response_listener.json (ResponseListener)
-#   scripts/record.sh runtime-fpm  src/Symfony/Component/HttpFoundation/tests/data/sapi.json (PHP-FPM: superglobals, header() and output; oracle/fpm.Dockerfile)
-#   scripts/record.sh http-kernel-welcome src/Symfony/Component/HttpKernel/resources/welcome.html (RouterListener's welcome page)
-#   scripts/record.sh mime-fileinfo src/Symfony/Component/Mime/tests/data/fileinfo.json (FileinfoMimeTypeGuesser, needs upstream/)
-#   scripts/record.sh expression-language src/Symfony/Component/ExpressionLanguage/tests/data/php.json (needs upstream/)
-#   scripts/record.sh password-hasher src/Symfony/Component/PasswordHasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
+#   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
+#   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
+#   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
+#   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
+#   scripts/record.sh intl         crates/intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
+#   scripts/record.sh yaml         crates/yaml/tests/data/*.json (lint:yaml included)
+#   scripts/record.sh yaml-unreadable crates/yaml/tests/data/unreadable_file.json (unprivileged oracle)
+#   scripts/record.sh dotenv       crates/dotenv/tests/data/*.json (commands included)
+#   scripts/record.sh config       crates/config/tests/data/definition.json, builder.json, dumpers.json, xml_utils.json, loaders.json
+#   scripts/record.sh config-xml-utils crates/config/tests/data/xml_utils.json
+#   scripts/record.sh config-loaders crates/config/tests/data/loaders.json
+#   scripts/record.sh config-cache crates/config/tests/data/cache.json (Filesystem calls included)
+#   scripts/record.sh translation-xliff crates/translation/tests/data/xliff.json
+#   scripts/record.sh translation-catalogue crates/translation/tests/data/catalogue.json
+#   scripts/record.sh translation-qt crates/translation/tests/data/qt.json
+#   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*
+#   scripts/record.sh css-selector crates/css-selector/tests/data/php.json
+#   scripts/record.sh options-resolver crates/options-resolver/tests/data/*.json
+#   scripts/record.sh finder       crates/finder/tests/data/{providers,php}.json
+#   scripts/record.sh http-foundation crates/http-foundation/tests/data/{bags,header_utils,cookie,header_bags,server_bag,ip_utils,accept_header}.json
+#   scripts/record.sh http-foundation-files crates/http-foundation/tests/data/files.json (UploadedFile, FileBag)
+#   scripts/record.sh http-foundation-request crates/http-foundation/tests/data/request.json (Request)
+#   scripts/record.sh http-foundation-response crates/http-foundation/tests/data/response.json (Response)
+#   scripts/record.sh http-foundation-streamed-response crates/http-foundation/tests/data/streamed_response.json (StreamedResponse)
+#   scripts/record.sh http-foundation-event-stream crates/http-foundation/tests/data/event_stream.json (EventStreamResponse, ServerEvent)
+#   scripts/record.sh http-foundation-streamed-json crates/http-foundation/tests/data/streamed_json.json (StreamedJsonResponse)
+#   scripts/record.sh http-foundation-binary-file crates/http-foundation/tests/data/binary_file.json (BinaryFileResponse)
+#   scripts/record.sh http-foundation-request-matchers crates/http-foundation/tests/data/request_matchers.json (RequestMatcher, ChainRequestMatcher)
+#   scripts/record.sh http-foundation-session crates/http-foundation/tests/data/session.json (Session, bags, mock storages)
+#   scripts/record.sh http-foundation-session-handlers crates/http-foundation/tests/data/session_handlers.json (Strict, Marshalling, Migrating handlers)
+#   scripts/record.sh http-foundation-native-session crates/http-foundation/tests/data/native_session.json (PHP's session extension, NativeSessionStorage, PhpBridgeSessionStorage)
+#   scripts/record.sh http-foundation-request-session crates/http-foundation/tests/data/request_session.json (Request's and RequestStack's session methods)
+#   scripts/record.sh http-foundation-json-redirect crates/http-foundation/tests/data/json_redirect.json (JsonResponse, RedirectResponse)
+#   scripts/record.sh http-kernel-lifecycle crates/http-kernel/tests/data/lifecycle.json (HttpKernel)
+#   scripts/record.sh http-kernel-router-listener crates/http-kernel/tests/data/router_listener.json (RouterListener)
+#   scripts/record.sh http-kernel-argument-resolver crates/http-kernel/tests/data/argument_resolver.json (ArgumentResolver)
+#   scripts/record.sh http-kernel-controller-resolver crates/http-kernel/tests/data/controller_resolver.json (ControllerResolver)
+#   scripts/record.sh http-kernel-container-controller-resolver crates/http-kernel/tests/data/container_controller_resolver.json (ContainerControllerResolver)
+#   scripts/record.sh http-kernel-response-listener crates/http-kernel/tests/data/response_listener.json (ResponseListener)
+#   scripts/record.sh runtime-fpm  crates/http-foundation/tests/data/sapi.json (PHP-FPM: superglobals, header() and output; oracle/fpm.Dockerfile)
+#   scripts/record.sh http-kernel-welcome crates/http-kernel/resources/welcome.html (RouterListener's welcome page)
+#   scripts/record.sh mime-fileinfo crates/mime/tests/data/fileinfo.json (FileinfoMimeTypeGuesser, needs upstream/)
+#   scripts/record.sh expression-language crates/expression-language/tests/data/php.json (needs upstream/)
+#   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
-#   scripts/record.sh di-parameter-bag src/Symfony/Component/DependencyInjection/tests/data/parameter_bag.json (ParameterBag)
-#   scripts/record.sh di-env-var-processor src/Symfony/Component/DependencyInjection/tests/data/env_var_processor.json (EnvVarProcessor)
-#   scripts/record.sh di-dumpers   src/Symfony/Component/DependencyInjection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
-#   scripts/record.sh di-yaml-windows-file src/Symfony/Component/DependencyInjection/tests/data/yaml_windows_file.yml
+#   scripts/record.sh di-parameter-bag crates/dependency-injection/tests/data/parameter_bag.json (ParameterBag)
+#   scripts/record.sh di-env-var-processor crates/dependency-injection/tests/data/env_var_processor.json (EnvVarProcessor)
+#   scripts/record.sh di-dumpers   crates/dependency-injection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
+#   scripts/record.sh di-yaml-windows-file crates/dependency-injection/tests/data/yaml_windows_file.yml
 #   scripts/record.sh twig-trial   spikes/twig-trial/demo/tests/data/php.json (Twig trial; not in "all")
 #   scripts/record.sh di-trial     spikes/di-trial/demo/data/container.xml (the demo's compiled container), demo/tests/data/php_classes.json
 #   scripts/record.sh all
@@ -91,7 +91,7 @@ check_moved_pins() {
 oracle() { check_moved_pins; docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
 
 routing() {
-    local out=src/Symfony/Component/Routing/tests/data/matcher.json tmp
+    local out=crates/routing/tests/data/matcher.json tmp
     mkdir -p oracle/out
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_matcher.php > "$tmp"
@@ -105,7 +105,7 @@ routing() {
 }
 
 routing_route() {
-    local out=src/Symfony/Component/Routing/tests/data/route.json tmp
+    local out=crates/routing/tests/data/route.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_route.php > "$tmp"
@@ -114,7 +114,7 @@ routing_route() {
 }
 
 routing_request_context() {
-    local out=src/Symfony/Component/Routing/tests/data/request_context.json tmp
+    local out=crates/routing/tests/data/request_context.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_request_context.php > "$tmp"
@@ -123,7 +123,7 @@ routing_request_context() {
 }
 
 routing_from_request() {
-    local out=src/Symfony/Component/Routing/tests/data/from_request.json tmp
+    local out=crates/routing/tests/data/from_request.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_from_request.php > "$tmp"
@@ -133,7 +133,7 @@ routing_from_request() {
 }
 
 routing_url_generator() {
-    local out=src/Symfony/Component/Routing/tests/data/url_generator.json tmp
+    local out=crates/routing/tests/data/url_generator.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_url_generator.php > "$tmp"
@@ -143,7 +143,7 @@ routing_url_generator() {
 }
 
 routing_url_matcher() {
-    local out=src/Symfony/Component/Routing/tests/data/url_matcher.json tmp
+    local out=crates/routing/tests/data/url_matcher.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_url_matcher.php > "$tmp"
@@ -153,7 +153,7 @@ routing_url_matcher() {
 }
 
 routing_compiled_url_generator() {
-    local out=src/Symfony/Component/Routing/tests/data/compiled_url_generator.json tmp
+    local out=crates/routing/tests/data/compiled_url_generator.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/routing_compiled_url_generator.php > "$tmp"
@@ -198,7 +198,7 @@ di_trial() {
 }
 
 event_dispatcher() {
-    local out=src/Symfony/Component/EventDispatcher/tests/data/edges.txt tmp
+    local out=crates/event-dispatcher/tests/data/edges.txt tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/event_dispatcher_edges.php > "$tmp"
@@ -207,7 +207,7 @@ event_dispatcher() {
 }
 
 stopwatch() {
-    local out=src/Symfony/Component/Stopwatch/tests/data/php.json tmp
+    local out=crates/stopwatch/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/stopwatch.php > "$tmp"
@@ -219,7 +219,7 @@ stopwatch() {
 
 
 http_foundation_request() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/request.json tmp
+    local out=crates/http-foundation/tests/data/request.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_request.php > "$tmp"
@@ -230,7 +230,7 @@ http_foundation_request() {
 
 
 http_foundation_response() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/response.json tmp
+    local out=crates/http-foundation/tests/data/response.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_response.php > "$tmp"
@@ -240,7 +240,7 @@ http_foundation_response() {
 }
 
 http_foundation_streamed_response() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/streamed_response.json tmp
+    local out=crates/http-foundation/tests/data/streamed_response.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_streamed_response.php > "$tmp"
@@ -250,7 +250,7 @@ http_foundation_streamed_response() {
 }
 
 http_foundation_event_stream() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/event_stream.json tmp
+    local out=crates/http-foundation/tests/data/event_stream.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_event_stream.php > "$tmp"
@@ -260,7 +260,7 @@ http_foundation_event_stream() {
 }
 
 http_foundation_streamed_json() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/streamed_json.json tmp
+    local out=crates/http-foundation/tests/data/streamed_json.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_streamed_json.php > "$tmp"
@@ -270,7 +270,7 @@ http_foundation_streamed_json() {
 }
 
 http_foundation_binary_file() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/binary_file.json tmp
+    local out=crates/http-foundation/tests/data/binary_file.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_binary_file.php > "$tmp"
@@ -280,7 +280,7 @@ http_foundation_binary_file() {
 }
 
 http_foundation_request_matchers() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/request_matchers.json tmp
+    local out=crates/http-foundation/tests/data/request_matchers.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_request_matchers.php > "$tmp"
@@ -290,7 +290,7 @@ http_foundation_request_matchers() {
 }
 
 http_foundation_native_session() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/native_session.json tmp
+    local out=crates/http-foundation/tests/data/native_session.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_native_session.php > "$tmp"
@@ -300,7 +300,7 @@ http_foundation_native_session() {
 }
 
 http_foundation_session_handlers() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/session_handlers.json tmp
+    local out=crates/http-foundation/tests/data/session_handlers.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_session_handlers.php > "$tmp"
@@ -310,7 +310,7 @@ http_foundation_session_handlers() {
 }
 
 http_foundation_session() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/session.json tmp
+    local out=crates/http-foundation/tests/data/session.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_session.php > "$tmp"
@@ -320,7 +320,7 @@ http_foundation_session() {
 }
 
 http_foundation_request_session() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/request_session.json tmp
+    local out=crates/http-foundation/tests/data/request_session.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_request_session.php > "$tmp"
@@ -330,7 +330,7 @@ http_foundation_request_session() {
 }
 
 http_foundation_json_redirect() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/json_redirect.json tmp
+    local out=crates/http-foundation/tests/data/json_redirect.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_json_redirect.php > "$tmp"
@@ -340,7 +340,7 @@ http_foundation_json_redirect() {
 }
 
 http_kernel_lifecycle() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/lifecycle.json tmp
+    local out=crates/http-kernel/tests/data/lifecycle.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_lifecycle.php > "$tmp"
@@ -350,7 +350,7 @@ http_kernel_lifecycle() {
 }
 
 http_kernel_router_listener() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/router_listener.json tmp
+    local out=crates/http-kernel/tests/data/router_listener.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_router_listener.php > "$tmp"
@@ -360,7 +360,7 @@ http_kernel_router_listener() {
 }
 
 http_kernel_response_listener() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/response_listener.json tmp
+    local out=crates/http-kernel/tests/data/response_listener.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_response_listener.php > "$tmp"
@@ -370,7 +370,7 @@ http_kernel_response_listener() {
 }
 
 runtime_fpm() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/sapi.json tmp
+    local out=crates/http-foundation/tests/data/sapi.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     docker compose -f oracle/compose.yaml run --rm -T php-fpm oracle/recorders/runtime_fpm.php > "$tmp"
@@ -380,7 +380,7 @@ runtime_fpm() {
 }
 
 http_kernel_argument_resolver() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/argument_resolver.json tmp
+    local out=crates/http-kernel/tests/data/argument_resolver.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_argument_resolver.php > "$tmp"
@@ -390,7 +390,7 @@ http_kernel_argument_resolver() {
 }
 
 http_kernel_controller_resolver() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/controller_resolver.json tmp
+    local out=crates/http-kernel/tests/data/controller_resolver.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_controller_resolver.php > "$tmp"
@@ -400,7 +400,7 @@ http_kernel_controller_resolver() {
 }
 
 http_kernel_container_controller_resolver() {
-    local out=src/Symfony/Component/HttpKernel/tests/data/container_controller_resolver.json tmp
+    local out=crates/http-kernel/tests/data/container_controller_resolver.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     check_moved_pins
@@ -411,7 +411,7 @@ http_kernel_container_controller_resolver() {
 }
 
 http_kernel_welcome() {
-    local out=src/Symfony/Component/HttpKernel/resources/welcome.html tmp
+    local out=crates/http-kernel/resources/welcome.html tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_kernel_welcome.php > "$tmp"
@@ -420,7 +420,7 @@ http_kernel_welcome() {
 }
 
 yaml_unreadable() {
-    local out=src/Symfony/Component/Yaml/tests/data/unreadable_file.json tmp
+    local out=crates/yaml/tests/data/unreadable_file.json tmp
     mkdir -p oracle/out
     tmp=$(mktemp -p oracle/out)
     # PHP's root process can read chmod(0200) files. This case must run
@@ -433,7 +433,7 @@ yaml_unreadable() {
 }
 
 intl_data() {
-    local out=src/Symfony/Component/Intl/Resources/data tmp
+    local out=crates/intl/Resources/data tmp
     mkdir -p oracle/out
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/intl_data.php /work/upstream/symfony/intl/Resources/data > "$tmp"
@@ -457,7 +457,7 @@ PY
 }
 
 intl() {
-    local out=src/Symfony/Component/Intl/tests/data/intl.json tmp
+    local out=crates/intl/tests/data/intl.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     check_moved_pins
@@ -469,16 +469,16 @@ intl() {
 
 yaml() {
     local name out tmp
-    mkdir -p oracle/out src/Symfony/Component/Yaml/tests/data
+    mkdir -p oracle/out crates/yaml/tests/data
     for name in escaping timestamps; do
-        out=src/Symfony/Component/Yaml/tests/data/$name.json
+        out=crates/yaml/tests/data/$name.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/yaml_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
         mv "$tmp" "$out"
         echo "Yaml $name vectors written to $out"
     done
-    out=src/Symfony/Component/Yaml/tests/data/lint_command.json
+    out=crates/yaml/tests/data/lint_command.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/yaml_lint.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -486,7 +486,7 @@ yaml() {
     echo "Yaml lint:yaml outputs written to $out"
     for class in InlineTest; do
         name=$(echo "$class" | sed 's/Test$//' | tr '[:upper:]' '[:lower:]')
-        out=src/Symfony/Component/Yaml/tests/data/${name}_test.json
+        out=crates/yaml/tests/data/${name}_test.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/yaml_test_providers.php "$class" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
@@ -496,7 +496,7 @@ yaml() {
     # YamlTestSuiteTest needs the suite: scripts/fetch-upstream.sh
     for class in ParserTest DumperTest YamlTest YamlTestSuiteTest; do
         name=$(echo "$class" | sed -E 's/([a-z])([A-Z])/\1_\2/g' | tr '[:upper:]' '[:lower:]')
-        out=src/Symfony/Component/Yaml/tests/data/${name}.json
+        out=crates/yaml/tests/data/${name}.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/yaml_test_calls.php "$class" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
@@ -508,20 +508,20 @@ yaml() {
 
 dotenv() {
     local out tmp
-    mkdir -p oracle/out src/Symfony/Component/Dotenv/tests/data
-    out=src/Symfony/Component/Dotenv/tests/data/dotenv_test.json
+    mkdir -p oracle/out crates/dotenv/tests/data
+    out=crates/dotenv/tests/data/dotenv_test.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/test_providers.php symfony/dotenv DotenvTest > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Dotenv DotenvTest providers written to $out"
-    out=src/Symfony/Component/Dotenv/tests/data/parse.json
+    out=crates/dotenv/tests/data/parse.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/dotenv_parse.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Dotenv parse vectors written to $out"
-    out=src/Symfony/Component/Dotenv/tests/data/commands.json
+    out=crates/dotenv/tests/data/commands.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/dotenv_commands.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -530,20 +530,20 @@ dotenv() {
 }
 
 config() {
-    local out=src/Symfony/Component/Config/tests/data/definition.json tmp
+    local out=crates/config/tests/data/definition.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_definition.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Config Definition vectors written to $out"
-    out=src/Symfony/Component/Config/tests/data/builder.json
+    out=crates/config/tests/data/builder.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_builder.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Config Builder vectors written to $out"
-    out=src/Symfony/Component/Config/tests/data/dumpers.json
+    out=crates/config/tests/data/dumpers.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_dumpers.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -554,7 +554,7 @@ config() {
 }
 
 config_loaders() {
-    local out=src/Symfony/Component/Config/tests/data/loaders.json tmp
+    local out=crates/config/tests/data/loaders.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_loaders.php > "$tmp"
@@ -564,7 +564,7 @@ config_loaders() {
 }
 
 config_xml_utils() {
-    local out=src/Symfony/Component/Config/tests/data/xml_utils.json tmp
+    local out=crates/config/tests/data/xml_utils.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_xml_utils.php > "$tmp"
@@ -574,7 +574,7 @@ config_xml_utils() {
 }
 
 translation_xliff() {
-    local out=src/Symfony/Component/Translation/tests/data/xliff.json tmp
+    local out=crates/translation/tests/data/xliff.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/translation_xliff.php > "$tmp"
@@ -584,7 +584,7 @@ translation_xliff() {
 }
 
 config_cache() {
-    local out=src/Symfony/Component/Config/tests/data/cache.json tmp
+    local out=crates/config/tests/data/cache.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/config_cache.php > "$tmp"
@@ -594,14 +594,14 @@ config_cache() {
 }
 
 translation_catalogue() {
-    local out=src/Symfony/Component/Translation/tests/data/catalogue.json tmp
+    local out=crates/translation/tests/data/catalogue.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/translation_catalogue.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["cases"]), "catalogue cases")' "$tmp"
     mv "$tmp" "$out"
     echo "Translation catalogue vectors written to $out"
-    out=src/Symfony/Component/Translation/tests/data/catalogue_no_intl.json
+    out=crates/translation/tests/data/catalogue_no_intl.json
     tmp=$(mktemp -p oracle/out)
     oracle -n oracle/recorders/translation_catalogue.php --without-intl > "$tmp"
     python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); assert not d["intl"]; print(len(d["cases"]), "catalogue cases without intl")' "$tmp"
@@ -610,7 +610,7 @@ translation_catalogue() {
 }
 
 translation_qt() {
-    local out=src/Symfony/Component/Translation/tests/data/qt.json tmp
+    local out=crates/translation/tests/data/qt.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/translation_qt.php > "$tmp"
@@ -622,22 +622,22 @@ translation_qt() {
 
 string() {
     local out tmp name
-    mkdir -p oracle/out src/Symfony/Component/String/tests/data
+    mkdir -p oracle/out crates/string/tests/data
     for name in unicode wordwrap; do
-        out=src/Symfony/Component/String/tests/data/$name.json
+        out=crates/string/tests/data/$name.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/string_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
         mv "$tmp" "$out"
         echo "String $name vectors written to $out"
     done
-    out=src/Symfony/Component/String/tests/data/builtins.json
+    out=crates/string/tests/data/builtins.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/string_builtins.php > "$tmp" 2>/dev/null
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
     mv "$tmp" "$out"
     echo "String built-in calls written to $out"
-    out=src/Symfony/Component/String/tests/data/case.tsv
+    out=crates/string/tests/data/case.tsv
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/string_case.php > "$tmp"
     grep -q '^# PHP ' "$tmp"
@@ -647,7 +647,7 @@ string() {
     local class file
     for class in ByteStringTest CodePointStringTest UnicodeStringTest; do
         file=$(printf '%s' "$class" | sed 's/\([a-z]\)\([A-Z]\)/\1_\2/g' | tr 'A-Z' 'a-z')
-        out=src/Symfony/Component/String/tests/data/$file.json
+        out=crates/string/tests/data/$file.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/test_providers.php symfony/string "$class" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -656,7 +656,7 @@ string() {
     done
     for class in EnglishInflectorTest FrenchInflectorTest SpanishInflectorTest; do
         file=$(printf '%s' "$class" | sed 's/\([a-z]\)\([A-Z]\)/\1_\2/g' | tr 'A-Z' 'a-z')
-        out=src/Symfony/Component/String/tests/data/$file.json
+        out=crates/string/tests/data/$file.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/test_providers.php symfony/string "Inflector/$class" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -664,7 +664,7 @@ string() {
         echo "String $class providers written to $out"
     done
     for name in inflector lazy; do
-        out=src/Symfony/Component/String/tests/data/$name.json
+        out=crates/string/tests/data/$name.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/string_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -674,26 +674,26 @@ string() {
 }
 
 console() {
-    local out=src/Symfony/Component/Console/tests/data/strip_tags.json tmp
+    local out=crates/console/tests/data/strip_tags.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/console_strip_tags.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Console strip_tags vectors written to $out"
-    out=src/Symfony/Component/Console/tests/data/builtins.json
+    out=crates/console/tests/data/builtins.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/console_builtins.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Console built-in and find() vectors written to $out"
-    out=src/Symfony/Component/Console/tests/data/table_test.json
+    out=crates/console/tests/data/table_test.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/test_providers.php symfony/console Helper/TableTest > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Console TableTest providers written to $out"
-    out=src/Symfony/Component/Console/tests/data/table_vectors.json
+    out=crates/console/tests/data/table_vectors.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/console_table.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
@@ -702,7 +702,7 @@ console() {
 }
 
 css_selector() {
-    local out=src/Symfony/Component/CssSelector/tests/data/php.json tmp
+    local out=crates/css-selector/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/css_selector.php > "$tmp"
@@ -713,14 +713,14 @@ css_selector() {
 
 options_resolver() {
     local out tmp
-    mkdir -p oracle/out src/Symfony/Component/OptionsResolver/tests/data
-    out=src/Symfony/Component/OptionsResolver/tests/data/options_resolver_test.json
+    mkdir -p oracle/out crates/options-resolver/tests/data
+    out=crates/options-resolver/tests/data/options_resolver_test.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/test_providers.php symfony/options-resolver OptionsResolverTest > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "OptionsResolver OptionsResolverTest providers written to $out"
-    out=src/Symfony/Component/OptionsResolver/tests/data/edges.json
+    out=crates/options-resolver/tests/data/edges.json
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/options_resolver_edges.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
@@ -730,9 +730,9 @@ options_resolver() {
 
 finder() {
     local name out tmp
-    mkdir -p oracle/out src/Symfony/Component/Finder/tests/data
+    mkdir -p oracle/out crates/finder/tests/data
     for name in providers vectors; do
-        out=src/Symfony/Component/Finder/tests/data/$([[ $name == vectors ]] && echo php || echo providers).json
+        out=crates/finder/tests/data/$([[ $name == vectors ]] && echo php || echo providers).json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/finder_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
@@ -765,9 +765,9 @@ http_foundation_releases() {
 
 http_foundation() {
     local name out tmp
-    mkdir -p oracle/out src/Symfony/Component/HttpFoundation/tests/data
+    mkdir -p oracle/out crates/http-foundation/tests/data
     for name in bags header_utils cookie header_bags server_bag ip_utils accept_header; do
-        out=src/Symfony/Component/HttpFoundation/tests/data/$name.json
+        out=crates/http-foundation/tests/data/$name.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/http_foundation_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
@@ -777,7 +777,7 @@ http_foundation() {
 }
 
 http_foundation_files() {
-    local out=src/Symfony/Component/HttpFoundation/tests/data/files.json tmp
+    local out=crates/http-foundation/tests/data/files.json tmp
     mkdir -p oracle/out
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/http_foundation_files.php > "$tmp"
@@ -787,7 +787,7 @@ http_foundation_files() {
 }
 
 mime_fileinfo() {
-    local out=src/Symfony/Component/Mime/tests/data/fileinfo.json tmp
+    local out=crates/mime/tests/data/fileinfo.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/mime_fileinfo.php > "$tmp"
@@ -800,7 +800,7 @@ mime_fileinfo() {
 # the oracle image's base (same PHP, sodium 1.0.18 and libargon2) without
 # the symfony/demo mount.
 password_hasher() {
-    local out=src/Symfony/Component/PasswordHasher/tests/data/php.json tmp
+    local out=crates/password-hasher/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
@@ -822,8 +822,8 @@ twig_trial() {
 
 
 di_parameter_bag() {
-    local out=src/Symfony/Component/DependencyInjection/tests/data/parameter_bag.json tmp
-    mkdir -p oracle/out src/Symfony/Component/DependencyInjection/tests/data
+    local out=crates/dependency-injection/tests/data/parameter_bag.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/di_parameter_bag.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["cases"]), "cases")' "$tmp"
@@ -832,8 +832,8 @@ di_parameter_bag() {
 }
 
 di_env_var_processor() {
-    local out=src/Symfony/Component/DependencyInjection/tests/data/env_var_processor.json tmp
-    mkdir -p oracle/out src/Symfony/Component/DependencyInjection/tests/data
+    local out=crates/dependency-injection/tests/data/env_var_processor.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/di_env_var_processor.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "cases")' "$tmp"
@@ -842,8 +842,8 @@ di_env_var_processor() {
 }
 
 di_dumpers() {
-    local out=src/Symfony/Component/DependencyInjection/tests/data/dumpers.json tmp
-    mkdir -p oracle/out src/Symfony/Component/DependencyInjection/tests/data
+    local out=crates/dependency-injection/tests/data/dumpers.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/di_dumpers.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "dumps")' "$tmp"
@@ -852,7 +852,7 @@ di_dumpers() {
 }
 
 di_yaml_windows_file() {
-    local out=src/Symfony/Component/DependencyInjection/tests/data/yaml_windows_file.yml tmp
+    local out=crates/dependency-injection/tests/data/yaml_windows_file.yml tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/di_yaml_windows_file.php > "$tmp"
@@ -864,7 +864,7 @@ di_yaml_windows_file() {
 
 
 clock() {
-    local out=src/Symfony/Component/Clock/tests/data/php.json tmp
+    local out=crates/clock/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/clock.php > "$tmp"
@@ -874,7 +874,7 @@ clock() {
 }
 
 expression_language() {
-    local out=src/Symfony/Component/ExpressionLanguage/tests/data/php.json tmp
+    local out=crates/expression-language/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/expression_language.php > "$tmp"

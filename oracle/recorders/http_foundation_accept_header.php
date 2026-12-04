@@ -1,6 +1,6 @@
 <?php
 // AcceptHeader and AcceptHeaderItem answers for what their tests leave
-// open, for src/Symfony/Component/HttpFoundation/tests/data/accept_header.json
+// open, for crates/http-foundation/tests/data/accept_header.json
 // (scripts/record.sh http-foundation): generated headers through
 // fromString(), all() (keys, values, qualities, indexes, attributes),
 // __toString() before sorting, has() and get() for generated queries,

@@ -1,15 +1,15 @@
 # symfony/intl at 9a8ba3a0af4db32bf228ca841c319d5dc97f7d02: upstream file	classes	code lines	status	rust files
-Countries.php	Countries	135	ported	src/Symfony/Component/Intl/src/countries.rs
-Currencies.php	Currencies	163	ported	src/Symfony/Component/Intl/src/currencies.rs
+Countries.php	Countries	135	ported	crates/intl/src/countries.rs
+Currencies.php	Currencies	163	ported	crates/intl/src/currencies.rs
 Data/Bundle/Compiler/BundleCompilerInterface.php	BundleCompilerInterface	5	n/a: compiles ICU data with genrb, for the data update only	
 Data/Bundle/Compiler/GenrbCompiler.php	GenrbCompiler	24	n/a: compiles ICU data with genrb, for the data update only	
-Data/Bundle/Reader/BufferedBundleReader.php	BufferedBundleReader	20	ported	src/Symfony/Component/Intl/src/data/bundle/reader/buffered_bundle_reader.rs
-Data/Bundle/Reader/BundleEntryReader.php	BundleEntryReader	90	ported	src/Symfony/Component/Intl/src/data/bundle/reader/bundle_entry_reader.rs
-Data/Bundle/Reader/BundleEntryReaderInterface.php	BundleEntryReaderInterface	6	ported	src/Symfony/Component/Intl/src/data/bundle/reader/bundle_entry_reader.rs
-Data/Bundle/Reader/BundleReaderInterface.php	BundleReaderInterface	5	ported	src/Symfony/Component/Intl/src/data/bundle/reader/mod.rs
+Data/Bundle/Reader/BufferedBundleReader.php	BufferedBundleReader	20	ported	crates/intl/src/data/bundle/reader/buffered_bundle_reader.rs
+Data/Bundle/Reader/BundleEntryReader.php	BundleEntryReader	90	ported	crates/intl/src/data/bundle/reader/bundle_entry_reader.rs
+Data/Bundle/Reader/BundleEntryReaderInterface.php	BundleEntryReaderInterface	6	ported	crates/intl/src/data/bundle/reader/bundle_entry_reader.rs
+Data/Bundle/Reader/BundleReaderInterface.php	BundleReaderInterface	5	ported	crates/intl/src/data/bundle/reader/mod.rs
 Data/Bundle/Reader/IntlBundleReader.php	IntlBundleReader	18	n/a: reads compiled ICU .res bundles through ext/intl, for the data update only	
-Data/Bundle/Reader/JsonBundleReader.php	JsonBundleReader	21	ported	src/Symfony/Component/Intl/src/data/bundle/reader/json_bundle_reader.rs
-Data/Bundle/Reader/PhpBundleReader.php	PhpBundleReader	20	ported	src/Symfony/Component/Intl/src/data/bundle/reader/php_bundle_reader.rs
+Data/Bundle/Reader/JsonBundleReader.php	JsonBundleReader	21	ported	crates/intl/src/data/bundle/reader/json_bundle_reader.rs
+Data/Bundle/Reader/PhpBundleReader.php	PhpBundleReader	20	ported	crates/intl/src/data/bundle/reader/php_bundle_reader.rs
 Data/Bundle/Writer/BundleWriterInterface.php	BundleWriterInterface	5	n/a: writes the bundles, for the data update only	
 Data/Bundle/Writer/JsonBundleWriter.php	JsonBundleWriter	17	n/a: writes the bundles, for the data update only	
 Data/Bundle/Writer/PhpBundleWriter.php	PhpBundleWriter	23	n/a: writes the bundles, for the data update only	
@@ -25,21 +25,21 @@ Data/Generator/ScriptDataGenerator.php	ScriptDataGenerator	47	n/a: generates Res
 Data/Generator/TimezoneDataGenerator.php	TimezoneDataGenerator	202	n/a: generates Resources/data from ICU, for the data update only	
 Data/Util/ArrayAccessibleResourceBundle.php	ArrayAccessibleResourceBundle	46	n/a: wraps ext/intl ResourceBundle for the data update; the port reads its JSON data	
 Data/Util/LocaleScanner.php	LocaleScanner	36	n/a: scans ICU locale files, for the data update only	
-Data/Util/RecursiveArrayAccess.php	RecursiveArrayAccess	26	ported	src/Symfony/Component/Intl/src/data/util/recursive_array_access.rs
-Data/Util/RingBuffer.php	RingBuffer	39	ported	src/Symfony/Component/Intl/src/data/util/ring_buffer.rs
+Data/Util/RecursiveArrayAccess.php	RecursiveArrayAccess	26	ported	crates/intl/src/data/util/recursive_array_access.rs
+Data/Util/RingBuffer.php	RingBuffer	39	ported	crates/intl/src/data/util/ring_buffer.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	n/a: thrown by no ported class	
-Exception/ExceptionInterface.php	ExceptionInterface	4	ported	src/Symfony/Component/Intl/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/intl/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	n/a: thrown by no ported class	
-Exception/MissingResourceException.php	MissingResourceException	4	ported	src/Symfony/Component/Intl/src/exception.rs
-Exception/OutOfBoundsException.php	OutOfBoundsException	4	ported	src/Symfony/Component/Intl/src/exception.rs
-Exception/ResourceBundleNotFoundException.php	ResourceBundleNotFoundException	4	ported	src/Symfony/Component/Intl/src/exception.rs
-Exception/RuntimeException.php	RuntimeException	4	ported	src/Symfony/Component/Intl/src/exception.rs
+Exception/MissingResourceException.php	MissingResourceException	4	ported	crates/intl/src/exception.rs
+Exception/OutOfBoundsException.php	OutOfBoundsException	4	ported	crates/intl/src/exception.rs
+Exception/ResourceBundleNotFoundException.php	ResourceBundleNotFoundException	4	ported	crates/intl/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/intl/src/exception.rs
 Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	n/a: thrown by no ported class	
-Intl.php	Intl	54	ported	src/Symfony/Component/Intl/src/intl.rs
-Languages.php	Languages	91	ported	src/Symfony/Component/Intl/src/languages.rs
-Locale.php	Locale	47	ported	src/Symfony/Component/Intl/src/locale.rs
-Locales.php	Locales	41	ported	src/Symfony/Component/Intl/src/locales.rs
-ResourceBundle.php	ResourceBundle	35	ported	src/Symfony/Component/Intl/src/resource_bundle.rs
+Intl.php	Intl	54	ported	crates/intl/src/intl.rs
+Languages.php	Languages	91	ported	crates/intl/src/languages.rs
+Locale.php	Locale	47	ported	crates/intl/src/locale.rs
+Locales.php	Locales	41	ported	crates/intl/src/locales.rs
+ResourceBundle.php	ResourceBundle	35	ported	crates/intl/src/resource_bundle.rs
 Resources/data/currencies/af.php	-	696	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
 Resources/data/currencies/af_NA.php	-	8	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
 Resources/data/currencies/ak.php	-	672	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
@@ -1346,8 +1346,8 @@ Resources/data/timezones/zh_Hans_SG.php	-	444	n/a: data, shipped converted to JS
 Resources/data/timezones/zh_Hant.php	-	444	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
 Resources/data/timezones/zh_Hant_HK.php	-	215	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
 Resources/data/timezones/zu.php	-	444	n/a: data, shipped converted to JSON under Resources/data (scripts/record.sh intl-data)	
-Scripts.php	Scripts	30	ported	src/Symfony/Component/Intl/src/scripts.rs
-Timezones.php	Timezones	65	ported	src/Symfony/Component/Intl/src/timezones.rs
+Scripts.php	Scripts	30	ported	crates/intl/src/scripts.rs
+Timezones.php	Timezones	65	ported	crates/intl/src/timezones.rs
 Util/GitRepository.php	GitRepository	70	n/a: clones the ICU repository, for the data update only	
 Util/GzipStreamWrapper.php	GzipStreamWrapper	53	n/a: reads .php.gz bundles; the data has none	
 Util/IcuVersion.php	IcuVersion	21	n/a: ICU version comparison, for the data update only	

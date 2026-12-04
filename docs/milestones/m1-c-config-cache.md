@@ -50,7 +50,7 @@ Shape:
 ## 2. Recorded
 
 `oracle/recorders/config_cache.php` (`scripts/record.sh config-cache`)
-writes `src/Symfony/Component/Config/tests/data/cache.json`; `tests/recorded_cache.rs`
+writes `crates/config/tests/data/cache.json`; `tests/recorded_cache.rs`
 (Unix) replays it in a base directory of the same length as the
 recorder's (`/tmp/cc-00000000`), with umask 022:
 
@@ -64,7 +64,7 @@ recorder's (`/tmp/cc-00000000`), with umask 022:
   linked targets (absolute, relative, dangling, `"0"`), `readFile()`,
   `chmod()` and `tempnam()`.
 
-All match but 9, listed in src/Symfony/Component/Config/README.md ("Differences"):
+All match but 9, listed in crates/config/README.md ("Differences"):
 
 - 1 write: an object met twice in a `__serialize()` array is written
   again where PHP writes `r:<n>;` (php-value has no references).
@@ -88,7 +88,7 @@ The recorder needs no extension.
 
 ## 3. Differences and open items
 
-Listed in src/Symfony/Component/Config/README.md and src/Symfony/Component/Filesystem/README.md:
+Listed in crates/config/README.md and crates/filesystem/README.md:
 TypeError messages lack ", called in <file> on line <n>"; OPcache has no
 counterpart; stream wrappers other than `file://`, stream contents and
 renaming a directory (upstream's `mirror()` fallback) are refused with

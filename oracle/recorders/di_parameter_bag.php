@@ -2,7 +2,7 @@
 // ParameterBag vectors (scripts/record.sh di-parameter-bag): the real
 // Symfony\Component\DependencyInjection\ParameterBag\ParameterBag on
 // edge cases its tests leave open, replayed by
-// src/Symfony/Component/DependencyInjection/tests/parameter_bag_vectors.rs.
+// crates/dependency-injection/tests/parameter_bag_vectors.rs.
 //
 // The output holds the bags' parameters once ("bags"); each case names its
 // bag by index, whether resolve() ran first, the call
@@ -17,7 +17,7 @@
 // bools, null and arrays inside strings, circular chains, missing names
 // with alternatives and the nested-array hint, and non-UTF-8 bytes.
 //
-// Output: src/Symfony/Component/DependencyInjection/tests/data/parameter_bag.json
+// Output: crates/dependency-injection/tests/data/parameter_bag.json
 
 ini_set('display_errors', 'stderr');
 require __DIR__.'/lib/di_autoload.php';

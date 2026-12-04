@@ -61,7 +61,7 @@ the ported fix tests. Checked against the oracle with the releases
 before each fix (installed in a throwaway container, `oracle/out/`):
 v8.1.5 fails GHSA-2v3c's tests, v8.0.11 fails GHSA-4qpc's and
 GHSA-c2p3's, and the pin matches the Rust results. GHSA-9frc's own tests
-pass on v8.0.11 too, so `src/Symfony/Component/Yaml/tests/advisories.rs` pins inputs
+pass on v8.0.11 too, so `crates/yaml/tests/advisories.rs` pins inputs
 that v8.0.11 fails (PCRE's backtrack limit) with the pin's answers. No
 advisory is listed for symfony/console or symfony/dotenv.
 

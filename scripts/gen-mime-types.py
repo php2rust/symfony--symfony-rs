@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates src/Symfony/Component/Mime/src/map.rs, the MAP and REVERSE_MAP constants of
+"""Generates crates/mime/src/map.rs, the MAP and REVERSE_MAP constants of
 upstream/symfony/mime/MimeTypes.php (Symfony's own generated tables, MIT),
 in upstream's order.
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "upstream" / "symfony" / "mime" / "MimeTypes.php"
-OUT = ROOT / "src" / "Symfony" / "Component" / "Mime" / "src" / "map.rs"
+OUT = ROOT / "crates" / "mime" / "src" / "map.rs"
 
 ROW = re.compile(r"^\s*'([^'\\]*)' => \[((?:'[^'\\]*'(?:, )?)*)\],$")
 ITEM = re.compile(r"'([^'\\]*)'")

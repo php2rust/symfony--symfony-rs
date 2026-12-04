@@ -15,9 +15,9 @@ recorded in this change.
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-foundation `RequestMatcherInterface.php` (v8.1.11) | `src/Symfony/Component/HttpFoundation/src/request_matcher_interface.rs` | through the matchers' tests |
-| `ChainRequestMatcher.php` | `src/Symfony/Component/HttpFoundation/src/chain_request_matcher.rs` | none upstream; the recorded scripts |
-| `RequestMatcher/*RequestMatcher.php` (11 classes) | `src/Symfony/Component/HttpFoundation/src/request_matcher/*_request_matcher.rs` | 20 of 20 |
+| symfony/http-foundation `RequestMatcherInterface.php` (v8.1.11) | `crates/http-foundation/src/request_matcher_interface.rs` | through the matchers' tests |
+| `ChainRequestMatcher.php` | `crates/http-foundation/src/chain_request_matcher.rs` | none upstream; the recorded scripts |
+| `RequestMatcher/*RequestMatcher.php` (11 classes) | `crates/http-foundation/src/request_matcher/*_request_matcher.rs` | 20 of 20 |
 
 ## Prior art and choice
 

@@ -1,6 +1,6 @@
 <?php
 // StreamedJsonResponse answers for what its tests leave open, for
-// src/Symfony/Component/HttpFoundation/tests/data/streamed_json.json
+// crates/http-foundation/tests/data/streamed_json.json
 // (scripts/record.sh http-foundation-streamed-json): 1,500 seeded scripts.
 // Each builds data from a seeded spec: arrays (int and string keys,
 // placeholder keys and values; three fixed scripts put the placeholder

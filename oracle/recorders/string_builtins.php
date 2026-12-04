@@ -1,7 +1,7 @@
 <?php
 // The PHP functions symfony/string's ByteString, CodePointString and
 // UnicodeString call, as PHP answers them (scripts/record.sh string), for
-// src/Symfony/Component/String/tests/builtins.rs: the str*pos(), mb_*pos() and
+// crates/string/tests/builtins.rs: the str*pos(), mb_*pos() and
 // grapheme_*pos() families with every offset, mb_substr(),
 // grapheme_substr(), grapheme_extract(), grapheme_str_split(), case
 // mapping of whole strings (final sigma), str_pad(), ucwords(),

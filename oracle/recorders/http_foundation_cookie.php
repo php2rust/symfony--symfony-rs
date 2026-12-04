@@ -1,6 +1,6 @@
 <?php
 // Cookie answers for what CookieTest leaves open, for
-// src/Symfony/Component/HttpFoundation/tests/data/cookie.json (scripts/record.sh
+// crates/http-foundation/tests/data/cookie.json (scripts/record.sh
 // http-foundation): Cookie::fromString() over Set-Cookie texts, decoded and
 // not, and the constructor over names, values, expiries, paths, domains
 // and SameSite values. The clock is fixed as symfony/phpunit-bridge's

@@ -18,9 +18,9 @@ Tests/FilesystemTest.php	FilesystemTest::testChgrpRecursive	pending
 Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkById	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkByName	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChmodAppliesUmask	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testChmodAppliesUmask
-Tests/FilesystemTest.php	FilesystemTest::testChmodChangesFileMode	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testChmodChangesFileMode
-Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfArrayOfFiles	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testChmodChangesModeOfArrayOfFiles
+Tests/FilesystemTest.php	FilesystemTest::testChmodAppliesUmask	ported	crates/filesystem/tests/filesystem_test.rs::testChmodAppliesUmask
+Tests/FilesystemTest.php	FilesystemTest::testChmodChangesFileMode	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesFileMode
+Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfArrayOfFiles	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesModeOfArrayOfFiles
 Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfTraversableFileObject	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChmodChangesZeroModeOnSubdirectoriesOnRecursive	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChmodRecursive	pending	
@@ -44,11 +44,11 @@ Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepExecutionPermission	p
 Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepRestrictivePermissions	pending	
 Tests/FilesystemTest.php	FilesystemTest::testCopyUnreadableFileFails	pending	
 Tests/FilesystemTest.php	FilesystemTest::testCopyWithOverrideWithReadOnlyTargetFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testDumpFile	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testDumpFile
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileCleansUpAfterFailure	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testDumpFileCleansUpAfterFailure
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileFollowsSymlink	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testDumpFileFollowsSymlink
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileOverwritesAnExistingFile	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testDumpFileOverwritesAnExistingFile
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithFileScheme	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testDumpFileWithFileScheme
+Tests/FilesystemTest.php	FilesystemTest::testDumpFile	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFile
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileCleansUpAfterFailure	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileCleansUpAfterFailure
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileFollowsSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileFollowsSymlink
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileOverwritesAnExistingFile	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileOverwritesAnExistingFile
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithFileScheme	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileWithFileScheme
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithResource	pending	
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithZlibScheme	pending	
 Tests/FilesystemTest.php	FilesystemTest::testDumpKeepsExistingPermissionsWhenOverwritingAnExistingFile	pending	
@@ -88,13 +88,13 @@ Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFromTraversa
 Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesRecursively	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadAbsoluteLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadBrokenLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadDirectory	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testReadDirectory
-Tests/FilesystemTest.php	FilesystemTest::testReadFile	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testReadFile
+Tests/FilesystemTest.php	FilesystemTest::testReadDirectory	ported	crates/filesystem/tests/filesystem_test.rs::testReadDirectory
+Tests/FilesystemTest.php	FilesystemTest::testReadFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadFile
 Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizePath	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizedPathDoesNotExist	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathDoesNotExist	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathNotLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadNonExistentFile	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testReadNonExistentFile
+Tests/FilesystemTest.php	FilesystemTest::testReadNonExistentFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadNonExistentFile
 Tests/FilesystemTest.php	FilesystemTest::testReadRelativeLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadUnreadableFile	pending	
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansArrayOfFilesAndDirectories	pending	
@@ -113,10 +113,10 @@ Tests/FilesystemTest.php	FilesystemTest::testSymlink	pending
 Tests/FilesystemTest.php	FilesystemTest::testSymlinkCreatesTargetDirectoryIfItDoesNotExist	pending	
 Tests/FilesystemTest.php	FilesystemTest::testSymlinkIsNotOverwrittenIfAlreadyCreated	pending	
 Tests/FilesystemTest.php	FilesystemTest::testSymlinkIsOverwrittenIfPointsToDifferentTarget	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnam	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testTempnam
-Tests/FilesystemTest.php	FilesystemTest::testTempnamOnUnwritableFallsBackToSysTmp	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testTempnamOnUnwritableFallsBackToSysTmp
-Tests/FilesystemTest.php	FilesystemTest::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithFileScheme	ported	src/Symfony/Component/Filesystem/tests/filesystem_test.rs::testTempnamWithFileScheme
+Tests/FilesystemTest.php	FilesystemTest::testTempnam	ported	crates/filesystem/tests/filesystem_test.rs::testTempnam
+Tests/FilesystemTest.php	FilesystemTest::testTempnamOnUnwritableFallsBackToSysTmp	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamOnUnwritableFallsBackToSysTmp
+Tests/FilesystemTest.php	FilesystemTest::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithFileScheme	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithFileScheme
 Tests/FilesystemTest.php	FilesystemTest::testTempnamWithHTTPSchemeFails	pending	
 Tests/FilesystemTest.php	FilesystemTest::testTempnamWithMockScheme	pending	
 Tests/FilesystemTest.php	FilesystemTest::testTempnamWithPHPTempSchemeFails	pending	
@@ -130,29 +130,29 @@ Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromArray	pen
 Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromTraversableObject	pending	
 Tests/FilesystemTest.php	FilesystemTest::testTouchFails	pending	
 Tests/FilesystemTest.php	FilesystemTest::testTouchWithZeroTimestamp	pending	
-Tests/PathTest.php	PathTest::testCanonicalize	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testCanonicalize
+Tests/PathTest.php	PathTest::testCanonicalize	ported	crates/filesystem/tests/path_test.rs::testCanonicalize
 Tests/PathTest.php	PathTest::testChangeExtension	pending	
 Tests/PathTest.php	PathTest::testGetDirectory	pending	
 Tests/PathTest.php	PathTest::testGetExtension	pending	
 Tests/PathTest.php	PathTest::testGetFilenameWithoutExtension	pending	
-Tests/PathTest.php	PathTest::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem
-Tests/PathTest.php	PathTest::testGetHomeDirectoryForUnix	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testGetHomeDirectoryForUnix
-Tests/PathTest.php	PathTest::testGetHomeDirectoryForWindows	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testGetHomeDirectoryForWindows
+Tests/PathTest.php	PathTest::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem
+Tests/PathTest.php	PathTest::testGetHomeDirectoryForUnix	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryForUnix
+Tests/PathTest.php	PathTest::testGetHomeDirectoryForWindows	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryForWindows
 Tests/PathTest.php	PathTest::testGetLongestCommonBasePath	pending	
-Tests/PathTest.php	PathTest::testGetRoot	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testGetRoot
+Tests/PathTest.php	PathTest::testGetRoot	ported	crates/filesystem/tests/path_test.rs::testGetRoot
 Tests/PathTest.php	PathTest::testHasExtension	pending	
-Tests/PathTest.php	PathTest::testIsAbsolute	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testIsAbsolute
+Tests/PathTest.php	PathTest::testIsAbsolute	ported	crates/filesystem/tests/path_test.rs::testIsAbsolute
 Tests/PathTest.php	PathTest::testIsBasePath	pending	
 Tests/PathTest.php	PathTest::testIsLocal	pending	
-Tests/PathTest.php	PathTest::testIsRelative	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testIsRelative
+Tests/PathTest.php	PathTest::testIsRelative	ported	crates/filesystem/tests/path_test.rs::testIsRelative
 Tests/PathTest.php	PathTest::testJoin	pending	
 Tests/PathTest.php	PathTest::testJoinVarArgs	pending	
-Tests/PathTest.php	PathTest::testMakeAbsolute	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testMakeAbsolute
-Tests/PathTest.php	PathTest::testMakeAbsoluteDoesNotFailIfDifferentRoot	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testMakeAbsoluteDoesNotFailIfDifferentRoot
-Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathEmpty	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathEmpty
-Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathNotAbsolute	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathNotAbsolute
+Tests/PathTest.php	PathTest::testMakeAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeAbsolute
+Tests/PathTest.php	PathTest::testMakeAbsoluteDoesNotFailIfDifferentRoot	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteDoesNotFailIfDifferentRoot
+Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathEmpty	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathEmpty
+Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathNotAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathNotAbsolute
 Tests/PathTest.php	PathTest::testMakeRelative	pending	
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty	pending	
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute	pending	
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfDifferentRoot	pending	
-Tests/PathTest.php	PathTest::testNormalize	ported	src/Symfony/Component/Filesystem/tests/path_test.rs::testNormalize
+Tests/PathTest.php	PathTest::testNormalize	ported	crates/filesystem/tests/path_test.rs::testNormalize

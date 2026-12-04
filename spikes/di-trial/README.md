@@ -9,7 +9,7 @@ is not in `parity/sources.tsv`. Results and findings:
 
 | Crate | What it is |
 |---|---|
-| [`tools/di-emitter`](../../tools/di-emitter/README.md) (`symfony-di-emitter`) | The trial's compiler, now a workspace crate (November 26): reads the compiled container (a Rust `ContainerBuilder`, or the file Symfony's `XmlDumper` writes), checks it, splits it into application and request scope, and emits Rust (quote + prettyplease). Used from `demo/build.rs`. |
+| [`crates/di-emitter`](../../crates/di-emitter/README.md) (`symfony-di-emitter`) | The trial's compiler, now a workspace crate (November 26): reads the compiled container (a Rust `ContainerBuilder`, or the file Symfony's `XmlDumper` writes), checks it, splits it into application and request scope, and emits Rust (quote + prettyplease). Used from `demo/build.rs`. |
 | `runtime/` (`di-trial-runtime`) | What the emitted code calls: service cells, the re-entrant "configure once" guard, and placeholder instances that record arguments, factories, calls and properties. |
 | `demo/` (`di-trial-demo`) | symfony/demo's container (`data/container.xml`, recorded from PHP), compiled in `build.rs`; tests that resolve every service. |
 
@@ -23,7 +23,7 @@ tagged iterators and locators with their resolved services, because
 the M3 compiler (graph to Rust); the front half (loaders, extensions and
 compiler passes in Rust) is not in it. Since November 26 the emitter also
 reads a `ContainerBuilder` compiled in Rust and gives the same graph as
-for its `XmlDumper` file (`tools/di-emitter/tests/equivalence.rs`); the
+for its `XmlDumper` file (`crates/di-emitter/tests/equivalence.rs`); the
 demo keeps the PHP recording until the bundles are ported.
 
 ## Placeholders
@@ -43,7 +43,7 @@ factories (class, service, inline service, function, `constructor`),
 method calls (with `returns-clone`), properties, configurators, `shared`,
 `lazy`, `synthetic`, `%param%`, `%%` and `%env()%` in strings. Everything
 else is refused at build time with its line
-(`tools/di-emitter/tests/refusals.rs`).
+(`crates/di-emitter/tests/refusals.rs`).
 
 ## Run
 

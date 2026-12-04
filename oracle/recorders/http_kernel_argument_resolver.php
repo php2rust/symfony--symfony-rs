@@ -1,5 +1,5 @@
 <?php
-// ArgumentResolver answers for src/Symfony/Component/HttpKernel/tests/data/argument_resolver.json
+// ArgumentResolver answers for crates/http-kernel/tests/data/argument_resolver.json
 // (scripts/record.sh http-kernel-argument-resolver): 4,000 seeded scripts.
 // Each evaluates a closure with a generated signature (0-4 parameters: no
 // type, scalar types, nullable and union types, Request and look-alike

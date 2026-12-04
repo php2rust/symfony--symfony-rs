@@ -17,10 +17,10 @@ exceptions and response filtering tested in both modes. The ported
 
 | Behaviour | Rust | Evidence |
 |---|---|---|
-| A listener set settled before the first request, dispatched as the pinned `EventDispatcher.php` dispatches it | `ListenerMap`, `CompiledEventDispatcher` in `src/Symfony/Component/EventDispatcher/src/compiled_event_dispatcher.rs` (Upstream: none) | `tests/compiled_event_dispatcher.rs` |
+| A listener set settled before the first request, dispatched as the pinned `EventDispatcher.php` dispatches it | `ListenerMap`, `CompiledEventDispatcher` in `crates/event-dispatcher/src/compiled_event_dispatcher.rs` (Upstream: none) | `tests/compiled_event_dispatcher.rs` |
 | The seam generated code implements | `ListenerPipeline` (`has_listeners`, `dispatch`, `thaw`) | the typed-pipeline test in the same file |
 | Anything but `dispatch()` and `hasListeners()` falls back to a plain dispatcher in the pinned one's state | `thaw()`: `EventDispatcher::add_slot` (shared slots) and `optimize` (the `krsort()` a first dispatch leaves) | the same 20,000 scripts |
-| The kernel's lifecycle in both modes | `src/Symfony/Component/HttpKernel/tests/lifecycle_recorded.rs` | the 1,500 PHP-recorded scripts, plain and compiled |
+| The kernel's lifecycle in both modes | `crates/http-kernel/tests/lifecycle_recorded.rs` | the 1,500 PHP-recorded scripts, plain and compiled |
 | The fixture on it | `fixtures/converter-app/src/kernel.rs` | its 3 tests; converter contract 0.4 |
 
 ## Prior art and choice

@@ -1,6 +1,6 @@
 <?php
 // Request's and RequestStack's session methods, for what RequestTest
-// leaves open, for src/Symfony/Component/HttpFoundation/tests/data/request_session.json
+// leaves open, for crates/http-foundation/tests/data/request_session.json
 // (scripts/record.sh http-foundation-request-session): 800 seeded scripts.
 //
 // A script starts with one Request (Request::create() with 0 to 3 cookies

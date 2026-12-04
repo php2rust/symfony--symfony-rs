@@ -1,7 +1,7 @@
 <?php
 // symfony/string's case mappings and normalizations as PHP computes them
 // for single code points (scripts/record.sh string), from which
-// scripts/gen-string-tables.py builds src/Symfony/Component/String/src/case_tables.rs:
+// scripts/gen-string-tables.py builds crates/string/src/case_tables.rs:
 // mb_strtolower(), mb_strtoupper(), mb_convert_case() with MB_CASE_TITLE,
 // MB_CASE_FOLD and MB_CASE_FOLD_SIMPLE (mbstring's own Unicode data), and
 // Normalizer::NFKC_CF (ICU). One line per code point whose answer differs

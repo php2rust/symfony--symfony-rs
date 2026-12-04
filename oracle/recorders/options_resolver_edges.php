@@ -1,7 +1,7 @@
 <?php
 // OptionsResolver behaviour its upstream tests leave open, as typed JSON
 // (scripts/record.sh options-resolver): each case's resolved array or
-// thrown exception. src/Symfony/Component/OptionsResolver/tests/edges.rs replays the
+// thrown exception. crates/options-resolver/tests/edges.rs replays the
 // same cases by name.
 //
 //   php options_resolver_edges.php

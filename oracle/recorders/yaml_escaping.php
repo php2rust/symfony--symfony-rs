@@ -1,6 +1,6 @@
 <?php
 // Symfony Yaml's Escaper and Unescaper on fixed and random inputs, for
-// src/Symfony/Component/Yaml/tests/data/escaping.json (scripts/record.sh yaml).
+// crates/yaml/tests/data/escaping.json (scripts/record.sh yaml).
 // Strings travel as base64; a thrown exception as "!" + its message.
 
 require '/demo/vendor/autoload.php';

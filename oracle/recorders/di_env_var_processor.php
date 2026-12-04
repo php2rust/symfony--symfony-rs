@@ -2,7 +2,7 @@
 // EnvVarProcessor vectors (scripts/record.sh di-env-var-processor): the
 // real Symfony\Component\DependencyInjection\EnvVarProcessor on the
 // inputs its tests leave open, replayed by
-// src/Symfony/Component/DependencyInjection/tests/env_var_processor_vectors.rs.
+// crates/dependency-injection/tests/env_var_processor_vectors.rs.
 //
 //   params  the container's parameters (a Container on a
 //           FrozenParameterBag), as typed JSON (lib/typed.php)
@@ -17,7 +17,7 @@
 // Prefixes: every one of getProvidedTypes() except require (it runs PHP)
 // and the seeded order of shuffle; const only with core constants.
 //
-// Output: src/Symfony/Component/DependencyInjection/tests/data/env_var_processor.json
+// Output: crates/dependency-injection/tests/data/env_var_processor.json
 
 ini_set('display_errors', 'stderr');
 require __DIR__.'/lib/di_autoload.php';

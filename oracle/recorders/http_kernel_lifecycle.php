@@ -1,5 +1,5 @@
 <?php
-// HttpKernel lifecycle answers for src/Symfony/Component/HttpKernel/tests/data/lifecycle.json
+// HttpKernel lifecycle answers for crates/http-kernel/tests/data/lifecycle.json
 // (scripts/record.sh http-kernel-lifecycle): 1,500 seeded scripts, each a
 // controller (a response, another value, a throwable, or none), an argument
 // resolver (arguments or a throwable), handle()'s $catch and

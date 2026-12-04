@@ -15,8 +15,8 @@ Config, so its PLAN stack row is extended. Oracle: a new recorder,
 
 | PHP file | Rust | Upstream tests |
 |---|---|---|
-| symfony/http-foundation `BinaryFileResponse.php` (v8.1.11) | `src/Symfony/Component/HttpFoundation/src/binary_file_response.rs` | BinaryFileResponseTest 32 of 32, with ResponseTestCase's test |
-| `File/Stream.php` | `src/Symfony/Component/HttpFoundation/src/file_stream.rs` | `testStream` |
+| symfony/http-foundation `BinaryFileResponse.php` (v8.1.11) | `crates/http-foundation/src/binary_file_response.rs` | BinaryFileResponseTest 32 of 32, with ResponseTestCase's test |
+| `File/Stream.php` | `crates/http-foundation/src/file_stream.rs` | `testStream` |
 
 ## Prior art and choice
 
