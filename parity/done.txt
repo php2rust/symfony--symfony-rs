@@ -7,3 +7,4 @@ symfony/yaml
 symfony/dotenv
 symfony/expression-language
 symfony/clock
+symfony/intl

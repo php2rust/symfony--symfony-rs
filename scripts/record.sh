@@ -15,6 +15,8 @@
 #   scripts/record.sh event-dispatcher  src/Symfony/Component/EventDispatcher/tests/data/edges.txt
 #   scripts/record.sh stopwatch    src/Symfony/Component/Stopwatch/tests/data/php.json
 #   scripts/record.sh clock        src/Symfony/Component/Clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
+#   scripts/record.sh intl-data    src/Symfony/Component/Intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
+#   scripts/record.sh intl         src/Symfony/Component/Intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh yaml         src/Symfony/Component/Yaml/tests/data/*.json (lint:yaml included)
 #   scripts/record.sh yaml-unreadable src/Symfony/Component/Yaml/tests/data/unreadable_file.json (unprivileged oracle)
 #   scripts/record.sh dotenv       src/Symfony/Component/Dotenv/tests/data/*.json (commands included)
@@ -428,6 +430,41 @@ yaml_unreadable() {
     python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["unreadable"][0] == "throws"; assert d["readable"] == d["restored"]' "$tmp"
     mv "$tmp" "$out"
     echo "Unprivileged Parser::parseFile() answers written to $out"
+}
+
+intl_data() {
+    local out=src/Symfony/Component/Intl/Resources/data tmp
+    mkdir -p oracle/out
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/intl_data.php /work/upstream/symfony/intl/Resources/data > "$tmp"
+    python - "$tmp" "$out" <<'PY'
+import json, os, shutil, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+out = sys.argv[2]
+for kind in {key.split('/')[0] for key in data}:
+    shutil.rmtree(os.path.join(out, kind), ignore_errors=True)
+for key, bundle in data.items():
+    path = os.path.join(out, key + '.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(bundle, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+for name in ('version.txt', 'git-info.txt'):
+    shutil.copyfile(os.path.join('upstream/symfony/intl/Resources/data', name), os.path.join(out, name))
+print(len(data), 'bundles written to', out)
+PY
+    rm -f "$tmp"
+}
+
+intl() {
+    local out=src/Symfony/Component/Intl/tests/data/intl.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    check_moved_pins
+    docker compose -f oracle/compose.yaml run --rm -T php-icu78 oracle/recorders/intl.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); print("ICU", d["icu"] + ",", len(d["calls"]), "calls")' "$tmp"
+    mv "$tmp" "$out"
+    echo "written to $out"
 }
 
 yaml() {
@@ -864,6 +901,8 @@ case "${1:-}" in
     event-dispatcher) event_dispatcher ;;
     stopwatch) stopwatch ;;
     clock) clock ;;
+    intl-data) intl_data ;;
+    intl) intl ;;
     yaml) yaml ;;
     yaml-unreadable) yaml_unreadable ;;
     dotenv) dotenv ;;
@@ -910,6 +949,6 @@ case "${1:-}" in
     di-dumpers) di_dumpers ;;
     di-yaml-windows-file) di_yaml_windows_file ;;
     twig-trial) twig_trial ;;
-    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file ;;
-    *) echo "usage: scripts/record.sh routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|clock|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-yaml-windows-file|all" >&2; exit 2 ;;
+    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|clock|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-yaml-windows-file|all" >&2; exit 2 ;;
 esac
