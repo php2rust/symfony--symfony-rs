@@ -14,7 +14,7 @@ cd "$root"
 # The development runner opts into the batch implementation with its
 # current interpreter. Unset the variable to use the reference Bash check.
 if [[ -n "${SYMFONY_RS_PYTHON:-}" ]]; then
-    exec "$SYMFONY_RS_PYTHON" "$root/scripts/parity_check.py" sources "$@"
+    exec "$SYMFONY_RS_PYTHON" scripts/parity_check.py sources "$@"
 fi
 
 known() { # package -> reference, from parity/packages.tsv or upstream.tsv
