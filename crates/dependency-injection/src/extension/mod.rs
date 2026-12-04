@@ -6,11 +6,15 @@
 //! takes `&self`: an extension that keeps state keeps it behind interior
 //! mutability.
 //!
-//! Not yet ported: `Extension`, `ConfigurationExtensionInterface`,
-//! `PrependExtensionInterface` and `AbstractExtension`.
+//! The base class `Extension` (with `ConfigurationExtensionInterface`) is
+//! [`Extension`]. Not yet ported: `PrependExtensionInterface` and
+//! `AbstractExtension`.
 //!
 //! Upstream: symfony/dependency-injection Extension/ExtensionInterface.php
 
+mod base;
+
+pub use base::{CONFIGURATION_INTERFACE, Extension};
 use php_value::PhpArray;
 
 use crate::compiler::Pass;
