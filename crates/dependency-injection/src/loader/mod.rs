@@ -1,7 +1,8 @@
 //! The file loaders of Symfony\Component\DependencyInjection\Loader:
 //! `FileLoader`, `YamlFileLoader` (with `ContentLoaderTrait`),
-//! `IniFileLoader`, `DirectoryLoader`, `GlobFileLoader`, `ClosureLoader`
-//! and `UndefinedExtensionHandler`.
+//! `IniFileLoader`, `DirectoryLoader`, `GlobFileLoader`, `ClosureLoader`,
+//! `PhpFileLoader` (with the `Configurator` API of PHP configuration
+//! files) and `UndefinedExtensionHandler`.
 //!
 //! The loaders are symfony-config loaders (`Arc<dyn LoaderInterface>`),
 //! so a `LoaderResolver` can hold them beside other components' loaders.
@@ -17,8 +18,8 @@
 //! `ServiceNotFoundException`'s alternatives, say) does not survive the
 //! trip; the loaders throw none of those.
 //!
-//! Not ported: `PhpFileLoader` and `Loader\Configurator\*`, which run PHP
-//! code.
+//! `PhpFileLoader` runs no PHP: each PHP file it loads is a Rust port
+//! registered on it ([`PhpFileLoader::register`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -32,11 +33,13 @@ use crate::container_builder::ContainerBuilder;
 use crate::exception::{Error, ErrorKind};
 
 pub mod closure_loader;
+pub mod configurator;
 mod content_loader_trait;
 pub mod directory_loader;
 pub mod file_loader;
 pub mod glob_file_loader;
 pub mod ini_file_loader;
+pub mod php_file_loader;
 pub mod undefined_extension_handler;
 pub mod yaml_file_loader;
 
@@ -45,6 +48,9 @@ pub use directory_loader::DirectoryLoader;
 pub use file_loader::{FileLoader, IgnoreErrors};
 pub use glob_file_loader::GlobFileLoader;
 pub use ini_file_loader::IniFileLoader;
+pub use php_file_loader::{
+    ConfigArguments, ConfigCallable, FileScope, PhpFile, PhpFileLoader, Returned,
+};
 pub use undefined_extension_handler::UndefinedExtensionHandler;
 pub use yaml_file_loader::YamlFileLoader;
 
