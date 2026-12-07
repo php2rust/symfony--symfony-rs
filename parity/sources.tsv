@@ -425,6 +425,7 @@ crates/dependency-injection/src/compiler/tag_decorator_pass.rs	symfony/dependenc
 crates/dependency-injection/src/compiler/validate_env_placeholders_pass.rs	symfony/dependency-injection	Compiler/ValidateEnvPlaceholdersPass.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container.rs	symfony/dependency-injection	Container.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_builder.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/container_builder_create.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_interface.rs	symfony/dependency-injection	ContainerInterface.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/definition.rs	symfony/dependency-injection	Definition.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/definition.rs	symfony/dependency-injection	ChildDefinition.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
