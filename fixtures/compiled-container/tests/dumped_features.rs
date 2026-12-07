@@ -1,7 +1,8 @@
 //! What the compiled container does as `PhpDumper`'s container does,
 //! where `ContainerBuilder::get()` creates nothing: parameters holding
-//! `%env()%` (`getDynamicParameter()`), service closures and iterators
-//! (`RewindableGenerator`).
+//! `%env()%` (`getDynamicParameter()`), service closures, iterators
+//! (`RewindableGenerator`) and service locators
+//! (`Argument\ServiceLocator`).
 //!
 //! Upstream: none
 
@@ -91,5 +92,48 @@ fn a_closure_outliving_its_container_is_an_error() {
     assert_eq!(
         e.to_string(),
         "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException: The container of this closure or generator no longer exists."
+    );
+}
+
+#[test]
+fn a_service_locator_creates_its_services_on_demand() {
+    let c = container().unwrap();
+    let registry = c
+        .get("App\\Registry", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let get = |id: &str| call_method(&registry, "get", &[Value::from(id)]);
+    assert!(!c.initialized("App\\Mailer"), "not created before get()");
+    let mailer = get("mailer").unwrap();
+    assert!(c.initialized("App\\Mailer"));
+    let shared = c
+        .get("App\\Mailer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(mailer.identical(&shared));
+    // A private shared service is created once.
+    assert!(get("logger").unwrap().identical(&get("logger").unwrap()));
+    // A non-shared one each time.
+    assert!(!get("counter").unwrap().identical(&get("counter").unwrap()));
+    // `@!App\Clock`: null until the clock exists.
+    assert_eq!(Value::Null, get("clock").unwrap());
+    let clock = c
+        .get("App\\Clock", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(get("clock").unwrap().identical(&clock));
+    assert!(get("container").unwrap().identical(&c.to_value()));
+    assert_eq!(
+        Value::Bool(true),
+        call_method(&registry, "has", &[Value::from("counter")]).unwrap()
+    );
+    assert_eq!(
+        Value::Bool(false),
+        call_method(&registry, "has", &[Value::from("nope")]).unwrap()
+    );
+    let e = get("nope").unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        r#"Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException: Service "nope" not found: the container inside "Symfony\Component\DependencyInjection\Argument\ServiceLocator" is a smaller service locator that only knows about the "mailer", "counter", "logger", "clock" and "container" services."#
     );
 }

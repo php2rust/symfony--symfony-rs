@@ -59,7 +59,8 @@ services:
             message: 'The "%service_id%" service is deprecated.'
 
     # What ContainerBuilder::get() does not create (the compiled container
-    # does, as PhpDumper's): env parameters, service closures, iterators.
+    # does, as PhpDumper's): env parameters, service closures, iterators,
+    # service locators.
     App\Greeter:
         public: true
         arguments: ['%app.name%', 'Hello %env(CARGO_PKG_NAME)%!']
@@ -71,3 +72,13 @@ services:
     App\Chain:
         public: true
         arguments: [!iterator {first: '@App\Mailer', missing: '@?missing', clock: '@!App\Clock'}]
+
+    App\Registry:
+        public: true
+        arguments:
+            - !service_locator
+                mailer: '@App\Mailer'
+                counter: '@App\Counter'
+                logger: '@App\Logger'
+                clock: '@!App\Clock'
+                container: '@service_container'
