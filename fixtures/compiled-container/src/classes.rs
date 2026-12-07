@@ -1,0 +1,107 @@
+//! The fixture application's classes, as the class registry holds them:
+//! the Rust code of each constructor, method and static factory method.
+//!
+//! Upstream: none
+
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
+use symfony_dependency_injection::ServiceObject;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
+};
+
+/// Argument `i` of a call, or `null`.
+fn arg(arguments: &[Value], i: usize) -> Value {
+    arguments.get(i).cloned().unwrap_or_default()
+}
+
+/// Constructor argument `i`, or `null`.
+fn constructor_arg(arguments: &PhpArray, i: i64) -> Value {
+    arguments.get(&Key::Int(i)).cloned().unwrap_or_default()
+}
+
+/// A public property with a default value.
+fn property(name: &str, default: Value) -> PropertyMetadata {
+    PropertyMetadata {
+        name: name.to_owned(),
+        default: Some(default),
+        ..PropertyMetadata::default()
+    }
+}
+
+/// `App\Clock`: immutable, `withZone()` returns a copy.
+fn clock(zone: Value) -> Value {
+    ServiceObject::new("App\\Clock")
+        .with_property("zone", zone)
+        .method("withZone", |_, arguments| Ok(clock(arg(arguments, 0))))
+        .into_value()
+}
+
+fn newsletter(arguments: &PhpArray) -> Value {
+    ServiceObject::new("App\\Newsletter")
+        .with_property("mailer", constructor_arg(arguments, 0))
+        .with_property("tags", Value::Array(PhpArray::new()))
+        .with_property("logger", Value::Null)
+        .with_property("configured", Value::Bool(false))
+        .method("addTag", |this, arguments| {
+            let mut tags = match this.property("tags") {
+                Some(Value::Array(tags)) => tags,
+                _ => PhpArray::new(),
+            };
+            let _ = tags.push(arg(arguments, 0));
+            this.set_property("tags", Value::Array(tags));
+            Ok(Value::Null)
+        })
+        .method("setLogger", |this, arguments| {
+            this.set_property("logger", arg(arguments, 0));
+            Ok(Value::Null)
+        })
+        .into_value()
+}
+
+/// Adds the fixture's classes to `registry`.
+pub fn register(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("App\\Transport").with_property(property("host", Value::Null)),
+        )
+        .add_class(ClassMetadata::class("App\\Logger"))
+        .add_class(
+            ClassMetadata::class("App\\Mailer").with_constructor(|arguments| {
+                Ok(ServiceObject::new("App\\Mailer")
+                    .with_property("transport", constructor_arg(arguments, 0))
+                    .with_property("logger", constructor_arg(arguments, 1))
+                    .with_property("from", constructor_arg(arguments, 2))
+                    .with_property("discount", constructor_arg(arguments, 3))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class("App\\Newsletter")
+                .with_constructor(|arguments| Ok(newsletter(arguments))),
+        )
+        .add_class(
+            ClassMetadata::class("App\\NewsletterConfigurator").with_constructor(|_| {
+                Ok(ServiceObject::new("App\\NewsletterConfigurator")
+                    .method("configure", |_, arguments| {
+                        if let Some(newsletter) = arguments.first().and_then(
+                            symfony_dependency_injection::object::downcast::<ServiceObject>,
+                        ) {
+                            newsletter.set_property("configured", Value::Bool(true));
+                        }
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
+        )
+        .add_class(ClassMetadata::class("App\\Counter"))
+        .add_class(ClassMetadata::class("App\\Clock"))
+        .add_class(
+            ClassMetadata::class("App\\ClockFactory").with_method(
+                MethodMetadata::public("create")
+                    .with_static(true)
+                    .with_implementation(|arguments| Ok(clock(constructor_arg(arguments, 0)))),
+            ),
+        )
+        .add_class(ClassMetadata::class("App\\OldService"));
+}

@@ -248,6 +248,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "compiled-container-fixture"
+version = "0.1.0"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-di-emitter",
+]
+
+[[package]]
 name = "constant_time_eq"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
