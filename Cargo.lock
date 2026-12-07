@@ -1562,6 +1562,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-console-dependency-injection"
+version = "0.1.0"
+dependencies = [
+ "php2rust-symfony-console",
+ "php2rust-value",
+ "serde_json",
+ "symfony-dependency-injection",
+]
+
+[[package]]
 name = "symfony-css-selector"
 version = "0.1.0"
 dependencies = [
