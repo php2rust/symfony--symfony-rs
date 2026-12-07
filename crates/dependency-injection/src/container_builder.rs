@@ -585,6 +585,21 @@ impl ContainerBuilder {
         Ok(reflector)
     }
 
+    /// `ContainerBuilder::willBeAvailable($package, $class,
+    /// $parentPackages)`: whether the class will be available in the
+    /// application. A converted application has no Composer: its
+    /// packages are those whose classes the class registry (the
+    /// autoloader) knows, all installed for production, so this is
+    /// `class_exists() || interface_exists() || trait_exists()`.
+    pub fn will_be_available(
+        &self,
+        _package: &str,
+        class: &str,
+        _parent_packages: &[&str],
+    ) -> bool {
+        self.classes.class(class).is_some()
+    }
+
     /// `fileExists($path, $trackContents)`.
     pub fn file_exists(&mut self, path: &str, track_contents: &TrackContents) -> Result<bool> {
         let exists = path_exists(path);
@@ -595,8 +610,7 @@ impl ContainerBuilder {
             self.add_resource(Arc::new(FileExistenceResource::new(path.as_bytes())));
             return Ok(false);
         }
-        let is_dir = php_value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_dir());
-        if is_dir {
+        if symfony_finder::fs::is_dir(path.as_bytes()) {
             if track_contents.is_truthy() {
                 let pattern = match track_contents {
                     TrackContents::Pattern(p) => Some(p.as_bytes()),
@@ -1788,8 +1802,9 @@ impl ContainerBuilder {
     }
 }
 
+/// `file_exists($path)`, through stream wrappers too.
 fn path_exists(path: &str) -> bool {
-    php_value::path::to_path(path.as_bytes()).is_some_and(|p| p.exists())
+    symfony_finder::fs::file_exists(path.as_bytes())
 }
 
 /// `(int) $value`.

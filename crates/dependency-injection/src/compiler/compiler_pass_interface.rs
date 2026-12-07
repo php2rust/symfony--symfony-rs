@@ -12,8 +12,12 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::value::PhpObject;
+use php_value::{PhpArray, Value};
+
 use crate::container_builder::ContainerBuilder;
 use crate::exception::Result;
+use crate::object::{downcast, object_value};
 
 /// `CompilerPassInterface`.
 pub trait CompilerPassInterface: Any + Send {
@@ -76,5 +80,31 @@ impl Pass {
         let mut guard = self.lock();
         let any: &mut dyn Any = &mut *guard;
         any.downcast_mut::<T>().map(f)
+    }
+}
+
+/// A pass is a PHP object of its class: what `new $class()` gives where
+/// a class registry's constructor creates a compiler pass
+/// (`class_exists(RegisterListenersPass::class)` and `new
+/// RegisterListenersPass()` for a pass of another crate).
+impl PhpObject for Pass {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+impl Pass {
+    /// The pass as a PHP value.
+    pub fn to_value(&self) -> Value {
+        object_value(self.clone())
+    }
+
+    /// The pass a PHP value holds, if it is one.
+    pub fn from_value(value: &Value) -> Option<Self> {
+        downcast::<Self>(value).cloned()
     }
 }
