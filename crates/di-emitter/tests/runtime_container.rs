@@ -37,13 +37,16 @@ fn refusal(edit: impl FnOnce(&mut ContainerBuilder)) -> Error {
 }
 
 #[test]
-fn a_lazy_service_is_refused() {
+fn a_lazy_service_tagged_proxy_is_refused() {
     let e = refusal(|cb| {
-        cb.get_definition("a").unwrap().set_lazy(true);
+        cb.get_definition("a")
+            .unwrap()
+            .set_lazy(true)
+            .add_tag("proxy", php_value::PhpArray::new());
     });
     assert_eq!(
         e.message,
-        "the lazy service \"a\" is not created by a compiled container yet"
+        "the lazy service \"a\" tagged \"proxy\" is not created by a compiled container yet"
     );
     assert_eq!(e.location, Location::Service("a".into()));
 }
@@ -69,9 +72,13 @@ fn an_env_parameter_inside_an_array_is_refused() {
 }
 
 #[test]
-fn closures_iterators_locators_and_env_parameters_are_compiled() {
+fn closures_iterators_locators_lazy_services_and_env_parameters_are_compiled() {
     let mut cb = ContainerBuilder::new();
     cb.register("b", Some("B")).unwrap().set_public(true);
+    cb.register("lazy", Some("L"))
+        .unwrap()
+        .set_public(true)
+        .set_lazy(true);
     cb.register("a", Some("A"))
         .unwrap()
         .set_public(true)
@@ -99,6 +106,7 @@ fn closures_iterators_locators_and_env_parameters_are_compiled() {
     assert!(code.contains("Closure::object("));
     assert!(code.contains("RewindableGenerator::new("));
     assert!(code.contains("ServiceLocator::argument("));
+    assert!(code.contains("lazy_proxy("));
     assert!(code.contains("dynamic_parameters"));
     assert!(code.contains("get_env(\"NAME\")"));
 }
