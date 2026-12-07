@@ -26,6 +26,7 @@ mod controller_resolver_test;
 mod controller_resolver_this;
 mod http_exception_test;
 mod http_kernel_test;
+mod kernel_test;
 mod lifecycle;
 mod lifecycle_recorded;
 mod merge_extension_configuration_pass_test;

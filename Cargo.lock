@@ -1686,6 +1686,7 @@ dependencies = [
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-dotenv",
  "symfony-event-dispatcher",
  "symfony-finder",
  "symfony-http-foundation",

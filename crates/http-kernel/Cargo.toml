@@ -30,6 +30,8 @@ symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
 
 [dev-dependencies]
+# The kernel's $_ENV and $_SERVER in the Kernel tests.
+symfony-dotenv = { path = "../dotenv" }
 base64 = "0.23.1"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 php-value = { workspace = true, features = ["vectors"] }

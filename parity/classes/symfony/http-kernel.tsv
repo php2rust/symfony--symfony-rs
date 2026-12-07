@@ -163,9 +163,9 @@ HttpClientKernel.php	HttpClientKernel	83	pending
 HttpKernel.php	HttpKernel	227	ported	crates/http-kernel/src/http_kernel.rs crates/http-kernel/src/lib.rs
 HttpKernelBrowser.php	HttpKernelBrowser	149	pending	
 HttpKernelInterface.php	HttpKernelInterface	9	ported	crates/http-kernel/src/http_kernel.rs
-Kernel.php	Kernel	230	pending	
+Kernel.php	Kernel	230	ported	crates/http-kernel/src/kernel.rs
 KernelEvents.php	KernelEvents	30	ported	crates/http-kernel/src/http_kernel.rs
-KernelInterface.php	KernelInterface	12	pending	
+KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
 Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
 Log/DebugLoggerInterface.php	DebugLoggerInterface	8	pending	
 Log/Logger.php	Logger	140	pending	
@@ -174,6 +174,6 @@ Profiler/Profile.php	Profile	162	pending
 Profiler/Profiler.php	Profiler	145	pending	
 Profiler/ProfilerStateChecker.php	ProfilerStateChecker	18	pending	
 Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	pending	
-RebootableInterface.php	RebootableInterface	5	pending	
+RebootableInterface.php	RebootableInterface	5	ported	crates/http-kernel/src/kernel.rs
 Resources/welcome.html.php	-	123	ported	crates/http-kernel/src/router_listener.rs
 TerminableInterface.php	TerminableInterface	7	ported	crates/http-kernel/src/http_kernel.rs

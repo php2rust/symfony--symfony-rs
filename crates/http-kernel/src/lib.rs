@@ -21,6 +21,7 @@ pub mod dependency_injection;
 pub mod event;
 pub mod exception;
 pub mod http_kernel;
+pub mod kernel;
 pub mod response_listener;
 pub mod router_listener;
 pub mod value_resolver;

@@ -122,6 +122,31 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         None
     }
 
+    /// `$this instanceof $class` for a parent class or an interface of
+    /// the subclass beyond `AbstractKernel`'s own.
+    fn instance_of(&self, _class: &str) -> bool {
+        false
+    }
+
+    /// `boot()`.
+    fn boot(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.parent_boot()
+    }
+
+    /// `shutdown()`.
+    fn shutdown(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.parent_shutdown()
+    }
+
+    /// `getBundle($name)`.
+    fn get_bundle(
+        &self,
+        kernel: &AbstractKernel<Self>,
+        name: &str,
+    ) -> Result<Arc<dyn BundleInterface>> {
+        kernel.bundle(name)
+    }
+
     /// `getProjectDir()`.
     fn get_project_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
         kernel.parent_get_project_dir()
@@ -194,6 +219,22 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel: &AbstractKernel<Self>,
     ) -> Result<Vec<Arc<dyn BundleInterface>>> {
         kernel.do_register_bundles()
+    }
+
+    /// `getEffectiveBuildDir()`: where the container is built.
+    fn get_effective_build_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_effective_build_dir()
+    }
+
+    /// `registerContainerConfiguration($loader)`: configures the
+    /// container being built, through `loader`.
+    fn register_container_configuration(
+        &self,
+        kernel: &AbstractKernel<Self>,
+        container: &SharedContainer,
+        loader: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        kernel.do_register_container_configuration(container, loader)
     }
 
     /// `getAllowedEnvs()`.
@@ -320,7 +361,8 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub(crate) fn globals(&self) -> MutexGuard<'_, Globals> {
+    /// `$_ENV`, `$_SERVER` and `putenv()`, as the kernel sees them.
+    pub fn globals(&self) -> MutexGuard<'_, Globals> {
         self.globals.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -364,6 +406,32 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             globals: self.globals.clone(),
             this: this.clone(),
         })
+    }
+
+    /// `$this->booted = $booted`.
+    pub fn set_booted(&self, booted: bool) {
+        self.state().booted = booted;
+    }
+
+    /// `$this->startTime = microtime(true)`.
+    pub fn reset_start_time(&self) {
+        self.state().start_time = Some(microtime());
+    }
+
+    /// `$this->container`: `None` before the container is initialized.
+    pub fn container_if_set(&self) -> Option<Arc<dyn ContainerInterface>> {
+        self.state().container.clone()
+    }
+
+    /// `$this->bundles = $bundles`, leaving the bundle classes
+    /// `initializeBundles()` recorded.
+    pub fn replace_bundles(&self, bundles: Vec<(String, Arc<dyn BundleInterface>)>) {
+        self.state().bundles = bundles;
+    }
+
+    /// `$this->container = $container`.
+    pub fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
+        self.state().container = container;
     }
 
     /// `boot()`.
@@ -469,7 +537,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         let bundle_name = &name[1..];
         let (bundle_name, path) = bundle_name.split_once('/').unwrap_or((bundle_name, ""));
 
-        let bundle = self.bundle(bundle_name)?;
+        let bundle = self.subclass.get_bundle(self, bundle_name)?;
         let file = format!("{}/{path}", bundle.get_path());
         if symfony_finder::fs::file_exists(file.as_bytes()) {
             return Ok(file);
@@ -600,16 +668,17 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
         ]
         .iter()
         .any(|c| c.eq_ignore_ascii_case(class))
+            || self.subclass.instance_of(class)
     }
 }
 
 impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
     fn boot(&self) -> Result<()> {
-        self.parent_boot()
+        self.subclass.boot(self)
     }
 
     fn shutdown(&self) -> Result<()> {
-        self.parent_shutdown()
+        self.subclass.shutdown(self)
     }
 
     fn get_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
@@ -617,7 +686,7 @@ impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
     }
 
     fn get_bundle(&self, name: &str) -> Result<Arc<dyn BundleInterface>> {
-        self.bundle(name)
+        self.subclass.get_bundle(self, name)
     }
 
     fn locate_resource(&self, name: &str) -> Result<String> {

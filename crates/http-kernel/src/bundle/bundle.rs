@@ -36,7 +36,7 @@ use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::BundleInterface as BaseBundleInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use super::bundle_interface::{BundleInterface, namespace_of};
+use super::bundle_interface::{BUNDLE_PARENTS, BundleInterface, is_one_of, namespace_of};
 
 /// What a subclass of `Bundle` overrides. Each method does what
 /// `Bundle`'s does unless the subclass implements it.
@@ -282,6 +282,10 @@ impl<B: BundleSubclass> BaseBundleInterface for Bundle<B> {
             .container
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = container;
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(class, &BUNDLE_PARENTS)
     }
 }
 

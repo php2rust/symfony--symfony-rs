@@ -1,0 +1,1447 @@
+//! Tests/KernelTest.php. Names and assertions are PHPUnit's.
+//!
+//! The fixture kernels (`KernelForTest`, `CustomProjectDirKernel`,
+//! `KernelWithoutBundles` and the mocks of `getKernel()`) are
+//! [`AppKernel`]s over one Rust subclass, [`TestKernel`]; a mocked method
+//! is a hook override that counts its calls. The mocked bundles are
+//! [`MockBundle`]s, and the HTTP kernels [`HttpKernelObject`]s over the
+//! fixture classes. A kernel that writes its cache gets a project
+//! directory of its own instead of upstream's `Tests/Fixtures`, which the
+//! tests must not write to; the locateResource tests read upstream's
+//! `Fixtures/Bundle1Bundle` and are skipped when `upstream/` is not
+//! fetched. The globals start empty.
+//!
+//! Pending: the kernel keeps its compiled container in memory and dumps
+//! nothing (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
+//! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
+//! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
+//! testKernelReset, testWarmupIsNotRunOnSubsequentBoot, testSourceDateEpoch
+//! and testSourceDateEpochWithKernelContainerBuildTime are not ported;
+//! testKernelExtension and testKernelPass need a kernel that is an
+//! extension or a compiler pass; testServicesResetter and
+//! testServicesAreNotResetBetweenHttpCacheFragments need the container
+//! to create a service with an `IteratorArgument` (the
+//! `services_resetter`); testTerminateGoesThroughHttpCache needs
+//! `HttpCache`.
+//!
+//! Upstream: symfony/http-kernel Tests/KernelTest.php Tests/Fixtures/KernelWithoutBundles.php
+#![allow(
+    clippy::struct_excessive_bools,
+    clippy::fn_params_excessive_bools,
+    clippy::option_option,
+    clippy::unnecessary_literal_bound,
+    reason = "the fixtures mirror upstream's flags and properties"
+)]
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use php_value::value::PhpObject;
+use php_value::{Handle, Key, Value};
+use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::kernel::{
+    AbstractKernel, BundleInterface as BaseBundleInterface, KernelInterface as _,
+};
+use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dotenv::Globals;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleSubclass};
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
+use symfony_http_kernel::kernel::{
+    AppKernel, HttpKernelObject, Kernel, KernelMethods, KernelSubclass,
+};
+
+const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
+const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\";
+
+/// `__DIR__` of upstream's test.
+fn tests_dir() -> String {
+    concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../upstream/symfony/http-kernel/Tests"
+    )
+    .replace('\\', "/")
+}
+
+/// Upstream's `Tests/Fixtures`, or `None` (with a note) when `upstream/`
+/// is not fetched.
+fn fixtures_dir() -> Option<String> {
+    let dir = format!("{}/Fixtures", tests_dir());
+    if std::path::Path::new(&dir).is_dir() {
+        Some(dir)
+    } else {
+        eprintln!("skipped: upstream/ is not fetched ({dir})");
+        None
+    }
+}
+
+/// A project directory of the test's own, removed when dropped.
+struct VarDir(PathBuf);
+
+impl VarDir {
+    fn new(test: &str) -> Self {
+        let dir =
+            std::env::temp_dir().join(format!("sf_kernel_test_{test}_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Self(dir)
+    }
+
+    fn path(&self) -> String {
+        self.0.to_string_lossy().replace('\\', "/")
+    }
+}
+
+impl Drop for VarDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+// ---- HTTP kernels ----
+
+fn response(content: &str) -> ResponseHandle {
+    Handle::new(Response::new(Some(content), 200, ResponseHeaderBag::empty()).unwrap())
+}
+
+fn content(response: &ResponseHandle) -> String {
+    response.with(|r| {
+        r.get_content()
+            .cloned()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    })
+}
+
+fn path_info(request: &RequestHandle) -> String {
+    request.with_mut(|r| r.get_path_info().unwrap().to_string_lossy().into_owned())
+}
+
+fn create(uri: &str) -> RequestHandle {
+    Handle::new(Request::create(uri).unwrap())
+}
+
+/// A mocked `HttpKernel` (or `HttpKernelInterface`): records `handle()`
+/// and `terminate()` calls.
+#[derive(Default)]
+struct MockHttpKernel {
+    handled: Mutex<Vec<(RequestHandle, i64, bool)>>,
+    terminated: AtomicUsize,
+}
+
+impl HttpKernelInterface for MockHttpKernel {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        request_type: i64,
+        catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        self.handled
+            .lock()
+            .unwrap()
+            .push((request.clone(), request_type, catch));
+        Ok(response(""))
+    }
+}
+
+impl TerminableInterface for MockHttpKernel {
+    fn terminate(
+        &self,
+        _request: &RequestHandle,
+        _response: &ResponseHandle,
+    ) -> std::result::Result<(), Throwable> {
+        self.terminated.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// `class TestKernel implements HttpKernelInterface`, with a
+/// `terminate()` method that is not `TerminableInterface`'s.
+#[derive(Default)]
+struct NonTerminableKernel {
+    terminate_called: AtomicBool,
+}
+
+impl NonTerminableKernel {
+    #[allow(
+        dead_code,
+        reason = "upstream's method, which the kernel must not call"
+    )]
+    fn terminate(&self) {
+        self.terminate_called.store(true, Ordering::SeqCst);
+    }
+}
+
+impl HttpKernelInterface for NonTerminableKernel {
+    fn handle(
+        &self,
+        _request: &RequestHandle,
+        _request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        Ok(response(""))
+    }
+}
+
+/// `RecordingHttpCache`.
+#[derive(Default)]
+struct RecordingHttpCache {
+    handled_paths: Mutex<Vec<(String, i64)>>,
+}
+
+impl HttpKernelInterface for RecordingHttpCache {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        let path = path_info(request);
+        self.handled_paths
+            .lock()
+            .unwrap()
+            .push((path.clone(), request_type));
+        Ok(response(&format!("cached: {path}")))
+    }
+}
+
+/// `ThrowingHttpKernel`.
+struct ThrowingHttpKernel;
+
+impl HttpKernelInterface for ThrowingHttpKernel {
+    fn handle(
+        &self,
+        _request: &RequestHandle,
+        _request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        Err(PhpException::new(
+            PhpClass::LogicException,
+            "The worker HTTP kernel should not be reached when the http_cache service handles the request.",
+        )
+        .throwable())
+    }
+}
+
+/// `RoutingTerminableHttpKernel`.
+#[derive(Default)]
+struct RoutingTerminableHttpKernel {
+    handle_count: AtomicUsize,
+    terminated_routes: Mutex<Vec<Value>>,
+}
+
+impl HttpKernelInterface for RoutingTerminableHttpKernel {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        _request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        self.handle_count.fetch_add(1, Ordering::SeqCst);
+        request.with_mut(|r| r.attributes_mut().set("_route", Value::from("page")));
+        let response = response("page");
+        response.with_mut(|r| {
+            r.set_public().unwrap();
+            r.set_shared_max_age(60).unwrap();
+        });
+        Ok(response)
+    }
+}
+
+impl TerminableInterface for RoutingTerminableHttpKernel {
+    fn terminate(
+        &self,
+        request: &RequestHandle,
+        _response: &ResponseHandle,
+    ) -> std::result::Result<(), Throwable> {
+        let route = request.with(|r| r.attributes().get("_route", Value::Null));
+        self.terminated_routes.lock().unwrap().push(route);
+        Ok(())
+    }
+}
+
+// ---- bundles ----
+
+/// `$this->createMock(Bundle::class)` (or a stubbed `BundleInterface`):
+/// counts `boot()`, `shutdown()` and `setContainer()` calls.
+#[derive(Default)]
+struct MockBundle {
+    name: String,
+    path: String,
+    boots: AtomicUsize,
+    shutdowns: AtomicUsize,
+    set_containers: Mutex<Vec<bool>>,
+}
+
+impl MockBundle {
+    fn named(name: &str, path: &str) -> Arc<Self> {
+        Arc::new(Self {
+            name: name.to_owned(),
+            path: path.to_owned(),
+            ..Self::default()
+        })
+    }
+}
+
+impl BaseBundleInterface for MockBundle {
+    fn class(&self) -> &str {
+        "Mock_Bundle"
+    }
+
+    fn boot(&self) -> Result<()> {
+        self.boots.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        self.shutdowns.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn build(&self, _container: &mut ContainerBuilder) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_container_extension(&self) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        Ok(None)
+    }
+
+    fn get_name(&self) -> String {
+        self.name.clone()
+    }
+
+    fn get_path(&self) -> String {
+        self.path.clone()
+    }
+
+    fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
+        self.set_containers
+            .lock()
+            .unwrap()
+            .push(container.is_some());
+    }
+
+    /// A mock of `Bundle` is an `HttpKernel` bundle.
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case(BUNDLE_INTERFACE)
+    }
+}
+
+/// `DuplicateNameBundleA` and `DuplicateNameBundleB`: `$name =
+/// 'DuplicateName'`.
+struct DuplicateName;
+
+impl BundleSubclass for DuplicateName {
+    fn file_name(&self) -> String {
+        format!("{}/KernelTest.php", tests_dir())
+    }
+}
+
+fn duplicate_name_bundle(suffix: &str) -> Arc<dyn BaseBundleInterface> {
+    Arc::new(
+        Bundle::new(format!("{NS}DuplicateNameBundle{suffix}"), DuplicateName)
+            .with_name("DuplicateName"),
+    )
+}
+
+// ---- kernels ----
+
+type BuildFn = Arc<dyn Fn(&mut ContainerBuilder) -> Result<()> + Send + Sync>;
+
+/// The methods `getKernel()` mocks, and what they return.
+#[derive(Default)]
+struct Mocks {
+    initialize_bundles: bool,
+    boot: bool,
+    get_bundles: Option<Vec<(String, Arc<dyn BaseBundleInterface>)>>,
+    get_bundle: Option<Arc<dyn BaseBundleInterface>>,
+    get_http_kernel: Option<HttpKernelObject>,
+}
+
+/// Calls of the mocked methods.
+#[derive(Default)]
+struct Calls {
+    initialize_bundles: AtomicUsize,
+    boot: AtomicUsize,
+    get_bundles: AtomicUsize,
+    get_bundle: AtomicUsize,
+    get_http_kernel: AtomicUsize,
+    do_load_class_cache: AtomicUsize,
+}
+
+/// The fixture kernels.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Variant {
+    /// `KernelForTest`.
+    ForTest,
+    /// `KernelForTestWithLoadClassCache`.
+    ForTestWithLoadClassCache,
+    /// `CustomProjectDirKernel`.
+    CustomProjectDir,
+    /// `KernelWithoutBundles`.
+    WithoutBundles,
+}
+
+struct TestKernel {
+    variant: Variant,
+    project_dir: String,
+    /// `KernelForTest`'s `$fakeContainer`.
+    fake_container: bool,
+    /// `KernelForTest`'s `$registeredBundles`.
+    registered_bundles: Vec<Arc<dyn BaseBundleInterface>>,
+    /// `CustomProjectDirKernel`'s `$buildContainer`.
+    build_container: Option<BuildFn>,
+    /// `CustomProjectDirKernel`'s `$httpKernel`.
+    http_kernel: Option<HttpKernelObject>,
+    /// `CustomProjectDirKernel`'s `$warmedUp` and `$warmedUpBuildDir`.
+    warmed_up: Mutex<Option<Option<String>>>,
+    mocks: Mocks,
+    calls: Calls,
+    classes: Option<Arc<ClassRegistry>>,
+}
+
+impl TestKernel {
+    fn new(variant: Variant, project_dir: &str) -> Self {
+        Self {
+            variant,
+            project_dir: project_dir.to_owned(),
+            fake_container: true,
+            registered_bundles: Vec::new(),
+            build_container: None,
+            http_kernel: None,
+            warmed_up: Mutex::new(None),
+            mocks: Mocks::default(),
+            calls: Calls::default(),
+            classes: None,
+        }
+    }
+
+    /// `clone $kernel`: the same properties, with fresh call counts.
+    fn copy(&self) -> Self {
+        Self {
+            variant: self.variant,
+            project_dir: self.project_dir.clone(),
+            fake_container: self.fake_container,
+            registered_bundles: self.registered_bundles.clone(),
+            build_container: self.build_container.clone(),
+            http_kernel: self.http_kernel.clone(),
+            warmed_up: Mutex::new(self.warmed_up.lock().unwrap().clone()),
+            mocks: Mocks::default(),
+            calls: Calls::default(),
+            classes: self.classes.clone(),
+        }
+    }
+
+    /// `KernelForTestWithLoadClassCache::doLoadClassCache()`.
+    #[allow(
+        dead_code,
+        reason = "upstream's method, which the kernel must not call"
+    )]
+    fn do_load_class_cache(&self) {
+        self.calls
+            .do_load_class_cache
+            .fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+impl Clone for TestKernel {
+    fn clone(&self) -> Self {
+        self.copy()
+    }
+}
+
+impl KernelSubclass for TestKernel {
+    fn class(&self) -> &str {
+        match self.variant {
+            Variant::ForTest => "Symfony\\Component\\HttpKernel\\Tests\\KernelForTest",
+            Variant::ForTestWithLoadClassCache => {
+                "Symfony\\Component\\HttpKernel\\Tests\\KernelForTestWithLoadClassCache"
+            }
+            Variant::CustomProjectDir => {
+                "Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel"
+            }
+            Variant::WithoutBundles => {
+                "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\KernelWithoutBundles"
+            }
+        }
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.variant == Variant::CustomProjectDir
+            && class.eq_ignore_ascii_case(
+                "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+            )
+    }
+
+    fn boot(&self, kernel: &AppKernel<Self>) -> Result<()> {
+        if self.mocks.boot {
+            self.calls.boot.fetch_add(1, Ordering::SeqCst);
+            return Ok(());
+        }
+        kernel.parent_kernel_boot()
+    }
+
+    fn get_bundles(&self, kernel: &AppKernel<Self>) -> Vec<(String, Arc<dyn BaseBundleInterface>)> {
+        if let Some(bundles) = &self.mocks.get_bundles {
+            self.calls.get_bundles.fetch_add(1, Ordering::SeqCst);
+            return bundles.clone();
+        }
+        kernel.bundles()
+    }
+
+    fn get_bundle(
+        &self,
+        kernel: &AppKernel<Self>,
+        name: &str,
+    ) -> Result<Arc<dyn BaseBundleInterface>> {
+        if let Some(bundle) = &self.mocks.get_bundle {
+            self.calls.get_bundle.fetch_add(1, Ordering::SeqCst);
+            return Ok(bundle.clone());
+        }
+        kernel.bundle(name)
+    }
+
+    fn get_project_dir(&self, _kernel: &AppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn initialize_bundles(&self, kernel: &AppKernel<Self>) -> Result<()> {
+        if self.mocks.initialize_bundles {
+            self.calls.initialize_bundles.fetch_add(1, Ordering::SeqCst);
+            return Ok(());
+        }
+        kernel.parent_initialize_bundles()
+    }
+
+    /// `KernelForTest::initializeContainer()`: a fake container unless
+    /// `$fakeContainer` is false.
+    fn initialize_container(&self, kernel: &AppKernel<Self>) -> Result<()> {
+        if matches!(
+            self.variant,
+            Variant::ForTest | Variant::ForTestWithLoadClassCache
+        ) && self.fake_container
+        {
+            let container: Arc<dyn ContainerInterface> =
+                Arc::new(Mutex::new(ContainerBuilder::new()));
+            kernel.set_container(Some(container));
+            return Ok(());
+        }
+        kernel.parent_initialize_container()
+    }
+
+    fn build(&self, _kernel: &AppKernel<Self>, container: &mut ContainerBuilder) -> Result<()> {
+        match self.variant {
+            Variant::WithoutBundles => container.set_parameter("test_executed", true),
+            Variant::CustomProjectDir => match &self.build_container {
+                Some(build) => build(container),
+                None => Ok(()),
+            },
+            _ => Ok(()),
+        }
+    }
+
+    fn register_bundles(
+        &self,
+        _kernel: &AppKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BaseBundleInterface>>> {
+        Ok(self.registered_bundles.clone())
+    }
+
+    /// Every fixture's `registerContainerConfiguration()` is empty.
+    fn register_container_configuration(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _container: &SharedContainer,
+        _loader: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_http_kernel(&self, kernel: &AppKernel<Self>) -> Result<HttpKernelObject> {
+        if let Some(http_kernel) = &self.mocks.get_http_kernel {
+            self.calls.get_http_kernel.fetch_add(1, Ordering::SeqCst);
+            return Ok(http_kernel.clone());
+        }
+        match (&self.variant, &self.http_kernel) {
+            (Variant::CustomProjectDir, Some(http_kernel)) => Ok(http_kernel.clone()),
+            _ => kernel.parent_get_http_kernel(),
+        }
+    }
+
+    /// `CustomProjectDirKernel implements WarmableInterface`.
+    fn warm_up(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _cache_dir: &str,
+        build_dir: Option<&str>,
+    ) -> Option<Result<Vec<String>>> {
+        if self.variant != Variant::CustomProjectDir {
+            return None;
+        }
+        *self.warmed_up.lock().unwrap() = Some(build_dir.map(str::to_owned));
+        Some(Ok(Vec::new()))
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        self.classes.clone()
+    }
+}
+
+fn empty_globals() -> Arc<Mutex<Globals>> {
+    Arc::new(Mutex::new(Globals::default()))
+}
+
+fn app(environment: &str, debug: bool, subclass: TestKernel) -> Result<Arc<AppKernel<TestKernel>>> {
+    AbstractKernel::with_globals(environment, debug, Kernel::wrap(subclass), empty_globals())
+}
+
+/// `new KernelForTest($environment, $debug, $fakeContainer, $bundles)`.
+fn kernel_for_test(
+    environment: &str,
+    debug: bool,
+    fake_container: bool,
+    bundles: Vec<Arc<dyn BaseBundleInterface>>,
+) -> Result<Arc<AppKernel<TestKernel>>> {
+    let mut subclass = TestKernel::new(Variant::ForTest, &tests_dir());
+    subclass.fake_container = fake_container;
+    subclass.registered_bundles = bundles;
+    app(environment, debug, subclass)
+}
+
+/// `getKernel($methods, $bundles, $debug, $kernelClass)`: a
+/// `KernelForTest` in `test` with `mocks` mocked.
+fn get_kernel(mocks: Mocks, debug: bool, variant: Variant) -> Arc<AppKernel<TestKernel>> {
+    let mut subclass = TestKernel::new(variant, &tests_dir());
+    subclass.mocks = mocks;
+    app("test", debug, subclass).unwrap()
+}
+
+/// `new CustomProjectDirKernel($buildContainer, $httpKernel, $env)`.
+fn custom_project_dir_kernel(
+    dir: &VarDir,
+    build: Option<BuildFn>,
+    http_kernel: Option<HttpKernelObject>,
+    environment: &str,
+) -> Arc<AppKernel<TestKernel>> {
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = build;
+    subclass.http_kernel = http_kernel;
+    app(environment, true, subclass).unwrap()
+}
+
+fn calls(kernel: &AppKernel<TestKernel>) -> &Calls {
+    &kernel.subclass().subclass().calls
+}
+
+fn exception(error: &symfony_dependency_injection::exception::Error) -> (String, String) {
+    (error.class(), error.message())
+}
+
+// ---- tests ----
+
+#[test]
+fn testConstructor() {
+    let env = "test_env";
+    let debug = true;
+    let kernel = kernel_for_test(env, debug, true, Vec::new()).unwrap();
+
+    assert_eq!(env, kernel.get_environment());
+    assert_eq!(debug, kernel.is_debug());
+    assert!(!kernel.is_booted());
+    assert!(kernel.get_start_time() <= microtime());
+}
+
+fn microtime() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs_f64()
+}
+
+#[test]
+fn testEmptyEnv() {
+    let error = kernel_for_test("", false, true, Vec::new()).unwrap_err();
+    assert_eq!(
+        (
+            "InvalidArgumentException".to_owned(),
+            format!(
+                "Invalid environment provided to \"{NS}KernelForTest\": the environment cannot be empty."
+            )
+        ),
+        exception(&error)
+    );
+}
+
+#[test]
+fn testClone() {
+    let env = "test_env";
+    let debug = true;
+    let mut subclass = TestKernel::new(Variant::ForTest, &tests_dir());
+    subclass.fake_container = true;
+    let kernel = app(env, debug, subclass).unwrap();
+
+    let clone = kernel.try_clone();
+
+    assert_eq!(env, clone.get_environment());
+    assert_eq!(debug, clone.is_debug());
+    assert!(!clone.is_booted());
+    assert!(clone.get_start_time() <= microtime());
+}
+
+#[test]
+fn testClassNameValidityGetter() {
+    // We check the classname that will be generated by using a $env that
+    // contains invalid characters.
+    let env = "test.env";
+    let kernel = kernel_for_test(env, false, false, Vec::new()).unwrap();
+
+    let error = kernel.boot().unwrap_err();
+    assert_eq!(
+        (
+            "InvalidArgumentException".to_owned(),
+            "The environment \"test.env\" contains invalid characters, it can only contain characters allowed in PHP class names.".to_owned()
+        ),
+        exception(&error)
+    );
+}
+
+#[test]
+fn testBootInitializesBundlesAndContainer() {
+    let kernel = get_kernel(
+        Mocks {
+            initialize_bundles: true,
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel.boot().unwrap();
+
+    assert_eq!(1, calls(&kernel).initialize_bundles.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testBootSetsTheContainerToTheBundles() {
+    let bundle = MockBundle::named("Bundle", "");
+    let kernel = get_kernel(
+        Mocks {
+            initialize_bundles: true,
+            get_bundles: Some(vec![(
+                "0".to_owned(),
+                bundle.clone() as Arc<dyn BaseBundleInterface>,
+            )]),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel.boot().unwrap();
+
+    assert_eq!(1, calls(&kernel).get_bundles.load(Ordering::SeqCst));
+    assert_eq!(1, bundle.set_containers.lock().unwrap().len());
+}
+
+#[test]
+fn testDebugBootSetsShellVerbosity() {
+    let globals = empty_globals();
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(TestKernel::new(Variant::ForTest, &tests_dir())),
+        globals.clone(),
+    )
+    .unwrap();
+    kernel.boot().unwrap();
+
+    let globals = globals.lock().unwrap();
+    let key = Key::from("SHELL_VERBOSITY");
+    assert!(globals.env.get(&key).unwrap().identical(&Value::from(3)));
+    assert!(globals.server.get(&key).unwrap().identical(&Value::from(3)));
+    assert_eq!(Some(b"3".to_vec()), globals.getenv(b"SHELL_VERBOSITY"));
+}
+
+#[test]
+fn testBootSetsTheBootedFlagToTrue() {
+    // use test kernel to access isBooted()
+    let kernel = kernel_for_test("test", false, true, Vec::new()).unwrap();
+    kernel.boot().unwrap();
+
+    assert!(kernel.is_booted());
+}
+
+#[test]
+fn testClassCacheIsNotLoadedByDefault() {
+    let kernel = get_kernel(
+        Mocks {
+            initialize_bundles: true,
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTestWithLoadClassCache,
+    );
+
+    kernel.boot().unwrap();
+
+    assert_eq!(0, calls(&kernel).do_load_class_cache.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testBootKernelSeveralTimesOnlyInitializesBundlesOnce() {
+    let kernel = get_kernel(
+        Mocks {
+            initialize_bundles: true,
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel.boot().unwrap();
+    kernel.boot().unwrap();
+
+    assert_eq!(1, calls(&kernel).initialize_bundles.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testShutdownCallsShutdownOnAllBundles() {
+    let bundle = MockBundle::named("Bundle", "");
+
+    let kernel = kernel_for_test("test", false, true, vec![bundle.clone()]).unwrap();
+
+    kernel.boot().unwrap();
+    kernel.shutdown().unwrap();
+
+    assert_eq!(1, bundle.shutdowns.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testShutdownGivesNullContainerToAllBundles() {
+    let bundle = MockBundle::named("Bundle", "");
+
+    let kernel = kernel_for_test("test", false, true, vec![bundle.clone()]).unwrap();
+
+    kernel.boot().unwrap();
+    kernel.shutdown().unwrap();
+
+    // a container, then null
+    assert_eq!(vec![true, false], *bundle.set_containers.lock().unwrap());
+}
+
+#[test]
+fn testHandleCallsHandleOnHttpKernel() {
+    let request_type = MAIN_REQUEST;
+    let catch = true;
+    let request = Handle::new(Request::default());
+
+    let http_kernel_mock = Arc::new(MockHttpKernel::default());
+
+    let kernel = get_kernel(
+        Mocks {
+            get_http_kernel: Some(HttpKernelObject::terminable(
+                "Symfony\\Component\\HttpKernel\\HttpKernel",
+                http_kernel_mock.clone(),
+            )),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel
+        .handle_request(&request, request_type, catch)
+        .unwrap();
+
+    assert_eq!(1, calls(&kernel).get_http_kernel.load(Ordering::SeqCst));
+    let handled = http_kernel_mock.handled.lock().unwrap();
+    assert_eq!(1, handled.len());
+    assert!(handled[0].0.same(&request));
+    assert_eq!((request_type, catch), (handled[0].1, handled[0].2));
+}
+
+#[test]
+fn testHandleBootsTheKernel() {
+    let request_type = MAIN_REQUEST;
+    let catch = true;
+    let request = Handle::new(Request::default());
+
+    let http_kernel_mock = Arc::new(MockHttpKernel::default());
+
+    let kernel = get_kernel(
+        Mocks {
+            boot: true,
+            get_http_kernel: Some(HttpKernelObject::new(
+                "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+                http_kernel_mock,
+            )),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel
+        .handle_request(&request, request_type, catch)
+        .unwrap();
+
+    assert_eq!(1, calls(&kernel).get_http_kernel.load(Ordering::SeqCst));
+    assert_eq!(1, calls(&kernel).boot.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testSerialize() {
+    let env = "test_env";
+    let debug = true;
+    let kernel = kernel_for_test(env, debug, true, Vec::new()).unwrap();
+    let expected = format!(
+        "O:48:\"{}\":2:{{s:11:\"environment\";s:8:\"test_env\";s:5:\"debug\";b:1;}}",
+        format_args!("{NS}KernelForTest")
+    );
+
+    // serialize($kernel): the object's class and what __serialize() gives.
+    let data = php_value::serialize::serialize(&Value::Array(kernel.serialize()));
+    let class = PhpObject::class(&*kernel);
+    let serialized = format!(
+        "O:{}:\"{class}\":{}",
+        class.len(),
+        data.to_string_lossy().trim_start_matches("a:")
+    );
+    assert_eq!(expected, serialized);
+}
+
+#[test]
+fn testLocateResourceThrowsExceptionWhenNameIsNotValid() {
+    let error = kernel_for_test("test", false, true, Vec::new())
+        .unwrap()
+        .locate_resource("Foo")
+        .unwrap_err();
+    assert_eq!("InvalidArgumentException", error.class());
+}
+
+#[test]
+fn testLocateResourceThrowsExceptionWhenNameIsUnsafe() {
+    let error = kernel_for_test("test", false, true, Vec::new())
+        .unwrap()
+        .locate_resource("@FooBundle/../bar")
+        .unwrap_err();
+    assert_eq!("RuntimeException", error.class());
+}
+
+#[test]
+fn testLocateResourceThrowsExceptionWhenBundleDoesNotExist() {
+    let error = kernel_for_test("test", false, true, Vec::new())
+        .unwrap()
+        .locate_resource("@FooBundle/config/routing.xml")
+        .unwrap_err();
+    assert_eq!("InvalidArgumentException", error.class());
+}
+
+#[test]
+fn testLocateResourceThrowsExceptionWhenResourceDoesNotExist() {
+    let Some(fixtures) = fixtures_dir() else {
+        return;
+    };
+    let bundle = MockBundle::named("", &format!("{fixtures}/Bundle1Bundle"));
+    let kernel = get_kernel(
+        Mocks {
+            get_bundle: Some(bundle),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    let error = kernel
+        .locate_resource("@Bundle1Bundle/config/routing.xml")
+        .unwrap_err();
+    assert_eq!("InvalidArgumentException", error.class());
+    assert_eq!(1, calls(&kernel).get_bundle.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testLocateResourceReturnsTheFirstThatMatches() {
+    let Some(fixtures) = fixtures_dir() else {
+        return;
+    };
+    let bundle = MockBundle::named("", &format!("{fixtures}/Bundle1Bundle"));
+    let kernel = get_kernel(
+        Mocks {
+            get_bundle: Some(bundle),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    assert_eq!(
+        format!("{fixtures}/Bundle1Bundle/foo.txt"),
+        kernel.locate_resource("@Bundle1Bundle/foo.txt").unwrap()
+    );
+    assert_eq!(1, calls(&kernel).get_bundle.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testLocateResourceOnDirectories() {
+    let Some(fixtures) = fixtures_dir() else {
+        return;
+    };
+    let bundle = MockBundle::named("Bundle1Bundle", &format!("{fixtures}/Bundle1Bundle"));
+    let kernel = get_kernel(
+        Mocks {
+            get_bundle: Some(bundle),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    assert_eq!(
+        format!("{fixtures}/Bundle1Bundle/Resources/"),
+        kernel.locate_resource("@Bundle1Bundle/Resources/").unwrap()
+    );
+    assert_eq!(
+        format!("{fixtures}/Bundle1Bundle/Resources"),
+        kernel.locate_resource("@Bundle1Bundle/Resources").unwrap()
+    );
+    assert_eq!(2, calls(&kernel).get_bundle.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName() {
+    let kernel = kernel_for_test(
+        "test",
+        false,
+        true,
+        vec![duplicate_name_bundle("A"), duplicate_name_bundle("B")],
+    )
+    .unwrap();
+    let error = kernel.boot().unwrap_err();
+
+    assert_eq!("LogicException", error.class());
+    assert!(
+        error
+            .message()
+            .contains("Trying to register two bundles with the same name \"DuplicateName\""),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testTerminateReturnsSilentlyIfKernelIsNotBooted() {
+    let kernel = get_kernel(
+        Mocks {
+            get_http_kernel: Some(HttpKernelObject::new(
+                "Symfony\\Component\\HttpKernel\\HttpKernel",
+                Arc::new(MockHttpKernel::default()),
+            )),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel
+        .terminate_request(&create("/"), &response(""))
+        .unwrap();
+
+    assert_eq!(0, calls(&kernel).get_http_kernel.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testTerminateDelegatesTerminationOnlyForTerminableInterface() {
+    // does not implement TerminableInterface
+    let http_kernel = Arc::new(NonTerminableKernel::default());
+
+    let kernel = get_kernel(
+        Mocks {
+            get_http_kernel: Some(HttpKernelObject::new(
+                "Symfony\\Component\\HttpKernel\\Tests\\TestKernel",
+                http_kernel.clone(),
+            )),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel.boot().unwrap();
+    kernel
+        .terminate_request(&create("/"), &response(""))
+        .unwrap();
+
+    assert_eq!(1, calls(&kernel).get_http_kernel.load(Ordering::SeqCst));
+    assert!(
+        !http_kernel.terminate_called.load(Ordering::SeqCst),
+        "terminate() is never called if the kernel class does not implement TerminableInterface"
+    );
+
+    // implements TerminableInterface
+    let http_kernel_mock = Arc::new(MockHttpKernel::default());
+
+    let kernel = get_kernel(
+        Mocks {
+            get_http_kernel: Some(HttpKernelObject::terminable(
+                "Symfony\\Component\\HttpKernel\\HttpKernel",
+                http_kernel_mock.clone(),
+            )),
+            ..Mocks::default()
+        },
+        false,
+        Variant::ForTest,
+    );
+
+    kernel.boot().unwrap();
+    kernel
+        .terminate_request(&create("/"), &response(""))
+        .unwrap();
+
+    assert_eq!(2, calls(&kernel).get_http_kernel.load(Ordering::SeqCst));
+    assert_eq!(1, http_kernel_mock.terminated.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testKernelWithoutBundles() {
+    let dir = VarDir::new("without_bundles");
+    let kernel = app(
+        "test",
+        true,
+        TestKernel::new(Variant::WithoutBundles, &dir.path()),
+    )
+    .unwrap();
+    kernel.boot().unwrap();
+
+    assert!(
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("test_executed")
+            .unwrap()
+            .identical(&Value::Bool(true))
+    );
+}
+
+#[test]
+fn testProjectDirExtension() {
+    let dir = VarDir::new("project_dir_extension");
+    std::fs::create_dir_all(dir.0.join("Fixtures")).unwrap();
+    let kernel = custom_project_dir_kernel(&dir, None, None, "custom");
+    kernel.boot().unwrap();
+
+    let fixtures = format!("{}/Fixtures", dir.path());
+    assert_eq!(fixtures, kernel.get_project_dir());
+    let real = symfony_finder::fs::realpath(fixtures.as_bytes()).unwrap();
+    assert!(
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("kernel.project_dir")
+            .unwrap()
+            .identical(&Value::from(String::from_utf8(real).unwrap()))
+    );
+}
+
+#[test]
+fn testWarmup() {
+    let dir = VarDir::new("warmup");
+    let kernel = custom_project_dir_kernel(&dir, None, None, "custom");
+    kernel.boot().unwrap();
+
+    let warmed_up = kernel
+        .subclass()
+        .subclass()
+        .warmed_up
+        .lock()
+        .unwrap()
+        .clone();
+    assert!(warmed_up.is_some());
+    let build_dir = kernel.get_build_dir();
+    let real =
+        symfony_finder::fs::realpath(build_dir.as_bytes()).map(|p| String::from_utf8(p).unwrap());
+    assert_eq!(real, warmed_up.unwrap());
+}
+
+/// `$container->register('http_cache', $class)->setPublic(true)`, with
+/// the class's constructor returning `http_cache`.
+fn register_http_cache(container: &mut ContainerBuilder, class: &str) -> Result<()> {
+    container
+        .register("http_cache", Some(class))?
+        .set_public(true);
+    Ok(())
+}
+
+/// A class registry where `class`'s constructor returns `object`.
+fn classes_with(class: &str, object: HttpKernelObject) -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class(class).with_constructor(move |_| Ok(object.clone().into_value())),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testHttpCacheHandlesRequestsAfterKernelBoot() {
+    let dir = VarDir::new("http_cache_worker");
+    let class = "Symfony\\Component\\HttpKernel\\Tests\\RecordingHttpCache";
+    let http_cache = Arc::new(RecordingHttpCache::default());
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(move |container| {
+        register_http_cache(container, class)
+    }));
+    subclass.http_kernel = Some(HttpKernelObject::new(
+        "Symfony\\Component\\HttpKernel\\Tests\\ThrowingHttpKernel",
+        Arc::new(ThrowingHttpKernel),
+    ));
+    subclass.classes = Some(classes_with(
+        class,
+        HttpKernelObject::new(class, http_cache.clone()),
+    ));
+    let kernel = app("http_cache_worker", true, subclass).unwrap();
+
+    kernel.boot().unwrap();
+
+    let first_response = kernel
+        .handle_request(&create("/worker-first"), MAIN_REQUEST, true)
+        .unwrap();
+    let second_response = kernel
+        .handle_request(&create("/worker-second"), MAIN_REQUEST, true)
+        .unwrap();
+
+    let service = kernel
+        .get_container()
+        .unwrap()
+        .get("http_cache", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let http_cache_object = HttpKernelObject::from_value(&service).unwrap();
+    assert_eq!(class, PhpObject::class(&http_cache_object));
+
+    assert_eq!(
+        vec![
+            ("/worker-first".to_owned(), MAIN_REQUEST),
+            ("/worker-second".to_owned(), MAIN_REQUEST),
+        ],
+        *http_cache.handled_paths.lock().unwrap()
+    );
+    assert_eq!("cached: /worker-first", content(&first_response));
+    assert_eq!("cached: /worker-second", content(&second_response));
+}
+
+#[test]
+fn testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable() {
+    let dir = VarDir::new("http_cache_not_terminable");
+    let class = "Symfony\\Component\\HttpKernel\\Tests\\RecordingHttpCache";
+    let http_kernel = Arc::new(RoutingTerminableHttpKernel::default());
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(move |container| {
+        register_http_cache(container, class)
+    }));
+    subclass.http_kernel = Some(HttpKernelObject::terminable(
+        "Symfony\\Component\\HttpKernel\\Tests\\RoutingTerminableHttpKernel",
+        http_kernel.clone(),
+    ));
+    subclass.classes = Some(classes_with(
+        class,
+        HttpKernelObject::new(class, Arc::new(RecordingHttpCache::default())),
+    ));
+    let kernel = app("http_cache_not_terminable", true, subclass).unwrap();
+
+    kernel.boot().unwrap();
+
+    let request = create("/page");
+    let response = kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+    kernel.terminate_request(&request, &response).unwrap();
+
+    assert_eq!(0, http_kernel.handle_count.load(Ordering::SeqCst));
+    let routes = http_kernel.terminated_routes.lock().unwrap();
+    assert_eq!(1, routes.len());
+    assert!(routes[0].is_null());
+}
+
+#[test]
+fn testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel() {
+    let kernel = kernel_for_test("test", true, true, Vec::new()).unwrap();
+    kernel.boot().unwrap();
+    let pre_re_boot = kernel.get_start_time();
+
+    // ClockMock's sleep(3600) is a real (short) sleep here.
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    kernel.reboot(None).unwrap();
+
+    assert!(kernel.get_start_time() > pre_re_boot);
+}
+
+#[test]
+fn testTrustedParameters() {
+    let dir = VarDir::new("trusted_parameters");
+    let kernel = custom_project_dir_kernel(
+        &dir,
+        Some(Arc::new(|container: &mut ContainerBuilder| {
+            container.set_parameter("kernel.trusted_hosts", "^a{2,3}.com$, ^b{2,}.com$")?;
+            container.set_parameter("kernel.trusted_proxies", "a,b")?;
+            container.set_parameter("kernel.trusted_headers", "x-forwarded-for")
+        })),
+        None,
+        "custom",
+    );
+    kernel.boot().unwrap();
+
+    let hosts: Vec<String> = Request::get_trusted_hosts()
+        .iter()
+        .map(|h| h.to_string_lossy().into_owned())
+        .collect();
+    let proxies: Vec<String> = Request::get_trusted_proxies()
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    let header_set = Request::get_trusted_header_set();
+    Request::set_trusted_hosts(Vec::<String>::new()).unwrap();
+    Request::set_trusted_proxies(Vec::<String>::new(), 0).unwrap();
+
+    assert_eq!(vec!["{^a{2,3}.com$}i", "{^b{2,}.com$}i"], hosts);
+    assert_eq!(vec!["a", "b"], proxies);
+    assert_eq!(Request::HEADER_X_FORWARDED_FOR, header_set);
+}
+
+/// `kernel.bundles_metadata` names each bundle's namespace, and a bundle
+/// that is not an `HttpKernel` bundle is wrapped in a `BundleAdapter`
+/// whose `kernel.bundles` entry is the inner bundle's class.
+#[test]
+fn kernel_parameters_name_bundle_namespaces() {
+    let dir = VarDir::new("bundle_namespaces");
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.registered_bundles = vec![
+        MockBundle::named("Mock", ""),
+        Arc::new(DiBundle),
+        duplicate_name_bundle("A"),
+    ];
+    let kernel = app("custom", true, subclass).unwrap();
+    kernel.boot().unwrap();
+
+    let bundles = kernel.get_bundles();
+    assert_eq!(
+        "Symfony\\Component\\HttpKernel\\Bundle\\BundleAdapter",
+        bundles[1].1.class()
+    );
+    let container = kernel.get_container().unwrap();
+    let parameter = |name: &str| match container.get_parameter(name).unwrap() {
+        Value::Array(array) => array,
+        other => panic!("{other:?}"),
+    };
+    let classes = parameter("kernel.bundles");
+    assert!(
+        classes
+            .get(&Key::from("DiBundle"))
+            .unwrap()
+            .identical(&Value::from("Acme\\Di\\DiBundle"))
+    );
+    let metadata = parameter("kernel.bundles_metadata");
+    let namespace = |name: &str| match metadata.get(&Key::from(name)).unwrap() {
+        Value::Array(entry) => string(entry.get(&Key::from("namespace")).unwrap()),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!("Acme\\Di", namespace("DiBundle"));
+    assert_eq!(NS.trim_end_matches('\\'), namespace("DuplicateName"));
+    assert!(
+        container
+            .get_parameter("kernel.charset")
+            .unwrap()
+            .identical(&Value::from("UTF-8"))
+    );
+}
+
+fn string(value: &Value) -> String {
+    value
+        .to_php_string()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// A `DependencyInjection` bundle (not an `HttpKernel` one).
+struct DiBundle;
+
+impl BaseBundleInterface for DiBundle {
+    fn class(&self) -> &str {
+        "Acme\\Di\\DiBundle"
+    }
+
+    fn boot(&self) -> Result<()> {
+        Ok(())
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        Ok(())
+    }
+
+    fn build(&self, _container: &mut ContainerBuilder) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_container_extension(&self) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        Ok(None)
+    }
+
+    fn get_name(&self) -> String {
+        "DiBundle".to_owned()
+    }
+
+    fn get_path(&self) -> String {
+        String::new()
+    }
+
+    fn set_container(&self, _container: Option<Arc<dyn ContainerInterface>>) {}
+}
+
+#[test]
+fn http_kernel_service_must_be_an_http_kernel() {
+    let dir = VarDir::new("http_kernel_type");
+    let kernel = custom_project_dir_kernel(
+        &dir,
+        Some(Arc::new(|container: &mut ContainerBuilder| {
+            container
+                .register("http_kernel", Some("stdClass"))?
+                .set_public(true);
+            Ok(())
+        })),
+        None,
+        "custom",
+    );
+    let error = kernel
+        .handle_request(&create("/"), MAIN_REQUEST, true)
+        .unwrap_err();
+    assert_eq!(
+        "Symfony\\Component\\HttpKernel\\Kernel::getHttpKernel(): Return value must be of type Symfony\\Component\\HttpKernel\\HttpKernelInterface, stdClass returned",
+        exception(
+            error
+                .downcast_ref::<symfony_dependency_injection::exception::Error>()
+                .unwrap()
+        )
+        .1
+    );
+}

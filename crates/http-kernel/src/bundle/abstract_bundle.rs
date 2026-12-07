@@ -25,7 +25,7 @@ use symfony_dependency_injection::kernel::{
 };
 
 use super::bundle::register_commands_deprecation;
-use super::bundle_interface::{BundleInterface, namespace_of};
+use super::bundle_interface::{BUNDLE_PARENTS, BundleInterface, is_one_of, namespace_of};
 
 /// `abstract class AbstractBundle extends Bundle`, over the subclass `B`.
 pub struct AbstractBundle<B> {
@@ -138,6 +138,14 @@ impl<B: AbstractBundleSubclass> BaseBundleInterface for AbstractBundle<B> {
 
     fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
         self.base.set_container(container);
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(class, &BUNDLE_PARENTS)
+            || is_one_of(
+                class,
+                &["Symfony\\Component\\HttpKernel\\Bundle\\AbstractBundle"],
+            )
     }
 }
 
