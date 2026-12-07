@@ -8,7 +8,10 @@
 //! name, the interfaces it implements, a method table and its public
 //! properties. A lazy proxy ([`ServiceObject::lazy_proxy`]) initializes
 //! its real instance on its first method call, as a ghost or virtual
-//! proxy does; until then it is an uninitialized lazy object.
+//! proxy does; until then it is an uninitialized lazy object. Its real
+//! instance may be any object ([`ServiceObject::lazy`]); once created,
+//! the proxy's properties are its properties, and
+//! [`initialize_lazy_object`] gives it.
 //!
 //! [`call_method`], [`method_exists`], [`is_resettable`] and
 //! [`is_uninitialized_lazy_object`] answer for any value: a
@@ -33,12 +36,12 @@ pub const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 /// A method: called with the object and the arguments.
 pub type Method = Arc<dyn Fn(&ServiceObject, &[Value]) -> Result<Value> + Send + Sync>;
 
-type Initializer = Box<dyn FnOnce() -> Result<ServiceObject> + Send>;
+type Initializer = Box<dyn FnOnce() -> Result<Value> + Send>;
 
 enum Lazy {
     Uninitialized(Initializer),
     Initializing,
-    Initialized(Arc<ServiceObject>),
+    Initialized(Value),
 }
 
 /// An object with a class, interfaces, methods and public properties.
@@ -88,12 +91,37 @@ impl ServiceObject {
         methods: &[&str],
         initializer: impl FnOnce() -> Result<Self> + Send + 'static,
     ) -> Self {
+        Self::lazy(
+            class,
+            interfaces.iter().map(|&i| i.to_owned()).collect(),
+            methods.iter().map(|&m| m.to_owned()).collect(),
+            move || initializer().map(Self::into_value),
+        )
+    }
+
+    /// A lazy proxy of `class` over any object: `methods` are the class's
+    /// method names, forwarded to the object `initializer` creates on
+    /// the first call (`ReflectionClass::newLazyProxy()`).
+    pub fn lazy(
+        class: impl Into<String>,
+        interfaces: Vec<String>,
+        methods: Vec<String>,
+        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+    ) -> Self {
         Self {
             class: class.into(),
-            interfaces: interfaces.iter().map(|&i| i.to_owned()).collect(),
-            methods: methods.iter().map(|&m| (m.to_owned(), None)).collect(),
+            interfaces,
+            methods: methods.into_iter().map(|m| (m, None)).collect(),
             properties: Mutex::new(PhpArray::new()),
             lazy: Some(Mutex::new(Lazy::Uninitialized(Box::new(initializer)))),
+        }
+    }
+
+    /// The real instance of an initialized lazy proxy.
+    fn initialized(&self) -> Option<Value> {
+        match &*lock(self.lazy.as_ref()?) {
+            Lazy::Initialized(real) => Some(real.clone()),
+            _ => None,
         }
     }
 
@@ -139,6 +167,13 @@ impl ServiceObject {
 
     /// `$object->$name`.
     pub fn property(&self, name: &str) -> Option<Value> {
+        if let Some(real) = self.initialized() {
+            return real
+                .as_object()?
+                .properties()
+                .get(&php_value::Key::from_bytes(name.as_bytes()))
+                .cloned();
+        }
         lock(&self.properties)
             .get(&php_value::Key::from_bytes(name.as_bytes()))
             .cloned()
@@ -146,6 +181,12 @@ impl ServiceObject {
 
     /// `$object->$name = $value`.
     pub fn set_property(&self, name: &str, value: Value) {
+        if let Some(real) = self.initialized()
+            && let Some(real) = downcast::<Self>(&real)
+        {
+            real.set_property(name, value);
+            return;
+        }
         lock(&self.properties).insert(php_value::Key::from_bytes(name.as_bytes()), value);
     }
 
@@ -164,7 +205,7 @@ impl ServiceObject {
     }
 
     /// The real instance of a lazy proxy, created on first use.
-    fn instance(&self, lazy: &Mutex<Lazy>) -> Result<Arc<Self>> {
+    fn instance(&self, lazy: &Mutex<Lazy>) -> Result<Value> {
         let state = std::mem::replace(&mut *lock(lazy), Lazy::Initializing);
         match state {
             Lazy::Initialized(real) => {
@@ -173,7 +214,6 @@ impl ServiceObject {
             }
             Lazy::Uninitialized(initializer) => match initializer() {
                 Ok(real) => {
-                    let real = Arc::new(real);
                     *lock(lazy) = Lazy::Initialized(real.clone());
                     Ok(real)
                 }
@@ -198,7 +238,7 @@ impl ServiceObject {
             if !self.method_exists(name) {
                 return Err(undefined_method(&self.class, name));
             }
-            return self.instance(lazy)?.call(name, args);
+            return call_method(&self.instance(lazy)?, name, args);
         }
         match self
             .methods
@@ -217,6 +257,9 @@ impl php_value::value::PhpObject for ServiceObject {
     }
 
     fn properties(&self) -> PhpArray {
+        if let Some(Value::Object(real)) = self.initialized() {
+            return real.properties();
+        }
         lock(&self.properties).clone()
     }
 
@@ -275,4 +318,16 @@ pub fn is_resettable(value: &Value) -> bool {
 /// `isUninitializedLazyObject()` of `Container` and `ServicesResetter`.
 pub fn is_uninitialized_lazy_object(value: &Value) -> bool {
     downcast::<ServiceObject>(value).is_some_and(ServiceObject::is_uninitialized_lazy_object)
+}
+
+/// `ReflectionClass::initializeLazyObject()`: the real instance of a lazy
+/// proxy, created now if it is not yet; any other value is itself.
+pub fn initialize_lazy_object(value: &Value) -> Result<Value> {
+    match downcast::<ServiceObject>(value) {
+        Some(service) => match &service.lazy {
+            Some(lazy) => service.instance(lazy),
+            None => Ok(value.clone()),
+        },
+        None => Ok(value.clone()),
+    }
 }

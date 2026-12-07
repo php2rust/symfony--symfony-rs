@@ -145,7 +145,7 @@ Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/s
 Kernel/Resources/config/services.php	-	81	ported	crates/dependency-injection/src/kernel/services_config.rs
 Kernel/ServicesBundle.php	ServicesBundle	107	ported	crates/dependency-injection/src/kernel/services_bundle.rs
 LazyProxy/Instantiator/InstantiatorInterface.php	InstantiatorInterface	7	pending	
-LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	pending	
+LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	ported	crates/dependency-injection/src/service_creator.rs
 LazyProxy/Instantiator/RealServiceInstantiator.php	RealServiceInstantiator	10	pending	
 LazyProxy/PhpDumper/DumperInterface.php	DumperInterface	8	pending	
 LazyProxy/PhpDumper/LazyServiceDumper.php	LazyServiceDumper	141	pending	

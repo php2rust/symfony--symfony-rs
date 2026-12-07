@@ -542,6 +542,7 @@ crates/dependency-injection/src/reference.rs	symfony/dependency-injection	Parame
 crates/dependency-injection/src/reference.rs	symfony/dependency-injection	Variable.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/reverse_container.rs	symfony/dependency-injection	ReverseContainer.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/service_creator.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/service_creator.rs	symfony/dependency-injection	LazyProxy/Instantiator/LazyServiceInstantiator.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/service_locator.rs	symfony/dependency-injection	ServiceLocator.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/service_locator.rs	symfony/dependency-injection	Argument/ServiceLocator.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/service_locator.rs	symfony/service-contracts	ServiceLocatorTrait.php	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257
