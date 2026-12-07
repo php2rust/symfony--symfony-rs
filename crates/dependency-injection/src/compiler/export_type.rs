@@ -24,7 +24,7 @@ fn is_builtin(name: &str) -> bool {
 /// The class that declares the parameter's function: its name and its
 /// parent's, for `self` and `parent`.
 #[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct DeclaringClass<'a> {
+pub struct DeclaringClass<'a> {
     pub name: Option<&'a str>,
     pub parent: Option<&'a str>,
 }
@@ -72,7 +72,7 @@ fn export_named(name: &str, no_builtin: bool, class: DeclaringClass<'_>) -> Opti
 }
 
 /// `ProxyHelper::exportType($parameter, $noBuiltin)`.
-pub(crate) fn export_type(
+pub fn export_type(
     parameter: &ParameterMetadata,
     no_builtin: bool,
     class: DeclaringClass<'_>,

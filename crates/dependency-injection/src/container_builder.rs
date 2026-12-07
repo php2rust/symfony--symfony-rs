@@ -1715,7 +1715,8 @@ impl ContainerBuilder {
     /// `hash($value)`: 7 characters of the base64 of the xxh128 of the
     /// serialized value, `/` and `+` as `.` and `_`.
     pub fn hash(value: &Value) -> String {
-        let hex = xxh128(php_value::serialize::serialize(&serialized_form(value)).as_bytes());
+        let form = serialized_form(value, &mut HashMap::new());
+        let hex = xxh128(&serialize_with_references(&form));
         let raw: Vec<u8> = hex
             .chunks(2)
             .filter_map(|pair| {
@@ -1823,12 +1824,14 @@ fn php_int(value: &Value) -> i64 {
 /// their `__serialize()` arrays (`Definition`, `Alias`, `Reference` and
 /// the `ArgumentTrait` arguments leave their default values out), the
 /// properties in declaration order, inherited ones first. Other objects
-/// and scalars are as they are.
+/// and scalars are as they are. An object met again gives the same form
+/// object (`memo`, by the object's address), so that it is written as a
+/// back-reference, as PHP writes the same object twice.
 #[expect(
     clippy::too_many_lines,
     reason = "one table of upstream's __serialize() methods"
 )]
-fn serialized_form(value: &Value) -> Value {
+fn serialized_form(value: &Value, memo: &mut HashMap<usize, Value>) -> Value {
     /// `Definition`'s properties, in declaration order.
     const DEFINITION: [&str; 24] = [
         "class",
@@ -1872,13 +1875,17 @@ fn serialized_form(value: &Value) -> Value {
         Value::Array(array) => {
             let mut form = PhpArray::new();
             for (key, v) in array.iter() {
-                form.insert(key.clone(), serialized_form(v));
+                form.insert(key.clone(), serialized_form(v, memo));
             }
             return Value::Array(form);
         }
         Value::Object(object) => object,
         v => return v.clone(),
     };
+    let address = object_address(object);
+    if let Some(form) = memo.get(&address) {
+        return form.clone();
+    }
     let class = object.class().to_string();
     let mut properties = object.properties();
     // `(array) $this`: the properties by name, in the order given.
@@ -1957,9 +1964,77 @@ fn serialized_form(value: &Value) -> Value {
         };
     let mut form = PhpArray::new();
     for (name, v) in pairs {
-        form.insert(name.as_str(), serialized_form(&v));
+        form.insert(name.as_str(), serialized_form(&v, memo));
     }
-    Value::new_object(php_value::object::GenericObject::new(class, form))
+    let form = Value::new_object(php_value::object::GenericObject::new(class, form));
+    memo.insert(address, form.clone());
+    form
+}
+
+/// The address of the object a value holds: its identity, as PHP's
+/// object handle is.
+fn object_address(object: &php_value::value::Object) -> usize {
+    Arc::as_ptr(object).cast::<()>().addr()
+}
+
+/// `serialize($value)`: as `php_value::serialize::serialize()`, with an
+/// object written a second time as `r:N;`, N the slot PHP gave it when it
+/// was first written. PHP numbers every value it writes from 1 (the value
+/// itself, then each array element and property in turn; keys are not
+/// numbered), back-references included.
+fn serialize_with_references(value: &Value) -> Vec<u8> {
+    fn string(out: &mut Vec<u8>, bytes: &[u8]) {
+        out.extend_from_slice(format!("s:{}:\"", bytes.len()).as_bytes());
+        out.extend_from_slice(bytes);
+        out.extend_from_slice(b"\";");
+    }
+    fn pairs(
+        out: &mut Vec<u8>,
+        array: &PhpArray,
+        property_names: bool,
+        slot: &mut i64,
+        seen: &mut HashMap<usize, i64>,
+    ) {
+        out.extend_from_slice(format!("{}:{{", array.len()).as_bytes());
+        for (k, v) in array.iter() {
+            match k {
+                // Property tables are keyed by strings.
+                Key::Int(i) if property_names => string(out, i.to_string().as_bytes()),
+                Key::Int(i) => out.extend_from_slice(format!("i:{i};").as_bytes()),
+                Key::Str(s) => string(out, s.as_bytes()),
+            }
+            write(out, v, slot, seen);
+        }
+        out.push(b'}');
+    }
+    fn write(out: &mut Vec<u8>, value: &Value, slot: &mut i64, seen: &mut HashMap<usize, i64>) {
+        *slot += 1;
+        match value {
+            Value::Array(array) => {
+                out.extend_from_slice(b"a:");
+                pairs(out, array, false, slot, seen);
+            }
+            Value::Object(object)
+                if object
+                    .downcast_ref::<php_value::object::GenericObject>()
+                    .is_some() =>
+            {
+                let address = object_address(object);
+                if let Some(first) = seen.get(&address) {
+                    out.extend_from_slice(format!("r:{first};").as_bytes());
+                    return;
+                }
+                seen.insert(address, *slot);
+                let class = object.class();
+                out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
+                pairs(out, &object.properties(), true, slot, seen);
+            }
+            v => out.extend_from_slice(php_value::serialize::serialize(v).as_bytes()),
+        }
+    }
+    let mut out = Vec::new();
+    write(&mut out, value, &mut 0, &mut HashMap::new());
+    out
 }
 
 fn conditionals(value: &Value, behavior: InvalidBehavior) -> Vec<String> {
