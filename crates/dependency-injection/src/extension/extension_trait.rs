@@ -127,8 +127,10 @@ fn create_container_loader(
 }
 
 /// Runs `body` on the container as a [`SharedContainer`] (what the
-/// loaders and configurators fill), then puts it back.
-pub(crate) fn with_shared(
+/// loaders and configurators fill), then puts it back: what an
+/// extension's `load()` does to give a `PhpFileLoader` the container it
+/// was handed.
+pub fn with_shared(
     container: &mut ContainerBuilder,
     body: impl FnOnce(&SharedContainer) -> Result<()>,
 ) -> Result<()> {

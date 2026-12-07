@@ -64,6 +64,34 @@ php_files()`). What a file asks PHP (`class_exists(LazyString::class)` in
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-services`, `tests/data/services.json`).
 
+## The extension
+
+`FrameworkExtension::load()` processes the configuration with
+`Configuration` and loads the service files through a `PhpFileLoader` of
+the embedded `Resources/config`. What it asks PHP about the install
+(`class_exists()`, `interface_exists()`,
+`ContainerBuilder::willBeAvailable()`, a class's file for the
+translator's directories) is asked of the container's class registry;
+`extension_loaded()` (`session`, `intl`) reads the `Platform`.
+`CachePoolPass::getServiceProvider()` is ported with it, as symfony/cache's
+`DependencyInjection` namespace is not.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `load()`: the core services and parameters (secret, locales, trusted proxies and hosts, error controller, test client), the request, assets, HTTP cache, ESI, SSI, fragments, translator (directory discovery, resource files, globals, pseudo-localization, providers), debug and error handler, router, property access, secrets, exception listener, type info, property info, cache pools, session, CSRF and profiler sections, the disabled paths of every other section, and the interfaces and attributes the container autoconfigures; upstream's errors | `DependencyInjection/FrameworkExtension.php` | 54 recorded containers |
+
+The recorded containers come from PHP (`scripts/record.sh
+framework-bundle-extension`, `tests/data/extension.json`): the first is
+compared in full and in order, the others by what they change.
+
+Sections not ported yet: enabling `asset_mapper`, `http_client`,
+`mailer`, `serializer`, `json_streamer`, `lock`, `semaphore`,
+`rate_limiter`, `form`, `validation`, `workflows`, `scheduler`,
+`messenger`, `notifier`, `webhook` or `html_sanitizer` (when its
+component is installed) is a `LogicException` saying so. Upstream's
+refusal of the `symfony/symfony` package (`InstalledVersions`) is not
+ported: the port has no Composer install to ask.
+
 ## Not ported yet
 
 - `Resources/config/validator.php`: its `load()` of the validator
@@ -74,5 +102,6 @@ framework-bundle-services`, `tests/data/services.json`).
   `FunctionReturnType` enum.
 - `PhpConfigReferenceDumpPass` (and its 4 tests) and
   `ContainerBuilderDebugDumpPass`.
-- `FrameworkBundle.php`, `FrameworkExtension`, and everything else in the
-  package.
+- The `FrameworkExtension` sections listed above, and
+  FrameworkExtensionTestCase.
+- `FrameworkBundle.php`, and everything else in the package.

@@ -13,7 +13,9 @@
 mod configuration_recorded;
 mod configuration_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
+mod dump;
 mod error_logger_compiler_pass;
+mod extension_recorded;
 mod passes_vectors;
 mod profiler_pass;
 mod service_files_recorded;

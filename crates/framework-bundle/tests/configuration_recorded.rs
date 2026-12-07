@@ -108,6 +108,7 @@ fn platform() -> Platform {
         openssl_ciphers: pairs(&platform_value("openssl_ciphers")),
         // The oracle has no pcntl extension: the recorder lists none.
         pcntl_constants: (!signals.is_empty()).then_some(signals),
+        extensions: Vec::new(),
     }
 }
 

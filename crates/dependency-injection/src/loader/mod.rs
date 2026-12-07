@@ -64,7 +64,7 @@ pub fn shared(container: ContainerBuilder) -> SharedContainer {
 }
 
 /// Locks a shared container.
-pub(crate) fn lock(container: &SharedContainer) -> MutexGuard<'_, ContainerBuilder> {
+pub fn lock(container: &SharedContainer) -> MutexGuard<'_, ContainerBuilder> {
     container.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
