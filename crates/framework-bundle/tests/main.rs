@@ -16,5 +16,6 @@ mod deprecate_json_streamer_value_transformer_tag_pass;
 mod error_logger_compiler_pass;
 mod passes_vectors;
 mod profiler_pass;
+mod service_files_recorded;
 mod test_service_container_ref_passes;
 mod unused_tags_pass;
