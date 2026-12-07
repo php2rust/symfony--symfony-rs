@@ -1,0 +1,681 @@
+[
+    {
+        "name": "listener_methods",
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "kernel.view_2x-foo",
+                    "l",
+                    "onKernelView2xFoo",
+                    0
+                ],
+                [
+                    "1abc.Déf",
+                    "l",
+                    "on1abcDF",
+                    0
+                ],
+                [
+                    "a__b",
+                    "l",
+                    "onAB",
+                    0
+                ],
+                [
+                    "_x",
+                    "l",
+                    "onX",
+                    0
+                ],
+                [
+                    "ÀBC",
+                    "l",
+                    "onBC",
+                    0
+                ],
+                [
+                    "foo..bar",
+                    "l",
+                    "onFooBar",
+                    0
+                ],
+                [
+                    "Foo.BAR",
+                    "l",
+                    "onFooBAR",
+                    0
+                ],
+                [
+                    "",
+                    "l",
+                    "on",
+                    0
+                ],
+                [
+                    "0",
+                    "l",
+                    "on0",
+                    0
+                ],
+                [
+                    42,
+                    "l",
+                    "on42",
+                    0
+                ],
+                [
+                    "x-1y",
+                    "l",
+                    "onX1y",
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "listener_attributes",
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "e1",
+                    "l",
+                    "m1",
+                    "3"
+                ],
+                [
+                    "e2",
+                    "l",
+                    "onE2",
+                    0
+                ],
+                [
+                    "e3",
+                    "l",
+                    "onE3",
+                    1.5
+                ],
+                [
+                    "e5",
+                    "l",
+                    "onE5",
+                    0
+                ]
+            ],
+            "other": [
+                [
+                    "e4",
+                    "l",
+                    "onE4",
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "subscriber_shapes",
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "plain",
+                    "s",
+                    "onPlain",
+                    0
+                ],
+                [
+                    "pair",
+                    "s",
+                    "onPair",
+                    5
+                ],
+                [
+                    "single",
+                    "s",
+                    "onSingle",
+                    0
+                ],
+                [
+                    "numeric",
+                    "s",
+                    "onNumeric",
+                    7
+                ],
+                [
+                    "spaced",
+                    "s",
+                    "onSpaced",
+                    12
+                ],
+                [
+                    "bool",
+                    "s",
+                    "onBool",
+                    1
+                ],
+                [
+                    "float",
+                    "s",
+                    "onFloat",
+                    2
+                ],
+                [
+                    "fraction",
+                    "s",
+                    "onFraction",
+                    1
+                ],
+                [
+                    "exponent",
+                    "s",
+                    "onExponent",
+                    100
+                ],
+                [
+                    "list",
+                    "s",
+                    "onFirst",
+                    3
+                ],
+                [
+                    "list",
+                    "s",
+                    "onSecond",
+                    0
+                ],
+                [
+                    "list",
+                    "s",
+                    "onThird",
+                    -4
+                ],
+                [
+                    "0",
+                    "s",
+                    "onZero",
+                    0
+                ],
+                [
+                    "nomethod",
+                    "s",
+                    null,
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "subscriber_BadPriority",
+        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 166"
+    },
+    {
+        "name": "subscriber_BadListPriority",
+        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, array given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 169"
+    },
+    {
+        "name": "subscriber_BadStringListener",
+        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 166"
+    },
+    {
+        "name": "subscriber_BadStringListenerInList",
+        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 169"
+    },
+    {
+        "name": "subscriber_dispatchers",
+        "calls": {
+            "d1": [
+                [
+                    "plain",
+                    "s",
+                    "onPlain",
+                    0
+                ],
+                [
+                    "pair",
+                    "s",
+                    "onPair",
+                    5
+                ],
+                [
+                    "single",
+                    "s",
+                    "onSingle",
+                    0
+                ],
+                [
+                    "numeric",
+                    "s",
+                    "onNumeric",
+                    7
+                ],
+                [
+                    "spaced",
+                    "s",
+                    "onSpaced",
+                    12
+                ],
+                [
+                    "bool",
+                    "s",
+                    "onBool",
+                    1
+                ],
+                [
+                    "float",
+                    "s",
+                    "onFloat",
+                    2
+                ],
+                [
+                    "fraction",
+                    "s",
+                    "onFraction",
+                    1
+                ],
+                [
+                    "exponent",
+                    "s",
+                    "onExponent",
+                    100
+                ],
+                [
+                    "list",
+                    "s",
+                    "onFirst",
+                    3
+                ],
+                [
+                    "list",
+                    "s",
+                    "onSecond",
+                    0
+                ],
+                [
+                    "list",
+                    "s",
+                    "onThird",
+                    -4
+                ],
+                [
+                    "0",
+                    "s",
+                    "onZero",
+                    0
+                ],
+                [
+                    "nomethod",
+                    "s",
+                    null,
+                    0
+                ]
+            ],
+            "d2": [
+                [
+                    "plain",
+                    "s",
+                    "onPlain",
+                    0
+                ],
+                [
+                    "pair",
+                    "s",
+                    "onPair",
+                    5
+                ],
+                [
+                    "single",
+                    "s",
+                    "onSingle",
+                    0
+                ],
+                [
+                    "numeric",
+                    "s",
+                    "onNumeric",
+                    7
+                ],
+                [
+                    "spaced",
+                    "s",
+                    "onSpaced",
+                    12
+                ],
+                [
+                    "bool",
+                    "s",
+                    "onBool",
+                    1
+                ],
+                [
+                    "float",
+                    "s",
+                    "onFloat",
+                    2
+                ],
+                [
+                    "fraction",
+                    "s",
+                    "onFraction",
+                    1
+                ],
+                [
+                    "exponent",
+                    "s",
+                    "onExponent",
+                    100
+                ],
+                [
+                    "list",
+                    "s",
+                    "onFirst",
+                    3
+                ],
+                [
+                    "list",
+                    "s",
+                    "onSecond",
+                    0
+                ],
+                [
+                    "list",
+                    "s",
+                    "onThird",
+                    -4
+                ],
+                [
+                    "0",
+                    "s",
+                    "onZero",
+                    0
+                ],
+                [
+                    "nomethod",
+                    "s",
+                    null,
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "subscriber_aliases",
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "b",
+                    "s",
+                    "onB",
+                    0
+                ],
+                [
+                    "7",
+                    "s",
+                    "onC",
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {
+            "event_aliases": [
+                [
+                    "A\\Event",
+                    "b"
+                ],
+                [
+                    "C\\Event",
+                    7
+                ]
+            ]
+        }
+    },
+    {
+        "name": "missing_dispatcher",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException: You have requested a non-existent service \"nope\"."
+    },
+    {
+        "name": "alias_dispatcher",
+        "calls": {
+            "real": [
+                [
+                    "e",
+                    "l",
+                    "onE",
+                    0
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "no_dispatcher",
+        "calls": {},
+        "tags": {},
+        "parameters": {}
+    },
+    {
+        "name": "subscriber_missing_class",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: Class \"Missing\\Subscriber\" used for service \"s\" cannot be found."
+    },
+    {
+        "name": "subscriber_no_class",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: Class \"\" used for service \"s\" cannot be found."
+    },
+    {
+        "name": "subscriber_is_interface",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: Service \"s\" must implement interface \"Symfony\\Component\\EventDispatcher\\EventSubscriberInterface\"."
+    },
+    {
+        "name": "hot_path_lists",
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "c",
+                    "hot",
+                    "onC",
+                    0
+                ],
+                [
+                    "cold",
+                    "cold",
+                    "onCold",
+                    0
+                ],
+                [
+                    "1",
+                    "cold",
+                    "on1",
+                    0
+                ],
+                [
+                    "cold",
+                    "mixed",
+                    "onCold",
+                    0
+                ],
+                [
+                    "warm",
+                    "mixed",
+                    "onWarm",
+                    0
+                ],
+                [
+                    "plain",
+                    "s",
+                    "onPlain",
+                    0
+                ],
+                [
+                    "pair",
+                    "s",
+                    "onPair",
+                    5
+                ],
+                [
+                    "single",
+                    "s",
+                    "onSingle",
+                    0
+                ],
+                [
+                    "numeric",
+                    "s",
+                    "onNumeric",
+                    7
+                ],
+                [
+                    "spaced",
+                    "s",
+                    "onSpaced",
+                    12
+                ],
+                [
+                    "bool",
+                    "s",
+                    "onBool",
+                    1
+                ],
+                [
+                    "float",
+                    "s",
+                    "onFloat",
+                    2
+                ],
+                [
+                    "fraction",
+                    "s",
+                    "onFraction",
+                    1
+                ],
+                [
+                    "exponent",
+                    "s",
+                    "onExponent",
+                    100
+                ],
+                [
+                    "list",
+                    "s",
+                    "onFirst",
+                    3
+                ],
+                [
+                    "list",
+                    "s",
+                    "onSecond",
+                    0
+                ],
+                [
+                    "list",
+                    "s",
+                    "onThird",
+                    -4
+                ],
+                [
+                    "three",
+                    "s",
+                    "onZero",
+                    0
+                ],
+                [
+                    "nomethod",
+                    "s",
+                    null,
+                    0
+                ]
+            ]
+        },
+        "tags": {
+            "hot": [
+                "container.hot_path"
+            ],
+            "cold": [
+                "container.hot_path"
+            ]
+        },
+        "parameters": {
+            "event_aliases": [
+                [
+                    "E",
+                    "e"
+                ],
+                [
+                    0,
+                    "three"
+                ]
+            ],
+            "hot_path_events": [
+                [
+                    0,
+                    "a"
+                ],
+                [
+                    1,
+                    "b"
+                ],
+                [
+                    2,
+                    "c"
+                ],
+                [
+                    3,
+                    1
+                ]
+            ],
+            "no_preload_events": [
+                [
+                    0,
+                    "cold"
+                ],
+                [
+                    1,
+                    1
+                ],
+                [
+                    2,
+                    "plain"
+                ]
+            ]
+        }
+    },
+    {
+        "name": "aliases_merge",
+        "calls": {},
+        "tags": {},
+        "parameters": {
+            "event_aliases": [
+                [
+                    "A",
+                    "a"
+                ],
+                [
+                    0,
+                    "zero"
+                ],
+                [
+                    "B",
+                    "bee"
+                ],
+                [
+                    1,
+                    "five"
+                ]
+            ]
+        }
+    },
+    {
+        "name": "aliases_not_array",
+        "error": "TypeError: array_merge(): Argument #1 must be of type array, string given"
+    },
+    {
+        "name": "hot_path_not_array",
+        "error": "TypeError: array_flip(): Argument #1 ($array) must be of type array, string given"
+    }
+]
