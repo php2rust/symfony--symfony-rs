@@ -1,0 +1,1062 @@
+[
+    {
+        "name": "configuration",
+        "what": "configuration",
+        "class": "ConfigurationExtension",
+        "env": null,
+        "configs": {
+            "array": []
+        },
+        "config": {
+            "array": [
+                [
+                    "foo",
+                    "one"
+                ],
+                [
+                    "bar",
+                    "multi"
+                ],
+                [
+                    "baz",
+                    "multi"
+                ],
+                [
+                    "ping",
+                    "inline"
+                ]
+            ]
+        }
+    },
+    {
+        "name": "configuration_acme",
+        "what": "configuration",
+        "class": "AcmeDemoExtension",
+        "env": null,
+        "configs": {
+            "array": []
+        },
+        "config": {
+            "array": []
+        }
+    },
+    {
+        "name": "prepend_test",
+        "what": "prepend",
+        "class": "PrependExtension",
+        "env": "test",
+        "configs": {
+            "array": []
+        },
+        "third": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "a"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c1"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    2,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c2"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    3,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "b"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    4,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "ping"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    5,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "zaa"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    6,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "pong"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    7,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "parameters": {
+            "array": [
+                [
+                    ".container.known_envs",
+                    {
+                        "array": [
+                            [
+                                0,
+                                "test"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/packages/ping.yaml",
+            "{root}/Fixtures/config/packages/third_a.yaml",
+            "{root}/Fixtures/config/packages/third_b.yaml",
+            "{root}/Fixtures/config/packages/third_c.yaml"
+        ]
+    },
+    {
+        "name": "prepend_prod",
+        "what": "prepend",
+        "class": "PrependExtension",
+        "env": "prod",
+        "configs": {
+            "array": []
+        },
+        "third": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "a"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c1"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    2,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "b"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    3,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "ping"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    4,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "pong"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    5,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "parameters": {
+            "array": [
+                [
+                    ".container.known_envs",
+                    {
+                        "array": [
+                            [
+                                0,
+                                "test"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "kernel.environment",
+                    "prod"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/packages/ping.yaml",
+            "{root}/Fixtures/config/packages/third_a.yaml",
+            "{root}/Fixtures/config/packages/third_b.yaml",
+            "{root}/Fixtures/config/packages/third_c.yaml"
+        ]
+    },
+    {
+        "name": "prepend_no_env",
+        "what": "prepend",
+        "class": "PrependExtension",
+        "env": null,
+        "configs": {
+            "array": []
+        },
+        "third": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "a"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c1"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    2,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "b"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    3,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "ping"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    4,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "pong"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    5,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "parameters": {
+            "array": [
+                [
+                    ".container.known_envs",
+                    {
+                        "array": [
+                            [
+                                0,
+                                "test"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/packages/ping.yaml",
+            "{root}/Fixtures/config/packages/third_a.yaml",
+            "{root}/Fixtures/config/packages/third_b.yaml",
+            "{root}/Fixtures/config/packages/third_c.yaml"
+        ]
+    },
+    {
+        "name": "load_prepended",
+        "what": "load",
+        "class": "PrependExtension",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "a"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c1"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    2,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "c2"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    3,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "b"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    4,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "ping"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    5,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "zaa"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    6,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "pong"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    7,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "foo_param",
+                    "bar"
+                ],
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_test",
+        "what": "load",
+        "class": "LoadExtension",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "foo_param",
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "bar_service",
+                "stdClass"
+            ],
+            [
+                "foo_service",
+                "stdClass"
+            ],
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/definition/foo.php",
+            "{root}/Fixtures/config/services.php"
+        ],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_no_env",
+        "what": "load",
+        "class": "LoadExtension",
+        "env": null,
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "foo_param",
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "services": [
+            [
+                "bar_service",
+                "stdClass"
+            ],
+            [
+                "foo_service",
+                "stdClass"
+            ],
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/definition/foo.php",
+            "{root}/Fixtures/config/services.php"
+        ],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_merged",
+        "what": "load",
+        "class": "LoadExtension",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "bar"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "baz"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "foo_param",
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "baz"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "bar_service",
+                "stdClass"
+            ],
+            [
+                "foo_service",
+                "stdClass"
+            ],
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/definition/foo.php",
+            "{root}/Fixtures/config/services.php"
+        ],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "baz"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_defaults",
+        "what": "load",
+        "class": "LoadExtension",
+        "env": "test",
+        "configs": {
+            "array": []
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "foo_param",
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "one"
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "bar_service",
+                "stdClass"
+            ],
+            [
+                "foo_service",
+                "stdClass"
+            ],
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [
+            "{root}/Fixtures/config/definition/foo.php",
+            "{root}/Fixtures/config/services.php"
+        ],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "one"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_unknown_key",
+        "what": "load",
+        "class": "LoadExtension",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "nope",
+                                1
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "error": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException: Unrecognized option \"nope\" under \"micro\". Available option is \"foo\"."
+    },
+    {
+        "name": "load_builder",
+        "what": "load",
+        "class": "BuilderExtension",
+        "env": "dev",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": []
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "env_seen",
+                    "dev"
+                ],
+                [
+                    "from_builder",
+                    "one"
+                ],
+                [
+                    "has_kernel_env",
+                    true
+                ],
+                [
+                    "kernel.environment",
+                    "dev"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "one"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_builder_no_env",
+        "what": "load",
+        "class": "BuilderExtension",
+        "env": null,
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "two"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "env_seen",
+                    null
+                ],
+                [
+                    "from_builder",
+                    "two"
+                ],
+                [
+                    "has_kernel_env",
+                    false
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": [
+                            [
+                                "foo",
+                                "two"
+                            ]
+                        ]
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_acme",
+        "what": "load",
+        "class": "AcmeDemoExtension",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": []
+                    }
+                ]
+            ]
+        },
+        "third": {
+            "array": []
+        },
+        "parameters": {
+            "array": [
+                [
+                    "kernel.environment",
+                    "test"
+                ]
+            ]
+        },
+        "services": [
+            [
+                "service_container",
+                "Symfony\\Component\\DependencyInjection\\ContainerInterface"
+            ]
+        ],
+        "resources": [],
+        "processed": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": []
+                    }
+                ]
+            ]
+        }
+    },
+    {
+        "name": "load_not_named",
+        "what": "load",
+        "class": "NotNamed",
+        "env": "test",
+        "configs": {
+            "array": [
+                [
+                    0,
+                    {
+                        "array": []
+                    }
+                ]
+            ]
+        },
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\BadMethodCallException: This extension does not follow the naming convention; you must overwrite the getAlias() method."
+    },
+    {
+        "name": "prepend_missing_import",
+        "what": "prepend",
+        "class": "MissingImportExtension",
+        "env": "test",
+        "configs": {
+            "array": []
+        },
+        "error": "Symfony\\Component\\Config\\Exception\\LoaderLoadException: The file \"../Fixtures/config/packages/nope.yaml\" does not exist (in: \"{root}/Extension\") in ../Fixtures/config/packages/nope.yaml (which is being imported from \"{root}/Extension/MissingImportExtension.php\")."
+    },
+    {
+        "name": "alias_acme",
+        "what": "alias",
+        "class": "AcmeDemoExtension",
+        "env": null,
+        "configs": {
+            "array": []
+        },
+        "alias": "",
+        "configuration_class": "Symfony\\Component\\Config\\Definition\\Configuration"
+    },
+    {
+        "name": "alias_not_named",
+        "what": "alias",
+        "class": "NotNamed",
+        "env": null,
+        "configs": {
+            "array": []
+        },
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\BadMethodCallException: This extension does not follow the naming convention; you must overwrite the getAlias() method."
+    }
+]

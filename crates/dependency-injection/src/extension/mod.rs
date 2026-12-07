@@ -7,15 +7,24 @@
 //! mutability.
 //!
 //! The base class `Extension` (with `ConfigurationExtensionInterface`) is
-//! [`Extension`]. Not yet ported: `PrependExtensionInterface` and
-//! `AbstractExtension`.
+//! [`Extension`]; `AbstractExtension` is [`AbstractExtension`].
 //!
 //! Upstream: symfony/dependency-injection Extension/ExtensionInterface.php
 
+mod abstract_extension;
 mod base;
+mod configurable_extension_interface;
+pub mod extension_trait;
+mod prepend_extension_interface;
 
+pub use abstract_extension::AbstractExtension;
 pub use base::{CONFIGURATION_INTERFACE, Extension};
+pub use configurable_extension_interface::{
+    CONFIGURABLE_EXTENSION_INTERFACE, ConfigurableExtensionInterface,
+};
+pub use extension_trait::ContainerTracker;
 use php_value::PhpArray;
+pub use prepend_extension_interface::{PREPEND_EXTENSION_INTERFACE, PrependExtensionInterface};
 
 use crate::compiler::Pass;
 use crate::container_builder::ContainerBuilder;

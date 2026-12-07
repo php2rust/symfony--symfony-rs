@@ -127,13 +127,13 @@ Exception/ServiceCircularReferenceException.php	ServiceCircularReferenceExceptio
 Exception/ServiceNotFoundException.php	ServiceNotFoundException	40	ported	crates/dependency-injection/src/exception.rs
 ExpressionLanguage.php	ExpressionLanguage	17	pending	
 ExpressionLanguageProvider.php	ExpressionLanguageProvider	28	pending	
-Extension/AbstractExtension.php	AbstractExtension	38	pending	
-Extension/ConfigurableExtensionInterface.php	ConfigurableExtensionInterface	9	pending	
+Extension/AbstractExtension.php	AbstractExtension	38	ported	crates/dependency-injection/src/extension/abstract_extension.rs
+Extension/ConfigurableExtensionInterface.php	ConfigurableExtensionInterface	9	ported	crates/dependency-injection/src/extension/configurable_extension_interface.rs
 Extension/ConfigurationExtensionInterface.php	ConfigurationExtensionInterface	7	ported	crates/dependency-injection/src/extension/base.rs
 Extension/Extension.php	Extension	60	ported	crates/dependency-injection/src/extension/base.rs
 Extension/ExtensionInterface.php	ExtensionInterface	7	ported	crates/dependency-injection/src/extension/mod.rs
-Extension/ExtensionTrait.php	ExtensionTrait	46	pending	
-Extension/PrependExtensionInterface.php	PrependExtensionInterface	6	pending	
+Extension/ExtensionTrait.php	ExtensionTrait	46	ported	crates/dependency-injection/src/extension/extension_trait.rs
+Extension/PrependExtensionInterface.php	PrependExtensionInterface	6	ported	crates/dependency-injection/src/extension/prepend_extension_interface.rs
 Kernel/AbstractBundle.php	AbstractBundle	53	pending	
 Kernel/AbstractKernel.php	AbstractKernel	151	pending	
 Kernel/BundleExtension.php	BundleExtension	41	pending	
