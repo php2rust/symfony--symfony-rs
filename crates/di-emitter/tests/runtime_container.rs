@@ -47,28 +47,50 @@ fn a_lazy_service_is_refused() {
 }
 
 #[test]
-fn closures_and_iterators_are_refused() {
-    let e = refusal(|cb| {
-        cb.get_definition("a")
-            .unwrap()
-            .add_argument(ServiceClosureArgument::new(Value::from(Reference::new("b"))).to_value());
-    });
+fn an_env_parameter_inside_an_array_is_refused() {
+    let mut cb = ContainerBuilder::new();
+    cb.register("a", Some("A")).unwrap().set_public(true);
+    cb.set_parameter(
+        "list",
+        Value::Array(php_value::PhpArray::list([Value::from("%env(FOO)%")])),
+    )
+    .unwrap();
+    cb.compile(false).unwrap();
+    let e = Graph::from_container_builder(&cb, &DumperParameters::from_seed(b""))
+        .and_then(|graph| compile_container(&graph, &RuntimeConfig::default()))
+        .unwrap_err();
     assert_eq!(
         e.message,
-        "unsupported argument type=\"service_closure\" in a compiled container"
+        "a parameter holding %env()% inside an array is not resolved by a compiled container yet"
     );
-    let e = refusal(|cb| {
-        cb.get_definition("a").unwrap().add_argument(
+    assert_eq!(e.location, Location::Parameter("list".into()));
+}
+
+#[test]
+fn closures_iterators_and_env_parameters_are_compiled() {
+    let mut cb = ContainerBuilder::new();
+    cb.register("b", Some("B")).unwrap().set_public(true);
+    cb.register("a", Some("A"))
+        .unwrap()
+        .set_public(true)
+        .add_argument(ServiceClosureArgument::new(Value::from(Reference::new("b"))).to_value())
+        .add_argument(
             IteratorArgument::new(php_value::PhpArray::list([Value::from(Reference::new(
                 "b",
             ))]))
             .to_value(),
         );
-    });
-    assert_eq!(
-        e.message,
-        "unsupported argument type=\"iterator\" in a compiled container"
-    );
+    cb.set_parameter("name", Value::from("%env(NAME)%"))
+        .unwrap();
+    cb.compile(false).unwrap();
+    let graph = Graph::from_container_builder(&cb, &DumperParameters::from_seed(b"")).unwrap();
+    let code = compile_container(&graph, &RuntimeConfig::default())
+        .unwrap()
+        .code;
+    assert!(code.contains("Closure::object("));
+    assert!(code.contains("RewindableGenerator::new("));
+    assert!(code.contains("dynamic_parameters"));
+    assert!(code.contains("get_env(\"NAME\")"));
 }
 
 #[test]
