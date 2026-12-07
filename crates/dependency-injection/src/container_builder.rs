@@ -201,7 +201,7 @@ fn config_error(e: &symfony_config::Error) -> Error {
     )
 }
 
-fn object_creation_error(what: &str) -> Error {
+pub(crate) fn object_creation_error(what: &str) -> Error {
     Error::logic(format!(
         "{what} needs PHP object creation, which this build-time port does not do; the Rust emitter replaces it."
     ))
@@ -343,6 +343,11 @@ impl ContainerBuilder {
     }
 
     // ----- build-time inputs of this port -----
+
+    /// The service creator of this container's class registry.
+    pub fn creator(&self) -> crate::service_creator::ServiceCreator {
+        crate::service_creator::ServiceCreator::new(self.classes.clone())
+    }
 
     /// The class metadata that stands for PHP's reflection.
     pub fn class_registry(&self) -> Arc<ClassRegistry> {

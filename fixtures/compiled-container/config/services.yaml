@@ -1,0 +1,52 @@
+# The fixture application's services: what build.rs compiles to Rust and
+# what the tests also build with ContainerBuilder::get().
+parameters:
+    mailer.from: 'noreply@example.com'
+    mailer.transport_class: App\Transport
+    discount: '10%%'
+
+services:
+    App\Transport:
+        class: '%mailer.transport_class%'
+        properties:
+            host: smtp.example.com
+
+    App\Logger: ~
+
+    App\Mailer:
+        public: true
+        arguments: ['@App\Transport', '@App\Logger', '%mailer.from%', '%discount%']
+
+    mailer:
+        alias: App\Mailer
+        public: true
+
+    App\NewsletterConfigurator: ~
+
+    App\Newsletter:
+        public: true
+        arguments: ['@mailer']
+        calls:
+            - addTag: ['weekly']
+            - addTag: ['%mailer.from%']
+            - setLogger: ['@App\Logger']
+            - setLogger: ['@?missing']
+        configurator: ['@App\NewsletterConfigurator', 'configure']
+
+    App\Counter:
+        public: true
+        shared: false
+
+    App\Clock:
+        public: true
+        factory: ['App\ClockFactory', 'create']
+        arguments: ['Europe/Paris']
+        calls:
+            - [withZone, ['UTC'], true]
+
+    App\OldService:
+        public: true
+        deprecated:
+            package: app/fixture
+            version: '1.2'
+            message: 'The "%service_id%" service is deprecated.'

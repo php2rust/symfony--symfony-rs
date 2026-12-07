@@ -1,14 +1,10 @@
 //! Port of ContainerBuilder.php's `createService()`, `callMethod()` and
 //! `shareService()`: creating a service from its definition.
 //!
-//! PHP creates objects by class name (`new $class(...$arguments)`,
-//! `$class::$method(...)`, `$function(...)`); here the class registry
-//! holds the Rust [`Implementation`](crate::class_metadata::Implementation)
-//! of each constructor, static method and function, and the builder calls
-//! it. A class that declares no `__construct()` needs no implementation:
-//! its instance is a [`ServiceObject`] with the class's public property
-//! defaults, as `newInstance()` makes it. Methods are called on the
-//! service objects ([`call_method`]), by name, with positional
+//! Objects are created by the class registry's
+//! [`ServiceCreator`](crate::ServiceCreator) (`crate::service_creator`),
+//! which the code the emitter generates uses too. Methods are called on
+//! the service objects ([`call_method`]), by name, with positional
 //! arguments: a method call's named arguments are passed in their order.
 //!
 //! Not created here (an error says so): lazy services (proxies),
@@ -25,65 +21,12 @@ use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::{ContainerBuilder, InlineServices, object_creation_error};
-use crate::class_metadata::{ClassMetadata, MethodMetadata};
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
-use crate::exception::{Error, ErrorKind, Result};
+use crate::exception::{Error, Result};
 use crate::reference::Reference;
-use crate::service_object::{ServiceObject, call_method, method_exists};
-
-/// What `$factory` is once resolved.
-enum Factory {
-    /// `[$serviceOrClass, $method]`.
-    Method(Value, String),
-    /// A function name (or `"Class::method"`).
-    Function(String),
-}
-
-/// A PHP `Error` (the engine's, not the component's).
-fn php_error(message: String) -> Error {
-    Error::new(ErrorKind::Other("Error".to_owned()), message)
-}
-
-/// The text of a string value.
-fn text(value: &Value) -> String {
-    value
-        .to_php_string()
-        .map_or_default(|s| s.to_string_lossy().into_owned())
-}
-
-/// `str_contains($r->getDocComment() ?: '', "\n * @deprecated ")`.
-fn is_deprecated_class(class: &ClassMetadata) -> bool {
-    class
-        .doc_comment
-        .as_deref()
-        .is_some_and(|doc| doc.contains("\n * @deprecated "))
-}
-
-/// `array_is_list($arguments)`, or the arguments with their keys stripped
-/// of what precedes a `$` (`'$name'` named `name`).
-fn spread(arguments: PhpArray) -> PhpArray {
-    if arguments.is_list() {
-        return arguments;
-    }
-    let mut out = PhpArray::new();
-    for (key, value) in arguments.iter() {
-        let key = match key {
-            Key::Int(_) => key.clone(),
-            Key::Str(name) => {
-                let name = name.as_bytes();
-                // preg_replace('/^.*\$/', '', $k)
-                let name = name
-                    .iter()
-                    .rposition(|&b| b == b'$')
-                    .map_or(name, |i| &name[i + 1..]);
-                Key::from_bytes(name)
-            }
-        };
-        out.insert(key, value.clone());
-    }
-    out
-}
+use crate::service_creator::{Factory, set_property, spread, text};
+use crate::service_object::call_method;
 
 impl ContainerBuilder {
     /// `createService($definition, $inlineServices, $isConstructorArgument, $id)`.
@@ -186,46 +129,20 @@ impl ContainerBuilder {
             _ => PhpArray::new(),
         });
 
-        let service = if let Some(factory) = &factory {
-            let service = self.call_factory(factory, &arguments)?;
-            if !definition.is_deprecated()
-                && let Factory::Method(Value::String(class), _) = factory
-            {
-                let class = self.reflect_for_creation(&class.to_string_lossy())?;
-                if let Some(class) = class
-                    && is_deprecated_class(&class)
-                {
-                    trigger_deprecation(
-                        b"",
-                        b"",
-                        format!(
-                            "The \"{shown}\" service relies on the deprecated \"{}\" factory class. It should either be deprecated or its factory upgraded.",
-                            class.name
-                        )
-                        .as_bytes(),
-                    );
-                }
-            }
-            service
-        } else {
-            let class = text(&class);
-            let reflected = self.reflect_for_creation(&class)?;
-            let service = instantiate(&class, reflected.as_deref(), &arguments)?;
-            if !definition.is_deprecated()
-                && let Some(reflected) = reflected
-                && is_deprecated_class(&reflected)
-            {
-                trigger_deprecation(
-                    b"",
-                    b"",
-                    format!(
-                        "The \"{shown}\" service relies on the deprecated \"{}\" class. It should either be deprecated or its implementation upgraded.",
-                        reflected.name
-                    )
-                    .as_bytes(),
-                );
-            }
-            service
+        let creator = self.creator();
+        let service = match &factory {
+            Some(factory) => creator.create_with_factory(
+                shown,
+                factory,
+                &arguments,
+                definition.is_deprecated(),
+            )?,
+            None => creator.create_instance(
+                shown,
+                &text(&class),
+                &arguments,
+                definition.is_deprecated(),
+            )?,
         };
 
         match self.set_up_service(definition, service, id, &inline_key, inline_services) {
@@ -318,13 +235,14 @@ impl ContainerBuilder {
                 }
                 other => other,
             };
-            if !self.is_callable(&callable) {
+            if !self.creator().is_callable(&callable) {
                 return Err(Error::invalid_argument(format!(
                     "The configure callable for class \"{}\" is not a callable.",
                     service.debug_type()
                 )));
             }
-            self.call_callable(&callable, &PhpArray::list([service.clone()]))?;
+            self.creator()
+                .call_callable(&callable, &PhpArray::list([service.clone()]))?;
         }
 
         if definition.has_tag("container.tracked_for_reset") {
@@ -403,203 +321,5 @@ impl ContainerBuilder {
                 self.loading.remove(at);
             }
         }
-    }
-
-    /// `new \ReflectionClass($class)` for creating an instance: the
-    /// class, `None` for PHP's own `stdClass`, or the
-    /// `ReflectionException`.
-    fn reflect_for_creation(&self, class: &str) -> Result<Option<Arc<ClassMetadata>>> {
-        let reflection_error = |message: String| {
-            Error::new(ErrorKind::Other("ReflectionException".to_owned()), message)
-        };
-        match self.classes.reflect(class) {
-            Ok(Some(found)) => Ok(Some(found)),
-            Ok(None)
-                if class
-                    .trim_start_matches('\\')
-                    .eq_ignore_ascii_case("stdClass") =>
-            {
-                Ok(None)
-            }
-            Ok(None) => Err(reflection_error(format!(
-                "Class \"{}\" does not exist",
-                class.trim_start_matches('\\')
-            ))),
-            Err(message) => Err(reflection_error(message)),
-        }
-    }
-
-    /// `$factory(...$arguments)`.
-    fn call_factory(&self, factory: &Factory, arguments: &PhpArray) -> Result<Value> {
-        match factory {
-            Factory::Method(target @ Value::Object(object), method) => {
-                if !method_exists(target, method)
-                    && self.static_method(object.class(), method).is_some()
-                {
-                    // `$object::staticMethod()` called on an instance
-                    return self.call_static(object.class(), method, arguments);
-                }
-                let values: Vec<Value> = arguments.values().cloned().collect();
-                call_method(target, method, &values)
-            }
-            Factory::Method(class, method) => self.call_static(&text(class), method, arguments),
-            Factory::Function(name) => match name.split_once("::") {
-                Some((class, method)) => self.call_static(class, method, arguments),
-                None => self.call_function(name, arguments),
-            },
-        }
-    }
-
-    /// `$class::$method(...$arguments)`.
-    fn call_static(&self, class: &str, method: &str, arguments: &PhpArray) -> Result<Value> {
-        let class = class.trim_start_matches('\\');
-        let Some(metadata) = self.classes.class(class) else {
-            return Err(php_error(format!("Class \"{class}\" not found")));
-        };
-        let Some((_, found)) = self.classes.find_method(&metadata, method) else {
-            return Err(php_error(format!(
-                "Call to undefined method {}::{method}()",
-                metadata.name
-            )));
-        };
-        match &found.implementation {
-            Some(implementation) => implementation.call(arguments),
-            None => Err(object_creation_error(&format!(
-                "Calling {}::{}()",
-                metadata.name, found.name
-            ))),
-        }
-    }
-
-    /// `$function(...$arguments)`.
-    fn call_function(&self, name: &str, arguments: &PhpArray) -> Result<Value> {
-        let name = name.trim_start_matches('\\');
-        let Some(function) = self.classes.function(name) else {
-            return Err(php_error(format!("Call to undefined function {name}()")));
-        };
-        match &function.implementation {
-            Some(implementation) => implementation.call(arguments),
-            None => Err(object_creation_error(&format!(
-                "Calling {}()",
-                function.name
-            ))),
-        }
-    }
-
-    /// The public static method `$class::$method()`, if the class has it.
-    fn static_method(&self, class: &str, method: &str) -> Option<MethodMetadata> {
-        let metadata = self.classes.class(class.trim_start_matches('\\'))?;
-        self.classes
-            .find_method(&metadata, method)
-            .map(|(_, m)| m)
-            .filter(|m| m.is_static && m.is_public())
-    }
-
-    /// `is_callable($callable)`.
-    fn is_callable(&self, callable: &Value) -> bool {
-        let static_method = |class: &str, method: &str| self.static_method(class, method).is_some();
-        match callable {
-            Value::Array(callable) if callable.len() == 2 => {
-                let (Some(target), Some(method)) =
-                    (callable.get(&Key::Int(0)), callable.get(&Key::Int(1)))
-                else {
-                    return false;
-                };
-                let Value::String(method) = method else {
-                    return false;
-                };
-                let method = method.to_string_lossy();
-                match target {
-                    Value::Object(object) => {
-                        method_exists(target, &method) || static_method(object.class(), &method)
-                    }
-                    Value::String(class) => static_method(&class.to_string_lossy(), &method),
-                    _ => false,
-                }
-            }
-            Value::String(name) => {
-                let name = name.to_string_lossy();
-                match name.split_once("::") {
-                    Some((class, method)) => static_method(class, method),
-                    None => self
-                        .classes
-                        .function(name.trim_start_matches('\\'))
-                        .is_some(),
-                }
-            }
-            _ => false,
-        }
-    }
-
-    /// `$callable(...$arguments)` of a callable `is_callable()` accepted.
-    fn call_callable(&self, callable: &Value, arguments: &PhpArray) -> Result<Value> {
-        let factory = match callable {
-            Value::Array(callable) => Factory::Method(
-                callable.get(&Key::Int(0)).cloned().unwrap_or_default(),
-                callable.get(&Key::Int(1)).map_or_default(text),
-            ),
-            other => Factory::Function(text(other)),
-        };
-        self.call_factory(&factory, arguments)
-    }
-}
-
-/// `$r->getConstructor() ? $r->newInstanceArgs($arguments) :
-/// $r->newInstance()`.
-fn instantiate(
-    class: &str,
-    reflected: Option<&ClassMetadata>,
-    arguments: &PhpArray,
-) -> Result<Value> {
-    let Some(reflected) = reflected else {
-        // stdClass
-        return Ok(ServiceObject::new("stdClass").into_value());
-    };
-    if reflected.is_interface() {
-        return Err(php_error(format!(
-            "Cannot instantiate interface {}",
-            reflected.name
-        )));
-    }
-    if reflected.is_abstract {
-        return Err(php_error(format!(
-            "Cannot instantiate abstract class {}",
-            reflected.name
-        )));
-    }
-    if let Some(constructor) = &reflected.constructor {
-        return constructor.call(arguments);
-    }
-    if reflected.declared_method("__construct").is_some() {
-        return Err(object_creation_error(&format!(
-            "Creating an instance of \"{class}\" (its constructor)"
-        )));
-    }
-    let mut object = ServiceObject::new(reflected.name.clone());
-    for interface in reflected.parent.iter().chain(&reflected.interfaces) {
-        object = object.implements(interface.trim_start_matches('\\'));
-    }
-    for property in &reflected.properties {
-        if property.is_static {
-            continue;
-        }
-        if let Some(default) = &property.default {
-            object.set_property(&property.name, default.clone());
-        }
-    }
-    Ok(object.into_value())
-}
-
-/// `$service->$name = $value`.
-fn set_property(service: &Value, name: &str, value: Value) -> Result<()> {
-    match crate::object::downcast::<ServiceObject>(service) {
-        Some(object) => {
-            object.set_property(name, value);
-            Ok(())
-        }
-        None => Err(php_error(format!(
-            "Attempt to assign property \"{name}\" on {}",
-            service.debug_type()
-        ))),
     }
 }

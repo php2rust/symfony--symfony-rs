@@ -1,0 +1,24 @@
+[package]
+name = "compiled-container-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Option C proof: a container compiled to Rust at build time creates the services ContainerBuilder::get() creates"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-config = { path = "../../crates/config" }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+
+[build-dependencies]
+php-value = { workspace = true }
+symfony-config = { path = "../../crates/config" }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+symfony-di-emitter = { path = "../../crates/di-emitter" }
+
+[dev-dependencies]
+symfony-deprecation-contracts = { workspace = true }
+
+[lints]
+workspace = true

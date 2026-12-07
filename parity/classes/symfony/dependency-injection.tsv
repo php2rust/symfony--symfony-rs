@@ -96,7 +96,7 @@ Compiler/ValidateEnvPlaceholdersPass.php	ValidateEnvPlaceholdersPass	85	ported	c
 Config/ContainerParametersResource.php	ContainerParametersResource	17	pending	
 Config/ContainerParametersResourceChecker.php	ContainerParametersResourceChecker	24	pending	
 Container.php	Container	284	ported	crates/dependency-injection/src/container.rs
-ContainerBuilder.php	ContainerBuilder	1155	ported	crates/dependency-injection/src/container_builder.rs crates/dependency-injection/src/container_builder_create.rs
+ContainerBuilder.php	ContainerBuilder	1155	ported	crates/dependency-injection/src/container_builder.rs crates/dependency-injection/src/container_builder_create.rs crates/dependency-injection/src/service_creator.rs
 ContainerInterface.php	ContainerInterface	20	ported	crates/dependency-injection/src/container_interface.rs
 Definition.php	Definition	410	ported	crates/dependency-injection/src/definition.rs
 Dumper/Dumper.php	Dumper	9	ported	crates/dependency-injection/src/dumper/dumper.rs

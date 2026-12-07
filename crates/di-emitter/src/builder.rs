@@ -32,8 +32,8 @@ use symfony_dependency_injection::{
 };
 
 use crate::model::{
-    Alias, ArgDef, CallDef, Definition, DumperParameters, FactoryDef, Graph, OnInvalid, Origin,
-    Parameters, escape, string_arg,
+    Alias, ArgDef, CallDef, Definition, DeprecationDef, DumperParameters, FactoryDef, Graph,
+    OnInvalid, Origin, Parameters, escape, string_arg,
 };
 use crate::{Error, Location};
 
@@ -514,6 +514,11 @@ impl Reader<'_> {
             calls: Vec::new(),
             properties: Vec::new(),
             configurator: None,
+            deprecation: d.deprecation("%service_id%").map(|dep| DeprecationDef {
+                package: self.text(&dep.package),
+                version: self.text(&dep.version),
+                message: self.text(&dep.message),
+            }),
             tags: self.tags(d),
         });
         // XmlDumper's order: arguments, properties, calls, factory,

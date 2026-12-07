@@ -31,6 +31,7 @@ members = [
     "crates/intl",
     "examples/request-lab",
     "fixtures/converter-app",
+    "fixtures/compiled-container",
     "spikes/twig-trial/compiler",
     "spikes/twig-trial/runtime",
     "spikes/twig-trial/demo",

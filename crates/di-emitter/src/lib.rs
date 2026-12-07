@@ -26,15 +26,18 @@
 //!
 //! Upstream: none
 
+pub mod build_support;
 mod builder;
 mod emit;
 pub mod model;
+mod runtime;
 mod scope;
 mod xml;
 
 use std::fmt;
 
 pub use model::{DumperParameters, Graph};
+pub use runtime::RuntimeConfig;
 pub use scope::Scope;
 use symfony_dependency_injection::ContainerBuilder;
 
@@ -148,6 +151,20 @@ pub struct Report {
 pub fn compile(graph: &Graph, config: &Config) -> Result<Output, Error> {
     let analysis = scope::analyse(graph, config)?;
     let code = emit::emit(graph, &analysis)?;
+    Ok(Output {
+        code,
+        report: analysis.report,
+    })
+}
+
+/// Checks the graph and emits it as a compiled container of the DI
+/// port's run-time `Container` (`symfony_dependency_injection::Container`):
+/// a module with `container(registry)`, `container_class(registry)` and
+/// `parameters()`, whose services are created through the class
+/// registry as `ContainerBuilder::get()` creates them.
+pub fn compile_container(graph: &Graph, config: &RuntimeConfig) -> Result<Output, Error> {
+    let analysis = scope::analyse(graph, &Config::default())?;
+    let code = runtime::emit(graph, &analysis, config)?;
     Ok(Output {
         code,
         report: analysis.report,
