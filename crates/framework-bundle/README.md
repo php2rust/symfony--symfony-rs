@@ -2,7 +2,7 @@
 
 Private workspace crate: a port of `symfony/framework-bundle` v8.1.10
 (`2332352f`), grown one part at a time: so far the bundle's own compiler
-passes and its `framework` configuration tree. MIT; Symfony source and tests copyright Fabien
+passes, its `framework` configuration tree and its service files. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 
 The passes work on symfony-dependency-injection's `ContainerBuilder`,
@@ -49,7 +49,26 @@ The recorded cases come from PHP (`scripts/record.sh
 framework-bundle-configuration`, `tests/data/configuration.json`) and
 are compared identically, keys in order, with their deprecations.
 
+## The service files
+
+Each `Resources/config/*.php` file is embedded under
+`vendor://symfony/framework-bundle/Resources/config` with its Rust port,
+which the `PhpFileLoader` that loads the file runs (`resources::config::
+php_files()`). What a file asks PHP (`class_exists(LazyString::class)` in
+`messenger.php`) is asked of the container's class registry.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The 63 service files other than `validator.php`: each loaded into an empty container leaves upstream's definitions (class, parent, flags, deprecation, factory, configurator, arguments, method calls, properties, tags, decoration, changes), aliases and parameters, in upstream's order | `Resources/config/*.php` | 63 recorded containers |
+
+The recorded containers come from PHP (`scripts/record.sh
+framework-bundle-services`, `tests/data/services.json`).
+
 ## Not ported yet
+
+- `Resources/config/validator.php`: its `load()` of the validator
+  component's constraint validators needs that component's files.
+- `Resources/config/routing/*.php`, the bundle's route files.
 
 - `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
   `FunctionReturnType` enum.
