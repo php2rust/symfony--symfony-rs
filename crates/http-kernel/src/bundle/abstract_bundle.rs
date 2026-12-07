@@ -142,7 +142,10 @@ impl<B: AbstractBundleSubclass> BaseBundleInterface for AbstractBundle<B> {
 
     fn instance_of(&self, class: &str) -> bool {
         is_one_of(class, &BUNDLE_PARENTS)
-            || is_one_of(class, &["Symfony\\Component\\HttpKernel\\Bundle\\AbstractBundle"])
+            || is_one_of(
+                class,
+                &["Symfony\\Component\\HttpKernel\\Bundle\\AbstractBundle"],
+            )
     }
 }
 
