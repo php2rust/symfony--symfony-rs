@@ -370,13 +370,13 @@ Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::t
 Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testValuesOutput	pending	
 Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testOptionsOutput	pending	
 Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testValuesOutput	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testApplicationWiresServicesFromContainer	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testArgumentResolverIsRegistered	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandCanBeRun	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandLoaderIsRegistered	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandsAreDiscovered	pending	
-Tests/ConsoleBundleTest.php	ConsoleBundleTest::testEventDispatcherIsRegistered	pending	
-Tests/ConsoleEventsTest.php	ConsoleEventsTest::testEventAliases	pending	
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testApplicationWiresServicesFromContainer	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testArgumentResolverIsRegistered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandCanBeRun	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandLoaderIsRegistered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandsAreDiscovered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleBundleTest.php	ConsoleBundleTest::testEventDispatcherIsRegistered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
+Tests/ConsoleEventsTest.php	ConsoleEventsTest::testEventAliases	pending	needs the runtime Application with an event dispatcher from a compiled container
 Tests/CursorTest.php	CursorTest::testClearLine	pending	
 Tests/CursorTest.php	CursorTest::testClearOutput	pending	
 Tests/CursorTest.php	CursorTest::testGetCurrentPosition	pending	
