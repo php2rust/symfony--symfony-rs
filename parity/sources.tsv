@@ -909,6 +909,10 @@ crates/http-foundation/tests/uploaded_file_test.rs	symfony/http-foundation	Tests
 crates/http-kernel/src/argument_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/argument_resolver.rs	symfony/http-kernel	Controller/ValueResolverInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/argument_resolver.rs	symfony/http-kernel	Attribute/ValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/bundle/abstract_bundle.rs	symfony/http-kernel	Bundle/AbstractBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/bundle/bundle.rs	symfony/http-kernel	Bundle/Bundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/bundle/bundle_adapter.rs	symfony/http-kernel	Bundle/BundleAdapter.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/bundle/bundle_interface.rs	symfony/http-kernel	Bundle/BundleInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/container_controller_resolver.rs	symfony/http-kernel	Controller/ContainerControllerResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller.rs	symfony/http-kernel	Controller/ControllerResolverInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller.rs	symfony/http-kernel	Controller/ArgumentResolverInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -917,6 +921,9 @@ crates/http-kernel/src/controller_metadata.rs	symfony/http-kernel	ControllerMeta
 crates/http-kernel/src/controller_metadata.rs	symfony/http-kernel	ControllerMetadata/ArgumentMetadataFactoryInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller_resolver.rs	symfony/http-kernel	Controller/ControllerResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller_resolver.rs	symfony/http-kernel	Attribute/AsController.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/dependency_injection/configurable_extension.rs	symfony/http-kernel	DependencyInjection/ConfigurableExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/dependency_injection/extension.rs	symfony/http-kernel	DependencyInjection/Extension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/dependency_injection/merge_extension_configuration_pass.rs	symfony/http-kernel	DependencyInjection/MergeExtensionConfigurationPass.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/event.rs	symfony/http-kernel	Event/KernelEvent.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/event.rs	symfony/http-kernel	Event/RequestEvent.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/event.rs	symfony/http-kernel	Event/ControllerEvent.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -971,6 +978,9 @@ crates/http-kernel/src/value_resolver.rs	symfony/http-kernel	Controller/Argument
 crates/http-kernel/tests/argument_metadata_factory_test.rs	symfony/http-kernel	Tests/ControllerMetadata/ArgumentMetadataFactoryTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/argument_metadata_test.rs	symfony/http-kernel	Tests/ControllerMetadata/ArgumentMetadataTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/argument_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Bundle/BundleTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/common/controller_resolver_test_class.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/container_controller_resolver_test.rs	symfony/http-kernel	Tests/Controller/ContainerControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/controller_resolver_test.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -992,6 +1002,10 @@ crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Except
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/UnprocessableEntityHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/UnsupportedMediaTypeHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_kernel_test.rs	symfony/http-kernel	Tests/HttpKernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/AcmeFooBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/Resources/config/definition.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/Resources/config/services.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/request_attribute_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/request_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/RequestValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/response_listener_test.rs	symfony/http-kernel	Tests/EventListener/ResponseListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

@@ -146,7 +146,7 @@ impl<B: AbstractBundleSubclass> BundleInterface for AbstractBundle<B> {
     /// `getContainerExtension()`: a `BundleExtension` of the bundle,
     /// made once, under `$extensionAlias` (by default the name without
     /// its "Bundle" suffix, underscored).
-    fn get_container_extension(&self) -> Option<Arc<dyn ExtensionInterface>> {
+    fn get_container_extension(&self) -> Result<Option<Arc<dyn ExtensionInterface>>> {
         let alias = {
             let mut alias = self
                 .extension_alias
@@ -165,7 +165,7 @@ impl<B: AbstractBundleSubclass> BundleInterface for AbstractBundle<B> {
             let subject: Arc<dyn ConfigurableExtensionInterface> = self.subject.clone();
             Arc::new(BundleExtension::new(subject, &alias))
         });
-        Some(extension.clone())
+        Ok(Some(extension.clone()))
     }
 
     /// `final getName()`: `$name`, by default the class's short name.

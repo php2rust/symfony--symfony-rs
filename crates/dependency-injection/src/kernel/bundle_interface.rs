@@ -31,8 +31,9 @@ pub trait BundleInterface: Send + Sync {
     fn build(&self, container: &mut ContainerBuilder) -> Result<()>;
 
     /// `getContainerExtension()`: the bundle's container extension, if
-    /// any.
-    fn get_container_extension(&self) -> Option<Arc<dyn ExtensionInterface>>;
+    /// any. An error is what it throws (http-kernel's `Bundle` throws a
+    /// `LogicException` for an extension of an unexpected alias).
+    fn get_container_extension(&self) -> Result<Option<Arc<dyn ExtensionInterface>>>;
 
     /// `getName()`: the bundle name (the class short name).
     fn get_name(&self) -> String;

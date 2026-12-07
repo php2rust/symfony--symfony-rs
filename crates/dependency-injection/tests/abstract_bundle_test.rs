@@ -121,7 +121,7 @@ fn testGetPath() {
 #[test]
 fn testGetContainerExtension() {
     let bundle = bundle(Fixture::FooBar);
-    let extension = bundle.get_container_extension().unwrap();
+    let extension = bundle.get_container_extension().unwrap().unwrap();
 
     assert_eq!(BUNDLE_EXTENSION, extension.class());
     assert_eq!("foo_bar", extension.get_alias());
@@ -132,8 +132,8 @@ fn testGetContainerExtensionIsCached() {
     let bundle = bundle(Fixture::FooBar);
 
     assert!(Arc::ptr_eq(
-        &bundle.get_container_extension().unwrap(),
-        &bundle.get_container_extension().unwrap()
+        &bundle.get_container_extension().unwrap().unwrap(),
+        &bundle.get_container_extension().unwrap().unwrap()
     ));
 }
 
@@ -152,7 +152,7 @@ fn testSetContainer() {
 #[test]
 fn testLoadExtensionHookIsCalled() {
     let bundle = bundle(Fixture::LoadExtension);
-    let extension = bundle.get_container_extension().unwrap();
+    let extension = bundle.get_container_extension().unwrap().unwrap();
 
     let mut container = ContainerBuilder::new();
     container

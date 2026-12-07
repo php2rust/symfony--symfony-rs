@@ -211,7 +211,7 @@ fn bundles_as_in_php() {
             assert_eq!(class, "Acme\\NoExtension\\NoExtensionBundle");
             continue;
         }
-        let extension = bundle.get_container_extension().unwrap();
+        let extension = bundle.get_container_extension().unwrap().unwrap();
         assert_eq!(
             record["extension"],
             json!([extension.class(), extension.get_alias()]),
@@ -221,7 +221,7 @@ fn bundles_as_in_php() {
             record["same"],
             json!(Arc::ptr_eq(
                 &extension,
-                &bundle.get_container_extension().unwrap()
+                &bundle.get_container_extension().unwrap().unwrap()
             )),
             "{class}"
         );
@@ -282,7 +282,7 @@ fn bundle_extensions_as_in_php() {
         let name = scenario["name"].as_str().unwrap();
         let mut container = container(&scenario["env"]);
         let bundle = acme(&root);
-        let extension = bundle.get_container_extension().unwrap();
+        let extension = bundle.get_container_extension().unwrap().unwrap();
         if name != "prepend_unregistered" {
             container.register_extension(extension.clone());
             let other = AbstractExtension::new(
