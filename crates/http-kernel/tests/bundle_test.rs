@@ -4,7 +4,8 @@
 //! is a Rust extension the subclass creates, as `class_exists()` and `new`
 //! find it in PHP.
 //!
-//! testBundleAsCompilerPass boots a `Kernel`, which is not ported yet.
+//! testBundleAsCompilerPass needs a bundle that is a compiler pass, which
+//! the kernel does not register.
 //!
 //! Upstream: symfony/http-kernel Tests/Bundle/BundleTest.php Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php
 //! Upstream: symfony/http-kernel Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php
