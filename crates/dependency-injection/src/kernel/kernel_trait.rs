@@ -242,7 +242,8 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         self.prepare_container(&mut container)?;
         let container = shared(container);
         let loader = self.get_container_loader(&container)?;
-        self.register_container_configuration(&container, &loader)?;
+        self.subclass()
+            .register_container_configuration(self, &container, &loader)?;
 
         Ok(container)
     }
@@ -409,13 +410,18 @@ impl<K: KernelSubclass> AbstractKernel<K> {
     }
 
     /// `getEffectiveBuildDir()`.
-    pub fn get_effective_build_dir(&self) -> Result<String> {
+    pub fn do_get_effective_build_dir(&self) -> Result<String> {
         self.subclass().get_build_dir(self)
+    }
+
+    /// `getEffectiveBuildDir()`, as the subclass answers it.
+    pub fn get_effective_build_dir(&self) -> Result<String> {
+        self.subclass().get_effective_build_dir(self)
     }
 
     /// `registerContainerConfiguration($loader)`: what its closure does
     /// to the container, called directly.
-    pub fn register_container_configuration(
+    pub fn do_register_container_configuration(
         &self,
         container: &SharedContainer,
         loader: &Arc<dyn LoaderInterface>,

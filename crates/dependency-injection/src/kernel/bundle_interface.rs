@@ -8,6 +8,7 @@
 //!
 //! Upstream: symfony/dependency-injection Kernel/BundleInterface.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use crate::container_builder::ContainerBuilder;
@@ -43,4 +44,16 @@ pub trait BundleInterface: Send + Sync {
 
     /// `setContainer($container)`.
     fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>);
+
+    /// `$bundle instanceof $class` for a parent class or an interface
+    /// beyond this one (the bundle's own class is [`Self::class`]).
+    fn instance_of(&self, _class: &str) -> bool {
+        false
+    }
+
+    /// The bundle as `Any`, for a caller that knows its concrete type;
+    /// `None` for a bundle that does not offer it.
+    fn as_any(&self) -> Option<&dyn Any> {
+        None
+    }
 }

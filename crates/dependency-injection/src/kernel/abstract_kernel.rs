@@ -122,6 +122,22 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         None
     }
 
+    /// `$this instanceof $class` for a parent class or an interface of
+    /// the subclass beyond `AbstractKernel`'s own.
+    fn instance_of(&self, _class: &str) -> bool {
+        false
+    }
+
+    /// `boot()`.
+    fn boot(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.parent_boot()
+    }
+
+    /// `shutdown()`.
+    fn shutdown(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.parent_shutdown()
+    }
+
     /// `getProjectDir()`.
     fn get_project_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
         kernel.parent_get_project_dir()
@@ -194,6 +210,22 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel: &AbstractKernel<Self>,
     ) -> Result<Vec<Arc<dyn BundleInterface>>> {
         kernel.do_register_bundles()
+    }
+
+    /// `getEffectiveBuildDir()`: where the container is built.
+    fn get_effective_build_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_effective_build_dir()
+    }
+
+    /// `registerContainerConfiguration($loader)`: configures the
+    /// container being built, through `loader`.
+    fn register_container_configuration(
+        &self,
+        kernel: &AbstractKernel<Self>,
+        container: &SharedContainer,
+        loader: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        kernel.do_register_container_configuration(container, loader)
     }
 
     /// `getAllowedEnvs()`.
@@ -364,6 +396,26 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             globals: self.globals.clone(),
             this: this.clone(),
         })
+    }
+
+    /// `$this->booted = $booted`.
+    pub fn set_booted(&self, booted: bool) {
+        self.state().booted = booted;
+    }
+
+    /// `$this->startTime = microtime(true)`.
+    pub fn reset_start_time(&self) {
+        self.state().start_time = Some(microtime());
+    }
+
+    /// `$this->container`: `None` before the container is initialized.
+    pub fn container_if_set(&self) -> Option<Arc<dyn ContainerInterface>> {
+        self.state().container.clone()
+    }
+
+    /// `$this->container = $container`.
+    pub fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
+        self.state().container = container;
     }
 
     /// `boot()`.
@@ -600,16 +652,17 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
         ]
         .iter()
         .any(|c| c.eq_ignore_ascii_case(class))
+            || self.subclass.instance_of(class)
     }
 }
 
 impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
     fn boot(&self) -> Result<()> {
-        self.parent_boot()
+        self.subclass.boot(self)
     }
 
     fn shutdown(&self) -> Result<()> {
-        self.parent_shutdown()
+        self.subclass.shutdown(self)
     }
 
     fn get_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
