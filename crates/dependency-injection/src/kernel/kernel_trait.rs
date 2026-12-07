@@ -184,6 +184,22 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         Ok(())
     }
 
+    /// `initializeContainer()` with a fresh cache: the compiled container
+    /// (`$this->container = require $cachePath;`, here the container
+    /// `symfony-di-emitter` compiled at build time, where Cargo keeps it
+    /// fresh) becomes the kernel's, with the kernel as its `kernel`
+    /// service (`$this->container->set('kernel', $this)`).
+    pub fn do_initialize_compiled_container(
+        &self,
+        container: Arc<crate::container::Container>,
+    ) -> Result<()> {
+        self.state().container = None;
+        container.set("kernel", Some(self.to_value()?))?;
+        let container: Arc<dyn ContainerInterface> = container;
+        self.state().container = Some(container);
+        Ok(())
+    }
+
     /// `getContainerClass()`.
     pub fn get_container_class(&self) -> Result<String> {
         let mut environment = self.environment().to_owned();

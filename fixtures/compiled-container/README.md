@@ -24,3 +24,4 @@ configuration compiled to Rust at build time creates the same services as
 | Getting every public service and alias twice, then the removed ids, gives the same objects, shared instances, deprecations and errors from the compiled container as from `ContainerBuilder::get()` | `tests/equivalence.rs::the_compiled_container_creates_what_the_builder_creates` |
 | The objects are the configured ones | `the_services_are_built_as_configured` |
 | The parameters are the builder's compiled parameters, and the container is compiled | `the_parameters_are_the_compiled_ones` |
+| A kernel whose `initializeContainer()` takes the compiled container boots with it: its container creates the services and holds the kernel as `kernel` | `tests/kernel.rs::the_kernel_boots_with_the_compiled_container` |
