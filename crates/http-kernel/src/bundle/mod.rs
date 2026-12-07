@@ -12,4 +12,4 @@ pub mod bundle_interface;
 pub use abstract_bundle::AbstractBundle;
 pub use bundle::{Bundle, BundleSubclass};
 pub use bundle_adapter::BundleAdapter;
-pub use bundle_interface::BundleInterface;
+pub use bundle_interface::{BUNDLE_INTERFACE, BundleInterface};

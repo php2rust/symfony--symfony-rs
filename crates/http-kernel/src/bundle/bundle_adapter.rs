@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel Bundle/BundleAdapter.php
 
+use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
@@ -14,7 +15,7 @@ use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::BundleInterface as BaseBundleInterface;
 
-use super::bundle_interface::{BundleInterface, namespace_of};
+use super::bundle_interface::{BUNDLE_INTERFACE, BundleInterface, is_one_of, namespace_of};
 
 /// `final class BundleAdapter`.
 pub struct BundleAdapter {
@@ -78,6 +79,14 @@ impl BaseBundleInterface for BundleAdapter {
 
     fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
         self.bundle.set_container(container);
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(class, &[BUNDLE_INTERFACE])
+    }
+
+    fn as_any(&self) -> Option<&dyn Any> {
+        Some(self)
     }
 }
 
