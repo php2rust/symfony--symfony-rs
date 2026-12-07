@@ -14,8 +14,9 @@
 //! Where `ContainerBuilder::get()` creates nothing, the container does
 //! what `PhpDumper`'s does: a parameter holding `%env()%` is a dynamic
 //! parameter, a service closure a `Closure`, an iterator a
-//! `RewindableGenerator`. Closures and generators hold the container
-//! weakly, where PHP's keep it alive.
+//! `RewindableGenerator`, a service locator an `Argument\ServiceLocator`
+//! over `getService()`. Closures, generators and locators hold the
+//! container weakly, where PHP's keep it alive.
 //!
 //! Upstream: none
 
@@ -33,6 +34,9 @@ use crate::{Error, Location};
 
 const CONTAINER_ID: &str = "service_container";
 const TRACKED_FOR_RESET: &str = "container.tracked_for_reset";
+const SERVICE_LOCATOR_TAG: &str = "container.service_locator";
+const SERVICE_LOCATOR_CLASS: &str =
+    symfony_dependency_injection::service_locator::SERVICE_LOCATOR_CLASS;
 
 /// What the compiled container needs that the graph does not say.
 #[derive(Debug, Clone)]
@@ -59,6 +63,8 @@ struct Emitter<'a> {
     an: &'a Analysis,
     /// The function of each definition.
     function: Vec<Ident>,
+    /// The `get{Camelized}Service` name of each definition.
+    names: Vec<String>,
 }
 
 fn refuse(d: &Definition, message: impl Into<String>) -> Error {
@@ -306,6 +312,74 @@ impl Emitter<'_> {
         })
     }
 
+    /// `addNewInstance()` of a `ServiceLocator` tagged
+    /// `container.service_locator`: `new Argument\ServiceLocator(
+    /// $container->getService(...), $serviceMap, $serviceTypes)`, its map
+    /// holding `[registry, id, method, load]` for each reference of the
+    /// first argument's service closures, or `None` for another
+    /// definition.
+    fn locator(&self, d: &Definition) -> Result<Option<TokenStream>, Error> {
+        if !d.tags.iter().any(|t| t == SERVICE_LOCATOR_TAG)
+            || self.class_name(&d.class, d)? != SERVICE_LOCATOR_CLASS
+        {
+            return Ok(None);
+        }
+        let items: &[(Option<Key>, ArgDef)] = match d.arguments.first() {
+            Some(ArgDef::Collection(items)) => items,
+            _ => &[],
+        };
+        let mut map = Vec::new();
+        for (position, (key, item)) in items.iter().enumerate() {
+            let key = match key {
+                Some(Key::Str(s)) => s.to_string_lossy().into_owned(),
+                Some(Key::Int(i)) => i.to_string(),
+                None => position.to_string(),
+            };
+            let key = lit(&key);
+            let ArgDef::Closure { id, on_invalid, .. } = item else {
+                // `$argument->getValues()[0]` of something else than a
+                // service closure: an error in PHP.
+                return Err(refuse(
+                    d,
+                    "a service locator's first argument must hold service closures",
+                ));
+            };
+            let entry = if id == CONTAINER_ID {
+                let id = string_value(id);
+                quote! { vec![Value::String(PhpString::from("services")), #id, Value::Null, Value::Bool(false)] }
+            } else {
+                // $this->container->getDefinition($id), aliases resolved.
+                let Some(t) = self.an.resolve(id) else {
+                    return Err(refuse(
+                        d,
+                        format!("You have requested a non-existent service \"{id}\"."),
+                    ));
+                };
+                let target = &self.graph.services[t];
+                let registry = match (target.shared, target.public) {
+                    (true, true) => quote! { Value::String(PhpString::from("services")) },
+                    (true, false) => quote! { Value::String(PhpString::from("privates")) },
+                    (false, _) => quote! { Value::Bool(false) },
+                };
+                let tid = string_value(&target.id);
+                let method = if *on_invalid == OnInvalid::IgnoreUninitialized {
+                    quote! { Value::Null }
+                } else {
+                    string_value(&self.names[t])
+                };
+                quote! { vec![#registry, #tid, #method, Value::Bool(false)] }
+            };
+            map.push(quote! { (#key.to_owned(), #entry) });
+        }
+        let body = deferred(&quote! { get_service(c, rt, arguments) });
+        Ok(Some(quote! {{
+            let w = c.downgrade();
+            let rt = rt.clone();
+            let factory: ArgumentFactory = Arc::new(move |arguments: &[Value]| { #body });
+            ServiceLocator::argument(factory, vec![#(#map),*], None).into_value()
+        }}))
+    }
+
     /// A class name from the definition, with its `%name%` parameters
     /// resolved (`$parameterBag->resolveValue($class)`).
     fn class_name(&self, class: &str, d: &Definition) -> Result<String, Error> {
@@ -486,7 +560,9 @@ impl Emitter<'_> {
         });
         let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
 
-        let create = if let Some(f) = &d.factory {
+        let create = if let Some(locator) = self.locator(d)? {
+            locator
+        } else if let Some(f) = &d.factory {
             let factory = self.factory(f, d)?;
             quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
         } else {
@@ -617,6 +693,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         graph,
         an,
         function,
+        names: names.clone(),
     };
 
     let mut parameters = Vec::new();
@@ -653,15 +730,26 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     let mut method_map = Vec::new();
     let mut methods = Vec::new();
     let mut synthetic_ids = Vec::new();
+    // getService()'s `$this->{$method}($this)`, by method name.
+    let mut located = Vec::new();
     for (i, d) in graph.services.iter().enumerate() {
         if d.id == CONTAINER_ID {
             continue;
         }
+        let name = lit(&names[i]);
         if d.synthetic {
             if !d.inline {
                 synthetic_ids.push(lit(&d.id));
+                let id = lit(&d.id);
+                located.push(quote! {
+                    #name => c.get(#id, InvalidBehavior::Exception)?.unwrap_or_default()
+                });
             }
             continue;
+        }
+        if !d.inline {
+            let f = &e.function[i];
+            located.push(quote! { #name => #f(c, rt)? });
         }
         let body = e.body(i)?;
         let f = &e.function[i];
@@ -718,6 +806,8 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::closure::Closure;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::service_locator::{ArgumentFactory, ServiceLocator};
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::{
             ClassRegistry, Container, ContainerClass, Error, InvalidBehavior, ParameterBag,
             Result, ServiceCreator, ServiceFactory,
@@ -769,6 +859,38 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         #[allow(dead_code, reason = "used by closures and generators only")]
         fn container_gone() -> Error {
             Error::runtime("The container of this closure or generator no longer exists.")
+        }
+
+        /// `Container::getService()`, the factory of the service
+        /// locators: `[registry, id, method, load]` of a located service.
+        #[allow(dead_code, reason = "used by service locators only")]
+        fn get_service(c: &Container, rt: &ServiceCreator, arguments: &[Value]) -> Result<Value> {
+            let text = |i: usize| match arguments.get(i) {
+                Some(Value::String(s)) => s.to_string_lossy().into_owned(),
+                _ => String::new(),
+            };
+            let (registry, id) = (text(0), text(1));
+            if id == "service_container" {
+                return Ok(c.to_value());
+            }
+            if matches!(arguments.get(2), None | Some(Value::Null)) {
+                let service = match registry.as_str() {
+                    "services" => c.shared_service(&id),
+                    "privates" => c.private_service(&id),
+                    _ => None,
+                };
+                return Ok(service.unwrap_or_default());
+            }
+            // The service's function reads and fills its registry.
+            Ok(match text(2).as_str() {
+                #(#located,)*
+                method => {
+                    return Err(Error::runtime(format!(
+                        "Call to undefined method {}::{method}()",
+                        CLASS
+                    )));
+                }
+            })
         }
 
         #(#functions)*

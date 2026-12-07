@@ -5,12 +5,13 @@
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
-use symfony_dependency_injection::ServiceObject;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
 };
 use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::object::downcast;
+use symfony_dependency_injection::{ServiceLocator, ServiceObject};
 
 /// Argument `i` of a call, or `null`.
 fn arg(arguments: &[Value], i: usize) -> Value {
@@ -147,7 +148,31 @@ pub fn register(registry: &mut ClassRegistry) {
                     })
                     .into_value())
             }),
+        )
+        .add_class(
+            ClassMetadata::class("App\\Registry")
+                .with_constructor(|arguments| Ok(locator_user(constructor_arg(arguments, 0)))),
         );
+}
+
+/// `App\Registry`: `$this->locator->get($id)` and `->has($id)`.
+fn locator_user(locator: Value) -> Value {
+    let has = locator.clone();
+    ServiceObject::new("App\\Registry")
+        .method("get", move |_, arguments| {
+            let id = arg(arguments, 0).to_php_string().unwrap_or_default();
+            match downcast::<ServiceLocator>(&locator) {
+                Some(locator) => locator.get(&id.to_string_lossy()),
+                None => Ok(Value::Null),
+            }
+        })
+        .method("has", move |_, arguments| {
+            let id = arg(arguments, 0).to_php_string().unwrap_or_default();
+            Ok(Value::Bool(
+                downcast::<ServiceLocator>(&has).is_some_and(|l| l.has(&id.to_string_lossy())),
+            ))
+        })
+        .into_value()
 }
 
 /// `$closure()` of a service closure.
