@@ -180,8 +180,8 @@ Tests/Definition/IntegerNodeTest.php	IntegerNodeTest::testFinalizeAcceptsEnvPlac
 Tests/Definition/IntegerNodeTest.php	IntegerNodeTest::testNormalize	ported	crates/config/tests/integer_node_test.rs::testNormalize
 Tests/Definition/IntegerNodeTest.php	IntegerNodeTest::testNormalizeThrowsExceptionOnInvalidValues	ported	crates/config/tests/integer_node_test.rs::testNormalizeThrowsExceptionOnInvalidValues
 Tests/Definition/IntegerNodeTest.php	IntegerNodeTest::testValidNonEmptyValues	ported	crates/config/tests/integer_node_test.rs::testValidNonEmptyValues
-Tests/Definition/Loader/DefinitionFileLoaderTest.php	DefinitionFileLoaderTest::testLoad	pending	
-Tests/Definition/Loader/DefinitionFileLoaderTest.php	DefinitionFileLoaderTest::testSupports	pending	
+Tests/Definition/Loader/DefinitionFileLoaderTest.php	DefinitionFileLoaderTest::testLoad	ported	crates/config/tests/definition_file_loader_test.rs::testLoad
+Tests/Definition/Loader/DefinitionFileLoaderTest.php	DefinitionFileLoaderTest::testSupports	ported	crates/config/tests/definition_file_loader_test.rs::testSupports
 Tests/Definition/MergeTest.php	MergeTest::testDoesNotAllowNewKeysInSubsequentConfigs	ported	crates/config/tests/merge_test.rs::testDoesNotAllowNewKeysInSubsequentConfigs
 Tests/Definition/MergeTest.php	MergeTest::testForbiddenOverwrite	ported	crates/config/tests/merge_test.rs::testForbiddenOverwrite
 Tests/Definition/MergeTest.php	MergeTest::testPerformsNoDeepMerging	ported	crates/config/tests/merge_test.rs::testPerformsNoDeepMerging

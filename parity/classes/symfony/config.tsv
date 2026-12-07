@@ -26,10 +26,10 @@ Definition/Builder/StringNodeDefinition.php	StringNodeDefinition	14	ported	crate
 Definition/Builder/TreeBuilder.php	TreeBuilder	25	ported	crates/config/src/definition/builder/tree_builder.rs
 Definition/Builder/ValidationBuilder.php	ValidationBuilder	17	ported	crates/config/src/definition/builder/validation_builder.rs
 Definition/Builder/VariableNodeDefinition.php	VariableNodeDefinition	35	ported	crates/config/src/definition/builder/variable_node_definition.rs
-Definition/ConfigurableInterface.php	ConfigurableInterface	6	pending	
-Definition/Configuration.php	Configuration	24	pending	
+Definition/ConfigurableInterface.php	ConfigurableInterface	6	ported	crates/config/src/definition/configurable_interface.rs
+Definition/Configuration.php	Configuration	24	ported	crates/config/src/definition/configuration.rs
 Definition/ConfigurationInterface.php	ConfigurationInterface	6	ported	crates/config/src/definition/configuration_interface.rs
-Definition/Configurator/DefinitionConfigurator.php	DefinitionConfigurator	35	pending	
+Definition/Configurator/DefinitionConfigurator.php	DefinitionConfigurator	35	ported	crates/config/src/definition/configurator/definition_configurator.rs
 Definition/Dumper/XmlReferenceDumper.php	XmlReferenceDumper	200	ported	crates/config/src/definition/dumper/xml_reference_dumper.rs
 Definition/Dumper/YamlReferenceDumper.php	YamlReferenceDumper	171	ported	crates/config/src/definition/dumper/yaml_reference_dumper.rs
 Definition/EnumNode.php	EnumNode	112	ported	crates/config/src/definition/enum_node.rs
@@ -42,7 +42,7 @@ Definition/Exception/InvalidTypeException.php	InvalidTypeException	4	ported	crat
 Definition/Exception/UnsetKeyException.php	UnsetKeyException	4	ported	crates/config/src/definition/exception.rs
 Definition/FloatNode.php	FloatNode	23	ported	crates/config/src/definition/float_node.rs
 Definition/IntegerNode.php	IntegerNode	20	ported	crates/config/src/definition/integer_node.rs
-Definition/Loader/DefinitionFileLoader.php	DefinitionFileLoader ProtectedDefinitionFileLoader	62	pending	
+Definition/Loader/DefinitionFileLoader.php	DefinitionFileLoader ProtectedDefinitionFileLoader	62	ported	crates/config/src/definition/loader/definition_file_loader.rs
 Definition/NodeInterface.php	NodeInterface	15	ported	crates/config/src/definition/base_node.rs
 Definition/NumericNode.php	NumericNode	46	ported	crates/config/src/definition/numeric_node.rs
 Definition/Processor.php	Processor	31	ported	crates/config/src/definition/processor.rs

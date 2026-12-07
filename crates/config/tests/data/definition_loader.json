@@ -1,0 +1,637 @@
+{
+    "supports": [
+        [
+            "foo.php",
+            null,
+            true
+        ],
+        [
+            "foo.foo",
+            null,
+            false
+        ],
+        [
+            "with_wrong_ext.yml",
+            "php",
+            true
+        ],
+        [
+            "foo.PHP",
+            null,
+            false
+        ],
+        [
+            "foo.php",
+            "yaml",
+            false
+        ],
+        [
+            "foo.php",
+            "PHP",
+            false
+        ],
+        [
+            "foo",
+            null,
+            false
+        ],
+        [
+            "foo.php.dist",
+            null,
+            false
+        ],
+        [
+            ".php",
+            null,
+            true
+        ],
+        [
+            "dir.php/",
+            null,
+            true
+        ],
+        [
+            "dir/foo.php",
+            null,
+            true
+        ],
+        [
+            "foo.",
+            null,
+            false
+        ],
+        [
+            "",
+            null,
+            false
+        ],
+        [
+            "",
+            "php",
+            true
+        ],
+        [
+            123,
+            null,
+            false
+        ],
+        [
+            123,
+            "php",
+            false
+        ],
+        [
+            null,
+            "php",
+            false
+        ],
+        [
+            [
+                "foo.php"
+            ],
+            null,
+            false
+        ],
+        [
+            true,
+            "php",
+            false
+        ]
+    ],
+    "loads": [
+        {
+            "name": "tree_builder",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [
+                "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder"
+            ],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.foo",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "configurator",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [
+                "Symfony\\Component\\Config\\Definition\\Configurator\\DefinitionConfigurator"
+            ],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.bar",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "all_parameters",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [
+                "Symfony\\Component\\Config\\Definition\\Loader\\DefinitionFileLoader",
+                "Symfony\\Component\\Config\\Definition\\Loader\\DefinitionFileLoader",
+                "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder",
+                "Symfony\\Component\\Config\\Definition\\Configurator\\DefinitionConfigurator",
+                "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder"
+            ],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ]
+            ]
+        },
+        {
+            "name": "no_parameters",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ]
+            ]
+        },
+        {
+            "name": "invokable_object",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [
+                "Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder"
+            ],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.baz",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "untyped_parameter",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "InvalidArgumentException: Could not resolve argument \"$treeBuilder\" for \"{root}/untyped_parameter/node.php\". You must typehint it (for example with \"Symfony\\Component\\Config\\Definition\\Configurator\\DefinitionConfigurator\")."
+        },
+        {
+            "name": "union_parameter",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "InvalidArgumentException: Could not resolve argument \"$both\" for \"{root}/union_parameter/node.php\". You must typehint it (for example with \"Symfony\\Component\\Config\\Definition\\Configurator\\DefinitionConfigurator\")."
+        },
+        {
+            "name": "builtin_parameter",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "UnhandledMatchError: Unhandled match case 'string'"
+        },
+        {
+            "name": "other_class_parameter",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "UnhandledMatchError: Unhandled match case 'stdClass'"
+        },
+        {
+            "name": "namespaced_class_parameter",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "UnhandledMatchError: Unhandled match case 'Symfony\\\\Compone...'"
+        },
+        {
+            "name": "quote_in_match_case",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "UnhandledMatchError: Unhandled match case 'int'"
+        },
+        {
+            "name": "second_parameter_untyped",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "InvalidArgumentException: Could not resolve argument \"$other\" for \"{root}/second_parameter_untyped/node.php\". You must typehint it (for example with \"Symfony\\Component\\Config\\Definition\\Configurator\\DefinitionConfigurator\")."
+        },
+        {
+            "name": "returns_array",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ]
+            ]
+        },
+        {
+            "name": "returns_nothing",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ]
+            ]
+        },
+        {
+            "name": "returns_string_callable",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ]
+            ]
+        },
+        {
+            "name": "forced_type",
+            "files": [
+                "node.yml"
+            ],
+            "resource": "node.yml",
+            "type": "php",
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.yml",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "absolute_path",
+            "files": [
+                "node.php"
+            ],
+            "resource": "{root}/absolute_path/node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.abs",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "missing_file",
+            "files": [],
+            "resource": "nope.php",
+            "type": null,
+            "seen": [],
+            "error": "Symfony\\Component\\Config\\Exception\\FileLocatorFileNotFoundException: The file \"nope.php\" does not exist (in: \"{root}/missing_file\")."
+        },
+        {
+            "name": "imports",
+            "files": [
+                "main.php",
+                "sub/part.php",
+                "sub/more.php"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.c",
+                    "ScalarNode"
+                ],
+                [
+                    "test.b",
+                    "ScalarNode"
+                ],
+                [
+                    "test.a",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "import_glob",
+            "files": [
+                "main.php",
+                "parts/one.php",
+                "parts/two.php"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.one",
+                    "ScalarNode"
+                ],
+                [
+                    "test.two",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "import_forced_type",
+            "files": [
+                "main.php",
+                "part.yml"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.yml",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "import_missing",
+            "files": [
+                "main.php"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "seen": [],
+            "error": "Symfony\\Component\\Config\\Exception\\LoaderLoadException: The file \"nope.php\" does not exist (in: \"{root}/import_missing\") in nope.php (which is being imported from \"main.php\")."
+        },
+        {
+            "name": "import_missing_ignored",
+            "files": [
+                "main.php"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.kept",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "import_unsupported",
+            "files": [
+                "main.php",
+                "part.yml"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "seen": [],
+            "error": "Symfony\\Component\\Config\\Exception\\LoaderLoadException: Cannot load resource \"part.yml\"."
+        },
+        {
+            "name": "import_circular",
+            "files": [
+                "a.php",
+                "b.php"
+            ],
+            "resource": "a.php",
+            "type": null,
+            "seen": [],
+            "error": "Symfony\\Component\\Config\\Exception\\FileLoaderImportCircularReferenceException: Circular reference detected in \"{root}/import_circular/b.php\" (\"{root}/import_circular/b.php\" > \"{root}/import_circular/a.php\" > \"{root}/import_circular/b.php\")."
+        },
+        {
+            "name": "import_through_loader",
+            "files": [
+                "main.php",
+                "part.php"
+            ],
+            "resource": "main.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.part",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "path_separator",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "returned": null,
+            "seen": [],
+            "tree": [
+                [
+                    "test",
+                    "ArrayNode"
+                ],
+                [
+                    "test.x",
+                    "ArrayNode"
+                ],
+                [
+                    "test.x.y",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "error_in_callable",
+            "files": [
+                "node.php"
+            ],
+            "resource": "node.php",
+            "type": null,
+            "seen": [],
+            "error": "RuntimeException: from the file"
+        }
+    ],
+    "configurations": [
+        {
+            "name": "no_import",
+            "alias": "my_bundle",
+            "files": [],
+            "imports": [],
+            "tree": [
+                [
+                    "my_bundle",
+                    "ArrayNode"
+                ],
+                [
+                    "my_bundle.own",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "imports",
+            "alias": "acme",
+            "files": [
+                "config/definition.php"
+            ],
+            "imports": [
+                "config/definition.php"
+            ],
+            "tree": [
+                [
+                    "acme",
+                    "ArrayNode"
+                ],
+                [
+                    "acme.own",
+                    "ScalarNode"
+                ],
+                [
+                    "acme.imported",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "imports_glob",
+            "alias": "acme_glob",
+            "files": [
+                "config/one.php",
+                "config/two.php"
+            ],
+            "imports": [
+                "config/*.php"
+            ],
+            "tree": [
+                [
+                    "acme_glob",
+                    "ArrayNode"
+                ],
+                [
+                    "acme_glob.own",
+                    "ScalarNode"
+                ],
+                [
+                    "acme_glob.one",
+                    "ScalarNode"
+                ],
+                [
+                    "acme_glob.two",
+                    "ScalarNode"
+                ]
+            ]
+        },
+        {
+            "name": "import_missing",
+            "alias": "acme_missing",
+            "files": [],
+            "imports": [
+                "config/nope.php"
+            ],
+            "error": "Symfony\\Component\\Config\\Exception\\LoaderLoadException: The file \"config/nope.php\" does not exist (in: \"{root}/configuration_import_missing\") in config/nope.php (which is being imported from \"{root}/configuration_import_missing/Subject_import_missing.php\")."
+        }
+    ]
+}

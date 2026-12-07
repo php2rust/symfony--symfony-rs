@@ -68,7 +68,10 @@ crates/config/src/definition/builder/string_node_definition.rs	symfony/config	De
 crates/config/src/definition/builder/tree_builder.rs	symfony/config	Definition/Builder/TreeBuilder.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/builder/validation_builder.rs	symfony/config	Definition/Builder/ValidationBuilder.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/builder/variable_node_definition.rs	symfony/config	Definition/Builder/VariableNodeDefinition.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/definition/configurable_interface.rs	symfony/config	Definition/ConfigurableInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/definition/configuration.rs	symfony/config	Definition/Configuration.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/configuration_interface.rs	symfony/config	Definition/ConfigurationInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/definition/configurator/definition_configurator.rs	symfony/config	Definition/Configurator/DefinitionConfigurator.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/dumper/xml_reference_dumper.rs	symfony/config	Definition/Dumper/XmlReferenceDumper.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/dumper/yaml_reference_dumper.rs	symfony/config	Definition/Dumper/YamlReferenceDumper.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/enum_node.rs	symfony/config	Definition/EnumNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
@@ -82,6 +85,7 @@ crates/config/src/definition/exception.rs	symfony/config	Definition/Exception/In
 crates/config/src/definition/exception.rs	symfony/config	Exception/LogicException.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/float_node.rs	symfony/config	Definition/FloatNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/integer_node.rs	symfony/config	Definition/IntegerNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/definition/loader/definition_file_loader.rs	symfony/config	Definition/Loader/DefinitionFileLoader.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/numeric_node.rs	symfony/config	Definition/NumericNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/processor.rs	symfony/config	Definition/Processor.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/definition/prototyped_array_node.rs	symfony/config	Definition/PrototypedArrayNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
@@ -136,6 +140,7 @@ crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/StringBackedTest
 crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/StringBackedTestEnum2.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/IntegerBackedTestEnum.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/config_cache_test.rs	symfony/config	Tests/ConfigCacheTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/tests/definition_file_loader_test.rs	symfony/config	Tests/Definition/Loader/DefinitionFileLoaderTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/delegating_loader_test.rs	symfony/config	Tests/Loader/DelegatingLoaderTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/directory_resource_test.rs	symfony/config	Tests/Resource/DirectoryResourceTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/enum_node_definition_test.rs	symfony/config	Tests/Definition/Builder/EnumNodeDefinitionTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
