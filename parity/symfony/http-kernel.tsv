@@ -952,49 +952,49 @@ Tests/HttpKernelTest.php	HttpKernelTest::testTerminateWithExceptionThrownByTermi
 Tests/HttpKernelTest.php	HttpKernelTest::testVerifyRequestStackPushPopDuringHandle	ported	crates/http-kernel/tests/http_kernel_test.rs::testVerifyRequestStackPushPopDuringHandle
 Tests/HttpKernelTest.php	HttpKernelTest::testVerifyRequestStackPushPopWithStreamedResponse	ported	crates/http-kernel/tests/http_kernel_test.rs::testVerifyRequestStackPushPopWithStreamedResponse
 Tests/HttpKernelTest.php	HttpKernelTest::testViewEventProvidesControllerArgumentsViaMetadata	ported	crates/http-kernel/tests/http_kernel_test.rs::testViewEventProvidesControllerArgumentsViaMetadata
-Tests/KernelTest.php	KernelTest::testAnonymousKernelGeneratesValidContainerClass	pending	
-Tests/KernelTest.php	KernelTest::testBootInitializesBundlesAndContainer	pending	
-Tests/KernelTest.php	KernelTest::testBootKernelSeveralTimesOnlyInitializesBundlesOnce	pending	
-Tests/KernelTest.php	KernelTest::testBootSetsTheBootedFlagToTrue	pending	
-Tests/KernelTest.php	KernelTest::testBootSetsTheContainerToTheBundles	pending	
-Tests/KernelTest.php	KernelTest::testClassCacheIsNotLoadedByDefault	pending	
-Tests/KernelTest.php	KernelTest::testClassNameValidityGetter	pending	
-Tests/KernelTest.php	KernelTest::testClone	pending	
-Tests/KernelTest.php	KernelTest::testConstructor	pending	
+Tests/KernelTest.php	KernelTest::testAnonymousKernelGeneratesValidContainerClass	n/a: an anonymous class; a Rust kernel subclass is a named type	
+Tests/KernelTest.php	KernelTest::testBootInitializesBundlesAndContainer	ported	crates/http-kernel/tests/kernel_test.rs::testBootInitializesBundlesAndContainer
+Tests/KernelTest.php	KernelTest::testBootKernelSeveralTimesOnlyInitializesBundlesOnce	ported	crates/http-kernel/tests/kernel_test.rs::testBootKernelSeveralTimesOnlyInitializesBundlesOnce
+Tests/KernelTest.php	KernelTest::testBootSetsTheBootedFlagToTrue	ported	crates/http-kernel/tests/kernel_test.rs::testBootSetsTheBootedFlagToTrue
+Tests/KernelTest.php	KernelTest::testBootSetsTheContainerToTheBundles	ported	crates/http-kernel/tests/kernel_test.rs::testBootSetsTheContainerToTheBundles
+Tests/KernelTest.php	KernelTest::testClassCacheIsNotLoadedByDefault	ported	crates/http-kernel/tests/kernel_test.rs::testClassCacheIsNotLoadedByDefault
+Tests/KernelTest.php	KernelTest::testClassNameValidityGetter	ported	crates/http-kernel/tests/kernel_test.rs::testClassNameValidityGetter
+Tests/KernelTest.php	KernelTest::testClone	ported	crates/http-kernel/tests/kernel_test.rs::testClone
+Tests/KernelTest.php	KernelTest::testConstructor	ported	crates/http-kernel/tests/kernel_test.rs::testConstructor
 Tests/KernelTest.php	KernelTest::testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot	pending	
 Tests/KernelTest.php	KernelTest::testContainerBuildLockIsReleasedWhenContainerFailsToBuild	pending	
-Tests/KernelTest.php	KernelTest::testDebugBootSetsShellVerbosity	pending	
-Tests/KernelTest.php	KernelTest::testEmptyEnv	pending	
-Tests/KernelTest.php	KernelTest::testHandleBootsTheKernel	pending	
-Tests/KernelTest.php	KernelTest::testHandleCallsHandleOnHttpKernel	pending	
-Tests/KernelTest.php	KernelTest::testHttpCacheHandlesRequestsAfterKernelBoot	pending	
-Tests/KernelTest.php	KernelTest::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName	pending	
+Tests/KernelTest.php	KernelTest::testDebugBootSetsShellVerbosity	ported	crates/http-kernel/tests/kernel_test.rs::testDebugBootSetsShellVerbosity
+Tests/KernelTest.php	KernelTest::testEmptyEnv	ported	crates/http-kernel/tests/kernel_test.rs::testEmptyEnv
+Tests/KernelTest.php	KernelTest::testHandleBootsTheKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleBootsTheKernel
+Tests/KernelTest.php	KernelTest::testHandleCallsHandleOnHttpKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleCallsHandleOnHttpKernel
+Tests/KernelTest.php	KernelTest::testHttpCacheHandlesRequestsAfterKernelBoot	ported	crates/http-kernel/tests/kernel_test.rs::testHttpCacheHandlesRequestsAfterKernelBoot
+Tests/KernelTest.php	KernelTest::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName	ported	crates/http-kernel/tests/kernel_test.rs::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName
 Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	pending	
 Tests/KernelTest.php	KernelTest::testKernelExtension	pending	
 Tests/KernelTest.php	KernelTest::testKernelPass	pending	
 Tests/KernelTest.php	KernelTest::testKernelReset	pending	
-Tests/KernelTest.php	KernelTest::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel	pending	
-Tests/KernelTest.php	KernelTest::testKernelWithoutBundles	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceOnDirectories	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceReturnsTheFirstThatMatches	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenBundleDoesNotExist	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenNameIsNotValid	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenNameIsUnsafe	pending	
-Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenResourceDoesNotExist	pending	
-Tests/KernelTest.php	KernelTest::testProjectDirExtension	pending	
-Tests/KernelTest.php	KernelTest::testSerialize	pending	
+Tests/KernelTest.php	KernelTest::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel	ported	crates/http-kernel/tests/kernel_test.rs::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel
+Tests/KernelTest.php	KernelTest::testKernelWithoutBundles	ported	crates/http-kernel/tests/kernel_test.rs::testKernelWithoutBundles
+Tests/KernelTest.php	KernelTest::testLocateResourceOnDirectories	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceOnDirectories
+Tests/KernelTest.php	KernelTest::testLocateResourceReturnsTheFirstThatMatches	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceReturnsTheFirstThatMatches
+Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenBundleDoesNotExist	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceThrowsExceptionWhenBundleDoesNotExist
+Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenNameIsNotValid	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceThrowsExceptionWhenNameIsNotValid
+Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenNameIsUnsafe	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceThrowsExceptionWhenNameIsUnsafe
+Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenResourceDoesNotExist	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceThrowsExceptionWhenResourceDoesNotExist
+Tests/KernelTest.php	KernelTest::testProjectDirExtension	ported	crates/http-kernel/tests/kernel_test.rs::testProjectDirExtension
+Tests/KernelTest.php	KernelTest::testSerialize	ported	crates/http-kernel/tests/kernel_test.rs::testSerialize
 Tests/KernelTest.php	KernelTest::testServicesAreNotResetBetweenHttpCacheFragments	pending	
 Tests/KernelTest.php	KernelTest::testServicesResetter	pending	
-Tests/KernelTest.php	KernelTest::testShutdownCallsShutdownOnAllBundles	pending	
-Tests/KernelTest.php	KernelTest::testShutdownGivesNullContainerToAllBundles	pending	
+Tests/KernelTest.php	KernelTest::testShutdownCallsShutdownOnAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownCallsShutdownOnAllBundles
+Tests/KernelTest.php	KernelTest::testShutdownGivesNullContainerToAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownGivesNullContainerToAllBundles
 Tests/KernelTest.php	KernelTest::testSourceDateEpoch	pending	
 Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	pending	
-Tests/KernelTest.php	KernelTest::testTerminateDelegatesTerminationOnlyForTerminableInterface	pending	
-Tests/KernelTest.php	KernelTest::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable	pending	
+Tests/KernelTest.php	KernelTest::testTerminateDelegatesTerminationOnlyForTerminableInterface	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateDelegatesTerminationOnlyForTerminableInterface
+Tests/KernelTest.php	KernelTest::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable
 Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	pending	
-Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	pending	
-Tests/KernelTest.php	KernelTest::testTrustedParameters	pending	
-Tests/KernelTest.php	KernelTest::testWarmup	pending	
+Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateReturnsSilentlyIfKernelIsNotBooted
+Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
+Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
 Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	pending	
 Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	pending	
 Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	pending	
