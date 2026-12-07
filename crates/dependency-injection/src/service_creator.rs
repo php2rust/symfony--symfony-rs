@@ -14,7 +14,9 @@
 //! the emitter generates for a compiled container, so both create the
 //! same objects.
 //!
-//! Upstream: symfony/dependency-injection ContainerBuilder.php
+//! [`ServiceCreator::lazy_proxy`] is `LazyServiceInstantiator`'s proxy.
+//!
+//! Upstream: symfony/dependency-injection ContainerBuilder.php LazyProxy/Instantiator/LazyServiceInstantiator.php
 
 use std::sync::Arc;
 
@@ -176,6 +178,49 @@ impl ServiceCreator {
             ))),
             Err(message) => Err(reflection_error(message)),
         }
+    }
+
+    /// `LazyServiceInstantiator::instantiateProxy()` for service `id` of
+    /// `class`: a lazy proxy whose real instance `initializer` creates on
+    /// first use. The class must exist (`isProxyCandidate()`); the proxy
+    /// has its methods, those of its parents and interfaces, and is an
+    /// instance of all of them.
+    pub fn lazy_proxy(
+        &self,
+        id: &str,
+        class: &str,
+        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+    ) -> Result<Value> {
+        let Some(metadata) = self.classes.class(class) else {
+            return Err(Error::invalid_argument(format!(
+                "Cannot instantiate lazy proxy for service \"{id}\"."
+            )));
+        };
+        let mut methods: Vec<String> = Vec::new();
+        let mut add = |c: &ClassMetadata| {
+            for m in &c.methods {
+                if !methods.iter().any(|n| n.eq_ignore_ascii_case(&m.name)) {
+                    methods.push(m.name.clone());
+                }
+            }
+        };
+        let mut parents = Vec::new();
+        let mut current = Some(metadata.clone());
+        while let Some(c) = current {
+            add(&c);
+            current = c.parent.as_deref().and_then(|p| self.classes.class(p));
+            if let Some(parent) = &current {
+                parents.push(parent.name.clone());
+            }
+        }
+        let interfaces = self.classes.interface_names(&metadata);
+        for interface in &interfaces {
+            if let Some(i) = self.classes.class(interface) {
+                add(&i);
+            }
+        }
+        parents.extend(interfaces);
+        Ok(ServiceObject::lazy(metadata.name.clone(), parents, methods, initializer).into_value())
     }
 
     /// `$factory(...$arguments)`.
@@ -350,5 +395,61 @@ pub fn set_property(service: &Value, name: &str, value: Value) -> Result<()> {
             "Attempt to assign property \"{name}\" on {}",
             service.debug_type()
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::service_object::{initialize_lazy_object, is_uninitialized_lazy_object};
+
+    #[test]
+    fn a_lazy_proxy_needs_a_known_class() {
+        let creator = ServiceCreator::new(Arc::new(ClassRegistry::new()));
+        let e = creator
+            .lazy_proxy("foo", "Missing", || Ok(Value::Null))
+            .unwrap_err();
+        assert_eq!(
+            e.message(),
+            "Cannot instantiate lazy proxy for service \"foo\"."
+        );
+    }
+
+    #[test]
+    fn a_lazy_proxy_has_the_methods_and_parents_of_its_class() {
+        let mut registry = ClassRegistry::new();
+        registry
+            .add_class(ClassMetadata::interface("I").with_method(MethodMetadata::public("fromI")))
+            .add_class(ClassMetadata::class("P").with_method(MethodMetadata::public("fromP")))
+            .add_class(
+                ClassMetadata::class("C")
+                    .with_parent("P")
+                    .with_interfaces(&["I"])
+                    .with_method(MethodMetadata::public("own")),
+            );
+        let creator = ServiceCreator::new(Arc::new(registry));
+        let proxy = creator
+            .lazy_proxy("c", "C", || {
+                Ok(ServiceObject::new("C")
+                    .method("own", |_, _| Ok(Value::Int(1)))
+                    .into_value())
+            })
+            .unwrap();
+        for m in ["own", "fromP", "fromI"] {
+            assert!(method_exists(&proxy, m), "{m}");
+        }
+        let object = crate::object::downcast::<ServiceObject>(&proxy).unwrap();
+        assert!(object.instance_of("P") && object.instance_of("I"));
+        assert!(is_uninitialized_lazy_object(&proxy));
+        assert_eq!(Value::Int(1), call_method(&proxy, "own", &[]).unwrap());
+        assert!(!is_uninitialized_lazy_object(&proxy));
+        assert_eq!(
+            "C",
+            initialize_lazy_object(&proxy)
+                .unwrap()
+                .as_object()
+                .unwrap()
+                .class()
+        );
     }
 }

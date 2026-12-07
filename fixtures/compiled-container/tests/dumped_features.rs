@@ -9,7 +9,9 @@
 use compiled_container_fixture::container;
 use php_value::Value;
 use symfony_dependency_injection::InvalidBehavior;
-use symfony_dependency_injection::service_object::call_method;
+use symfony_dependency_injection::service_object::{
+    call_method, initialize_lazy_object, is_uninitialized_lazy_object,
+};
 
 #[test]
 fn an_env_parameter_is_read_on_first_use() {
@@ -135,5 +137,63 @@ fn a_service_locator_creates_its_services_on_demand() {
     assert_eq!(
         e.to_string(),
         r#"Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException: Service "nope" not found: the container inside "Symfony\Component\DependencyInjection\Argument\ServiceLocator" is a smaller service locator that only knows about the "mailer", "counter", "logger", "clock" and "container" services."#
+    );
+}
+
+#[test]
+fn a_lazy_service_is_a_proxy_created_on_first_use() {
+    let c = container().unwrap();
+    let heavy = c
+        .get(r"App\Heavy", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(c.initialized(r"App\Heavy"), "the proxy is the service");
+    assert!(is_uninitialized_lazy_object(&heavy));
+    assert_eq!(r"App\Heavy", heavy.as_object().unwrap().class());
+
+    // An undefined method fails without creating the instance.
+    let e = call_method(&heavy, "nope", &[]).unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        r"Error: Call to undefined method App\Heavy::nope()"
+    );
+    assert!(is_uninitialized_lazy_object(&heavy));
+
+    assert_eq!(
+        Value::from("heavy"),
+        call_method(&heavy, "name", &[]).unwrap()
+    );
+    assert!(!is_uninitialized_lazy_object(&heavy));
+    let again = c
+        .get(r"App\Heavy", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(again.identical(&heavy));
+    assert_eq!(
+        Some(&Value::from("heavy")),
+        heavy.as_object().unwrap().properties().get(&"name".into())
+    );
+}
+
+#[test]
+fn a_lazy_service_with_a_factory_is_a_proxy_of_its_class() {
+    let c = container().unwrap();
+    let clock = c
+        .get("lazy.clock", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert_eq!(r"App\Clock", clock.as_object().unwrap().class());
+    assert!(is_uninitialized_lazy_object(&clock));
+    let real = initialize_lazy_object(&clock).unwrap();
+    assert!(!real.identical(&clock));
+    assert!(initialize_lazy_object(&clock).unwrap().identical(&real));
+    assert_eq!(
+        Some(&Value::from("Asia/Tokyo")),
+        clock.as_object().unwrap().properties().get(&"zone".into())
+    );
+    let utc = call_method(&clock, "withZone", &[Value::from("UTC")]).unwrap();
+    assert_eq!(
+        Some(&Value::from("UTC")),
+        utc.as_object().unwrap().properties().get(&"zone".into())
     );
 }

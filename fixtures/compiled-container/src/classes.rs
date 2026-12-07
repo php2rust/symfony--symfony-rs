@@ -98,7 +98,7 @@ pub fn register(registry: &mut ClassRegistry) {
             }),
         )
         .add_class(ClassMetadata::class("App\\Counter"))
-        .add_class(ClassMetadata::class("App\\Clock"))
+        .add_class(clock_class())
         .add_class(
             ClassMetadata::class("App\\ClockFactory").with_method(
                 MethodMetadata::public("create")
@@ -107,6 +107,7 @@ pub fn register(registry: &mut ClassRegistry) {
             ),
         )
         .add_class(ClassMetadata::class("App\\OldService"))
+        .add_class(heavy_class())
         .add_class(
             ClassMetadata::class("App\\Greeter").with_constructor(|arguments| {
                 Ok(ServiceObject::new("App\\Greeter")
@@ -155,7 +156,26 @@ pub fn register(registry: &mut ClassRegistry) {
         );
 }
 
-/// `App\Registry`: `$this->locator->get($id)` and `->has($id)`.
+/// `App\Clock`'s class: its methods are what a lazy proxy of it has.
+fn clock_class() -> ClassMetadata {
+    ClassMetadata::class("App\\Clock").with_method(MethodMetadata::public("withZone"))
+}
+
+/// `App\Heavy`: a lazy service, `name()` gives its constructor's argument.
+fn heavy_class() -> ClassMetadata {
+    ClassMetadata::class("App\\Heavy")
+        .with_method(MethodMetadata::public("name"))
+        .with_constructor(|arguments| {
+            Ok(ServiceObject::new("App\\Heavy")
+                .with_property("name", constructor_arg(arguments, 0))
+                .method("name", |this, _| {
+                    Ok(this.property("name").unwrap_or_default())
+                })
+                .into_value())
+        })
+}
+
+/// `App\Registry`:`$this->locator->get($id)` and `->has($id)`.
 fn locator_user(locator: Value) -> Value {
     let has = locator.clone();
     ServiceObject::new("App\\Registry")

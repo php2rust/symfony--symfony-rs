@@ -15,8 +15,9 @@
 //! what `PhpDumper`'s does: a parameter holding `%env()%` is a dynamic
 //! parameter, a service closure a `Closure`, an iterator a
 //! `RewindableGenerator`, a service locator an `Argument\ServiceLocator`
-//! over `getService()`. Closures, generators and locators hold the
-//! container weakly, where PHP's keep it alive.
+//! over `getService()`, a lazy service a lazy proxy. Closures, generators,
+//! locators and proxies hold the container weakly, where PHP's keep it
+//! alive.
 //!
 //! Upstream: none
 
@@ -34,6 +35,7 @@ use crate::{Error, Location};
 
 const CONTAINER_ID: &str = "service_container";
 const TRACKED_FOR_RESET: &str = "container.tracked_for_reset";
+const PROXY_TAG: &str = "proxy";
 const SERVICE_LOCATOR_TAG: &str = "container.service_locator";
 const SERVICE_LOCATOR_CLASS: &str =
     symfony_dependency_injection::service_locator::SERVICE_LOCATOR_CLASS;
@@ -502,19 +504,87 @@ impl Emitter<'_> {
         })
     }
 
-    /// The body of the function creating definition `i`.
-    #[expect(clippy::too_many_lines, reason = "one upstream method")]
-    fn body(&self, i: usize) -> Result<TokenStream, Error> {
+    /// The body of the function of a lazy definition `i`: its proxy
+    /// (`$container->createProxy()`), shared as the service; the real
+    /// instance is created by `real` on first use.
+    fn lazy_body(&self, i: usize, real: &Ident) -> Result<TokenStream, Error> {
         let d = &self.graph.services[i];
-        if d.lazy {
+        if d.tags.iter().any(|t| t == PROXY_TAG) {
             return Err(refuse(
                 d,
                 format!(
-                    "the lazy service \"{}\" is not created by a compiled container yet",
+                    "the lazy service \"{}\" tagged \"{PROXY_TAG}\" is not created by a compiled container yet",
                     d.id
                 ),
             ));
         }
+        if matches!(&d.factory, Some(FactoryDef::Static { class, method }) if class == "Closure" && method == "fromCallable")
+        {
+            return Err(refuse(
+                d,
+                format!(
+                    "the lazy closure service \"{}\" is not created by a compiled container yet",
+                    d.id
+                ),
+            ));
+        }
+        let shown = if d.inline { "" } else { d.id.as_str() };
+        let id = lit(shown);
+        let proxied = lit(if d.inline { d.class.as_str() } else { shown });
+        let class = lit(&self.class_name(&d.class, d)?);
+        let deprecation = self.deprecation(d, shown);
+        let (registry, store_fn) = Self::registry(d);
+        let named_shared = !d.inline && d.shared;
+        let already = named_shared.then(|| {
+            quote! {
+                if let Some(service) = c.#registry(#id) {
+                    return Ok(service);
+                }
+            }
+        });
+        let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
+        let create = deferred(&quote! { #real(c, rt) });
+        Ok(quote! {
+            #deprecation
+            #already
+            let instance = {
+                let w = c.downgrade();
+                let rt2 = rt.clone();
+                rt.lazy_proxy(#proxied, #class, move || {
+                    let rt = rt2;
+                    #create
+                })?
+            };
+            #store
+            Ok(instance)
+        })
+    }
+
+    /// `trigger_deprecation()` of a deprecated definition.
+    fn deprecation(&self, d: &Definition, shown: &str) -> Option<TokenStream> {
+        let _ = self;
+        d.deprecation.as_ref().map(|dep| {
+            let package = bytes(&dep.package);
+            let version = bytes(&dep.version);
+            let message = bytes(&dep.message.replace("%service_id%", shown));
+            quote! { trigger_deprecation(#package, #version, #message); }
+        })
+    }
+
+    /// The registry of a definition and the function storing into it.
+    fn registry(d: &Definition) -> (TokenStream, TokenStream) {
+        if d.public {
+            (quote! { shared_service }, quote! { store_service })
+        } else {
+            (quote! { private_service }, quote! { store_private })
+        }
+    }
+
+    /// The body of the function creating definition `i`; for a lazy
+    /// definition, of the one creating its real instance, which the
+    /// proxy already shares.
+    fn body(&self, i: usize) -> Result<TokenStream, Error> {
+        let d = &self.graph.services[i];
         if d.tags.iter().any(|t| t == TRACKED_FOR_RESET) {
             return Err(refuse(
                 d,
@@ -527,12 +597,7 @@ impl Emitter<'_> {
         let shown = if d.inline { "" } else { d.id.as_str() };
         let id = lit(shown);
         let deprecated = d.deprecation.is_some();
-        let deprecation = d.deprecation.as_ref().map(|dep| {
-            let package = bytes(&dep.package);
-            let version = bytes(&dep.version);
-            let message = bytes(&dep.message.replace("%service_id%", shown));
-            quote! { trigger_deprecation(#package, #version, #message); }
-        });
+        let deprecation = self.deprecation(d, shown);
 
         let arguments = d
             .arguments
@@ -540,17 +605,8 @@ impl Emitter<'_> {
             .map(|a| self.argument(a, d))
             .collect::<Result<Vec<_>, Error>>()?;
 
-        let registry = if d.public {
-            quote! { shared_service }
-        } else {
-            quote! { private_service }
-        };
-        let store_fn = if d.public {
-            quote! { store_service }
-        } else {
-            quote! { store_private }
-        };
-        let named_shared = !d.inline && d.shared;
+        let (registry, store_fn) = Self::registry(d);
+        let named_shared = !d.inline && d.shared && !d.lazy;
         let already = named_shared.then(|| {
             quote! {
                 if let Some(service) = c.#registry(#id) {
@@ -751,9 +807,23 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             let f = &e.function[i];
             located.push(quote! { #name => #f(c, rt)? });
         }
-        let body = e.body(i)?;
         let f = &e.function[i];
         let doc = format!(" `{}` ({})", d.id, d.class);
+        let body = if d.lazy {
+            let real = Ident::new(&format!("service_{i}_real"), Span::call_site());
+            let real_body = e.body(i)?;
+            let real_doc = format!(" The real instance of the lazy `{}` ({})", d.id, d.class);
+            functions.push(quote! {
+                #[doc = #real_doc]
+                #[allow(unused_variables, reason = "a service may need neither the container nor the creator")]
+                fn #real(c: &Container, rt: &ServiceCreator) -> Result<Value> {
+                    #real_body
+                }
+            });
+            e.lazy_body(i, &real)?
+        } else {
+            e.body(i)?
+        };
         functions.push(quote! {
             #[doc = #doc]
             #[allow(unused_variables, reason = "a service may need neither the container nor the creator")]
