@@ -38,11 +38,18 @@ assert!(event.is_propagation_stopped());
 | `ImmutableEventDispatcher` delegates reads and refuses changes with `Unmodifiable event dispatchers must not be modified.` | `ImmutableEventDispatcher.php` | ImmutableEventDispatcherTest (7) |
 | Feature `debug`: `TraceableEventDispatcher` wraps each listener during a dispatch and unwraps it after; called / not-called listeners (counted, per request), orphaned events, reset (also mid-dispatch), nested and re-entrant dispatches, priorities while dispatching, `section` / `event_listener` Stopwatch events, PSR-3 debug messages | `Debug/TraceableEventDispatcher.php` | TraceableEventDispatcherTest (34) |
 | Feature `debug`: `WrappedListener` names listeners (`Class::method`, `closure`, `Class::__invoke`, a DI-named lazy factory), records calls and stopped propagation, stops its Stopwatch event when the listener fails | `Debug/WrappedListener.php` | WrappedListenerTest (2) |
+| Feature `dependency-injection`: `RegisterListenersPass` adds an `addListener()` call to the dispatcher's definition for each `kernel.event_listener` tag and each subscribed event of a `kernel.event_subscriber` service; event from the tag or from the method's first parameter type (named or union, `Event` and built-in types left out), method from the tag, from the event name (`on` + camel case) or `__invoke`, event aliases, the `dispatcher` attribute, hot-path and no-preload tags; upstream's messages for abstract services, missing classes, non-subscribers and missing methods | `DependencyInjection/RegisterListenersPass.php` | RegisterListenersPassTest (24 of 26); 19 oracle cases |
+| Feature `dependency-injection`: subscriber arrays as `EventDispatcher::addSubscriber()` reads them (`'m'`, `['m', $priority]`, `[['m1', $p], ['m2']]`, string listeners), the `int` priority coerced as PHP's coercive mode does or a `TypeError` | `DependencyInjection/RegisterListenersPass.php` (`ExtractingEventDispatcher`) | Oracle cases |
+| Feature `dependency-injection`: `AddEventAliasesPass` merges the aliases (`array_merge`) and the hot-path / no-preload lists (`array_values(array_unique(array_merge()))`) into the container parameters | `DependencyInjection/AddEventAliasesPass.php` | RegisterListenersPassTest; oracle cases |
+| Feature `dependency-injection`: `#[AsEventListener]` built from its attribute arguments (positional or named, coerced), `get_object_vars()` as `to_vars()` | `Attribute/AsEventListener.php` | Tagged-listener tests |
 
 Oracle vectors: `scripts/record.sh event-dispatcher` runs
 `oracle/recorders/event_dispatcher_edges.php` on PHP 8.4.27 and writes
 `tests/data/edges.txt`; the tests after the upstream ones in
-`tests/event_dispatcher.rs` pin each line.
+`tests/event_dispatcher.rs` pin each line. `scripts/record.sh
+event-dispatcher-di` runs `oracle/recorders/event_dispatcher_di.php` and
+writes `tests/data/di_passes.json`, which
+`tests/register_listeners_pass_vectors.rs` replays.
 
 ## Rust shape
 
@@ -89,7 +96,20 @@ it, `symfony-stopwatch` and `psr-log` come in.
 - `getInfo()`'s `stub` is the string `pretty()`: VarDumper's `ClassStub` is
   not ported. `__call()` proxying is not ported.
 
+## DependencyInjection namespace (feature `dependency-injection`)
+
+The passes work on symfony-dependency-injection's `ContainerBuilder`,
+which runs no PHP: a class is its class metadata.
+
+- A subscriber's static `getSubscribedEvents()` is the method's Rust
+  implementation in the class metadata, else its recorded return value;
+  a subscriber class with neither is refused with a `LogicException`.
+- A `TypeError` for a priority that is not an `int` has PHP's message
+  without the "called in" suffix.
+- `setHotPathEvents()` and `setNoPreloadEvents()` take a `PhpArray` and
+  trigger their 8.1 deprecations.
+
 ## Not ported yet
-- `DependencyInjection/RegisterListenersPass.php`, `AddEventAliasesPass.php`
-  and `Attribute/AsEventListener.php` (26 tests): container compilation, M3.
+- RegisterListenersPassTest's two decorator tests (they build the container
+  with DependencyInjection's `ServicesBundle`, not ported yet).
 - String callables (`'var_dump'`, `['Class', 'staticMethod']`).

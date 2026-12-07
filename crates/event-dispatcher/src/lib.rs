@@ -1,7 +1,9 @@
 //! Port of the symfony/event-dispatcher component: `EventDispatcher`,
 //! `GenericEvent`, `ImmutableEventDispatcher`, the two interfaces, the
 //! `CompiledEventDispatcher` listener seam and, with
-//! the `debug` feature, the Debug namespace. See README.md for the
+//! the `debug` feature, the Debug namespace; with the
+//! `dependency-injection` feature, the `DependencyInjection` namespace and
+//! the `AsEventListener` attribute. See README.md for the
 //! contract and what is not ported yet.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,9 +16,13 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+#[cfg(feature = "dependency-injection")]
+pub mod attribute;
 mod compiled_event_dispatcher;
 #[cfg(feature = "debug")]
 pub mod debug;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 mod event_dispatcher;
 mod generic_event;
 mod immutable_event_dispatcher;

@@ -646,8 +646,11 @@ crates/dotenv/tests/dotenv_dump_command.rs	symfony/dotenv	Tests/Command/DotenvDu
 crates/dotenv/tests/dotenv_test.rs	symfony/dotenv	Tests/DotenvTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
 crates/event-dispatcher-contracts/src/lib.rs	symfony/event-dispatcher-contracts	Event.php	c7de7a00ffb67842132da02ea92988a39ccd9f4e
 crates/event-dispatcher-contracts/src/lib.rs	symfony/event-dispatcher-contracts	EventDispatcherInterface.php	c7de7a00ffb67842132da02ea92988a39ccd9f4e
+crates/event-dispatcher/src/attribute/as_event_listener.rs	symfony/event-dispatcher	Attribute/AsEventListener.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/src/debug/traceable_event_dispatcher.rs	symfony/event-dispatcher	Debug/TraceableEventDispatcher.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/src/debug/wrapped_listener.rs	symfony/event-dispatcher	Debug/WrappedListener.php	7458da64220376b2e0dc2d8451bf43382c1ad297
+crates/event-dispatcher/src/dependency_injection/add_event_aliases_pass.rs	symfony/event-dispatcher	DependencyInjection/AddEventAliasesPass.php	7458da64220376b2e0dc2d8451bf43382c1ad297
+crates/event-dispatcher/src/dependency_injection/register_listeners_pass.rs	symfony/event-dispatcher	DependencyInjection/RegisterListenersPass.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/src/event_dispatcher.rs	symfony/event-dispatcher	EventDispatcher.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/src/generic_event.rs	symfony/event-dispatcher	GenericEvent.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/src/immutable_event_dispatcher.rs	symfony/event-dispatcher	ImmutableEventDispatcher.php	7458da64220376b2e0dc2d8451bf43382c1ad297
@@ -658,6 +661,7 @@ crates/event-dispatcher/tests/event_dispatcher.rs	symfony/event-dispatcher	Tests
 crates/event-dispatcher/tests/event_dispatcher.rs	symfony/event-dispatcher	Tests/ChildEventDispatcherTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/tests/generic_event.rs	symfony/event-dispatcher	Tests/GenericEventTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/tests/immutable_event_dispatcher.rs	symfony/event-dispatcher	Tests/ImmutableEventDispatcherTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
+crates/event-dispatcher/tests/register_listeners_pass.rs	symfony/event-dispatcher	Tests/DependencyInjection/RegisterListenersPassTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/tests/traceable_event_dispatcher.rs	symfony/event-dispatcher	Tests/Debug/TraceableEventDispatcherTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/event-dispatcher/tests/wrapped_listener.rs	symfony/event-dispatcher	Tests/Debug/WrappedListenerTest.php	7458da64220376b2e0dc2d8451bf43382c1ad297
 crates/expression-language/src/compiler.rs	symfony/expression-language	Compiler.php	9c2729bca940d84938dc0b435d037e4844f237c9
