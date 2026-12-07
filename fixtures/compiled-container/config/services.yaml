@@ -82,3 +82,16 @@ services:
                 logger: '@App\Logger'
                 clock: '@!App\Clock'
                 container: '@service_container'
+
+    # Lazy services: a proxy, created on first use.
+    App\Heavy:
+        public: true
+        lazy: true
+        arguments: ['heavy']
+
+    lazy.clock:
+        class: App\Clock
+        public: true
+        lazy: true
+        factory: ['App\ClockFactory', 'create']
+        arguments: ['Asia/Tokyo']
