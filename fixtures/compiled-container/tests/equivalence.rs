@@ -146,6 +146,11 @@ fn the_parameters_are_the_compiled_ones() {
     let compiled = container().unwrap();
     for (name, value) in builder.get_parameter_bag().all().iter() {
         let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+        if name == "app.name" {
+            // An env parameter: the builder keeps its placeholder, the
+            // compiled container reads it (tests/dumped_features.rs).
+            continue;
+        }
         assert_eq!(
             Some(value.clone()),
             compiled.get_parameter(&name).ok(),

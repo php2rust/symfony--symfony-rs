@@ -4,6 +4,7 @@ parameters:
     mailer.from: 'noreply@example.com'
     mailer.transport_class: App\Transport
     discount: '10%%'
+    app.name: '%env(CARGO_PKG_NAME)%'
 
 services:
     # Set by the kernel when it boots.
@@ -56,3 +57,17 @@ services:
             package: app/fixture
             version: '1.2'
             message: 'The "%service_id%" service is deprecated.'
+
+    # What ContainerBuilder::get() does not create (the compiled container
+    # does, as PhpDumper's): env parameters, service closures, iterators.
+    App\Greeter:
+        public: true
+        arguments: ['%app.name%', 'Hello %env(CARGO_PKG_NAME)%!']
+
+    App\MailerUser:
+        public: true
+        arguments: [!service_closure '@App\Mailer', !service_closure '@?missing']
+
+    App\Chain:
+        public: true
+        arguments: [!iterator {first: '@App\Mailer', missing: '@?missing', clock: '@!App\Clock'}]
