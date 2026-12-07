@@ -13,6 +13,7 @@
 #   scripts/record.sh second-app-w1 oracle/apps/easyadmin-demo/w1.json (second app, W1)
 #   scripts/record.sh converter-fixture oracle/apps/converter-fixture/responses.json (M1-D fixture)
 #   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
+#   scripts/record.sh event-dispatcher-di crates/event-dispatcher/tests/data/di_passes.json (RegisterListenersPass, AddEventAliasesPass)
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
@@ -210,6 +211,16 @@ event_dispatcher() {
     oracle oracle/recorders/event_dispatcher_edges.php > "$tmp"
     mv "$tmp" "$out"
     echo "$(wc -l < "$out") EventDispatcher lines written to $out"
+}
+
+event_dispatcher_di() {
+    local out=crates/event-dispatcher/tests/data/di_passes.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/event_dispatcher_di.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "RegisterListenersPass vectors written to $out"
 }
 
 stopwatch() {
@@ -966,6 +977,7 @@ case "${1:-}" in
     converter-fixture) converter_fixture ;;
     di-trial) di_trial ;;
     event-dispatcher) event_dispatcher ;;
+    event-dispatcher-di) event_dispatcher_di ;;
     stopwatch) stopwatch ;;
     clock) clock ;;
     cache) cache ;;
