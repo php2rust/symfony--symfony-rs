@@ -11,6 +11,7 @@ pub mod ci;
 pub mod color;
 pub mod command;
 pub mod completion;
+pub mod console_events;
 pub mod env;
 pub mod exception;
 pub mod formatter;
