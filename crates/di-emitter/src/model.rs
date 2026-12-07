@@ -115,9 +115,20 @@ pub struct Definition {
     pub calls: Vec<CallDef>,
     pub properties: Vec<(String, ArgDef)>,
     pub configurator: Option<FactoryDef>,
+    /// `<deprecated package version>message</deprecated>`: the message
+    /// keeps its `%service_id%`.
+    pub deprecation: Option<DeprecationDef>,
     /// Tag names, once per tag (attributes are not read: the emitter
     /// uses names only).
     pub tags: Vec<String>,
+}
+
+/// A service's deprecation (`Definition::getDeprecation('%service_id%')`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeprecationDef {
+    pub package: String,
+    pub version: String,
+    pub message: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]

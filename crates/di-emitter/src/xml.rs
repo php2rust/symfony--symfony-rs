@@ -11,8 +11,8 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::XmlUtils;
 
 use crate::model::{
-    Alias, ArgDef, CallDef, Definition, DumperParameters, FactoryDef, Graph, OnInvalid, Origin,
-    Parameters, string_arg, unescape,
+    Alias, ArgDef, CallDef, Definition, DeprecationDef, DumperParameters, FactoryDef, Graph,
+    OnInvalid, Origin, Parameters, string_arg, unescape,
 };
 use crate::{Error, Location};
 
@@ -379,6 +379,7 @@ impl Reader<'_> {
             calls: Vec::new(),
             properties: Vec::new(),
             configurator: None,
+            deprecation: None,
             tags: Vec::new(),
         };
         if doc.has_attribute(s, "constructor") {
@@ -415,9 +416,14 @@ impl Reader<'_> {
                 Some("factory") => def.factory = Some(self.factory(c, &class)?),
                 Some("configurator") => def.configurator = Some(self.factory(c, &class)?),
                 Some("tag") => def.tags.push(self.tag_name(c)),
-                // A deprecation notice for users of the id; it changes
-                // nothing in how the service is built.
-                Some("deprecated") => {}
+                // Triggered when the service is created.
+                Some("deprecated") => {
+                    def.deprecation = Some(DeprecationDef {
+                        package: doc.get_attribute(c, "package").to_owned(),
+                        version: doc.get_attribute(c, "version").to_owned(),
+                        message: doc.text_content(c),
+                    });
+                }
                 _ => {
                     return Err(refuse(
                         doc,
