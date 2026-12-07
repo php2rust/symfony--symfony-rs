@@ -17,6 +17,10 @@ path = "tests/main.rs"
 axum = "0.8.9"
 php-value = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
+# Bundles and their extensions (Bundle/, DependencyInjection/).
+symfony-config = { path = "../config" }
+symfony-console = { package = "php2rust-symfony-console", path = "../console" }
+symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-http-foundation = { path = "../http-foundation" }
 psr-container = { workspace = true }
