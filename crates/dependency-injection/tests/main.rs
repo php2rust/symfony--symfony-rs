@@ -16,6 +16,7 @@ mod loader_support;
 mod support;
 
 mod abstract_configurator_test;
+mod abstract_extension_test;
 mod abstract_recursive_pass_test;
 mod add_behavior_describing_tags_pass_test;
 mod alias_deprecated_public_services_pass_test;
@@ -66,6 +67,7 @@ mod parameter_test;
 mod pass_config_test;
 mod php_file_loader_test;
 mod priority_tagged_service_trait_test;
+mod recorded_abstract_extension;
 mod reference_test;
 mod register_autoconfigure_attributes_pass_test;
 mod register_env_var_processors_pass_test;
