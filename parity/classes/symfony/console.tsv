@@ -55,10 +55,10 @@ ConsoleEvents.php	ConsoleEvents	21	pending
 Cursor.php	Cursor	96	pending	
 DataCollector/CommandDataCollector.php	CommandDataCollector	167	pending	
 Debug/CliRequest.php	CliRequest	43	pending	
-DependencyInjection/AddConsoleCommandPass.php	AddConsoleCommandPass	171	pending	
-DependencyInjection/ConsoleArgumentValueResolverPass.php	ConsoleArgumentValueResolverPass	46	pending	
+DependencyInjection/AddConsoleCommandPass.php	AddConsoleCommandPass	171	ported	crates/console-dependency-injection/src/dependency_injection/add_console_command_pass.rs
+DependencyInjection/ConsoleArgumentValueResolverPass.php	ConsoleArgumentValueResolverPass	46	ported	crates/console-dependency-injection/src/dependency_injection/console_argument_value_resolver_pass.rs
 DependencyInjection/RegisterCommandArgumentLocatorsPass.php	RegisterCommandArgumentLocatorsPass	140	pending	
-DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php	RemoveEmptyCommandArgumentLocatorsPass	34	pending	
+DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php	RemoveEmptyCommandArgumentLocatorsPass	34	ported	crates/console-dependency-injection/src/dependency_injection/remove_empty_command_argument_locators_pass.rs
 Descriptor/ApplicationDescription.php	ApplicationDescription	85	pending	
 Descriptor/Descriptor.php	Descriptor	33	pending	
 Descriptor/DescriptorInterface.php	DescriptorInterface	6	pending	

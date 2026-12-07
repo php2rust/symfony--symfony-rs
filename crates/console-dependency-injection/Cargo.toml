@@ -1,0 +1,28 @@
+[package]
+name = "symfony-console-dependency-injection"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/console's DependencyInjection namespace (the compiler passes that register commands and argument value resolvers)"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+symfony-console = { workspace = true }
+symfony-dependency-injection = { path = "../dependency-injection" }
+php-value = { workspace = true }
+
+[dev-dependencies]
+# PHPUnit's assertEquals() for the pass tests.
+php-value = { workspace = true, features = ["vectors"] }
+# Reading the oracle's vectors (tests/data/di_passes.json).
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

@@ -1,0 +1,219 @@
+//! symfony/console's `DependencyInjection` namespace: the compiler passes that register
+//! console commands and argument value resolvers on a container, and
+//! [`register_classes`], what PHP's autoloader knows of this package's
+//! classes, for a container's class registry.
+//!
+//! The passes work on symfony-dependency-injection's `ContainerBuilder`,
+//! which runs no PHP: a class is its class metadata, and
+//! `#[AsCommand]` is read from the metadata's attribute arguments
+//! ([`as_command_from_attribute`]).
+//!
+//! It is a crate of its own, not a feature of symfony-console as upstream
+//! ships it: symfony-dependency-injection depends on symfony-config, which
+//! depends on symfony-yaml, whose `lint:yaml` command depends on
+//! symfony-console, and Cargo refuses that cycle even through optional
+//! dependencies.
+//!
+//! Upstream: none
+
+#![forbid(unsafe_code)]
+
+pub mod dependency_injection;
+
+pub use dependency_injection::{
+    AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass,
+};
+use php_value::array::Key;
+use php_value::object::GenericObject;
+use php_value::{PhpArray, Value};
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassMetadata, ClassRegistry,
+};
+use symfony_dependency_injection::compiler::Pass;
+use symfony_dependency_injection::{Error, ErrorKind, Result};
+
+/// `Command::class`.
+pub const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
+/// `AsCommand::class`.
+pub const AS_COMMAND: &str = "Symfony\\Component\\Console\\Attribute\\AsCommand";
+const COMPILER_PASS_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+
+/// `#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]`.
+const AS_COMMAND_TARGETS: i64 = 1 | 4;
+
+/// Declares to `registry` this package's classes that a container build
+/// uses, as PHP's autoloader finds them: `Command`, the compiler passes
+/// (whose constructors give the pass, for `new $class()`) and
+/// `#[AsCommand]` (whose constructor gives the attribute object).
+pub fn register_classes(registry: &mut ClassRegistry) {
+    registry.add_class(ClassMetadata::class(COMMAND));
+    if registry.class(COMPILER_PASS_INTERFACE).is_none() {
+        registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
+    }
+    registry.add_class(
+        ClassMetadata::class(AddConsoleCommandPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|_| Ok(Pass::new(AddConsoleCommandPass::new()).to_value())),
+    );
+    registry.add_class(
+        ClassMetadata::class(ConsoleArgumentValueResolverPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(
+                |_| Ok(Pass::new(ConsoleArgumentValueResolverPass::new()).to_value()),
+            ),
+    );
+    registry.add_class(
+        ClassMetadata::class(RemoveEmptyCommandArgumentLocatorsPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|_| {
+                Ok(Pass::new(RemoveEmptyCommandArgumentLocatorsPass::new()).to_value())
+            }),
+    );
+    let mut attribute = ClassMetadata::class(AS_COMMAND).with_constructor(|arguments| {
+        let attribute = as_command_from_attribute(&AttributeMetadata {
+            class: AS_COMMAND.to_string(),
+            arguments: arguments.clone(),
+        })?;
+        let mut vars = PhpArray::new();
+        vars.insert("name", Value::from(attribute.name.as_str()));
+        vars.insert("description", optional(attribute.description.as_deref()));
+        vars.insert("help", optional(attribute.help.as_deref()));
+        vars.insert(
+            "usages",
+            Value::Array(PhpArray::list(
+                attribute.usages.iter().map(|u| Value::from(u.as_str())),
+            )),
+        );
+        Ok(Value::new_object(GenericObject::new(AS_COMMAND, vars)))
+    });
+    attribute.attributes = vec![AttributeMetadata {
+        class: "Attribute".to_string(),
+        arguments: PhpArray::list([Value::Int(AS_COMMAND_TARGETS)]),
+    }];
+    registry.add_class(attribute);
+}
+
+fn optional(value: Option<&str>) -> Value {
+    value.map_or(Value::Null, Value::from)
+}
+
+fn type_error(message: String) -> Error {
+    Error::new(ErrorKind::Other("TypeError".to_string()), message)
+}
+
+/// The constructor's parameters: name, position, and whether `null` is
+/// accepted.
+const PARAMETERS: [(&str, &str); 6] = [
+    ("name", "string"),
+    ("description", "?string"),
+    ("aliases", "array"),
+    ("hidden", "bool"),
+    ("help", "?string"),
+    ("usages", "array"),
+];
+
+/// `$reflectionAttribute->newInstance()` of `#[AsCommand(...)]`: the
+/// arguments positional or named, `string` and `bool` parameters coerced
+/// as PHP's coercive mode does for scalars, anything else a `TypeError`.
+pub fn as_command_from_attribute(attribute: &AttributeMetadata) -> Result<AsCommand> {
+    let mut values: [Option<Value>; 6] = Default::default();
+    for (key, value) in attribute.arguments.iter() {
+        let position = match key {
+            Key::Int(i) => usize::try_from(*i).ok().filter(|i| *i < PARAMETERS.len()),
+            Key::Str(s) => PARAMETERS
+                .iter()
+                .position(|(name, _)| name.as_bytes() == s.as_bytes()),
+        };
+        let Some(position) = position else {
+            return Err(Error::new(
+                ErrorKind::Other("Error".to_string()),
+                match key {
+                    Key::Str(s) => format!("Unknown named parameter ${}", s.to_string_lossy()),
+                    Key::Int(_) => {
+                        format!("Too many arguments to function {AS_COMMAND}::__construct()")
+                    }
+                },
+            ));
+        };
+        values[position] = Some(value.clone());
+    }
+    let argument_error = |position: usize, value: &Value| {
+        let (name, type_) = PARAMETERS[position];
+        type_error(format!(
+            "{AS_COMMAND}::__construct(): Argument #{} (${name}) must be of type {type_}, {} given",
+            position + 1,
+            value.value_name()
+        ))
+    };
+    let string = |position: usize| -> Result<Option<String>> {
+        match &values[position] {
+            None | Some(Value::Null) if position != 0 => Ok(None),
+            None => Err(Error::new(
+                ErrorKind::Other("ArgumentCountError".to_string()),
+                format!(
+                    "Too few arguments to function {AS_COMMAND}::__construct(), 0 passed and at least 1 expected"
+                ),
+            )),
+            Some(v @ (Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_))) => {
+                Ok(v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
+            }
+            Some(v) => Err(argument_error(position, v)),
+        }
+    };
+    let list = |position: usize| -> Result<Vec<String>> {
+        match &values[position] {
+            None => Ok(Vec::new()),
+            Some(Value::Array(a)) => Ok(a
+                .values()
+                .map(|v| {
+                    v.to_php_string()
+                        .map_or_default(|s| s.to_string_lossy().into_owned())
+                })
+                .collect()),
+            Some(v) => Err(argument_error(position, v)),
+        }
+    };
+    let name = string(0)?.unwrap_or_default();
+    let description = string(1)?;
+    let aliases = list(2)?;
+    let hidden = match &values[3] {
+        None => false,
+        Some(v @ (Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_))) => {
+            v.is_truthy()
+        }
+        Some(v) => return Err(argument_error(3, v)),
+    };
+    let help = string(4)?;
+    let usages = list(5)?;
+    let aliases: Vec<&str> = aliases.iter().map(String::as_str).collect();
+    let usages: Vec<&str> = usages.iter().map(String::as_str).collect();
+    Ok(AsCommand::with(
+        &name,
+        description.as_deref(),
+        &aliases,
+        hidden,
+        help.as_deref(),
+        &usages,
+    ))
+}
+
+/// `$value ?? null` read from an array: `None` for a missing or null
+/// entry.
+fn offset(array: &PhpArray, key: &str) -> Option<Value> {
+    array
+        .get(&Key::from(key))
+        .filter(|v| !matches!(v, Value::Null))
+        .cloned()
+}
+
+/// `(string) $value` of a reference or a string.
+fn id_of(value: &Value) -> String {
+    if let Some(reference) = symfony_dependency_injection::Reference::from_value(value) {
+        return reference.id().to_string();
+    }
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}

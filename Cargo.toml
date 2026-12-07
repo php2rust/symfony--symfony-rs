@@ -8,6 +8,7 @@ members = [
     "crates/clock",
     "crates/string",
     "crates/console",
+    "crates/console-dependency-injection",
     "crates/deprecation-contracts",
     "crates/yaml",
     "crates/dotenv",

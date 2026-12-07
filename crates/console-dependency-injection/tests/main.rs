@@ -1,0 +1,16 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+mod add_console_command_pass;
+mod console_argument_value_resolver_pass;
+mod di_passes_vectors;
+mod remove_empty_command_argument_locators_pass;

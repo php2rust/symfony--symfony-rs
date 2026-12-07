@@ -28,6 +28,8 @@
 #   scripts/record.sh config-definition-loader crates/config/tests/data/definition_loader.json
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
+#   scripts/record.sh di-hash crates/dependency-injection/tests/data/hash.json
+#   scripts/record.sh console-di crates/console/tests/data/di_passes.json
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -900,6 +902,26 @@ di_kernel_bundle() {
     echo "Kernel bundle vectors written to $out"
 }
 
+di_hash() {
+    local out=crates/dependency-injection/tests/data/hash.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_hash.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "ContainerBuilder::hash() vectors written to $out"
+}
+
+console_di() {
+    local out=crates/console/tests/data/di_passes.json tmp
+    mkdir -p oracle/out crates/console/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/console_di.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "console DI pass vectors written to $out"
+}
+
 di_services_bundle() {
     local out=crates/dependency-injection/tests/data/services_bundle.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -1004,6 +1026,8 @@ case "${1:-}" in
     di-abstract-extension) di_abstract_extension ;;
     di-kernel-bundle) di_kernel_bundle ;;
     di-services-bundle) di_services_bundle ;;
+    console-di) console_di ;;
+    di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
     translation-xliff) translation_xliff ;;
