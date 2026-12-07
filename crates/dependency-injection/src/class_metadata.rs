@@ -257,6 +257,9 @@ pub struct ClassMetadata {
     /// instance. A class that declares no `__construct()` needs none (its
     /// instance has the class's public property defaults).
     pub constructor: Option<Implementation>,
+    /// The constants it declares, in order (`getReflectionConstants()`
+    /// of the class itself), with their values.
+    pub constants: Vec<(String, Value)>,
 }
 
 impl ClassMetadata {
@@ -314,6 +317,13 @@ impl ClassMetadata {
         f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
     ) -> Self {
         self.constructor = Some(Implementation::new(f));
+        self
+    }
+
+    /// The same class, declaring the constant `name`.
+    #[must_use]
+    pub fn with_constant(mut self, name: &str, value: Value) -> Self {
+        self.constants.push((name.to_string(), value));
         self
     }
 
@@ -563,6 +573,31 @@ impl ClassRegistry {
             }
         }
         names
+    }
+
+    /// `getConstants()`: the constants the class declares, then those of
+    /// its parents, then those of its interfaces, each name once (the
+    /// first declaration wins, as a redeclaration overrides).
+    pub fn constants(&self, class: &ClassMetadata) -> Vec<(String, Value)> {
+        let mut constants: Vec<(String, Value)> = Vec::new();
+        let mut add = |c: &ClassMetadata| {
+            for (name, value) in &c.constants {
+                if !constants.iter().any(|(n, _)| n == name) {
+                    constants.push((name.clone(), value.clone()));
+                }
+            }
+        };
+        let mut current = Some(Arc::new(class.clone()));
+        while let Some(c) = current {
+            add(&c);
+            current = c.parent.as_deref().and_then(|p| self.class(p));
+        }
+        for interface in self.interface_names(class) {
+            if let Some(i) = self.class(&interface) {
+                add(&i);
+            }
+        }
+        constants
     }
 
     /// `is_a($class, $parent, true)`: the same class, a subclass, or an
