@@ -1,0 +1,52 @@
+[
+    {
+        "name": "empty_definition",
+        "serialized": "O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":0:{}",
+        "hash": "2YE5nnI"
+    },
+    {
+        "name": "locator",
+        "serialized": "O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":4:{s:5:\"class\";s:52:\"Symfony\\Component\\DependencyInjection\\ServiceLocator\";s:4:\"tags\";a:1:{s:25:\"container.service_locator\";a:1:{i:0;a:0:{}}}s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{i:0;a:0:{}}}",
+        "hash": "dpiLQ5O"
+    },
+    {
+        "name": "locator_with_refs",
+        "serialized": "O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":4:{s:5:\"class\";s:52:\"Symfony\\Component\\DependencyInjection\\ServiceLocator\";s:4:\"tags\";a:1:{s:25:\"container.service_locator\";a:1:{i:0;a:0:{}}}s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{i:0;a:2:{s:1:\"a\";O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceClosureArgument\":1:{s:6:\"values\";a:1:{i:0;O:52:\"Symfony\\Component\\DependencyInjection\\TypedReference\":4:{s:2:\"id\";s:1:\"a\";s:4:\"name\";N;s:4:\"type\";s:1:\"A\";s:10:\"attributes\";a:0:{}}}}s:1:\"b\";O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceClosureArgument\":1:{s:6:\"values\";a:1:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:7:\".b.lazy\";}}}}}}",
+        "hash": "IK8KMEb"
+    },
+    {
+        "name": "full_definition",
+        "serialized": "O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":19:{s:5:\"class\";s:3:\"Foo\";s:4:\"file\";s:6:\"/f.php\";s:7:\"factory\";a:2:{i:0;s:3:\"Foo\";i:1;s:6:\"create\";}s:6:\"shared\";b:0;s:11:\"deprecation\";a:3:{s:7:\"package\";s:1:\"p\";s:7:\"version\";s:3:\"1.0\";s:7:\"message\";s:17:\"gone %service_id%\";}s:10:\"properties\";a:1:{s:1:\"p\";i:1;}s:5:\"calls\";a:1:{i:0;a:2:{i:0;s:4:\"setX\";i:1;a:1:{i:0;O:52:\"Symfony\\Component\\DependencyInjection\\TypedReference\":5:{s:2:\"id\";s:1:\"x\";s:15:\"invalidBehavior\";i:2;s:4:\"name\";N;s:4:\"type\";s:1:\"X\";s:10:\"attributes\";a:0:{}}}}}s:14:\"autoconfigured\";b:1;s:12:\"configurator\";a:2:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:3:\"cfg\";}i:1;s:9:\"configure\";}s:4:\"tags\";a:1:{s:1:\"t\";a:1:{i:0;a:1:{s:1:\"a\";i:1;}}}s:6:\"public\";b:1;s:9:\"synthetic\";b:1;s:8:\"abstract\";b:1;s:4:\"lazy\";b:1;s:16:\"decoratedService\";a:3:{i:0;s:5:\"inner\";i:1;s:9:\"inner.new\";i:2;i:5;}s:9:\"autowired\";b:1;s:7:\"changes\";a:11:{s:5:\"class\";b:1;s:6:\"public\";b:1;s:6:\"shared\";b:1;s:4:\"lazy\";b:1;s:9:\"autowired\";b:1;s:14:\"autoconfigured\";b:1;s:4:\"file\";b:1;s:7:\"factory\";b:1;s:12:\"configurator\";b:1;s:17:\"decorated_service\";b:1;s:10:\"deprecated\";b:1;}s:6:\"errors\";a:1:{i:0;s:6:\"broken\";}s:9:\"arguments\";a:2:{i:0;s:1:\"x\";i:1;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":2:{s:2:\"id\";s:3:\"bar\";s:15:\"invalidBehavior\";i:3;}}}",
+        "hash": "42Ofc5t"
+    },
+    {
+        "name": "child_definition",
+        "serialized": "O:53:\"Symfony\\Component\\DependencyInjection\\ChildDefinition\":4:{s:5:\"class\";s:5:\"Child\";s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{s:7:\"index_0\";s:1:\"a\";}s:6:\"parent\";s:6:\"parent\";}",
+        "hash": "7yZIfKc"
+    },
+    {
+        "name": "private_false_definition",
+        "serialized": "O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":2:{s:5:\"class\";s:3:\"Foo\";s:7:\"changes\";a:3:{s:5:\"class\";b:1;s:6:\"public\";b:1;s:6:\"shared\";b:1;}}",
+        "hash": "VmVgeP8"
+    },
+    {
+        "name": "references",
+        "serialized": "a:4:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"a\";}i:1;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":2:{s:2:\"id\";s:1:\"b\";s:15:\"invalidBehavior\";i:2;}i:2;O:52:\"Symfony\\Component\\DependencyInjection\\TypedReference\":4:{s:2:\"id\";s:1:\"c\";s:4:\"name\";N;s:4:\"type\";s:1:\"C\";s:10:\"attributes\";a:0:{}}i:3;O:52:\"Symfony\\Component\\DependencyInjection\\TypedReference\":5:{s:2:\"id\";s:1:\"D\";s:15:\"invalidBehavior\";i:3;s:4:\"name\";s:4:\"name\";s:4:\"type\";s:1:\"D\";s:10:\"attributes\";a:1:{s:1:\"x\";i:1;}}}",
+        "hash": "f2fMlsE"
+    },
+    {
+        "name": "arguments",
+        "serialized": "a:9:{i:0;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceClosureArgument\":1:{s:6:\"values\";a:1:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"a\";}}}i:1;O:63:\"Symfony\\Component\\DependencyInjection\\Argument\\IteratorArgument\":1:{s:6:\"values\";a:2:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"a\";}s:1:\"k\";O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"b\";}}}i:2;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument\":5:{s:6:\"values\";a:0:{}s:12:\"needsIndexes\";b:0;s:7:\"exclude\";a:0:{}s:11:\"excludeSelf\";b:1;s:3:\"tag\";s:11:\"app.handler\";}i:3;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument\":8:{s:6:\"values\";a:0:{}s:14:\"indexAttribute\";s:3:\"key\";s:18:\"defaultIndexMethod\";s:17:\"getDefaultKeyName\";s:21:\"defaultPriorityMethod\";s:21:\"getDefaultKeyPriority\";s:12:\"needsIndexes\";b:1;s:7:\"exclude\";a:1:{i:0;s:1:\"x\";}s:11:\"excludeSelf\";b:0;s:3:\"tag\";s:11:\"app.handler\";}i:4;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument\":8:{s:6:\"values\";a:0:{}s:14:\"indexAttribute\";s:1:\"c\";s:18:\"defaultIndexMethod\";s:15:\"getDefaultCName\";s:21:\"defaultPriorityMethod\";s:19:\"getDefaultCPriority\";s:12:\"needsIndexes\";b:1;s:7:\"exclude\";a:0:{}s:11:\"excludeSelf\";b:1;s:3:\"tag\";s:5:\"a.b.c\";}i:5;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceLocatorArgument\":1:{s:6:\"values\";a:1:{s:1:\"a\";O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"a\";}}}i:6;O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceLocatorArgument\":2:{s:6:\"values\";a:0:{}s:22:\"taggedIteratorArgument\";O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument\":8:{s:6:\"values\";a:0:{}s:14:\"indexAttribute\";s:4:\"name\";s:18:\"defaultIndexMethod\";s:18:\"getDefaultNameName\";s:21:\"defaultPriorityMethod\";s:22:\"getDefaultNamePriority\";s:12:\"needsIndexes\";b:1;s:7:\"exclude\";a:0:{}s:11:\"excludeSelf\";b:1;s:3:\"tag\";s:1:\"t\";}}i:7;O:60:\"Symfony\\Component\\DependencyInjection\\Argument\\BoundArgument\":4:{s:5:\"value\";s:1:\"v\";s:4:\"used\";b:1;s:4:\"type\";i:2;s:4:\"file\";s:9:\"/file.php\";}i:8;O:63:\"Symfony\\Component\\DependencyInjection\\Argument\\AbstractArgument\":2:{s:4:\"text\";s:13:\"should be set\";s:7:\"context\";s:0:\"\";}}",
+        "hash": "Xmaj4cv"
+    },
+    {
+        "name": "aliases",
+        "serialized": "a:3:{i:0;O:43:\"Symfony\\Component\\DependencyInjection\\Alias\":1:{s:2:\"id\";s:1:\"a\";}i:1;O:43:\"Symfony\\Component\\DependencyInjection\\Alias\":2:{s:6:\"public\";b:1;s:2:\"id\";s:1:\"b\";}i:2;O:43:\"Symfony\\Component\\DependencyInjection\\Alias\":3:{s:6:\"public\";b:1;s:11:\"deprecation\";a:3:{s:7:\"package\";s:1:\"p\";s:7:\"version\";s:3:\"2.0\";s:7:\"message\";s:16:\"alias %alias_id%\";}s:2:\"id\";s:6:\"target\";}}",
+        "hash": "KmtJaP7"
+    },
+    {
+        "name": "nested",
+        "serialized": "a:2:{s:1:\"a\";a:5:{i:0;i:1;i:1;d:2.5;i:2;b:1;i:3;N;i:4;s:1:\"x\";}s:1:\"d\";a:1:{i:0;O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":3:{s:5:\"class\";s:6:\"Inline\";s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"r\";}}}}}",
+        "hash": "CZfNIkV"
+    }
+]

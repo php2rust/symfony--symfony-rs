@@ -72,6 +72,7 @@ mod php_file_loader_test;
 mod priority_tagged_service_trait_test;
 mod recorded_abstract_extension;
 mod recorded_create_service;
+mod recorded_hash;
 mod recorded_kernel_bundle;
 mod recorded_services_bundle;
 mod reference_test;

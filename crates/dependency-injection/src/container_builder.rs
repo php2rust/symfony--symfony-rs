@@ -1715,7 +1715,7 @@ impl ContainerBuilder {
     /// `hash($value)`: 7 characters of the base64 of the xxh128 of the
     /// serialized value, `/` and `+` as `.` and `_`.
     pub fn hash(value: &Value) -> String {
-        let hex = xxh128(php_value::serialize::serialize(value).as_bytes());
+        let hex = xxh128(php_value::serialize::serialize(&serialized_form(value)).as_bytes());
         let raw: Vec<u8> = hex
             .chunks(2)
             .filter_map(|pair| {
@@ -1817,6 +1817,149 @@ fn php_int(value: &Value) -> i64 {
         Value::String(s) => php_value::numeric::string_to_int(s.as_bytes()),
         _ => 0,
     }
+}
+
+/// What PHP's `serialize()` writes for the value objects of this package:
+/// their `__serialize()` arrays (`Definition`, `Alias`, `Reference` and
+/// the `ArgumentTrait` arguments leave their default values out), the
+/// properties in declaration order, inherited ones first. Other objects
+/// and scalars are as they are.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of upstream's __serialize() methods"
+)]
+fn serialized_form(value: &Value) -> Value {
+    /// `Definition`'s properties, in declaration order.
+    const DEFINITION: [&str; 24] = [
+        "class",
+        "file",
+        "factory",
+        "shared",
+        "deprecation",
+        "properties",
+        "calls",
+        "instanceof",
+        "autoconfigured",
+        "configurator",
+        "tags",
+        "public",
+        "synthetic",
+        "abstract",
+        "lazy",
+        "decoratedService",
+        "autowired",
+        "changes",
+        "bindings",
+        "errors",
+        "arguments",
+        "innerServiceId",
+        "decorationOnInvalid",
+        "decorationPriority",
+    ];
+    const TAGGED_ITERATOR: [&str; 8] = [
+        "values",
+        "indexAttribute",
+        "defaultIndexMethod",
+        "defaultPriorityMethod",
+        "needsIndexes",
+        "exclude",
+        "excludeSelf",
+        "tag",
+    ];
+    const BOUND: [&str; 5] = ["value", "identifier", "used", "type", "file"];
+
+    let object = match value {
+        Value::Array(array) => {
+            let mut form = PhpArray::new();
+            for (key, v) in array.iter() {
+                form.insert(key.clone(), serialized_form(v));
+            }
+            return Value::Array(form);
+        }
+        Value::Object(object) => object,
+        v => return v.clone(),
+    };
+    let class = object.class().to_string();
+    let mut properties = object.properties();
+    // `(array) $this`: the properties by name, in the order given.
+    let ordered = |properties: &PhpArray, names: &[&str]| -> Vec<(String, Value)> {
+        names
+            .iter()
+            .map(|name| {
+                let v = properties
+                    .get(&Key::from(*name))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                ((*name).to_string(), v)
+            })
+            .collect()
+    };
+    let pairs: Vec<(String, Value)> =
+        if class == Definition::CLASS || class == Definition::CHILD_CLASS {
+            if let Some(definition) = Definition::from_value(value) {
+                properties.insert(
+                    "errors",
+                    Value::Array(PhpArray::list(
+                        definition.errors().into_iter().map(Value::from),
+                    )),
+                );
+            }
+            let mut names = DEFINITION.to_vec();
+            if class == Definition::CHILD_CLASS {
+                names.push("parent");
+            }
+            ordered(&properties, &names)
+                .into_iter()
+                .filter(|(k, v)| v.is_truthy() != (k == "shared"))
+                .collect()
+        } else if class == Alias::CLASS {
+            ordered(&properties, &["public", "deprecation", "id"])
+                .into_iter()
+                .filter(|(_, v)| v.is_truthy())
+                .collect()
+        } else if class == Reference::CLASS || class == Reference::TYPED_CLASS {
+            let names: &[&str] = if class == Reference::CLASS {
+                &["id", "invalidBehavior"]
+            } else {
+                &["id", "invalidBehavior", "name", "type", "attributes"]
+            };
+            ordered(&properties, names)
+                .into_iter()
+                .filter(|(k, v)| {
+                    !(k == "invalidBehavior"
+                        && matches!(v, Value::Int(i) if *i == InvalidBehavior::Exception.as_int()))
+                })
+                .collect()
+        } else {
+            let names: &[&str] =
+                if class == ServiceClosureArgument::CLASS || class == IteratorArgument::CLASS {
+                    &["values"]
+                } else if class == IteratorArgument::TAGGED_CLASS {
+                    &TAGGED_ITERATOR
+                } else if class == ServiceLocatorArgument::CLASS {
+                    &["values", "taggedIteratorArgument"]
+                } else if class == AbstractArgument::CLASS {
+                    &["text", "context"]
+                } else if class == BoundArgument::CLASS {
+                    let mut named = PhpArray::new();
+                    for (name, v) in BOUND.iter().zip(properties.values()) {
+                        named.insert(*name, v.clone());
+                    }
+                    properties = named;
+                    &BOUND
+                } else {
+                    return value.clone();
+                };
+            ordered(&properties, names)
+                .into_iter()
+                .filter(|(_, v)| !v.is_null())
+                .collect()
+        };
+    let mut form = PhpArray::new();
+    for (name, v) in pairs {
+        form.insert(name.as_str(), serialized_form(&v));
+    }
+    Value::new_object(php_value::object::GenericObject::new(class, form))
 }
 
 fn conditionals(value: &Value, behavior: InvalidBehavior) -> Vec<String> {
