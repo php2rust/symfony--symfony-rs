@@ -19,6 +19,8 @@ symfony-deprecation-contracts = { workspace = true }
 # sprintf() for the parameter deprecation messages; the loaders, resources
 # and configuration processing of later slices use the rest.
 symfony-config = { path = "../config" }
+# realpath(), is_file() and file_exists() for the kernel.
+symfony-finder = { path = "../finder" }
 # PSR-11 for ServiceLocator, ContainerBag and ReverseContainer.
 psr-container = { workspace = true }
 # Globals: $_ENV, $_SERVER and getenv() for EnvVarProcessor.

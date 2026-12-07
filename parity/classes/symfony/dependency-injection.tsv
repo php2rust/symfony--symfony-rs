@@ -135,12 +135,12 @@ Extension/ExtensionInterface.php	ExtensionInterface	7	ported	crates/dependency-i
 Extension/ExtensionTrait.php	ExtensionTrait	46	ported	crates/dependency-injection/src/extension/extension_trait.rs
 Extension/PrependExtensionInterface.php	PrependExtensionInterface	6	ported	crates/dependency-injection/src/extension/prepend_extension_interface.rs
 Kernel/AbstractBundle.php	AbstractBundle	53	ported	crates/dependency-injection/src/kernel/abstract_bundle.rs
-Kernel/AbstractKernel.php	AbstractKernel	151	pending	
+Kernel/AbstractKernel.php	AbstractKernel	151	ported	crates/dependency-injection/src/kernel/abstract_kernel.rs
 Kernel/BundleExtension.php	BundleExtension	41	ported	crates/dependency-injection/src/kernel/bundle_extension.rs
 Kernel/BundleInterface.php	BundleInterface	14	ported	crates/dependency-injection/src/kernel/bundle_interface.rs
 Kernel/FileLocator.php	FileLocator	18	ported	crates/dependency-injection/src/kernel/file_locator.rs
 Kernel/KernelInterface.php	KernelInterface	19	ported	crates/dependency-injection/src/kernel/kernel_interface.rs
-Kernel/KernelTrait.php	KernelTrait	526	pending	
+Kernel/KernelTrait.php	KernelTrait	526	ported	crates/dependency-injection/src/kernel/kernel_trait.rs
 Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/src/kernel/required_bundle.rs
 Kernel/Resources/config/services.php	-	81	pending	
 Kernel/ServicesBundle.php	ServicesBundle	107	pending	

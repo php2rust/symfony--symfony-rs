@@ -1925,3 +1925,44 @@ fn find_placeholders(text: &[u8]) -> Vec<&[u8]> {
     }
     found
 }
+
+/// A built container shared as a `ContainerInterface` (what a kernel holds
+/// after `compile()`): `ContainerBuilder extends Container`, whose methods
+/// a `&self` caller reaches through the lock.
+impl crate::container_interface::ContainerInterface for std::sync::Mutex<ContainerBuilder> {
+    fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
+        lock(self).set(id, service)
+    }
+
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        lock(self).get(id, invalid_behavior)
+    }
+
+    fn has(&self, id: &str) -> bool {
+        lock(self).has(id)
+    }
+
+    fn initialized(&self, id: &str) -> bool {
+        lock(self).initialized(id)
+    }
+
+    fn get_parameter(&self, name: &str) -> Result<Value> {
+        lock(self).get_parameter(name)
+    }
+
+    fn has_parameter(&self, name: &str) -> bool {
+        lock(self).has_parameter(name)
+    }
+
+    fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
+        lock(self).set_parameter(name, value)
+    }
+}
+
+fn lock(
+    builder: &std::sync::Mutex<ContainerBuilder>,
+) -> std::sync::MutexGuard<'_, ContainerBuilder> {
+    builder
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
