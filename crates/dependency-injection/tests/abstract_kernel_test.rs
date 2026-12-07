@@ -1,0 +1,907 @@
+//! Tests/AbstractKernelTest.php. Names and assertions are PHPUnit's.
+//!
+//! The fixture kernels are [`AbstractKernel`]s over one Rust subclass,
+//! [`TestKernel`], whose variant is the PHP subclass; the fixture bundles
+//! are [`AbstractBundle`]s, and the mocked `BundleInterface`s a
+//! [`MockBundle`] that counts its calls. Each test has its own project
+//! directory (upstream's tests share one and remove it after each test).
+//! `config/bundles.php` is the kernel's Rust port of what the test
+//! writes. The globals start empty.
+//!
+//! Pending: the kernel keeps its compiled container in memory, and
+//! writes no container or bundle-list cache (see `kernel_trait.rs`), so
+//! testContainerIsCachedOnDisk, testBundleCacheIsNotUsedInDebugWhenNotFresh,
+//! testBundleCacheIsUsedInDebugWhenFresh,
+//! testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale,
+//! testBootThrowsAgainWhenRebuildingStaleContainerFails,
+//! testBundleCacheIsUsedInNoDebug and
+//! testBundleCacheStaysPopulatedWhenContainerIsRebuilt are not ported;
+//! testBundleAsCompilerPass needs a bundle that is a compiler pass;
+//! testShutdownDoesNotCollectCycles is about PHP's cycle collector.
+//!
+//! Upstream: symfony/dependency-injection Tests/AbstractKernelTest.php
+#![allow(non_snake_case, clippy::unwrap_used)]
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use php_value::{Key, PhpArray, Value};
+use symfony_config::Error as ConfigError;
+use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
+use symfony_dependency_injection::InvalidBehavior;
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::extension::{ConfigurableExtensionInterface, ExtensionInterface};
+use symfony_dependency_injection::kernel::{
+    AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses, BundleInterface,
+    KernelSubclass, RequiredBundle,
+};
+use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_dotenv::Globals;
+
+const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\";
+
+/// A project directory of the test's own, removed when dropped.
+struct VarDir(PathBuf);
+
+impl VarDir {
+    fn new(test: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!(
+            "sf_abstract_kernel_test_{test}_{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        Self(dir)
+    }
+
+    fn path(&self) -> String {
+        self.0.to_string_lossy().replace('\\', "/")
+    }
+}
+
+impl Drop for VarDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+// ---- bundles ----
+
+/// The fixture `AbstractBundle` subclasses, by class.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Fixture {
+    TestAbstract,
+    Extension,
+    ImplicitExtension,
+    Child,
+    MetaParent,
+    Leaf,
+    MiddleMeta,
+    TopMeta,
+    SecondMetaParent,
+    IgnoreOnInvalid,
+    SelfReferencingMeta,
+    CircularMetaA,
+    CircularMetaB,
+}
+
+const FIXTURES: [Fixture; 13] = [
+    Fixture::TestAbstract,
+    Fixture::Extension,
+    Fixture::ImplicitExtension,
+    Fixture::Child,
+    Fixture::MetaParent,
+    Fixture::Leaf,
+    Fixture::MiddleMeta,
+    Fixture::TopMeta,
+    Fixture::SecondMetaParent,
+    Fixture::IgnoreOnInvalid,
+    Fixture::SelfReferencingMeta,
+    Fixture::CircularMetaA,
+    Fixture::CircularMetaB,
+];
+
+impl Fixture {
+    fn short(self) -> &'static str {
+        match self {
+            Self::TestAbstract => "TestAbstractBundle",
+            Self::Extension => "ExtensionBundle",
+            Self::ImplicitExtension => "ImplicitExtensionBundle",
+            Self::Child => "ChildBundle",
+            Self::MetaParent => "MetaParentBundle",
+            Self::Leaf => "LeafBundle",
+            Self::MiddleMeta => "MiddleMetaBundle",
+            Self::TopMeta => "TopMetaBundle",
+            Self::SecondMetaParent => "SecondMetaParentBundle",
+            Self::IgnoreOnInvalid => "IgnoreOnInvalidBundle",
+            Self::SelfReferencingMeta => "SelfReferencingMetaBundle",
+            Self::CircularMetaA => "CircularMetaBundleA",
+            Self::CircularMetaB => "CircularMetaBundleB",
+        }
+    }
+
+    fn class(self) -> String {
+        format!("{NS}{}", self.short())
+    }
+
+    /// The `#[RequiredBundle]` attributes.
+    fn required(self) -> Vec<RequiredBundle> {
+        let required = |f: Self| vec![RequiredBundle::new(f.class(), false)];
+        match self {
+            Self::MetaParent | Self::SecondMetaParent => required(Self::Child),
+            Self::MiddleMeta => required(Self::Leaf),
+            Self::TopMeta => required(Self::MiddleMeta),
+            Self::IgnoreOnInvalid => vec![RequiredBundle::new(
+                "NonExistent\\Bundle\\ThatDoesNotExist",
+                true,
+            )],
+            Self::SelfReferencingMeta => required(Self::SelfReferencingMeta),
+            Self::CircularMetaA => required(Self::CircularMetaB),
+            Self::CircularMetaB => required(Self::CircularMetaA),
+            _ => Vec::new(),
+        }
+    }
+
+    fn bundle(self) -> Arc<dyn BundleInterface> {
+        Arc::new(AbstractBundle::new(self.class(), self))
+    }
+}
+
+impl ConfigurableInterface for Fixture {
+    fn configure(
+        &self,
+        _definition: &DefinitionConfigurator,
+    ) -> std::result::Result<(), ConfigError> {
+        Ok(())
+    }
+
+    fn file_name(&self) -> Vec<u8> {
+        concat!(env!("CARGO_MANIFEST_DIR"), "/Tests/AbstractKernelTest.php")
+            .as_bytes()
+            .to_vec()
+    }
+}
+
+impl ConfigurableExtensionInterface for Fixture {
+    fn prepend_extension(&self, _: &ContainerConfigurator, _: &SharedContainer) -> Result<()> {
+        Ok(())
+    }
+
+    fn load_extension(
+        &self,
+        _config: &PhpArray,
+        _container: &ContainerConfigurator,
+        builder: &SharedContainer,
+    ) -> Result<()> {
+        let parameter = match self {
+            Self::Extension => "extension_bundle.loaded",
+            Self::ImplicitExtension => "implicit_extension.loaded",
+            _ => return Ok(()),
+        };
+        builder.lock().unwrap().set_parameter(parameter, true)
+    }
+}
+
+impl AbstractBundleSubclass for Fixture {}
+
+fn bundle_classes() -> BundleClasses {
+    FIXTURES.iter().fold(BundleClasses::new(), |classes, &f| {
+        classes.with(&f.class(), f.required(), move || f.bundle())
+    })
+}
+
+/// `$this->createMock(BundleInterface::class)` named `name`, counting
+/// `boot()`, `shutdown()` and `setContainer()` calls.
+#[derive(Default)]
+struct MockBundle {
+    name: String,
+    boots: AtomicUsize,
+    shutdowns: AtomicUsize,
+    set_containers: Mutex<Vec<bool>>,
+}
+
+impl MockBundle {
+    fn named(name: &str) -> Arc<Self> {
+        Arc::new(Self {
+            name: name.to_owned(),
+            ..Self::default()
+        })
+    }
+}
+
+impl BundleInterface for MockBundle {
+    #[expect(clippy::unnecessary_literal_bound, reason = "the trait's signature")]
+    fn class(&self) -> &str {
+        "Mock_BundleInterface"
+    }
+
+    fn boot(&self) -> Result<()> {
+        self.boots.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        self.shutdowns.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn build(&self, _container: &mut ContainerBuilder) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_container_extension(&self) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        Ok(None)
+    }
+
+    fn get_name(&self) -> String {
+        self.name.clone()
+    }
+
+    fn get_path(&self) -> String {
+        String::new()
+    }
+
+    fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>) {
+        self.set_containers
+            .lock()
+            .unwrap()
+            .push(container.is_some());
+    }
+}
+
+// ---- kernels ----
+
+/// The PHP kernel subclasses.
+#[derive(Clone)]
+enum Variant {
+    Test,
+    BuildHook,
+    PercentProjectDir,
+    ConfigureContainer,
+    /// `BundleTestKernel`: its bundles, set by `initializeBundles()`.
+    BundleTest(Vec<Arc<dyn BundleInterface>>),
+    /// `RequiredBundleKernel`: its bundles definition.
+    RequiredBundle(Vec<(String, PhpArray)>),
+}
+
+#[derive(Clone)]
+struct TestKernel {
+    variant: Variant,
+    dir: String,
+    /// The Rust port of `config/bundles.php`, as the test writes it.
+    bundles_php: Option<PhpArray>,
+}
+
+fn classes() -> &'static BundleClasses {
+    static CLASSES: std::sync::OnceLock<BundleClasses> = std::sync::OnceLock::new();
+    CLASSES.get_or_init(bundle_classes)
+}
+
+impl KernelSubclass for TestKernel {
+    fn class(&self) -> &str {
+        match self.variant {
+            Variant::Test => "Symfony\\Component\\DependencyInjection\\Tests\\TestKernel",
+            Variant::BuildHook => "Symfony\\Component\\DependencyInjection\\Tests\\BuildHookKernel",
+            Variant::PercentProjectDir => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\PercentProjectDirKernel"
+            }
+            Variant::ConfigureContainer => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\ConfigureContainerKernel"
+            }
+            Variant::BundleTest(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\BundleTestKernel"
+            }
+            Variant::RequiredBundle(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\RequiredBundleKernel"
+            }
+        }
+    }
+
+    fn get_project_dir(&self, _kernel: &AbstractKernel<Self>) -> Result<String> {
+        Ok(if self.dir.is_empty() {
+            format!(
+                "{}/sf_abstract_kernel_test",
+                std::env::temp_dir().to_string_lossy()
+            )
+        } else {
+            self.dir.clone()
+        })
+    }
+
+    fn initialize_bundles(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        let Variant::BundleTest(test_bundles) = &self.variant else {
+            return kernel.do_initialize_bundles();
+        };
+        let mut bundles: Vec<(String, Arc<dyn BundleInterface>)> = Vec::new();
+        for bundle in test_bundles {
+            let name = bundle.get_name();
+            if bundles.iter().any(|(n, _)| *n == name) {
+                return Err(symfony_dependency_injection::Error::new(
+                    symfony_dependency_injection::ErrorKind::Other("LogicException".to_owned()),
+                    format!("Trying to register two bundles with the same name \"{name}\"."),
+                ));
+            }
+            bundles.push((name, bundle.clone()));
+        }
+        kernel.set_bundles(bundles);
+        Ok(())
+    }
+
+    fn build(
+        &self,
+        _kernel: &AbstractKernel<Self>,
+        container: &mut ContainerBuilder,
+    ) -> Result<()> {
+        match self.variant {
+            Variant::BuildHook => container.set_parameter("build_hook_called", true),
+            Variant::PercentProjectDir => {
+                container.set_parameter("percent.interpolated", "%kernel.project_dir%/config")
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn configure_container(
+        &self,
+        kernel: &AbstractKernel<Self>,
+        container: &ContainerConfigurator,
+        _loader: &Arc<dyn symfony_config::loader::LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        if matches!(self.variant, Variant::ConfigureContainer) {
+            container.parameters().set("configured", true)?;
+            return Ok(());
+        }
+        kernel.do_configure_container(container)
+    }
+
+    fn get_bundles_definition(
+        &self,
+        kernel: &AbstractKernel<Self>,
+    ) -> Result<Vec<(String, PhpArray)>> {
+        match &self.variant {
+            Variant::RequiredBundle(definition) => Ok(definition.clone()),
+            _ => kernel.do_get_bundles_definition(),
+        }
+    }
+
+    fn bundle_classes(&self) -> &BundleClasses {
+        classes()
+    }
+
+    fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
+        self.bundles_php.clone()
+    }
+}
+
+type Kernel = Arc<AbstractKernel<TestKernel>>;
+
+fn kernel_of(variant: Variant, env: &str, debug: bool, dir: &str) -> Result<Kernel> {
+    AbstractKernel::with_globals(
+        env,
+        debug,
+        TestKernel {
+            variant,
+            dir: dir.to_owned(),
+            bundles_php: None,
+        },
+        Arc::new(Mutex::new(Globals::new())),
+    )
+}
+
+/// `$this->createKernel($env, $debug)`.
+fn create_kernel(var_dir: &VarDir, env: &str, debug: bool) -> Kernel {
+    kernel_of(Variant::Test, env, debug, &var_dir.path()).unwrap()
+}
+
+/// `$this->createKernelWithBundles($bundles)`.
+fn create_kernel_with_bundles(var_dir: &VarDir, bundles: Vec<Arc<dyn BundleInterface>>) -> Kernel {
+    kernel_of(Variant::BundleTest(bundles), "test", true, &var_dir.path()).unwrap()
+}
+
+/// A `TestKernel` with the Rust port of `config/bundles.php`, which the
+/// test writes (an empty file, so that it exists).
+fn kernel_with_bundles_php(var_dir: &VarDir, env: &str, bundles: &[(Fixture, &str)]) -> Kernel {
+    let config = var_dir.0.join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(config.join("bundles.php"), "<?php return [];").unwrap();
+    let mut definition = PhpArray::new();
+    for (fixture, env) in bundles {
+        let mut envs = PhpArray::new();
+        envs.insert(Key::from(*env), Value::Bool(true));
+        definition.insert(Key::from(fixture.class().as_str()), Value::Array(envs));
+    }
+    AbstractKernel::with_globals(
+        env,
+        true,
+        TestKernel {
+            variant: Variant::Test,
+            dir: var_dir.path(),
+            bundles_php: Some(definition),
+        },
+        Arc::new(Mutex::new(Globals::new())),
+    )
+    .unwrap()
+}
+
+fn required_bundle_kernel(var_dir: &VarDir, bundles: &[Fixture]) -> Kernel {
+    let definition = bundles
+        .iter()
+        .map(|f| {
+            let mut envs = PhpArray::new();
+            envs.insert(Key::from("all"), Value::Bool(true));
+            (f.class(), envs)
+        })
+        .collect();
+    kernel_of(
+        Variant::RequiredBundle(definition),
+        "test",
+        true,
+        &var_dir.path(),
+    )
+    .unwrap()
+}
+
+fn bundle_names(kernel: &Kernel) -> Vec<String> {
+    kernel.bundles().into_iter().map(|(name, _)| name).collect()
+}
+
+fn parameter(kernel: &Kernel, name: &str) -> Value {
+    kernel.container().unwrap().get_parameter(name).unwrap()
+}
+
+fn is_class(e: &symfony_dependency_injection::Error, class: &str) -> bool {
+    e.instance_of(class)
+}
+
+#[test]
+fn testBootBuildsAndCachesContainer() {
+    let var_dir = VarDir::new("boot_builds");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    assert!(kernel.container().is_ok());
+    assert_eq!(
+        Value::from("test"),
+        parameter(&kernel, "kernel.environment")
+    );
+    assert_eq!(Value::Bool(true), parameter(&kernel, "kernel.debug"));
+}
+
+#[test]
+fn testBootIsIdempotent() {
+    let var_dir = VarDir::new("idempotent");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    let container1 = kernel.container().unwrap();
+
+    kernel.parent_boot().unwrap();
+    assert!(Arc::ptr_eq(&container1, &kernel.container().unwrap()));
+}
+
+#[test]
+fn testShutdownClearsContainer() {
+    let var_dir = VarDir::new("shutdown_clears");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    kernel.parent_shutdown().unwrap();
+
+    let Err(e) = kernel.container() else {
+        panic!("a LogicException")
+    };
+    assert!(is_class(&e, "LogicException"));
+}
+
+#[test]
+fn testRebootAfterShutdown() {
+    // `$kernel->getContainer()::class` is the compiled `ContainerBuilder`'s
+    // on each boot: a container is there again after the reboot.
+    let var_dir = VarDir::new("reboot");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    assert!(kernel.container().is_ok());
+
+    kernel.parent_shutdown().unwrap();
+    kernel.parent_boot().unwrap();
+
+    assert!(kernel.container().is_ok());
+}
+
+#[test]
+fn testGetContainerThrowsBeforeBoot() {
+    let var_dir = VarDir::new("before_boot");
+    let kernel = create_kernel(&var_dir, "test", true);
+
+    let Err(e) = kernel.container() else {
+        panic!("a LogicException")
+    };
+    assert!(is_class(&e, "LogicException"));
+}
+
+#[test]
+fn testGetEnvironmentAndDebug() {
+    let var_dir = VarDir::new("env_debug");
+    let kernel = create_kernel(&var_dir, "prod", false);
+    assert_eq!("prod", kernel.environment());
+    assert!(!kernel.debug());
+}
+
+#[test]
+fn testEmptyEnvironmentThrows() {
+    let Err(e) = kernel_of(Variant::Test, "", true, "") else {
+        panic!("an InvalidArgumentException")
+    };
+    assert!(is_class(&e, "InvalidArgumentException"));
+}
+
+#[test]
+fn testBuildHookIsCalled() {
+    let kernel = kernel_of(Variant::BuildHook, "test", true, "").unwrap();
+    kernel.parent_boot().unwrap();
+    assert_eq!(Value::Bool(true), parameter(&kernel, "build_hook_called"));
+}
+
+#[test]
+fn testKernelParametersAreSet() {
+    let var_dir = VarDir::new("parameters");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    let container = kernel.container().unwrap();
+
+    assert!(container.has_parameter("kernel.project_dir"));
+    assert_eq!(
+        Value::from("test"),
+        container.get_parameter("kernel.environment").unwrap()
+    );
+    assert_eq!(
+        Value::Bool(true),
+        container.get_parameter("kernel.debug").unwrap()
+    );
+    assert!(container.has_parameter("kernel.build_dir"));
+    assert!(container.has_parameter("kernel.cache_dir"));
+    assert!(container.has_parameter("kernel.logs_dir"));
+    assert!(container.has_parameter("kernel.container_class"));
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        container.get_parameter("kernel.bundles").unwrap()
+    );
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        container.get_parameter("kernel.bundles_metadata").unwrap()
+    );
+}
+
+#[test]
+fn testProjectDirContainingAPercentSign() {
+    // two percent signs are required: "%2Fother%" is what the parameter bag reads as a reference
+    let var_dir = VarDir(std::env::temp_dir().join(format!(
+        "sf_percent_my%2Fother%2Fbranch_{}",
+        std::process::id()
+    )));
+    std::fs::create_dir_all(&var_dir.0).unwrap();
+
+    let kernel = kernel_of(Variant::PercentProjectDir, "percent", true, &var_dir.path()).unwrap();
+    kernel.parent_boot().unwrap();
+
+    let real = String::from_utf8(symfony_finder::fs::realpath(var_dir.path().as_bytes()).unwrap())
+        .unwrap();
+    assert_eq!(
+        Value::from(real.as_str()),
+        parameter(&kernel, "kernel.project_dir")
+    );
+    assert_eq!(
+        Value::from(format!("{real}/config").as_str()),
+        parameter(&kernel, "percent.interpolated")
+    );
+}
+
+#[test]
+fn testKernelIsSyntheticService() {
+    let var_dir = VarDir::new("synthetic");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    let service = kernel
+        .container()
+        .unwrap()
+        .get("kernel", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(kernel.to_value().unwrap().identical(&service));
+}
+
+#[test]
+fn testClone() {
+    let var_dir = VarDir::new("clone");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    let clone = kernel.try_clone();
+
+    assert!(!clone.is_booted());
+    let Err(e) = clone.container() else {
+        panic!("a LogicException")
+    };
+    assert!(is_class(&e, "LogicException"));
+}
+
+#[test]
+fn testSerialize() {
+    let kernel = kernel_of(Variant::Test, "test", true, "").unwrap();
+
+    let unserialized = AbstractKernel::unserialize(
+        &kernel.serialize(),
+        TestKernel {
+            variant: Variant::Test,
+            dir: String::new(),
+            bundles_php: None,
+        },
+    )
+    .unwrap();
+
+    assert_eq!("test", unserialized.environment());
+    assert!(unserialized.debug());
+}
+
+#[test]
+fn testBootSetsContainerOnBundles() {
+    let var_dir = VarDir::new("sets_container");
+    let bundle = MockBundle::named("TestBundle");
+
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle.clone()]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(1, bundle.boots.load(Ordering::SeqCst));
+    let calls = bundle.set_containers.lock().unwrap().clone();
+    assert_ne!(0, calls.len());
+    assert!(calls.iter().all(|&is_container| is_container));
+}
+
+#[test]
+fn testShutdownCallsShutdownOnBundles() {
+    let var_dir = VarDir::new("shutdown_bundles");
+    let bundle = MockBundle::named("TestBundle");
+
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle.clone()]);
+    kernel.parent_boot().unwrap();
+    kernel.parent_shutdown().unwrap();
+
+    assert_eq!(1, bundle.shutdowns.load(Ordering::SeqCst));
+    assert!(bundle.set_containers.lock().unwrap().len() >= 2);
+}
+
+#[test]
+fn testGetBundlesAndGetBundle() {
+    let var_dir = VarDir::new("get_bundles");
+    let bundle: Arc<dyn BundleInterface> = MockBundle::named("FooBundle");
+
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle.clone()]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(1, kernel.bundles().len());
+    assert!(Arc::ptr_eq(&bundle, &kernel.bundle("FooBundle").unwrap()));
+}
+
+#[test]
+fn testGetBundleThrowsOnUnknownBundle() {
+    let var_dir = VarDir::new("unknown_bundle");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    let Err(e) = kernel.bundle("NonExistentBundle") else {
+        panic!("an InvalidArgumentException")
+    };
+    assert!(is_class(&e, "InvalidArgumentException"));
+}
+
+#[test]
+fn testDuplicateBundleNameThrows() {
+    let var_dir = VarDir::new("duplicate");
+    let bundle1: Arc<dyn BundleInterface> = MockBundle::named("DuplicateName");
+    let bundle2: Arc<dyn BundleInterface> = MockBundle::named("DuplicateName");
+
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle1, bundle2]);
+    let e = kernel.parent_boot().unwrap_err();
+    assert!(is_class(&e, "LogicException"));
+    assert!(
+        e.message()
+            .contains("Trying to register two bundles with the same name \"DuplicateName\"")
+    );
+}
+
+#[test]
+fn testBundleKernelParameters() {
+    let var_dir = VarDir::new("bundle_parameters");
+    let bundle = Fixture::TestAbstract.bundle();
+
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle]);
+    kernel.parent_boot().unwrap();
+
+    let Value::Array(bundles) = parameter(&kernel, "kernel.bundles") else {
+        panic!("an array")
+    };
+    let Value::Array(metadata) = parameter(&kernel, "kernel.bundles_metadata") else {
+        panic!("an array")
+    };
+
+    assert_eq!(
+        Some(&Value::from(Fixture::TestAbstract.class().as_str())),
+        bundles.get(&Key::from("TestAbstractBundle"))
+    );
+    let Some(Value::Array(metadata)) = metadata.get(&Key::from("TestAbstractBundle")) else {
+        panic!("TestAbstractBundle's metadata")
+    };
+    assert!(metadata.get(&Key::from("path")).is_some());
+}
+
+#[test]
+fn testGetStartTime() {
+    let var_dir = VarDir::new("start_time");
+    let kernel = create_kernel(&var_dir, "test", false);
+    assert_eq!(f64::NEG_INFINITY, kernel.start_time());
+}
+
+#[test]
+fn testContainerClassValidity() {
+    let var_dir = VarDir::new("class_validity");
+    let kernel = create_kernel(&var_dir, "test.env", true);
+    let e = kernel.parent_boot().unwrap_err();
+    assert!(is_class(&e, "InvalidArgumentException"));
+}
+
+#[test]
+fn testRegisterBundlesFromFile() {
+    let var_dir = VarDir::new("bundles_from_file");
+    let kernel = kernel_with_bundles_php(&var_dir, "test", &[(Fixture::TestAbstract, "all")]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(1, kernel.bundles().len());
+    assert_eq!(
+        Fixture::TestAbstract.class(),
+        kernel.bundle("TestAbstractBundle").unwrap().class()
+    );
+}
+
+#[test]
+fn testRegisterBundlesRespectsEnvironment() {
+    let var_dir = VarDir::new("bundles_env");
+    let kernel = kernel_with_bundles_php(&var_dir, "prod", &[(Fixture::TestAbstract, "dev")]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(0, kernel.bundles().len());
+}
+
+#[test]
+fn testConfigureContainerHook() {
+    let kernel = kernel_of(Variant::ConfigureContainer, "test", true, "").unwrap();
+    kernel.parent_boot().unwrap();
+    assert_eq!(Value::Bool(true), parameter(&kernel, "configured"));
+}
+
+#[test]
+fn testDefaultContainerConfigurationLoadsServicesYaml() {
+    let var_dir = VarDir::new("services_yaml");
+    std::fs::create_dir_all(var_dir.0.join("config")).unwrap();
+    std::fs::write(
+        var_dir.0.join("config/services.yaml"),
+        "parameters:\n    from_yaml: true\n",
+    )
+    .unwrap();
+
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(Value::Bool(true), parameter(&kernel, "from_yaml"));
+}
+
+#[test]
+fn testBundleExtensionIsRegistered() {
+    let var_dir = VarDir::new("extension_registered");
+    let kernel = create_kernel_with_bundles(&var_dir, vec![Fixture::Extension.bundle()]);
+    kernel.parent_boot().unwrap();
+
+    assert!(
+        kernel
+            .container()
+            .unwrap()
+            .has_parameter("extension_bundle.loaded")
+    );
+}
+
+#[test]
+fn testBundleExtensionIsLoadedWithoutExplicitConfig() {
+    let var_dir = VarDir::new("implicit_extension");
+    let kernel = create_kernel_with_bundles(&var_dir, vec![Fixture::ImplicitExtension.bundle()]);
+    kernel.parent_boot().unwrap();
+
+    assert!(
+        kernel
+            .container()
+            .unwrap()
+            .has_parameter("implicit_extension.loaded")
+    );
+}
+
+#[test]
+fn testRequiredBundleChildrenAreRegisteredBeforeParent() {
+    let var_dir = VarDir::new("required_children");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::MetaParent]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(
+        vec!["ChildBundle", "MetaParentBundle"],
+        bundle_names(&kernel)
+    );
+}
+
+#[test]
+fn testRequiredBundleDeduplicatesByClass() {
+    // ChildBundle is listed explicitly AND required by MetaParentBundle
+    let var_dir = VarDir::new("required_dedup");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::Child, Fixture::MetaParent]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(
+        vec!["ChildBundle", "MetaParentBundle"],
+        bundle_names(&kernel)
+    );
+}
+
+#[test]
+fn testNestedRequiredBundles() {
+    let var_dir = VarDir::new("required_nested");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::TopMeta]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(
+        vec!["LeafBundle", "MiddleMetaBundle", "TopMetaBundle"],
+        bundle_names(&kernel)
+    );
+}
+
+#[test]
+fn testTwoRequiredBundlesWithSameChild() {
+    let var_dir = VarDir::new("required_same_child");
+    let kernel =
+        required_bundle_kernel(&var_dir, &[Fixture::MetaParent, Fixture::SecondMetaParent]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(
+        vec!["ChildBundle", "MetaParentBundle", "SecondMetaParentBundle"],
+        bundle_names(&kernel)
+    );
+}
+
+#[test]
+fn testRequiredBundleSelfReferenceIsDeduped() {
+    let var_dir = VarDir::new("required_self");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::SelfReferencingMeta]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(vec!["SelfReferencingMetaBundle"], bundle_names(&kernel));
+}
+
+#[test]
+fn testRequiredBundleCircularReferenceIsDeduped() {
+    let var_dir = VarDir::new("required_circular");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::CircularMetaA]);
+    kernel.parent_boot().unwrap();
+
+    // Both bundles are registered (circular reference doesn't cause infinite loop)
+    assert_eq!(
+        vec!["CircularMetaBundleB", "CircularMetaBundleA"],
+        bundle_names(&kernel)
+    );
+}
+
+#[test]
+fn testRequiredBundleIgnoreOnInvalid() {
+    let var_dir = VarDir::new("required_ignore");
+    let kernel = required_bundle_kernel(&var_dir, &[Fixture::IgnoreOnInvalid]);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(vec!["IgnoreOnInvalidBundle"], bundle_names(&kernel));
+}

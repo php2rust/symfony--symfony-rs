@@ -18,6 +18,7 @@ mod support;
 mod abstract_bundle_test;
 mod abstract_configurator_test;
 mod abstract_extension_test;
+mod abstract_kernel_test;
 mod abstract_recursive_pass_test;
 mod add_behavior_describing_tags_pass_test;
 mod alias_deprecated_public_services_pass_test;
