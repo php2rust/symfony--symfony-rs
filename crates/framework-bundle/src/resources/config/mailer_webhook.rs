@@ -1,0 +1,193 @@
+//! Port of Symfony\Bundle\FrameworkBundle\Resources\config\mailer_webhook.php: the
+//! service definitions `FrameworkExtension` loads from it.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/framework-bundle Resources/config/mailer_webhook.php
+
+#![expect(
+    clippy::doc_markdown,
+    reason = "the Upstream line names files as scripts/sources.sh reads them"
+)]
+
+use php_value::php_array;
+use symfony_dependency_injection::Result;
+use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
+
+/// `return static function (ContainerConfigurator $container) { ... }`.
+#[expect(clippy::too_many_lines, reason = "upstream's service list")]
+pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
+    let services = container.services()?;
+    services.set(
+        Some("mailer.payload_converter.brevo"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Brevo\\RemoteEvent\\BrevoPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.brevo"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Brevo\\Webhook\\BrevoRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.brevo")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Brevo\\Webhook\\BrevoRequestParser",
+        "mailer.webhook.request_parser.brevo",
+    )?;
+    services
+        .set(Some("mailer.payload_converter.mailersend"), Some("Symfony\\Component\\Mailer\\Bridge\\MailerSend\\RemoteEvent\\MailerSendPayloadConverter"))?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailersend"),
+            Some(
+                "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Webhook\\MailerSendRequestParser",
+            ),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailersend")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Webhook\\MailerSendRequestParser",
+        "mailer.webhook.request_parser.mailersend",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.mailgun"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Mailgun\\RemoteEvent\\MailgunPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailgun"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Webhook\\MailgunRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailgun")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Webhook\\MailgunRequestParser",
+        "mailer.webhook.request_parser.mailgun",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.mailjet"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Mailjet\\RemoteEvent\\MailjetPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailjet"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Webhook\\MailjetRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailjet")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Webhook\\MailjetRequestParser",
+        "mailer.webhook.request_parser.mailjet",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.mailomat"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Mailomat\\RemoteEvent\\MailomatPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailomat"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Webhook\\MailomatRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailomat")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Webhook\\MailomatRequestParser",
+        "mailer.webhook.request_parser.mailomat",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.postmark"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Postmark\\RemoteEvent\\PostmarkPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.postmark"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Postmark\\Webhook\\PostmarkRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.postmark")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Postmark\\Webhook\\PostmarkRequestParser",
+        "mailer.webhook.request_parser.postmark",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.mailtrap"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\RemoteEvent\\MailtrapPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailtrap"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Webhook\\MailtrapRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailtrap")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Webhook\\MailtrapRequestParser",
+        "mailer.webhook.request_parser.mailtrap",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.resend"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Resend\\RemoteEvent\\ResendPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.resend"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Resend\\Webhook\\ResendRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.resend")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Resend\\Webhook\\ResendRequestParser",
+        "mailer.webhook.request_parser.resend",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.sendgrid"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\RemoteEvent\\SendgridPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.sendgrid"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Webhook\\SendgridRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.sendgrid")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Webhook\\SendgridRequestParser",
+        "mailer.webhook.request_parser.sendgrid",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.sweego"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\Sweego\\RemoteEvent\\SweegoPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.sweego"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Sweego\\Webhook\\SweegoRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.sweego")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Sweego\\Webhook\\SweegoRequestParser",
+        "mailer.webhook.request_parser.sweego",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.ahasend"),
+        Some("Symfony\\Component\\Mailer\\Bridge\\AhaSend\\RemoteEvent\\AhaSendPayloadConverter"),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.ahasend"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Webhook\\AhaSendRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.ahasend")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Webhook\\AhaSendRequestParser",
+        "mailer.webhook.request_parser.ahasend",
+    )?;
+    services.set(
+        Some("mailer.payload_converter.mailchimp"),
+        Some(
+            "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\RemoteEvent\\MailchimpPayloadConverter",
+        ),
+    )?;
+    services
+        .set(
+            Some("mailer.webhook.request_parser.mailchimp"),
+            Some("Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Webhook\\MailchimpRequestParser"),
+        )?
+        .args(php_array![service("mailer.payload_converter.mailchimp")])?;
+    services.alias(
+        "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Webhook\\MailchimpRequestParser",
+        "mailer.webhook.request_parser.mailchimp",
+    )?;
+
+    Ok(())
+}
