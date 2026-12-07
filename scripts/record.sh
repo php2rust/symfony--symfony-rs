@@ -33,6 +33,7 @@
 #   scripts/record.sh console-di-locators crates/console-dependency-injection/tests/data/argument_locators.json
 #   scripts/record.sh console-bundle crates/console-dependency-injection/tests/data/console_bundle.json
 #   scripts/record.sh framework-bundle-passes crates/framework-bundle/tests/data/passes.json
+#   scripts/record.sh framework-bundle-configuration crates/framework-bundle/tests/data/configuration.json
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -955,6 +956,16 @@ framework_bundle_passes() {
     echo "FrameworkBundle compiler pass vectors written to $out"
 }
 
+framework_bundle_configuration() {
+    local out=crates/framework-bundle/tests/data/configuration.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_configuration.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle Configuration vectors written to $out"
+}
+
 di_services_bundle() {
     local out=crates/dependency-injection/tests/data/services_bundle.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -1063,6 +1074,7 @@ case "${1:-}" in
     console-di-locators) console_di_locators ;;
     console-bundle) console_bundle ;;
     framework-bundle-passes) framework_bundle_passes ;;
+    framework-bundle-configuration) framework_bundle_configuration ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
