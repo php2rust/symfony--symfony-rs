@@ -47,6 +47,22 @@ constructor.
 | Scopes: seeds by tag (`Config::request_scoped_tags`), id and `service_container`, propagated to every service that reaches one, eagerly or lazily | converter contract 0.2, section 4 | tests/refusals.rs; spikes/di-trial/demo tests |
 | Emission: one accessor per service, shared services in cells, non-shared and inline ones built at each use, withers stored after their calls, lazy services and closures as closures, `get()` for public services and public aliases, `parameter()` for the compiled parameters (unescaped; `%env()%` unresolved) | `PhpDumper` (order of properties, calls, configurator) | spikes/di-trial/demo tests (symfony/demo's 548 services) |
 
+### The compiled run-time container
+
+`compile_container(&Graph, &RuntimeConfig)` writes the graph as a compiled
+container of the DI port's run-time `Container`, the counterpart of
+`PhpDumper`'s container class. The module has `container(registry)`,
+`container_class(registry)` and `parameters()`. Each service is a factory
+function that creates it as `ContainerBuilder::get()` does, through the
+class registry's `ServiceCreator`. `build_support::watched_paths()` turns
+the builder's tracked resources into `cargo::rerun-if-changed` paths.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The same objects as `ContainerBuilder::get()`: constructors and factories through the class registry, the definition's and the class's deprecations, sharing before the method calls (or after the last wither), properties, method calls (skipped for a missing `ignore` reference or an uninitialized one), the configurator with upstream's message, public services in `$this->services`, private ones in `$this->privates`, public aliases, removed ids with upstream's error, the compiled parameters frozen | `ContainerBuilder.php` (`createService()`, `callMethod()`, `shareService()`), `PhpDumper.php` (method map, aliases, removed ids) | fixtures/compiled-container: tests/equivalence.rs gets every public service and alias twice, then the removed ids, from both and compares objects, shared instances, deprecations and errors |
+| Refused at build time, located by service: lazy services, service closures, iterators, enum constants, services tagged `container.tracked_for_reset`, parameters holding `%env()%`; and, as `compile()`, missing services and constructor cycles | | tests/runtime_container.rs |
+| A tracked file, directory, file existence or glob resource is a path for Cargo to watch, once each | `Config/Resource/*.php` (what each resource checks) | `the_watched_paths_are_the_resources_files_once`; the fixture's build script reruns when `config/` changes |
+
 A refusal has a `Location`: the line of the XML file, or the service id
 (for an inline definition, the named service that holds it) or parameter
 name of a `ContainerBuilder`.
@@ -79,7 +95,7 @@ tagged iterator, for example).
 ## Checks
 
 ```sh
-cargo test -p symfony-di-emitter -p di-trial-demo
+cargo test -p symfony-di-emitter -p di-trial-demo -p compiled-container-fixture
 ```
 
 Tests that read `upstream/` (the YAML fixtures) skip, with a note, when it

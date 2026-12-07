@@ -1,0 +1,612 @@
+//! Writes the graph as a compiled container of the DI port's run-time
+//! `Container`: the counterpart of `PhpDumper`'s container class, with
+//! one factory function per service.
+//!
+//! Each function creates its service as `ContainerBuilder::createService()`
+//! does, through the class registry's `ServiceCreator`: the definition's
+//! deprecation, the arguments, the factory or the constructor, sharing
+//! (before the method calls, or after the last wither), the properties,
+//! the method calls with their conditionals, the configurator. A
+//! reference to a shared service reads `$this->services` (or
+//! `$this->privates`) first and calls the target's function otherwise, as
+//! `PhpDumper` writes it.
+//!
+//! Upstream: none
+
+use std::collections::HashSet;
+
+use php_value::{Key, Value};
+use proc_macro2::{Ident, Literal, Span, TokenStream};
+use quote::quote;
+use symfony_dependency_injection::Container;
+
+use crate::emit::{lit, value_tokens};
+use crate::model::{ArgDef, CallDef, Definition, FactoryDef, Graph, OnInvalid, StrPart};
+use crate::scope::Analysis;
+use crate::{Error, Location};
+
+const CONTAINER_ID: &str = "service_container";
+const TRACKED_FOR_RESET: &str = "container.tracked_for_reset";
+
+/// What the compiled container needs that the graph does not say.
+#[derive(Debug, Clone)]
+pub struct RuntimeConfig {
+    /// The container's class name (`ProjectServiceContainer` by default,
+    /// as `PhpDumper`'s `class` option).
+    pub class: String,
+    /// `getRemovedIds()`: the compiled builder's removed ids
+    /// (`ContainerBuilder::get_removed_ids()`), private services included.
+    pub removed_ids: Vec<String>,
+}
+
+impl Default for RuntimeConfig {
+    fn default() -> Self {
+        Self {
+            class: "ProjectServiceContainer".to_owned(),
+            removed_ids: Vec::new(),
+        }
+    }
+}
+
+struct Emitter<'a> {
+    graph: &'a Graph,
+    an: &'a Analysis,
+    /// The function of each definition.
+    function: Vec<Ident>,
+}
+
+fn refuse(d: &Definition, message: impl Into<String>) -> Error {
+    Error::new(d.origin.location(), message)
+}
+
+fn bytes(s: &str) -> TokenStream {
+    let b = Literal::byte_string(s.as_bytes());
+    quote! { &#b[..] }
+}
+
+fn string_value(s: &str) -> TokenStream {
+    let b = bytes(s);
+    quote! { Value::String(PhpString::from(#b)) }
+}
+
+impl Emitter<'_> {
+    /// The value of a reference to `id`, or `None` for a missing service
+    /// (`null`, as `ContainerBuilder::get()` gives it).
+    fn reference(&self, id: &str, on_invalid: OnInvalid) -> TokenStream {
+        if id == CONTAINER_ID {
+            return quote! { c.to_value() };
+        }
+        let Some(t) = self.an.resolve(id) else {
+            return quote! { Value::Null };
+        };
+        let target = &self.graph.services[t];
+        let tid = lit(&target.id);
+        if target.id == CONTAINER_ID {
+            return quote! { c.to_value() };
+        }
+        if target.synthetic {
+            let behavior = match on_invalid {
+                OnInvalid::Exception => quote! { InvalidBehavior::Exception },
+                OnInvalid::Null => quote! { InvalidBehavior::Null },
+                OnInvalid::Ignore => quote! { InvalidBehavior::Ignore },
+                OnInvalid::IgnoreUninitialized => quote! { InvalidBehavior::IgnoreUninitialized },
+            };
+            return quote! { c.get(#tid, #behavior)?.unwrap_or_default() };
+        }
+        let registry = if target.public {
+            quote! { shared_service }
+        } else {
+            quote! { private_service }
+        };
+        if on_invalid == OnInvalid::IgnoreUninitialized {
+            return if target.shared {
+                quote! { c.#registry(#tid).unwrap_or_default() }
+            } else {
+                quote! { Value::Null }
+            };
+        }
+        let f = &self.function[t];
+        if target.shared {
+            quote! {
+                match c.#registry(#tid) {
+                    Some(service) => service,
+                    None => #f(c, rt)?,
+                }
+            }
+        } else {
+            quote! { #f(c, rt)? }
+        }
+    }
+
+    fn argument(&self, arg: &ArgDef, d: &Definition) -> Result<TokenStream, Error> {
+        Ok(match arg {
+            ArgDef::Value(v) => value_tokens(v).map_err(|e| refuse(d, e.message))?,
+            ArgDef::Env(parts) => {
+                if let [StrPart::Env(name)] = parts.as_slice() {
+                    let name = lit(name);
+                    quote! { c.get_env(#name)? }
+                } else {
+                    let parts = parts.iter().map(|p| match p {
+                        StrPart::Text(t) => {
+                            let b = bytes(t);
+                            quote! { s.extend_from_slice(#b); }
+                        }
+                        StrPart::Env(name) => {
+                            let name = lit(name);
+                            quote! {
+                                s.extend_from_slice(
+                                    c.get_env(#name)?
+                                        .to_php_string_or_stringable()
+                                        .unwrap_or_default()
+                                        .as_bytes(),
+                                );
+                            }
+                        }
+                    });
+                    quote! {{
+                        let mut s: Vec<u8> = Vec::new();
+                        #(#parts)*
+                        Value::String(PhpString::from(s))
+                    }}
+                }
+            }
+            ArgDef::Collection(items) => {
+                let mut inserts = Vec::new();
+                for (key, item) in items {
+                    let value = self.argument(item, d)?;
+                    inserts.push(match key {
+                        None => quote! { let _ = a.push(#value); },
+                        Some(Key::Int(i)) => quote! { a.insert(Key::Int(#i), #value); },
+                        Some(Key::Str(s)) => {
+                            let b = Literal::byte_string(s.as_bytes());
+                            quote! { a.insert(Key::Str(PhpString::from(&#b[..])), #value); }
+                        }
+                    });
+                }
+                quote! {{
+                    let mut a = PhpArray::new();
+                    #(#inserts)*
+                    Value::Array(a)
+                }}
+            }
+            ArgDef::Ref { id, on_invalid, .. } => self.reference(id, *on_invalid),
+            ArgDef::Inline(i) => {
+                let f = &self.function[*i];
+                quote! { #f(c, rt)? }
+            }
+            ArgDef::Closure { .. } => {
+                return Err(refuse(
+                    d,
+                    "unsupported argument type=\"service_closure\" in a compiled container",
+                ));
+            }
+            ArgDef::Iterator(_) => {
+                return Err(refuse(
+                    d,
+                    "unsupported argument type=\"iterator\" in a compiled container",
+                ));
+            }
+            ArgDef::Constant(_) => {
+                return Err(refuse(
+                    d,
+                    "unsupported argument type=\"constant\" in a compiled container",
+                ));
+            }
+        })
+    }
+
+    /// A class name from the definition, with its `%name%` parameters
+    /// resolved (`$parameterBag->resolveValue($class)`).
+    fn class_name(&self, class: &str, d: &Definition) -> Result<String, Error> {
+        let parameters = self
+            .graph
+            .parameters
+            .iter()
+            .map(|(k, v)| (k.clone(), crate::model::escape(v)))
+            .collect();
+        match crate::model::string_arg(class, &parameters).map_err(|m| refuse(d, m))? {
+            ArgDef::Value(Value::String(s)) => Ok(s.to_string_lossy().into_owned()),
+            _ => Err(refuse(
+                d,
+                format!("the class \"{class}\" is not a string known at build time"),
+            )),
+        }
+    }
+
+    /// The callable of a factory or configurator, as a value.
+    fn callable(&self, f: &FactoryDef, d: &Definition) -> Result<TokenStream, Error> {
+        Ok(match f {
+            FactoryDef::Function(name) => string_value(name),
+            FactoryDef::Static { class, method } => {
+                let class = string_value(&self.class_name(class, d)?);
+                let method = string_value(method);
+                quote! { Value::Array(PhpArray::list([#class, #method])) }
+            }
+            FactoryDef::Service { service, method } => {
+                let service = self.argument(service, d)?;
+                let method = string_value(method);
+                quote! { Value::Array(PhpArray::list([#service, #method])) }
+            }
+        })
+    }
+
+    fn factory(&self, f: &FactoryDef, d: &Definition) -> Result<TokenStream, Error> {
+        Ok(match f {
+            FactoryDef::Function(name) => {
+                let name = lit(name);
+                quote! { Factory::Function(#name.to_owned()) }
+            }
+            FactoryDef::Static { class, method } => {
+                let class = string_value(&self.class_name(class, d)?);
+                let method = lit(method);
+                quote! { Factory::Method(#class, #method.to_owned()) }
+            }
+            FactoryDef::Service { service, method } => {
+                let service = self.argument(service, d)?;
+                let method = lit(method);
+                quote! { Factory::Method(#service, #method.to_owned()) }
+            }
+        })
+    }
+
+    /// `getServiceConditionals()` known at build time: a call is skipped
+    /// when an `on-invalid="ignore"` reference of its arguments names a
+    /// missing service.
+    fn skips_call(&self, arguments: &[ArgDef]) -> bool {
+        arguments.iter().any(|a| match a {
+            ArgDef::Ref {
+                id,
+                on_invalid: OnInvalid::Ignore,
+                ..
+            } => id != CONTAINER_ID && self.an.resolve(id).is_none(),
+            ArgDef::Collection(items) => {
+                self.skips_call(&items.iter().map(|(_, a)| a.clone()).collect::<Vec<_>>())
+            }
+            _ => false,
+        })
+    }
+
+    /// `getInitializedConditionals()`: the ids that must be initialized
+    /// for a call to run.
+    fn initialized_conditionals(arguments: &[ArgDef], out: &mut Vec<String>) {
+        for a in arguments {
+            match a {
+                ArgDef::Ref {
+                    id,
+                    on_invalid: OnInvalid::IgnoreUninitialized,
+                    ..
+                } => {
+                    if !out.contains(id) {
+                        out.push(id.clone());
+                    }
+                }
+                ArgDef::Collection(items) => {
+                    let inner: Vec<ArgDef> = items.iter().map(|(_, a)| a.clone()).collect();
+                    Self::initialized_conditionals(&inner, out);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn call(&self, call: &CallDef, d: &Definition) -> Result<TokenStream, Error> {
+        if self.skips_call(&call.arguments) {
+            return Ok(TokenStream::new());
+        }
+        let mut conditionals = Vec::new();
+        Self::initialized_conditionals(&call.arguments, &mut conditionals);
+        let checks = conditionals.iter().map(|id| {
+            let value = self.reference(id, OnInvalid::IgnoreUninitialized);
+            quote! { (#value).is_truthy() }
+        });
+        let arguments = call
+            .arguments
+            .iter()
+            .map(|a| self.argument(a, d))
+            .collect::<Result<Vec<_>, Error>>()?;
+        let method = lit(&call.method);
+        let invoke = if call.returns_clone {
+            quote! { instance = call_method(&instance, #method, &[#(#arguments),*])?; }
+        } else {
+            quote! { call_method(&instance, #method, &[#(#arguments),*])?; }
+        };
+        Ok(if conditionals.is_empty() {
+            invoke
+        } else {
+            quote! { if true #(&& #checks)* { #invoke } }
+        })
+    }
+
+    /// The body of the function creating definition `i`.
+    #[expect(clippy::too_many_lines, reason = "one upstream method")]
+    fn body(&self, i: usize) -> Result<TokenStream, Error> {
+        let d = &self.graph.services[i];
+        if d.lazy {
+            return Err(refuse(
+                d,
+                format!(
+                    "the lazy service \"{}\" is not created by a compiled container yet",
+                    d.id
+                ),
+            ));
+        }
+        if d.tags.iter().any(|t| t == TRACKED_FOR_RESET) {
+            return Err(refuse(
+                d,
+                format!(
+                    "the service \"{}\" tagged \"{TRACKED_FOR_RESET}\" is not created by a compiled container yet",
+                    d.id
+                ),
+            ));
+        }
+        let shown = if d.inline { "" } else { d.id.as_str() };
+        let id = lit(shown);
+        let deprecated = d.deprecation.is_some();
+        let deprecation = d.deprecation.as_ref().map(|dep| {
+            let package = bytes(&dep.package);
+            let version = bytes(&dep.version);
+            let message = bytes(&dep.message.replace("%service_id%", shown));
+            quote! { trigger_deprecation(#package, #version, #message); }
+        });
+
+        let arguments = d
+            .arguments
+            .iter()
+            .map(|a| self.argument(a, d))
+            .collect::<Result<Vec<_>, Error>>()?;
+
+        let registry = if d.public {
+            quote! { shared_service }
+        } else {
+            quote! { private_service }
+        };
+        let store_fn = if d.public {
+            quote! { store_service }
+        } else {
+            quote! { store_private }
+        };
+        let named_shared = !d.inline && d.shared;
+        let already = named_shared.then(|| {
+            quote! {
+                if let Some(service) = c.#registry(#id) {
+                    return Ok(service);
+                }
+            }
+        });
+        let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
+
+        let create = if let Some(f) = &d.factory {
+            let factory = self.factory(f, d)?;
+            quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
+        } else {
+            let class = lit(&self.class_name(&d.class, d)?);
+            quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
+        };
+
+        let last_wither = d.calls.iter().rposition(|c| c.returns_clone);
+        let share_first = if last_wither.is_none() {
+            store.clone()
+        } else {
+            None
+        };
+
+        let mut properties = Vec::new();
+        for (name, a) in &d.properties {
+            let value = self.argument(a, d)?;
+            let name = lit(name);
+            properties.push(quote! { set_property(&instance, #name, #value)?; });
+        }
+
+        let mut calls = Vec::new();
+        for (k, call) in d.calls.iter().enumerate() {
+            calls.push(self.call(call, d)?);
+            if last_wither == Some(k) {
+                calls.push(store.clone().unwrap_or_default());
+            }
+        }
+
+        let configurator = match &d.configurator {
+            Some(f) => {
+                let callable = self.callable(f, d)?;
+                quote! {
+                    let configurator = #callable;
+                    if !rt.is_callable(&configurator) {
+                        return Err(Error::invalid_argument(format!(
+                            "The configure callable for class \"{}\" is not a callable.",
+                            instance.debug_type()
+                        )));
+                    }
+                    rt.call_callable(&configurator, &PhpArray::list([instance.clone()]))?;
+                }
+            }
+            None => TokenStream::new(),
+        };
+
+        let mutable = if last_wither.is_some() {
+            quote! { mut }
+        } else {
+            TokenStream::new()
+        };
+        Ok(quote! {
+            #deprecation
+            let arguments = PhpArray::list([#(#arguments),*]);
+            #already
+            let #mutable instance = #create;
+            #share_first
+            #(#properties)*
+            #(#calls)*
+            #configurator
+            Ok(instance)
+        })
+    }
+}
+
+/// `get{Camelized}Service`, numbered when two ids give the same name.
+fn method_names(graph: &Graph) -> Vec<String> {
+    let mut seen = HashSet::new();
+    graph
+        .services
+        .iter()
+        .map(|d| {
+            let base = if d.inline {
+                "getInlineService".to_owned()
+            } else {
+                format!("get{}Service", Container::camelize(&d.id))
+            };
+            let mut name = base.clone();
+            let mut n = 1;
+            while !seen.insert(name.clone()) {
+                n += 1;
+                name = format!("{base}{n}");
+            }
+            name
+        })
+        .collect()
+}
+
+/// Emits the compiled container module.
+#[expect(clippy::too_many_lines, reason = "one module, written in one place")]
+pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<String, Error> {
+    let function: Vec<Ident> = (0..graph.services.len())
+        .map(|i| Ident::new(&format!("service_{i}"), Span::call_site()))
+        .collect();
+    let names = method_names(graph);
+    let e = Emitter {
+        graph,
+        an,
+        function,
+    };
+
+    let mut parameters = Vec::new();
+    for (name, value) in &graph.parameters {
+        if let Value::String(s) = value
+            && s.as_bytes().windows(5).any(|w| w == b"%env(")
+        {
+            return Err(Error::new(
+                Location::Parameter(name.clone()),
+                "a parameter holding %env()% is not resolved by a compiled container yet",
+            ));
+        }
+        let key = bytes(name);
+        let value = value_tokens(value)
+            .map_err(|err| Error::new(Location::Parameter(name.clone()), err.message))?;
+        parameters.push(quote! { p.insert(Key::Str(PhpString::from(#key)), #value); });
+    }
+
+    let mut functions = Vec::new();
+    let mut method_map = Vec::new();
+    let mut methods = Vec::new();
+    let mut synthetic_ids = Vec::new();
+    for (i, d) in graph.services.iter().enumerate() {
+        if d.id == CONTAINER_ID {
+            continue;
+        }
+        if d.synthetic {
+            if !d.inline {
+                synthetic_ids.push(lit(&d.id));
+            }
+            continue;
+        }
+        let body = e.body(i)?;
+        let f = &e.function[i];
+        let doc = format!(" `{}` ({})", d.id, d.class);
+        functions.push(quote! {
+            #[doc = #doc]
+            #[allow(unused_variables, reason = "a service may need neither the container nor the creator")]
+            fn #f(c: &Container, rt: &ServiceCreator) -> Result<Value> {
+                #body
+            }
+        });
+        if !d.inline && d.public {
+            let id = lit(&d.id);
+            let name = lit(&names[i]);
+            method_map.push(quote! { (#id.to_owned(), #name.to_owned()) });
+            methods.push(quote! { (#name.to_owned(), method(#f)) });
+        }
+    }
+
+    // A public alias of a private service gets a method of its own.
+    let mut aliases = Vec::new();
+    for (alias, t) in &an.public_aliases {
+        let target = &graph.services[*t];
+        let a = lit(alias);
+        if target.public || target.synthetic || target.id == CONTAINER_ID {
+            let tid = lit(&target.id);
+            aliases.push(quote! { (#a.to_owned(), #tid.to_owned()) });
+        } else {
+            let f = &e.function[*t];
+            let name = lit(&names[*t]);
+            method_map.push(quote! { (#a.to_owned(), #name.to_owned()) });
+            methods.push(quote! { (#name.to_owned(), method(#f)) });
+        }
+    }
+
+    let removed_ids = config.removed_ids.iter().map(|id| lit(id));
+    let class = lit(&config.class);
+
+    let file = quote! {
+        use std::sync::Arc;
+
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use php_value::{Key, PhpArray, PhpString, Value};
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::service_creator::{
+            Factory, set_property, trigger_deprecation,
+        };
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::service_object::call_method;
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::{
+            ClassRegistry, Container, ContainerClass, Error, InvalidBehavior, ParameterBag,
+            Result, ServiceCreator, ServiceFactory,
+        };
+
+        /// The container's class name.
+        pub const CLASS: &str = #class;
+
+        /// The compiled parameters.
+        pub fn parameters() -> PhpArray {
+            let mut p = PhpArray::new();
+            #(#parameters)*
+            p
+        }
+
+        /// The container class: its method map, methods, aliases,
+        /// synthetic ids and removed ids.
+        pub fn container_class(registry: Arc<ClassRegistry>) -> ContainerClass {
+            let rt = ServiceCreator::new(registry);
+            let method = |f: fn(&Container, &ServiceCreator) -> Result<Value>| -> ServiceFactory {
+                let rt = rt.clone();
+                Arc::new(move |c: &Container| f(c, &rt))
+            };
+            ContainerClass {
+                class: Some(CLASS.to_owned()),
+                method_map: vec![#(#method_map),*],
+                methods: vec![#(#methods),*],
+                aliases: vec![#(#aliases),*],
+                synthetic_ids: vec![#(#synthetic_ids.to_owned()),*],
+                removed_ids: vec![#(#removed_ids.to_owned()),*],
+                ..ContainerClass::default()
+            }
+        }
+
+        /// `new ProjectServiceContainer()`: compiled, with its parameters
+        /// frozen.
+        pub fn container(registry: Arc<ClassRegistry>) -> Result<Arc<Container>> {
+            let c = Container::from_class(
+                Some(ParameterBag::frozen(parameters(), Vec::new(), Vec::new())),
+                container_class(registry),
+            );
+            c.compile()?;
+            Ok(c)
+        }
+
+        #(#functions)*
+    };
+    let syntax = syn::parse2::<syn::File>(file)
+        .map_err(|err| Error::new(Location::Unknown, format!("internal: {err}")))?;
+    Ok(format!(
+        "// @generated by symfony-di-emitter: a compiled container.\n\n{}",
+        prettyplease::unparse(&syntax)
+    ))
+}

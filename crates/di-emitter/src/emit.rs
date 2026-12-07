@@ -58,7 +58,7 @@ fn ident(s: &str) -> Ident {
     }
 }
 
-fn lit(s: &str) -> Literal {
+pub(crate) fn lit(s: &str) -> Literal {
     Literal::string(s)
 }
 
@@ -149,7 +149,7 @@ fn key_tokens(key: Option<&Key>) -> TokenStream {
     }
 }
 
-fn value_tokens(v: &Value) -> Result<TokenStream, Error> {
+pub(crate) fn value_tokens(v: &Value) -> Result<TokenStream, Error> {
     Ok(match v {
         Value::Null => quote! { Value::Null },
         Value::Bool(b) => quote! { Value::Bool(#b) },
