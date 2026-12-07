@@ -202,6 +202,24 @@ fn value(name: &str) -> Value {
             nested.insert("d", Value::Array(PhpArray::list([inline.to_value()])));
             Value::Array(nested)
         }
+        "shared_objects" => {
+            let shared = r("s");
+            let inline =
+                Definition::new(Some("Inline"), PhpArray::list([shared.clone()])).to_value();
+            let mut cases = PhpArray::new();
+            cases.insert(
+                "a",
+                Value::Array(PhpArray::list([
+                    shared.clone(),
+                    Value::from("x"),
+                    Value::Array(PhpArray::list([Value::Int(1), shared.clone()])),
+                ])),
+            );
+            cases.insert("b", closure(shared.clone()));
+            cases.insert("c", inline.clone());
+            cases.insert("d", Value::Array(PhpArray::list([inline, shared, r("s")])));
+            Value::Array(cases)
+        }
         other => panic!("no value for {other}"),
     }
 }

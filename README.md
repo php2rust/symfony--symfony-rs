@@ -44,7 +44,7 @@ Nothing outside those tables is claimed.
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
-| [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass |
+| [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
@@ -244,7 +244,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/cache | 1,080 | 0 | 0 | 1,080 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 309 | 2 | 23 |
-| symfony/console | 1,152 | 338 | 11 | 803 |
+| symfony/console | 1,152 | 349 | 11 | 792 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
 | symfony/dependency-injection | 1,436 | 1,068 | 1 | 367 |
@@ -293,7 +293,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **4,666** | **59** | **16,681** |
+| **Total** | **21,406** | **4,677** | **59** | **16,670** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each

@@ -14,7 +14,7 @@
 // values], ["definition", class, factory, arguments, method calls],
 // ["array", [[key, value], ...]] or scalars.
 //
-// Output: crates/console/tests/data/di_passes.json
+// Output: crates/console-dependency-injection/tests/data/di_passes.json
 
 ini_set('display_errors', 'stderr');
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);

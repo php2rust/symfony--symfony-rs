@@ -1568,6 +1568,7 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-value",
  "serde_json",
+ "symfony-config",
  "symfony-dependency-injection",
 ]
 

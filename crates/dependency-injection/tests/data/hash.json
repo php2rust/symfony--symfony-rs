@@ -48,5 +48,10 @@
         "name": "nested",
         "serialized": "a:2:{s:1:\"a\";a:5:{i:0;i:1;i:1;d:2.5;i:2;b:1;i:3;N;i:4;s:1:\"x\";}s:1:\"d\";a:1:{i:0;O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":3:{s:5:\"class\";s:6:\"Inline\";s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"r\";}}}}}",
         "hash": "CZfNIkV"
+    },
+    {
+        "name": "shared_objects",
+        "serialized": "a:4:{s:1:\"a\";a:3:{i:0;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"s\";}i:1;s:1:\"x\";i:2;a:2:{i:0;i:1;i:1;r:3;}}s:1:\"b\";O:69:\"Symfony\\Component\\DependencyInjection\\Argument\\ServiceClosureArgument\":1:{s:6:\"values\";a:1:{i:0;r:3;}}s:1:\"c\";O:48:\"Symfony\\Component\\DependencyInjection\\Definition\":3:{s:5:\"class\";s:6:\"Inline\";s:7:\"changes\";a:1:{s:5:\"class\";b:1;}s:9:\"arguments\";a:1:{i:0;r:3;}}s:1:\"d\";a:3:{i:0;r:12;i:1;r:3;i:2;O:47:\"Symfony\\Component\\DependencyInjection\\Reference\":1:{s:2:\"id\";s:1:\"s\";}}}",
+        "hash": "9A8VZCg"
     }
 ]

@@ -75,6 +75,15 @@ $deprecated = new Alias('target', true);
 $deprecated->setDeprecated('p', '2.0', 'alias %alias_id%');
 $cases['aliases'] = [new Alias('a'), new Alias('b', true), $deprecated];
 $cases['nested'] = ['a' => [1, 2.5, true, null, 'x'], 'd' => [new Definition('Inline', [new Reference('r')])]];
+// The same object twice is a back-reference (r:N;) to its first slot.
+$shared = new Reference('s');
+$inline = new Definition('Inline', [$shared]);
+$cases['shared_objects'] = [
+    'a' => [$shared, 'x', [1, $shared]],
+    'b' => new ServiceClosureArgument($shared),
+    'c' => $inline,
+    'd' => [$inline, $shared, new Reference('s')],
+];
 
 $out = [];
 foreach ($cases as $name => $value) {

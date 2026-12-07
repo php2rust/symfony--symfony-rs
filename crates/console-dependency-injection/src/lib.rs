@@ -21,7 +21,8 @@
 pub mod dependency_injection;
 
 pub use dependency_injection::{
-    AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass,
+    AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass,
+    RemoveEmptyCommandArgumentLocatorsPass,
 };
 use php_value::array::Key;
 use php_value::object::GenericObject;
@@ -63,6 +64,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(
                 |_| Ok(Pass::new(ConsoleArgumentValueResolverPass::new()).to_value()),
             ),
+    );
+    registry.add_class(
+        ClassMetadata::class(RegisterCommandArgumentLocatorsPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|_| {
+                Ok(Pass::new(RegisterCommandArgumentLocatorsPass::new()).to_value())
+            }),
     );
     registry.add_class(
         ClassMetadata::class(RemoveEmptyCommandArgumentLocatorsPass::CLASS)

@@ -42,9 +42,12 @@ pub use attribute_autoconfiguration_pass::AttributeAutoconfigurationPass;
 pub use auto_alias_service_pass::AutoAliasServicePass;
 pub use autowire_as_decorator_pass::AutowireAsDecoratorPass;
 pub use autowire_required_methods_pass::AutowireRequiredMethodsPass;
-pub use autowire_required_properties_pass::AutowireRequiredPropertiesPass;
+pub use autowire_required_properties_pass::{
+    AUTOWIRE, AutowireRequiredPropertiesPass, TARGET, new_attribute_instance,
+};
 pub use compiler::Compiler;
 pub use compiler_pass_interface::{CompilerPassInterface, Pass};
+pub use export_type::{DeclaringClass, export_type};
 pub use extension_compiler_pass::ExtensionCompilerPass;
 pub use merge_extension_configuration_pass::MergeExtensionConfigurationPass;
 pub use pass_config::{PassConfig, PassType, PendingPass};
@@ -119,7 +122,7 @@ mod replace_alias_by_actual_definition_pass;
 pub use replace_alias_by_actual_definition_pass::ReplaceAliasByActualDefinitionPass;
 
 mod resolve_bindings_pass;
-pub use resolve_bindings_pass::ResolveBindingsPass;
+pub use resolve_bindings_pass::{ResolveBindingsPass, parse_target_name};
 
 mod resolve_child_definitions_pass;
 pub use resolve_child_definitions_pass::ResolveChildDefinitionsPass;
@@ -163,7 +166,10 @@ pub use tag_decorator_pass::TagDecoratorPass;
 pub use validate_env_placeholders_pass::ValidateEnvPlaceholdersPass;
 
 mod autowire_pass;
-pub use autowire_pass::{AutowirePass, new_autowire_attribute};
+pub use autowire_pass::{
+    AUTOWIRE_CALLABLE, AutowirePass, allows_null, attribute_is_a, build_definition,
+    new_autowire_attribute,
+};
 
 mod resolve_autowire_inline_attributes_pass;
 pub use resolve_autowire_inline_attributes_pass::ResolveAutowireInlineAttributesPass;

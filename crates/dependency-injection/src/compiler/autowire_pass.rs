@@ -110,7 +110,7 @@ fn core_parent(class: &str) -> Option<&'static str> {
 
 /// `is_a($class, $parent, true)` for attribute classes: the core
 /// hierarchy, then the class registry for user subclasses.
-pub(crate) fn attribute_is_a(registry: &ClassRegistry, class: &str, parent: &str) -> bool {
+pub fn attribute_is_a(registry: &ClassRegistry, class: &str, parent: &str) -> bool {
     let mut current = Some(class.trim_start_matches('\\').to_string());
     let mut seen = 0;
     while let Some(c) = current {
@@ -686,7 +686,7 @@ fn declaring_class(
 
 /// `$attribute->buildDefinition($value, $type, $parameter)` of
 /// `AutowireInline`, `AutowireCallable` and `AutowireMethodOf`.
-pub(crate) fn build_definition(
+pub fn build_definition(
     registry: &ClassRegistry,
     attribute: &Value,
     value: Value,
@@ -903,7 +903,7 @@ fn marker_names_id(value: &Value) -> usize {
 }
 
 /// `$parameter->allowsNull()`.
-fn allows_null(parameter: &ParameterMetadata) -> bool {
+pub fn allows_null(parameter: &ParameterMetadata) -> bool {
     let Some(t) = parameter.type_.as_deref().map(str::trim) else {
         return true;
     };

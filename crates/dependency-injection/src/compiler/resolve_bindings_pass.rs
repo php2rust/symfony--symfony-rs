@@ -122,7 +122,7 @@ pub(crate) fn parsed_name(name: &str) -> String {
 
 /// `Target::parseName($parameter, parsedName: $parsedName)`: the name and
 /// the parsed name.
-pub(crate) fn parse_target_name(
+pub fn parse_target_name(
     parameter: &ParameterMetadata,
     function: &str,
 ) -> Result<(String, String)> {
