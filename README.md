@@ -35,6 +35,10 @@ Every crate is a documented, tested *subset*. Its README lists exactly which
 contracts it supports, the PHP source each comes from, and the evidence.
 Nothing outside those tables is claimed.
 
+Tests: `cargo test --workspace --all-features` passes 5,484 tests, doctests
+included, with 0 failed and 3 ignored (December 7, 2026, after the
+`FrameworkExtension::load()` port).
+
 | Crate | Package | Contract |
 |---|---|---|
 | [`symfony-http-foundation`](crates/http-foundation/README.md) | `symfony/http-foundation` (+ PHP request parsing) | Query, cookie and multipart parsing; ParameterBag, InputBag, ServerBag, HeaderBag, HeaderUtils, Cookie, IpUtils, AcceptHeader; File, UploadedFile and FileBag; Request; Response, JsonResponse, RedirectResponse; PHP-FPM's superglobals, uploads and output (`sapi`) |
