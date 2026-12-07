@@ -34,6 +34,10 @@
 //! `EnvPlaceholderParameterBag`; containers are not cloneable, as
 //! upstream's private `__clone()`.
 //!
+//! Not ported yet: a compiled container's `getParameterBag()` holds only
+//! its static parameters; its dynamic ones (`getDynamicParameter()`) are
+//! read with `getParameter()`.
+//!
 //! Upstream: symfony/dependency-injection Container.php
 
 use std::collections::{HashMap, HashSet};
@@ -137,6 +141,9 @@ pub struct ContainerClass {
     pub removed_ids: Vec<String>,
     /// `$privates['service_container']`: run by the first `set()`.
     pub initializer: Option<Initializer>,
+    /// `getDynamicParameter()`: the parameters computed on first use
+    /// (those holding `%env()%`), by name.
+    pub dynamic_parameters: Vec<(String, ServiceFactory)>,
 }
 
 /// The registry argument of `getService()`.
@@ -170,6 +177,8 @@ struct State {
     compiled: bool,
     reset_map: Option<ResetMap>,
     initializer: Option<Initializer>,
+    /// `$dynamicParameters`, once loaded.
+    dynamic_values: HashMap<String, Value>,
 }
 
 /// `Container`.
@@ -182,6 +191,7 @@ pub struct Container {
     files: HashMap<String, ServiceFactory>,
     synthetic_ids: HashSet<String>,
     removed_ids: OrderedMap<()>,
+    dynamic_parameters: OrderedMap<ServiceFactory>,
     state: Mutex<State>,
     loading: ThreadStack,
     resolving: ThreadStack,
@@ -234,6 +244,7 @@ impl Container {
             files: class.files.into_iter().collect(),
             synthetic_ids: class.synthetic_ids.into_iter().collect(),
             removed_ids: class.removed_ids.into_iter().map(|id| (id, ())).collect(),
+            dynamic_parameters: class.dynamic_parameters.into_iter().collect(),
             state: Mutex::new(State {
                 parameter_bag,
                 services: OrderedMap::new(),
@@ -245,6 +256,7 @@ impl Container {
                 compiled: false,
                 reset_map: None,
                 initializer: class.initializer,
+                dynamic_values: HashMap::new(),
             }),
             loading: ThreadStack::default(),
             resolving: ThreadStack::default(),
@@ -308,14 +320,32 @@ impl Container {
         f(&mut self.state().parameter_bag)
     }
 
-    /// `getParameter($name)`.
+    /// `getParameter($name)`: a dynamic parameter of a compiled container
+    /// is computed on first use (`getDynamicParameter()`), then kept.
     pub fn get_parameter(&self, name: &str) -> Result<Value> {
+        if let Some(factory) = self.dynamic_parameters.get(name) {
+            if let Some(value) = self.state().dynamic_values.get(name) {
+                return Ok(value.clone());
+            }
+            let value = factory(self)?;
+            self.state()
+                .dynamic_values
+                .insert(name.to_owned(), value.clone());
+            return Ok(value);
+        }
         self.state().parameter_bag.get(name)
     }
 
     /// `hasParameter($name)`.
     pub fn has_parameter(&self, name: &str) -> bool {
-        self.state().parameter_bag.has(name)
+        self.dynamic_parameters.contains_key(name) || self.state().parameter_bag.has(name)
+    }
+
+    /// A weak handle on this container, for the closures and generators
+    /// a compiled container gives its services (`use ($container)`),
+    /// which must not keep it alive.
+    pub fn downgrade(&self) -> Weak<Self> {
+        self.this.clone()
     }
 
     /// `setParameter($name, $value)`.
