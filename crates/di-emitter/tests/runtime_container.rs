@@ -9,7 +9,9 @@ use std::sync::Arc;
 
 use php_value::Value;
 use symfony_config::resource::FileResource;
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::argument::{
+    IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+};
 use symfony_dependency_injection::container_builder::Resource;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
 use symfony_di_emitter::build_support::watched_paths;
@@ -67,7 +69,7 @@ fn an_env_parameter_inside_an_array_is_refused() {
 }
 
 #[test]
-fn closures_iterators_and_env_parameters_are_compiled() {
+fn closures_iterators_locators_and_env_parameters_are_compiled() {
     let mut cb = ContainerBuilder::new();
     cb.register("b", Some("B")).unwrap().set_public(true);
     cb.register("a", Some("A"))
@@ -79,6 +81,13 @@ fn closures_iterators_and_env_parameters_are_compiled() {
                 "b",
             ))]))
             .to_value(),
+        )
+        .add_argument(
+            ServiceLocatorArgument::new(php_value::PhpArray::from_iter([(
+                php_value::Key::from("b"),
+                Value::from(Reference::new("b")),
+            )]))
+            .to_value(),
         );
     cb.set_parameter("name", Value::from("%env(NAME)%"))
         .unwrap();
@@ -89,6 +98,7 @@ fn closures_iterators_and_env_parameters_are_compiled() {
         .code;
     assert!(code.contains("Closure::object("));
     assert!(code.contains("RewindableGenerator::new("));
+    assert!(code.contains("ServiceLocator::argument("));
     assert!(code.contains("dynamic_parameters"));
     assert!(code.contains("get_env(\"NAME\")"));
 }
