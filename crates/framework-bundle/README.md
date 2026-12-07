@@ -1,8 +1,8 @@
 # Symfony FrameworkBundle
 
 Private workspace crate: a port of `symfony/framework-bundle` v8.1.10
-(`2332352f`), grown one part at a time. This first part ports the bundle's
-own compiler passes. MIT; Symfony source and tests copyright Fabien
+(`2332352f`), grown one part at a time: so far the bundle's own compiler
+passes and its `framework` configuration tree. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 
 The passes work on symfony-dependency-injection's `ContainerBuilder`,
@@ -29,11 +29,31 @@ framework-bundle-passes`, `tests/data/passes.json`). The Rust replay
 compares definitions, aliases, parameters, the compiler log,
 deprecations and exceptions.
 
+## The configuration tree
+
+`Configuration` builds the `framework` tree on symfony-config. What
+upstream asks PHP about the install (`class_exists()`,
+`interface_exists()`, `ContainerBuilder::willBeAvailable()`, a class
+constant) is asked of the class registry given to
+`Configuration::new()`; what it asks of the PHP build (sysvsem for
+`SemaphoreStore::isSupported()`, the `OPENSSL_CIPHER_*` constants, the
+pcntl `SIG*` constants) is the `Platform`. PHP warnings the tree's
+closures would raise (a `foreach` over a non-array) are not reported;
+the closures go on as PHP does after the warning.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The `framework` tree: every section, its defaults (some depending on debug and on what is installed), normalization, validation, deprecations and error messages; `YamlReferenceDumper`'s reference of it | `DependencyInjection/Configuration.php` | ConfigurationTest (35 of 35); 140 recorded cases and 2 reference dumps |
+
+The recorded cases come from PHP (`scripts/record.sh
+framework-bundle-configuration`, `tests/data/configuration.json`) and
+are compared identically, keys in order, with their deprecations.
+
 ## Not ported yet
 
 - `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
   `FunctionReturnType` enum.
 - `PhpConfigReferenceDumpPass` (and its 4 tests) and
   `ContainerBuilderDebugDumpPass`.
-- `FrameworkBundle.php`, the `Configuration` tree and `FrameworkExtension`,
-  and everything else in the package.
+- `FrameworkBundle.php`, `FrameworkExtension`, and everything else in the
+  package.

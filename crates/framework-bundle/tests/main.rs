@@ -10,6 +10,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod configuration_recorded;
+mod configuration_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
 mod error_logger_compiler_pass;
 mod passes_vectors;
