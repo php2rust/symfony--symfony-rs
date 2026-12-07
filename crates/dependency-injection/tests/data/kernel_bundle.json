@@ -1,0 +1,745 @@
+{
+    "bundles": [
+        {
+            "class": "Acme\\FooBarBundle\\FooBarBundle",
+            "file": "{root}/src/FooBarBundle/FooBarBundle.php",
+            "name": "FooBarBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "foo_bar"
+            ],
+            "same": true
+        },
+        {
+            "class": "GlobalBundle",
+            "file": "{root}/src/Global/GlobalBundle.php",
+            "name": "GlobalBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "global"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Plain\\Plain",
+            "file": "{root}/src/Plain/Plain.php",
+            "name": "Plain",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "plain"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Twice\\BundleBundle",
+            "file": "{root}/src/Twice/BundleBundle.php",
+            "name": "BundleBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "bundle"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Only\\Bundle",
+            "file": "{root}/src/Only/Bundle.php",
+            "name": "Bundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                ""
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Mixed\\HTMLPurifierBundle",
+            "file": "{root}/src/Mixed/HTMLPurifierBundle.php",
+            "name": "HTMLPurifierBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "html_purifier"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Named\\NamedBundle",
+            "file": "{root}/src/Named/NamedBundle.php",
+            "name": "CustomName",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "custom_name"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\NamedSuffix\\OtherBundle",
+            "file": "{root}/src/NamedSuffix/OtherBundle.php",
+            "name": "CustomNameBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "custom_name"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Aliased\\AliasedBundle",
+            "file": "{root}/src/Aliased/AliasedBundle.php",
+            "name": "AliasedBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "my_alias"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Pathed\\PathedBundle",
+            "file": "{root}/src/Pathed/PathedBundle.php",
+            "name": "PathedBundle",
+            "path": "/custom/path",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "pathed"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\NoExtension\\NoExtensionBundle",
+            "file": "{root}/src/NoExtension/NoExtensionBundle.php",
+            "name": "NoExtensionBundle",
+            "path": "{root}/src",
+            "error": "TypeError: Symfony\\Component\\DependencyInjection\\Kernel\\AbstractBundle::getContainerExtension(): Return value must be of type ?Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface, false returned"
+        },
+        {
+            "class": "Acme\\AcmeBundle\\AcmeBundle",
+            "file": "{root}/src/AcmeBundle/AcmeBundle.php",
+            "name": "AcmeBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "acme"
+            ],
+            "same": true
+        }
+    ],
+    "extensions": [
+        {
+            "name": "load_defaults",
+            "env": "test",
+            "configs": {
+                "array": []
+            },
+            "prepend": false,
+            "acme": {
+                "array": []
+            },
+            "other": {
+                "array": []
+            },
+            "parameters": {
+                "array": [
+                    [
+                        "acme.config",
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "blue"
+                                ],
+                                [
+                                    "size",
+                                    "m"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "acme.env",
+                        "test"
+                    ],
+                    [
+                        "kernel.environment",
+                        "test"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "acme.service",
+                    "stdClass",
+                    true
+                ],
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/definition.php"
+            ]
+        },
+        {
+            "name": "load_configs",
+            "env": "prod",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "red"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        1,
+                        {
+                            "array": [
+                                [
+                                    "size",
+                                    "xl"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "prepend": false,
+            "acme": {
+                "array": []
+            },
+            "other": {
+                "array": []
+            },
+            "parameters": {
+                "array": [
+                    [
+                        "acme.config",
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "red"
+                                ],
+                                [
+                                    "size",
+                                    "xl"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "acme.env",
+                        "prod"
+                    ],
+                    [
+                        "kernel.environment",
+                        "prod"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "acme.service",
+                    "stdClass",
+                    true
+                ],
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/definition.php"
+            ]
+        },
+        {
+            "name": "load_no_env",
+            "env": null,
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "black"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "prepend": false,
+            "acme": {
+                "array": []
+            },
+            "other": {
+                "array": []
+            },
+            "parameters": {
+                "array": [
+                    [
+                        "acme.config",
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "black"
+                                ],
+                                [
+                                    "size",
+                                    "m"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "acme.env",
+                        null
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "acme.service",
+                    "stdClass",
+                    true
+                ],
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/definition.php"
+            ]
+        },
+        {
+            "name": "load_unknown",
+            "env": "test",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "nope",
+                                    1
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "prepend": false,
+            "error": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException: Unrecognized option \"nope\" under \"acme\". Available options are \"color\", \"size\"."
+        },
+        {
+            "name": "prepend_test",
+            "env": "test",
+            "configs": null,
+            "prepend": true,
+            "acme": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "red"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        1,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "green"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "other": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "from",
+                                    "acme"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "parameters": {
+                "array": [
+                    [
+                        ".container.known_envs",
+                        {
+                            "array": [
+                                [
+                                    0,
+                                    "test"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "kernel.environment",
+                        "test"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/prepend.yaml"
+            ]
+        },
+        {
+            "name": "prepend_prod",
+            "env": "prod",
+            "configs": null,
+            "prepend": true,
+            "acme": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "red"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "other": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "from",
+                                    "acme"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "parameters": {
+                "array": [
+                    [
+                        ".container.known_envs",
+                        {
+                            "array": [
+                                [
+                                    0,
+                                    "test"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "kernel.environment",
+                        "prod"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/prepend.yaml"
+            ]
+        },
+        {
+            "name": "prepend_then_load",
+            "env": "test",
+            "configs": {
+                "array": []
+            },
+            "prepend": true,
+            "acme": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "red"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        1,
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "green"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "other": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "from",
+                                    "acme"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "parameters": {
+                "array": [
+                    [
+                        ".container.known_envs",
+                        {
+                            "array": [
+                                [
+                                    0,
+                                    "test"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "acme.config",
+                        {
+                            "array": [
+                                [
+                                    "color",
+                                    "blue"
+                                ],
+                                [
+                                    "size",
+                                    "m"
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        "acme.env",
+                        "test"
+                    ],
+                    [
+                        "kernel.environment",
+                        "test"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "acme.service",
+                    "stdClass",
+                    true
+                ],
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": [
+                "{root}/config/prepend.yaml",
+                "{root}/config/definition.php"
+            ]
+        },
+        {
+            "name": "prepend_unregistered",
+            "env": "test",
+            "configs": null,
+            "prepend": true,
+            "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: There is no extension able to load the configuration for \"other\" (in \"{root}/src/AcmeBundle/AcmeBundle.php\"). Looked for namespace \"other\", found \"none\"."
+        },
+        {
+            "name": "build",
+            "env": "test",
+            "configs": null,
+            "prepend": false,
+            "acme": {
+                "array": []
+            },
+            "other": {
+                "array": []
+            },
+            "parameters": {
+                "array": [
+                    [
+                        "acme.built",
+                        true
+                    ],
+                    [
+                        "kernel.environment",
+                        "test"
+                    ]
+                ]
+            },
+            "services": [
+                [
+                    "service_container",
+                    "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    true
+                ]
+            ],
+            "resources": []
+        }
+    ],
+    "locate": [
+        {
+            "name": "@AcmeBundle/config/x.yaml",
+            "first": true,
+            "result": "located:@AcmeBundle/config/x.yaml"
+        },
+        {
+            "name": "@AcmeBundle/config/x.yaml",
+            "first": false,
+            "result": {
+                "array": [
+                    [
+                        0,
+                        "located:@AcmeBundle/config/x.yaml"
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "@",
+            "first": true,
+            "result": "located:@"
+        },
+        {
+            "name": "@",
+            "first": false,
+            "result": {
+                "array": [
+                    [
+                        0,
+                        "located:@"
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "@@x",
+            "first": true,
+            "result": "located:@@x"
+        },
+        {
+            "name": "@@x",
+            "first": false,
+            "result": {
+                "array": [
+                    [
+                        0,
+                        "located:@@x"
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "{root}/config/prepend.yaml",
+            "first": true,
+            "result": "{root}/config/prepend.yaml"
+        },
+        {
+            "name": "{root}/config/prepend.yaml",
+            "first": false,
+            "result": "{root}/config/prepend.yaml"
+        },
+        {
+            "name": "{root}/config/nope.yaml",
+            "first": true,
+            "result": {
+                "error": "Symfony\\Component\\Config\\Exception\\FileLocatorFileNotFoundException: The file \"{root}/config/nope.yaml\" does not exist."
+            }
+        },
+        {
+            "name": "{root}/config/nope.yaml",
+            "first": false,
+            "result": {
+                "error": "Symfony\\Component\\Config\\Exception\\FileLocatorFileNotFoundException: The file \"{root}/config/nope.yaml\" does not exist."
+            }
+        },
+        {
+            "name": "prepend.yaml",
+            "first": true,
+            "result": "{root}/config/prepend.yaml"
+        },
+        {
+            "name": "prepend.yaml",
+            "first": false,
+            "result": {
+                "array": [
+                    [
+                        0,
+                        "{root}/config/prepend.yaml"
+                    ]
+                ]
+            }
+        },
+        {
+            "name": "",
+            "first": true,
+            "result": {
+                "error": "InvalidArgumentException: An empty file name is not valid to be located."
+            }
+        },
+        {
+            "name": "",
+            "first": false,
+            "result": {
+                "error": "InvalidArgumentException: An empty file name is not valid to be located."
+            }
+        }
+    ]
+}
