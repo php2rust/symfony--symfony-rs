@@ -142,8 +142,8 @@ Kernel/FileLocator.php	FileLocator	18	ported	crates/dependency-injection/src/ker
 Kernel/KernelInterface.php	KernelInterface	19	ported	crates/dependency-injection/src/kernel/kernel_interface.rs
 Kernel/KernelTrait.php	KernelTrait	526	ported	crates/dependency-injection/src/kernel/kernel_trait.rs
 Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/src/kernel/required_bundle.rs
-Kernel/Resources/config/services.php	-	81	pending	
-Kernel/ServicesBundle.php	ServicesBundle	107	pending	
+Kernel/Resources/config/services.php	-	81	ported	crates/dependency-injection/src/kernel/services_config.rs
+Kernel/ServicesBundle.php	ServicesBundle	107	ported	crates/dependency-injection/src/kernel/services_bundle.rs
 LazyProxy/Instantiator/InstantiatorInterface.php	InstantiatorInterface	7	pending	
 LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	pending	
 LazyProxy/Instantiator/RealServiceInstantiator.php	RealServiceInstantiator	10	pending	

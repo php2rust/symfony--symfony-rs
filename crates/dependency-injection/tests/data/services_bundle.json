@@ -1,0 +1,1880 @@
+{
+    "debug_true": {
+        "passes": {
+            "beforeOptimization": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AddBehaviorDescribingTagsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResettableServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ExtensionCompilerPass"
+            ],
+            "optimization": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutoAliasServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ValidateEnvPlaceholdersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveDecoratorStackPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveAutowireInlineAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveChildDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterServiceSubscribersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveParameterPlaceHoldersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveFactoryClassPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNamedArgumentsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireRequiredMethodsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireRequiredPropertiesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveBindingsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\TagDecoratorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\DecoratorServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckCircularReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckReferenceValidityPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckArgumentsValidityPass"
+            ],
+            "beforeRemoving": [
+                "Symfony\\Component\\EventDispatcher\\DependencyInjection\\RegisterListenersPass"
+            ],
+            "removing": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemovePrivateAliasesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveAbstractDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveUnusedDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckExceptionOnInvalidReferenceBehaviorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\InlineServiceDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckFactoryBuilderCircularReferencePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\DefinitionErrorExceptionPass"
+            ],
+            "afterRemoving": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveHotPathPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNoPreloadPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AliasDeprecatedPublicServicesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveBuildParametersPass"
+            ]
+        },
+        "definitions": [
+            {
+                "id": "service_container",
+                "class": "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                "public": true,
+                "synthetic": true,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "kernel",
+                "class": null,
+                "public": true,
+                "synthetic": true,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "parameter_bag",
+                "class": "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBag",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "event_dispatcher",
+                "class": "Symfony\\Component\\EventDispatcher\\EventDispatcher",
+                "public": true,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.hot_path",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "event_dispatcher.dispatcher",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "name",
+                                                    "event_dispatcher"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "filesystem",
+                "class": "Symfony\\Component\\Filesystem\\Filesystem",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "file_locator",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "kernel",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "config_cache_factory",
+                "class": "Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "tagged",
+                                "config_cache.resource_checker"
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "dependency_injection.config.container_parameters_resource_checker",
+                "class": "Symfony\\Component\\DependencyInjection\\Config\\ContainerParametersResourceChecker",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    -980
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "config.resource.self_checking_resource_checker",
+                "class": "Symfony\\Component\\Config\\Resource\\SelfCheckingResourceChecker",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    -990
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "reverse_container",
+                "class": "Symfony\\Component\\DependencyInjection\\ReverseContainer",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "locator",
+                                0
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "services_resetter",
+                "class": "Symfony\\Component\\DependencyInjection\\ServicesResetter",
+                "public": true,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "container.env_var_processor",
+                "class": "Symfony\\Component\\DependencyInjection\\EnvVarProcessor",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.env_var_processor",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "reset"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "tagged",
+                                "container.env_var_loader"
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "clock",
+                "class": "Symfony\\Component\\Clock\\Clock",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "Symfony\\Component\\Config\\Loader\\LoaderInterface",
+                "class": null,
+                "public": false,
+                "synthetic": false,
+                "abstract": true,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            }
+        ],
+        "aliases": [
+            [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface",
+                "kernel",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBagInterface",
+                "parameter_bag",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ParameterBag\\ParameterBagInterface",
+                "parameter_bag",
+                false
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Psr\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Component\\Filesystem\\Filesystem",
+                "filesystem",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator",
+                "file_locator",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ReverseContainer",
+                "reverse_container",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
+                "services_resetter",
+                false
+            ],
+            [
+                "Symfony\\Component\\Clock\\ClockInterface",
+                "clock",
+                false
+            ],
+            [
+                "Psr\\Clock\\ClockInterface",
+                "clock",
+                false
+            ],
+            [
+                ".Psr\\Container\\ContainerInterface $parameter_bag",
+                "Psr\\Container\\ContainerInterface $parameterBag",
+                false
+            ],
+            [
+                "Psr\\Container\\ContainerInterface $parameterBag",
+                "parameter_bag",
+                false
+            ]
+        ],
+        "instanceof": [
+            [
+                "Symfony\\Component\\Config\\ResourceCheckerInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\EnvVarLoaderInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.env_var_loader",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\EnvVarProcessorInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.env_var_processor",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+                [
+                    "array",
+                    [
+                        [
+                            "container.service_locator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "event_dispatcher.dispatcher",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Contracts\\Service\\ResetInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "reset"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.service_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "kernel.event_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Psr\\Log\\LoggerAwareInterface",
+                [
+                    "array",
+                    []
+                ],
+                [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setLogger"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "logger",
+                                                        3
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's a compiler pass"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "PHPUnit\\Framework\\TestCase",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's a test case"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "UnitEnum",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's an enum"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ]
+        ],
+        "attributes": [
+            "Attribute",
+            "Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener"
+        ]
+    },
+    "debug_false": {
+        "passes": {
+            "beforeOptimization": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AddBehaviorDescribingTagsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResettableServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ExtensionCompilerPass"
+            ],
+            "optimization": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutoAliasServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ValidateEnvPlaceholdersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveDecoratorStackPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveAutowireInlineAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveChildDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterServiceSubscribersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveParameterPlaceHoldersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveFactoryClassPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNamedArgumentsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireRequiredMethodsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireRequiredPropertiesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveBindingsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\TagDecoratorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\DecoratorServicePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckCircularReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckReferenceValidityPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckArgumentsValidityPass"
+            ],
+            "beforeRemoving": [
+                "Symfony\\Component\\EventDispatcher\\DependencyInjection\\RegisterListenersPass"
+            ],
+            "removing": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemovePrivateAliasesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveAbstractDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveUnusedDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckExceptionOnInvalidReferenceBehaviorPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\InlineServiceDefinitionsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AnalyzeServiceReferencesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CheckFactoryBuilderCircularReferencePass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\DefinitionErrorExceptionPass"
+            ],
+            "afterRemoving": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveHotPathPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveNoPreloadPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\AliasDeprecatedPublicServicesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveBuildParametersPass"
+            ]
+        },
+        "definitions": [
+            {
+                "id": "service_container",
+                "class": "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                "public": true,
+                "synthetic": true,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "kernel",
+                "class": null,
+                "public": true,
+                "synthetic": true,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "parameter_bag",
+                "class": "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBag",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "event_dispatcher",
+                "class": "Symfony\\Component\\EventDispatcher\\EventDispatcher",
+                "public": true,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.hot_path",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "event_dispatcher.dispatcher",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "name",
+                                                    "event_dispatcher"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "filesystem",
+                "class": "Symfony\\Component\\Filesystem\\Filesystem",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "file_locator",
+                "class": "Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "kernel",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "config_cache_factory",
+                "class": "Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "dependency_injection.config.container_parameters_resource_checker",
+                "class": "Symfony\\Component\\DependencyInjection\\Config\\ContainerParametersResourceChecker",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    -980
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "config.resource.self_checking_resource_checker",
+                "class": "Symfony\\Component\\Config\\Resource\\SelfCheckingResourceChecker",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    -990
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "reverse_container",
+                "class": "Symfony\\Component\\DependencyInjection\\ReverseContainer",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "locator",
+                                0
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "services_resetter",
+                "class": "Symfony\\Component\\DependencyInjection\\ServicesResetter",
+                "public": true,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "container.env_var_processor",
+                "class": "Symfony\\Component\\DependencyInjection\\EnvVarProcessor",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.env_var_processor",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "reset"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "service_container",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "tagged",
+                                "container.env_var_loader"
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "id": "clock",
+                "class": "Symfony\\Component\\Clock\\Clock",
+                "public": false,
+                "synthetic": false,
+                "abstract": false,
+                "tags": [
+                    "array",
+                    []
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "id": "Symfony\\Component\\Config\\Loader\\LoaderInterface",
+                "class": null,
+                "public": false,
+                "synthetic": false,
+                "abstract": true,
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "arguments": [
+                    "array",
+                    []
+                ]
+            }
+        ],
+        "aliases": [
+            [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface",
+                "kernel",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBagInterface",
+                "parameter_bag",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ParameterBag\\ParameterBagInterface",
+                "parameter_bag",
+                false
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Psr\\EventDispatcher\\EventDispatcherInterface",
+                "event_dispatcher",
+                false
+            ],
+            [
+                "Symfony\\Component\\Filesystem\\Filesystem",
+                "filesystem",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator",
+                "file_locator",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ReverseContainer",
+                "reverse_container",
+                false
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
+                "services_resetter",
+                false
+            ],
+            [
+                "Symfony\\Component\\Clock\\ClockInterface",
+                "clock",
+                false
+            ],
+            [
+                "Psr\\Clock\\ClockInterface",
+                "clock",
+                false
+            ],
+            [
+                ".Psr\\Container\\ContainerInterface $parameter_bag",
+                "Psr\\Container\\ContainerInterface $parameterBag",
+                false
+            ],
+            [
+                "Psr\\Container\\ContainerInterface $parameterBag",
+                "parameter_bag",
+                false
+            ]
+        ],
+        "instanceof": [
+            [
+                "Symfony\\Component\\Config\\ResourceCheckerInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "config_cache.resource_checker",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\EnvVarLoaderInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.env_var_loader",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\EnvVarProcessorInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.env_var_processor",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+                [
+                    "array",
+                    [
+                        [
+                            "container.service_locator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "event_dispatcher.dispatcher",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Contracts\\Service\\ResetInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "kernel.reset",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "method",
+                                                    "reset"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.service_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "kernel.event_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "Psr\\Log\\LoggerAwareInterface",
+                [
+                    "array",
+                    []
+                ],
+                [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "setLogger"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "logger",
+                                                        3
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's a compiler pass"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "PHPUnit\\Framework\\TestCase",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's a test case"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "UnitEnum",
+                [
+                    "array",
+                    [
+                        [
+                            "container.excluded",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "source",
+                                                    "because it's an enum"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "array",
+                    []
+                ]
+            ]
+        ],
+        "attributes": [
+            "Attribute",
+            "Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener"
+        ]
+    },
+    "as_event_listener": [
+        {
+            "class": "ListenerWithAttributes",
+            "tags": [
+                "array",
+                [
+                    [
+                        "kernel.event_listener",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                "event",
+                                                "on_class"
+                                            ],
+                                            [
+                                                "method",
+                                                null
+                                            ],
+                                            [
+                                                "priority",
+                                                3
+                                            ],
+                                            [
+                                                "dispatcher",
+                                                null
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    1,
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                "event",
+                                                "on_method"
+                                            ],
+                                            [
+                                                "method",
+                                                "onMethod"
+                                            ],
+                                            [
+                                                "priority",
+                                                0
+                                            ],
+                                            [
+                                                "dispatcher",
+                                                "other"
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "class": "ListenerWithMethodInAttribute",
+            "error": "Symfony\\Component\\DependencyInjection\\Exception\\LogicException: AsEventListener attribute cannot declare a method on \"ListenerWithMethodInAttribute::onE()\"."
+        }
+    ]
+}

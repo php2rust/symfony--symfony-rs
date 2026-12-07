@@ -468,6 +468,8 @@ crates/dependency-injection/src/kernel/file_locator.rs	symfony/dependency-inject
 crates/dependency-injection/src/kernel/kernel_interface.rs	symfony/dependency-injection	Kernel/KernelInterface.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/kernel/kernel_trait.rs	symfony/dependency-injection	Kernel/KernelTrait.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/kernel/required_bundle.rs	symfony/dependency-injection	Kernel/RequiredBundle.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/kernel/services_bundle.rs	symfony/dependency-injection	Kernel/ServicesBundle.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/kernel/services_config.rs	symfony/dependency-injection	Kernel/Resources/config/services.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/loader/closure_loader.rs	symfony/dependency-injection	Loader/ClosureLoader.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/loader/configurator/alias_configurator.rs	symfony/dependency-injection	Loader/Configurator/AliasConfigurator.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/loader/configurator/app_reference.rs	symfony/dependency-injection	Loader/Configurator/AppReference.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
