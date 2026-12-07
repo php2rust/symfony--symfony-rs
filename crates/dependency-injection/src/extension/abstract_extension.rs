@@ -11,7 +11,7 @@
 //! ([`AbstractExtension::with_alias`]).
 //!
 //! `prepend()` and `load()` move the container into a
-//! [`SharedContainer`] for the configurators, and back. `getConfiguration()`
+//! [`SharedContainer`](crate::loader::SharedContainer) for the configurators, and back. `getConfiguration()`
 //! through [`ExtensionInterface`] is given the container by reference and
 //! cannot keep it: the `Configuration` it returns tracks no file; the
 //! definition files it imports were tracked when `load()` processed the
@@ -22,19 +22,18 @@
 //! Upstream: symfony/dependency-injection Extension/AbstractExtension.php
 
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use php_value::PhpArray;
 use symfony_config::definition::loader::ContainerFileTracker;
 use symfony_config::definition::{ConfigurableInterface, Configuration, ConfigurationInterface};
 
-use super::extension_trait::{ContainerTracker, execute_configurator_callback};
+use super::extension_trait::{ContainerTracker, execute_configurator_callback, with_shared};
 use super::{
     ConfigurableExtensionInterface, Extension, ExtensionInterface, PrependExtensionInterface,
 };
 use crate::container_builder::ContainerBuilder;
 use crate::exception::Result;
-use crate::loader::SharedContainer;
 
 /// `Configuration::class`.
 const CONFIGURATION: &str = "Symfony\\Component\\Config\\Definition\\Configuration";
@@ -123,24 +122,6 @@ impl<E: ConfigurableExtensionInterface + 'static> AbstractExtension<E> {
         let subject: Arc<dyn ConfigurableInterface> = Arc::new(Subject(self.subject.clone()));
         Ok(Configuration::new(subject, container, &self.alias()?))
     }
-
-    /// Runs `body` on the container as a [`SharedContainer`], then puts
-    /// it back.
-    fn with_shared(
-        container: &mut ContainerBuilder,
-        body: impl FnOnce(&SharedContainer) -> Result<()>,
-    ) -> Result<()> {
-        let shared = Arc::new(Mutex::new(std::mem::take(container)));
-        let result = body(&shared);
-        *container = match Arc::try_unwrap(shared) {
-            Ok(mutex) => mutex.into_inner().unwrap_or_else(PoisonError::into_inner),
-            Err(shared) => {
-                let mut guard = shared.lock().unwrap_or_else(PoisonError::into_inner);
-                std::mem::take(&mut *guard)
-            }
-        };
-        result
-    }
 }
 
 impl<E: ConfigurableExtensionInterface + 'static> PrependExtensionInterface
@@ -148,7 +129,7 @@ impl<E: ConfigurableExtensionInterface + 'static> PrependExtensionInterface
 {
     /// `final prepend($container)`.
     fn prepend(&self, container: &mut ContainerBuilder) -> Result<()> {
-        Self::with_shared(container, |shared| {
+        with_shared(container, |shared| {
             execute_configurator_callback(
                 shared,
                 |configurator| self.subject.prepend_extension(configurator, shared),
@@ -166,7 +147,7 @@ impl<E: ConfigurableExtensionInterface + 'static> ExtensionInterface for Abstrac
 
     /// `final load($configs, $container)`.
     fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
-        Self::with_shared(container, |shared| {
+        with_shared(container, |shared| {
             let tracker: Arc<dyn ContainerFileTracker> = Arc::new(ContainerTracker(shared.clone()));
             let configuration = self.configuration(Some(tracker))?;
             let config = self.base.process_configuration(&configuration, configs)?;

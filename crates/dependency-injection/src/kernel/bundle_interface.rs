@@ -1,0 +1,45 @@
+//! Port of Symfony\Component\DependencyInjection\Kernel\BundleInterface.php.
+//!
+//! A bundle is a shared trait object (`Arc<dyn BundleInterface>`): its
+//! methods take `&self`, and a bundle that keeps state keeps it behind
+//! interior mutability. `class()` is `$bundle::class`.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dependency-injection Kernel/BundleInterface.php
+
+use std::sync::Arc;
+
+use crate::container_builder::ContainerBuilder;
+use crate::container_interface::ContainerInterface;
+use crate::exception::Result;
+use crate::extension::ExtensionInterface;
+
+/// `BundleInterface`.
+pub trait BundleInterface: Send + Sync {
+    /// `$bundle::class`.
+    fn class(&self) -> &str;
+
+    /// `boot()`: boots the bundle.
+    fn boot(&self) -> Result<()>;
+
+    /// `shutdown()`: shuts down the bundle.
+    fn shutdown(&self) -> Result<()>;
+
+    /// `build($container)`: builds the bundle (registers compiler passes
+    /// and the like).
+    fn build(&self, container: &mut ContainerBuilder) -> Result<()>;
+
+    /// `getContainerExtension()`: the bundle's container extension, if
+    /// any.
+    fn get_container_extension(&self) -> Option<Arc<dyn ExtensionInterface>>;
+
+    /// `getName()`: the bundle name (the class short name).
+    fn get_name(&self) -> String;
+
+    /// `getPath()`: the absolute path of the bundle's directory.
+    fn get_path(&self) -> String;
+
+    /// `setContainer($container)`.
+    fn set_container(&self, container: Option<Arc<dyn ContainerInterface>>);
+}

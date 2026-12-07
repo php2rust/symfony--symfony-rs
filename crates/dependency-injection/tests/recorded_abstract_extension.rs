@@ -121,7 +121,7 @@ fn subclass(tests: &str, class: &str) -> AbstractExtension<TestSubject> {
     }
 }
 
-fn container(env: &Json) -> ContainerBuilder {
+pub fn container(env: &Json) -> ContainerBuilder {
     let mut parameters = PhpArray::new();
     if let Some(env) = env.as_str() {
         parameters.insert(Key::from("kernel.environment"), Value::from(env));
@@ -130,7 +130,7 @@ fn container(env: &Json) -> ContainerBuilder {
 }
 
 /// A PHP value as the recorder writes it, `root` written "{root}".
-fn recorded(root: &str, value: &Value) -> Json {
+pub fn recorded(root: &str, value: &Value) -> Json {
     match value {
         Value::Null => Json::Null,
         Value::Bool(b) => json!(b),
@@ -153,7 +153,7 @@ fn recorded(root: &str, value: &Value) -> Json {
     }
 }
 
-fn list(root: &str, arrays: Vec<PhpArray>) -> Json {
+pub fn list(root: &str, arrays: Vec<PhpArray>) -> Json {
     recorded(
         root,
         &Value::Array(PhpArray::list(arrays.into_iter().map(Value::Array))),
@@ -196,7 +196,7 @@ fn state(root: &str, container: &mut ContainerBuilder, record: &mut serde_json::
     record.insert("resources".into(), json!(resources));
 }
 
-fn configs(scenario: &Json) -> Vec<PhpArray> {
+pub fn configs(scenario: &Json) -> Vec<PhpArray> {
     match php(&scenario["configs"]) {
         Value::Array(a) => a
             .values()
@@ -209,7 +209,7 @@ fn configs(scenario: &Json) -> Vec<PhpArray> {
     }
 }
 
-fn php(json: &Json) -> Value {
+pub fn php(json: &Json) -> Value {
     match json {
         Json::Null => Value::Null,
         Json::Bool(b) => Value::Bool(*b),

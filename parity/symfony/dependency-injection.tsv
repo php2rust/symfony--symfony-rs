@@ -1167,15 +1167,15 @@ Tests/Extension/ExtensionTest.php	ExtensionTest::testIsConfigEnabledReturnsTheRe
 Tests/Extension/ExtensionTest.php	ExtensionTest::testNoConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testNoConfiguration
 Tests/Extension/ExtensionTest.php	ExtensionTest::testSemiValidConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testSemiValidConfiguration
 Tests/Extension/ExtensionTest.php	ExtensionTest::testValidConfiguration	ported	crates/dependency-injection/tests/extension_test.rs::testValidConfiguration
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testBuildHook	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtension	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtensionIsCached	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetNameExplicit	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetNameIsGuessedFromClass	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetPath	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testLoadExtensionHookIsCalled	pending	
-Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testSetContainer	pending	
-Tests/Kernel/FileLocatorTest.php	FileLocatorTest::testLocate	pending	
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testBuildHook	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testBuildHook
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtension	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testGetContainerExtension
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetContainerExtensionIsCached	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testGetContainerExtensionIsCached
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetNameExplicit	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testGetNameExplicit
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetNameIsGuessedFromClass	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testGetNameIsGuessedFromClass
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetPath	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testGetPath
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testLoadExtensionHookIsCalled	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testLoadExtensionHookIsCalled
+Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testSetContainer	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testSetContainer
+Tests/Kernel/FileLocatorTest.php	FileLocatorTest::testLocate	ported	crates/dependency-injection/tests/kernel_file_locator_test.rs::testLocate
 Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateAbstractClassProxy	pending	
 Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateProxyWithFactoryAndLeadingBackslashClassName	pending	
 Tests/LazyProxy/Instantiator/RealServiceInstantiatorTest.php	RealServiceInstantiatorTest::testInstantiateProxy	pending	

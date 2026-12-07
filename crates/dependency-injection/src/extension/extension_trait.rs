@@ -18,7 +18,7 @@
 //!
 //! Upstream: symfony/dependency-injection Extension/ExtensionTrait.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Value;
 use symfony_config::definition::loader::ContainerFileTracker;
@@ -28,7 +28,7 @@ use symfony_config::loader::{
 use symfony_config::{Error as ConfigError, FileLocator};
 
 use super::ConfigurableExtensionInterface;
-use crate::container_builder::TrackContents;
+use crate::container_builder::{ContainerBuilder, TrackContents};
 use crate::exception::{Error, Result};
 use crate::loader::configurator::ContainerConfigurator;
 use crate::loader::{
@@ -124,4 +124,22 @@ fn create_container_loader(
     let resolver: Arc<dyn LoaderResolverInterface> = LoaderResolver::new(loaders);
 
     (DelegatingLoader::new(resolver), php)
+}
+
+/// Runs `body` on the container as a [`SharedContainer`] (what the
+/// loaders and configurators fill), then puts it back.
+pub(crate) fn with_shared(
+    container: &mut ContainerBuilder,
+    body: impl FnOnce(&SharedContainer) -> Result<()>,
+) -> Result<()> {
+    let shared = Arc::new(Mutex::new(std::mem::take(container)));
+    let result = body(&shared);
+    *container = match Arc::try_unwrap(shared) {
+        Ok(mutex) => mutex.into_inner().unwrap_or_else(PoisonError::into_inner),
+        Err(shared) => {
+            let mut guard = shared.lock().unwrap_or_else(PoisonError::into_inner);
+            std::mem::take(&mut *guard)
+        }
+    };
+    result
 }
