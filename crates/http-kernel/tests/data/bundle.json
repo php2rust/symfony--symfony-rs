@@ -1,0 +1,489 @@
+{
+    "bundles": [
+        {
+            "class": "Acme\\Present\\ExtensionPresentBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Present/ExtensionPresentBundle.php",
+            "name": "ExtensionPresentBundle",
+            "namespace": "Acme\\Present",
+            "path": "{root}/src/Present",
+            "extension_class": "Acme\\Present\\DependencyInjection\\ExtensionPresentExtension",
+            "extension": [
+                "Acme\\Present\\DependencyInjection\\ExtensionPresentExtension",
+                "extension_present"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Guessed\\GuessedNameBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Guessed/GuessedNameBundle.php",
+            "name": "GuessedNameBundle",
+            "namespace": "Acme\\Guessed",
+            "path": "{root}/src/Guessed",
+            "extension": null,
+            "same": true
+        },
+        {
+            "class": "Acme\\Named\\NamedBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Named/NamedBundle.php",
+            "name": "ExplicitlyNamedBundle",
+            "namespace": "Acme\\Named",
+            "path": "{root}/src/Named",
+            "extension_class": "Acme\\Named\\DependencyInjection\\ExplicitlyNamedExtension",
+            "extension": [
+                "Acme\\Named\\DependencyInjection\\ExplicitlyNamedExtension",
+                "explicitly_named"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Plain\\Plain",
+            "base": "Bundle",
+            "file": "{root}/src/Plain/Plain.php",
+            "name": "Plain",
+            "namespace": "Acme\\Plain",
+            "path": "{root}/src/Plain",
+            "extension_class": "Acme\\Plain\\DependencyInjection\\PlainExtension",
+            "extension": [
+                "Acme\\Plain\\DependencyInjection\\PlainExtension",
+                "plain"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Twice\\BundleBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Twice/BundleBundle.php",
+            "name": "BundleBundle",
+            "namespace": "Acme\\Twice",
+            "path": "{root}/src/Twice",
+            "extension_class": "Acme\\Twice\\DependencyInjection\\BundleExtension",
+            "extension": [
+                "Acme\\Twice\\DependencyInjection\\BundleExtension",
+                "bundle"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\Wrong\\WrongAliasBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Wrong/WrongAliasBundle.php",
+            "name": "WrongAliasBundle",
+            "namespace": "Acme\\Wrong",
+            "path": "{root}/src/Wrong",
+            "extension_class": "Acme\\Wrong\\DependencyInjection\\WrongAliasExtension",
+            "error": "LogicException: Users will expect the alias of the default extension of a bundle to be the underscored version of the bundle name (\"wrong_alias\"). You can override \"Bundle::getContainerExtension()\" if you want to use \"other\" or another alias.",
+            "again": "LogicException: Users will expect the alias of the default extension of a bundle to be the underscored version of the bundle name (\"wrong_alias\"). You can override \"Bundle::getContainerExtension()\" if you want to use \"other\" or another alias."
+        },
+        {
+            "class": "Acme\\Mixed\\HTMLPurifierBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Mixed/HTMLPurifierBundle.php",
+            "name": "HTMLPurifierBundle",
+            "namespace": "Acme\\Mixed",
+            "path": "{root}/src/Mixed",
+            "extension_class": "Acme\\Mixed\\DependencyInjection\\HTMLPurifierExtension",
+            "extension": [
+                "Acme\\Mixed\\DependencyInjection\\HTMLPurifierExtension",
+                "html_purifier"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\NotValid\\ExtensionNotValidBundle",
+            "base": "Bundle",
+            "file": "{root}/src/NotValid/ExtensionNotValidBundle.php",
+            "name": "ExtensionNotValidBundle",
+            "namespace": "Acme\\NotValid",
+            "path": "{root}/src/NotValid",
+            "extension_class": "Acme\\NotValid\\DependencyInjection\\ExtensionNotValidExtension",
+            "error": "TypeError: Symfony\\Component\\HttpKernel\\Bundle\\Bundle::createContainerExtension(): Return value must be of type ?Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface, Acme\\NotValid\\DependencyInjection\\ExtensionNotValidExtension returned",
+            "again": "TypeError: Symfony\\Component\\HttpKernel\\Bundle\\Bundle::createContainerExtension(): Return value must be of type ?Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface, Acme\\NotValid\\DependencyInjection\\ExtensionNotValidExtension returned"
+        },
+        {
+            "class": "Acme\\Pathed\\PathedBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Pathed/PathedBundle.php",
+            "name": "PathedBundle",
+            "namespace": "Acme\\Pathed",
+            "path": "/custom/path",
+            "extension": null,
+            "same": true
+        },
+        {
+            "class": "GlobalBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Global/GlobalBundle.php",
+            "name": "GlobalBundle",
+            "namespace": "",
+            "path": "{root}/src/Global",
+            "extension": null,
+            "same": true
+        },
+        {
+            "class": "Acme\\Deep\\Er\\DeepBundle",
+            "base": "Bundle",
+            "file": "{root}/src/Deep/Er/DeepBundle.php",
+            "name": "DeepBundle",
+            "namespace": "Acme\\Deep\\Er",
+            "path": "{root}/src/Deep/Er",
+            "extension": null,
+            "same": true
+        },
+        {
+            "class": "Acme\\AcmeFooBundle\\AcmeFooBundle",
+            "base": "AbstractBundle",
+            "file": "{root}/src/AcmeFooBundle/AcmeFooBundle.php",
+            "name": "AcmeFooBundle",
+            "namespace": "Acme\\AcmeFooBundle",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "acme_foo"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\AbstractNamed\\OtherBundle",
+            "base": "AbstractBundle",
+            "file": "{root}/src/AbstractNamed/OtherBundle.php",
+            "name": "CustomNameBundle",
+            "namespace": "Acme\\AbstractNamed",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "custom_name"
+            ],
+            "same": true
+        },
+        {
+            "class": "Acme\\AbstractAliased\\AliasedBundle",
+            "base": "AbstractBundle",
+            "file": "{root}/src/AbstractAliased/AliasedBundle.php",
+            "name": "AliasedBundle",
+            "namespace": "Acme\\AbstractAliased",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "my_alias"
+            ],
+            "same": true
+        }
+    ],
+    "adapters": [
+        {
+            "class": "Acme\\Adapted\\AdaptedBundle",
+            "file": "{root}/src/Adapted/AdaptedBundle.php",
+            "name": "AdaptedBundle",
+            "namespace": "Acme\\Adapted",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "adapted"
+            ],
+            "same": true,
+            "inner": true
+        },
+        {
+            "class": "GlobalAdaptedBundle",
+            "file": "{root}/src/GlobalAdapted/GlobalAdaptedBundle.php",
+            "name": "GlobalAdaptedBundle",
+            "namespace": "",
+            "path": "{root}/src",
+            "extension": [
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleExtension",
+                "global_adapted"
+            ],
+            "same": true,
+            "inner": true
+        }
+    ],
+    "configurable": [
+        {
+            "name": "defaults",
+            "class": "Acme\\Configured\\ConfiguredExtension",
+            "configs": {
+                "array": []
+            },
+            "merged": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "bar"
+                                ],
+                                [
+                                    "list",
+                                    {
+                                        "array": []
+                                    }
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "processed": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "bar"
+                                ],
+                                [
+                                    "list",
+                                    {
+                                        "array": []
+                                    }
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "alias": "configured"
+        },
+        {
+            "name": "merged",
+            "class": "Acme\\Configured\\ConfiguredExtension",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "one"
+                                ],
+                                [
+                                    "list",
+                                    {
+                                        "array": [
+                                            [
+                                                0,
+                                                "a"
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            ]
+                        }
+                    ],
+                    [
+                        1,
+                        {
+                            "array": [
+                                [
+                                    "list",
+                                    {
+                                        "array": [
+                                            [
+                                                0,
+                                                "b"
+                                            ],
+                                            [
+                                                1,
+                                                "c"
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "merged": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "one"
+                                ],
+                                [
+                                    "list",
+                                    {
+                                        "array": [
+                                            [
+                                                0,
+                                                "a"
+                                            ],
+                                            [
+                                                1,
+                                                "b"
+                                            ],
+                                            [
+                                                2,
+                                                "c"
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "processed": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "one"
+                                ],
+                                [
+                                    "list",
+                                    {
+                                        "array": [
+                                            [
+                                                0,
+                                                "a"
+                                            ],
+                                            [
+                                                1,
+                                                "b"
+                                            ],
+                                            [
+                                                2,
+                                                "c"
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "alias": "configured"
+        },
+        {
+            "name": "unknown",
+            "class": "Acme\\Configured\\ConfiguredExtension",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "nope",
+                                    1
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "error": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException: Unrecognized option \"nope\" under \"configured\". Available options are \"foo\", \"list\"."
+        },
+        {
+            "name": "invalid",
+            "class": "Acme\\Configured\\ConfiguredExtension",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "list",
+                                    "x"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "error": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidTypeException: Invalid type for path \"configured.list\". Expected \"array\", but got \"string\""
+        },
+        {
+            "name": "no_configuration",
+            "class": "Acme\\Unconfigured\\UnconfiguredExtension",
+            "configs": {
+                "array": [
+                    [
+                        0,
+                        {
+                            "array": [
+                                [
+                                    "foo",
+                                    "one"
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            "error": "TypeError: Symfony\\Component\\DependencyInjection\\Extension\\Extension::processConfiguration(): Argument #1 ($configuration) must be of type Symfony\\Component\\Config\\Definition\\ConfigurationInterface, null given"
+        }
+    ],
+    "deprecations": [
+        {
+            "class": "Symfony\\Component\\HttpKernel\\DependencyInjection\\Extension",
+            "first": [
+                "Since symfony/http-kernel 8.1: The \"Symfony\\Component\\HttpKernel\\DependencyInjection\\Extension\" class is deprecated, use \"Symfony\\Component\\DependencyInjection\\Extension\\Extension\" instead."
+            ],
+            "again": []
+        },
+        {
+            "class": "Symfony\\Component\\HttpKernel\\DependencyInjection\\MergeExtensionConfigurationPass",
+            "first": [
+                "Since symfony/http-kernel 8.1: The \"Symfony\\Component\\HttpKernel\\DependencyInjection\\MergeExtensionConfigurationPass\" class is deprecated, use \"Symfony\\Component\\DependencyInjection\\Compiler\\MergeExtensionConfigurationPass\" from the DependencyInjection component instead."
+            ],
+            "again": []
+        },
+        {
+            "class": "registerCommands",
+            "first": [
+                "Since symfony/http-kernel 8.1: The \"Symfony\\Component\\HttpKernel\\Bundle\\Bundle::registerCommands()\" method is deprecated, use the #[AsCommand] attribute or the \"console.command\" service tag instead of overriding this method"
+            ],
+            "again": []
+        }
+    ],
+    "merge": [
+        {
+            "name": "both",
+            "extensions": [
+                "loaded",
+                "not_loaded"
+            ],
+            "definitions": [
+                "loaded.foo",
+                "not_loaded.bar",
+                "service_container"
+            ]
+        },
+        {
+            "name": "none",
+            "extensions": [],
+            "definitions": [
+                "loaded.foo",
+                "service_container"
+            ]
+        },
+        {
+            "name": "unknown",
+            "extensions": [
+                "loaded",
+                "nope"
+            ],
+            "error": "Symfony\\Component\\DependencyInjection\\Exception\\LogicException: Container extension \"nope\" is not registered."
+        }
+    ]
+}
