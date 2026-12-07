@@ -1,6 +1,8 @@
 //! The `DependencyInjection` namespace: the compiler passes that register
 //! tagged listeners and subscribers on an event dispatcher's definition,
-//! and the PHP array functions they use.
+//! and the PHP array functions they use; and [`register_classes`], what
+//! PHP's autoloader knows of this package's classes, for a container's
+//! class registry.
 //!
 //! Upstream: none
 
@@ -9,9 +11,96 @@ mod register_listeners_pass;
 
 pub use add_event_aliases_pass::AddEventAliasesPass;
 use php_value::array::Key;
+use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 pub use register_listeners_pass::RegisterListenersPass;
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassMetadata, ClassRegistry,
+};
+use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+
+use crate::attribute::AsEventListener;
+
+const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
+const EVENT_DISPATCHER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface";
+const EVENT_SUBSCRIBER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
+const CONTRACTS_EVENT_DISPATCHER_INTERFACE: &str =
+    "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface";
+const PSR_EVENT_DISPATCHER_INTERFACE: &str = "Psr\\EventDispatcher\\EventDispatcherInterface";
+const COMPILER_PASS_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+
+/// `#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD |
+/// \Attribute::IS_REPEATABLE)]`.
+const AS_EVENT_LISTENER_TARGETS: i64 = 1 | 4 | 64;
+
+/// Declares to `registry` this package's classes that a container build
+/// uses, as PHP's autoloader finds them: the dispatcher interfaces and
+/// `EventDispatcher`, `EventSubscriberInterface`, the two compiler passes
+/// (whose constructors give the pass, for `new $class()`) and
+/// `#[AsEventListener]` (whose constructor gives the attribute object).
+pub fn register_classes(registry: &mut ClassRegistry) {
+    registry.add_class(ClassMetadata::interface(PSR_EVENT_DISPATCHER_INTERFACE));
+    registry.add_class(
+        ClassMetadata::interface(CONTRACTS_EVENT_DISPATCHER_INTERFACE)
+            .with_interfaces(&[PSR_EVENT_DISPATCHER_INTERFACE]),
+    );
+    registry.add_class(
+        ClassMetadata::interface(EVENT_DISPATCHER_INTERFACE)
+            .with_interfaces(&[CONTRACTS_EVENT_DISPATCHER_INTERFACE]),
+    );
+    registry.add_class(
+        ClassMetadata::class(EVENT_DISPATCHER).with_interfaces(&[EVENT_DISPATCHER_INTERFACE]),
+    );
+    registry.add_class(ClassMetadata::interface(EVENT_SUBSCRIBER_INTERFACE));
+    if registry.class(COMPILER_PASS_INTERFACE).is_none() {
+        registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
+    }
+    registry.add_class(
+        ClassMetadata::class(RegisterListenersPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|_| Ok(Pass::new(RegisterListenersPass::new()).to_value())),
+    );
+    registry.add_class(
+        ClassMetadata::class(AddEventAliasesPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_constructor(|arguments| {
+                let array = |i: i64, name: &str| {
+                    arguments
+                        .get(&Key::Int(i))
+                        .or_else(|| arguments.get(&Key::from(name)))
+                        .and_then(Value::as_array)
+                        .cloned()
+                        .unwrap_or_default()
+                };
+                let pass = AddEventAliasesPass::new(
+                    array(0, "eventAliases"),
+                    array(1, "hotPathEvents"),
+                    array(2, "noPreloadEvents"),
+                );
+                Ok(Pass::new(pass).to_value())
+            }),
+    );
+    let mut attribute =
+        ClassMetadata::class(AsEventListener::CLASS).with_constructor(|arguments| {
+            let attribute = AsEventListener::from_attribute(&AttributeMetadata {
+                class: AsEventListener::CLASS.to_string(),
+                arguments: arguments.clone(),
+            })?;
+            Ok(Value::new_object(GenericObject::new(
+                AsEventListener::CLASS,
+                attribute.to_vars(),
+            )))
+        });
+    attribute.attributes = vec![AttributeMetadata {
+        class: "Attribute".to_string(),
+        arguments: PhpArray::list([Value::Int(AS_EVENT_LISTENER_TARGETS)]),
+    }];
+    registry.add_class(attribute);
+}
 
 fn type_error(message: String) -> Error {
     Error::new(ErrorKind::Other("TypeError".to_string()), message)

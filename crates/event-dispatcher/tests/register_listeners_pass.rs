@@ -9,6 +9,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_value::array::Key;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
@@ -19,7 +20,10 @@ use symfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface, ResolveInstanceofConditionalsPass,
 };
 use symfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error, ErrorKind, Reference};
+use symfony_dependency_injection::kernel::{BundleInterface as _, ServicesBundle};
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Reference,
+};
 use symfony_event_dispatcher::attribute::AsEventListener;
 use symfony_event_dispatcher::dependency_injection::{AddEventAliasesPass, RegisterListenersPass};
 
@@ -27,6 +31,7 @@ const NS: &str = "Symfony\\Component\\EventDispatcher\\Tests\\DependencyInjectio
 const FIXTURES: &str = "Symfony\\Component\\EventDispatcher\\Tests\\Fixtures\\";
 const EVENT_SUBSCRIBER_INTERFACE: &str =
     "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
+const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
 const ANONYMOUS_FOO_BAR: &str = "class@anonymous/RegisterListenersPassTest.php:284$0";
 const ANONYMOUS_FOO_BAR_ZAR: &str = "class@anonymous/RegisterListenersPassTest.php:291$1";
 
@@ -887,6 +892,118 @@ fn testOmitEventNameOnSubscriber() {
         ],
         &calls(&container, "event_dispatcher"),
     );
+}
+
+/// A container whose registry has this package's classes, the fixtures
+/// and the two decorators, built by `ServicesBundle`.
+fn services_bundle_container() -> ContainerBuilder {
+    let mut r = (*registry()).clone();
+    symfony_event_dispatcher::dependency_injection::register_classes(&mut r);
+    r.add_class(
+        ClassMetadata::class(&ns("DecoratingListener"))
+            .with_method(
+                method("__construct").with_parameters(vec![ParameterMetadata::new(
+                    "inner",
+                    Some(&fixture("TaggedInvokableListener")),
+                )]),
+            )
+            .with_method(typed_method("__invoke", &custom_event())),
+    );
+    r.add_class(
+        subscriber(
+            &ns("SubscribingDecorator"),
+            map(&[("some_event", s("onSomeEvent"))]),
+        )
+        .with_method(
+            method("__construct")
+                .with_parameters(vec![ParameterMetadata::new("inner", Some("object"))]),
+        )
+        .with_method(method("onSomeEvent")),
+    );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(r));
+    ServicesBundle::bundle().build(&mut container).unwrap();
+    container
+}
+
+/// The services of the `addListener()` calls on `event_dispatcher`.
+fn listener_ids(container: &ContainerBuilder) -> Vec<String> {
+    let mut listeners = Vec::new();
+    for call in calls(container, "event_dispatcher").values() {
+        let call = call.as_array().unwrap();
+        if call.get(&Key::Int(0)) != Some(&s("addListener")) {
+            continue;
+        }
+        let arguments = call.get(&Key::Int(1)).and_then(Value::as_array).unwrap();
+        let listener = arguments
+            .get(&Key::Int(1))
+            .and_then(Value::as_array)
+            .unwrap();
+        let closure =
+            ServiceClosureArgument::from_value(listener.get(&Key::Int(0)).unwrap()).unwrap();
+        let value = closure.values().get(&Key::Int(0)).cloned().unwrap();
+        listeners.push(Reference::from_value(&value).unwrap().to_string());
+    }
+    listeners
+}
+
+#[test]
+fn testDecoratingAListenerRegistersTheDecoratorAsListener() {
+    let mut container = services_bundle_container();
+
+    container
+        .register("event_dispatcher", Some(EVENT_DISPATCHER))
+        .unwrap()
+        .set_public(true);
+    container
+        .register("listener", Some(&fixture("TaggedInvokableListener")))
+        .unwrap()
+        .set_public(true)
+        .add_tag(
+            "kernel.event_listener",
+            tag(&[("event", Value::from(custom_event()))]),
+        );
+    container
+        .register("decorator", Some(&ns("DecoratingListener")))
+        .unwrap()
+        .set_public(true)
+        .set_arguments(PhpArray::list([Value::from(Reference::new(
+            "decorator.inner",
+        ))]))
+        .set_decorated_service(Some("listener"), None, 0, InvalidBehavior::Exception)
+        .unwrap();
+
+    container.compile(false).unwrap();
+
+    assert_eq!(vec!["decorator".to_string()], listener_ids(&container));
+}
+
+#[test]
+fn testDecoratorThatIsAlsoAnEventSubscriberStaysRegistered() {
+    let mut container = services_bundle_container();
+    container
+        .register_for_autoconfiguration(EVENT_SUBSCRIBER_INTERFACE)
+        .add_tag("kernel.event_subscriber", PhpArray::new());
+
+    container
+        .register("event_dispatcher", Some(EVENT_DISPATCHER))
+        .unwrap()
+        .set_public(true);
+    container.register("decorated", Some("stdClass")).unwrap();
+    container
+        .register("decorator", Some(&ns("SubscribingDecorator")))
+        .unwrap()
+        .set_autoconfigured(true)
+        .set_public(true)
+        .set_arguments(PhpArray::list([Value::from(Reference::new(
+            "decorator.inner",
+        ))]))
+        .set_decorated_service(Some("decorated"), None, 0, InvalidBehavior::Exception)
+        .unwrap();
+
+    container.compile(false).unwrap();
+
+    assert_eq!(vec!["decorator".to_string()], listener_ids(&container));
 }
 
 // ----- beyond the upstream tests -----
