@@ -12,6 +12,7 @@ struct ReadmeExample;
 
 pub mod comparator;
 mod date;
+pub mod embedded;
 pub mod exception;
 pub mod finder;
 pub mod fs;

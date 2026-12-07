@@ -1,0 +1,31 @@
+//! The `vendor://` files of `embedded`, through the `fs` layer.
+//!
+//! Upstream: none
+
+use symfony_finder::embedded::embed;
+use symfony_finder::fs;
+
+#[test]
+fn embeddedFilesAreFilesAndTheirParentsDirectories() {
+    let url = embed("acme/embedded-test/Resources/config/services.php", b"text");
+    assert_eq!(
+        "vendor://acme/embedded-test/Resources/config/services.php",
+        url
+    );
+
+    assert!(fs::is_file(url.as_bytes()));
+    assert!(fs::file_exists(url.as_bytes()));
+    assert!(fs::is_dir(b"vendor://acme/embedded-test/Resources"));
+    assert!(fs::is_dir(b"vendor://acme/embedded-test/Resources/"));
+    assert!(!fs::file_exists(b"vendor://acme/embedded-test/missing.php"));
+    assert!(!fs::file_exists(b"vendor://acme/embedded"));
+    assert_eq!(Some(b"text".to_vec()), fs::read(url.as_bytes()).ok());
+    assert_eq!(0, fs::stat(url.as_bytes()).map_or(-1, |s| s.mtime));
+    assert_eq!(None, fs::realpath(url.as_bytes()));
+
+    embed("acme/embedded-test/Resources/config/web.php", b"");
+    let mut names = fs::read_dir(b"vendor://acme/embedded-test/Resources/config").unwrap();
+    names.sort();
+    assert_eq!(vec![b"services.php".to_vec(), b"web.php".to_vec()], names);
+    assert!(fs::read_dir(url.as_bytes()).is_err());
+}
