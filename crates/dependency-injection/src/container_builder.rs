@@ -10,14 +10,13 @@
 //!
 //! Differences that a build-time port cannot avoid:
 //!
-//! - `get()` and `resolveServices()` do everything upstream does before
-//!   a PHP object is created (stored services, aliases, deprecations,
-//!   missing and removed ids, circular references, definition errors,
-//!   synthetic and child definitions, `AbstractArgument`s, parameters);
-//!   creating a service from its definition, and the run-time objects
-//!   of the argument classes (closures, generators, locators), fail with
-//!   an error that says so: the Rust emitter replaces them.
-//!   `get('service_container')` (the builder itself) fails the same way.
+//! - `get()` creates services through the Rust implementations of their
+//!   constructors, factories and configurators that the [`ClassRegistry`]
+//!   holds (see the `create` module). Lazy services, closures, and the
+//!   run-time objects of the argument classes (closures, generators,
+//!   locators) fail with an error that says so: the Rust emitter
+//!   replaces them. `get('service_container')` (the builder itself)
+//!   fails the same way.
 //! - Reflection reads the [`ClassRegistry`] (`getReflectionClass()`,
 //!   `addObjectResource()`). A class the registry does not know (a pass
 //!   written in Rust, say) has no PHP file, so `addObjectResource()`
@@ -62,6 +61,9 @@ use crate::extension::ExtensionInterface;
 use crate::id_map::IdMap;
 use crate::parameter_bag::{EnvPlaceholderMap, ParameterBag, escape_value};
 use crate::reference::{Parameter, Reference};
+
+#[path = "container_builder_create.rs"]
+mod create;
 
 /// `Symfony\Component\DependencyInjection\Container`.
 pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Container";
@@ -797,55 +799,16 @@ impl ContainerBuilder {
         if is_constructor_argument {
             self.loading.push(id.to_string());
         }
-        let result = self.create_service(&definition, inline_services, Some(id));
+        let result = self.create_service(
+            &definition,
+            inline_services,
+            is_constructor_argument,
+            Some(id),
+        );
         if is_constructor_argument && let Some(at) = self.loading.iter().rposition(|l| l == id) {
             self.loading.remove(at);
         }
         result.map(Some)
-    }
-
-    /// `createService()` up to creating the object.
-    #[expect(
-        clippy::unused_self,
-        reason = "upstream's method; the part that reads the builder creates the object"
-    )]
-    fn create_service(
-        &mut self,
-        definition: &Definition,
-        inline_services: &mut InlineServices,
-        id: Option<&str>,
-    ) -> Result<Value> {
-        // `"\0".spl_object_id($definition)`
-        let inline_key = match definition.to_value() {
-            Value::Object(object) => format!("\0{:p}", Arc::as_ptr(&object).cast::<()>()),
-            _ => String::from("\0"),
-        };
-        if id.is_none()
-            && let Some(service) = inline_services.get(&inline_key)
-        {
-            return Ok(service.clone());
-        }
-        let shown = id.unwrap_or("");
-        if definition.is_child() {
-            return Err(Error::runtime(format!(
-                "Constructing service \"{shown}\" from a parent definition is not supported at build time."
-            )));
-        }
-        if definition.is_synthetic() {
-            return Err(Error::runtime(format!(
-                "You have requested a synthetic service (\"{shown}\"). The DIC does not know how to construct this service."
-            )));
-        }
-        if let Some(deprecation) = definition.deprecation(shown) {
-            trigger_deprecation(
-                deprecation.package.as_bytes(),
-                deprecation.version.as_bytes(),
-                deprecation.message.as_bytes(),
-            );
-        }
-        Err(object_creation_error(&format!(
-            "Creating the service \"{shown}\""
-        )))
     }
 
     /// `resolveServices($value)`.
@@ -900,7 +863,12 @@ impl ContainerBuilder {
                 .unwrap_or_default());
         }
         if let Some(definition) = Definition::from_value(value) {
-            return self.create_service(&definition, inline_services, None);
+            return self.create_service(
+                &definition,
+                inline_services,
+                is_constructor_argument,
+                None,
+            );
         }
         if let Some(parameter) = Parameter::from_value(value) {
             return self.get_parameter(parameter.id());

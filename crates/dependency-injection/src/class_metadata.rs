@@ -11,6 +11,11 @@
 //! [`FunctionReflector`] is what `getConstructor()` and
 //! `getReflectionMethod()` return.
 //!
+//! A class, a static method or a function may also carry its Rust
+//! [`Implementation`]: what `ContainerBuilder` calls where PHP runs `new
+//! $class(...$arguments)`, `$class::$method(...$arguments)` or
+//! `$function(...$arguments)` to create a service.
+//!
 //! Class and function names compare case-insensitively, as PHP's do; a
 //! leading `\` is ignored. A class whose parent, interface or trait is
 //! not registered fails to load, as autoloading it fails in PHP
@@ -19,9 +24,44 @@
 //! Upstream: none
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
+
+use crate::exception::Result;
+
+type Callable = dyn Fn(&PhpArray) -> Result<Value> + Send + Sync;
+
+/// The Rust code of a constructor, a static method or a function: called
+/// with the arguments as PHP spreads them (`...$arguments`: positional
+/// ones under integer keys, named ones under their names).
+#[derive(Clone)]
+pub struct Implementation(Arc<Callable>);
+
+impl Implementation {
+    pub fn new(f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(f))
+    }
+
+    /// Runs it with `arguments`.
+    pub fn call(&self, arguments: &PhpArray) -> Result<Value> {
+        (self.0)(arguments)
+    }
+}
+
+impl fmt::Debug for Implementation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Implementation")
+    }
+}
+
+/// The same code: the same closure.
+impl PartialEq for Implementation {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
 
 /// What a class-like declares itself as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -107,6 +147,9 @@ pub struct MethodMetadata {
     /// calls at build time (`getDefaultName()`, `getSubscribedServices()`);
     /// `None` when unknown, and the pass refuses to call it.
     pub returns: Option<Value>,
+    /// The Rust code of a static method, for `ContainerBuilder` to call
+    /// it as a factory or a configurator.
+    pub implementation: Option<Implementation>,
 }
 
 impl MethodMetadata {
@@ -149,6 +192,16 @@ impl MethodMetadata {
         self
     }
 
+    /// The same static method, run by `f`.
+    #[must_use]
+    pub fn with_implementation(
+        mut self,
+        f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        self.implementation = Some(Implementation::new(f));
+        self
+    }
+
     pub fn is_public(&self) -> bool {
         self.visibility == Visibility::Public
     }
@@ -171,6 +224,8 @@ pub struct PropertyMetadata {
     pub set_visibility: Option<Visibility>,
     pub type_: Option<String>,
     pub attributes: Vec<AttributeMetadata>,
+    /// The default value (`getDefaultValue()`), when it has one.
+    pub default: Option<Value>,
 }
 
 /// A class, interface, trait or enum (`\ReflectionClass`).
@@ -198,6 +253,10 @@ pub struct ClassMetadata {
     pub properties: Vec<PropertyMetadata>,
     pub doc_comment: Option<String>,
     pub attributes: Vec<AttributeMetadata>,
+    /// The Rust code of `new $class(...$arguments)`: what creates an
+    /// instance. A class that declares no `__construct()` needs none (its
+    /// instance has the class's public property defaults).
+    pub constructor: Option<Implementation>,
 }
 
 impl ClassMetadata {
@@ -248,6 +307,28 @@ impl ClassMetadata {
         self
     }
 
+    /// The same class, instantiated by `f`.
+    #[must_use]
+    pub fn with_constructor(
+        mut self,
+        f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        self.constructor = Some(Implementation::new(f));
+        self
+    }
+
+    #[must_use]
+    pub fn with_doc_comment(mut self, doc_comment: &str) -> Self {
+        self.doc_comment = Some(doc_comment.to_string());
+        self
+    }
+
+    #[must_use]
+    pub fn with_property(mut self, property: PropertyMetadata) -> Self {
+        self.properties.push(property);
+        self
+    }
+
     /// `isInterface()`.
     pub fn is_interface(&self) -> bool {
         self.kind == ClassKind::Interface
@@ -270,6 +351,9 @@ pub struct FunctionMetadata {
     pub return_type: Option<String>,
     pub doc_comment: Option<String>,
     pub attributes: Vec<AttributeMetadata>,
+    /// The Rust code of the function, for `ContainerBuilder` to call it
+    /// as a factory or a configurator.
+    pub implementation: Option<Implementation>,
 }
 
 /// What `getConstructor()` and `getReflectionMethod()` return

@@ -1,0 +1,1672 @@
+[
+    {
+        "name": "constructor",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        1
+                                    ],
+                                    [
+                                        1,
+                                        "P"
+                                    ],
+                                    [
+                                        2,
+                                        "stdClass"
+                                    ],
+                                    [
+                                        3,
+                                        "%escaped"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        1
+                                    ],
+                                    [
+                                        1,
+                                        "P"
+                                    ],
+                                    [
+                                        2,
+                                        "stdClass"
+                                    ],
+                                    [
+                                        3,
+                                        "%escaped"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "bar",
+                "value": {
+                    "class": "stdClass",
+                    "props": []
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "bar",
+            "foo"
+        ]
+    },
+    {
+        "name": "non_shared",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Foo#2"
+        ],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "named",
+        "gets": [
+            {
+                "id": "named",
+                "value": {
+                    "class": "Fixture\\Named",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        "a",
+                                        1
+                                    ],
+                                    [
+                                        "b",
+                                        "B"
+                                    ],
+                                    [
+                                        "c",
+                                        3
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "positional_then_named",
+                "value": {
+                    "class": "Fixture\\Named",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        "a",
+                                        1
+                                    ],
+                                    [
+                                        "b",
+                                        "B"
+                                    ],
+                                    [
+                                        "c",
+                                        3
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Named#1",
+            "new Named#2"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "named",
+            "positional_then_named"
+        ]
+    },
+    {
+        "name": "class_parameter",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        "x"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "no_constructor",
+        "gets": [
+            {
+                "id": "none",
+                "value": {
+                    "class": "Fixture\\NoConstructor",
+                    "props": [
+                        [
+                            "kind",
+                            "none"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "std",
+                "value": {
+                    "class": "stdClass",
+                    "props": []
+                }
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": [
+            "none",
+            "std"
+        ]
+    },
+    {
+        "name": "unknown_class",
+        "gets": [
+            {
+                "id": "nope",
+                "error": "ReflectionException: Class \"Fixture\\Nope\" does not exist"
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "properties_calls_configurator",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                "%x"
+                                                            ],
+                                                            [
+                                                                1,
+                                                                "Configurator#2"
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    "P1"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        1,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                2
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    "P1"
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        2,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "configured"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": []
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "p",
+                            "P1"
+                        ],
+                        [
+                            "q",
+                            "Configurator#2"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "configurator",
+                "value": {
+                    "class": "Fixture\\Configurator",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Configurator#2",
+            "call Foo#1->setBar",
+            "call Foo#1->setBar",
+            "configure Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "configurator",
+            "foo"
+        ]
+    },
+    {
+        "name": "static_configurator",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "configureStatic Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "inline_configurator",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "configured"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": []
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Configurator#2",
+            "configure Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "not_callable_configurator",
+        "gets": [
+            {
+                "id": "foo",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: The configure callable for class \"Fixture\\Foo\" is not a callable."
+            },
+            {
+                "id": "foo",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: The configure callable for class \"Fixture\\Foo\" is not a callable."
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Configurator#2",
+            "new Foo#3"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "configurator"
+        ]
+    },
+    {
+        "name": "wither",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            3
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                1
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        1,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "withBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                2
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        2,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                3
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        3,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "withBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                4
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            3
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                1
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        1,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "withBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                2
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        2,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                3
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        3,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "withBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                4
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "call Foo#1->setBar",
+            "call Foo#1->withBar",
+            "clone Foo#1 as Foo#2",
+            "call Foo#2->setBar",
+            "call Foo#2->withBar",
+            "clone Foo#2 as Foo#3"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "factory_static",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        1
+                                    ],
+                                    [
+                                        1,
+                                        2
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "static Foo::create",
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "factory_service",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        "a"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "foo2",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            3
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        "b"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "factory",
+                "value": {
+                    "class": "Fixture\\FooFactory",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new FooFactory#1",
+            "call FooFactory#1->make",
+            "new Foo#2",
+            "call FooFactory#1->make",
+            "new Foo#3"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "factory",
+            "foo",
+            "foo2"
+        ]
+    },
+    {
+        "name": "factory_inline",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new FooFactory#1",
+            "call FooFactory#1->make",
+            "new Foo#2"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "factory_function",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        "f"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "function make_foo",
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "factory_named",
+        "gets": [
+            {
+                "id": "named",
+                "error": "Error: Call to undefined method Fixture\\FooFactory::nope()"
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "factory_invalid",
+        "gets": [
+            {
+                "id": "foo",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException: You have requested a non-existent service \"missing\"."
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "method_call_fails",
+        "gets": [
+            {
+                "id": "foo",
+                "error": "RuntimeException: Foo#1 failed."
+            },
+            {
+                "id": "foo",
+                "error": "RuntimeException: Foo#2 failed."
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "call Foo#1->setBar",
+            "call Foo#1->fail",
+            "new Foo#2",
+            "call Foo#2->setBar",
+            "call Foo#2->fail"
+        ],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "method_call_undefined",
+        "gets": [
+            {
+                "id": "foo",
+                "error": "Error: Call to undefined method Fixture\\Foo::nope()"
+            }
+        ],
+        "log": [
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "wither_fails",
+        "gets": [
+            {
+                "id": "foo",
+                "error": "RuntimeException: Foo#2 failed."
+            },
+            {
+                "id": "foo",
+                "error": "RuntimeException: Foo#4 failed."
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "call Foo#1->withBar",
+            "clone Foo#1 as Foo#2",
+            "call Foo#2->fail",
+            "new Foo#3",
+            "call Foo#3->withBar",
+            "clone Foo#3 as Foo#4",
+            "call Foo#4->fail"
+        ],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "conditional_call",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                null
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "bar",
+                "value": {
+                    "class": "stdClass",
+                    "props": []
+                }
+            },
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                null
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "call Foo#1->setBar"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "bar",
+            "foo"
+        ]
+    },
+    {
+        "name": "inline_shared",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            3
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        "Foo#1"
+                                    ],
+                                    [
+                                        1,
+                                        "Foo#1"
+                                    ],
+                                    [
+                                        2,
+                                        "Foo#2"
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Foo#2",
+            "new Foo#3"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "setter_cycle",
+        "gets": [
+            {
+                "id": "a",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                "Foo#2"
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "b",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    0,
+                                                    "setBar"
+                                                ],
+                                                [
+                                                    1,
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                "Foo#1"
+                                                            ]
+                                                        ]
+                                                    }
+                                                ],
+                                                [
+                                                    2,
+                                                    null
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1",
+            "new Foo#2",
+            "call Foo#2->setBar",
+            "call Foo#1->setBar"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "a",
+            "b"
+        ]
+    },
+    {
+        "name": "constructor_cycle",
+        "gets": [
+            {
+                "id": "a",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\ServiceCircularReferenceException: Circular reference detected for service \"a\", path: \"a -> b -> a\"."
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "self_reference",
+        "gets": [
+            {
+                "id": "a",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\ServiceCircularReferenceException: Circular reference detected for service \"a\", path: \"a -> a\"."
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "deprecated_class",
+        "gets": [
+            {
+                "id": "old",
+                "value": {
+                    "class": "Fixture\\Old",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "old_deprecated",
+                "value": {
+                    "class": "Fixture\\Old",
+                    "props": [
+                        [
+                            "n",
+                            2
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "from_old",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            3
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Old#1",
+            "new Old#2",
+            "new Foo#3"
+        ],
+        "deprecations": [
+            "The \"old\" service relies on the deprecated \"Fixture\\Old\" class. It should either be deprecated or its implementation upgraded.",
+            "Since acme 1.0: The \"old_deprecated\" service is deprecated.",
+            "The \"from_old\" service relies on the deprecated \"Fixture\\Old\" factory class. It should either be deprecated or its factory upgraded."
+        ],
+        "initialized": [
+            "old",
+            "old_deprecated",
+            "from_old"
+        ]
+    },
+    {
+        "name": "synthetic",
+        "gets": [
+            {
+                "id": "s",
+                "error": "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException: You have requested a synthetic service (\"s\"). The DIC does not know how to construct this service."
+            }
+        ],
+        "log": [],
+        "deprecations": [],
+        "initialized": []
+    },
+    {
+        "name": "alias",
+        "gets": [
+            {
+                "id": "alias",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": []
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "foo"
+        ]
+    },
+    {
+        "name": "argument_array",
+        "gets": [
+            {
+                "id": "foo",
+                "value": {
+                    "class": "Fixture\\Foo",
+                    "props": [
+                        [
+                            "n",
+                            1
+                        ],
+                        [
+                            "args",
+                            {
+                                "array": [
+                                    [
+                                        0,
+                                        {
+                                            "array": [
+                                                [
+                                                    "k",
+                                                    "stdClass"
+                                                ],
+                                                [
+                                                    "l",
+                                                    {
+                                                        "array": [
+                                                            [
+                                                                0,
+                                                                "stdClass"
+                                                            ]
+                                                        ]
+                                                    }
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            "seen",
+                            {
+                                "array": []
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "log": [
+            "new Foo#1"
+        ],
+        "deprecations": [],
+        "initialized": [
+            "bar",
+            "foo"
+        ]
+    }
+]

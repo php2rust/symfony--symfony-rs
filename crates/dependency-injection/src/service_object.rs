@@ -219,6 +219,13 @@ impl php_value::value::PhpObject for ServiceObject {
     fn properties(&self) -> PhpArray {
         lock(&self.properties).clone()
     }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        self.interfaces
+            .iter()
+            .any(|i| i.eq_ignore_ascii_case(class))
+    }
 }
 
 /// `$value->$name(...$args)` on a service.
