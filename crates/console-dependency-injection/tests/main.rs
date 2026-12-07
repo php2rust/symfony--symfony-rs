@@ -11,6 +11,8 @@
 )]
 
 mod add_console_command_pass;
+mod argument_locators_vectors;
 mod console_argument_value_resolver_pass;
 mod di_passes_vectors;
+mod register_command_argument_locators_pass;
 mod remove_empty_command_argument_locators_pass;

@@ -2,7 +2,8 @@
 
 Private workspace crate: a port of the `DependencyInjection` namespace of
 `symfony/console` v8.1.9 (`630e7419`), the compiler passes that register
-commands and argument value resolvers in a container. MIT; Symfony source
+commands, their arguments' service locators and argument value resolvers
+in a container. MIT; Symfony source
 and tests copyright Fabien Potencier. Unofficial, not affiliated with or
 endorsed by Symfony.
 
@@ -23,11 +24,15 @@ registry, as PHP's autoloader finds them.
 | `AddConsoleCommandPass`: services tagged `console.command` (classes resolved from parameters) registered in `console.command_loader` (a `ContainerCommandLoader` over a service locator) and in the `console.command.ids` parameter; names from the tag or `#[AsCommand]`, aliases, hidden names (`\|name`), `%` escaped; `setName`/`setAliases`/`setHidden`/`setHelp`/`addUsage`/`setDescription` calls; `LazyCommand` definitions for described commands; invokable services and method-level commands wrapped in `Command` definitions with `Closure::fromCallable()` code; the class-level name prefixing method-level names; public aliases for private nameless commands; upstream's messages | `DependencyInjection/AddConsoleCommandPass.php` | AddConsoleCommandPassTest (11 of 21); 37 cases recorded from PHP (`scripts/record.sh console-di`) |
 | `#[AsCommand]` instantiated from its attribute arguments (positional or named, scalars coerced, `TypeError` otherwise) | `Attribute/AsCommand.php` (constructor) | Recorded cases |
 | `ConsoleArgumentValueResolverPass`: resolvers by priority, named and targeted resolvers in the service locator, `TraceableValueResolver` wrappers in debug with `debug.stopwatch` | `DependencyInjection/ConsoleArgumentValueResolverPass.php` | ConsoleArgumentValueResolverPassTest (2 of 2); 6 recorded cases |
+| `RegisterCommandArgumentLocatorsPass`: per command name (the `console.command` tags with a `command`, each method's parameters), a service locator of the arguments' services in `console.argument_resolver.service`; `console.command.service_arguments` tags (`argument`/`id`, `?id` optional, a bare tag turning autowiring on) with upstream's messages; bindings (`Type $name`, `$name`, `Type`, parents' included) marked used; `#[Autowire]` services, values (`.value.*` services) and `#[AutowireCallable]` closures; `#[Target]` names; console's input/output, enum and builtin types skipped; `.errored.*` services for missing classes | `DependencyInjection/RegisterCommandArgumentLocatorsPass.php` | RegisterCommandArgumentLocatorsPassTest (11 of 12); 28 cases recorded from PHP (`scripts/record.sh console-di-locators`) |
 | `RemoveEmptyCommandArgumentLocatorsPass`: empty argument locators removed from the command locator, through factories, with the compiler log | `DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php` | RemoveEmptyCommandArgumentLocatorsPassTest (5 of 5); 4 recorded cases |
 
 ## Not ported yet
 
-- `RegisterCommandArgumentLocatorsPass`.
+- RegisterCommandArgumentLocatorsPassTest's
+  `testProcessTargetedArgumentIsAutowired`, which gets the argument's
+  service from the compiled container through the command's locator:
+  `ContainerBuilder::get()` does not resolve service closures.
 - The ten AddConsoleCommandPassTest tests that get commands from the
   compiled container: `LazyCommand`, `ContainerCommandLoader` and
   `CommandTester` on container services are not ported. What the pass
