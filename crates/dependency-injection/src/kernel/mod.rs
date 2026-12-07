@@ -3,13 +3,16 @@
 //! Upstream: none
 
 pub mod abstract_bundle;
+pub mod abstract_kernel;
 pub mod bundle_extension;
 pub mod bundle_interface;
 pub mod file_locator;
 pub mod kernel_interface;
+pub mod kernel_trait;
 pub mod required_bundle;
 
 pub use abstract_bundle::{AbstractBundle, AbstractBundleSubclass};
+pub use abstract_kernel::{AbstractKernel, BundleClasses, KernelSubclass};
 pub use bundle_extension::BundleExtension;
 pub use bundle_interface::BundleInterface;
 pub use file_locator::FileLocator;

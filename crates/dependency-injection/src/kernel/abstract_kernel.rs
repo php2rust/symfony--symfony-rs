@@ -1,0 +1,662 @@
+//! Port of Symfony\Component\DependencyInjection\Kernel\AbstractKernel.php:
+//! the base of DI-powered applications (properties, the boot and shutdown
+//! lifecycle, the public API); `KernelTrait` (`kernel_trait.rs`) builds
+//! the container.
+//!
+//! A PHP kernel is a subclass of `AbstractKernel` that uses `KernelTrait`
+//! and overrides some of their methods. Here the subclass is a type that
+//! implements [`KernelSubclass`], whose methods default to upstream's,
+//! wrapped in an [`AbstractKernel`]. The kernel is shared
+//! (`Arc<AbstractKernel<K>>`) and is a PHP object, so that the container
+//! holds it as its `kernel` service.
+//!
+//! `$_ENV`, `$_SERVER` and `putenv()` are the kernel's [`Globals`]
+//! (process globals cannot be changed without `unsafe`); they start as
+//! the process's.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dependency-injection Kernel/AbstractKernel.php
+
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
+
+use php_value::value::PhpObject;
+use php_value::{Key, PhpArray, Value};
+use symfony_config::loader::LoaderInterface;
+use symfony_dotenv::Globals;
+
+use crate::class_metadata::ClassRegistry;
+use crate::container_builder::ContainerBuilder;
+use crate::container_interface::ContainerInterface;
+use crate::exception::{Error, ErrorKind, Result};
+use crate::kernel::{BundleInterface, KernelInterface, RequiredBundle};
+use crate::loader::configurator::ContainerConfigurator;
+use crate::loader::{PhpFileLoader, SharedContainer};
+
+/// A PHP exception of the global namespace (`\LogicException`, ...).
+pub(crate) fn global(class: &str, message: impl Into<String>) -> Error {
+    Error::new(ErrorKind::Other(class.to_owned()), message.into())
+}
+
+type BundleConstructor = dyn Fn() -> Arc<dyn BundleInterface> + Send + Sync;
+
+/// The bundle classes a kernel can instantiate by name (`new $class()`),
+/// with their `#[RequiredBundle]` attributes: the Rust side of
+/// `class_exists($class)`, `new \ReflectionClass($class)` and `new
+/// $class()` for bundles.
+#[derive(Default)]
+pub struct BundleClasses {
+    classes: Vec<(String, Vec<RequiredBundle>, Arc<BundleConstructor>)>,
+}
+
+impl fmt::Debug for BundleClasses {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_list()
+            .entries(self.classes.iter().map(|(class, ..)| class))
+            .finish()
+    }
+}
+
+impl BundleClasses {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Declares the bundle class `class`, created by `new`.
+    #[must_use]
+    pub fn with(
+        mut self,
+        class: &str,
+        required: Vec<RequiredBundle>,
+        new: impl Fn() -> Arc<dyn BundleInterface> + Send + Sync + 'static,
+    ) -> Self {
+        self.classes.push((
+            class.trim_start_matches('\\').to_owned(),
+            required,
+            Arc::new(new),
+        ));
+        self
+    }
+
+    fn find(&self, class: &str) -> Option<&(String, Vec<RequiredBundle>, Arc<BundleConstructor>)> {
+        let class = class.trim_start_matches('\\');
+        self.classes
+            .iter()
+            .find(|(c, ..)| c.eq_ignore_ascii_case(class))
+    }
+
+    /// `class_exists($class)`.
+    pub fn exists(&self, class: &str) -> bool {
+        self.find(class).is_some()
+    }
+
+    /// The class's `#[RequiredBundle]` attributes.
+    pub fn required(&self, class: &str) -> Vec<RequiredBundle> {
+        self.find(class)
+            .map_or_default(|(_, required, _)| required.clone())
+    }
+
+    /// `new $class()`, or PHP's `Error` when the class does not exist.
+    pub fn instantiate(&self, class: &str) -> Result<Arc<dyn BundleInterface>> {
+        match self.find(class) {
+            Some((.., new)) => Ok(new()),
+            None => Err(global(
+                "Error",
+                format!("Class \"{}\" not found", class.trim_start_matches('\\')),
+            )),
+        }
+    }
+}
+
+/// The methods a kernel subclass may override; each defaults to
+/// upstream's (`AbstractKernel`'s, or the `KernelTrait` one), which the
+/// override can still call on the kernel (`parent_*()`, `do_*()`).
+pub trait KernelSubclass: Send + Sync + Sized + 'static {
+    /// `static::class`.
+    fn class(&self) -> &str;
+
+    /// `(new \ReflectionObject($this))->getFileName()`: the file that
+    /// declares the class, if any.
+    fn file_name(&self) -> Option<String> {
+        None
+    }
+
+    /// `getProjectDir()`.
+    fn get_project_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.parent_get_project_dir()
+    }
+
+    /// `getCacheDir()`.
+    fn get_cache_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_cache_dir()
+    }
+
+    /// `getBuildDir()`.
+    fn get_build_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_build_dir()
+    }
+
+    /// `getShareDir()`.
+    fn get_share_dir(&self, kernel: &AbstractKernel<Self>) -> Result<Option<String>> {
+        kernel.do_get_share_dir()
+    }
+
+    /// `getLogDir()`.
+    fn get_log_dir(&self, kernel: &AbstractKernel<Self>) -> Result<Option<String>> {
+        kernel.do_get_log_dir()
+    }
+
+    /// `initializeBundles()`.
+    fn initialize_bundles(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.do_initialize_bundles()
+    }
+
+    /// `initializeContainer()`.
+    fn initialize_container(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
+        kernel.do_initialize_container()
+    }
+
+    /// `build($container)`: registers compiler passes and changes the
+    /// container while it is built.
+    fn build(
+        &self,
+        _kernel: &AbstractKernel<Self>,
+        _container: &mut ContainerBuilder,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    /// `configureContainer(ContainerConfigurator $container,
+    /// LoaderInterface $loader, ContainerBuilder $builder)`.
+    fn configure_container(
+        &self,
+        kernel: &AbstractKernel<Self>,
+        container: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        kernel.do_configure_container(container)
+    }
+
+    /// `getBundlesDefinition()`: bundle classes to the environments they
+    /// are enabled in.
+    fn get_bundles_definition(
+        &self,
+        kernel: &AbstractKernel<Self>,
+    ) -> Result<Vec<(String, PhpArray)>> {
+        kernel.do_get_bundles_definition()
+    }
+
+    /// `registerBundles()`.
+    fn register_bundles(
+        &self,
+        kernel: &AbstractKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BundleInterface>>> {
+        kernel.do_register_bundles()
+    }
+
+    /// `getAllowedEnvs()`.
+    fn get_allowed_envs(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    /// `getKernelParameters()`.
+    fn get_kernel_parameters(&self, kernel: &AbstractKernel<Self>) -> Result<PhpArray> {
+        kernel.do_get_kernel_parameters()
+    }
+
+    /// The bundle classes `config/bundles.php` and `#[RequiredBundle]`
+    /// name.
+    fn bundle_classes(&self) -> &BundleClasses {
+        static NONE: OnceLock<BundleClasses> = OnceLock::new();
+        NONE.get_or_init(BundleClasses::new)
+    }
+
+    /// What `require $path` of `config/bundles.php` returns: the Rust
+    /// port of that file, or `None` when there is none.
+    fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
+        None
+    }
+
+    /// Registers the Rust ports of the PHP configuration files the
+    /// container loads (`PhpFileLoader::register()`), on each PHP loader
+    /// the kernel creates.
+    fn register_php_files(&self, _loader: &PhpFileLoader) {}
+
+    /// The classes the container reflects and creates services from.
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        None
+    }
+}
+
+/// What a kernel changes as it runs.
+#[derive(Default)]
+pub(crate) struct State {
+    /// `$bundles`.
+    pub(crate) bundles: Vec<(String, Arc<dyn BundleInterface>)>,
+    /// `$container`.
+    pub(crate) container: Option<Arc<dyn ContainerInterface>>,
+    /// `$booted`.
+    pub(crate) booted: bool,
+    /// `$startTime`.
+    pub(crate) start_time: Option<f64>,
+    /// `$bundleClasses`.
+    pub(crate) bundle_classes: Vec<String>,
+}
+
+/// `abstract class AbstractKernel` (with `KernelTrait`), over the
+/// subclass `K`.
+pub struct AbstractKernel<K> {
+    subclass: K,
+    environment: String,
+    debug: bool,
+    project_dir: OnceLock<String>,
+    state: Mutex<State>,
+    globals: Arc<Mutex<Globals>>,
+    this: Weak<Self>,
+}
+
+impl<K: KernelSubclass> fmt::Debug for AbstractKernel<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct(self.subclass.class())
+            .field("environment", &self.environment)
+            .field("debug", &self.debug)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `microtime(true)`.
+fn microtime() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64())
+}
+
+impl<K: KernelSubclass> AbstractKernel<K> {
+    /// `new static($environment, $debug)`, with the process's globals.
+    pub fn new(environment: &str, debug: bool, subclass: K) -> Result<Arc<Self>> {
+        Self::with_globals(
+            environment,
+            debug,
+            subclass,
+            Arc::new(Mutex::new(Globals::from_process(true))),
+        )
+    }
+
+    /// `new static($environment, $debug)`, reading and writing `globals`.
+    pub fn with_globals(
+        environment: &str,
+        debug: bool,
+        subclass: K,
+        globals: Arc<Mutex<Globals>>,
+    ) -> Result<Arc<Self>> {
+        if environment.is_empty() {
+            return Err(global(
+                "InvalidArgumentException",
+                format!(
+                    "Invalid environment provided to \"{}\": the environment cannot be empty.",
+                    subclass.class()
+                ),
+            ));
+        }
+        Ok(Arc::new_cyclic(|this| Self {
+            subclass,
+            environment: environment.to_owned(),
+            debug,
+            project_dir: OnceLock::new(),
+            state: Mutex::new(State::default()),
+            globals,
+            this: this.clone(),
+        }))
+    }
+
+    /// The subclass.
+    pub fn subclass(&self) -> &K {
+        &self.subclass
+    }
+
+    pub(crate) fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub(crate) fn globals(&self) -> MutexGuard<'_, Globals> {
+        self.globals.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The kernel as a shared handle.
+    pub fn arc(&self) -> Result<Arc<Self>> {
+        self.this
+            .upgrade()
+            .ok_or_else(|| global("LogicException", "The kernel is being dropped."))
+    }
+
+    /// `$this` as a PHP value.
+    pub fn to_value(&self) -> Result<Value> {
+        let this: Arc<dyn PhpObject> = self.arc()?;
+        Ok(Value::Object(this))
+    }
+
+    /// `$this->booted`.
+    pub fn is_booted(&self) -> bool {
+        self.state().booted
+    }
+
+    /// `clone $kernel`: the same subclass, environment, debug flag,
+    /// project dir and bundles, not booted, without a container.
+    pub fn try_clone(&self) -> Arc<Self>
+    where
+        K: Clone,
+    {
+        let state = self.state();
+        Arc::new_cyclic(|this| Self {
+            subclass: self.subclass.clone(),
+            environment: self.environment.clone(),
+            debug: self.debug,
+            project_dir: self.project_dir.clone(),
+            state: Mutex::new(State {
+                bundles: state.bundles.clone(),
+                container: None,
+                booted: false,
+                start_time: None,
+                bundle_classes: state.bundle_classes.clone(),
+            }),
+            globals: self.globals.clone(),
+            this: this.clone(),
+        })
+    }
+
+    /// `boot()`.
+    pub fn parent_boot(&self) -> Result<()> {
+        if self.state().booted {
+            return Ok(());
+        }
+
+        if self.debug {
+            self.state().start_time = Some(microtime());
+        }
+
+        if self.debug {
+            let mut globals = self.globals();
+            let shell_verbosity = Key::from("SHELL_VERBOSITY");
+            if globals.env.get(&shell_verbosity).is_none()
+                && globals.server.get(&shell_verbosity).is_none()
+            {
+                globals.putenv(b"SHELL_VERBOSITY=3");
+                globals.env.insert(shell_verbosity.clone(), Value::from(3));
+                globals.server.insert(shell_verbosity, Value::from(3));
+            }
+        }
+
+        self.subclass.initialize_bundles(self)?;
+
+        if self.state().container.is_none() {
+            self.subclass.initialize_container(self)?;
+        }
+
+        let (bundles, container) = {
+            let state = self.state();
+            (state.bundles.clone(), state.container.clone())
+        };
+        for (_, bundle) in bundles {
+            bundle.set_container(container.clone());
+            bundle.boot()?;
+        }
+
+        self.state().booted = true;
+        Ok(())
+    }
+
+    /// `shutdown()`.
+    pub fn parent_shutdown(&self) -> Result<()> {
+        let bundles = {
+            let mut state = self.state();
+            if !state.booted {
+                return Ok(());
+            }
+            state.booted = false;
+            state.bundles.clone()
+        };
+
+        for (_, bundle) in bundles {
+            bundle.shutdown()?;
+            bundle.set_container(None);
+        }
+
+        self.state().container = None;
+        Ok(())
+    }
+
+    /// `getBundles()`.
+    pub fn bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
+        self.state().bundles.clone()
+    }
+
+    /// `getBundle($name)`.
+    pub fn bundle(&self, name: &str) -> Result<Arc<dyn BundleInterface>> {
+        self.state()
+            .bundles
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, bundle)| bundle.clone())
+            .ok_or_else(|| {
+                global(
+                    "InvalidArgumentException",
+                    format!(
+                        "Bundle \"{name}\" does not exist or it is not enabled. Maybe you forgot to add it in the \"registerBundles()\" method of your \"{}.php\" file?",
+                        self.subclass.class()
+                    ),
+                )
+            })
+    }
+
+    /// `locateResource($name)`.
+    pub fn parent_locate_resource(&self, name: &str) -> Result<String> {
+        if !name.starts_with('@') {
+            return Err(global(
+                "InvalidArgumentException",
+                format!("A resource name must start with @ (\"{name}\" given)."),
+            ));
+        }
+
+        if name.contains("..") {
+            return Err(global(
+                "RuntimeException",
+                format!("File name \"{name}\" contains invalid characters (..)."),
+            ));
+        }
+
+        let bundle_name = &name[1..];
+        let (bundle_name, path) = bundle_name.split_once('/').unwrap_or((bundle_name, ""));
+
+        let bundle = self.bundle(bundle_name)?;
+        let file = format!("{}/{path}", bundle.get_path());
+        if symfony_finder::fs::file_exists(file.as_bytes()) {
+            return Ok(file);
+        }
+
+        Err(global(
+            "InvalidArgumentException",
+            format!("Unable to find file \"{name}\"."),
+        ))
+    }
+
+    /// `getEnvironment()`.
+    pub fn environment(&self) -> &str {
+        &self.environment
+    }
+
+    /// `isDebug()`.
+    pub fn debug(&self) -> bool {
+        self.debug
+    }
+
+    /// `getProjectDir()`: the directory of the class file's nearest
+    /// `composer.json`, or the class file's own directory.
+    pub fn parent_get_project_dir(&self) -> Result<String> {
+        if let Some(dir) = self.project_dir.get() {
+            return Ok(dir.clone());
+        }
+        let file = self
+            .subclass
+            .file_name()
+            .filter(|file| symfony_finder::fs::is_file(file.as_bytes()));
+        let Some(file) = file else {
+            return Err(global(
+                "LogicException",
+                format!(
+                    "Cannot auto-detect project dir for kernel of class \"{}\".",
+                    self.subclass.class()
+                ),
+            ));
+        };
+        let root_dir = php_value::path::dirname_str(&file);
+        let mut dir = root_dir.clone();
+        let found = loop {
+            if symfony_finder::fs::is_file(format!("{dir}/composer.json").as_bytes()) {
+                break dir;
+            }
+            let parent = php_value::path::dirname_str(&dir);
+            if parent == dir {
+                break root_dir;
+            }
+            dir = parent;
+        };
+        Ok(self.project_dir.get_or_init(|| found).clone())
+    }
+
+    /// `getProjectDir()`, as the subclass answers it.
+    pub fn project_dir(&self) -> Result<String> {
+        self.subclass.get_project_dir(self)
+    }
+
+    /// `getContainer()`.
+    pub fn container(&self) -> Result<Arc<dyn ContainerInterface>> {
+        self.state().container.clone().ok_or_else(|| {
+            global(
+                "LogicException",
+                "Cannot retrieve the container from a non-booted kernel.",
+            )
+        })
+    }
+
+    /// `getStartTime()`.
+    pub fn start_time(&self) -> f64 {
+        let start_time = self.state().start_time;
+        match start_time {
+            Some(time) if self.debug => time,
+            _ => f64::NEG_INFINITY,
+        }
+    }
+
+    /// `__serialize()`.
+    pub fn serialize(&self) -> PhpArray {
+        let mut data = PhpArray::new();
+        data.insert(
+            Key::from("environment"),
+            Value::from(self.environment.as_str()),
+        );
+        data.insert(Key::from("debug"), Value::Bool(self.debug));
+        data
+    }
+
+    /// `__unserialize($data)`: a new kernel of the subclass `subclass`.
+    pub fn unserialize(data: &PhpArray, subclass: K) -> Result<Arc<Self>> {
+        let field = |name: &str| {
+            data.get(&Key::from(name))
+                .or_else(|| data.get(&Key::from(format!("\0*\0{name}").as_str())))
+                .cloned()
+                .unwrap_or_default()
+        };
+        let environment = field("environment");
+        let debug = field("debug");
+        if matches!(environment, Value::Object(_)) || matches!(debug, Value::Object(_)) {
+            return Err(global(
+                "BadMethodCallException",
+                "Cannot unserialize Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+            ));
+        }
+        let environment = environment
+            .to_php_string()
+            .map_or_default(|s| s.to_string_lossy().into_owned());
+        Self::new(&environment, debug.is_truthy(), subclass)
+    }
+}
+
+impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
+    fn class(&self) -> &str {
+        self.subclass.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            "Symfony\\Component\\DependencyInjection\\Kernel\\AbstractKernel",
+            "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}
+
+impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
+    fn boot(&self) -> Result<()> {
+        self.parent_boot()
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        self.parent_shutdown()
+    }
+
+    fn get_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
+        self.bundles()
+    }
+
+    fn get_bundle(&self, name: &str) -> Result<Arc<dyn BundleInterface>> {
+        self.bundle(name)
+    }
+
+    fn locate_resource(&self, name: &str) -> Result<String> {
+        self.parent_locate_resource(name)
+    }
+
+    fn get_environment(&self) -> String {
+        self.environment.clone()
+    }
+
+    fn is_debug(&self) -> bool {
+        self.debug
+    }
+
+    fn get_container(&self) -> Result<Arc<dyn ContainerInterface>> {
+        self.container()
+    }
+
+    fn get_start_time(&self) -> f64 {
+        self.start_time()
+    }
+
+    fn get_project_dir(&self) -> String {
+        self.project_dir().unwrap_or_default()
+    }
+
+    fn get_cache_dir(&self) -> String {
+        self.subclass.get_cache_dir(self).unwrap_or_default()
+    }
+
+    fn get_build_dir(&self) -> String {
+        self.subclass.get_build_dir(self).unwrap_or_default()
+    }
+
+    fn get_share_dir(&self) -> Option<String> {
+        self.subclass.get_share_dir(self).ok().flatten()
+    }
+
+    fn get_log_dir(&self) -> Option<String> {
+        self.subclass.get_log_dir(self).ok().flatten()
+    }
+}

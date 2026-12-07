@@ -1581,6 +1581,7 @@ dependencies = [
  "serde_json",
  "symfony-config",
  "symfony-dotenv",
+ "symfony-finder",
  "symfony-yaml",
 ]
 
