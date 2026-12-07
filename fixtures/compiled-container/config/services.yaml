@@ -6,6 +6,12 @@ parameters:
     discount: '10%%'
 
 services:
+    # Set by the kernel when it boots.
+    kernel:
+        class: Symfony\Component\HttpKernel\KernelInterface
+        synthetic: true
+        public: true
+
     App\Transport:
         class: '%mailer.transport_class%'
         properties:
