@@ -18,7 +18,7 @@ ArgumentResolver/ValueResolver/ValueResolverInterface.php	ValueResolverInterface
 ArgumentResolver/ValueResolver/VariadicValueResolver.php	VariadicValueResolver	29	pending	
 Attribute/Argument.php	Argument	69	pending	
 Attribute/AsCommand.php	AsCommand	23	ported	crates/console/src/attribute/as_command.rs
-Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	pending	
+Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	ported	crates/console/src/attribute/as_targeted_value_resolver.rs
 Attribute/Ask.php	Ask	124	pending	
 Attribute/AskChoice.php	AskChoice	86	pending	
 Attribute/Interact.php	Interact	25	pending	
@@ -50,8 +50,8 @@ Completion/Output/CompletionOutputInterface.php	CompletionOutputInterface	7	pend
 Completion/Output/FishCompletionOutput.php	FishCompletionOutput	20	pending	
 Completion/Output/ZshCompletionOutput.php	ZshCompletionOutput	20	pending	
 Completion/Suggestion.php	Suggestion	21	ported	crates/console/src/completion/suggestion.rs
-ConsoleBundle.php	ConsoleBundle	73	pending	
-ConsoleEvents.php	ConsoleEvents	21	pending	
+ConsoleBundle.php	ConsoleBundle	73	ported	crates/console-dependency-injection/src/console_bundle.rs
+ConsoleEvents.php	ConsoleEvents	21	ported	crates/console/src/console_events.rs
 Cursor.php	Cursor	96	pending	
 DataCollector/CommandDataCollector.php	CommandDataCollector	167	pending	
 Debug/CliRequest.php	CliRequest	43	pending	
@@ -153,7 +153,7 @@ Question/ChoiceQuestion.php	ChoiceQuestion	101	pending
 Question/ConfirmationQuestion.php	ConfirmationQuestion	27	pending	
 Question/FileQuestion.php	FileQuestion	24	pending	
 Question/Question.php	Question	153	pending	
-Resources/config/console.php	-	65	pending	
+Resources/config/console.php	-	65	ported	crates/console-dependency-injection/src/console_config.rs
 SignalRegistry/SignalMap.php	SignalMap	18	pending	
 SignalRegistry/SignalRegistry.php	SignalRegistry	68	pending	
 SingleCommandApplication.php	SingleCommandApplication	38	pending	

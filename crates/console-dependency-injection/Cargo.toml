@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Port of symfony/console's DependencyInjection namespace (the compiler passes that register commands and argument value resolvers)"
+description = "Port of symfony/console's DependencyInjection namespace and ConsoleBundle (the compiler passes that register commands and argument value resolvers, and the bundle that adds them)"
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -17,6 +17,7 @@ path = "tests/main.rs"
 symfony-console = { workspace = true }
 symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-finder = { path = "../finder" }
 php-value = { workspace = true }
 
 [dev-dependencies]
@@ -24,6 +25,8 @@ php-value = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 # Reading the oracle's vectors (tests/data/di_passes.json).
 serde_json = "1.0.154"
+# AddEventAliasesPass, which ConsoleBundle adds when its class exists.
+symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 
 [lints]
 workspace = true

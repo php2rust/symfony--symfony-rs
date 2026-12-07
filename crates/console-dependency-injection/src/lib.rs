@@ -18,8 +18,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod console_bundle;
+pub mod console_config;
 pub mod dependency_injection;
 
+pub use console_bundle::{CONSOLE_BUNDLE, ConsoleBundle};
 pub use dependency_injection::{
     AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass,
     RemoveEmptyCommandArgumentLocatorsPass,
@@ -28,6 +31,7 @@ use php_value::array::Key;
 use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::attribute::as_targeted_value_resolver::AsTargetedValueResolver;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry,
 };
@@ -40,6 +44,13 @@ pub const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
 pub const AS_COMMAND: &str = "Symfony\\Component\\Console\\Attribute\\AsCommand";
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+
+/// `ValueResolverInterface::class`.
+pub const VALUE_RESOLVER_INTERFACE: &str =
+    "Symfony\\Component\\Console\\ArgumentResolver\\ValueResolver\\ValueResolverInterface";
+
+/// `#[\Attribute(\Attribute::TARGET_CLASS)]`.
+const TARGET_CLASS: i64 = 1;
 
 /// `#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]`.
 const AS_COMMAND_TARGETS: i64 = 1 | 4;
@@ -99,6 +110,27 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     attribute.attributes = vec![AttributeMetadata {
         class: "Attribute".to_string(),
         arguments: PhpArray::list([Value::Int(AS_COMMAND_TARGETS)]),
+    }];
+    registry.add_class(attribute);
+
+    registry.add_class(ClassMetadata::interface(VALUE_RESOLVER_INTERFACE));
+    let mut attribute =
+        ClassMetadata::class(AsTargetedValueResolver::CLASS).with_constructor(|arguments| {
+            let name = arguments
+                .get(&Key::from("name"))
+                .or_else(|| arguments.get(&Key::Int(0)))
+                .cloned()
+                .unwrap_or(Value::Null);
+            let mut vars = PhpArray::new();
+            vars.insert("name", name);
+            Ok(Value::new_object(GenericObject::new(
+                AsTargetedValueResolver::CLASS,
+                vars,
+            )))
+        });
+    attribute.attributes = vec![AttributeMetadata {
+        class: "Attribute".to_string(),
+        arguments: PhpArray::list([Value::Int(TARGET_CLASS)]),
     }];
     registry.add_class(attribute);
 }

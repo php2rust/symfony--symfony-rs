@@ -3,7 +3,8 @@
 Private workspace crate: a port of the `DependencyInjection` namespace of
 `symfony/console` v8.1.9 (`630e7419`), the compiler passes that register
 commands, their arguments' service locators and argument value resolvers
-in a container. MIT; Symfony source
+in a container, and `ConsoleBundle` with its `Resources/config/console.php`.
+MIT; Symfony source
 and tests copyright Fabien Potencier. Unofficial, not affiliated with or
 endorsed by Symfony.
 
@@ -25,10 +26,15 @@ registry, as PHP's autoloader finds them.
 | `#[AsCommand]` instantiated from its attribute arguments (positional or named, scalars coerced, `TypeError` otherwise) | `Attribute/AsCommand.php` (constructor) | Recorded cases |
 | `ConsoleArgumentValueResolverPass`: resolvers by priority, named and targeted resolvers in the service locator, `TraceableValueResolver` wrappers in debug with `debug.stopwatch` | `DependencyInjection/ConsoleArgumentValueResolverPass.php` | ConsoleArgumentValueResolverPassTest (2 of 2); 6 recorded cases |
 | `RegisterCommandArgumentLocatorsPass`: per command name (the `console.command` tags with a `command`, each method's parameters), a service locator of the arguments' services in `console.argument_resolver.service`; `console.command.service_arguments` tags (`argument`/`id`, `?id` optional, a bare tag turning autowiring on) with upstream's messages; bindings (`Type $name`, `$name`, `Type`, parents' included) marked used; `#[Autowire]` services, values (`.value.*` services) and `#[AutowireCallable]` closures; `#[Target]` names; console's input/output, enum and builtin types skipped; `.errored.*` services for missing classes | `DependencyInjection/RegisterCommandArgumentLocatorsPass.php` | RegisterCommandArgumentLocatorsPassTest (11 of 12); 28 cases recorded from PHP (`scripts/record.sh console-di-locators`) |
+| `ConsoleBundle`: requires `ServicesBundle`; adds `AddEventAliasesPass` (`ConsoleEvents::ALIASES`, the no-preload events) when the class registry knows it, then the four console passes in upstream's order and types; loads `Resources/config/console.php` (the error listener, dotenv's debug command, the argument resolver and its nine value resolvers) through an embedded `vendor://symfony/console` file; autoconfigures `Command` and `ValueResolverInterface`, `#[AsCommand]` on classes and methods and `#[AsTargetedValueResolver]`; removes the debug command and the error listener when symfony/dotenv or symfony/event-dispatcher is missing | `ConsoleBundle.php`, `Resources/config/console.php` | Recorded from PHP (`scripts/record.sh console-bundle`): passes, definitions, autoconfiguration and attribute autoconfigurators for debug on and off, and the tags 7 fixture classes get |
 | `RemoveEmptyCommandArgumentLocatorsPass`: empty argument locators removed from the command locator, through factories, with the compiler log | `DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php` | RemoveEmptyCommandArgumentLocatorsPassTest (5 of 5); 4 recorded cases |
 
 ## Not ported yet
 
+- ConsoleBundleTest (6 tests) and ConsoleEventsTest: they boot a kernel
+  and run an `Application` on services its container builds at run time,
+  which this build-time port does not do yet. What the bundle registers
+  is pinned by the recorded cases.
 - RegisterCommandArgumentLocatorsPassTest's
   `testProcessTargetedArgumentIsAutowired`, which gets the argument's
   service from the compiled container through the command's locator:
