@@ -11,6 +11,12 @@
 //! `$this->privates`) first and calls the target's function otherwise, as
 //! `PhpDumper` writes it.
 //!
+//! Where `ContainerBuilder::get()` creates nothing, the container does
+//! what `PhpDumper`'s does: a parameter holding `%env()%` is a dynamic
+//! parameter, a service closure a `Closure`, an iterator a
+//! `RewindableGenerator`. Closures and generators hold the container
+//! weakly, where PHP's keep it alive.
+//!
 //! Upstream: none
 
 use std::collections::HashSet;
@@ -62,6 +68,51 @@ fn refuse(d: &Definition, message: impl Into<String>) -> Error {
 fn bytes(s: &str) -> TokenStream {
     let b = Literal::byte_string(s.as_bytes());
     quote! { &#b[..] }
+}
+
+/// A string holding `%env()%`: `$container->getEnv()`, concatenated
+/// with the text around it.
+fn env_tokens(parts: &[StrPart]) -> TokenStream {
+    if let [StrPart::Env(name)] = parts {
+        let name = lit(name);
+        return quote! { c.get_env(#name)? };
+    }
+    let parts = parts.iter().map(|p| match p {
+        StrPart::Text(t) => {
+            let b = bytes(t);
+            quote! { s.extend_from_slice(#b); }
+        }
+        StrPart::Env(name) => {
+            let name = lit(name);
+            quote! {
+                s.extend_from_slice(
+                    c.get_env(#name)?
+                        .to_php_string_or_stringable()
+                        .unwrap_or_default()
+                        .as_bytes(),
+                );
+            }
+        }
+    });
+    quote! {{
+        let mut s: Vec<u8> = Vec::new();
+        #(#parts)*
+        Value::String(PhpString::from(s))
+    }}
+}
+
+/// Code run later by a closure or a generator of the container: it
+/// holds the container weakly (`use ($container)`) and the creator, and
+/// runs `body` with `c` and `rt` bound as in a factory function.
+fn deferred(body: &TokenStream) -> TokenStream {
+    quote! {
+        let Some(c) = w.upgrade() else {
+            return Err(container_gone());
+        };
+        let c: &Container = &c;
+        let rt: &ServiceCreator = &rt;
+        #body
+    }
 }
 
 fn string_value(s: &str) -> TokenStream {
@@ -121,35 +172,7 @@ impl Emitter<'_> {
     fn argument(&self, arg: &ArgDef, d: &Definition) -> Result<TokenStream, Error> {
         Ok(match arg {
             ArgDef::Value(v) => value_tokens(v).map_err(|e| refuse(d, e.message))?,
-            ArgDef::Env(parts) => {
-                if let [StrPart::Env(name)] = parts.as_slice() {
-                    let name = lit(name);
-                    quote! { c.get_env(#name)? }
-                } else {
-                    let parts = parts.iter().map(|p| match p {
-                        StrPart::Text(t) => {
-                            let b = bytes(t);
-                            quote! { s.extend_from_slice(#b); }
-                        }
-                        StrPart::Env(name) => {
-                            let name = lit(name);
-                            quote! {
-                                s.extend_from_slice(
-                                    c.get_env(#name)?
-                                        .to_php_string_or_stringable()
-                                        .unwrap_or_default()
-                                        .as_bytes(),
-                                );
-                            }
-                        }
-                    });
-                    quote! {{
-                        let mut s: Vec<u8> = Vec::new();
-                        #(#parts)*
-                        Value::String(PhpString::from(s))
-                    }}
-                }
-            }
+            ArgDef::Env(parts) => env_tokens(parts),
             ArgDef::Collection(items) => {
                 let mut inserts = Vec::new();
                 for (key, item) in items {
@@ -174,24 +197,112 @@ impl Emitter<'_> {
                 let f = &self.function[*i];
                 quote! { #f(c, rt)? }
             }
-            ArgDef::Closure { .. } => {
-                return Err(refuse(
-                    d,
-                    "unsupported argument type=\"service_closure\" in a compiled container",
-                ));
+            ArgDef::Closure { id, on_invalid, .. } => {
+                // fn () => $container->services['id'] ?? ...
+                let body = deferred(&{
+                    let reference = self.reference(id, *on_invalid);
+                    quote! { Ok(#reference) }
+                });
+                quote! {{
+                    let w = c.downgrade();
+                    let rt = rt.clone();
+                    Closure::object(move |_| { #body })
+                }}
             }
-            ArgDef::Iterator(_) => {
-                return Err(refuse(
-                    d,
-                    "unsupported argument type=\"iterator\" in a compiled container",
-                ));
-            }
+            ArgDef::Iterator(items) => self.iterator(items, d)?,
             ArgDef::Constant(_) => {
                 return Err(refuse(
                     d,
                     "unsupported argument type=\"constant\" in a compiled container",
                 ));
             }
+        })
+    }
+
+    /// `new RewindableGenerator(function () use ($container) { yield
+    /// ... }, $count)`: references to missing services are left out,
+    /// `on-invalid="ignore_uninitialized"` ones are yielded (and counted)
+    /// only when the service is initialized.
+    fn iterator(
+        &self,
+        items: &[(Option<Key>, ArgDef)],
+        d: &Definition,
+    ) -> Result<TokenStream, Error> {
+        let mut arms = Vec::new();
+        let mut counted = Vec::new();
+        let mut known = 0_i64;
+        for (position, (key, item)) in items.iter().enumerate() {
+            let key = match key {
+                Some(Key::Str(s)) => {
+                    let b = Literal::byte_string(s.as_bytes());
+                    quote! { Value::String(PhpString::from(&#b[..])) }
+                }
+                Some(Key::Int(i)) => quote! { Value::Int(#i) },
+                None => {
+                    let i = i64::try_from(position).unwrap_or(i64::MAX);
+                    quote! { Value::Int(#i) }
+                }
+            };
+            let condition = match item {
+                ArgDef::Ref { id, on_invalid, .. } if id != CONTAINER_ID => {
+                    if self.an.resolve(id).is_none() {
+                        continue;
+                    }
+                    if *on_invalid == OnInvalid::IgnoreUninitialized {
+                        let value = self.reference(id, OnInvalid::IgnoreUninitialized);
+                        Some(quote! { !(#value).is_null() })
+                    } else {
+                        None
+                    }
+                }
+                _ => None,
+            };
+            let value = self.argument(item, d)?;
+            let i = arms.len();
+            let yielded = quote! { Some(Ok((#key, #value))) };
+            arms.push(if let Some(condition) = &condition {
+                quote! { #i => if #condition { #yielded } else { None } }
+            } else {
+                quote! { #i => #yielded }
+            });
+            match condition {
+                Some(condition) => counted.push(condition),
+                None => known += 1,
+            }
+        }
+        let n = arms.len();
+        let step = deferred(&quote! {
+            match i {
+                #(#arms,)*
+                _ => None,
+            }
+        });
+        let generator = quote! {
+            let w = c.downgrade();
+            let rt = rt.clone();
+            move || -> Generator {
+                let w = w.clone();
+                let rt = rt.clone();
+                Box::new((0..#n).filter_map(move |i| {
+                    let item = (|| -> Result<Option<Result<(Value, Value)>>> { Ok({ #step }) })();
+                    item.unwrap_or_else(|e| Some(Err(e)))
+                }))
+            }
+        };
+        Ok(if counted.is_empty() {
+            quote! {{ RewindableGenerator::new({ #generator }, #known).into_value() }}
+        } else {
+            let count = deferred(&quote! {
+                let mut n: i64 = #known;
+                #(if #counted { n += 1; })*
+                Ok(n)
+            });
+            quote! {{
+                let generator = { #generator };
+                let w = c.downgrade();
+                let rt = rt.clone();
+                RewindableGenerator::with_count_callback(generator, move || { #count }).into_value()
+            }}
         })
     }
 
@@ -441,6 +552,37 @@ impl Emitter<'_> {
     }
 }
 
+/// A compiled parameter's text (unescaped, its env placeholders written
+/// `%env(NAME)%`) as text and env parts.
+fn env_parts(text: &str) -> Vec<StrPart> {
+    let mut parts = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("%env(") {
+        let after = &rest[start + 5..];
+        let Some(end) = after.find(")%") else {
+            break;
+        };
+        if start > 0 {
+            parts.push(StrPart::Text(rest[..start].to_owned()));
+        }
+        parts.push(StrPart::Env(after[..end].to_owned()));
+        rest = &after[end + 2..];
+    }
+    if !rest.is_empty() {
+        parts.push(StrPart::Text(rest.to_owned()));
+    }
+    parts
+}
+
+/// Whether an array parameter holds an `%env()%` string.
+fn holds_env(value: &Value) -> bool {
+    match value {
+        Value::String(s) => s.as_bytes().windows(5).any(|w| w == b"%env("),
+        Value::Array(a) => a.values().any(holds_env),
+        _ => false,
+    }
+}
+
 /// `get{Camelized}Service`, numbered when two ids give the same name.
 fn method_names(graph: &Graph) -> Vec<String> {
     let mut seen = HashSet::new();
@@ -478,13 +620,27 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     };
 
     let mut parameters = Vec::new();
+    let mut dynamic = Vec::new();
     for (name, value) in &graph.parameters {
-        if let Value::String(s) = value
-            && s.as_bytes().windows(5).any(|w| w == b"%env(")
-        {
+        let at = || Location::Parameter(name.clone());
+        if let Value::String(text) = value {
+            let parts = env_parts(&text.to_string_lossy());
+            if parts.iter().any(|p| matches!(p, StrPart::Env(_))) {
+                // getDynamicParameter()
+                let n = lit(name);
+                let value = env_tokens(&parts);
+                dynamic.push(quote! {
+                    (#n.to_owned(), {
+                        let f: ServiceFactory = Arc::new(|c: &Container| Ok(#value));
+                        f
+                    })
+                });
+                continue;
+            }
+        } else if holds_env(value) {
             return Err(Error::new(
-                Location::Parameter(name.clone()),
-                "a parameter holding %env()% is not resolved by a compiled container yet",
+                at(),
+                "a parameter holding %env()% inside an array is not resolved by a compiled container yet",
             ));
         }
         let key = bytes(name);
@@ -556,6 +712,12 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::service_object::call_method;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::argument::RewindableGenerator;
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::argument::rewindable_generator::Generator;
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::closure::Closure;
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::{
             ClassRegistry, Container, ContainerClass, Error, InvalidBehavior, ParameterBag,
             Result, ServiceCreator, ServiceFactory,
@@ -586,6 +748,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
                 aliases: vec![#(#aliases),*],
                 synthetic_ids: vec![#(#synthetic_ids.to_owned()),*],
                 removed_ids: vec![#(#removed_ids.to_owned()),*],
+                dynamic_parameters: vec![#(#dynamic),*],
                 ..ContainerClass::default()
             }
         }
@@ -599,6 +762,13 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             );
             c.compile()?;
             Ok(c)
+        }
+
+        /// A closure or generator of the container ran after the
+        /// container was dropped (PHP's closures keep it alive).
+        #[allow(dead_code, reason = "used by closures and generators only")]
+        fn container_gone() -> Error {
+            Error::runtime("The container of this closure or generator no longer exists.")
         }
 
         #(#functions)*

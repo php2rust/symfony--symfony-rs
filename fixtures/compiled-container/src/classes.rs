@@ -6,9 +6,11 @@
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::ServiceObject;
+use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
 };
+use symfony_dependency_injection::closure::Closure;
 
 /// Argument `i` of a call, or `null`.
 fn arg(arguments: &[Value], i: usize) -> Value {
@@ -103,5 +105,55 @@ pub fn register(registry: &mut ClassRegistry) {
                     .with_implementation(|arguments| Ok(clock(constructor_arg(arguments, 0)))),
             ),
         )
-        .add_class(ClassMetadata::class("App\\OldService"));
+        .add_class(ClassMetadata::class("App\\OldService"))
+        .add_class(
+            ClassMetadata::class("App\\Greeter").with_constructor(|arguments| {
+                Ok(ServiceObject::new("App\\Greeter")
+                    .with_property("name", constructor_arg(arguments, 0))
+                    .with_property("greeting", constructor_arg(arguments, 1))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class("App\\MailerUser").with_constructor(|arguments| {
+                let mailer = constructor_arg(arguments, 0);
+                let missing = constructor_arg(arguments, 1);
+                Ok(ServiceObject::new("App\\MailerUser")
+                    // $this->mailer = $mailer(): the closure runs on demand.
+                    .method("mailer", move |_, _| invoke(&mailer))
+                    .method("missing", move |_, _| invoke(&missing))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class("App\\Chain").with_constructor(|arguments| {
+                let services = constructor_arg(arguments, 0);
+                Ok(ServiceObject::new("App\\Chain")
+                    // iterator_to_array($this->services) and count($this->services).
+                    .method("all", move |_, _| {
+                        let Some(generator) = symfony_dependency_injection::object::downcast::<
+                            RewindableGenerator,
+                        >(&services) else {
+                            return Ok(Value::Null);
+                        };
+                        let mut all = PhpArray::new();
+                        for item in generator.get_iterator() {
+                            let (key, value) = item?;
+                            let key = key.to_php_string().unwrap_or_default();
+                            all.insert(Key::from_bytes(key.as_bytes()), value);
+                        }
+                        all.insert("count", Value::Int(generator.count()?));
+                        Ok(Value::Array(all))
+                    })
+                    .into_value())
+            }),
+        );
+}
+
+/// `$closure()` of a service closure.
+fn invoke(closure: &Value) -> symfony_dependency_injection::Result<Value> {
+    match Closure::from_value(closure) {
+        Some(closure) => closure.invoke(&[]),
+        None => Ok(Value::Null),
+    }
 }
