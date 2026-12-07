@@ -1,8 +1,9 @@
 //! symfony/framework-bundle. So far: the bundle's own compiler passes
 //! (`DependencyInjection\Compiler\*` and
 //! `DependencyInjection\VirtualRequestStackPass`), its configuration tree
-//! (`DependencyInjection\Configuration`) and its service files
-//! (`Resources/config/*.php`, in [`resources::config`]).
+//! (`DependencyInjection\Configuration`), its service files
+//! (`Resources/config/*.php`, in [`resources::config`]) and most of its
+//! extension (`DependencyInjection\FrameworkExtension`).
 //!
 //! The passes work on symfony-dependency-injection's `ContainerBuilder`,
 //! which runs no PHP: a class is its class metadata in the container's

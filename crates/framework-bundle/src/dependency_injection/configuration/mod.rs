@@ -52,6 +52,9 @@ pub struct Platform {
     /// The pcntl extension's constants, by name; `None` when it is not
     /// loaded.
     pub pcntl_constants: Option<Vec<(String, i64)>>,
+    /// The loaded PHP extensions (`extension_loaded()`), which
+    /// `FrameworkExtension` asks about (`session`, `intl`).
+    pub extensions: Vec<String>,
 }
 
 /// What the tree's closures look up while they run.
