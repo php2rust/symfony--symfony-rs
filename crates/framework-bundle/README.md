@@ -1,0 +1,39 @@
+# Symfony FrameworkBundle
+
+Private workspace crate: a port of `symfony/framework-bundle` v8.1.10
+(`2332352f`), grown one part at a time. This first part ports the bundle's
+own compiler passes. MIT; Symfony source and tests copyright Fabien
+Potencier. Unofficial, not affiliated with or endorsed by Symfony.
+
+The passes work on symfony-dependency-injection's `ContainerBuilder`,
+which runs no PHP. A class is its class metadata in the container's class
+registry, which answers `is_subclass_of()` and `method_exists()`. A static
+method a pass calls (`$collectorClass::getTemplate()`) gives the value its
+metadata declares, and a missing one is refused with a `LogicException`.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `AddDebugLogProcessorPass`: with the profiler, Monolog's logger prototype and the debug log processor, the prototype's configurator pushes the debug logger | `DependencyInjection/Compiler/AddDebugLogProcessorPass.php` | 4 recorded cases |
+| `AssetsContextPass`: without a router request context, the base path and secure parameters default to `""` and `false`; with one, null parameters become inline definitions calling `getBaseUrl()` / `isSecure()` on it; a missing parameter is upstream's `ParameterNotFoundException` | `DependencyInjection/Compiler/AssetsContextPass.php` | 6 recorded cases |
+| `DeprecateJsonStreamerValueTransformerTagPass`: services tagged only `json_streamer.value_transformer` also get `json_streamer.property_value_transformer`, with upstream's deprecation; abstract services refused | `DependencyInjection/Compiler/DeprecateJsonStreamerValueTransformerTagPass.php` | DeprecateJsonStreamerValueTransformerTagPassTest (1 of 1); 3 recorded cases |
+| `ErrorLoggerCompilerPass`: the error handler configurator logs to `monolog.logger.php` (unless logging is off) and `monolog.logger.deprecation` | `DependencyInjection/Compiler/ErrorLoggerCompilerPass.php` | ErrorLoggerCompilerPassTest (2 of 2); 5 recorded cases |
+| `ProfilerPass`: data collectors added to the profiler by priority then discovery order (`SplPriorityQueue`); templates from the tag, or from `getTemplate()` for `TemplateAwareDataCollectorInterface` subclasses; the `data_collector.templates` parameter; upstream's message for a template without an id | `DependencyInjection/Compiler/ProfilerPass.php` | ProfilerPassTest (3 of 3); 4 recorded cases |
+| `RemoveUnusedSessionMarshallingHandlerPass`: the marshalling handler removed unless a service decorates `session.marshaller` | `DependencyInjection/Compiler/RemoveUnusedSessionMarshallingHandlerPass.php` | 2 recorded cases |
+| `TestServiceContainerWeakRefPass` and `TestServiceContainerRealRefPass`: the private services locator (private and `container.private` services, decorators' inner services, private aliases followed to their target), then pointed at the services left after optimization; the test container's renamed ids, non-shared services and private shared services | `DependencyInjection/Compiler/TestServiceContainerWeakRefPass.php`, `DependencyInjection/Compiler/TestServiceContainerRealRefPass.php` | TestServiceContainerRefPassesTest (1 of 1); 4 recorded cases (two through `compile()`) |
+| `TranslationLintCommandPass` and `TranslationUpdateCommandPass`: the `lint:translations` and `translation:extract` commands removed when the translator or the writer (classes resolved from parameters) lacks what they need | `DependencyInjection/Compiler/TranslationLintCommandPass.php`, `DependencyInjection/Compiler/TranslationUpdateCommandPass.php` | 9 recorded cases |
+| `UnusedTagsPass`: unused tags logged with the known and defined tags that contain them or are within a third of their length in Levenshtein distance | `DependencyInjection/Compiler/UnusedTagsPass.php` | UnusedTagsPassTest (1 of 2, 1 `n/a`); 2 recorded cases |
+| `VirtualRequestStackPass`: without `.virtual_request_stack`, the debug event dispatcher and log processor get `request_stack` | `DependencyInjection/VirtualRequestStackPass.php` | 4 recorded cases |
+
+The recorded cases come from PHP (`scripts/record.sh
+framework-bundle-passes`, `tests/data/passes.json`). The Rust replay
+compares definitions, aliases, parameters, the compiler log,
+deprecations and exceptions.
+
+## Not ported yet
+
+- `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
+  `FunctionReturnType` enum.
+- `PhpConfigReferenceDumpPass` (and its 4 tests) and
+  `ContainerBuilderDebugDumpPass`.
+- `FrameworkBundle.php`, the `Configuration` tree and `FrameworkExtension`,
+  and everything else in the package.

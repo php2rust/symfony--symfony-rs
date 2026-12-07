@@ -1,0 +1,3974 @@
+[
+    {
+        "name": "unused_tags_typo",
+        "definitions": [
+            {
+                "id": "foo",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "kenrel.event_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "bar",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "kenrel.event_subscriber",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"kenrel.event_subscriber\" was defined on service(s) \"foo\", \"bar\", but was never used. Did you mean \"kernel.event_subscriber\"?"
+        ],
+        "deprecations": []
+    },
+    {
+        "name": "unused_tags_mixed",
+        "definitions": [
+            {
+                "id": "a",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "kernel.event_listener",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "my.custom_tag",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "cache",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "twig.extensions",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "b",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "my.custom_tags",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "x",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "c",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "console.command",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "workflows",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"cache\" was defined on service(s) \"a\", but was never used. Did you mean \"cache.pool\", \"cache.pool.clearer\", \"cache.taggable\", \"config_cache.resource_checker\", \"kernel.cache_clearer\", \"kernel.cache_warmer\"?",
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"twig.extensions\" was defined on service(s) \"a\", but was never used. Did you mean \"twig.extension\"?",
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"my.custom_tags\" was defined on service(s) \"b\", but was never used. Did you mean \"my.custom_tag\"?",
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"x\" was defined on service(s) \"b\", but was never used. Did you mean \"twig.extensions\", \"container.excluded\", \"container.service_locator_context\", \"form.type_extension\", \"property_info.access_extractor\", \"property_info.constructor_extractor\", \"property_info.initializable_extractor\", \"property_info.list_extractor\", \"property_info.type_extractor\", \"proxy\", \"routing.expression_language_function\", \"routing.expression_language_provider\", \"security.expression_language_provider\", \"texter.transport_factory\", \"translation.extractor\", \"translation.extractor.visitor\", \"twig.extension\"?",
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"workflows\" was defined on service(s) \"c\", but was never used. Did you mean \"workflow\"?",
+            "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\UnusedTagsPass: Tag \"\" was defined on service(s) \"c\", but was never used. Did you mean \"kernel.event_listener\", \"my.custom_tag\", \"cache\", \"twig.extensions\", \"my.custom_tags\", \"x\", \"console.command\", \"workflows\", \"asset_mapper.compiler\", \"assets.package\", \"auto_alias\", \"cache.pool\", \"cache.pool.clearer\", \"cache.taggable\", \"chatter.transport_factory\", \"config_cache.resource_checker\", \"console.argument_value_resolver\", \"console.command.service_arguments\", \"container.env_var_loader\", \"container.env_var_processor\", \"container.excluded\", \"container.hot_path\", \"container.no_preload\", \"container.preload\", \"container.private\", \"container.reversible\", \"container.service_locator\", \"container.service_locator_context\", \"container.service_subscriber\", \"container.tracked_for_reset\", \"controller.argument_value_resolver\", \"controller.service_arguments\", \"controller.targeted_value_resolver\", \"data_collector\", \"event_dispatcher.dispatcher\", \"form.type\", \"form.type_extension\", \"form.type_guesser\", \"html_sanitizer\", \"http_client.client\", \"json_path.function\", \"json_streamer.property_value_transformer\", \"json_streamer.value_object_transformer\", \"json_streamer.value_transformer\", \"kernel.cache_clearer\", \"kernel.cache_warmer\", \"kernel.event_subscriber\", \"kernel.fragment_renderer\", \"kernel.locale_aware\", \"kernel.reset\", \"ldap\", \"mailer.transport_factory\", \"messenger.bus\", \"messenger.message_handler\", \"messenger.receiver\", \"messenger.transport_factory\", \"mime.mime_type_guesser\", \"monolog.logger\", \"notifier.channel\", \"object_mapper.condition_callable\", \"object_mapper.transform_callable\", \"property_info.access_extractor\", \"property_info.constructor_extractor\", \"property_info.initializable_extractor\", \"property_info.list_extractor\", \"property_info.type_extractor\", \"proxy\", \"rate_limiter\", \"remote_event.consumer\", \"routing.condition_service\", \"routing.controller\", \"routing.expression_language_function\", \"routing.expression_language_provider\", \"routing.loader\", \"routing.route_loader\", \"scheduler.schedule_provider\", \"scheduler.task\", \"security.access_token_handler.oidc.encryption_algorithm\", \"security.access_token_handler.oidc.signature_algorithm\", \"security.authenticator.login_linker\", \"security.expression_language_provider\", \"security.remember_me_handler\", \"security.voter\", \"serializer.encoder\", \"serializer.normalizer\", \"texter.transport_factory\", \"translation.dumper\", \"translation.extractor\", \"translation.extractor.visitor\", \"translation.loader\", \"translation.provider_factory\", \"twig.extension\", \"twig.loader\", \"twig.runtime\", \"validator.attribute_metadata\", \"validator.auto_mapper\", \"validator.constraint_validator\", \"validator.group_provider\", \"validator.initializer\", \"workflow\"?"
+        ],
+        "deprecations": []
+    },
+    {
+        "name": "profiler_no_profiler",
+        "definitions": [
+            {
+                "id": "collector",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "template",
+                                                    "foo"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "data_collector.templates": [
+                "missing"
+            ]
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "profiler_template_without_id",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: Data collector service \"my_collector_service\" must have an id attribute in order to specify a template.",
+        "deprecations": []
+    },
+    {
+        "name": "profiler_priorities",
+        "definitions": [
+            {
+                "id": "profiler",
+                "class": "ProfilerClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "high",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "abstract",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            2,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "twice",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            3,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "first",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            4,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "second",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            5,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "aware",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            6,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "aware_with_template",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            7,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "low",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "first",
+                "class": "App\\PlainCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "high",
+                "class": "App\\PlainCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    10
+                                                ],
+                                                [
+                                                    "template",
+                                                    "high.twig"
+                                                ],
+                                                [
+                                                    "id",
+                                                    "h"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "second",
+                "class": "App\\PlainCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    0
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "low",
+                "class": "App\\PlainCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    -5
+                                                ],
+                                                [
+                                                    "template",
+                                                    "low.twig"
+                                                ],
+                                                [
+                                                    "id",
+                                                    "l"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "twice",
+                "class": "App\\PlainCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    3
+                                                ]
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    100
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "aware",
+                "class": "App\\TemplateAwareCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "abstract",
+                "class": "App\\AbstractCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "id",
+                                                    "abs"
+                                                ],
+                                                [
+                                                    "priority",
+                                                    10
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "aware_with_template",
+                "class": "App\\TemplateAwareCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "template",
+                                                    "own.twig"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "data_collector.templates": [
+                "array",
+                [
+                    [
+                        "high",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "h"
+                                ],
+                                [
+                                    1,
+                                    "high.twig"
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "abstract",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "abs"
+                                ],
+                                [
+                                    1,
+                                    "abstract.html.twig"
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "twice",
+                        null
+                    ],
+                    [
+                        "first",
+                        null
+                    ],
+                    [
+                        "second",
+                        null
+                    ],
+                    [
+                        "aware",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "App\\TemplateAwareCollector"
+                                ],
+                                [
+                                    1,
+                                    "aware.html.twig"
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "aware_with_template",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "App\\TemplateAwareCollector"
+                                ],
+                                [
+                                    1,
+                                    "own.twig"
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "low",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "l"
+                                ],
+                                [
+                                    1,
+                                    "low.twig"
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "profiler_autoconfigured",
+        "definitions": [
+            {
+                "id": "profiler",
+                "class": "ProfilerClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        "add"
+                                    ],
+                                    [
+                                        1,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    0,
+                                                    [
+                                                        "ref",
+                                                        "mydatacollector",
+                                                        1
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "mydatacollector",
+                "class": "App\\AbstractCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "data_collector",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": ".instanceof.Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface.0.mydatacollector",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": ".abstract.instanceof.mydatacollector",
+                "class": "App\\AbstractCollector",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "data_collector.templates": [
+                "array",
+                [
+                    [
+                        "mydatacollector",
+                        [
+                            "array",
+                            [
+                                [
+                                    0,
+                                    "App\\AbstractCollector"
+                                ],
+                                [
+                                    1,
+                                    "abstract.html.twig"
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "test_service_container_upstream",
+        "definitions": [
+            {
+                "id": "test.private_services_locator",
+                "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "test.soon_private_service",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                ".container.private.test.soon_private_service",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorator",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                ".container.private.test.soon_private_service_decorated",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "test.private_used_shared_service",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "test.private_used_shared_service",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "test.private_used_non_shared_service",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "test.private_used_non_shared_service",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "kernel",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "kernel",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorated",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                ".container.private.test.soon_private_service_decorated",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.service_locator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "test.public_service",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "test.private_used_shared_service",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "ref",
+                                "test.private_used_non_shared_service",
+                                1
+                            ]
+                        ],
+                        [
+                            2,
+                            [
+                                "ref",
+                                ".container.private.test.soon_private_service",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "test.private_used_shared_service",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "test.private_used_non_shared_service",
+                "class": "stdClass",
+                "public": false,
+                "shared": false,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "kernel",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "test.service_container",
+                "class": "Symfony\\Bundle\\FrameworkBundle\\Test\\TestContainer",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "kernel",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            "id"
+                        ],
+                        [
+                            2,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "test.soon_private_service",
+                                        ".container.private.test.soon_private_service"
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorator",
+                                        "test.soon_private_service_decorator.inner"
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorated",
+                                        ".container.private.test.soon_private_service_decorated"
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            3,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "test.private_used_non_shared_service",
+                                        true
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            4,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "test.soon_private_service",
+                                        ".container.private.test.soon_private_service"
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorator",
+                                        ".container.private.test.soon_private_service_decorated"
+                                    ],
+                                    [
+                                        "test.private_used_shared_service",
+                                        "test.private_used_shared_service"
+                                    ],
+                                    [
+                                        "kernel",
+                                        "kernel"
+                                    ],
+                                    [
+                                        "test.soon_private_service_decorated",
+                                        ".container.private.test.soon_private_service_decorated"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": ".container.private.test.soon_private_service",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.private",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "package",
+                                                    "foo/bar"
+                                                ],
+                                                [
+                                                    "version",
+                                                    "1.42"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": ".container.private.test.soon_private_service_decorated",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            "test.soon_private_service_decorator.inner"
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.private",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "package",
+                                                    "foo/bar"
+                                                ],
+                                                [
+                                                    "version",
+                                                    "1.42"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "container.decorator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "id",
+                                                    "test.soon_private_service_decorated"
+                                                ],
+                                                [
+                                                    "inner",
+                                                    "test.soon_private_service_decorator.inner"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                "test.soon_private_service",
+                ".container.private.test.soon_private_service"
+            ],
+            [
+                "test.soon_private_service_decorated",
+                ".container.private.test.soon_private_service_decorated"
+            ]
+        ],
+        "parameters": [],
+        "log": [
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"test.private_services_locator\" previously pointing to \"test.soon_private_service_decorator\" to \"test.soon_private_service_decorated\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveUnusedDefinitionsPass: Removed service \"test.private_unused_shared_service\"; reason: unused.",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveUnusedDefinitionsPass: Removed service \"test.private_unused_non_shared_service\"; reason: unused.",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveUnusedDefinitionsPass: Removed service \"test.soon_private_service_decorator.inner\"; reason: unused."
+        ],
+        "deprecations": []
+    },
+    {
+        "name": "test_service_container_aliases",
+        "definitions": [
+            {
+                "id": "test.private_services_locator",
+                "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "app.target",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "app.public_alias",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "app.private_alias",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "app.public_alias",
+                                                1
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "app.chain",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "app.public_alias",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.service_locator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "app.public",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "app.public_alias",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "ref",
+                                "app.public_alias",
+                                1
+                            ]
+                        ],
+                        [
+                            2,
+                            [
+                                "def",
+                                "stdClass",
+                                null
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "test.service_container",
+                "class": "Symfony\\Bundle\\FrameworkBundle\\Test\\TestContainer",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "app.public",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            "id"
+                        ],
+                        [
+                            2,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "app.target",
+                                        "app.public_alias"
+                                    ],
+                                    [
+                                        "app.private_alias",
+                                        "app.public_alias"
+                                    ],
+                                    [
+                                        "app.chain",
+                                        "app.public_alias"
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            3,
+                            [
+                                "array",
+                                []
+                            ]
+                        ],
+                        [
+                            4,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "app.target",
+                                        "app.public_alias"
+                                    ],
+                                    [
+                                        "app.private_alias",
+                                        "app.public_alias"
+                                    ],
+                                    [
+                                        "app.chain",
+                                        "app.public_alias"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "app.public_alias",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemovePrivateAliasesPass: Removed service \"app.private_alias\"; reason: private alias.",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemovePrivateAliasesPass: Removed service \"app.chain\"; reason: private alias.",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"test.private_services_locator\" previously pointing to \"app.target\" to \"app.public_alias\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"test.private_services_locator\" previously pointing to \"app.target\" to \"app.public_alias\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"test.private_services_locator\" previously pointing to \"app.target\" to \"app.public_alias\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"app.public\" previously pointing to \"app.target\" to \"app.public_alias\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\ReplaceAliasByActualDefinitionPass: Changed reference of service \"app.public\" previously pointing to \"app.target\" to \"app.public_alias\".",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveAbstractDefinitionsPass: Removed service \"app.abstract\"; reason: abstract.",
+            "Symfony\\Component\\DependencyInjection\\Compiler\\InlineServiceDefinitionsPass: Inlined service \".hidden\" to \"app.public\"."
+        ],
+        "deprecations": []
+    },
+    {
+        "name": "test_service_container_no_locator",
+        "definitions": [
+            {
+                "id": "a",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "test_service_container_weak_only",
+        "definitions": [
+            {
+                "id": "test.private_services_locator",
+                "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "array",
+                                [
+                                    [
+                                        "private",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "private",
+                                                4
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "marked",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "marked",
+                                                4
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "x.inner",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "x.inner",
+                                                4
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "decorating",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "decorating",
+                                                4
+                                            ]
+                                        ]
+                                    ],
+                                    [
+                                        "alias",
+                                        [
+                                            "closure",
+                                            [
+                                                "ref",
+                                                "private",
+                                                4
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.service_locator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "private",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "public",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": ".dot",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "errored",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "marked",
+                "class": "stdClass",
+                "public": true,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.private",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "decorating",
+                "class": "stdClass",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "container.decorator",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "id",
+                                                    "x"
+                                                ],
+                                                [
+                                                    "inner",
+                                                    "x.inner"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                "alias",
+                "private"
+            ],
+            [
+                "alias_to_missing",
+                "nothing"
+            ]
+        ],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_no_context",
+        "definitions": [],
+        "aliases": [],
+        "parameters": {
+            "asset.request_context.base_path": [
+                "missing"
+            ],
+            "asset.request_context.secure": [
+                "missing"
+            ]
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_no_router",
+        "definitions": [
+            {
+                "id": "assets.context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "asset.request_context.base_path": "",
+            "asset.request_context.secure": false
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_no_router_set",
+        "definitions": [
+            {
+                "id": "assets.context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "asset.request_context.base_path": "/base",
+            "asset.request_context.secure": true
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_router",
+        "definitions": [
+            {
+                "id": "assets.context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "request_stack",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            [
+                                "def",
+                                "string",
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            0,
+                                            [
+                                                "ref",
+                                                "router.request_context",
+                                                1
+                                            ]
+                                        ],
+                                        [
+                                            1,
+                                            "getBaseUrl"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            2,
+                            [
+                                "def",
+                                "bool",
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            0,
+                                            [
+                                                "ref",
+                                                "router.request_context",
+                                                1
+                                            ]
+                                        ],
+                                        [
+                                            1,
+                                            "isSecure"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "router.request_context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "asset.request_context.base_path": null,
+            "asset.request_context.secure": null
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_router_set",
+        "definitions": [
+            {
+                "id": "assets.context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "request_stack",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            "%asset.request_context.base_path%"
+                        ],
+                        [
+                            2,
+                            "%asset.request_context.secure%"
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "router.request_context",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": {
+            "asset.request_context.base_path": "",
+            "asset.request_context.secure": false
+        },
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "assets_no_router_missing_parameter",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\ParameterNotFoundException: You have requested a non-existent parameter \"asset.request_context.base_path\".",
+        "deprecations": []
+    },
+    {
+        "name": "error_logger_monolog",
+        "definitions": [
+            {
+                "id": "monolog.logger.php",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "monolog.logger.deprecation",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.error_handler_configurator",
+                "class": "ErrorHandlerConfigurator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "monolog.logger.php",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            true
+                        ],
+                        [
+                            4,
+                            true
+                        ],
+                        [
+                            5,
+                            [
+                                "ref",
+                                "monolog.logger.deprecation",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "error_logger_disabled",
+        "definitions": [
+            {
+                "id": "monolog.logger.php",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "monolog.logger.deprecation",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.error_handler_configurator",
+                "class": "ErrorHandlerConfigurator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            true
+                        ],
+                        [
+                            4,
+                            true
+                        ],
+                        [
+                            5,
+                            [
+                                "ref",
+                                "monolog.logger.deprecation",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "error_logger_no_php_channel",
+        "definitions": [
+            {
+                "id": "monolog.logger.deprecation",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.error_handler_configurator",
+                "class": "ErrorHandlerConfigurator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "logger",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            true
+                        ],
+                        [
+                            4,
+                            true
+                        ],
+                        [
+                            5,
+                            [
+                                "ref",
+                                "monolog.logger.deprecation",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "error_logger_no_monolog",
+        "definitions": [
+            {
+                "id": "debug.error_handler_configurator",
+                "class": "ErrorHandlerConfigurator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "logger",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            true
+                        ],
+                        [
+                            4,
+                            true
+                        ],
+                        [
+                            5,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "error_logger_no_configurator",
+        "definitions": [
+            {
+                "id": "monolog.logger.php",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "debug_log_processor_all",
+        "definitions": [
+            {
+                "id": "profiler",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "monolog.logger_prototype",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "debug.debug_logger_configurator",
+                                1
+                            ]
+                        ],
+                        [
+                            1,
+                            "pushDebugLogger"
+                        ]
+                    ]
+                ],
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "debug_log_processor_no_profiler",
+        "definitions": [
+            {
+                "id": "monolog.logger_prototype",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "debug_log_processor_no_prototype",
+        "definitions": [
+            {
+                "id": "profiler",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "debug_log_processor_no_processor",
+        "definitions": [
+            {
+                "id": "profiler",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "monolog.logger_prototype",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "virtual_request_stack",
+        "definitions": [
+            {
+                "id": "debug.event_dispatcher",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            [
+                                "ref",
+                                "request_stack",
+                                2
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            [
+                                "ref",
+                                "request_stack",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "virtual_request_stack_present",
+        "definitions": [
+            {
+                "id": ".virtual_request_stack",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.event_dispatcher",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ],
+                        [
+                            1,
+                            null
+                        ],
+                        [
+                            2,
+                            null
+                        ],
+                        [
+                            3,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "virtual_request_stack_alias",
+        "definitions": [
+            {
+                "id": "stack",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "debug.log_processor",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                ".virtual_request_stack",
+                "stack"
+            ]
+        ],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "virtual_request_stack_missing_argument",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\OutOfBoundsException: The argument \"3\" doesn't exist in class \"\".",
+        "deprecations": []
+    },
+    {
+        "name": "session_marshalling_unused",
+        "definitions": [
+            {
+                "id": "session.marshaller",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "session_marshalling_decorated",
+        "definitions": [
+            {
+                "id": "session.marshalling_handler",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "session.marshaller",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "my.marshaller",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_update_with_formats",
+        "definitions": [
+            {
+                "id": "console.command.translation_extract",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "translation.writer",
+                "class": "App\\WriterWithFormats",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_update_without_formats",
+        "definitions": [
+            {
+                "id": "translation.writer",
+                "class": "App\\WriterWithoutFormats",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_update_parameter_class",
+        "definitions": [
+            {
+                "id": "console.command.translation_extract",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "translation.writer",
+                "class": "%writer.class%",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_update_no_command",
+        "definitions": [],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_update_no_writer",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException: You have requested a non-existent service \"translation.writer\".",
+        "deprecations": []
+    },
+    {
+        "name": "translation_lint_bag",
+        "definitions": [
+            {
+                "id": "console.command.translation_lint",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "translator.default",
+                "class": "App\\BagTranslator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                "translator",
+                "translator.default"
+            ]
+        ],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_lint_plain",
+        "definitions": [
+            {
+                "id": "translator.default",
+                "class": "App\\PlainTranslator",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                "translator",
+                "translator.default"
+            ]
+        ],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_lint_parameter_class",
+        "definitions": [
+            {
+                "id": "translator.default",
+                "class": "%translator.class%",
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [
+            [
+                "translator",
+                "translator.default"
+            ]
+        ],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "translation_lint_no_translator",
+        "definitions": [
+            {
+                "id": "console.command.translation_lint",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    },
+    {
+        "name": "json_streamer_tags",
+        "definitions": [
+            {
+                "id": "json_streamer.stream_writer",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    [
+                        [
+                            0,
+                            null
+                        ]
+                    ]
+                ],
+                "tags": [
+                    "array",
+                    []
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "deprecated_tag_service",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "json_streamer.value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "json_streamer.property_value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "deprecated_and_new_tag_service",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "json_streamer.value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "json_streamer.property_value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            },
+            {
+                "id": "second_deprecated",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "json_streamer.value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    "priority",
+                                                    3
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "json_streamer.property_value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": [
+            "Since symfony/json-streamer 8.1: The \"json_streamer.value_transformer\" tag is deprecated, use \"json_streamer.property_value_transformer\" instead on service \"deprecated_tag_service\".",
+            "Since symfony/json-streamer 8.1: The \"json_streamer.value_transformer\" tag is deprecated, use \"json_streamer.property_value_transformer\" instead on service \"second_deprecated\"."
+        ]
+    },
+    {
+        "name": "json_streamer_abstract",
+        "error": "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException: The service \"abstract_service\" tagged \"json_streamer.value_transformer\" must not be abstract.",
+        "deprecations": []
+    },
+    {
+        "name": "json_streamer_no_writer",
+        "definitions": [
+            {
+                "id": "deprecated_tag_service",
+                "class": null,
+                "public": false,
+                "shared": true,
+                "arguments": [
+                    "array",
+                    []
+                ],
+                "tags": [
+                    "array",
+                    [
+                        [
+                            "json_streamer.value_transformer",
+                            [
+                                "array",
+                                [
+                                    [
+                                        0,
+                                        [
+                                            "array",
+                                            []
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "calls": [
+                    "array",
+                    []
+                ],
+                "configurator": null,
+                "factory": null
+            }
+        ],
+        "aliases": [],
+        "parameters": [],
+        "log": [],
+        "deprecations": []
+    }
+]

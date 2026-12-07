@@ -9,6 +9,7 @@ members = [
     "crates/string",
     "crates/console",
     "crates/console-dependency-injection",
+    "crates/framework-bundle",
     "crates/deprecation-contracts",
     "crates/yaml",
     "crates/dotenv",

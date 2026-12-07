@@ -1670,6 +1670,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-framework-bundle"
+version = "0.1.0"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "serde_json",
+ "symfony-dependency-injection",
+]
+
+[[package]]
 name = "symfony-http-foundation"
 version = "0.1.0"
 dependencies = [
