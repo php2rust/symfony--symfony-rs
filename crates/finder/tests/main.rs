@@ -10,6 +10,7 @@ mod common;
 
 mod comparator;
 mod date_comparator;
+mod embedded;
 mod finder;
 mod gitignore;
 mod glob;

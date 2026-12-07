@@ -28,6 +28,7 @@ assert!(finder.has_results().unwrap());
 | `Gitignore::toRegex()` / `toRegexMatchingNegatedPatterns()` text and matching | `Gitignore.php` | GitignoreTest (3, 535 provider rows); 37 recorded lines |
 | Finder: `in()` (directories and `glob()` with braces), `append()`, depth, name, contains, path, size, date, exclude, dot and VCS files, `.gitignore` and `.git/info/exclude`, prune filters, sorting, `count()`, `hasResults()`, upstream's messages | `Finder.php`, `Iterator/*.php`, `SplFileInfo.php`, `Exception/*.php` | FinderTest (81), the other Iterator tests (21), VcsIgnoredFilterIteratorTest (15), GlobTest's 4 directory tests |
 | Order of filters, callbacks and stat calls on stream wrappers (`fs::stream_wrapper_register()`) | `Finder.php`, `Iterator/ExcludeDirectoryFilterIterator.php`, `Iterator/RecursiveDirectoryIterator.php` | testFilterPrune's call log |
+| `embedded`: files compiled into the binary, served under `vendor://<path>` by a stream wrapper (as a phar is): read, `is_file()`/`is_dir()` on each parent directory, directory listing; mtime 0 | (Rust only) | embeddedFilesAreFilesAndTheirParentsDirectories |
 | `preg_match` on delimited patterns: delimiters, modifiers `imsxuADUSXn`, PCRE's `$`, `\Z`, `{` and byte semantics; unsupported features refused | (PHP behaviour) | 137 patterns x 62 subjects recorded from PHP |
 | `strnatcmp()`, `strnatcasecmp()`, `strcasecmp()` | (PHP behaviour) | 2,500 recorded pairs |
 

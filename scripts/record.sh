@@ -28,6 +28,7 @@
 #   scripts/record.sh config-definition-loader crates/config/tests/data/definition_loader.json
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
+#   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
 #   scripts/record.sh config-cache crates/config/tests/data/cache.json (Filesystem calls included)
@@ -899,6 +900,16 @@ di_kernel_bundle() {
     echo "Kernel bundle vectors written to $out"
 }
 
+di_services_bundle() {
+    local out=crates/dependency-injection/tests/data/services_bundle.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_services_bundle.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "ServicesBundle vectors written to $out"
+}
+
 http_kernel_bundle() {
     local out=crates/http-kernel/tests/data/bundle.json tmp
     mkdir -p oracle/out crates/http-kernel/tests/data
@@ -992,6 +1003,7 @@ case "${1:-}" in
     config-definition-loader) config_definition_loader ;;
     di-abstract-extension) di_abstract_extension ;;
     di-kernel-bundle) di_kernel_bundle ;;
+    di-services-bundle) di_services_bundle ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
     translation-xliff) translation_xliff ;;
