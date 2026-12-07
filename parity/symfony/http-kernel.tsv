@@ -5,10 +5,10 @@ Tests/Attribute/RateLimitTest.php	RateLimitTest::testTokensMustBePositive	pendin
 Tests/Attribute/WithLogLevelTest.php	WithLogLevelTest::testWithInvalidLogLevel	pending	
 Tests/Attribute/WithLogLevelTest.php	WithLogLevelTest::testWithValidLogLevel	pending	
 Tests/Bundle/BundleTest.php	BundleTest::testBundleAsCompilerPass	pending	
-Tests/Bundle/BundleTest.php	BundleTest::testBundleNameCanBeExplicitlyProvided	pending	
-Tests/Bundle/BundleTest.php	BundleTest::testBundleNameIsGuessedFromClass	pending	
-Tests/Bundle/BundleTest.php	BundleTest::testGetContainerExtension	pending	
-Tests/Bundle/BundleTest.php	BundleTest::testRegisterCommandsIsDeprecated	pending	
+Tests/Bundle/BundleTest.php	BundleTest::testBundleNameCanBeExplicitlyProvided	ported	crates/http-kernel/tests/bundle_test.rs::testBundleNameCanBeExplicitlyProvided
+Tests/Bundle/BundleTest.php	BundleTest::testBundleNameIsGuessedFromClass	ported	crates/http-kernel/tests/bundle_test.rs::testBundleNameIsGuessedFromClass
+Tests/Bundle/BundleTest.php	BundleTest::testGetContainerExtension	ported	crates/http-kernel/tests/bundle_test.rs::testGetContainerExtension
+Tests/Bundle/BundleTest.php	BundleTest::testRegisterCommandsIsDeprecated	ported	crates/http-kernel/tests/bundle_test.rs::testRegisterCommandsIsDeprecated
 Tests/CacheClearer/ChainCacheClearerTest.php	ChainCacheClearerTest::testInjectClearersInConstructor	pending	
 Tests/CacheClearer/Psr6CacheClearerTest.php	Psr6CacheClearerTest::testClearPool	pending	
 Tests/CacheClearer/Psr6CacheClearerTest.php	Psr6CacheClearerTest::testClearPoolThrowsExceptionOnUnreferencedPool	pending	
@@ -342,8 +342,8 @@ Tests/DependencyInjection/LoggerPassTest.php	LoggerPassTest::testDoNotOverrideEx
 Tests/DependencyInjection/LoggerPassTest.php	LoggerPassTest::testRegisterLogger	pending	
 Tests/DependencyInjection/LoggerPassTest.php	LoggerPassTest::testRegisteredLoggerIsResetBetweenRequests	pending	
 Tests/DependencyInjection/LoggerPassTest.php	LoggerPassTest::testResetIgnoresDecoratorWithoutClearMethod	pending	
-Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurationPassTest::testAutoloadMainExtension	pending	
-Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurationPassTest::testFooBundle	pending	
+Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurationPassTest::testAutoloadMainExtension	ported	crates/http-kernel/tests/merge_extension_configuration_pass_test.rs::testAutoloadMainExtension
+Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurationPassTest::testFooBundle	ported	crates/http-kernel/tests/merge_extension_configuration_pass_test.rs::testFooBundle
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAlias	pending	
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAllActions	pending	
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testArgumentWithNoTypeHintIsOk	pending	

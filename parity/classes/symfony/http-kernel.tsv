@@ -14,10 +14,10 @@ Attribute/Serialize.php	Serialize	11	pending
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/http-kernel/src/argument_resolver.rs
 Attribute/WithHttpStatus.php	WithHttpStatus	10	pending	
 Attribute/WithLogLevel.php	WithLogLevel	12	pending	
-Bundle/AbstractBundle.php	AbstractBundle	14	pending	
-Bundle/Bundle.php	Bundle	50	pending	
-Bundle/BundleAdapter.php	BundleAdapter	49	pending	
-Bundle/BundleInterface.php	BundleInterface	6	pending	
+Bundle/AbstractBundle.php	AbstractBundle	14	ported	crates/http-kernel/src/bundle/abstract_bundle.rs
+Bundle/Bundle.php	Bundle	50	ported	crates/http-kernel/src/bundle/bundle.rs
+Bundle/BundleAdapter.php	BundleAdapter	49	ported	crates/http-kernel/src/bundle/bundle_adapter.rs
+Bundle/BundleInterface.php	BundleInterface	6	ported	crates/http-kernel/src/bundle/bundle_interface.rs
 CacheClearer/CacheClearerInterface.php	CacheClearerInterface	5	pending	
 CacheClearer/ChainCacheClearer.php	ChainCacheClearer	14	pending	
 CacheClearer/Psr6CacheClearer.php	Psr6CacheClearer	34	pending	
@@ -69,14 +69,14 @@ DataCollector/TimeDataCollector.php	TimeDataCollector	79	pending
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	pending	
 Debug/TraceableEventDispatcher.php	TraceableEventDispatcher	65	pending	
 Debug/VirtualRequestStack.php	VirtualRequestStack	37	pending	
-DependencyInjection/ConfigurableExtension.php	ConfigurableExtension	11	pending	
+DependencyInjection/ConfigurableExtension.php	ConfigurableExtension	11	ported	crates/http-kernel/src/dependency_injection/configurable_extension.rs
 DependencyInjection/ControllerArgumentValueResolverPass.php	ControllerArgumentValueResolverPass	47	pending	
 DependencyInjection/ControllerAttributesListenerPass.php	ControllerAttributesListenerPass	35	pending	
-DependencyInjection/Extension.php	Extension	6	pending	
+DependencyInjection/Extension.php	Extension	6	ported	crates/http-kernel/src/dependency_injection/extension.rs
 DependencyInjection/FragmentRendererPass.php	FragmentRendererPass	32	pending	
 DependencyInjection/LazyLoadingFragmentHandler.php	LazyLoadingFragmentHandler	24	pending	
 DependencyInjection/LoggerPass.php	LoggerPass	27	pending	
-DependencyInjection/MergeExtensionConfigurationPass.php	MergeExtensionConfigurationPass	6	pending	
+DependencyInjection/MergeExtensionConfigurationPass.php	MergeExtensionConfigurationPass	6	ported	crates/http-kernel/src/dependency_injection/merge_extension_configuration_pass.rs
 DependencyInjection/RegisterControllerArgumentLocatorsPass.php	RegisterControllerArgumentLocatorsPass	181	pending	
 DependencyInjection/RegisterLocaleAwareServicesPass.php	RegisterLocaleAwareServicesPass	26	pending	
 DependencyInjection/RemoveEmptyControllerArgumentLocatorsPass.php	RemoveEmptyControllerArgumentLocatorsPass	43	pending	
