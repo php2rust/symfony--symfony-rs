@@ -15,31 +15,28 @@
 //! testEnvInId builds `Fixtures/containers/container_env_in_id.php`'s
 //! container in Rust.
 //!
+//! Object creation (`get()` of a definition) uses Rust constructors in
+//! the class registry (`create_fixtures()`), for the fixture classes the
+//! tests create.
+//!
 //! Pending, by reason:
 //!
-//! - needs PHP object creation (the Rust emitter replaces
-//!   `ContainerBuilder::get()` for definitions): testGetThrowsCircularReferenceExceptionIfServiceHasReferenceToItself,
-//!   testGetReturnsSameInstanceWhenServiceIsShared, testGetCreatesServiceBasedOnDefinition,
-//!   testNonSharedServicesReturnsDifferentInstances, testGetEvictsSharedServiceWhenMethodCallFails,
-//!   testGetEvictsSharedServiceWhenPropertyInjectionFails, testGetEvictsSharedServiceWhenConfiguratorFails,
-//!   testGetEvictsSharedServiceWhenConfiguratorIsNotACallable, testGetEvictsWitherServiceWhenSetupFails,
-//!   testCircularSetterInjectionRetriesAfterFailure, testAliases, testAliasesKeepInvalidBehavior,
-//!   testCreateService, testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
-//!   testCreateLazyProxyForInlineDefinition, testCreateServiceClass, testCreateServiceArguments,
-//!   testCreateServiceFactory, testCreateServiceMethodCalls, testCreateServiceMethodCallsWithEscapedParam,
-//!   testCreateServiceProperties, testCreateServiceConfigurator, testCreateServiceWithIteratorArgument,
-//!   testCreateServiceWithExpression, testResolveServices, testResolveServicesWithCustomDefinitionClass,
-//!   testInlinedDefinitions, testNamedArgumentBeforeCompile;
-//! - also needs PHP object creation, after `compile()`: testGetEvictsPrivateSharedServiceWhenSetupFails,
-//!   testClosureProxy, testClosureProxyWithStaticMethod, testCreateServiceWithAbstractArgument, testMerge,
+//! - needs typed properties (a `TypeError` on assignment):
+//!   testGetEvictsSharedServiceWhenPropertyInjectionFails;
+//! - needs lazy proxies or `Closure::fromCallable()` services:
+//!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
+//!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
+//!   testClosureProxyWithStaticMethod, testLazyClosure;
+//! - not ported yet (they create services): testAliases, testAliasesKeepInvalidBehavior,
+//!   testCreateServiceWithIteratorArgument, testCreateServiceWithExpression, testResolveServices,
+//!   testResolveServicesWithCustomDefinitionClass, testCreateServiceWithAbstractArgument, testMerge,
 //!   testCompileWithResolveEnv, testCastEnv, testEnvAreNullable,
 //!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders (the processor is a service),
-//!   testPrivateServiceUser, testInitializePropertiesBeforeMethodCalls, testServiceLocator,
-//!   testUninitializedReference, testAlmostCircular, testCaseSensitivity, testParameterWithMixedCase,
-//!   testArgumentsHaveHigherPriorityThanBindings, testUninitializedSyntheticReference,
-//!   testServiceLocatorArgument, testScalarService, testAutoAliasing,
+//!   testPrivateServiceUser, testServiceLocator, testUninitializedReference, testAlmostCircular,
+//!   testCaseSensitivity, testParameterWithMixedCase, testArgumentsHaveHigherPriorityThanBindings,
+//!   testUninitializedSyntheticReference, testServiceLocatorArgument, testAutoAliasing,
 //!   testDirectlyAccessingDeprecatedPublicService, testReferencingDeprecatedPublicService,
-//!   testNamedArgumentAfterCompile, testLazyClosure;
+//!   testNamedArgumentAfterCompile;
 //! - needs `AutowirePass`, not ported yet (and object creation): testAutowiring,
 //!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset, testWither,
 //!   testLazyWither, testWitherWithStaticReturnType, testProxyAndInheritance;
@@ -63,19 +60,22 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::array::Key;
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
 use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, Reflector,
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
+    MethodMetadata, Reflector,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, EnvFormat, EnvVarResolver, TrackContents,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, DefinitionError, Error, ErrorKind, InvalidBehavior,
     ParameterBag, Reference, Result,
@@ -1454,17 +1454,10 @@ fn merge_without_compiling() {
     assert!(b.ptr_eq(instanceof.get("BInterface").unwrap()));
 }
 
-/// A definition that needs a PHP object is refused, not created.
+/// A missing reference resolves to null with `NULL_ON_INVALID_REFERENCE`.
 #[test]
-fn creating_a_service_is_refused() {
+fn resolving_a_missing_reference_to_null() {
     let mut builder = ContainerBuilder::new();
-    builder.register("foo", Some("stdClass")).unwrap();
-    let e = builder.get("foo", InvalidBehavior::Exception).unwrap_err();
-    assert_eq!(
-        "Creating the service \"foo\" needs PHP object creation, which this build-time port does not do; the Rust emitter replaces it.",
-        e.message()
-    );
-    // A missing reference resolves to null with NULL_ON_INVALID_REFERENCE.
     let value = builder
         .resolve_services(&Value::Array(PhpArray::list([
             Value::from(Reference::with_behavior("missing", InvalidBehavior::Null)),
@@ -2038,4 +2031,836 @@ fn testDecoratedSelfReferenceInvolvingPrivateServices() {
         vec!["service_container"],
         container.get_definitions().keys().collect::<Vec<_>>()
     );
+}
+
+// Object creation: the fixture classes these tests create, as Rust
+// constructors (`Tests/Fixtures/includes/foo.php`, `classes.php`,
+// `Fixtures/ScalarFactory.php` and the classes at the end of
+// `ContainerBuilderTest.php`).
+
+const TESTS_NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\";
+
+/// `FailingSetupService::$attempts` and `FailsOnceConfigurator::$calls`.
+#[derive(Default)]
+struct Statics {
+    attempts: AtomicUsize,
+    calls: AtomicUsize,
+}
+
+fn runtime_exception(message: &str) -> Error {
+    Error::new(ErrorKind::Other("RuntimeException".to_owned()), message)
+}
+
+fn object_of(value: &Value) -> &ServiceObject {
+    symfony_dependency_injection::object::downcast::<ServiceObject>(value).unwrap()
+}
+
+fn property(value: &Value, name: &str) -> Value {
+    object_of(value).property(name).unwrap_or_default()
+}
+
+fn first_argument(args: &PhpArray) -> Value {
+    args.values().next().cloned().unwrap_or_default()
+}
+
+/// `new Bar\FooClass($arguments)`.
+fn bar_foo_class(args: &PhpArray) -> ServiceObject {
+    let arguments = args
+        .values()
+        .next()
+        .cloned()
+        .unwrap_or_else(|| Value::Array(PhpArray::new()));
+    let mut object = ServiceObject::new("Bar\\FooClass");
+    for name in ["qux", "foo", "moo", "otherInstances", "bar"] {
+        object = object.with_property(name, Value::Null);
+    }
+    for name in ["initialized", "configured", "called"] {
+        object = object.with_property(name, Value::Bool(false));
+    }
+    object
+        .with_property("arguments", arguments)
+        .method("initialize", |this, _| {
+            this.set_property("initialized", Value::Bool(true));
+            Ok(Value::Null)
+        })
+        .method("configure", |this, _| {
+            this.set_property("configured", Value::Bool(true));
+            Ok(Value::Null)
+        })
+        .method("setBar", |this, args| {
+            this.set_property("bar", args.first().cloned().unwrap_or_default());
+            Ok(Value::Null)
+        })
+        .method("setOtherInstances", |this, args| {
+            this.set_property("otherInstances", args.first().cloned().unwrap_or_default());
+            Ok(Value::Null)
+        })
+}
+
+/// `$instance->configure()`.
+fn configure_instance(instance: &Value) -> Result<Value> {
+    call_method(instance, "configure", &[])
+}
+
+/// `new BazClass()` (or `BarClass`, which extends it).
+fn baz_class(class: &str) -> ServiceObject {
+    let object = ServiceObject::new(class)
+        .method("setFoo", |_, _| Ok(Value::Null))
+        .method("configure", |_, args| {
+            configure_instance(&args.first().cloned().unwrap_or_default())
+        });
+    if class == "BarClass" {
+        object
+            .implements("BazClass")
+            .with_property("foo", Value::from("foo"))
+            .method("setBaz", |this, args| {
+                // protected $baz
+                this.set_property("\0*\0baz", args.first().cloned().unwrap_or_default());
+                Ok(Value::Null)
+            })
+            .method("getBaz", |this, _| {
+                Ok(this.property("\0*\0baz").unwrap_or_default())
+            })
+    } else {
+        object
+    }
+}
+
+/// `new WitherFailingSetup()`.
+fn wither_failing_setup() -> ServiceObject {
+    ServiceObject::new(format!("{TESTS_NS}WitherFailingSetup"))
+        .method(
+            "withNothing",
+            |_, _| Ok(wither_failing_setup().into_value()),
+        )
+        .method("fail", |_, _| Err(runtime_exception("Setup failed.")))
+}
+
+fn static_method(
+    name: &str,
+    f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+) -> MethodMetadata {
+    MethodMetadata::public(name)
+        .with_static(true)
+        .with_implementation(f)
+}
+
+fn create_fixtures(statics: &Arc<Statics>) -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class("Bar\\FooClass")
+            .with_constructor(|args| Ok(bar_foo_class(args).into_value()))
+            .with_method(MethodMetadata::public("__construct"))
+            .with_method(static_method("getInstance", |args| {
+                let object = bar_foo_class(args);
+                object.set_property("called", Value::Bool(true));
+                Ok(object.into_value())
+            })),
+    );
+    registry.add_class(
+        ClassMetadata::class("BazClass")
+            .with_constructor(|_| Ok(baz_class("BazClass").into_value()))
+            .with_method(static_method("getInstance", |_| {
+                Ok(baz_class("BazClass").into_value())
+            }))
+            .with_method(static_method("configureStatic", |args| {
+                configure_instance(&first_argument(args))
+            }))
+            .with_method(static_method("configureStatic1", |_| Ok(Value::Null))),
+    );
+    registry.add_class(
+        ClassMetadata::class("BarClass")
+            .with_parent("BazClass")
+            .with_constructor(|_| Ok(baz_class("BarClass").into_value())),
+    );
+    registry.add_class(
+        ClassMetadata::class("BarUserClass")
+            .with_constructor(|args| {
+                Ok(ServiceObject::new("BarUserClass")
+                    .with_property("foo", Value::Null)
+                    .with_property("bar", first_argument(args))
+                    .into_value())
+            })
+            .with_method(MethodMetadata::public("__construct")),
+    );
+    registry.add_class(
+        ClassMetadata::class("BazInvokableFactory").with_constructor(|_| {
+            Ok(ServiceObject::new("BazInvokableFactory")
+                .method("__invoke", |_, _| Ok(baz_class("BazClass").into_value()))
+                .into_value())
+        }),
+    );
+    registry.add_class(
+        ClassMetadata::class("BazInvokableConfigurator").with_constructor(|_| {
+            Ok(ServiceObject::new("BazInvokableConfigurator")
+                .method("__invoke", |_, args| {
+                    configure_instance(&args.first().cloned().unwrap_or_default())
+                })
+                .into_value())
+        }),
+    );
+    registry.add_function(FunctionMetadata {
+        name: "sc_configure".to_owned(),
+        implementation: Some(Implementation::new(|args| {
+            configure_instance(&first_argument(args))
+        })),
+        ..FunctionMetadata::default()
+    });
+    registry.add_class(
+        ClassMetadata::class("MethodCallClass").with_constructor(|_| {
+            Ok(ServiceObject::new("MethodCallClass")
+                .with_property("simple", Value::Null)
+                .with_property("complex", Value::Null)
+                .with_property("\0MethodCallClass\0callPassed", Value::Bool(false))
+                .method("callMe", |this, _| {
+                    let simple = this.property("simple").unwrap_or_default();
+                    let complex = this.property("complex").unwrap_or_default();
+                    let passed = matches!(
+                        simple,
+                        Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+                    ) && matches!(complex, Value::Object(_));
+                    this.set_property("\0MethodCallClass\0callPassed", Value::Bool(passed));
+                    Ok(Value::Null)
+                })
+                .method("callPassed", |this, _| {
+                    Ok(this
+                        .property("\0MethodCallClass\0callPassed")
+                        .unwrap_or_default())
+                })
+                .into_value())
+        }),
+    );
+    registry.add_class(
+        ClassMetadata::class(&format!("{TESTS_NS}Fixtures\\ScalarFactory")).with_method(
+            static_method("getSomeValue", |_| Ok(Value::from("some value"))),
+        ),
+    );
+    registry.add_class(
+        ClassMetadata::class(&format!("{TESTS_NS}E"))
+            .with_constructor(|args| {
+                let mut object = ServiceObject::new(format!("{TESTS_NS}E"));
+                for (i, name) in [(0, "first"), (1, "second")] {
+                    let value = args
+                        .get(&Key::Int(i))
+                        .or_else(|| args.get(&Key::from(name)))
+                        .cloned()
+                        .unwrap_or_else(|| Value::from(""));
+                    object = object.with_property(name, value);
+                }
+                Ok(object.into_value())
+            })
+            .with_method(MethodMetadata::public("__construct")),
+    );
+    let attempts = statics.clone();
+    let attempts_static = statics.clone();
+    registry.add_class(
+        ClassMetadata::class(&format!("{TESTS_NS}FailingSetupService"))
+            .with_constructor(move |_| {
+                let attempts = attempts.clone();
+                Ok(ServiceObject::new(format!("{TESTS_NS}FailingSetupService"))
+                    .with_property("count", Value::from(0))
+                    .method("fail", move |_, _| {
+                        attempts.attempts.fetch_add(1, Ordering::SeqCst);
+                        Err(runtime_exception("Setup failed."))
+                    })
+                    .into_value())
+            })
+            .with_method(static_method("failToConfigure", move |_| {
+                attempts_static.attempts.fetch_add(1, Ordering::SeqCst);
+                Err(runtime_exception("Configuration failed."))
+            })),
+    );
+    registry.add_class(
+        ClassMetadata::class(&format!("{TESTS_NS}WitherFailingSetup"))
+            .with_constructor(|_| Ok(wither_failing_setup().into_value())),
+    );
+    for (class, property, setter) in [
+        ("CircularSetterA", "b", "setB"),
+        ("CircularSetterB", "a", "setA"),
+    ] {
+        registry.add_class(
+            ClassMetadata::class(&format!("{TESTS_NS}{class}")).with_constructor(move |_| {
+                Ok(ServiceObject::new(format!("{TESTS_NS}{class}"))
+                    .with_property(property, Value::Null)
+                    .method(setter, move |this, args| {
+                        this.set_property(property, args.first().cloned().unwrap_or_default());
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
+        );
+    }
+    let calls = statics.clone();
+    registry.add_class(
+        ClassMetadata::class(&format!("{TESTS_NS}FailsOnceConfigurator")).with_method(
+            static_method("configure", move |_| {
+                if calls.calls.fetch_add(1, Ordering::SeqCst) == 0 {
+                    return Err(runtime_exception("First attempt fails."));
+                }
+                Ok(Value::Null)
+            }),
+        ),
+    );
+    Arc::new(registry)
+}
+
+/// A builder that creates the fixture classes.
+fn creating_builder() -> (ContainerBuilder, Arc<Statics>) {
+    let statics = Arc::new(Statics::default());
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(create_fixtures(&statics));
+    (builder, statics)
+}
+
+fn get(builder: &mut ContainerBuilder, id: &str) -> Value {
+    builder
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+fn get_err(builder: &mut ContainerBuilder, id: &str) -> Error {
+    builder.get(id, InvalidBehavior::Exception).unwrap_err()
+}
+
+fn instance_of(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class() == class || o.instance_of(class))
+}
+
+#[test]
+fn testGetCreatesServiceBasedOnDefinition() {
+    let mut builder = ContainerBuilder::new();
+    builder.register("foo", Some("stdClass")).unwrap();
+
+    assert!(
+        matches!(get(&mut builder, "foo"), Value::Object(_)),
+        "->get() returns the service definition associated with the id"
+    );
+}
+
+#[test]
+fn testGetReturnsSameInstanceWhenServiceIsShared() {
+    let mut builder = ContainerBuilder::new();
+    builder.register("bar", Some("stdClass")).unwrap();
+
+    assert!(
+        get(&mut builder, "bar").identical(&get(&mut builder, "bar")),
+        "->get() always returns the same instance if the service is shared"
+    );
+}
+
+#[test]
+fn testNonSharedServicesReturnsDifferentInstances() {
+    let mut builder = ContainerBuilder::new();
+    builder
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_shared(false);
+
+    assert!(!get(&mut builder, "bar").identical(&get(&mut builder, "bar")));
+}
+
+#[test]
+fn testGetThrowsCircularReferenceExceptionIfServiceHasReferenceToItself() {
+    let mut builder = ContainerBuilder::new();
+    builder
+        .register("baz", Some("stdClass"))
+        .unwrap()
+        .set_arguments(PhpArray::list([Reference::new("baz").into()]));
+
+    assert!(get_err(&mut builder, "baz").is(&ErrorKind::ServiceCircularReference));
+}
+
+#[test]
+fn testCreateService() {
+    // `setFile()`'s file is not loaded: the class is in the registry.
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_file(Some("Fixtures/includes/foo.php"));
+    builder
+        .register("foo2", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_file(Some("Fixtures/includes/%file%.php"));
+    builder.set_parameter("file", "foo").unwrap();
+    assert!(
+        instance_of(&get(&mut builder, "foo1"), "Bar\\FooClass"),
+        "->createService() requires the file defined by the service definition"
+    );
+    assert!(
+        instance_of(&get(&mut builder, "foo2"), "Bar\\FooClass"),
+        "->createService() replaces parameters in the file provided by the service definition"
+    );
+}
+
+#[test]
+fn testCreateServiceClass() {
+    let mut builder = ContainerBuilder::new();
+    builder.register("foo1", Some("%class%")).unwrap();
+    builder.set_parameter("class", "stdClass").unwrap();
+    assert!(
+        instance_of(&get(&mut builder, "foo1"), "stdClass"),
+        "->createService() replaces parameters in the class provided by the service definition"
+    );
+}
+
+#[test]
+fn testCreateServiceArguments() {
+    let (mut builder, _) = creating_builder();
+    builder.register("bar", Some("stdClass")).unwrap();
+    let mut argument = PhpArray::new();
+    argument.insert(Key::from("foo"), s("%value%"));
+    argument.insert(Key::from("%value%"), s("foo"));
+    let _ = argument.push(Reference::new("bar").into());
+    let _ = argument.push(s("%%unescape_it%%"));
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .add_argument(Value::Array(argument));
+    builder.set_parameter("value", "bar").unwrap();
+
+    let mut expected = PhpArray::new();
+    expected.insert(Key::from("foo"), s("bar"));
+    expected.insert(Key::from("bar"), s("foo"));
+    let _ = expected.push(get(&mut builder, "bar"));
+    let _ = expected.push(s("%unescape_it%"));
+    let foo1 = get(&mut builder, "foo1");
+    assert_eq!(
+        Value::Array(expected),
+        property(&foo1, "arguments"),
+        "->createService() replaces parameters and service references in the arguments provided by the service definition"
+    );
+}
+
+#[test]
+fn testCreateServiceFactory() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_factory("Bar\\FooClass::getInstance");
+    builder
+        .register("qux", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_factory(PhpArray::list([s("Bar\\FooClass"), s("getInstance")]));
+    builder
+        .register("bar", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_factory(PhpArray::list([
+            Definition::with_class("Bar\\FooClass").into(),
+            s("getInstance"),
+        ]));
+    builder
+        .register("baz", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_factory(PhpArray::list([
+            Reference::new("bar").into(),
+            s("getInstance"),
+        ]));
+    builder
+        .register("inline", Some("BazClass"))
+        .unwrap()
+        .set_factory(Definition::with_class("BazInvokableFactory"));
+
+    for (id, message) in [
+        (
+            "foo",
+            "->createService() calls the factory method to create the service instance",
+        ),
+        (
+            "qux",
+            "->createService() calls the factory method to create the service instance",
+        ),
+        ("bar", "->createService() uses anonymous service as factory"),
+        ("baz", "->createService() uses another service as factory"),
+    ] {
+        let service = get(&mut builder, id);
+        assert_eq!(Value::Bool(true), property(&service, "called"), "{message}");
+    }
+    assert!(
+        instance_of(&get(&mut builder, "inline"), "BazClass"),
+        "->createService() calls __invoke on inline Definition factory"
+    );
+}
+
+#[test]
+fn testCreateServiceMethodCalls() {
+    let (mut builder, _) = creating_builder();
+    builder.register("bar", Some("stdClass")).unwrap();
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .add_method_call(
+            "setBar",
+            PhpArray::list([Value::Array(PhpArray::list([
+                s("%value%"),
+                Reference::new("bar").into(),
+            ]))]),
+            false,
+        )
+        .unwrap();
+    builder.set_parameter("value", "bar").unwrap();
+    let bar = get(&mut builder, "bar");
+    let foo1 = get(&mut builder, "foo1");
+    assert_eq!(
+        Value::Array(PhpArray::list([s("bar"), bar])),
+        property(&foo1, "bar"),
+        "->createService() replaces the values in the method calls arguments"
+    );
+}
+
+#[test]
+fn testCreateServiceMethodCallsWithEscapedParam() {
+    let (mut builder, _) = creating_builder();
+    builder.register("bar", Some("stdClass")).unwrap();
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .add_method_call(
+            "setBar",
+            PhpArray::list([Value::Array(PhpArray::list([s("%%unescape_it%%")]))]),
+            false,
+        )
+        .unwrap();
+    builder.set_parameter("value", "bar").unwrap();
+    let foo1 = get(&mut builder, "foo1");
+    assert_eq!(
+        Value::Array(PhpArray::list([s("%unescape_it%")])),
+        property(&foo1, "bar"),
+        "->createService() replaces the values in the method calls arguments"
+    );
+}
+
+#[test]
+fn testCreateServiceProperties() {
+    let (mut builder, _) = creating_builder();
+    builder.register("bar", Some("stdClass")).unwrap();
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_property(
+            "bar",
+            PhpArray::list([
+                s("%value%"),
+                Reference::new("bar").into(),
+                s("%%unescape_it%%"),
+            ]),
+        );
+    builder.set_parameter("value", "bar").unwrap();
+    let bar = get(&mut builder, "bar");
+    let foo1 = get(&mut builder, "foo1");
+    assert_eq!(
+        Value::Array(PhpArray::list([s("bar"), bar, s("%unescape_it%")])),
+        property(&foo1, "bar"),
+        "->createService() replaces the values in the properties"
+    );
+}
+
+#[test]
+fn testCreateServiceConfigurator() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator("sc_configure");
+    builder
+        .register("foo2", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator(PhpArray::list([s("%class%"), s("configureStatic")]));
+    builder.set_parameter("class", "BazClass").unwrap();
+    builder.register("baz", Some("BazClass")).unwrap();
+    builder
+        .register("foo3", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator(PhpArray::list([
+            Reference::new("baz").into(),
+            s("configure"),
+        ]));
+    let baz = builder.get_definition("baz").unwrap();
+    builder
+        .register("foo4", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator(PhpArray::list([baz.into(), s("configure")]));
+    builder
+        .register("foo5", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator("foo");
+    builder
+        .register("foo6", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_configurator(Definition::with_class("BazInvokableConfigurator"));
+
+    for (id, message) in [
+        ("foo1", "->createService() calls the configurator"),
+        ("foo2", "->createService() calls the configurator"),
+        ("foo3", "->createService() calls the configurator"),
+        ("foo4", "->createService() calls the configurator"),
+        (
+            "foo6",
+            "->createService() calls __invoke on inline Definition configurator",
+        ),
+    ] {
+        let service = get(&mut builder, id);
+        assert_eq!(
+            Value::Bool(true),
+            property(&service, "configured"),
+            "{message}"
+        );
+    }
+
+    let e = get_err(&mut builder, "foo5");
+    assert!(e.instance_of("InvalidArgumentException"));
+    assert_eq!(
+        "The configure callable for class \"Bar\\FooClass\" is not a callable.",
+        e.message(),
+        "->createService() throws an InvalidArgumentException if the configure callable is not a valid callable"
+    );
+}
+
+#[test]
+fn testInitializePropertiesBeforeMethodCalls() {
+    let (mut container, _) = creating_builder();
+    container.register("foo", Some("stdClass")).unwrap();
+    let bar = container.register("bar", Some("MethodCallClass")).unwrap();
+    bar.set_public(true)
+        .set_property("simple", "bar")
+        .set_property("complex", Reference::new("foo"));
+    bar.add_method_call("callMe", PhpArray::new(), false)
+        .unwrap();
+
+    support::compile(&mut container, false).unwrap();
+
+    let bar = get(&mut container, "bar");
+    assert_eq!(
+        Value::Bool(true),
+        call_method(&bar, "callPassed", &[]).unwrap(),
+        "->compile() initializes properties before method calls"
+    );
+}
+
+#[test]
+fn testScalarService() {
+    let (mut container, _) = creating_builder();
+    container
+        .register("foo", Some("string"))
+        .unwrap()
+        .set_factory(PhpArray::list([
+            s(&format!("{TESTS_NS}Fixtures\\ScalarFactory")),
+            s("getSomeValue"),
+        ]));
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_property("foo", Reference::new("foo"))
+        .set_public(true);
+    support::compile(&mut container, false).unwrap();
+
+    let bar = get(&mut container, "bar");
+    assert_eq!(s("some value"), property(&bar, "foo"));
+}
+
+#[test]
+fn testInlinedDefinitions() {
+    let (mut container, _) = creating_builder();
+    let definition: Value = Definition::with_class("BarClass").into();
+
+    container
+        .register("bar_user", Some("BarUserClass"))
+        .unwrap()
+        .add_argument(definition.clone())
+        .set_property("foo", definition.clone());
+
+    let bar = container.register("bar", Some("BarClass")).unwrap();
+    bar.set_property("foo", definition.clone());
+    bar.add_method_call("setBaz", PhpArray::list([definition]), false)
+        .unwrap();
+
+    let bar_user = get(&mut container, "bar_user");
+    let bar = get(&mut container, "bar");
+
+    assert!(property(&bar_user, "foo").identical(&property(&bar_user, "bar")));
+    assert!(property(&bar, "foo").identical(&call_method(&bar, "getBaz", &[]).unwrap()));
+    assert!(!property(&bar, "foo").identical(&property(&bar_user, "foo")));
+}
+
+#[test]
+fn testNamedArgumentBeforeCompile() {
+    let (mut container, _) = creating_builder();
+    let e = format!("{TESTS_NS}E");
+    let mut arguments = PhpArray::new();
+    arguments.insert(Key::from("$first"), Value::from(1));
+    container
+        .register(&e, Some(&e))
+        .unwrap()
+        .set_public(true)
+        .set_arguments(arguments);
+
+    let service = get(&mut container, &e);
+
+    assert_eq!(Value::from(1), property(&service, "first"));
+}
+
+/// `try { $builder->get($id); } catch (\RuntimeException $e) {}`: the
+/// message.
+fn runtime_message(builder: &mut ContainerBuilder, id: &str) -> String {
+    let e = get_err(builder, id);
+    assert!(e.instance_of("RuntimeException"), "{}", e.class());
+    e.message()
+}
+
+#[test]
+fn testGetEvictsSharedServiceWhenMethodCallFails() {
+    let (mut builder, statics) = creating_builder();
+    builder
+        .register("foo", Some(&format!("{TESTS_NS}FailingSetupService")))
+        .unwrap()
+        .add_method_call("fail", PhpArray::new(), false)
+        .unwrap();
+
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "foo"),
+        "->get() should throw when a method call fails"
+    );
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "foo"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+
+    assert_eq!(2, statics.attempts.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testGetEvictsSharedServiceWhenConfiguratorIsNotACallable() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_configurator("there_is_no_such_configurator_function");
+
+    assert!(
+        get_err(&mut builder, "foo").is(&ErrorKind::InvalidArgument),
+        "->get() should throw when the configurator is not a callable"
+    );
+    assert!(
+        get_err(&mut builder, "foo").is(&ErrorKind::InvalidArgument),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+}
+
+#[test]
+fn testGetEvictsSharedServiceWhenConfiguratorFails() {
+    let (mut builder, statics) = creating_builder();
+    builder
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_configurator(PhpArray::list([
+            s(&format!("{TESTS_NS}FailingSetupService")),
+            s("failToConfigure"),
+        ]));
+
+    assert_eq!(
+        "Configuration failed.",
+        runtime_message(&mut builder, "foo"),
+        "->get() should throw when the configurator fails"
+    );
+    assert_eq!(
+        "Configuration failed.",
+        runtime_message(&mut builder, "foo"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+
+    assert_eq!(2, statics.attempts.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testGetEvictsWitherServiceWhenSetupFails() {
+    let (mut builder, _) = creating_builder();
+    let wither = builder
+        .register("wither", Some(&format!("{TESTS_NS}WitherFailingSetup")))
+        .unwrap();
+    wither
+        .add_method_call("withNothing", PhpArray::new(), true)
+        .unwrap();
+    wither
+        .add_method_call("fail", PhpArray::new(), false)
+        .unwrap();
+
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "wither"),
+        "->get() should throw when a method call fails after the last wither"
+    );
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "wither"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+}
+
+#[test]
+fn testGetEvictsPrivateSharedServiceWhenSetupFails() {
+    let (mut builder, statics) = creating_builder();
+    builder
+        .register("failer", Some(&format!("{TESTS_NS}FailingSetupService")))
+        .unwrap()
+        .add_method_call("fail", PhpArray::new(), false)
+        .unwrap();
+    for id in ["consumer1", "consumer2"] {
+        builder
+            .register(id, Some("stdClass"))
+            .unwrap()
+            .set_public(true)
+            .set_property("failer", Reference::new("failer"));
+    }
+    support::compile(&mut builder, false).unwrap();
+
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "consumer1"),
+        "->get() should throw when building a private dependency fails"
+    );
+    assert_eq!(
+        "Setup failed.",
+        runtime_message(&mut builder, "consumer1"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+
+    assert_eq!(2, statics.attempts.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testCircularSetterInjectionRetriesAfterFailure() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("a", Some(&format!("{TESTS_NS}CircularSetterA")))
+        .unwrap()
+        .set_public(true)
+        .add_method_call("setB", PhpArray::list([Reference::new("b").into()]), false)
+        .unwrap();
+    builder
+        .register("b", Some(&format!("{TESTS_NS}CircularSetterB")))
+        .unwrap()
+        .add_method_call("setA", PhpArray::list([Reference::new("a").into()]), false)
+        .unwrap()
+        .set_configurator(PhpArray::list([
+            s(&format!("{TESTS_NS}FailsOnceConfigurator")),
+            s("configure"),
+        ]));
+
+    assert_eq!(
+        "First attempt fails.",
+        runtime_message(&mut builder, "a"),
+        "->get() should throw when configuring a service of the circular graph fails"
+    );
+
+    let a = get(&mut builder, "a");
+
+    let b = property(&a, "b");
+    assert!(instance_of(&b, &format!("{TESTS_NS}CircularSetterB")));
+    assert!(a.identical(&property(&b, "a")));
 }
