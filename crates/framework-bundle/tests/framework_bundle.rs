@@ -83,6 +83,7 @@ fn build_adds_the_passes_in_upstream_order() {
             "RemoveUnusedSessionMarshallingHandlerPass",
             "VirtualRequestStackPass",
             "DeprecateJsonStreamerValueTransformerTagPass",
+            "JsonPathPass",
             "LoggerPass",
             "ErrorLoggerCompilerPass",
         ]),
