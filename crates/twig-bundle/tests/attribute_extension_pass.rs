@@ -125,7 +125,7 @@ fn tag_names(container: &ContainerBuilder, id: &str) -> Vec<String> {
 }
 
 #[test]
-fn testExtensionWithAttributes() {
+fn attribute_extensions_are_registered_for_tagged_services() {
     let container = boot(&[STATIC_EXTENSION, RUNTIME_EXTENSION]).expect("boot");
 
     // Static methods: an attribute extension, not a runtime.

@@ -1,13 +1,17 @@
 # Symfony TwigBundle
 
 Private workspace crate: a port of `symfony/twig-bundle` v8.1.9
-(`127b678d`), grown one part at a time: so far the bundle's service files.
+(`127b678d`), grown one part at a time: so far the bundle's service files,
+its `twig` configuration tree, `TwigExtension` and `AttributeExtensionPass`.
 MIT; Symfony source and tests copyright Fabien Potencier. Unofficial, not
 affiliated with or endorsed by Symfony.
 
 The bundle wires Twig's classes into the container by name; it runs no
 template, so this crate needs no Twig port. It works on
-symfony-dependency-injection's `ContainerBuilder`.
+symfony-dependency-injection's `ContainerBuilder`. `register_classes()`
+declares the package's own classes to a container's class registry, as
+PHP's autoloader finds them (the extension's `Configuration`, which
+`Extension::getConfiguration()` reflects, and the compiler pass).
 
 ## The service files
 
@@ -24,8 +28,33 @@ The recorded containers come from PHP (`scripts/record.sh
 twig-bundle-services`, `tests/data/services.json`). The replay compares
 only what PHP recorded, with framework-bundle's dump helpers.
 
+## The configuration tree and the extension
+
+`TwigExtension::load()` loads the service files through a
+`PhpFileLoader` of the embedded `Resources/config` and processes the
+configuration with `Configuration`. What it asks PHP about the install
+(`ContainerBuilder::willBeAvailable()` for symfony/form, console,
+translation, validator, mailer and asset-mapper) is asked of the
+container's class registry; `file_exists()` of the default path and the
+bundles' template directories reads the file system. PHP's warnings (an
+undefined key in the `paths` normalization, a `foreach` over a `null`
+`kernel.bundles_metadata`) are not reported; the code goes on as PHP does
+after them.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The `twig` tree: its defaults, the form themes (the default theme first), globals (`@service`, `@@` escaping, `id`/`type`, values), the `paths` normalization (XML elements, paths in the default namespace), validation and error messages; `YamlReferenceDumper`'s reference of it | `DependencyInjection/Configuration.php` | ConfigurationTest (4 of 4); 38 recorded cases and the reference dump |
+| `load()`: the service files each installed component needs, the mailer's HTML-to-text converter and locale switcher, the form resources and default path parameters, the escaper's charset, the date and number formats, the loader paths (configured ones, bundle overrides, bundles' views or templates directories, the default path, escaped for the parameter bag), globals, the cache (a path, the template cache chain, or none, by `auto_reload`, `debug` and the build directory), autoescaping, the environment's options, the `twig.extension`, `twig.loader` and `twig.runtime` autoconfiguration, and the `#[AsTwigFilter]`, `#[AsTwigFunction]`, `#[AsTwigTest]` attribute configurators | `DependencyInjection/TwigExtension.php` | TwigExtensionTest (11 of 13: 1 `n/a`, 1 pending); 30 recorded loads |
+| `AttributeExtensionPass`: `autoconfigureFromAttribute()` tags the service (and as a runtime for a non-static method), refusing a class that is already a Twig extension with upstream's messages; `process()` registers an `AttributeExtension` for each tagged service | `DependencyInjection/Compiler/AttributeExtensionPass.php` | AttributeExtensionTest (1 of 2; the container side of the other, without the kernel and the Twig environment); the extension's recorded attribute configurators |
+
+The recorded cases come from PHP (`scripts/record.sh
+twig-bundle-extension`, `tests/data/extension.json`) and are compared
+identically: processed configurations with keys in order, and containers
+definition by definition, with the exceptions and deprecations.
+
 ## Not ported yet
 
-`Configuration`, `TwigExtension`, the compiler passes,
+The other compiler passes (`ExtensionPass`, `RuntimeLoaderPass`,
+`SafeClassPass`, `TwigEnvironmentPass`, `TwigLoaderPass`),
 `EnvironmentConfigurator`, `TwigBundle::build()`, `TemplateIterator` and
 the cache warmer.

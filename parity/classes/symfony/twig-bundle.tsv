@@ -1,15 +1,15 @@
 # symfony/twig-bundle at 127b678d3c8afc3639eea44a212d7db565a45509: upstream file	classes	code lines	status	rust files
 CacheWarmer/TemplateCacheWarmer.php	TemplateCacheWarmer	53	pending	
 Command/LintCommand.php	LintCommand	29	pending	
-DependencyInjection/Compiler/AttributeExtensionPass.php	AttributeExtensionPass	37	pending	
+DependencyInjection/Compiler/AttributeExtensionPass.php	AttributeExtensionPass	37	ported	crates/twig-bundle/src/dependency_injection/compiler/attribute_extension_pass.rs
 DependencyInjection/Compiler/ExtensionPass.php	ExtensionPass	106	pending	
 DependencyInjection/Compiler/RuntimeLoaderPass.php	RuntimeLoaderPass	21	pending	
 DependencyInjection/Compiler/SafeClassPass.php	SafeClassPass	41	pending	
 DependencyInjection/Compiler/TwigEnvironmentPass.php	TwigEnvironmentPass	30	pending	
 DependencyInjection/Compiler/TwigLoaderPass.php	TwigLoaderPass	36	pending	
-DependencyInjection/Configuration.php	Configuration	174	pending	
+DependencyInjection/Configuration.php	Configuration	174	ported	crates/twig-bundle/src/dependency_injection/configuration.rs
 DependencyInjection/Configurator/EnvironmentConfigurator.php	EnvironmentConfigurator	26	pending	
-DependencyInjection/TwigExtension.php	TwigExtension	182	pending	
+DependencyInjection/TwigExtension.php	TwigExtension	182	ported	crates/twig-bundle/src/dependency_injection/twig_extension.rs
 Resources/config/console.php	-	19	ported	crates/twig-bundle/src/resources/config/console.rs
 Resources/config/form.php	-	16	ported	crates/twig-bundle/src/resources/config/form.rs
 Resources/config/importmap.php	-	12	ported	crates/twig-bundle/src/resources/config/importmap.rs
