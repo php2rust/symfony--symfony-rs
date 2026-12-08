@@ -22,11 +22,13 @@ mod form;
 mod html_sanitizer;
 mod http;
 mod http_client;
+mod lock;
 mod mailer;
 mod php;
 mod profiler;
 mod router;
 mod security;
+mod serializer;
 mod translator;
 mod validation;
 
@@ -488,9 +490,8 @@ impl FrameworkExtension {
                 ));
             }
 
-            return Err(not_ported("serializer"));
-        }
-        {
+            self.register_serializer_configuration(at(config, "serializer"), &ctx)?;
+        } else {
             let mut c = ctx.c();
             c.get_definition("argument_resolver.request_payload")?
                 .set_arguments(PhpArray::new())
@@ -532,15 +533,18 @@ impl FrameworkExtension {
                 )));
             }
 
-            return Err(not_ported("json_streamer"));
+            serializer::register_json_streamer_configuration(
+                &array_of(config, "json_streamer"),
+                &ctx,
+            )?;
         }
 
         if self.read_config_enabled("lock", &ctx, at(config, "lock"))? {
-            return Err(not_ported("lock"));
+            lock::register_lock_configuration(&array_of(config, "lock"), &ctx)?;
         }
 
         if self.read_config_enabled("semaphore", &ctx, at(config, "semaphore"))? {
-            return Err(not_ported("semaphore"));
+            lock::register_semaphore_configuration(&array_of(config, "semaphore"), &ctx)?;
         }
 
         if self.read_config_enabled("rate_limiter", &ctx, at(config, "rate_limiter"))? {
@@ -550,7 +554,7 @@ impl FrameworkExtension {
                 ));
             }
 
-            return Err(not_ported("rate_limiter"));
+            self.register_rate_limiter_configuration(&array_of(config, "rate_limiter"), &ctx)?;
         }
 
         if self.read_config_enabled("web_link", &ctx, at(config, "web_link"))? {

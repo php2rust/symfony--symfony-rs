@@ -32,6 +32,10 @@ const EXPRESSION_LANGUAGE_PROVIDER: &str =
 /// `self::MAPPING_FILE_PATTERN`.
 pub(super) const MAPPING_FILE_PATTERN: &str = "/\\.(xml|ya?ml)$/";
 
+/// `$fileRecorder($extension, $path)`, given the container the path is
+/// escaped with.
+pub(super) type FileRecorder<'a> = dyn FnMut(&ContainerBuilder, &str, &str) + 'a;
+
 /// The mapping files found, as `$files`: `['xml' => [...], 'yml' => [...]]`.
 #[derive(Default)]
 pub(super) struct MappingFiles {
@@ -256,7 +260,7 @@ fn register_validator_mapping(
 
         let dir = format!("{config_dir}/validation");
         if c.file_exists(&dir, &TrackContents::Pattern("/^$/".to_owned()))? {
-            register_mapping_files_from_dir(c, &dir, files)?;
+            register_mapping_files_from_dir(c, &dir, &mut |c, e, p| files.record(c, e, p))?;
         }
     }
 
@@ -266,14 +270,14 @@ fn register_validator_mapping(
     );
     let dir = format!("{project_dir}/config/validator");
     if c.file_exists(&dir, &TrackContents::Pattern("/^$/".to_owned()))? {
-        register_mapping_files_from_dir(c, &dir, files)?;
+        register_mapping_files_from_dir(c, &dir, &mut |c, e, p| files.record(c, e, p))?;
     }
 
-    register_mapping_files_from_config(c, config, files, false)
+    register_mapping_files_from_config(c, config, &mut |c, e, p| files.record(c, e, p), false)
 }
 
 /// `is_dir($path)`.
-fn is_dir(path: &str) -> bool {
+pub(super) fn is_dir(path: &str) -> bool {
     symfony_finder::fs::is_dir(path.as_bytes())
 }
 
@@ -281,7 +285,7 @@ fn is_dir(path: &str) -> bool {
 pub(super) fn register_mapping_files_from_dir(
     c: &ContainerBuilder,
     dir: &str,
-    files: &mut MappingFiles,
+    file_recorder: &mut FileRecorder<'_>,
 ) -> Result<()> {
     let mut finder = Finder::create();
     finder.follow_links().files();
@@ -293,7 +297,7 @@ pub(super) fn register_mapping_files_from_dir(
         let real_path = file
             .get_real_path()
             .map_or_else(String::new, |p| String::from_utf8_lossy(&p).into_owned());
-        files.record(c, &extension, &real_path);
+        file_recorder(c, &extension, &real_path);
     }
     Ok(())
 }
@@ -302,7 +306,7 @@ pub(super) fn register_mapping_files_from_dir(
 pub(super) fn register_mapping_files_from_config(
     c: &mut ContainerBuilder,
     config: &PhpArray,
-    files: &mut MappingFiles,
+    file_recorder: &mut FileRecorder<'_>,
     track_contents: bool,
 ) -> Result<()> {
     let paths = c
@@ -313,7 +317,7 @@ pub(super) fn register_mapping_files_from_config(
     for path in paths.as_array().map(PhpArray::values).into_iter().flatten() {
         let path = string(path);
         if is_dir(&path) {
-            register_mapping_files_from_dir(c, &path, files)?;
+            register_mapping_files_from_dir(c, &path, file_recorder)?;
             let contents = if track_contents {
                 MAPPING_FILE_PATTERN
             } else {
@@ -339,7 +343,7 @@ pub(super) fn register_mapping_files_from_config(
                 )));
             };
             let extension = path[start..end].to_owned();
-            files.record(c, &extension, &path);
+            file_recorder(c, &extension, &path);
         } else {
             return Err(runtime(format!(
                 "Could not open file or directory \"{path}\"."

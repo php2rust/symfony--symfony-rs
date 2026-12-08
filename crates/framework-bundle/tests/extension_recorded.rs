@@ -55,6 +55,11 @@ const FIXTURES: &[&str] = &[
     "project/mapping/bad.txt",
     "project/mapping/dir/n.yaml",
     "bundle/Resources/public/app.css",
+    "bundle/Resources/config/serialization.xml",
+    "bundle/Resources/config/serialization.yml",
+    "bundle/Resources/config/serialization/s.yaml",
+    "bundle/Resources/config/serialization/t.xml",
+    "project/config/serializer/p.yml",
 ];
 
 /// The temporary root, with forward slashes, its fixtures made; its real

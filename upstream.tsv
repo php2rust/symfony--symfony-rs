@@ -12,3 +12,19 @@ apps/easyadmin-demo	https://github.com/EasyCorp/easyadmin-demo.git	119c6df292186
 # PHP-FIG sources used by external dependency ports.
 psr/container	https://github.com/php-fig/container.git	c71ecc56dfe541dbd90c5360474fbc405f8d5963
 psr/log	https://github.com/php-fig/log.git	f16e1d5863e37f8d8c2a01719f5b34baa2b714d3
+
+# Symfony components symfony/demo does not install, at the newest v8.1 tag
+# (December 8): the FrameworkExtension recorder autoloads them
+# (oracle/recorders/lib/extra_packages.php) to record the sections that
+# need them. Read-only like the packages; never mounted into the demo.
+symfony/serializer	https://github.com/symfony/serializer.git	v8.1.13
+symfony/messenger	https://github.com/symfony/messenger.git	v8.1.12
+symfony/lock	https://github.com/symfony/lock.git	v8.1.12
+symfony/semaphore	https://github.com/symfony/semaphore.git	v8.1.12
+symfony/rate-limiter	https://github.com/symfony/rate-limiter.git	v8.1.12
+symfony/workflow	https://github.com/symfony/workflow.git	v8.1.12
+symfony/scheduler	https://github.com/symfony/scheduler.git	v8.1.12
+symfony/notifier	https://github.com/symfony/notifier.git	v8.1.11
+symfony/webhook	https://github.com/symfony/webhook.git	v8.1.7
+symfony/remote-event	https://github.com/symfony/remote-event.git	v8.1.0
+symfony/json-streamer	https://github.com/symfony/json-streamer.git	v8.1.12
