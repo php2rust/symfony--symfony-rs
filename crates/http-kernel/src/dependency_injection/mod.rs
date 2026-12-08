@@ -5,6 +5,7 @@
 
 pub mod configurable_extension;
 pub mod controller_argument_value_resolver_pass;
+pub mod controller_attributes_listener_pass;
 pub mod extension;
 pub mod fragment_renderer_pass;
 pub mod logger_pass;
@@ -15,6 +16,7 @@ pub mod remove_empty_controller_argument_locators_pass;
 
 pub use configurable_extension::{ConfigurableExtension, ConfigurableExtensionSubclass};
 pub use controller_argument_value_resolver_pass::ControllerArgumentValueResolverPass;
+pub use controller_attributes_listener_pass::ControllerAttributesListenerPass;
 pub use extension::Extension;
 pub use fragment_renderer_pass::FragmentRendererPass;
 pub use logger_pass::LoggerPass;
