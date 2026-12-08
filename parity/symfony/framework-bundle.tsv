@@ -957,25 +957,25 @@ Tests/Functional/TranslationDebugCommandTest.php	TranslationDebugCommandTest::te
 Tests/Functional/TypeInfoTest.php	TypeInfoTest::testComponent	pending	
 Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverDisabled	pending	
 Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverEnabled	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::test	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsRestrictsKnownEnvs	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParameters	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersPopulatesBundleMetadataNamespace	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirCustomPathFromEnv	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirDisabledByEnv	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testOverriddenConfigDirIsUsedToRegisterBundles	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebugContainerInWarmupDir	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRoutingRouteLoaderTagIsAdded	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSecretLoadedFromExtension	pending	
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::test	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsRestrictsKnownEnvs	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsRestrictsKnownEnvs
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParameters	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParameters
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersPopulatesBundleMetadataNamespace	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersPopulatesBundleMetadataNamespace
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirCustomPathFromEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirCustomPathFromEnv
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirDisabledByEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirDisabledByEnv
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet; it also runs FrameworkBundle's Console\Application, not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testOverriddenConfigDirIsUsedToRegisterBundles	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebugContainerInWarmupDir	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRelativeEnvDirsAreResolvedFromProjectDir
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRoutingRouteLoaderTagIsAdded	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRoutingRouteLoaderTagIsAdded
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSecretLoadedFromExtension	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	boots a kernel: compiling every FrameworkBundle service needs the class metadata of all of them, which no recorder gives yet and handles requests through routes MicroKernelTrait::loadRoutes() loads (symfony/routing's loaders are not ported)
 Tests/KernelBrowserTest.php	KernelBrowserTest::testDisabledRebootKernel	pending	
 Tests/KernelBrowserTest.php	KernelBrowserTest::testEnableRebootKernel	pending	
 Tests/KernelBrowserTest.php	KernelBrowserTest::testGetProfileWithoutRequest	pending	
