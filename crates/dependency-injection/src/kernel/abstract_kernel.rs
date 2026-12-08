@@ -30,7 +30,7 @@ use crate::class_metadata::ClassRegistry;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::ContainerInterface;
 use crate::exception::{Error, ErrorKind, Result};
-use crate::kernel::{BundleInterface, KernelInterface, RequiredBundle};
+use crate::kernel::{BundleInterface, BundleObject, KernelInterface, RequiredBundle};
 use crate::loader::configurator::ContainerConfigurator;
 use crate::loader::{PhpFileLoader, SharedContainer};
 
@@ -683,6 +683,68 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
         .iter()
         .any(|c| c.eq_ignore_ascii_case(class))
             || self.subclass.instance_of(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "getBundles",
+            "getBundle",
+            "getEnvironment",
+            "isDebug",
+            "getProjectDir",
+            "getCacheDir",
+            "getBuildDir",
+            "getShareDir",
+            "getLogDir",
+            "getStartTime",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    /// The `KernelInterface` getters, for run-time code that is handed
+    /// the `kernel` service (`TemplateIterator` calls `getBundles()`).
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        let optional = |dir: Option<String>| dir.map_or(Value::Null, Value::from);
+        let value = match name.to_ascii_lowercase().as_str() {
+            "getbundles" => {
+                let mut bundles = PhpArray::new();
+                for (name, bundle) in self.get_bundles() {
+                    bundles.insert(Key::from(name), BundleObject::into_value(bundle));
+                }
+                Value::Array(bundles)
+            }
+            "getbundle" => {
+                let name = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                match self.get_bundle(&name) {
+                    Ok(bundle) => BundleObject::into_value(bundle),
+                    Err(e) => {
+                        return Some(Err(php_value::value::Thrown::new(
+                            e.class(),
+                            e.message(),
+                            e.code(),
+                        )));
+                    }
+                }
+            }
+            "getenvironment" => Value::from(self.get_environment()),
+            "isdebug" => Value::Bool(self.is_debug()),
+            "getprojectdir" => Value::from(self.get_project_dir()),
+            "getcachedir" => Value::from(self.get_cache_dir()),
+            "getbuilddir" => Value::from(self.get_build_dir()),
+            "getsharedir" => optional(self.get_share_dir()),
+            "getlogdir" => optional(self.get_log_dir()),
+            "getstarttime" => Value::Float(self.get_start_time()),
+            _ => return None,
+        };
+        Some(Ok(value))
     }
 }
 
