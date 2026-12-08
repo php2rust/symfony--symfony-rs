@@ -1690,6 +1690,7 @@ dependencies = [
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",
 ]
