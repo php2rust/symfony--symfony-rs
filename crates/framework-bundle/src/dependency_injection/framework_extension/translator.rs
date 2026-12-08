@@ -44,7 +44,7 @@ const CLASS_TO_SERVICES: &[(&str, &[&str])] = &[
     ),
 ];
 
-fn finder_error(e: &symfony_finder::Error) -> Error {
+pub(super) fn finder_error(e: &symfony_finder::Error) -> Error {
     Error::new(
         symfony_dependency_injection::ErrorKind::Other(e.class().to_owned()),
         e.message(),

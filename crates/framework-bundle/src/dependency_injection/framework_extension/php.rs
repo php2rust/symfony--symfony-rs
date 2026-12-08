@@ -126,6 +126,22 @@ impl Classes {
         self.0.class(class).is_some()
     }
 
+    /// `property_exists($class, $property)`: the class or one of its
+    /// parents declares it.
+    pub fn property_exists(&self, class: &str, property: &str) -> bool {
+        let mut next = self.0.class(class);
+        while let Some(current) = next {
+            if current.properties.iter().any(|p| p.name == property) {
+                return true;
+            }
+            next = current
+                .parent
+                .as_deref()
+                .and_then(|parent| self.0.class(parent));
+        }
+        false
+    }
+
     /// `dirname((new \ReflectionClass($class))->getFileName(), $levels)`.
     pub fn dirname(&self, class: &str, levels: usize) -> Option<String> {
         let file = self.0.class(class)?.file.clone()?;

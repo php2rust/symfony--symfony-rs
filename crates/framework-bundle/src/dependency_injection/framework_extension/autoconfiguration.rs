@@ -153,7 +153,7 @@ const INTERFACE_TAGS_AFTER_FORM_TYPE: &[(&str, &str)] = &[
 ];
 
 /// An attribute configurator.
-fn configurator(
+pub(super) fn configurator(
     body: impl Fn(&Definition, &AttributeMetadata, &Reflector) -> Result<()> + Send + Sync + 'static,
 ) -> AttributeConfigurator {
     Arc::new(body)
@@ -168,7 +168,11 @@ fn class_or_method() -> AttributeConfiguratorReflector {
 }
 
 /// `$attribute->$property` of the attribute's instance.
-fn property(classes: &Classes, attribute: &AttributeMetadata, name: &str) -> Result<Value> {
+pub(super) fn property(
+    classes: &Classes,
+    attribute: &AttributeMetadata,
+    name: &str,
+) -> Result<Value> {
     Ok(get(&classes.attribute_vars(attribute)?, name).clone())
 }
 
