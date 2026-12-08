@@ -6,10 +6,12 @@
 //
 // Records:
 // - "classes": for each class FrameworkExtension names (its `use` list and
-//   the extra names below), its kind (class, interface, enum, trait) or
-//   null when PHP does not find it, and its file;
-// - "files": the files the translator's directory discovery lists, to make
-//   them again where the replay runs;
+//   the extra names below, with the constraint validators validator.php
+//   loads), its kind (class, interface, enum, trait) or null when PHP does
+//   not find it, its file, whether it is abstract and the properties it
+//   declares;
+// - "files": the files the translator's directory discovery lists and the
+//   constraint validators' files, to make them again where the replay runs;
 // - "extensions": the loaded PHP extensions;
 // - "parameters": the container's parameters before the load;
 // - "base": the container after the first case's load: every definition,
@@ -55,6 +57,14 @@ foreach ([
     'project/extra/validators.de.yaml',
     'bundle/Resources/translations/admin.en.xlf',
     'bundle/Resources/translations/admin.de.xlf',
+    'bundle/Resources/config/validation.yaml',
+    'bundle/Resources/config/validation/b.xml',
+    'bundle/Resources/config/validation/a.yml',
+    'bundle/Resources/config/validation/c.txt',
+    'project/config/validator/x.yaml',
+    'project/mapping/m.xml',
+    'project/mapping/bad.txt',
+    'project/mapping/dir/n.yaml',
 ] as $file) {
     @mkdir(dirname("$root/$file"), 0777, true);
     touch("$root/$file");
@@ -89,6 +99,13 @@ foreach ([
 foreach (['Crowdin', 'Loco', 'Lokalise', 'Phrase'] as $bridge) {
     $names[] = "Symfony\\Component\\Translation\\Bridge\\$bridge\\{$bridge}ProviderFactory";
 }
+// The constraint validators validator.php's load() registers.
+$validatorsDir = dirname((new ReflectionClass(Symfony\Component\Validator\Constraints\EmailValidator::class))->getFileName());
+$validatorFiles = glob($validatorsDir.'/*Validator.php');
+foreach ($validatorFiles as $file) {
+    $names[] = 'Symfony\\Component\\Validator\\Constraints\\'.basename($file, '.php');
+}
+$names[] = 'Symfony\Component\Validator\Constraints\EmailValidator';
 $classes = [];
 foreach (array_unique($names) as $name) {
     $kind = match (true) {
@@ -98,8 +115,15 @@ foreach (array_unique($names) as $name) {
         trait_exists($name) => 'trait',
         default => null,
     };
-    $file = null === $kind ? null : (new ReflectionClass($name))->getFileName();
-    $classes[] = [$name, $kind, false === $file ? null : $file];
+    $r = null === $kind ? null : new ReflectionClass($name);
+    $file = $r?->getFileName();
+    $properties = [];
+    foreach ($r?->getProperties() ?? [] as $property) {
+        if ($property->class === $name) {
+            $properties[] = $property->name;
+        }
+    }
+    $classes[] = [$name, $kind, null === $file || false === $file ? null : $file, $r?->isAbstract() ?? false, $properties];
 }
 
 // The translator's directories in the vendor directory.
@@ -118,6 +142,10 @@ foreach ([
             $files[] = "$dir/$name";
         }
     }
+}
+
+foreach ($validatorFiles as $file) {
+    $files[] = $file;
 }
 
 $parameters = [
@@ -378,6 +406,33 @@ $case('no secret', false, ['secret' => null]);
 $case('uid not installed', false, ['uid' => true]);
 $case('web link not installed', false, ['web_link' => true]);
 $case('workflows not installed', false, ['workflows' => true]);
+$case('validation', false, ['validation' => true]);
+$case('validation debug', true, ['validation' => true]);
+$case('validation options', false, ['validation' => [
+    'enabled' => true,
+    'enable_attributes' => true,
+    'static_method' => ['loadA', 'loadB'],
+    'disable_translation' => true,
+    'property_metadata_existence_check' => true,
+    'translation_domain' => 'v',
+    'email_validation_mode' => 'strict',
+    'not_compromised_password' => ['enabled' => false, 'endpoint' => 'https://example.com/range/%s'],
+    'auto_mapping' => ['App\\Entity\\' => [], 'App\\Other\\' => ['validator.property_info_loader']],
+    'mapping' => ['paths' => ["$root/project/mapping/m.xml", "$root/project/mapping/dir"]],
+]]);
+$case('validation attributes debug', true, ['validation' => ['enabled' => true, 'enable_attributes' => true]]);
+$case('validation bad mapping', false, ['validation' => ['enabled' => true, 'mapping' => ['paths' => ["$root/project/mapping/bad.txt"]]]]);
+$case('validation missing mapping', false, ['validation' => ['enabled' => true, 'mapping' => ['paths' => ["$root/project/mapping/missing.xml"]]]]);
+$case('validation without property info', false, ['validation' => true, 'property_info' => false]);
+$case('validation profiler', true, ['validation' => true, 'profiler' => true]);
+$case('form', false, ['form' => true]);
+$case('form debug', true, ['form' => true]);
+$case('form csrf', false, ['form' => true, 'session' => true, 'csrf_protection' => true]);
+$case('form csrf options', false, ['session' => true, 'csrf_protection' => true, 'form' => ['enabled' => true, 'csrf_protection' => ['field_name' => '_t', 'field_attr' => ['data-x' => '1'], 'token_id' => 'tid']]]);
+$case('form csrf without csrf', false, ['form' => ['enabled' => true, 'csrf_protection' => true]]);
+$case('form csrf disabled', false, ['session' => true, 'csrf_protection' => true, 'form' => ['enabled' => true, 'csrf_protection' => false]]);
+$case('form translator disabled', false, ['form' => true, 'translator' => false]);
+$case('form profiler', true, ['form' => true, 'profiler' => true]);
 
 $json = json_encode([
     'classes' => $classes,
