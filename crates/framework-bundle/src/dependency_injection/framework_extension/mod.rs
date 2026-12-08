@@ -24,6 +24,7 @@ mod http;
 mod http_client;
 mod lock;
 mod mailer;
+mod messenger;
 mod php;
 mod profiler;
 mod router;
@@ -31,6 +32,7 @@ mod security;
 mod serializer;
 mod translator;
 mod validation;
+mod workflow;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -446,7 +448,7 @@ impl FrameworkExtension {
             &php::string(at(config, "default_locale")),
             &array_of(config, "enabled_locales"),
         )?;
-        Self::register_workflow_configuration(at(config, "workflows"), &ctx)?;
+        workflow::register_workflow_configuration(at(config, "workflows"), &ctx)?;
         debug::register_debug_configuration(&array_of(config, "php_errors"), &ctx)?;
         self.register_router_configuration(
             at(config, "router"),
@@ -664,9 +666,8 @@ impl FrameworkExtension {
                     }
                 )));
             }
-            return Err(not_ported("scheduler"));
-        }
-        {
+            Self::register_scheduler_configuration(&ctx)?;
+        } else {
             let mut c = ctx.c();
             c.remove_definition("cache.scheduler");
             c.remove_definition("console.command.scheduler_debug");
@@ -674,9 +675,17 @@ impl FrameworkExtension {
 
         // messenger depends on validation, and lock being registered
         if messenger_enabled {
-            return Err(not_ported("messenger"));
-        }
-        {
+            let validation_enabled =
+                self.read_config_enabled("validation", &ctx, at(config, "validation"))?;
+            let lock_enabled = self.read_config_enabled("lock", &ctx, at(config, "lock"))?
+                && at(at(at(config, "lock"), "resources"), "default").is_truthy();
+            Self::register_messenger_configuration(
+                &array_of(config, "messenger"),
+                &ctx,
+                validation_enabled,
+                lock_enabled,
+            )?;
+        } else {
             let mut c = ctx.c();
             for id in [
                 "console.command.messenger_consume_messages",
