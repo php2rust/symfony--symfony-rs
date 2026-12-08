@@ -1,8 +1,9 @@
 # Symfony TwigBundle
 
 Private workspace crate: a port of `symfony/twig-bundle` v8.1.9
-(`127b678d`), grown one part at a time: so far the bundle's service files,
-its `twig` configuration tree, `TwigExtension` and `AttributeExtensionPass`.
+(`127b678d`), grown one part at a time: so far `TwigBundle`, the bundle's
+service files, its `twig` configuration tree, `TwigExtension` and the
+compiler passes.
 MIT; Symfony source and tests copyright Fabien Potencier. Unofficial, not
 affiliated with or endorsed by Symfony.
 
@@ -11,7 +12,9 @@ template, so this crate needs no Twig port. It works on
 symfony-dependency-injection's `ContainerBuilder`. `register_classes()`
 declares the package's own classes to a container's class registry, as
 PHP's autoloader finds them (the extension's `Configuration`, which
-`Extension::getConfiguration()` reflects, and the compiler pass).
+`Extension::getConfiguration()` reflects, the compiler passes, and
+`TemplateCacheWarmer`'s `getSubscribedServices()`, which the container's
+service subscriber pass reads).
 
 ## The service files
 
@@ -28,7 +31,7 @@ The recorded containers come from PHP (`scripts/record.sh
 twig-bundle-services`, `tests/data/services.json`). The replay compares
 only what PHP recorded, with framework-bundle's dump helpers.
 
-## The configuration tree and the extension
+## The configuration tree, the extension and the passes
 
 `TwigExtension::load()` loads the service files through a
 `PhpFileLoader` of the embedded `Resources/config` and processes the
@@ -44,8 +47,14 @@ after them.
 | Contract | Source | Evidence |
 |---|---|---|
 | The `twig` tree: its defaults, the form themes (the default theme first), globals (`@service`, `@@` escaping, `id`/`type`, values), the `paths` normalization (XML elements, paths in the default namespace), validation and error messages; `YamlReferenceDumper`'s reference of it | `DependencyInjection/Configuration.php` | ConfigurationTest (4 of 4); 38 recorded cases and the reference dump |
-| `load()`: the service files each installed component needs, the mailer's HTML-to-text converter and locale switcher, the form resources and default path parameters, the escaper's charset, the date and number formats, the loader paths (configured ones, bundle overrides, bundles' views or templates directories, the default path, escaped for the parameter bag), globals, the cache (a path, the template cache chain, or none, by `auto_reload`, `debug` and the build directory), autoescaping, the environment's options, the `twig.extension`, `twig.loader` and `twig.runtime` autoconfiguration, and the `#[AsTwigFilter]`, `#[AsTwigFunction]`, `#[AsTwigTest]` attribute configurators | `DependencyInjection/TwigExtension.php` | TwigExtensionTest (11 of 13: 1 `n/a`, 1 pending); 30 recorded loads |
+| `load()`: the service files each installed component needs, the mailer's HTML-to-text converter and locale switcher, the form resources and default path parameters, the escaper's charset, the date and number formats, the loader paths (configured ones, bundle overrides, bundles' views or templates directories, the default path, escaped for the parameter bag), globals, the cache (a path, the template cache chain, or none, by `auto_reload`, `debug` and the build directory), autoescaping, the environment's options, the `twig.extension`, `twig.loader` and `twig.runtime` autoconfiguration, and the `#[AsTwigFilter]`, `#[AsTwigFunction]`, `#[AsTwigTest]` attribute configurators | `DependencyInjection/TwigExtension.php` | TwigExtensionTest (12 of 13: 1 `n/a`); 30 recorded loads |
 | `AttributeExtensionPass`: `autoconfigureFromAttribute()` tags the service (and as a runtime for a non-static method), refusing a class that is already a Twig extension with upstream's messages; `process()` registers an `AttributeExtension` for each tagged service | `DependencyInjection/Compiler/AttributeExtensionPass.php` | AttributeExtensionTest (1 of 2; the container side of the other, without the kernel and the Twig environment); the extension's recorded attribute configurators |
+| `ExtensionPass`: removes the extensions whose components are missing (asked of the class registry) and tags those whose services exist, adds the Twig bridge's `Email` and `Form` template paths (from `FormExtension`'s file in the registry) to the loader and the template iterator, aliases `twig.loader.filesystem` | `DependencyInjection/Compiler/ExtensionPass.php` | ExtensionPassTest (1 of 1) |
+| `SafeClassPass`: an `addSafeClass` call per `twig.safe_class` resource tag, with upstream's strategy validation and messages | `DependencyInjection/Compiler/SafeClassPass.php` | SafeClassPassTest (11 of 11); TwigExtensionTest::testRuntimeLoader |
+| `RuntimeLoaderPass`: the runtime loader's service locator, by class (a `null` class is the key `""`) | `DependencyInjection/Compiler/RuntimeLoaderPass.php` | TwigExtensionTest::testRuntimeLoader |
+| `TwigEnvironmentPass`: `addExtension` calls by priority, the Twig bridge's extensions first, before the existing calls | `DependencyInjection/Compiler/TwigEnvironmentPass.php` | TwigEnvironmentPassTest (2 of 2) |
+| `TwigLoaderPass`: one tagged loader is aliased, more are added to the chain loader by priority (`krsort`); none is upstream's `LogicException`, a non-scalar priority PHP's `TypeError` | `DependencyInjection/Compiler/TwigLoaderPass.php` | TwigLoaderPassTest (4 of 4) |
+| `TwigBundle`: `build()` adds the six passes with upstream's types and priorities; its container extension is `TwigExtension` | `TwigBundle.php` | Rust tests (no upstream test) |
 
 The recorded cases come from PHP (`scripts/record.sh
 twig-bundle-extension`, `tests/data/extension.json`) and are compared
@@ -54,7 +63,6 @@ definition by definition, with the exceptions and deprecations.
 
 ## Not ported yet
 
-The other compiler passes (`ExtensionPass`, `RuntimeLoaderPass`,
-`SafeClassPass`, `TwigEnvironmentPass`, `TwigLoaderPass`),
-`EnvironmentConfigurator`, `TwigBundle::build()`, `TemplateIterator` and
-the cache warmer.
+`EnvironmentConfigurator`, `TemplateIterator`, the cache warmer and
+`LintCommand`, which run Twig itself, and the functional tests (a kernel
+booting the bundle with FrameworkBundle).
