@@ -151,6 +151,9 @@ as `vendor/`.
   `ErrorHandler` steps (symfony/error-handler is not ported).
 - `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
   symfony/routing's loaders and `RoutingConfigurator`.
-- The MicroKernelTraitTest tests that boot a kernel (10): the recorded
-  kernel compiles, but they also need their fixtures' classes and routes.
+- The MicroKernelTraitTest tests that boot a kernel (10). Their container
+  compiles as PHP's does, but `boot()` warms the cache: it creates
+  `cache_warmer`, whose tagged iterator and service locators the port's
+  `ContainerBuilder` refuses to create (the emitted container does), with
+  warmers whose run-time classes are not ported.
 - Everything else in the package.
