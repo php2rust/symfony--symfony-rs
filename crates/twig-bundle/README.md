@@ -2,19 +2,21 @@
 
 Private workspace crate: a port of `symfony/twig-bundle` v8.1.9
 (`127b678d`), grown one part at a time: so far `TwigBundle`, the bundle's
-service files, its `twig` configuration tree, `TwigExtension` and the
-compiler passes.
+service files, its `twig` configuration tree, `TwigExtension`, the
+compiler passes, `TemplateIterator` and `TemplateCacheWarmer`.
 MIT; Symfony source and tests copyright Fabien Potencier. Unofficial, not
 affiliated with or endorsed by Symfony.
 
 The bundle wires Twig's classes into the container by name; it runs no
-template, so this crate needs no Twig port. It works on
+template itself, so this crate needs no Twig port. It works on
 symfony-dependency-injection's `ContainerBuilder`. `register_classes()`
 declares the package's own classes to a container's class registry, as
 PHP's autoloader finds them (the extension's `Configuration`, which
-`Extension::getConfiguration()` reflects, the compiler passes, and
+`Extension::getConfiguration()` reflects, the compiler passes,
 `TemplateCacheWarmer`'s `getSubscribedServices()`, which the container's
-service subscriber pass reads).
+service subscriber pass reads, and the constructors of
+`TemplateCacheWarmer` and `TemplateIterator`, which a booted container
+instantiates).
 
 ## The service files
 
@@ -56,6 +58,21 @@ after them.
 | `TwigLoaderPass`: one tagged loader is aliased, more are added to the chain loader by priority (`krsort`); none is upstream's `LogicException`, a non-scalar priority PHP's `TypeError` | `DependencyInjection/Compiler/TwigLoaderPass.php` | TwigLoaderPassTest (4 of 4) |
 | `TwigBundle`: `build()` adds the six passes with upstream's types and priorities; its container extension is `TwigExtension` | `TwigBundle.php` | Rust tests (no upstream test) |
 
+## The template iterator and the cache warmer
+
+Both are run-time services. `TemplateIterator` calls the `kernel`
+service's `getBundles()` and each bundle's `getName()` and `getPath()`
+as PHP methods; `TemplateCacheWarmer` calls the `twig` service's
+`getCache()`, `setCache()` and `load()`, so any object the container
+gives for `twig` (a Twig port's `Environment`) is warmed. `catch (Error)`
+catches `Twig\Error\Error` and the three error classes Twig throws
+(`LoaderError`, `RuntimeError`, `SyntaxError`).
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `TemplateIterator`: the default path's templates (without `bundles/`), each bundle's `Resources/views` or `templates` directory under `@Name` (the name without `Bundle`) and `@!Name`, the default path's `bundles/<BundleName>` overrides, the configured paths by namespace; Finder's files, links followed, by name pattern, sorted by name; `array_unique`, computed once | `TemplateIterator.php` | TemplateIteratorTest (3 of 3); a Rust test through the class registry |
+| `TemplateCacheWarmer`: optional; the `twig` service from its locator; nothing for a `NullCache`, nor for a warm-up cache without a build directory; the warm-up cache swapped in and the original restored afterwards (also when an error propagates); Twig's errors on `load()` swallowed, others thrown | `CacheWarmer/TemplateCacheWarmer.php` | Rust tests (no upstream test) |
+
 The recorded cases come from PHP (`scripts/record.sh
 twig-bundle-extension`, `tests/data/extension.json`) and are compared
 identically: processed configurations with keys in order, and containers
@@ -63,6 +80,5 @@ definition by definition, with the exceptions and deprecations.
 
 ## Not ported yet
 
-`EnvironmentConfigurator`, `TemplateIterator`, the cache warmer and
-`LintCommand`, which run Twig itself, and the functional tests (a kernel
-booting the bundle with FrameworkBundle).
+`EnvironmentConfigurator` and `LintCommand`, which run Twig itself, and
+the functional tests (a kernel booting the bundle with FrameworkBundle).

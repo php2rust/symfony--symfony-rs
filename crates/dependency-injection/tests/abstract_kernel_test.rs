@@ -685,6 +685,50 @@ fn testGetBundlesAndGetBundle() {
     assert!(Arc::ptr_eq(&bundle, &kernel.bundle("FooBundle").unwrap()));
 }
 
+/// The kernel as a PHP object (the `kernel` service): `getBundles()`
+/// gives name => bundle, and a bundle answers `getName()` and
+/// `getPath()`, as run-time code such as `TwigBundle`'s `TemplateIterator`
+/// calls them.
+#[test]
+fn the_kernel_object_answers_get_bundles() {
+    let var_dir = VarDir::new("kernel_object");
+    let bundle: Arc<dyn BundleInterface> = MockBundle::named("FooBundle");
+    let kernel = create_kernel_with_bundles(&var_dir, vec![bundle.clone()]);
+    kernel.parent_boot().unwrap();
+
+    let Value::Object(object) = kernel.to_value().unwrap() else {
+        panic!("an object")
+    };
+    let Value::Array(bundles) = object.call_method("getBundles", &[]).unwrap().unwrap() else {
+        panic!("an array")
+    };
+    let Some(Value::Object(foo)) = bundles.get(&Key::from("FooBundle")) else {
+        panic!("FooBundle")
+    };
+    assert_eq!(bundle.class(), foo.class());
+    assert_eq!(
+        Value::from(bundle.get_name()),
+        foo.call_method("getName", &[]).unwrap().unwrap()
+    );
+    assert_eq!(
+        Value::from(bundle.get_path()),
+        foo.call_method("getPath", &[]).unwrap().unwrap()
+    );
+    assert_eq!(
+        Value::from("test"),
+        object.call_method("getEnvironment", &[]).unwrap().unwrap()
+    );
+    assert_eq!(
+        Value::Bool(true),
+        object.call_method("isDebug", &[]).unwrap().unwrap()
+    );
+    let error = object
+        .call_method("getBundle", &[Value::from("NonExistentBundle")])
+        .unwrap()
+        .unwrap_err();
+    assert_eq!("InvalidArgumentException", error.class);
+}
+
 #[test]
 fn testGetBundleThrowsOnUnknownBundle() {
     let var_dir = VarDir::new("unknown_bundle");

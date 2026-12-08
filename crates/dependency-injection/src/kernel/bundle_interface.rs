@@ -9,7 +9,11 @@
 //! Upstream: symfony/dependency-injection Kernel/BundleInterface.php
 
 use std::any::Any;
+use std::fmt;
 use std::sync::Arc;
+
+use php_value::value::{PhpObject, Thrown};
+use php_value::{PhpArray, Value};
 
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::ContainerInterface;
@@ -55,5 +59,60 @@ pub trait BundleInterface: Send + Sync {
     /// `None` for a bundle that does not offer it.
     fn as_any(&self) -> Option<&dyn Any> {
         None
+    }
+}
+
+/// A bundle as a PHP object, for run-time code that calls its methods
+/// (`$kernel->getBundles()` hands these out): `getName()` and `getPath()`.
+#[derive(Clone)]
+pub struct BundleObject(pub Arc<dyn BundleInterface>);
+
+impl fmt::Debug for BundleObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("BundleObject")
+            .field(&self.0.class())
+            .finish()
+    }
+}
+
+impl BundleObject {
+    /// The bundle as a PHP value.
+    pub fn into_value(bundle: Arc<dyn BundleInterface>) -> Value {
+        Value::Object(Arc::new(Self(bundle)))
+    }
+}
+
+impl PhpObject for BundleObject {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(self.0.class())
+            || class.eq_ignore_ascii_case(
+                "Symfony\\Component\\DependencyInjection\\Kernel\\BundleInterface",
+            )
+            || self.0.instance_of(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["getName".to_owned(), "getPath".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        match name.to_ascii_lowercase().as_str() {
+            "getname" => Some(Ok(Value::from(self.0.get_name()))),
+            "getpath" => Some(Ok(Value::from(self.0.get_path()))),
+            _ => None,
+        }
     }
 }
