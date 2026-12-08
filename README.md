@@ -36,8 +36,8 @@ contracts it supports, the PHP source each comes from, and the evidence.
 Nothing outside those tables is claimed.
 
 Tests: `cargo test --workspace --all-features` passes 5,484 tests, doctests
-included, with 0 failed and 3 ignored (December 7, 2026, after the
-`FrameworkExtension::load()` port).
+included, with 0 failed and 3 ignored (December 8, 2026, after
+`FrameworkExtension`'s validation and form sections).
 
 | Crate | Package | Contract |
 |---|---|---|

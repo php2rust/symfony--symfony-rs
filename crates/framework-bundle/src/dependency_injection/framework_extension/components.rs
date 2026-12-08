@@ -3,8 +3,7 @@
 //! `registerPropertyAccessConfiguration()`,
 //! `registerPropertyInfoConfiguration()`, `registerTypeInfoConfiguration()`,
 //! `registerUidConfiguration()`, and what `registerWorkflowConfiguration()`
-//! and `registerValidationConfiguration()` do when the section is
-//! disabled.
+//! does when the section is disabled.
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
@@ -13,7 +12,7 @@ use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::{Error, Reference, Result};
 
 use super::php::{get, isset};
-use super::{Ctx, FrameworkExtension, VALIDATION, not_ported};
+use super::{Ctx, FrameworkExtension, not_ported};
 
 const PROPERTY_INFO_EXTRACTOR_INTERFACE: &str =
     "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface";
@@ -240,29 +239,5 @@ impl FrameworkExtension {
         }
 
         Err(not_ported("workflows"))
-    }
-
-    /// `registerValidationConfiguration($config, $container, $loader, $propertyInfoEnabled)`.
-    pub(super) fn register_validation_configuration(
-        &self,
-        config: &Value,
-        ctx: &Ctx,
-        _property_info_enabled: bool,
-    ) -> Result<()> {
-        if !self.read_config_enabled("validation", ctx, config)? {
-            let mut c = ctx.c();
-            c.remove_definition("console.command.validator_debug");
-            c.remove_definition(".console.validate_question_input_listener");
-
-            return Ok(());
-        }
-
-        if !ctx.classes.class_exists(VALIDATION) {
-            return Err(Error::logic(
-                "Validation support cannot be enabled as the Validator component is not installed. Try running \"composer require symfony/validator\".",
-            ));
-        }
-
-        Err(not_ported("validation"))
     }
 }

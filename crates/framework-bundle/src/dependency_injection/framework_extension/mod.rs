@@ -17,12 +17,14 @@ mod autoconfiguration;
 mod cache;
 mod components;
 mod debug;
+mod form;
 mod http;
 mod php;
 mod profiler;
 mod router;
 mod security;
 mod translator;
+mod validation;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -600,9 +602,24 @@ impl FrameworkExtension {
                 ));
             }
 
-            return Err(not_ported("form"));
+            self.register_form_configuration(config, &ctx)?;
+
+            if classes.will_be_available(VALIDATION) {
+                if let Some(validation) = entry(config, "validation") {
+                    self.write_config_enabled("validation", true, validation)?;
+                }
+            } else {
+                let mut c = ctx.c();
+                c.remove_definition("form.type_extension.form.validator");
+                c.remove_definition("form.type_guesser.validator");
+            }
+            if !self.read_config_enabled("html_sanitizer", &ctx, at(config, "html_sanitizer"))? {
+                ctx.c()
+                    .remove_definition("form.type_extension.form.html_sanitizer");
+            }
+        } else {
+            ctx.c().remove_definition("console.command.form_debug");
         }
-        ctx.c().remove_definition("console.command.form_debug");
 
         // validation depends on form, annotations being registered
         self.register_validation_configuration(

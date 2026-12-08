@@ -19,7 +19,9 @@ use std::sync::{Arc, LazyLock};
 use php_value::vectors::decode;
 use php_value::{PhpArray, Value};
 use serde_json::{Value as Json, json};
-use symfony_dependency_injection::class_metadata::{ClassKind, ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassKind, ClassMetadata, ClassRegistry, PropertyMetadata,
+};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
@@ -44,15 +46,26 @@ const FIXTURES: &[&str] = &[
     "project/extra/validators.de.yaml",
     "bundle/Resources/translations/admin.en.xlf",
     "bundle/Resources/translations/admin.de.xlf",
+    "bundle/Resources/config/validation.yaml",
+    "bundle/Resources/config/validation/b.xml",
+    "bundle/Resources/config/validation/a.yml",
+    "bundle/Resources/config/validation/c.txt",
+    "project/config/validator/x.yaml",
+    "project/mapping/m.xml",
+    "project/mapping/bad.txt",
+    "project/mapping/dir/n.yaml",
 ];
 
-/// The temporary root, with forward slashes, its fixtures made.
+/// The temporary root, with forward slashes, its fixtures made; its real
+/// path, as `realpath()` gives the mapping files.
 static ROOT: LazyLock<String> = LazyLock::new(|| {
     let dir = std::env::temp_dir().join(format!(
         "symfony-rs-framework-extension-{}",
         std::process::id()
     ));
-    let root = dir.to_string_lossy().replace('\\', "/");
+    std::fs::create_dir_all(&dir).expect("root");
+    let real = symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes()).expect("realpath");
+    let root = String::from_utf8(real).expect("UTF-8 root");
     let vendor_files = DATA["files"].as_array().expect("files").iter().map(|f| {
         f.as_str()
             .expect("file")
@@ -109,6 +122,13 @@ fn classes() -> Arc<ClassRegistry> {
         class.kind = kind;
         if let Some(file) = entry[2].as_str() {
             class = class.with_file(&relocate_str(file));
+        }
+        class = class.with_abstract(entry[3].as_bool().expect("abstract"));
+        for property in entry[4].as_array().expect("properties") {
+            class = class.with_property(PropertyMetadata {
+                name: property.as_str().expect("property").to_owned(),
+                ..PropertyMetadata::default()
+            });
         }
         registry.add_class(class);
     }
