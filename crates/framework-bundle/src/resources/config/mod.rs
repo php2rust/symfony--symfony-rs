@@ -2,8 +2,9 @@
 //! is embedded under [`CONFIG_DIR`] (see [`symfony_finder::embedded`]) and
 //! its Rust port is what the `PhpFileLoader` that loads it runs.
 //!
-//! `validator.php` is not ported yet: its `load()` of the validator
-//! component's constraint validators needs that component's files.
+//! What a file asks PHP (`class_exists(LazyString::class)` in
+//! `messenger.php`, `EmailValidator`'s file in `validator.php`) is asked
+//! of the container's class registry.
 //!
 //! Upstream: none
 
@@ -64,6 +65,7 @@ mod translation_debug;
 mod translation_providers;
 mod type_info;
 mod uid;
+mod validator;
 mod validator_debug;
 mod web;
 mod web_link;
@@ -73,10 +75,10 @@ mod workflow_debug;
 
 use std::sync::PoisonError;
 
-use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::ClassKind;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{ConfigCallable, PhpFile, SharedContainer};
+use symfony_dependency_injection::{Error, ErrorKind, Result};
 
 /// `vendor/symfony/framework-bundle/Resources/config`, relative to the
 /// embedded vendor directory.
@@ -189,5 +191,29 @@ pub fn php_files() -> Vec<(String, PhpFile)> {
             messenger::configure(&arguments.configurator, lazy_string)
         })),
     ));
+    files.push((
+        symfony_finder::embedded::embed(&format!("{CONFIG_DIR}/validator.php"), b""),
+        PhpFile::callable(ConfigCallable::new(|arguments| {
+            let dir = validators_dir(&arguments.container)?;
+            validator::configure(&arguments.configurator, &dir)
+        })),
+    ));
     files
+}
+
+/// `\dirname((new \ReflectionClass(EmailValidator::class))->getFileName())`.
+fn validators_dir(container: &SharedContainer) -> Result<String> {
+    let registry = container
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .class_registry();
+    let Some(class) = registry.class(validator::EMAIL_VALIDATOR) else {
+        return Err(Error::new(
+            ErrorKind::Other("ReflectionException".to_owned()),
+            format!("Class \"{}\" does not exist", validator::EMAIL_VALIDATOR),
+        ));
+    };
+    // getFileName() is false for an internal class: dirname('') is ''.
+    let file = class.file.clone().unwrap_or_default();
+    Ok(php_value::path::dirname_str(&file))
 }
