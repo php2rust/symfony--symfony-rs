@@ -1354,6 +1354,12 @@ crates/translation/tests/target_operation_test.rs	symfony/translation	Tests/Cata
 crates/translation/tests/target_operation_test.rs	symfony/translation	Tests/Catalogue/AbstractOperationTestCase.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/xliff_file_loader_test.rs	symfony/translation	Tests/Loader/XliffFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/xliff_utils_test.rs	symfony/translation	Tests/Util/XliffUtilsTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/twig-bundle/src/resources/config/console.rs	symfony/twig-bundle	Resources/config/console.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/resources/config/form.rs	symfony/twig-bundle	Resources/config/form.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/resources/config/importmap.rs	symfony/twig-bundle	Resources/config/importmap.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/resources/config/mailer.rs	symfony/twig-bundle	Resources/config/mailer.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/resources/config/twig.rs	symfony/twig-bundle	Resources/config/twig.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/resources/config/validator.rs	symfony/twig-bundle	Resources/config/validator.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/yaml/src/command/lint_command.rs	symfony/yaml	Command/LintCommand.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db
 crates/yaml/src/dumper.rs	symfony/yaml	Dumper.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db
 crates/yaml/src/escaper.rs	symfony/yaml	Escaper.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db

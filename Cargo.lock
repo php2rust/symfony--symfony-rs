@@ -1843,6 +1843,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-twig-bundle"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "serde_json",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-finder",
+]
+
+[[package]]
 name = "symfony-yaml"
 version = "0.1.0"
 dependencies = [

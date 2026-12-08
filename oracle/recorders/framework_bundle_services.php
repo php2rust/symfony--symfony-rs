@@ -1,8 +1,10 @@
 <?php
-// FrameworkBundle's service files (Resources/config/*.php at the pinned
-// revision, loaded from upstream/ with the demo's Composer install for the
-// classes they ask about), each loaded by a PhpFileLoader into an empty
-// ContainerBuilder (scripts/record.sh framework-bundle-services).
+// A bundle's service files (Resources/config/*.php at the pinned revision,
+// loaded from upstream/ with the demo's Composer install for the classes
+// they ask about), each loaded by a PhpFileLoader into an empty
+// ContainerBuilder: FrameworkBundle's (scripts/record.sh
+// framework-bundle-services), or the package the first argument names
+// (twig-bundle: scripts/record.sh twig-bundle-services).
 //
 // Records, per file, the container after the load or the exception:
 // - "definitions": every definition in order, with its class, parent,
@@ -15,7 +17,8 @@
 // iterators, tagged iterators, service locators and arrays (key/value
 // pairs in order).
 //
-// Output: crates/framework-bundle/tests/data/services.json
+// Output: crates/framework-bundle/tests/data/services.json,
+// crates/twig-bundle/tests/data/services.json
 
 ini_set('display_errors', 'stderr');
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
@@ -37,7 +40,8 @@ use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\ExpressionLanguage\Expression;
 
-$dir = '/work/upstream/symfony/framework-bundle/Resources/config';
+$package = $argv[1] ?? 'framework-bundle';
+$dir = "/work/upstream/symfony/$package/Resources/config";
 
 $definition = null;
 $value = static function (mixed $v) use (&$value, &$definition): mixed {
