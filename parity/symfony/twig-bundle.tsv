@@ -39,6 +39,6 @@ Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensio
 Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testInvalidExtensionClass	ported	crates/twig-bundle/tests/attribute_extension_pass.rs::testInvalidExtensionClass
 Tests/Functional/EmptyAppTest.php	EmptyAppTest::testBootEmptyApp	pending	
 Tests/Functional/NoTemplatingEntryTest.php	NoTemplatingEntryTest::test	pending	
-Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIterator	pending	
-Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorListsTemplatesSortedByName	pending	
-Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorWithFileNameFilter	pending	
+Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIterator	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIterator
+Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorListsTemplatesSortedByName	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIteratorListsTemplatesSortedByName
+Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorWithFileNameFilter	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIteratorWithFileNameFilter
