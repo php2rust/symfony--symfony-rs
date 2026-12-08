@@ -1,5 +1,5 @@
 # symfony/twig-bundle at 127b678d3c8afc3639eea44a212d7db565a45509: upstream file	classes	code lines	status	rust files
-CacheWarmer/TemplateCacheWarmer.php	TemplateCacheWarmer	53	pending	
+CacheWarmer/TemplateCacheWarmer.php	TemplateCacheWarmer	53	ported	crates/twig-bundle/src/cache_warmer/template_cache_warmer.rs
 Command/LintCommand.php	LintCommand	29	pending	
 DependencyInjection/Compiler/AttributeExtensionPass.php	AttributeExtensionPass	37	ported	crates/twig-bundle/src/dependency_injection/compiler/attribute_extension_pass.rs
 DependencyInjection/Compiler/ExtensionPass.php	ExtensionPass	106	ported	crates/twig-bundle/src/dependency_injection/compiler/extension_pass.rs
@@ -16,5 +16,5 @@ Resources/config/importmap.php	-	12	ported	crates/twig-bundle/src/resources/conf
 Resources/config/mailer.php	-	14	ported	crates/twig-bundle/src/resources/config/mailer.rs
 Resources/config/twig.php	-	155	ported	crates/twig-bundle/src/resources/config/twig.rs
 Resources/config/validator.php	-	9	ported	crates/twig-bundle/src/resources/config/validator.rs
-TemplateIterator.php	TemplateIterator	48	pending	
+TemplateIterator.php	TemplateIterator	48	ported	crates/twig-bundle/src/template_iterator.rs
 TwigBundle.php	TwigBundle	23	ported	crates/twig-bundle/src/twig_bundle.rs
