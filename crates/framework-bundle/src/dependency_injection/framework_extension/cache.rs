@@ -1,14 +1,13 @@
 //! Port of Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension.php:
-//! `registerCacheConfiguration()`, with symfony/cache's
-//! `CachePoolPass::getServiceProvider()` (ported here: symfony/cache's
-//! `DependencyInjection` namespace is not).
+//! `registerCacheConfiguration()`.
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
 use php_value::{Key, PhpArray, Value, php_array};
+use symfony_cache::dependency_injection::CachePoolPass;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{
-    Alias, ContainerBuilder, Definition, InvalidBehavior, Parameter, Reference, Result,
+    Alias, Definition, InvalidBehavior, Parameter, Reference, Result,
 };
 
 use super::Ctx;
@@ -17,7 +16,6 @@ use super::php::{array, get, isset, string, strings};
 
 const CHAIN_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ChainAdapter";
 const TAG_AWARE_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter";
-const ABSTRACT_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\AbstractAdapter";
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const ADAPTER_INTERFACE: &str = "Symfony\\Component\\Cache\\Adapter\\AdapterInterface";
 const PROPERTY_ACCESSOR: &str = "Symfony\\Component\\PropertyAccess\\PropertyAccessor";
@@ -25,38 +23,6 @@ const TAG_AWARE_CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\TagAwareCach
 const CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\CacheInterface";
 const CACHE_ITEM_POOL_INTERFACE: &str = "Psr\\Cache\\CacheItemPoolInterface";
 const NAMESPACED_POOL_INTERFACE: &str = "Symfony\\Contracts\\Cache\\NamespacedPoolInterface";
-
-/// `CachePoolPass::getServiceProvider($container, $name)`.
-pub(super) fn get_service_provider(container: &mut ContainerBuilder, name: &str) -> Result<String> {
-    let mut used_envs = Vec::new();
-    container.resolve_env_placeholders(
-        Value::from(name),
-        &EnvFormat::Placeholder,
-        Some(&mut used_envs),
-    )?;
-
-    let scheme = php_pcre::Pcre::new(b"#^[a-z]++:#")
-        .ok()
-        .and_then(|r| r.is_match(name.as_bytes()).ok())
-        .unwrap_or(false);
-    if !used_envs.is_empty() || scheme {
-        let dsn = name;
-        let id = format!(
-            ".cache_connection.{}",
-            ContainerBuilder::hash(&Value::from(dsn))
-        );
-
-        if !container.has_definition(&id) {
-            let definition = Definition::new(Some(ABSTRACT_ADAPTER), PhpArray::new());
-            definition.set_factory(php_array![ABSTRACT_ADAPTER, "createConnection"]);
-            definition.set_arguments(php_array![dsn, php_array!["lazy" => true]]);
-            container.set_definition(&id, definition)?;
-        }
-        return Ok(id);
-    }
-
-    Ok(name.to_owned())
-}
 
 /// `$pool['adapters']`'s value as an id.
 fn adapters_of(pools: &PhpArray, adapter: &str) -> Value {
@@ -115,7 +81,8 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
     ] {
         let name = format!("default_{name}_provider");
         if isset(&config, &name) {
-            let provider = get_service_provider(&mut c, &string(get(&config, &name)))?;
+            let provider =
+                CachePoolPass::get_service_provider(&mut c, &string(get(&config, &name)))?;
             c.set_alias(&format!("cache.{name}"), Alias::new(provider, false))?;
         }
     }

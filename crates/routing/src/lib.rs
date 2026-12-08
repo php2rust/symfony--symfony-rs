@@ -18,6 +18,8 @@ pub mod alias;
 pub mod compiled_route;
 pub mod compiled_url_generator;
 pub mod compiled_url_generator_dumper;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod generator;
 mod ordered;

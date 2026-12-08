@@ -14,6 +14,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-filesystem = { path = "../filesystem" }

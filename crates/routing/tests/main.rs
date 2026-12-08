@@ -21,6 +21,7 @@ mod route_collection_test;
 mod route_compiler_test;
 mod route_recorded;
 mod route_test;
+mod routing_resolver_pass_test;
 mod upstream;
 mod url_generator_recorded;
 mod url_generator_test;

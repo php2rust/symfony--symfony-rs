@@ -1,0 +1,859 @@
+//! Port of Symfony\Component\HttpKernel\Tests\DependencyInjection\RegisterControllerArgumentLocatorsPassTest.php.
+//! Names and assertions are PHPUnit's (`expectExceptionMessage()` is a
+//! substring check); the data providers are loops. The fixture classes
+//! at the bottom of the upstream file are class metadata, with their
+//! `#[Target]` and `#[Autowire]` attributes.
+//!
+//! Not ported (pending): the tests that compile the container and then
+//! fetch the locators, which need `ContainerBuilder` to create
+//! `ServiceLocator` services (testBindScalarValueToControllerArgument,
+//! testAutowireAttribute, testAutowireAttributeNullableInvalidReferenceResolvesToNull,
+//! testAutowireIteratorAndAutowireLocatorAttributes).
+//!
+//! Upstream: symfony/http-kernel Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php
+
+use std::sync::Arc;
+
+use php_value::array::Key;
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+    Visibility,
+};
+use symfony_dependency_injection::compiler::{CompilerPassInterface, new_autowire_attribute};
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
+};
+use symfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
+
+const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\";
+const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
+const DUMMY_CONTROLLER: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\DataCollector\\DummyController";
+const CONTAINER_INTERFACE: &str = "Symfony\\Component\\DependencyInjection\\ContainerInterface";
+const RESPONSE: &str = "Symfony\\Component\\HttpFoundation\\Response";
+const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
+const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
+
+fn c(short: &str) -> String {
+    format!("{NS}{short}")
+}
+
+/// A parameter of the type `type_` (`""`: none).
+fn p(name: &str, type_: &str) -> ParameterMetadata {
+    ParameterMetadata::new(name, (!type_.is_empty()).then_some(type_))
+}
+
+fn with(mut parameter: ParameterMetadata, class: &str, arguments: PhpArray) -> ParameterMetadata {
+    parameter.attributes.push(AttributeMetadata {
+        class: class.to_string(),
+        arguments,
+    });
+    parameter
+}
+
+fn method(name: &str, parameters: Vec<ParameterMetadata>) -> MethodMetadata {
+    MethodMetadata::public(name).with_parameters(parameters)
+}
+
+fn class(short: &str, methods: Vec<MethodMetadata>) -> ClassMetadata {
+    methods
+        .into_iter()
+        .fold(ClassMetadata::class(&c(short)), ClassMetadata::with_method)
+}
+
+#[expect(
+    clippy::too_many_lines,
+    reason = "one fixture class per upstream class"
+)]
+fn registry() -> Arc<ClassRegistry> {
+    let dummy = c("ControllerDummy");
+    let mut registry = ClassRegistry::new();
+    registry.add_class(ClassMetadata::class("stdClass"));
+    registry.add_class(ClassMetadata::interface(CONTAINER_INTERFACE));
+    registry.add_class(ClassMetadata::class(RESPONSE));
+    registry.add_class(ClassMetadata::class(&dummy));
+    registry.add_class(ClassMetadata::class(DUMMY_CONTROLLER));
+    registry.add_class(ClassMetadata::interface("UnitEnum"));
+    let mut suit = ClassMetadata::class(SUIT);
+    suit.kind = ClassKind::Enum;
+    suit.interfaces = vec!["UnitEnum".to_string()];
+    registry.add_class(suit);
+
+    registry.add_class(class(
+        "RegisterTestController",
+        vec![
+            method("__construct", vec![p("bar", &dummy)]),
+            method("fooAction", vec![p("bar", &dummy)]),
+            method("barAction", vec![p("bar", &dummy)]).with_visibility(Visibility::Protected),
+        ],
+    ));
+    registry.add_class(class(
+        "ContainerAwareRegisterTestController",
+        vec![
+            method(
+                "setContainer",
+                vec![p("container", &format!("?{CONTAINER_INTERFACE}")).with_default(Value::Null)],
+            ),
+            method("fooAction", vec![p("bar", &dummy)]),
+        ],
+    ));
+    registry.add_class(class(
+        "NonExistentClassController",
+        vec![method(
+            "fooAction",
+            vec![p("nonExistent", &c("NonExistentClass"))],
+        )],
+    ));
+    registry.add_class(class(
+        "NonExistentClassDifferentNamespaceController",
+        vec![method(
+            "fooAction",
+            vec![p("nonExistent", "Acme\\NonExistentClass")],
+        )],
+    ));
+    let nullable = format!("?{}", c("NonExistentClass"));
+    registry.add_class(class(
+        "NonExistentClassOptionalController",
+        vec![
+            method(
+                "fooAction",
+                vec![p("nonExistent", &nullable).with_default(Value::Null)],
+            ),
+            method("barAction", vec![p("nonExistent", &nullable), p("bar", "")]),
+        ],
+    ));
+    registry.add_class(class(
+        "ArgumentWithoutTypeController",
+        vec![method("fooAction", vec![p("someArg", "string")])],
+    ));
+    registry.add_class(class(
+        "NonNullableEnumArgumentWithDefaultController",
+        vec![method(
+            "fooAction",
+            vec![p("suit", SUIT).with_default(Value::Null)],
+        )],
+    ));
+    registry.add_class(class(
+        "WithTarget",
+        vec![method(
+            "fooAction",
+            vec![
+                with(p("apiKey", "string"), TARGET, php_array!["some.api.key"]),
+                with(p("service1", &dummy), TARGET, php_array!["image.storage"]),
+                p("service2", &dummy),
+            ],
+        )],
+    ));
+    registry.add_class(ClassMetadata::interface(&c("DummyLimiterFactoryInterface")));
+    registry.add_class(
+        ClassMetadata::class(&c("DummyRateLimiterFactory"))
+            .with_interfaces(&[&c("DummyLimiterFactoryInterface")]),
+    );
+    registry.add_class(class(
+        "WithTargetShortName",
+        vec![method(
+            "fooAction",
+            vec![with(
+                p("limiterFactory", &c("DummyLimiterFactoryInterface")),
+                TARGET,
+                php_array!["anonymous_action"],
+            )],
+        )],
+    ));
+    registry.add_class(class(
+        "WithResponseArgument",
+        vec![method(
+            "fooAction",
+            vec![
+                p("response", RESPONSE),
+                p("nullableResponse", &format!("?{RESPONSE}")),
+            ],
+        )],
+    ));
+    registry.add_class(class(
+        "WithAutowireAttributeInvalidReference",
+        vec![method(
+            "invalidReference",
+            vec![with(
+                p("service2", "stdClass"),
+                AUTOWIRE,
+                php_array!["service" => "invalid.id"],
+            )],
+        )],
+    ));
+    Arc::new(registry)
+}
+
+/// `new ContainerBuilder()` with the fixture classes, and
+/// `argument_resolver.service` registered with `[]`.
+fn container() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(registry());
+    container
+        .register("argument_resolver.service", None)
+        .unwrap()
+        .add_argument(Value::Array(PhpArray::new()));
+    container
+}
+
+fn process(container: &mut ContainerBuilder) -> Result<()> {
+    RegisterControllerArgumentLocatorsPass::new().process(container)
+}
+
+fn tagged(container: &mut ContainerBuilder, id: &str, short: &str) -> Definition {
+    let definition = container.register(id, Some(&c(short))).unwrap();
+    definition.add_tag("controller.service_arguments", PhpArray::new());
+    definition
+}
+
+fn assert_error(result: Result<()>, kind: &ErrorKind, message: &str) {
+    let e = result.unwrap_err();
+    assert!(e.is(kind), "{e:?}");
+    assert!(e.message().contains(message), "{}", e.message());
+}
+
+/// `(string) $reference`.
+fn id(value: &Value) -> String {
+    Reference::from_value(value).unwrap().to_string()
+}
+
+/// `$container->getDefinition((string) $resolver->getArgument(0))->getArgument(0)`.
+fn controllers(container: &ContainerBuilder) -> PhpArray {
+    let resolver = container
+        .get_definition("argument_resolver.service")
+        .unwrap();
+    let locator = container
+        .get_definition(&id(&resolver.argument(0).unwrap()))
+        .unwrap();
+    locator.argument(0).unwrap().as_array().unwrap().clone()
+}
+
+/// `$argumentRef->getValues()[0]`.
+fn closure_value(argument: &Value) -> Value {
+    ServiceClosureArgument::from_value(argument)
+        .unwrap()
+        .values()
+        .get(&Key::Int(0))
+        .unwrap()
+        .clone()
+}
+
+/// The service locator definition behind `$controllers[$key]`.
+fn action_locator(container: &ContainerBuilder, key: &str) -> Definition {
+    let controllers = controllers(container);
+    let locator = container
+        .get_definition(&id(&closure_value(
+            controllers.get(&Key::from(key)).unwrap(),
+        )))
+        .unwrap();
+    let factory = locator.factory();
+    let first = factory
+        .as_array()
+        .unwrap()
+        .get(&Key::Int(0))
+        .unwrap()
+        .clone();
+    container.get_definition(&id(&first)).unwrap()
+}
+
+fn keys(array: &PhpArray) -> Vec<String> {
+    array
+        .keys()
+        .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
+        .collect()
+}
+
+fn closure(reference: Reference) -> Value {
+    ServiceClosureArgument::new(Value::from(reference)).to_value()
+}
+
+fn assert_equals(expected: &PhpArray, actual: &Value) {
+    assert!(
+        phpunit_equals(&Value::Array(expected.clone()), actual),
+        "{expected:?} != {actual:?}"
+    );
+}
+
+#[test]
+fn testInvalidClass() {
+    let mut container = container();
+    tagged(&mut container, "foo", "NotFound");
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Class \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\NotFound\" used for service \"foo\" cannot be found.",
+    );
+}
+
+fn tag_with(container: &mut ContainerBuilder, attributes: PhpArray) {
+    container
+        .register("foo", Some(&c("RegisterTestController")))
+        .unwrap()
+        .add_tag("controller.service_arguments", attributes);
+}
+
+#[test]
+fn testNoAction() {
+    let mut container = container();
+    tag_with(&mut container, php_array!["argument" => "bar"]);
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Missing \"action\" attribute on tag \"controller.service_arguments\" {\"argument\":\"bar\"} for service \"foo\".",
+    );
+}
+
+#[test]
+fn testNoArgument() {
+    let mut container = container();
+    tag_with(&mut container, php_array!["action" => "fooAction"]);
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Missing \"argument\" attribute on tag \"controller.service_arguments\" {\"action\":\"fooAction\"} for service \"foo\".",
+    );
+}
+
+#[test]
+fn testNoService() {
+    let mut container = container();
+    tag_with(
+        &mut container,
+        php_array!["action" => "fooAction", "argument" => "bar"],
+    );
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Missing \"id\" attribute on tag \"controller.service_arguments\" {\"action\":\"fooAction\",\"argument\":\"bar\"} for service \"foo\".",
+    );
+}
+
+#[test]
+fn testInvalidMethod() {
+    let mut container = container();
+    tag_with(
+        &mut container,
+        php_array!["action" => "barAction", "argument" => "bar", "id" => "bar_service"],
+    );
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Invalid \"action\" attribute on tag \"controller.service_arguments\" for service \"foo\": no public \"barAction()\" method found on class \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\RegisterTestController\".",
+    );
+}
+
+#[test]
+fn testInvalidArgument() {
+    let mut container = container();
+    tag_with(
+        &mut container,
+        php_array!["action" => "fooAction", "argument" => "baz", "id" => "bar"],
+    );
+
+    assert_error(
+        process(&mut container),
+        &ErrorKind::InvalidArgument,
+        "Invalid \"controller.service_arguments\" tag for service \"foo\": method \"fooAction()\" has no \"baz\" argument on class \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\RegisterTestController\".",
+    );
+}
+
+#[test]
+fn testAllActions() {
+    let mut container = container();
+    tagged(&mut container, "foo", "RegisterTestController");
+
+    process(&mut container).unwrap();
+
+    let locator = controllers(&container);
+    assert_eq!(vec!["foo::fooAction"], keys(&locator));
+    assert!(
+        ServiceClosureArgument::from_value(locator.get(&Key::from("foo::fooAction")).unwrap())
+            .is_some()
+    );
+
+    let locator = action_locator(&container, "foo::fooAction");
+
+    assert_eq!(
+        Some("Symfony\\Component\\DependencyInjection\\ServiceLocator".to_string()),
+        locator.class()
+    );
+    assert!(!locator.is_public());
+
+    let dummy = c("ControllerDummy");
+    let expected = php_array![
+        "bar" => closure(Reference::typed(
+            dummy.as_str(),
+            dummy.as_str(),
+            InvalidBehavior::RuntimeException,
+            Some("bar".to_string()),
+            PhpArray::new(),
+        )),
+    ];
+    assert_equals(&expected, &locator.argument(0).unwrap());
+}
+
+#[test]
+fn testExplicitArgument() {
+    let mut container = container();
+    let foo = container
+        .register("foo", Some(&c("RegisterTestController")))
+        .unwrap();
+    foo.add_tag(
+        "controller.service_arguments",
+        php_array!["action" => "fooAction", "argument" => "bar", "id" => "bar"],
+    );
+    // should be ignored, the first wins
+    foo.add_tag(
+        "controller.service_arguments",
+        php_array!["action" => "fooAction", "argument" => "bar", "id" => "baz"],
+    );
+
+    process(&mut container).unwrap();
+
+    let locator = action_locator(&container, "foo::fooAction");
+    let expected = php_array![
+        "bar" => closure(Reference::typed(
+            "bar",
+            c("ControllerDummy"),
+            InvalidBehavior::RuntimeException,
+            None,
+            PhpArray::new(),
+        )),
+    ];
+    assert_equals(&expected, &locator.argument(0).unwrap());
+}
+
+#[test]
+fn testOptionalArgument() {
+    let mut container = container();
+    tag_with(
+        &mut container,
+        php_array!["action" => "fooAction", "argument" => "bar", "id" => "?bar"],
+    );
+
+    process(&mut container).unwrap();
+
+    let locator = action_locator(&container, "foo::fooAction");
+    let expected = php_array![
+        "bar" => closure(Reference::typed(
+            "bar",
+            c("ControllerDummy"),
+            InvalidBehavior::Ignore,
+            None,
+            PhpArray::new(),
+        )),
+    ];
+    assert_equals(&expected, &locator.argument(0).unwrap());
+}
+
+#[test]
+fn testSkipSetContainer() {
+    let mut container = container();
+    tagged(
+        &mut container,
+        "foo",
+        "ContainerAwareRegisterTestController",
+    );
+
+    process(&mut container).unwrap();
+
+    assert_eq!(vec!["foo::fooAction"], keys(&controllers(&container)));
+}
+
+/// The errored service the `nonExistent` argument of `foo::fooAction`
+/// points to, fetched: `$container->get($error)`.
+fn get_errored(container: &mut ContainerBuilder) -> Result<Option<Value>> {
+    let error = id(&container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .argument(0)
+        .unwrap());
+    let error = container
+        .get_definition(&error)
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    let error = id(&closure_value(
+        error
+            .as_array()
+            .unwrap()
+            .get(&Key::from("foo::fooAction"))
+            .unwrap(),
+    ));
+    let error = container
+        .get_definition(&error)
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    let error = id(&closure_value(
+        error
+            .as_array()
+            .unwrap()
+            .get(&Key::from("nonExistent"))
+            .unwrap(),
+    ));
+
+    container.get(&error, InvalidBehavior::Exception)
+}
+
+#[test]
+fn testExceptionOnNonExistentTypeHint() {
+    let mut container = container();
+    tagged(&mut container, "foo", "NonExistentClassController");
+
+    process(&mut container).unwrap();
+
+    let e = get_errored(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::Runtime), "{e:?}");
+    assert!(
+        e.message().contains("Cannot determine controller argument for \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\NonExistentClassController::fooAction()\": the $nonExistent argument is type-hinted with the non-existent class or interface: \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\NonExistentClass\". Did you forget to add a use statement?"),
+        "{}",
+        e.message()
+    );
+}
+
+#[test]
+fn testExceptionOnNonExistentTypeHintDifferentNamespace() {
+    let mut container = container();
+    tagged(
+        &mut container,
+        "foo",
+        "NonExistentClassDifferentNamespaceController",
+    );
+
+    process(&mut container).unwrap();
+
+    let e = get_errored(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::Runtime), "{e:?}");
+    assert!(
+        e.message().contains("Cannot determine controller argument for \"Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\NonExistentClassDifferentNamespaceController::fooAction()\": the $nonExistent argument is type-hinted with the non-existent class or interface: \"Acme\\NonExistentClass\"."),
+        "{}",
+        e.message()
+    );
+    assert!(!e.message().contains("Did you forget"), "{}", e.message());
+}
+
+#[test]
+fn testNoExceptionOnNonExistentTypeHintOptionalArg() {
+    let mut container = container();
+    tagged(&mut container, "foo", "NonExistentClassOptionalController");
+
+    process(&mut container).unwrap();
+
+    let mut keys = keys(&controllers(&container));
+    keys.sort();
+    assert_eq!(vec!["foo::barAction", "foo::fooAction"], keys);
+}
+
+#[test]
+fn testArgumentWithNoTypeHintIsOk() {
+    let mut container = container();
+    tagged(&mut container, "foo", "ArgumentWithoutTypeController");
+
+    process(&mut container).unwrap();
+
+    assert_eq!(Vec::<String>::new(), keys(&controllers(&container)));
+}
+
+#[test]
+fn testControllersAreMadePublic() {
+    let mut container = container();
+    tagged(&mut container, "foo", "ArgumentWithoutTypeController");
+
+    process(&mut container).unwrap();
+
+    assert!(container.get_definition("foo").unwrap().is_public());
+}
+
+#[test]
+fn testControllersAreMadeNonLazy() {
+    let mut container = container();
+    container
+        .register("foo", Some(DUMMY_CONTROLLER))
+        .unwrap()
+        .add_tag("controller.service_arguments", PhpArray::new())
+        .set_lazy(true);
+
+    process(&mut container).unwrap();
+
+    assert!(!container.get_definition("foo").unwrap().is_lazy());
+}
+
+#[test]
+fn testBindings() {
+    // provideBindings
+    for binding_name in [
+        format!("{}$bar", c("ControllerDummy")),
+        c("ControllerDummy"),
+        "$bar".to_string(),
+    ] {
+        let mut container = container();
+        let foo = tagged(&mut container, "foo", "RegisterTestController");
+        foo.set_bindings(&php_array![binding_name.as_str() => Value::from(Reference::new("foo"))]);
+
+        process(&mut container).unwrap();
+
+        let locator = action_locator(&container, "foo::fooAction");
+        let expected = php_array!["bar" => closure(Reference::new("foo"))];
+        assert_equals(&expected, &locator.argument(0).unwrap());
+    }
+}
+
+#[test]
+fn testBindingsOnChildDefinitions() {
+    let mut container = container();
+    container
+        .register("parent", Some(&c("ArgumentWithoutTypeController")))
+        .unwrap();
+
+    let child = Definition::child("parent");
+    child.set_bindings(&php_array!["$someArg" => Value::from(Reference::new("parent"))]);
+    child.add_tag("controller.service_arguments", PhpArray::new());
+    container.set_definition("child", child).unwrap();
+
+    process(&mut container).unwrap();
+
+    let locator = controllers(&container);
+    assert!(
+        ServiceClosureArgument::from_value(locator.get(&Key::from("child::fooAction")).unwrap())
+            .is_some()
+    );
+
+    let locator = action_locator(&container, "child::fooAction")
+        .argument(0)
+        .unwrap();
+    let some_arg = locator
+        .as_array()
+        .unwrap()
+        .get(&Key::from("someArg"))
+        .unwrap()
+        .clone();
+    assert!(ServiceClosureArgument::from_value(&some_arg).is_some());
+    assert!(phpunit_equals(
+        &Value::from(Reference::new("parent")),
+        &closure_value(&some_arg)
+    ));
+}
+
+#[test]
+fn testNotTaggedControllerServiceReceivesLocatorArgument() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(registry());
+    container
+        .register("argument_resolver.not_tagged_controller", None)
+        .unwrap()
+        .add_argument(Value::Array(PhpArray::new()));
+
+    process(&mut container).unwrap();
+
+    let locator_argument = container
+        .get_definition("argument_resolver.not_tagged_controller")
+        .unwrap()
+        .argument(0)
+        .unwrap();
+
+    assert!(Reference::from_value(&locator_argument).is_some());
+}
+
+#[test]
+fn testAlias() {
+    let mut container = container();
+    tagged(&mut container, "foo", "RegisterTestController");
+
+    container
+        .set_alias(&c("RegisterTestController"), "foo")
+        .unwrap()
+        .set_public(true);
+
+    process(&mut container).unwrap();
+
+    let mut keys = keys(&controllers(&container));
+    keys.sort();
+    let mut expected = vec![
+        format!("{}::fooAction", c("RegisterTestController")),
+        "foo::fooAction".to_string(),
+    ];
+    expected.sort();
+    assert_eq!(expected, keys);
+}
+
+#[test]
+fn testEnumArgumentIsIgnored() {
+    let mut container = container();
+    tagged(
+        &mut container,
+        "foo",
+        "NonNullableEnumArgumentWithDefaultController",
+    );
+
+    process(&mut container).unwrap();
+
+    assert!(
+        keys(&controllers(&container)).is_empty(),
+        "enum typed argument is ignored"
+    );
+}
+
+#[test]
+fn testBindWithTarget() {
+    let mut container = container();
+    let dummy = c("ControllerDummy");
+    container.register(&dummy, Some("bar")).unwrap();
+    container
+        .register(&format!("{dummy} $imageStorage"), Some("baz"))
+        .unwrap();
+
+    let foo = tagged(&mut container, "foo", "WithTarget");
+    foo.set_bindings(
+        &php_array!["string $someApiKey" => Value::from(Reference::new("the_api_key"))],
+    );
+
+    process(&mut container).unwrap();
+
+    let locator = action_locator(&container, "foo::fooAction");
+    let target = new_autowire_attribute(&AttributeMetadata {
+        class: TARGET.to_string(),
+        arguments: php_array!["image.storage"],
+    })
+    .unwrap();
+    let expected = php_array![
+        "apiKey" => closure(Reference::new("the_api_key")),
+        "service1" => closure(Reference::typed(
+            dummy.as_str(),
+            dummy.as_str(),
+            InvalidBehavior::RuntimeException,
+            Some("imageStorage".to_string()),
+            PhpArray::list([target]),
+        )),
+        "service2" => closure(Reference::typed(
+            dummy.as_str(),
+            dummy.as_str(),
+            InvalidBehavior::RuntimeException,
+            Some("service2".to_string()),
+            PhpArray::new(),
+        )),
+    ];
+    assert_equals(&expected, &locator.argument(0).unwrap());
+}
+
+#[test]
+fn testTargetAttributeUsesShortNameForControllerArguments() {
+    let mut container = container();
+    let interface = c("DummyLimiterFactoryInterface");
+    container
+        .register(
+            "limiter.anonymous_action",
+            Some(&c("DummyRateLimiterFactory")),
+        )
+        .unwrap();
+    container
+        .register_alias_for_argument(
+            "limiter.anonymous_action",
+            &interface,
+            Some("anonymous_action.limiter"),
+            Some("anonymous_action"),
+        )
+        .unwrap();
+
+    tagged(&mut container, "foo", "WithTargetShortName");
+
+    process(&mut container).unwrap();
+
+    let locator = action_locator(&container, "foo::fooAction")
+        .argument(0)
+        .unwrap();
+    let argument = closure_value(
+        locator
+            .as_array()
+            .unwrap()
+            .get(&Key::from("limiterFactory"))
+            .unwrap(),
+    );
+    let argument = Reference::from_value(&argument).unwrap();
+    assert!(argument.is_typed());
+    assert_eq!(Some(interface.as_str()), argument.type_());
+    assert_eq!(Some("anonymous_action"), argument.name());
+    let target = new_autowire_attribute(&AttributeMetadata {
+        class: TARGET.to_string(),
+        arguments: php_array!["anonymous_action"],
+    })
+    .unwrap();
+    assert!(phpunit_equals(
+        &Value::Array(PhpArray::list([target])),
+        &Value::Array(argument.attributes().cloned().unwrap_or_default())
+    ));
+}
+
+#[test]
+fn testResponseArgumentIsIgnored() {
+    let mut container = container();
+    tagged(&mut container, "foo", "WithResponseArgument");
+
+    process(&mut container).unwrap();
+
+    assert!(
+        keys(&controllers(&container)).is_empty(),
+        "Response typed argument is ignored"
+    );
+}
+
+#[test]
+fn testAutowireAttributeInvalidReference() {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    tagged(
+        &mut container,
+        "foo",
+        "WithAutowireAttributeInvalidReference",
+    );
+
+    process(&mut container).unwrap();
+
+    let locator_id = id(&container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .argument(0)
+        .unwrap());
+    container
+        .get_definition(&locator_id)
+        .unwrap()
+        .set_public(true);
+
+    let e = container.compile(false).unwrap_err();
+    assert!(e.is(&ErrorKind::ServiceNotFound), "{e:?}");
+}
+
+#[test]
+fn testTaggedControllersAreRegisteredInControllerResolver() {
+    let mut container = container();
+    let controller_resolver = container.register("controller_resolver", None).unwrap();
+
+    tagged(&mut container, "foo", "RegisterTestController");
+
+    // duplicates should be removed
+    tagged(&mut container, "bar", "RegisterTestController");
+
+    // services with no tag should be ignored
+    container
+        .register("baz", Some(&c("ControllerDummy")))
+        .unwrap();
+
+    process(&mut container).unwrap();
+
+    let expected = php_array![php_array![
+        "allowControllers",
+        php_array![php_array![c("RegisterTestController")]],
+    ]];
+    assert_eq!(expected, controller_resolver.method_calls());
+}

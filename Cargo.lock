@@ -1532,8 +1532,11 @@ dependencies = [
  "psr-cache",
  "psr-log",
  "serde_json",
+ "symfony-cache",
  "symfony-cache-contracts",
  "symfony-clock",
+ "symfony-dependency-injection",
+ "twox-hash",
 ]
 
 [[package]]
@@ -1688,6 +1691,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
+ "symfony-cache",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-filesystem",
@@ -1793,6 +1797,7 @@ dependencies = [
  "psr-log",
  "serde_json",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-http-foundation",
  "symfony-routing",
 ]
