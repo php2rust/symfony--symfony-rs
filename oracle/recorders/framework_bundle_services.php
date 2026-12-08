@@ -24,6 +24,7 @@ require '/demo/vendor/autoload.php';
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Alias;
 use Symfony\Component\DependencyInjection\Argument\AbstractArgument;
+use Symfony\Component\DependencyInjection\Argument\BoundArgument;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
@@ -48,6 +49,12 @@ $value = static function (mixed $v) use (&$value, &$definition): mixed {
     }
     if ($v instanceof Parameter) {
         return ['param', (string) $v];
+    }
+    if ($v instanceof BoundArgument) {
+        // Its identifier counts every BoundArgument made: left out.
+        [$bound, , $used, $type, $file] = $v->getValues();
+
+        return ['bound', $value($bound), $used, $type, $file];
     }
     if ($v instanceof AbstractArgument) {
         return ['abstract', $v->getText()];
@@ -108,6 +115,7 @@ $definition = static function (Definition $d, ?string $id) use ($value): array {
         'decorated' => $d->getDecoratedService(),
         'errors' => $d->getErrors(),
         'changes' => $value($d->getChanges()),
+        'bindings' => $value($d->getBindings()),
     ];
 };
 

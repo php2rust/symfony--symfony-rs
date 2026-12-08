@@ -9,7 +9,8 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use serde_json::{Value as Json, json};
 use symfony_dependency_injection::argument::{
-    AbstractArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+    AbstractArgument, BoundArgument, IteratorArgument, ServiceClosureArgument,
+    ServiceLocatorArgument,
 };
 use symfony_dependency_injection::reference::{Parameter, Reference};
 use symfony_dependency_injection::{Definition, Deprecation};
@@ -31,6 +32,12 @@ pub fn value(v: &Value) -> Json {
     }
     if let Some(parameter) = Parameter::from_value(v) {
         return json!(["param", parameter.to_string()]);
+    }
+    if let Some(bound) = BoundArgument::from_value(v) {
+        // [$value, $identifier, $used, $type, $file]: the identifier left out.
+        let values: Vec<Value> = bound.values().values().cloned().collect();
+        let at = |i: usize| values.get(i).map_or(Json::Null, value);
+        return json!(["bound", at(0), at(2), at(3), at(4)]);
     }
     if let Some(argument) = AbstractArgument::from_value(v) {
         return json!(["abstract", argument.text()]);
@@ -123,6 +130,7 @@ pub fn dump_definition(d: &Definition, id: Option<&str>) -> Json {
         }),
         "errors": d.errors(),
         "changes": array(&changes),
+        "bindings": array(&d.bindings()),
     })
 }
 
