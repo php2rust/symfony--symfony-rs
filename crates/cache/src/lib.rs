@@ -14,6 +14,8 @@
 pub mod adapter;
 pub mod array_adapter;
 pub mod cache_item;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod null_adapter;
 

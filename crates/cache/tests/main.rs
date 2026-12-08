@@ -11,6 +11,10 @@
 )]
 
 mod array_adapter;
+mod cache_collector_pass_test;
 mod cache_item;
+mod cache_pool_clearer_pass_test;
+mod cache_pool_pass_test;
+mod cache_pool_pruner_pass_test;
 mod null_adapter;
 mod php;
