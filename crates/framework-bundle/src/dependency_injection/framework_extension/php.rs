@@ -126,6 +126,23 @@ impl Classes {
         self.0.class(class).is_some()
     }
 
+    /// `method_exists($class, $method)`.
+    pub fn method_exists(&self, class: &str, method: &str) -> bool {
+        self.0
+            .class(class)
+            .is_some_and(|c| self.0.find_method(&c, method).is_some())
+    }
+
+    /// `$class::NAME`, when the class and its constant are known
+    /// (`\defined($class.'::NAME')`).
+    pub fn constant(&self, class: &str, name: &str) -> Option<Value> {
+        let class = self.0.class(class)?;
+        self.0
+            .constants(&class)
+            .into_iter()
+            .find_map(|(n, value)| (n == name).then_some(value))
+    }
+
     /// `property_exists($class, $property)`: the class or one of its
     /// parents declares it.
     pub fn property_exists(&self, class: &str, property: &str) -> bool {
