@@ -28,6 +28,8 @@ symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }
 
 [dev-dependencies]
+# The class metadata recorded from PHP (tests/kernel_recorded.rs).
+symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
 symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 # $_SERVER for the kernels of MicroKernelTraitTest.
