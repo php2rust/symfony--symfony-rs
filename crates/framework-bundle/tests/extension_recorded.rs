@@ -20,7 +20,7 @@ use php_value::vectors::decode;
 use php_value::{PhpArray, Value};
 use serde_json::{Value as Json, json};
 use symfony_dependency_injection::class_metadata::{
-    ClassKind, ClassMetadata, ClassRegistry, PropertyMetadata,
+    ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
@@ -54,6 +54,7 @@ const FIXTURES: &[&str] = &[
     "project/mapping/m.xml",
     "project/mapping/bad.txt",
     "project/mapping/dir/n.yaml",
+    "bundle/Resources/public/app.css",
 ];
 
 /// The temporary root, with forward slashes, its fixtures made; its real
@@ -129,6 +130,13 @@ fn classes() -> Arc<ClassRegistry> {
                 name: property.as_str().expect("property").to_owned(),
                 ..PropertyMetadata::default()
             });
+        }
+        for method in entry[5].as_array().expect("methods") {
+            class = class.with_method(MethodMetadata::public(method.as_str().expect("method")));
+        }
+        for constant in entry[6].as_array().expect("constants") {
+            let name = constant[0].as_str().expect("constant name");
+            class = class.with_constant(name, decode(&constant[1]).expect("constant value"));
         }
         registry.add_class(class);
     }

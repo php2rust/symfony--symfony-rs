@@ -13,12 +13,16 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
+mod asset_mapper;
 mod autoconfiguration;
 mod cache;
 mod components;
 mod debug;
 mod form;
+mod html_sanitizer;
 mod http;
+mod http_client;
+mod mailer;
 mod php;
 mod profiler;
 mod router;
@@ -59,6 +63,7 @@ const EXPRESSION_LANGUAGE: &str = "Symfony\\Component\\ExpressionLanguage\\Expre
 const SERIALIZER: &str = "Symfony\\Component\\Serializer\\Serializer";
 const FORM: &str = "Symfony\\Component\\Form\\Form";
 const FULL_STACK: &str = "Symfony\\Bundle\\FullStack";
+const MAILER_TEST_COMMAND: &str = "Symfony\\Component\\Mailer\\Command\\MailerTestCommand";
 
 /// `class FrameworkExtension extends Extension`.
 #[derive(Debug)]
@@ -395,20 +400,31 @@ impl FrameworkExtension {
                 ));
             }
 
-            self.read_config_enabled("assets", &ctx, at(config, "assets"))?;
-            self.read_config_enabled("http_client", &ctx, at(config, "http_client"))?;
-            return Err(not_ported("asset_mapper"));
+            let assets = self.read_config_enabled("assets", &ctx, at(config, "assets"))?;
+            let http_client =
+                self.read_config_enabled("http_client", &ctx, at(config, "http_client"))?;
+            asset_mapper::register_asset_mapper_configuration(
+                &array_of(config, "asset_mapper"),
+                &ctx,
+                assets,
+                http_client,
+            )?;
+        } else {
+            ctx.c().remove_definition("cache.asset_mapper");
         }
-        ctx.c().remove_definition("cache.asset_mapper");
 
         if self.read_config_enabled("http_client", &ctx, at(config, "http_client"))? {
             self.read_config_enabled("rate_limiter", &ctx, at(config, "rate_limiter"))?; // makes sure that isInitializedConfigEnabled() will work
-            return Err(not_ported("http_client"));
+            self.register_http_client_configuration(&array_of(config, "http_client"), &ctx)?;
         }
 
         if self.read_config_enabled("mailer", &ctx, at(config, "mailer"))? {
-            self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
-            return Err(not_ported("mailer"));
+            let webhook = self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
+            mailer::register_mailer_configuration(&array_of(config, "mailer"), &ctx, webhook)?;
+
+            if !Self::has_console(&ctx) || !classes.class_exists(MAILER_TEST_COMMAND) {
+                ctx.c().remove_definition("console.command.mailer_test");
+            }
         }
 
         let property_info_enabled =
@@ -728,7 +744,10 @@ impl FrameworkExtension {
                 ));
             }
 
-            return Err(not_ported("html_sanitizer"));
+            html_sanitizer::register_html_sanitizer_configuration(
+                &array_of(config, "html_sanitizer"),
+                &ctx,
+            )?;
         }
 
         autoconfiguration::register(&ctx)?;
