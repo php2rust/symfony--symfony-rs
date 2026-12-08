@@ -10,6 +10,7 @@ members = [
     "crates/console",
     "crates/console-dependency-injection",
     "crates/framework-bundle",
+    "crates/twig-bundle",
     "crates/deprecation-contracts",
     "crates/yaml",
     "crates/dotenv",

@@ -1,0 +1,26 @@
+[package]
+name = "symfony-twig-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/twig-bundle (its service files so far)"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-finder = { path = "../finder" }
+php-value = { workspace = true }
+
+[dev-dependencies]
+symfony-config = { path = "../config" }
+# Reading the oracle's vectors (tests/data/services.json).
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
