@@ -41,7 +41,7 @@ pub use add_behavior_describing_tags_pass::AddBehaviorDescribingTagsPass;
 pub use attribute_autoconfiguration_pass::AttributeAutoconfigurationPass;
 pub use auto_alias_service_pass::AutoAliasServicePass;
 pub use autowire_as_decorator_pass::AutowireAsDecoratorPass;
-pub use autowire_required_methods_pass::AutowireRequiredMethodsPass;
+pub use autowire_required_methods_pass::{AutowireRequiredMethodsPass, class_methods};
 pub use autowire_required_properties_pass::{
     AUTOWIRE, AutowireRequiredPropertiesPass, TARGET, new_attribute_instance,
 };
