@@ -31,9 +31,11 @@ ini_set('display_errors', 'stderr');
 error_reporting(E_ALL);
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
+require __DIR__.'/lib/extra_packages.php';
 
 use Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension;
 use Symfony\Component\DependencyInjection\Argument\AbstractArgument;
+use Symfony\Component\DependencyInjection\Argument\BoundArgument;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
@@ -67,6 +69,11 @@ foreach ([
     'project/mapping/bad.txt',
     'project/mapping/dir/n.yaml',
     'bundle/Resources/public/app.css',
+    'bundle/Resources/config/serialization.xml',
+    'bundle/Resources/config/serialization.yml',
+    'bundle/Resources/config/serialization/s.yaml',
+    'bundle/Resources/config/serialization/t.xml',
+    'project/config/serializer/p.yml',
 ] as $file) {
     @mkdir(dirname("$root/$file"), 0777, true);
     touch("$root/$file");
@@ -244,6 +251,12 @@ $value = static function (mixed $v) use (&$value, &$definition): mixed {
     if ($v instanceof Parameter) {
         return ['param', (string) $v];
     }
+    if ($v instanceof BoundArgument) {
+        // Its identifier counts every BoundArgument made: left out.
+        [$bound, , $used, $type, $file] = $v->getValues();
+
+        return ['bound', $value($bound), $used, $type, $file];
+    }
     if ($v instanceof AbstractArgument) {
         return ['abstract', $v->getText()];
     }
@@ -303,6 +316,7 @@ $definition = static function (Definition $d, ?string $id) use ($value): array {
         'decorated' => $d->getDecoratedService(),
         'errors' => $d->getErrors(),
         'changes' => $value($d->getChanges()),
+        'bindings' => $value($d->getBindings()),
     ];
 };
 
@@ -360,6 +374,17 @@ $base = [
     'form' => false,
     'validation' => false,
     'html_sanitizer' => false,
+    'serializer' => false,
+    'json_streamer' => false,
+    'lock' => false,
+    'semaphore' => false,
+    'rate_limiter' => false,
+    'messenger' => false,
+    'scheduler' => false,
+    'workflows' => false,
+    'notifier' => false,
+    'webhook' => false,
+    'remote_event' => false,
 ];
 $cases = [];
 $baseDump = null;
@@ -473,7 +498,6 @@ $case('misc', false, ['set_locale_from_accept_language' => true, 'set_content_la
 $case('no secret', false, ['secret' => null]);
 $case('uid not installed', false, ['uid' => true]);
 $case('web link not installed', false, ['web_link' => true]);
-$case('workflows not installed', false, ['workflows' => true]);
 $case('validation', false, ['validation' => true]);
 $case('validation debug', true, ['validation' => true]);
 $case('validation options', false, ['validation' => [
@@ -575,6 +599,59 @@ $case('asset mapper options', true, ['http_client' => true, 'assets' => false, '
     'importmap_polyfill' => false,
 ]]);
 $case('asset mapper server', true, ['asset_mapper' => ['enabled' => true, 'server' => true, 'extensions' => ['.wasm' => 'application/wasm']]]);
+
+$case('serializer', false, ['serializer' => true]);
+$case('serializer debug with attributes', true, ['serializer' => ['enabled' => true, 'enable_attributes' => true]]);
+$case('serializer debug without attributes', true, ['serializer' => ['enabled' => true, 'enable_attributes' => false]]);
+$case('serializer options', false, ['serializer' => [
+    'enabled' => true,
+    'name_converter' => 'my.name_converter',
+    'circular_reference_handler' => 'my.circular',
+    'max_depth_handler' => 'my.max_depth',
+    'default_context' => ['enable_max_depth' => true],
+    'named_serializers' => ['api' => ['name_converter' => 'other', 'default_context' => ['a' => 1]]],
+    'mapping' => ['paths' => ["$root/project/mapping/m.xml", "$root/project/mapping/dir"]],
+]]);
+$case('serializer bad mapping', false, ['serializer' => ['enabled' => true, 'mapping' => ['paths' => ["$root/project/mapping/bad.txt"]]]]);
+$case('serializer without property access and translator', false, ['serializer' => true, 'property_access' => false, 'translator' => false]);
+$case('json streamer', false, ['json_streamer' => true]);
+$case('json streamer without type info', false, ['json_streamer' => true, 'type_info' => false]);
+$case('lock', false, ['lock' => true]);
+$case('lock resources', false, ['lock' => ['enabled' => true, 'resources' => [
+    'default' => ['flock', 'semaphore'],
+    'redis' => ['redis://localhost', '%env(LOCK_DSN)%'],
+    'service' => ['my.store'],
+    'memory' => ['in-memory'],
+]]]);
+$case('semaphore', false, ['lock' => true, 'semaphore' => ['enabled' => true, 'resources' => [
+    'default' => 'redis://localhost',
+    'service' => 'my.store',
+    'locked' => 'lock://',
+    'named' => 'lock://other',
+    'env' => '%env(SEMAPHORE_DSN)%',
+    'after' => 'my.other.store',
+]]]);
+$case('semaphore dsn', false, ['lock' => ['enabled' => true, 'resources' => ['default' => 'flock', 'other' => 'semaphore']], 'semaphore' => ['enabled' => true, 'resources' => 'redis://localhost']]);
+$case('rate limiter', false, ['lock' => true, 'rate_limiter' => ['enabled' => true, 'limiters' => [
+    'api' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 minute'],
+    'nolock' => ['policy' => 'sliding_window', 'limit' => 5, 'interval' => '1 hour', 'lock_factory' => null, 'storage_service' => 'my.storage'],
+    'auto' => ['policy' => 'token_bucket', 'limit' => 5, 'rate' => ['interval' => '1 second', 'amount' => 2], 'lock_factory' => 'auto', 'cache_pool' => 'my.pool'],
+    'both' => ['policy' => 'compound', 'limiters' => ['api', 'nolock']],
+]]]);
+$case('rate limiter auto without lock', false, ['rate_limiter' => ['enabled' => true, 'limiters' => [
+    'auto' => ['policy' => 'no_limit', 'lock_factory' => 'auto'],
+]]]);
+$case('rate limiter without lock', false, ['rate_limiter' => ['enabled' => true, 'limiters' => ['a' => ['policy' => 'no_limit']]]]);
+$case('rate limiter compound unknown', false, ['rate_limiter' => ['enabled' => true, 'limiters' => [
+    'a' => ['policy' => 'no_limit', 'lock_factory' => null],
+    'c' => ['policy' => 'compound', 'limiters' => ['a', 'b']],
+]]]);
+$case('rate limiter compound empty', false, ['rate_limiter' => ['enabled' => true, 'limiters' => [
+    'c' => ['policy' => 'compound'],
+]]]);
+$case('http client rate limiter', false, ['lock' => true, 'rate_limiter' => ['enabled' => true, 'limiters' => [
+    'api' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 minute'],
+]], 'http_client' => ['enabled' => true, 'default_options' => ['rate_limiter' => 'api'], 'scoped_clients' => ['s' => ['base_uri' => 'https://s.example.com', 'rate_limiter' => 'api']]]]);
 
 $json = json_encode([
     'classes' => $classes,
