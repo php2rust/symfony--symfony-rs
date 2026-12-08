@@ -238,7 +238,7 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 3, 2026 (test methods, not a compatibility
+Manifest snapshot, December 8, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
@@ -247,7 +247,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/asset | 34 | 0 | 0 | 34 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
-| symfony/cache | 1,080 | 0 | 0 | 1,080 |
+| symfony/cache | 1,080 | 59 | 6 | 1,015 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 309 | 2 | 23 |
 | symfony/console | 1,152 | 349 | 11 | 792 |
@@ -265,13 +265,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 27 | 0 | 130 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 0 | 0 | 2,734 |
-| symfony/framework-bundle | 1,089 | 8 | 1 | 1,080 |
+| symfony/framework-bundle | 1,089 | 43 | 1 | 1,045 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 0 | 0 | 941 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
-| symfony/http-kernel | 1,045 | 266 | 9 | 770 |
-| symfony/intl | 209 | 0 | 0 | 209 |
+| symfony/http-kernel | 1,045 | 308 | 9 | 728 |
+| symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
 | symfony/monolog-bridge | 75 | 0 | 0 | 75 |
@@ -280,7 +280,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 0 | 0 | 227 |
 | symfony/property-info | 143 | 0 | 0 | 143 |
-| symfony/routing | 896 | 372 | 1 | 523 |
+| symfony/routing | 896 | 373 | 1 | 522 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
 | symfony/security-core | 158 | 0 | 0 | 158 |
@@ -299,7 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **4,721** | **61** | **16,624** |
+| **Total** | **21,406** | **5,083** | **93** | **16,230** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each

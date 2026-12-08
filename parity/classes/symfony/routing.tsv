@@ -5,7 +5,7 @@ Attribute/Route.php	Route	45	pending
 CompiledRoute.php	CompiledRoute	77	ported	crates/routing/src/compiled_route.rs
 DependencyInjection/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	17	pending	
 DependencyInjection/RoutingControllerPass.php	RoutingControllerPass	21	pending	
-DependencyInjection/RoutingResolverPass.php	RoutingResolverPass	19	pending	
+DependencyInjection/RoutingResolverPass.php	RoutingResolverPass	19	ported	crates/routing/src/dependency_injection/routing_resolver_pass.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/routing/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/routing/src/exception.rs
 Exception/InvalidParameterException.php	InvalidParameterException	4	ported	crates/routing/src/exception.rs

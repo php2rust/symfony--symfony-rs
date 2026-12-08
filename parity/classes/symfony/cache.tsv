@@ -25,10 +25,10 @@ Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	pending
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	pending	
 CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
 DataCollector/CacheDataCollector.php	CacheDataCollector	138	pending	
-DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	pending	
-DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	pending	
-DependencyInjection/CachePoolPass.php	CachePoolPass	242	pending	
-DependencyInjection/CachePoolPrunerPass.php	CachePoolPrunerPass	22	pending	
+DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
+DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	ported	crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs
+DependencyInjection/CachePoolPass.php	CachePoolPass	242	ported	crates/cache/src/dependency_injection/cache_pool_pass.rs
+DependencyInjection/CachePoolPrunerPass.php	CachePoolPrunerPass	22	ported	crates/cache/src/dependency_injection/cache_pool_pruner_pass.rs
 Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallException	12	ported	crates/cache/src/exception.rs
 Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	ported	crates/cache/src/exception.rs
