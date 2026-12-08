@@ -83,16 +83,16 @@ translator's directories) is asked of the container's class registry;
 |---|---|---|
 | `load()`: the core services and parameters (secret, locales, trusted proxies and hosts, error controller, test client), the request, assets, HTTP cache, ESI, SSI, fragments, translator (directory discovery, resource files, globals, pseudo-localization, providers), debug and error handler, router, property access, secrets, exception listener, type info, property info, cache pools, session, CSRF and profiler sections, the disabled paths of every other section, and the interfaces and attributes the container autoconfigures; upstream's errors | `DependencyInjection/FrameworkExtension.php` | 54 recorded containers |
 | `load()`'s form section (CSRF field, token id, the violation mapper when `ValidatorExtension::$violationMapper` exists) and validation section (mapping files from the bundles, `config/validator` and `mapping.paths`, attribute and static method mapping, the mapping cache, the not-compromised-password and email validators, property info auto-mapping); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 16 recorded containers |
+| `load()`'s HTTP client section (transport options, PSR-18 and HTTPlug adapters, URI templates, mock response factories, scoped clients with their scoping, caching, throttling and retry decorators), mailer section (transports, message bus, transport factories of the installed bridges, envelope, headers, DKIM and S/MIME, webhook request parsers), HTML sanitizer section (every sanitizer's config calls) and asset mapper section (paths with the bundles' public directories, excluded patterns as `Glob::toRegex()` gives them, the public directory from `composer.json`, dev server, precompression); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 16 recorded containers; `composer.json`'s `extra.public-dir` is not recorded |
 
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-extension`, `tests/data/extension.json`): the first is
 compared in full and in order, the others by what they change.
 
-Sections not ported yet: enabling `asset_mapper`, `http_client`,
-`mailer`, `serializer`, `json_streamer`, `lock`, `semaphore`,
-`rate_limiter`, `workflows`, `scheduler`,
-`messenger`, `notifier`, `webhook` or `html_sanitizer` (when its
-component is installed) is a `LogicException` saying so. Upstream's
+Sections not ported yet: enabling `serializer`, `json_streamer`,
+`lock`, `semaphore`, `rate_limiter`, `workflows`, `scheduler`,
+`messenger`, `notifier` or `webhook` (when its component is installed)
+is a `LogicException` saying so. Upstream's
 refusal of the `symfony/symfony` package (`InstalledVersions`) is not
 ported: the port has no Composer install to ask.
 
