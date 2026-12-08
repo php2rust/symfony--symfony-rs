@@ -36,6 +36,8 @@ base64 = "0.23.1"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 php-value = { workspace = true, features = ["vectors"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
+# matchesRegularExpression() in CacheWarmerAggregateTest.
+regex = "1.13.2"
 
 [lints]
 workspace = true

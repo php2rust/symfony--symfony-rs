@@ -177,6 +177,19 @@ impl<K: KernelSubclass> AbstractKernel<K> {
 
         let container = self.build_container()?;
         lock(&container).compile(false)?;
+        // `dumpContainer()`: the build time the dumped container is given.
+        let build_time = {
+            let builder = lock(&container);
+            if builder.has_parameter("kernel.container_build_time") {
+                php_value::ops::to_int(&builder.get_parameter("kernel.container_build_time")?)
+            } else {
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+            }
+        };
+        lock(&container).add_build_parameters(build_time);
+        lock(&container).set_shared(Arc::downgrade(&container));
 
         lock(&container).set("kernel", Some(self.to_value()?))?;
         let container: Arc<dyn ContainerInterface> = container;

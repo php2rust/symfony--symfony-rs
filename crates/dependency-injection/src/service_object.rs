@@ -295,7 +295,14 @@ pub fn call_method(value: &Value, name: &str, args: &[Value]) -> Result<Value> {
             return Ok(Value::Null);
         }
     }
-    Err(undefined_method(object.class(), name))
+    match object.call_method(name, args) {
+        Some(Ok(value)) => Ok(value),
+        Some(Err(thrown)) => Err(Error::new(
+            ErrorKind::Other(thrown.class),
+            thrown.message.to_string_lossy().into_owned(),
+        )),
+        None => Err(undefined_method(object.class(), name)),
+    }
 }
 
 /// `method_exists($value, $name)`.

@@ -1,8 +1,9 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Tests\Kernel\MicroKernelTraitTest.php:
-//! the tests that do not boot a kernel.
-//! Booting one warms the cache through `cache_warmer`, which creates
-//! services `ContainerBuilder` leaves to the emitted container; those
-//! tests are pending (`kernel_recorded.rs` compiles such a kernel).
+//! the tests that do not handle requests or run commands.
+//! A kernel boots on the compiled `ContainerBuilder`, with the classes of
+//! the recorded install (`kernel_recorded.rs`) and the run-time classes
+//! this port has; the tests that boot a debug kernel or handle requests
+//! are pending.
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
 
@@ -10,6 +11,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
+};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
@@ -77,6 +81,9 @@ fn parameters<K: MicroKernelSubclass>(kernel: &MicroAppKernel<K>) -> Result<PhpA
 struct ConcreteMicroKernel {
     cache_dir: String,
     bundles_file: Option<PhpArray>,
+    /// The classes of the recorded install and this kernel's, for the
+    /// tests that boot it.
+    classes: Option<Arc<ClassRegistry>>,
 }
 
 impl ConcreteMicroKernel {
@@ -84,8 +91,116 @@ impl ConcreteMicroKernel {
         Self {
             cache_dir: dir.0.clone(),
             bundles_file: None,
+            classes: None,
         }
     }
+
+    /// One to boot: the recorded install's classes, with this one's.
+    fn bootable(dir: &TempDir) -> Self {
+        Self {
+            classes: Some(Arc::new(bootable_classes(&[
+                concrete_micro_kernel_class(),
+                ClassMetadata::class(DANGER).with_parent("RuntimeException"),
+            ]))),
+            ..Self::new(dir)
+        }
+    }
+}
+
+/// The classes of the recorded framework-bundle install (its versions
+/// installed), the run-time classes the port has, and `fixtures`.
+fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
+    crate::kernel_recorded::install();
+    let mut classes = crate::kernel_recorded::classes();
+    symfony_dependency_injection::service_locator::register_classes(&mut classes);
+    symfony_http_kernel::cache_warmer::register_classes(&mut classes);
+    symfony_framework_bundle::cache_warmer::register_classes(&mut classes);
+    for fixture in fixtures {
+        classes.add_class(fixture.clone());
+    }
+    classes
+}
+
+const CONCRETE_MICRO_KERNEL: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\ConcreteMicroKernel";
+const DANGER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\Danger";
+
+fn method(
+    name: &str,
+    return_type: Option<&str>,
+    parameters: Vec<ParameterMetadata>,
+) -> MethodMetadata {
+    let method = MethodMetadata::public(name).with_parameters(parameters);
+    match return_type {
+        Some(type_) => method.with_return_type(type_),
+        None => method,
+    }
+}
+
+/// `class ConcreteMicroKernel extends Kernel implements
+/// EventSubscriberInterface { use MicroKernelTrait { getKernelParameters
+/// as public; } ... }`: its members, as reflection gives them.
+fn concrete_micro_kernel_class() -> ClassMetadata {
+    let mut class = ClassMetadata::class(CONCRETE_MICRO_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel")
+        .with_interfaces(&["Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"])
+        .with_method(method(
+            "onKernelException",
+            None,
+            vec![ParameterMetadata::new(
+                "event",
+                Some("Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent"),
+            )],
+        ))
+        .with_method(method("halloweenAction", None, vec![]))
+        .with_method(method("dangerousAction", None, vec![]))
+        .with_method(method("getCacheDir", Some("string"), vec![]))
+        .with_method(method("getLogDir", Some("string"), vec![]))
+        .with_method(method("getConfigDir", Some("string"), vec![]))
+        .with_method(method("__serialize", Some("array"), vec![]))
+        .with_method(method(
+            "__unserialize",
+            Some("void"),
+            vec![ParameterMetadata::new("data", Some("array"))],
+        ))
+        .with_method(
+            method(
+                "configureRoutes",
+                Some("void"),
+                vec![ParameterMetadata::new(
+                    "routes",
+                    Some("Symfony\\Component\\Routing\\Loader\\Configurator\\RoutingConfigurator"),
+                )],
+            )
+            .with_visibility(Visibility::Protected),
+        )
+        .with_method(
+            method(
+                "configureContainer",
+                Some("void"),
+                vec![
+                    ParameterMetadata::new(
+                        "c",
+                        Some("Symfony\\Component\\DependencyInjection\\ContainerBuilder"),
+                    ),
+                    ParameterMetadata::new(
+                        "loader",
+                        Some("Symfony\\Component\\Config\\Loader\\LoaderInterface"),
+                    ),
+                ],
+            )
+            .with_visibility(Visibility::Protected),
+        )
+        .with_method(
+            method("getSubscribedEvents", Some("array"), vec![])
+                .with_static(true)
+                .with_returns(Value::Array(php_array![
+                    "kernel.exception" => "onKernelException",
+                ])),
+        )
+        .with_method(method("getKernelParameters", Some("array"), vec![]));
+    class.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    class
 }
 
 impl MicroKernelSubclass for ConcreteMicroKernel {
@@ -144,6 +259,125 @@ impl MicroKernelSubclass for ConcreteMicroKernel {
         c.register("halloween", Some("stdClass"))?.set_public(true);
         Ok(())
     }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        self.classes.clone()
+    }
+}
+
+#[test]
+fn testSecretLoadedFromExtension() {
+    let dir = TempDir::new("sf_micro_kernel_secret");
+    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    kernel.boot().unwrap();
+
+    assert_eq!(
+        Value::from("$ecret"),
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("kernel.secret")
+            .unwrap()
+    );
+}
+
+const CUSTOM_CONFIG_DIR_KERNEL: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\CustomConfigDirKernel";
+
+/// `class CustomConfigDirKernel extends Kernel { use MicroKernelTrait;
+/// ... }`: its project directory, with `config1/config` as its
+/// configuration directory.
+struct CustomConfigDirKernel {
+    project_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for CustomConfigDirKernel {
+    fn class(&self) -> &'static str {
+        CUSTOM_CONFIG_DIR_KERNEL
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn get_cache_dir(&self, kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(format!(
+            "{}/var/cache/{}",
+            self.project_dir,
+            kernel.environment()
+        ))
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(format!("{}/var/log", self.project_dir)))
+    }
+
+    fn get_config_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(format!("{}/config1/config", self.project_dir))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    /// What `require` of the `bundles.php` the test writes returns.
+    fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
+        Some(php_array![FrameworkBundle::CLASS => php_array!["all" => true]])
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+#[test]
+fn testOverriddenConfigDirIsUsedToRegisterBundles() {
+    let project_dir = TempDir::new("sf_custom_config_dir_");
+    let config_dir = format!("{}/config1/config", project_dir.0);
+    std::fs::create_dir_all(format!("{config_dir}/packages")).unwrap();
+    std::fs::write(
+        format!("{config_dir}/bundles.php"),
+        "<?php\n\nreturn [\n    Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle::class => ['all' => true],\n];\n",
+    )
+    .unwrap();
+    std::fs::write(
+        format!("{config_dir}/packages/framework.yaml"),
+        "framework:\n    secret: $ecret\n    http_method_override: false\n    test: true\n",
+    )
+    .unwrap();
+
+    let mut class = ClassMetadata::class(CUSTOM_CONFIG_DIR_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel")
+        .with_method(method("getProjectDir", Some("string"), vec![]))
+        .with_method(method("getCacheDir", Some("string"), vec![]))
+        .with_method(method("getLogDir", Some("string"), vec![]))
+        .with_method(method("getConfigDir", Some("string"), vec![]));
+    class.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    let kernel = kernel(
+        "test",
+        CustomConfigDirKernel {
+            project_dir: project_dir.0.clone(),
+            classes: Arc::new(bootable_classes(&[class])),
+        },
+        &[],
+    );
+
+    kernel.boot().unwrap();
+
+    assert_eq!(
+        Value::from("$ecret"),
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("kernel.secret")
+            .unwrap()
+    );
 }
 
 #[test]

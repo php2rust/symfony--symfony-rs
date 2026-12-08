@@ -115,7 +115,7 @@ pub struct ServiceLocator {
     loading: ThreadStack,
     provided_types: OnceLock<Vec<(String, String)>>,
     external_id: Option<String>,
-    container: Option<Arc<Container>>,
+    container: Option<Arc<dyn LocatorContext>>,
     argument: Option<ArgumentData>,
 }
 
@@ -132,6 +132,115 @@ impl php_value::value::PhpObject for ServiceLocator {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        let text = |i: usize| {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+        };
+        let result = match name.to_ascii_lowercase().as_str() {
+            "get" => self.get(&text(0)),
+            "has" => Ok(Value::Bool(self.has(&text(0)))),
+            "withcontext" => {
+                let context = match arguments.get(1) {
+                    Some(Value::Object(object)) => object_context(object.clone()),
+                    other => {
+                        return Some(Err(php_value::value::Thrown::new(
+                            "TypeError",
+                            format!(
+                                "{}::withContext(): Argument #2 ($container) must be of type Symfony\\Component\\DependencyInjection\\Container, {} given",
+                                self.class_name(),
+                                other.map_or_else(|| "none".to_owned(), Value::debug_type)
+                            ),
+                            0,
+                        )));
+                    }
+                };
+                Ok(self.with_context_of(&text(0), context).into_value())
+            }
+            _ => return None,
+        };
+        Some(result.map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())))
+    }
+}
+
+/// What `withContext()`'s `$container` answers for a not-found message:
+/// `has()`, `getRemovedIds()` and `get()`.
+pub trait LocatorContext: Send + Sync {
+    fn has(&self, id: &str) -> bool;
+    fn is_removed_id(&self, id: &str) -> bool;
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>>;
+}
+
+impl LocatorContext for Container {
+    fn has(&self, id: &str) -> bool {
+        Self::has(self, id)
+    }
+
+    fn is_removed_id(&self, id: &str) -> bool {
+        Self::is_removed_id(self, id)
+    }
+
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        Self::get(self, id, invalid_behavior)
+    }
+}
+
+/// A container object (a run-time `Container`, or another object called
+/// by method name) as a locator's context.
+fn object_context(object: php_value::value::Object) -> Arc<dyn LocatorContext> {
+    let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+    match any.downcast::<Container>() {
+        Ok(container) => container,
+        Err(_) => Arc::new(ObjectContext(object)),
+    }
+}
+
+/// A container object called by method name.
+struct ObjectContext(php_value::value::Object);
+
+impl ObjectContext {
+    fn call(&self, method: &str, arguments: &[Value]) -> Result<Value> {
+        match self.0.call_method(method, arguments) {
+            Some(Ok(value)) => Ok(value),
+            Some(Err(thrown)) => Err(Error::new(
+                ErrorKind::Other(thrown.class),
+                thrown.message.to_string_lossy().into_owned(),
+            )),
+            None => Err(Error::new(
+                ErrorKind::Other("Error".to_owned()),
+                format!("Call to undefined method {}::{method}()", self.0.class()),
+            )),
+        }
+    }
+}
+
+impl LocatorContext for ObjectContext {
+    fn has(&self, id: &str) -> bool {
+        self.call("has", &[Value::from(id)])
+            .is_ok_and(|v| v.is_truthy())
+    }
+
+    fn is_removed_id(&self, id: &str) -> bool {
+        self.call("getRemovedIds", &[]).is_ok_and(|ids| {
+            ids.as_array()
+                .is_some_and(|ids| ids.get(&php_value::array::Key::from(id)).is_some())
+        })
+    }
+
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        self.call(
+            "get",
+            &[Value::from(id), Value::Int(invalid_behavior.as_int())],
+        )
+        .map(Some)
     }
 }
 
@@ -302,6 +411,12 @@ impl ServiceLocator {
     /// owner in its errors.
     #[must_use]
     pub fn with_context(&self, external_id: &str, container: Arc<Container>) -> Self {
+        self.with_context_of(external_id, container)
+    }
+
+    /// `withContext($externalId, $container)` for any container.
+    #[must_use]
+    pub fn with_context_of(&self, external_id: &str, container: Arc<dyn LocatorContext>) -> Self {
         Self {
             factories: self.factories.clone(),
             loading: ThreadStack::default(),
@@ -463,4 +578,35 @@ impl psr_container::ContainerInterface for ServiceLocator {
     fn has(&self, id: &[u8]) -> bool {
         std::str::from_utf8(id).is_ok_and(|id| Self::has(self, id))
     }
+}
+
+/// The constructor of `ServiceLocator` for a container's class registry:
+/// `new ServiceLocator($factories)`, each factory a closure (what
+/// `ContainerBuilder` gives for a service closure). The metadata the
+/// registry already has is kept.
+pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
+    let class = registry.class(SERVICE_LOCATOR_CLASS).map_or_else(
+        || crate::class_metadata::ClassMetadata::class(SERVICE_LOCATOR_CLASS),
+        |c| (*c).clone(),
+    );
+    registry.add_class(class.with_constructor(|arguments| {
+        let factories = arguments
+            .get(&php_value::array::Key::Int(0))
+            .or_else(|| arguments.get(&php_value::array::Key::from("factories")))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut entries = Vec::new();
+        for (id, factory) in factories.iter() {
+            let id = String::from_utf8_lossy(&id.bytes()).into_owned();
+            let Some(closure) = crate::closure::Closure::from_value(factory).cloned() else {
+                return Err(crate::container_builder::object_creation_error(&format!(
+                    "Calling the factory of \"{id}\" ({})",
+                    factory.debug_type()
+                )));
+            };
+            entries.push((id, LocatorEntry::new(move |_| closure.invoke(&[]))));
+        }
+        Ok(ServiceLocator::new(entries).into_value())
+    }));
 }

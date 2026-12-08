@@ -261,6 +261,14 @@ impl ParameterBag {
         })
     }
 
+    /// The build parameters a dumped container receives
+    /// (`new Container($buildParameters)`), added past the frozen check.
+    pub fn add_build_parameters(&mut self, parameters: &[(&str, Value)]) {
+        for (name, value) in parameters {
+            self.parameters.insert(Key::from(*name), value.clone());
+        }
+    }
+
     /// `set($name, $value)`.
     pub fn set(&mut self, name: &str, value: Value) -> Result<()> {
         self.set_bytes(name.as_bytes(), value)
