@@ -34,6 +34,8 @@ pub mod kernel;
 pub mod loader;
 pub mod object;
 pub mod parameter_bag;
+#[cfg(feature = "vectors")]
+pub mod recorded_classes;
 pub mod reference;
 pub mod static_env_var_loader;
 

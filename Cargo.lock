@@ -1607,6 +1607,7 @@ dependencies = [
  "psr-container",
  "serde_json",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-dotenv",
  "symfony-finder",
  "symfony-yaml",

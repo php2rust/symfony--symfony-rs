@@ -29,8 +29,16 @@ symfony-dotenv = { path = "../dotenv" }
 # services back with its Parser; YamlFileLoader parses with it (and
 # its TaggedValue).
 symfony-yaml = { path = "../yaml" }
+# `recorded_classes` (feature `vectors`): class metadata recorded from PHP.
+serde_json = { version = "1.0.154", optional = true }
+
+[features]
+# `recorded_classes`: reading class metadata recorded from PHP, for tests.
+vectors = ["php-value/vectors", "dep:serde_json"]
 
 [dev-dependencies]
+# Tests of `recorded_classes`.
+symfony-dependency-injection = { path = ".", features = ["vectors"] }
 # Replaying the vectors recorded from PHP (tests/data/*.json).
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"

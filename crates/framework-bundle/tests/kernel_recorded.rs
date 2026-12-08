@@ -9,19 +9,16 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::vectors::decode;
-use php_value::{PhpArray, Value, php_array};
+use php_value::php_array;
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
-    PropertyMetadata, Visibility,
-};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::dumper::XmlDumper;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_dependency_injection::recorded_classes;
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_http_kernel::kernel::{Kernel, KernelMethods as _};
@@ -45,123 +42,10 @@ fn text(json: &Json) -> Option<String> {
     json.as_str().map(str::to_owned)
 }
 
-fn strings(json: &Json) -> Vec<String> {
-    json.as_array()
-        .map_or_else(Vec::new, |a| a.iter().filter_map(text).collect())
-}
-
-/// A recorded value, or `None` for one PHP could not encode.
-fn value(json: &Json) -> Option<Value> {
-    if json.is_null() || json.get(0).and_then(Json::as_str) == Some("unsupported") {
-        return None;
-    }
-    decode(json).ok()
-}
-
-fn attributes(json: &Json) -> Vec<AttributeMetadata> {
-    json.as_array()
-        .into_iter()
-        .flatten()
-        .map(|a| AttributeMetadata {
-            class: text(&a[0]).expect("attribute class"),
-            arguments: match value(&a[1]) {
-                Some(Value::Array(arguments)) => arguments,
-                _ => PhpArray::new(),
-            },
-        })
-        .collect()
-}
-
-fn visibility(json: &Json) -> Visibility {
-    match json.as_str() {
-        Some("protected") => Visibility::Protected,
-        Some("private") => Visibility::Private,
-        _ => Visibility::Public,
-    }
-}
-
-fn class(json: &Json) -> ClassMetadata {
-    let name = text(&json["name"]).expect("class name");
-    let mut class = ClassMetadata::class(&name);
-    class.kind = match json["kind"].as_str() {
-        Some("interface") => ClassKind::Interface,
-        Some("trait") => ClassKind::Trait,
-        Some("enum") => ClassKind::Enum,
-        _ => ClassKind::Class,
-    };
-    class.is_internal = json["internal"].as_bool().unwrap_or(false);
-    class.parent = text(&json["parent"]);
-    class.interfaces = strings(&json["interfaces"]);
-    if class.is_internal {
-        return class;
-    }
-    class.file = text(&json["file"]).map(|f| f.replace("ROOT", &ROOT));
-    class.is_abstract = json["abstract"].as_bool().unwrap_or(false);
-    class.is_final = json["final"].as_bool().unwrap_or(false);
-    class.traits = strings(&json["traits"]);
-    class.doc_comment = text(&json["doc"]);
-    class.attributes = attributes(&json["attributes"]);
-    class.methods = json["methods"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|m| MethodMetadata {
-            name: text(&m["name"]).expect("method name"),
-            visibility: visibility(&m["visibility"]),
-            is_static: m["static"].as_bool().unwrap_or(false),
-            is_abstract: m["abstract"].as_bool().unwrap_or(false),
-            parameters: m["parameters"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(|p| ParameterMetadata {
-                    name: text(&p["name"]).expect("parameter name"),
-                    type_: text(&p["type"]),
-                    default: value(&p["default"]),
-                    is_optional: p["optional"].as_bool().unwrap_or(false),
-                    is_variadic: p["variadic"].as_bool().unwrap_or(false),
-                    is_by_reference: p["reference"].as_bool().unwrap_or(false),
-                    attributes: attributes(&p["attributes"]),
-                })
-                .collect(),
-            return_type: text(&m["return"]),
-            returns: value(&m["returns"]),
-            doc_comment: text(&m["doc"]),
-            attributes: attributes(&m["attributes"]),
-            ..MethodMetadata::default()
-        })
-        .collect();
-    class.properties = json["properties"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|p| PropertyMetadata {
-            name: text(&p["name"]).expect("property name"),
-            visibility: visibility(&p["visibility"]),
-            is_static: p["static"].as_bool().unwrap_or(false),
-            is_readonly: p["readonly"].as_bool().unwrap_or(false),
-            type_: text(&p["type"]),
-            attributes: attributes(&p["attributes"]),
-            default: value(&p["default"]),
-            ..PropertyMetadata::default()
-        })
-        .collect();
-    class.constants = json["constants"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|c| Some((text(&c[0])?, value(&c[1])?)))
-        .collect();
-    class
-}
-
 /// The classes PHP declared, with the Rust constructors of the compiler
 /// passes the bundles create by class.
 pub(crate) fn classes() -> ClassRegistry {
-    let mut registry = ClassRegistry::new();
-    for entry in DATA["classes"].as_array().expect("classes") {
-        registry.add_class(class(entry));
-    }
+    let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
     registry
@@ -169,12 +53,7 @@ pub(crate) fn classes() -> ClassRegistry {
 
 /// `vendor/composer/installed.php` of the recorded install.
 pub(crate) fn install() {
-    let versions: Vec<(String, Option<String>)> = DATA["versions"]
-        .as_object()
-        .expect("versions")
-        .iter()
-        .map(|(name, version)| (name.clone(), text(version)))
-        .collect();
+    let versions = recorded_classes::installed_versions(&DATA["versions"]);
     symfony_config::composer::set_installed_versions(
         versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
     );
