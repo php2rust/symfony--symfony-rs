@@ -400,6 +400,11 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.subclass().subclass().get_cache_dir(kernel)
     }
 
+    /// `getConfigDir()`.
+    fn get_config_dir(&self, kernel: &AppKernel<Self>) -> Result<String> {
+        kernel.do_get_config_dir()
+    }
+
     /// `getShareDir()`.
     fn get_share_dir(&self, kernel: &AppKernel<Self>) -> Result<Option<String>> {
         kernel.subclass().subclass().get_cache_dir(kernel).map(Some)
@@ -558,6 +563,10 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
         self.subclass.get_build_dir(kernel)
     }
 
+    fn get_config_dir(&self, kernel: &AppKernel<K>) -> Result<String> {
+        self.subclass.get_config_dir(kernel)
+    }
+
     fn get_share_dir(&self, kernel: &AppKernel<K>) -> Result<Option<String>> {
         self.subclass.get_share_dir(kernel)
     }
@@ -643,7 +652,7 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
 }
 
 /// `$bundle->getNamespace()` for a bundle the kernel holds.
-fn bundle_namespace(bundle: &Arc<dyn BaseBundleInterface>) -> String {
+pub fn bundle_namespace(bundle: &Arc<dyn BaseBundleInterface>) -> String {
     match bundle
         .as_any()
         .and_then(|any| any.downcast_ref::<BundleAdapter>())

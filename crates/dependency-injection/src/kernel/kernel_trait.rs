@@ -333,9 +333,14 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         Ok(DelegatingLoader::new(resolver))
     }
 
-    /// `getConfigDir()`.
-    fn get_config_dir(&self) -> Result<String> {
+    /// `getConfigDir()`: `KernelTrait`'s.
+    pub fn do_get_config_dir(&self) -> Result<String> {
         Ok(format!("{}/config", self.project_dir()?))
+    }
+
+    /// `getConfigDir()`, as the subclass answers it.
+    pub fn get_config_dir(&self) -> Result<String> {
+        self.subclass().get_config_dir(self)
     }
 
     /// `getBundlesPath()`.
