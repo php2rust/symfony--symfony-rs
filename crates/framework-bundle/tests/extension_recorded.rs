@@ -143,6 +143,12 @@ fn classes() -> Arc<ClassRegistry> {
             let name = constant[0].as_str().expect("constant name");
             class = class.with_constant(name, decode(&constant[1]).expect("constant value"));
         }
+        class.interfaces = entry[7]
+            .as_array()
+            .expect("interfaces")
+            .iter()
+            .map(|i| i.as_str().expect("interface").to_owned())
+            .collect();
         registry.add_class(class);
     }
     Arc::new(registry)

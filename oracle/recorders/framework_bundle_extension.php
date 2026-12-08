@@ -10,7 +10,8 @@
 //   loads), its kind (class, interface, enum, trait) or null when PHP does
 //   not find it, its file, whether it is abstract, the properties it
 //   declares, and for the classes in $detailed their methods (with the
-//   inherited ones) and constants;
+//   inherited ones) and constants, then all the interfaces it implements
+//   (its parent classes are not listed: most are not in the list);
 // - "files": the files the translator's directory discovery lists and the
 //   constraint validators' files, to make them again where the replay runs;
 // - "extensions": the loaded PHP extensions;
@@ -123,6 +124,19 @@ $names[] = 'Symfony\Component\Validator\Constraints\EmailValidator';
 $names[] = 'GuzzleHttp\UriTemplate\UriTemplate';
 $names[] = 'Rize\UriTemplate';
 $names[] = 'Symfony\Component\Mime\Header\Headers';
+// And registerWorkflowConfiguration() and registerMessengerConfiguration(),
+// with the message class the routing cases name.
+foreach ([
+    'Symfony\Component\Workflow\Workflow',
+    'Symfony\Component\Messenger\Bridge\Amqp\Transport\AmqpTransportFactory',
+    'Symfony\Component\Messenger\Bridge\Redis\Transport\RedisTransportFactory',
+    'Symfony\Component\Messenger\Bridge\AmazonSqs\Transport\AmazonSqsTransportFactory',
+    'Symfony\Component\Messenger\Bridge\Beanstalkd\Transport\BeanstalkdTransportFactory',
+    'Symfony\Component\Messenger\Envelope',
+    'Symfony\Component\Workflow\Validator\WorkflowValidator',
+] as $name) {
+    $names[] = $name;
+}
 foreach ([
     'Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Transport\\AhaSendTransportFactory',
     'Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Webhook\\AhaSendRequestParser',
@@ -158,6 +172,11 @@ foreach ([
     'Symfony\\Component\\Mailer\\Bridge\\Sweego\\Webhook\\SweegoRequestParser',
 ] as $name) {
     $names[] = $name;
+}
+// The notifier bridges registerNotifierConfiguration() names.
+preg_match_all('/NotifierBridge\\\\([\w\\\\]+)::class/', file_get_contents((new ReflectionClass(FrameworkExtension::class))->getFileName()), $m);
+foreach ($m[1] as $name) {
+    $names[] = 'Symfony\\Component\\Notifier\\Bridge\\'.$name;
 }
 // The classes whose methods (method_exists()) and constants are asked.
 $detailed = [
@@ -198,7 +217,7 @@ foreach (array_unique($names) as $name) {
             $constants[] = [$constant, typed_value($v)];
         }
     }
-    $classes[] = [$name, $kind, null === $file || false === $file ? null : $file, $r?->isAbstract() ?? false, $properties, $methods, $constants];
+    $classes[] = [$name, $kind, null === $file || false === $file ? null : $file, $r?->isAbstract() ?? false, $properties, $methods, $constants, $r?->getInterfaceNames() ?? []];
 }
 
 // The translator's directories in the vendor directory.
@@ -652,6 +671,110 @@ $case('rate limiter compound empty', false, ['rate_limiter' => ['enabled' => tru
 $case('http client rate limiter', false, ['lock' => true, 'rate_limiter' => ['enabled' => true, 'limiters' => [
     'api' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 minute'],
 ]], 'http_client' => ['enabled' => true, 'default_options' => ['rate_limiter' => 'api'], 'scoped_clients' => ['s' => ['base_uri' => 'https://s.example.com', 'rate_limiter' => 'api']]]]);
+
+$case('workflow', false, ['workflows' => ['enabled' => true, 'workflows' => ['article' => [
+    'type' => 'workflow',
+    'audit_trail' => true,
+    'marking_store' => ['type' => 'method', 'property' => 'state'],
+    'supports' => ['Symfony\Component\Messenger\Envelope', 'Symfony\Component\Workflow\Workflow'],
+    'initial_marking' => ['draft'],
+    'metadata' => ['title' => 'Article'],
+    'places' => ['draft', ['name' => 'review', 'metadata' => ['color' => 'blue']], 'published'],
+    'transitions' => [
+        'to_review' => ['from' => 'draft', 'to' => 'review', 'guard' => 'is_granted("ROLE_WRITER")', 'metadata' => ['x' => 1]],
+        'publish' => ['from' => ['review'], 'to' => [['place' => 'published', 'weight' => 2]], 'guard' => 'is_fully_authenticated()'],
+        ['name' => 'publish', 'from' => 'draft', 'to' => 'published', 'guard' => 'true'],
+    ],
+]]]]);
+$case('state machine', true, ['workflows' => ['enabled' => true, 'workflows' => [
+    'order' => [
+        'type' => 'state_machine',
+        'marking_store' => ['service' => 'my.marking_store'],
+        'support_strategy' => 'my.strategy',
+        'events_to_dispatch' => ['workflow.leave'],
+        'definition_validators' => ['Symfony\Component\Workflow\Validator\WorkflowValidator'],
+        'places' => ['new', 'paid', 'sent', 'done'],
+        'transitions' => [
+            'pay' => ['from' => 'new', 'to' => 'paid', 'metadata' => ['m' => true]],
+            'ship' => ['from' => ['new', 'paid'], 'to' => ['sent', 'done'], 'guard' => 'subject.ok'],
+        ],
+    ],
+    'plain' => [
+        'supports' => 'Symfony\Component\Messenger\Envelope',
+        'places' => ['a', 'b'],
+        'transitions' => ['go' => ['from' => 'a', 'to' => 'b']],
+    ],
+]]]);
+$case('scheduler', false, ['messenger' => true, 'scheduler' => true]);
+$case('scheduler without messenger', false, ['scheduler' => true]);
+$case('messenger', false, ['messenger' => true]);
+$case('messenger full', true, [
+    'validation' => true,
+    'lock' => true,
+    'rate_limiter' => ['enabled' => true, 'limiters' => ['api' => ['policy' => 'no_limit', 'lock_factory' => null]]],
+    'messenger' => [
+        'enabled' => true,
+        'stop_worker_on_signals' => [15, 2],
+        'failure_transport' => 'failed',
+        'default_bus' => 'command.bus',
+        'serializer' => ['default_serializer' => 'my.default_serializer', 'symfony_serializer' => ['format' => 'xml', 'context' => ['a' => 1]]],
+        'transports' => [
+            'async' => 'amqp://localhost',
+            'sync' => 'sync://',
+            'failed' => ['dsn' => 'doctrine://default', 'retry_strategy' => ['service' => 'my.retry']],
+            'limited' => [
+                'dsn' => 'in-memory://',
+                'rate_limiter' => 'api',
+                'serializer' => 'my.serializer',
+                'failure_transport' => 'failed',
+                'options' => ['a' => 1],
+                'retry_strategy' => ['max_retries' => 5, 'delay' => 100, 'multiplier' => 3, 'max_delay' => 1000, 'jitter' => 0.5],
+            ],
+        ],
+        'routing' => [
+            'Symfony\Component\Messenger\Envelope' => 'async',
+            'App\Message\*' => ['async', 'limited'],
+            '*' => 'messenger.transport.sync',
+        ],
+        'buses' => [
+            'command.bus' => ['middleware' => ['validation', ['id' => 'doctrine_open_transaction_logger', 'arguments' => ['em']], 'my.middleware']],
+            'query.bus' => ['default_middleware' => false, 'middleware' => ['add_bus_name_stamp_middleware']],
+            'event.bus' => ['default_middleware' => ['enabled' => true, 'allow_no_handlers' => true, 'allow_no_senders' => false]],
+        ],
+    ],
+]);
+$case('messenger single bus', false, ['messenger' => ['enabled' => true, 'buses' => ['my.bus' => []], 'transports' => ['t' => 'in-memory://']]]);
+$case('messenger validation middleware without validation', false, ['messenger' => ['enabled' => true, 'buses' => ['b' => ['middleware' => ['validation']]]]]);
+$case('messenger routing unknown class', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => 'in-memory://'], 'routing' => ['App\Missing' => 't']]]);
+$case('messenger routing bad wildcard', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => 'in-memory://'], 'routing' => ['App\*\Message' => 't']]]);
+$case('messenger routing unknown sender', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => 'in-memory://'], 'routing' => ['*' => 'other']]]);
+$case('messenger unknown failure transport', false, ['messenger' => ['enabled' => true, 'failure_transport' => 'nope', 'transports' => ['t' => 'in-memory://']]]);
+$case('messenger unknown transport failure transport', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => ['dsn' => 'in-memory://', 'failure_transport' => 'nope']]]]);
+
+$case('notifier', false, ['notifier' => true]);
+$case('notifier full', false, [
+    'messenger' => true,
+    'mailer' => ['enabled' => true, 'dsn' => 'null://null', 'envelope' => ['sender' => 'app@example.com']],
+    'webhook' => true,
+    'http_client' => true,
+    'notifier' => [
+        'enabled' => true,
+        'chatter_transports' => ['slack' => 'slack://TOKEN@default?channel=x'],
+        'texter_transports' => ['twilio' => 'twilio://SID:TOKEN@default?from=1'],
+        'channel_policy' => ['urgent' => ['email', 'chat/slack'], 'low' => 'sms'],
+        'admin_recipients' => [['email' => 'admin@example.com', 'phone' => '+15550100'], ['email' => 'ops@example.com']],
+        'notification_on_failed_messages' => true,
+        'message_bus' => 'my.bus',
+    ],
+]);
+$case('notifier without message bus', true, ['messenger' => true, 'notifier' => ['enabled' => true, 'message_bus' => false]]);
+$case('webhook', false, ['webhook' => true]);
+$case('webhook full', false, ['http_client' => true, 'serializer' => true, 'webhook' => [
+    'enabled' => true,
+    'message_bus' => 'my.bus',
+    'routing' => ['github' => ['service' => 'my.github_parser', 'secret' => 's3cr3t'], 'plain' => ['service' => 'my.parser']],
+]]);
+$case('remote event', false, ['remote_event' => true]);
 
 $json = json_encode([
     'classes' => $classes,

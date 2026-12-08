@@ -2,8 +2,7 @@
 //! component sections:
 //! `registerPropertyAccessConfiguration()`,
 //! `registerPropertyInfoConfiguration()`, `registerTypeInfoConfiguration()`,
-//! `registerUidConfiguration()`, and what `registerWorkflowConfiguration()`
-//! does when the section is disabled.
+//! and `registerUidConfiguration()`.
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
@@ -12,7 +11,7 @@ use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::{Error, Reference, Result};
 
 use super::php::{get, isset};
-use super::{Ctx, FrameworkExtension, not_ported};
+use super::{Ctx, FrameworkExtension};
 
 const PROPERTY_INFO_EXTRACTOR_INTERFACE: &str =
     "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface";
@@ -27,7 +26,6 @@ const PHP_DOC_AWARE_REFLECTION_TYPE_RESOLVER: &str =
     "Symfony\\Component\\TypeInfo\\TypeResolver\\PhpDocAwareReflectionTypeResolver";
 const UUID_V4: &str = "Symfony\\Component\\Uid\\UuidV4";
 const UUID47_TRANSFORMER: &str = "Symfony\\Component\\Uid\\Uuid47Transformer";
-const WORKFLOW: &str = "Symfony\\Component\\Workflow\\Workflow";
 
 /// `PropertyAccessor::MAGIC_GET`, `MAGIC_SET` and `MAGIC_CALL`.
 const MAGIC_GET: i64 = 1;
@@ -222,22 +220,5 @@ impl FrameworkExtension {
                 .set_arguments(PhpArray::list([get(config, "uuid47_secret").clone()]));
         }
         Ok(())
-    }
-
-    /// `registerWorkflowConfiguration($config, $container, $loader)`.
-    pub(super) fn register_workflow_configuration(config: &Value, ctx: &Ctx) -> Result<()> {
-        if !super::php::at(config, "enabled").is_truthy() {
-            ctx.c().remove_definition("console.command.workflow_dump");
-
-            return Ok(());
-        }
-
-        if !ctx.classes.class_exists(WORKFLOW) {
-            return Err(Error::logic(
-                "Workflow support cannot be enabled as the Workflow component is not installed. Try running \"composer require symfony/workflow\".",
-            ));
-        }
-
-        Err(not_ported("workflows"))
     }
 }

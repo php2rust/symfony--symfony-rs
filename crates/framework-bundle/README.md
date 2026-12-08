@@ -85,6 +85,7 @@ translator's directories) is asked of the container's class registry;
 | `load()`'s form section (CSRF field, token id, the violation mapper when `ValidatorExtension::$violationMapper` exists) and validation section (mapping files from the bundles, `config/validator` and `mapping.paths`, attribute and static method mapping, the mapping cache, the not-compromised-password and email validators, property info auto-mapping); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 16 recorded containers |
 | `load()`'s HTTP client section (transport options, PSR-18 and HTTPlug adapters, URI templates, mock response factories, scoped clients with their scoping, caching, throttling and retry decorators), mailer section (transports, message bus, transport factories of the installed bridges, envelope, headers, DKIM and S/MIME, webhook request parsers), HTML sanitizer section (every sanitizer's config calls) and asset mapper section (paths with the bundles' public directories, excluded patterns as `Glob::toRegex()` gives them, the public directory from `composer.json`, dev server, precompression); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 16 recorded containers; `composer.json`'s `extra.public-dir` is not recorded |
 | `load()`'s serializer section (mapping files from the bundles, `config/serializer` and `mapping.paths` as loader definitions, the attribute loader and its autoconfiguration, the metadata cache in debug, name converter, default context binding, handlers, named serializers), JSON streamer section, lock section (flock and semaphore stores, DSN and service stores, combined stores, factories and their aliases), semaphore section (DSN, service, env and `lock://` stores) and rate limiter section (lock factory, storage, compound limiters); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 18 recorded containers |
+| `load()`'s workflow section (metadata stores, transitions per workflow type with weighted arcs, guards and their listener, marking stores, validators, registry strategies, audit trail), scheduler section, messenger section (transport bridges, buses with the default middleware and their order, transports with retry strategies, rate limiters, serializers and failure transports, routing checks, the senders and serializers locators), notifier section (chatter and texter transports, channels and the message bus, transport factories of the installed bridges, admin recipients, webhook request parsers), webhook section (routing, signer, request parser, the transport's error without the HTTP client) and remote event section; upstream's errors | `DependencyInjection/FrameworkExtension.php` | 19 recorded containers |
 
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-extension`, `tests/data/extension.json`): the first is
@@ -93,9 +94,7 @@ Symfony components symfony/demo does not install (serializer, messenger,
 lock and the others `upstream.tsv` pins for this recorder) are autoloaded
 from their checkouts in `upstream/`.
 
-Sections not ported yet: enabling `workflows`, `scheduler`,
-`messenger`, `notifier` or `webhook` (when its component is installed)
-is a `LogicException` saying so. Upstream's
+Every section is ported. Upstream's
 refusal of the `symfony/symfony` package (`InstalledVersions`) is not
 ported: the port has no Composer install to ask.
 
@@ -107,6 +106,5 @@ ported: the port has no Composer install to ask.
   `FunctionReturnType` enum.
 - `PhpConfigReferenceDumpPass` (and its 4 tests) and
   `ContainerBuilderDebugDumpPass`.
-- The `FrameworkExtension` sections listed above, and
-  FrameworkExtensionTestCase.
+- FrameworkExtensionTestCase.
 - `FrameworkBundle.php`, and everything else in the package.
