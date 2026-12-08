@@ -1,11 +1,12 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Tests\Kernel\MicroKernelTraitTest.php:
 //! the tests that do not boot a kernel.
-//! Booting one compiles every `FrameworkBundle` service, which needs the
-//! class metadata of all of them; those tests are pending.
+//! Booting one warms the cache through `cache_warmer`, which creates
+//! services `ContainerBuilder` leaves to the emitted container; those
+//! tests are pending (`kernel_recorded.rs` compiles such a kernel).
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::loader::LoaderInterface;
@@ -15,6 +16,7 @@ use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, BundleInterface, KernelInterface as _, KernelSubclass as _,
 };
+use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{ClosureLoader, SharedContainer};
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::FrameworkBundle;
@@ -120,6 +122,27 @@ impl MicroKernelSubclass for ConcreteMicroKernel {
 
     fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
         self.bundles_file.clone()
+    }
+
+    /// `configureContainer(ContainerBuilder $c, LoaderInterface $loader)`.
+    fn configure_container_type(&self) -> Option<&'static str> {
+        Some("Symfony\\Component\\DependencyInjection\\ContainerBuilder")
+    }
+
+    fn configure_container(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _container: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        builder: &SharedContainer,
+    ) -> Result<()> {
+        let mut c = builder.lock().unwrap_or_else(PoisonError::into_inner);
+        c.register("logger", Some("Psr\\Log\\NullLogger"))?;
+        c.load_from_extension("framework", Some(php_array!["secret" => "$ecret"]))?;
+
+        c.set_parameter("halloween", "Have a great day!")?;
+        c.register("halloween", Some("stdClass"))?.set_public(true);
+        Ok(())
     }
 }
 
@@ -476,12 +499,15 @@ fn register_container_configuration_configures_the_router_and_kernel() {
     assert!(definition.has_tag("controller.service_arguments"));
     assert!(definition.is_autoconfigured());
     assert_eq!(
-        vec![php_array![
-            "router" => php_array![
-                "resource" => "kernel::loadRoutes",
-                "type" => "service",
-            ],
-        ]],
+        vec![
+            php_array!["secret" => "$ecret"],
+            php_array![
+                "router" => php_array![
+                    "resource" => "kernel::loadRoutes",
+                    "type" => "service",
+                ],
+            ]
+        ],
         container.get_extension_config("framework")
     );
 }

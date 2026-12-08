@@ -157,14 +157,27 @@ fn class(json: &Json) -> ClassMetadata {
 
 /// The classes PHP declared, with the Rust constructors of the compiler
 /// passes the bundles create by class.
-fn classes() -> Arc<ClassRegistry> {
+pub(crate) fn classes() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     for entry in DATA["classes"].as_array().expect("classes") {
         registry.add_class(class(entry));
     }
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
-    Arc::new(registry)
+    registry
+}
+
+/// `vendor/composer/installed.php` of the recorded install.
+pub(crate) fn install() {
+    let versions: Vec<(String, Option<String>)> = DATA["versions"]
+        .as_object()
+        .expect("versions")
+        .iter()
+        .map(|(name, version)| (name.clone(), text(version)))
+        .collect();
+    symfony_config::composer::set_installed_versions(
+        versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
+    );
 }
 
 /// `RecordedKernel`.
@@ -235,21 +248,14 @@ impl MicroKernelSubclass for RecordedKernel {
 
 #[test]
 fn the_compiled_container_is_the_one_php_compiles() {
-    // vendor/composer/installed.php
-    let versions: Vec<(String, Option<String>)> = DATA["versions"]
-        .as_object()
-        .expect("versions")
-        .iter()
-        .map(|(name, version)| (name.clone(), text(version)))
-        .collect();
-    symfony_config::composer::set_installed_versions(
-        versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
-    );
+    install();
 
     let kernel = AbstractKernel::with_globals(
         "test",
         false,
-        Kernel::wrap(MicroKernel::new(RecordedKernel { classes: classes() })),
+        Kernel::wrap(MicroKernel::new(RecordedKernel {
+            classes: Arc::new(classes()),
+        })),
         Arc::new(Mutex::new(Globals::new())),
     )
     .unwrap();
