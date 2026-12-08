@@ -5,11 +5,12 @@
 // extension loaded first).
 //
 // Records:
-// - "classes": for each class FrameworkExtension names (its `use` list and
+// - "classes": for each class FrameworkExtension and its Configuration name (their `use` lists and
 //   the extra names below, with the constraint validators validator.php
 //   loads), its kind (class, interface, enum, trait) or null when PHP does
-//   not find it, its file, whether it is abstract and the properties it
-//   declares;
+//   not find it, its file, whether it is abstract, the properties it
+//   declares, and for the classes in $detailed their methods (with the
+//   inherited ones) and constants;
 // - "files": the files the translator's directory discovery lists and the
 //   constraint validators' files, to make them again where the replay runs;
 // - "extensions": the loaded PHP extensions;
@@ -65,6 +66,7 @@ foreach ([
     'project/mapping/m.xml',
     'project/mapping/bad.txt',
     'project/mapping/dir/n.yaml',
+    'bundle/Resources/public/app.css',
 ] as $file) {
     @mkdir(dirname("$root/$file"), 0777, true);
     touch("$root/$file");
@@ -85,6 +87,10 @@ set_error_handler(static function (int $type, string $message) use (&$deprecatio
 $source = file_get_contents((new ReflectionClass(FrameworkExtension::class))->getFileName());
 preg_match_all('/^use ([^ ;]+)(?: as \w+)?;$/m', $source, $m);
 $names = $m[1];
+// And the classes its Configuration names.
+$source = file_get_contents((new ReflectionClass(Symfony\Bundle\FrameworkBundle\DependencyInjection\Configuration::class))->getFileName());
+preg_match_all('/^use ([^ ;]+)(?: as \w+)?;$/m', $source, $m);
+array_push($names, ...$m[1]);
 $names[] = 'Symfony\Bundle\FullStack';
 // ServicesBundle's.
 foreach ([
@@ -106,6 +112,58 @@ foreach ($validatorFiles as $file) {
     $names[] = 'Symfony\\Component\\Validator\\Constraints\\'.basename($file, '.php');
 }
 $names[] = 'Symfony\Component\Validator\Constraints\EmailValidator';
+// The classes registerHttpClientConfiguration() and registerMailerConfiguration() name.
+$names[] = 'GuzzleHttp\UriTemplate\UriTemplate';
+$names[] = 'Rize\UriTemplate';
+$names[] = 'Symfony\Component\Mime\Header\Headers';
+foreach ([
+    'Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Transport\\AhaSendTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Webhook\\AhaSendRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Amazon\\Transport\\SesTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Azure\\Transport\\AzureTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Brevo\\Transport\\BrevoTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Brevo\\Webhook\\BrevoRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Google\\Transport\\GmailTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Infobip\\Transport\\InfobipTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\MailPace\\Transport\\MailPaceTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Webhook\\MailchimpRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Transport\\MailerSendTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Webhook\\MailerSendRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Transport\\MailgunTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Webhook\\MailgunRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Transport\\MailjetTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Webhook\\MailjetRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Transport\\MailomatTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Webhook\\MailomatRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Transport\\MailtrapTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Webhook\\MailtrapRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\MicrosoftGraph\\Transport\\MicrosoftGraphTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Postal\\Transport\\PostalTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Postmark\\Transport\\PostmarkTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Postmark\\Webhook\\PostmarkRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Resend\\Transport\\ResendTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Resend\\Webhook\\ResendRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Scaleway\\Transport\\ScalewayTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Transport\\SendgridTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Webhook\\SendgridRequestParser',
+    'Symfony\\Component\\Mailer\\Bridge\\Sweego\\Transport\\SweegoTransportFactory',
+    'Symfony\\Component\\Mailer\\Bridge\\Sweego\\Webhook\\SweegoRequestParser',
+] as $name) {
+    $names[] = $name;
+}
+// The classes whose methods (method_exists()) and constants are asked.
+$detailed = [
+    'Symfony\Component\HttpClient\CachingHttpClient',
+    'Symfony\Component\HttpClient\Retry\GenericRetryStrategy',
+    'Symfony\Component\AssetMapper\Compressor\CompressorInterface',
+    'Symfony\Component\Workflow\WorkflowEvents',
+];
+foreach ($names as $name) {
+    if (str_ends_with($name, 'RequestParser')) {
+        $detailed[] = $name;
+    }
+}
 $classes = [];
 foreach (array_unique($names) as $name) {
     $kind = match (true) {
@@ -123,7 +181,17 @@ foreach (array_unique($names) as $name) {
             $properties[] = $property->name;
         }
     }
-    $classes[] = [$name, $kind, null === $file || false === $file ? null : $file, $r?->isAbstract() ?? false, $properties];
+    $methods = [];
+    $constants = [];
+    if (null !== $r && \in_array($name, $detailed, true)) {
+        foreach ($r->getMethods() as $method) {
+            $methods[] = $method->name;
+        }
+        foreach ($r->getConstants() as $constant => $v) {
+            $constants[] = [$constant, typed_value($v)];
+        }
+    }
+    $classes[] = [$name, $kind, null === $file || false === $file ? null : $file, $r?->isAbstract() ?? false, $properties, $methods, $constants];
 }
 
 // The translator's directories in the vendor directory.
@@ -433,6 +501,80 @@ $case('form csrf without csrf', false, ['form' => ['enabled' => true, 'csrf_prot
 $case('form csrf disabled', false, ['session' => true, 'csrf_protection' => true, 'form' => ['enabled' => true, 'csrf_protection' => false]]);
 $case('form translator disabled', false, ['form' => true, 'translator' => false]);
 $case('form profiler', true, ['form' => true, 'profiler' => true]);
+$case('http client', false, ['http_client' => true]);
+$case('http client options', false, ['http_client' => [
+    'enabled' => true,
+    'max_host_connections' => 4,
+    'default_options' => [
+        'headers' => ['X-A' => '1'],
+        'vars' => ['a' => 'b'],
+        'retry_failed' => ['enabled' => true, 'max_retries' => 2, 'http_codes' => [429, 500 => ['GET'], 503 => true]],
+        'caching' => ['enabled' => true, 'cache_pool' => 'my.pool'],
+    ],
+    'mock_response_factory' => 'my.factory',
+    'scoped_clients' => [
+        'api.client' => ['base_uri' => 'https://api.example.com', 'retry_failed' => true, 'mock_response_factory' => false],
+        'scoped' => ['scope' => 'https://s\.example\.com', 'headers' => ['Y' => '2'], 'mock_response_factory' => 'other.factory'],
+        'plain' => ['base_uri' => 'https://p.example.com', 'caching' => ['enabled' => true, 'cache_pool' => 'p.pool']],
+    ],
+]]);
+$case('http client mock', true, ['http_client' => ['enabled' => true, 'mock_response_factory' => true, 'scoped_clients' => ['c' => ['base_uri' => 'https://c.example.com'], 'd' => ['base_uri' => 'https://d.example.com', 'mock_response_factory' => 'd.factory']]]]);
+$case('http client retry strategy', false, ['http_client' => ['enabled' => true, 'default_options' => ['retry_failed' => ['enabled' => true, 'retry_strategy' => 'my.strategy', 'delay' => 10]]]]);
+$case('http client retry strategy only', false, ['http_client' => ['enabled' => true, 'default_options' => ['retry_failed' => ['enabled' => true, 'retry_strategy' => 'my.strategy']]]]);
+$case('http client reserved scope', false, ['http_client' => ['enabled' => true, 'scoped_clients' => ['http_client' => ['base_uri' => 'https://x.example.com']]]]);
+$case('http client rate limiter', false, ['http_client' => ['enabled' => true, 'default_options' => ['rate_limiter' => 'x']]]);
+$case('mailer', false, ['mailer' => true]);
+$case('mailer debug', true, ['mailer' => true]);
+$case('mailer options', false, ['mailer' => [
+    'enabled' => true,
+    'transports' => ['a' => 'smtp://a.example.com', 'b' => 'null://null'],
+    'message_bus' => false,
+    'envelope' => ['sender' => 's@example.com', 'recipients' => ['r@example.com'], 'allowed_recipients' => ['.*@example\.com']],
+    'headers' => ['From' => 'f@example.com', 'X-Custom' => 'v', 'Bcc' => ['a@example.com', 'b@example.com']],
+    'dkim_signer' => ['enabled' => true, 'key' => 'k', 'domain' => 'example.com', 'select' => 's'],
+    'smime_signer' => ['enabled' => true, 'certificate' => 'c', 'key' => 'k'],
+    'smime_encrypter' => ['enabled' => true, 'repository' => 'my.repository'],
+]]);
+$case('mailer dsn bus', false, ['mailer' => ['enabled' => true, 'dsn' => 'smtp://localhost', 'message_bus' => 'my.bus']]);
+$case('html sanitizer', false, ['html_sanitizer' => [
+    'enabled' => true,
+    'sanitizers' => [
+        'default' => ['allow_safe_elements' => true],
+        'app.strict' => [
+            'default_action' => 'block',
+            'allow_static_elements' => true,
+            'allow_elements' => ['div' => '*', 'a' => ['href', 'title']],
+            'block_elements' => ['span'],
+            'drop_elements' => ['script'],
+            'allow_attributes' => ['class' => '*'],
+            'drop_attributes' => ['style' => ['div']],
+            'force_attributes' => ['a' => ['rel' => 'noopener', 'target' => '_blank']],
+            'force_https_urls' => true,
+            'allowed_link_schemes' => ['https'],
+            'allowed_link_hosts' => ['example.com'],
+            'allow_relative_links' => true,
+            'allowed_media_schemes' => ['https'],
+            'allowed_media_hosts' => ['media.example.com'],
+            'allow_relative_medias' => true,
+            'with_attribute_sanitizers' => ['my.sanitizer'],
+            'without_attribute_sanitizers' => ['other.sanitizer'],
+            'max_input_length' => 100,
+        ],
+    ],
+]]);
+$case('form with html sanitizer', false, ['form' => true, 'html_sanitizer' => true]);
+$case('asset mapper', false, ['asset_mapper' => true]);
+$case('asset mapper options', true, ['http_client' => true, 'assets' => false, 'asset_mapper' => [
+    'enabled' => true,
+    'paths' => ['assets/' => '', 'vendor/x/' => 'x'],
+    'excluded_patterns' => ['*/tests/*', '*.md'],
+    'server' => false,
+    'public_prefix' => '/static/',
+    'missing_import_mode' => 'strict',
+    'precompress' => ['enabled' => true, 'formats' => ['gzip']],
+    'importmap_polyfill' => false,
+]]);
+$case('asset mapper server', true, ['asset_mapper' => ['enabled' => true, 'server' => true, 'extensions' => ['.wasm' => 'application/wasm']]]);
 
 $json = json_encode([
     'classes' => $classes,
