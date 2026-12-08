@@ -50,7 +50,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
 | [`symfony-framework-bundle`](crates/framework-bundle/README.md) | `symfony/framework-bundle` | The bundle's own compiler passes (`DependencyInjection\Compiler\*` but JsonPathPass, PhpConfigReferenceDumpPass and ContainerBuilderDebugDumpPass; VirtualRequestStackPass) |
-| [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | The bundle's service files (`Resources/config/*.php`) |
+| [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
@@ -292,14 +292,14 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
 | symfony/twig-bridge | 2,021 | 0 | 0 | 2,021 |
-| symfony/twig-bundle | 43 | 0 | 0 | 43 |
+| symfony/twig-bundle | 43 | 36 | 1 | 6 |
 | symfony/type-info | 175 | 0 | 0 | 175 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
 | symfony/var-dumper | 237 | 0 | 0 | 237 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **4,685** | **60** | **16,661** |
+| **Total** | **21,406** | **4,721** | **61** | **16,624** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each

@@ -36,6 +36,7 @@
 #   scripts/record.sh framework-bundle-configuration crates/framework-bundle/tests/data/configuration.json
 #   scripts/record.sh framework-bundle-services crates/framework-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-services crates/twig-bundle/tests/data/services.json
+#   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
@@ -999,6 +1000,16 @@ twig_bundle_services() {
     echo "TwigBundle service files written to $out"
 }
 
+twig_bundle_extension() {
+    local out=crates/twig-bundle/tests/data/extension.json tmp
+    mkdir -p oracle/out crates/twig-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/twig_bundle_extension.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBundle Configuration and TwigExtension vectors written to $out"
+}
+
 di_services_bundle() {
     local out=crates/dependency-injection/tests/data/services_bundle.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -1111,6 +1122,7 @@ case "${1:-}" in
     framework-bundle-services) framework_bundle_services ;;
     framework-bundle-extension) framework_bundle_extension ;;
     twig-bundle-services) twig_bundle_services ;;
+    twig-bundle-extension) twig_bundle_extension ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
