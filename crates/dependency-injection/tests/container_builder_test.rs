@@ -2396,6 +2396,149 @@ fn testCreateService() {
     );
 }
 
+/// `$builder`, shared as a kernel holds it: lazy arguments resolve
+/// through it (upstream's closures capture `$this`).
+fn shared_builder(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBuilder>> {
+    let shared = Arc::new(std::sync::Mutex::new(builder));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+#[test]
+fn testCreateServiceWithIteratorArgument() {
+    use symfony_dependency_injection::argument::IteratorArgument;
+    use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+    use symfony_dependency_injection::object::downcast;
+
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class("LazyContext").with_constructor(|args| {
+            let object = ServiceObject::new("LazyContext");
+            object.set_property(
+                "lazyValues",
+                args.get(&Key::Int(0)).cloned().unwrap_or_default(),
+            );
+            object.set_property(
+                "lazyEmptyValues",
+                args.get(&Key::Int(1)).cloned().unwrap_or_default(),
+            );
+            Ok(object.into_value())
+        }),
+    );
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(registry));
+    builder.register("bar", Some("stdClass")).unwrap();
+    let mut values = PhpArray::new();
+    values.insert(Key::from("k1"), Reference::new("bar").into());
+    let _ = values.push(Reference::with_behavior("invalid", InvalidBehavior::Ignore).into());
+    builder
+        .register("lazy_context", Some("LazyContext"))
+        .unwrap()
+        .set_arguments(PhpArray::list([
+            IteratorArgument::new(values).to_value(),
+            IteratorArgument::new(PhpArray::new()).to_value(),
+        ]));
+    let builder = shared_builder(builder);
+
+    let lazy_context = get(&mut builder.lock().unwrap(), "lazy_context");
+    let lazy_values = property(&lazy_context, "lazyValues");
+    let lazy_empty_values = property(&lazy_context, "lazyEmptyValues");
+    let lazy_values = downcast::<RewindableGenerator>(&lazy_values).unwrap();
+    let lazy_empty_values = downcast::<RewindableGenerator>(&lazy_empty_values).unwrap();
+    assert_eq!(1, lazy_values.count().unwrap());
+    assert_eq!(0, lazy_empty_values.count().unwrap());
+
+    let mut i = 0;
+    for pair in lazy_values.get_iterator() {
+        let (k, v) = pair.unwrap();
+        i += 1;
+        assert_eq!(Value::from("k1"), k);
+        assert!(instance_of(&v, "stdClass"));
+    }
+
+    // The second argument should have been ignored.
+    assert_eq!(1, i);
+
+    assert_eq!(0, lazy_empty_values.get_iterator().count());
+}
+
+#[test]
+fn testServiceLocator() {
+    use symfony_dependency_injection::argument::ServiceClosureArgument;
+    use symfony_dependency_injection::service_locator::{ServiceLocator, register_classes};
+
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    let mut factories = PhpArray::new();
+    factories.insert(
+        Key::from("bar"),
+        ServiceClosureArgument::new(Reference::new("bar_service").into()).to_value(),
+    );
+    factories.insert(
+        Key::from("baz"),
+        ServiceClosureArgument::new(
+            Reference::typed(
+                "baz_service",
+                "stdClass",
+                InvalidBehavior::Exception,
+                None,
+                PhpArray::new(),
+            )
+            .into(),
+        )
+        .to_value(),
+    );
+    container
+        .register(
+            "foo_service",
+            Some("Symfony\\Component\\DependencyInjection\\ServiceLocator"),
+        )
+        .unwrap()
+        .set_public(true)
+        .add_argument(Value::Array(factories));
+    container
+        .register("bar_service", Some("stdClass"))
+        .unwrap()
+        .set_arguments(PhpArray::list([Reference::new("baz_service").into()]))
+        .set_public(true);
+    container.register("baz_service", Some("stdClass")).unwrap();
+    container.compile(false).unwrap();
+    let container = shared_builder(container);
+
+    let foo = get(&mut container.lock().unwrap(), "foo_service");
+    let locator = symfony_dependency_injection::object::downcast::<ServiceLocator>(&foo).unwrap();
+    let bar = get(&mut container.lock().unwrap(), "bar_service");
+    assert!(bar.identical(&locator.get("bar").unwrap()));
+}
+
+/// The compiled builder standing in for the container `PhpDumper` writes
+/// gets the parameters that container is given.
+#[test]
+fn add_build_parameters_gives_dumped_container_parameters() {
+    let mut container = ContainerBuilder::new();
+    container.compile(false).unwrap();
+    container.add_build_parameters(1_700_000_000);
+
+    assert_eq!(
+        Value::from(1_700_000_000),
+        container.get_parameter("container.build_time").unwrap()
+    );
+    assert_eq!(
+        Value::from("web=0"),
+        container.get_parameter("container.runtime_mode").unwrap()
+    );
+    let id = container.get_parameter("container.build_id").unwrap();
+    let id = id.to_php_string().unwrap().to_string_lossy().into_owned();
+    assert_eq!(8, id.len());
+    assert!(id.bytes().all(|b| b.is_ascii_hexdigit()));
+    let hash = container.get_parameter("container.build_hash").unwrap();
+    let hash = hash.to_php_string().unwrap().to_string_lossy().into_owned();
+    assert!(hash.starts_with(|c: char| !c.is_ascii_lowercase()));
+    assert!(!hash.contains(['.', '_']));
+}
+
 #[test]
 fn testCreateServiceClass() {
     let mut builder = ContainerBuilder::new();

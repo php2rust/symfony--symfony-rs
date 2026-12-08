@@ -65,6 +65,8 @@ use crate::reference::{Parameter, Reference};
 
 #[path = "container_builder_create.rs"]
 mod create;
+#[path = "container_builder_lazy.rs"]
+mod lazy;
 
 /// `Symfony\Component\DependencyInjection\Container`.
 pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Container";
@@ -264,6 +266,10 @@ pub struct ContainerBuilder {
     merge_extension_class: Option<String>,
     /// The third parameter of each attribute configurator, by its address.
     attribute_configurator_reflectors: HashMap<usize, AttributeConfiguratorReflector>,
+    /// The builder as it is shared (`$this` in the closures
+    /// `doResolveServices()` creates): what a `RewindableGenerator` or a
+    /// `ServiceLocator` created here resolves through, later.
+    shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
 }
 
 impl std::fmt::Debug for ContainerBuilder {
@@ -323,6 +329,7 @@ impl ContainerBuilder {
             env_var_resolver: None,
             merge_extension_class: None,
             attribute_configurator_reflectors: HashMap::new(),
+            shared: None,
         };
         let container = Definition::with_class(CONTAINER_INTERFACE);
         container.set_synthetic(true).set_public(true);
@@ -433,9 +440,12 @@ impl ContainerBuilder {
             return Ok(Some(service.clone()));
         }
         if id == "service_container" {
-            return Err(object_creation_error(
-                "Getting \"service_container\" (the container itself)",
-            ));
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Getting \"service_container\" (the container itself) of a builder that is not shared",
+                ));
+            };
+            return Ok(Some(lazy::container(shared)));
         }
         if self.loading.iter().any(|l| l == id) {
             let mut path = self.loading.clone();
@@ -845,6 +855,13 @@ impl ContainerBuilder {
         result.map(Some)
     }
 
+    /// The builder as it is shared, for the `RewindableGenerator`s and
+    /// `ServiceLocator`s `resolveServices()` creates to resolve through
+    /// later. Without it, resolving those arguments is refused.
+    pub fn set_shared(&mut self, shared: std::sync::Weak<std::sync::Mutex<Self>>) {
+        self.shared = Some(shared);
+    }
+
     /// `resolveServices($value)`.
     pub fn resolve_services(&mut self, value: &Value) -> Result<Value> {
         let mut inline = InlineServices::new();
@@ -866,25 +883,40 @@ impl ContainerBuilder {
             }
             return Ok(Value::Array(out));
         }
-        if ServiceClosureArgument::from_value(value).is_some() {
-            return Err(object_creation_error(
-                "Resolving a ServiceClosureArgument (a closure)",
-            ));
+        if let Some(closure) = ServiceClosureArgument::from_value(value) {
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Resolving a ServiceClosureArgument (a closure) of a builder that is not shared",
+                ));
+            };
+            let reference = closure
+                .values()
+                .values()
+                .next()
+                .cloned()
+                .unwrap_or_default();
+            return Ok(lazy::service_closure(shared, reference));
         }
         if EnvClosureArgument::from_value(value).is_some() {
             return Err(object_creation_error(
                 "Resolving an EnvClosureArgument (an EnvClosure)",
             ));
         }
-        if IteratorArgument::from_value(value).is_some() {
-            return Err(object_creation_error(
-                "Resolving an IteratorArgument (a RewindableGenerator)",
-            ));
+        if let Some(iterator) = IteratorArgument::from_value(value) {
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
+                ));
+            };
+            return Ok(lazy::rewindable_generator(shared, &iterator.values()));
         }
-        if ServiceLocatorArgument::from_value(value).is_some() {
-            return Err(object_creation_error(
-                "Resolving a ServiceLocatorArgument (a ServiceLocator)",
-            ));
+        if let Some(locator) = ServiceLocatorArgument::from_value(value) {
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Resolving a ServiceLocatorArgument (a ServiceLocator) of a builder that is not shared",
+                ));
+            };
+            return Ok(lazy::service_locator(shared, &locator.values()));
         }
         if let Some(reference) = Reference::from_value(value) {
             return Ok(self
@@ -1732,6 +1764,30 @@ impl ContainerBuilder {
         conditionals(value, InvalidBehavior::IgnoreUninitialized)
     }
 
+    /// The parameters `PhpDumper` gives the container it dumps as files
+    /// (`container.build_hash`, `container.build_id`,
+    /// `container.build_time`, `container.runtime_mode`), for this
+    /// compiled builder standing in for it. Upstream hashes the dumped
+    /// code, which this build does not write: the hash here is that of
+    /// the compiled parameters, and the id the crc-sized start of the
+    /// xxh128 of the hash and time.
+    pub fn add_build_parameters(&mut self, build_time: i64) {
+        let parameters = Value::Array(self.parameter_bag.all().clone());
+        let mut hash = Self::hash(&parameters).replace(['.', '_'], "x");
+        if let Some(first) = hash.get(..1) {
+            let upper = first.to_ascii_uppercase();
+            hash.replace_range(..1, &upper);
+        }
+        let digest = xxh128(format!("{hash}{build_time}").as_bytes());
+        let id = String::from_utf8_lossy(digest.get(..8).unwrap_or(&digest)).into_owned();
+        self.parameter_bag.add_build_parameters(&[
+            ("container.build_hash", Value::from(hash)),
+            ("container.build_id", Value::from(id)),
+            ("container.build_time", Value::from(build_time)),
+            ("container.runtime_mode", Value::from("web=0")),
+        ]);
+    }
+
     /// `hash($value)`: 7 characters of the base64 of the xxh128 of the
     /// serialized value, `/` and `+` as `.` and `_`.
     pub fn hash(value: &Value) -> String {
@@ -1767,11 +1823,10 @@ impl ContainerBuilder {
         let value = if let Some(cached) = self.env_cache.get(name) {
             cached.clone()
         } else {
-            let resolver = self.env_var_resolver.clone().ok_or_else(|| {
-                Error::logic(format!(
-                    "Resolving the env var \"{name}\" needs an env var processor; this build has none (set one with set_env_var_resolver())."
-                ))
-            })?;
+            let resolver = self
+                .env_var_resolver
+                .clone()
+                .unwrap_or_else(|| Arc::new(DefaultEnvVarResolver));
             let (prefix, local_name) = match name.find(':') {
                 Some(i) => (&name[..i], &name[i + 1..]),
                 None => ("", name),
@@ -1820,6 +1875,65 @@ impl ContainerBuilder {
         if let Some(at) = self.resolving.iter().rposition(|r| r == env_name) {
             self.resolving.remove(at);
         }
+    }
+}
+
+/// `Container::getEnv()` without an env var processor for the prefix:
+/// `new EnvVarProcessor($this)`, reading the process environment, whose
+/// `getParameter()` reads a copy of the builder's parameters (the
+/// builder itself is busy resolving).
+struct DefaultEnvVarResolver;
+
+impl EnvVarResolver for DefaultEnvVarResolver {
+    fn get_env(
+        &self,
+        prefix: &str,
+        name: &str,
+        parameters: &ParameterBag,
+        get_env: &mut dyn FnMut(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        use crate::env_var_processor_interface::EnvVarProcessorInterface;
+
+        let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
+        let processor = crate::env_var_processor::EnvVarProcessor::new(container, None);
+        let get_env = std::cell::RefCell::new(get_env);
+        // A name without a prefix is a `string:` one.
+        let prefix = if prefix.is_empty() { "string" } else { prefix };
+        processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+    }
+}
+
+/// The builder's parameters, as the container of a default
+/// `EnvVarProcessor`.
+struct BuilderParameters(std::sync::Mutex<ParameterBag>);
+
+impl crate::container_interface::ContainerInterface for BuilderParameters {
+    fn set(&self, _id: &str, _service: Option<Value>) -> Result<()> {
+        Ok(())
+    }
+
+    fn get(&self, id: &str, _invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        Err(Error::service_not_found(id, None, Vec::new(), None))
+    }
+
+    fn has(&self, _id: &str) -> bool {
+        false
+    }
+
+    fn initialized(&self, _id: &str) -> bool {
+        false
+    }
+
+    fn get_parameter(&self, name: &str) -> Result<Value> {
+        lock(&self.0).get(name)
+    }
+
+    fn has_parameter(&self, name: &str) -> bool {
+        lock(&self.0).has(name)
+    }
+
+    fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
+        lock(&self.0).set(name, value)
     }
 }
 
@@ -2199,8 +2313,15 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
         lock(self).initialized(id)
     }
 
+    /// The dumped container resolves `%env()%` parameters when they are
+    /// read (`getDynamicParameter()` calls `getEnv()`), so the env
+    /// placeholders `compile(false)` keeps are resolved here.
     fn get_parameter(&self, name: &str) -> Result<Value> {
-        lock(self).get_parameter(name)
+        let mut builder = lock(self);
+        let value = builder.get_parameter(name)?;
+        let escaped = builder.parameter_bag.escape_value(&value);
+        let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
+        Ok(builder.parameter_bag.unescape_value(&resolved))
     }
 
     fn has_parameter(&self, name: &str) -> bool {
@@ -2212,9 +2333,7 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     }
 }
 
-fn lock(
-    builder: &std::sync::Mutex<ContainerBuilder>,
-) -> std::sync::MutexGuard<'_, ContainerBuilder> {
+fn lock<T>(builder: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     builder
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)

@@ -1,0 +1,263 @@
+//! Port of ContainerBuilder.php's `doResolveServices()` for a
+//! `ServiceClosureArgument` (a closure), an `IteratorArgument` (a
+//! `RewindableGenerator`) and a `ServiceLocatorArgument` (an
+//! `Argument\ServiceLocator`): each resolves its services later, through
+//! the builder (`$this` in upstream's closures), here the shared builder
+//! the kernel holds. `service_container` (`$this` as a service) is that
+//! shared builder too.
+//!
+//! Each run of the generator resolves with its own inline services
+//! (upstream shares those of the call that created the generator). The
+//! builder is locked for each value: one resolved while the builder is
+//! creating a service (a constructor iterating its argument) is refused
+//! with a `LogicException`, where a `Mutex` would deadlock.
+//!
+//! Upstream: symfony/dependency-injection ContainerBuilder.php
+
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError, Weak};
+
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
+
+use super::{ContainerBuilder, InlineServices};
+use crate::argument::RewindableGenerator;
+use crate::closure::Closure;
+use crate::container_interface::InvalidBehavior;
+use crate::exception::{Error, Result};
+use crate::reference::Reference;
+use crate::service_locator::{ArgumentFactory, ServiceLocator};
+
+/// The shared builder, locked.
+fn lock(builder: &Arc<Mutex<ContainerBuilder>>) -> Result<MutexGuard<'_, ContainerBuilder>> {
+    match builder.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
+        Err(TryLockError::WouldBlock) => Err(Error::logic(
+            "Resolving a service of an iterator or a service locator while the container builder is busy (inside the creation of a service) is not supported by this build-time port.",
+        )),
+    }
+}
+
+fn upgrade(shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Arc<Mutex<ContainerBuilder>>> {
+    shared.upgrade().ok_or_else(|| {
+        Error::logic("The container builder this argument resolves through is gone.")
+    })
+}
+
+/// Whether `$value` is skipped: an `IGNORE_ON_INVALID_REFERENCE`
+/// reference to a missing service, or an
+/// `IGNORE_ON_UNINITIALIZED_REFERENCE` one to a service not created yet.
+fn skipped(
+    builder: &mut ContainerBuilder,
+    value: &Value,
+    inline: &mut InlineServices,
+) -> Result<bool> {
+    for id in ContainerBuilder::get_service_conditionals(value) {
+        if !builder.has(&id) {
+            return Ok(true);
+        }
+    }
+    for id in ContainerBuilder::get_initialized_conditionals(value) {
+        let service = builder.do_get(
+            &id,
+            InvalidBehavior::IgnoreUninitialized,
+            Some(inline),
+            false,
+        )?;
+        if !service.is_some_and(|s| s.is_truthy()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// One run of the generator: the values not skipped, resolved one at a
+/// time.
+struct Run {
+    builder: Weak<Mutex<ContainerBuilder>>,
+    values: std::vec::IntoIter<(Key, Value)>,
+    inline: InlineServices,
+}
+
+impl Run {
+    fn next_value(&mut self) -> Result<Option<(Value, Value)>> {
+        let builder = upgrade(&self.builder)?;
+        let mut builder = lock(&builder)?;
+        for (key, value) in self.values.by_ref() {
+            if skipped(&mut builder, &value, &mut self.inline)? {
+                continue;
+            }
+            let resolved = builder.do_resolve_services(&value, &mut self.inline, false)?;
+            return Ok(Some((Value::from(key), resolved)));
+        }
+        Ok(None)
+    }
+}
+
+impl Iterator for Run {
+    type Item = Result<(Value, Value)>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self.next_value() {
+            Ok(Some(pair)) => Some(Ok(pair)),
+            Ok(None) => None,
+            Err(error) => {
+                self.values = Vec::new().into_iter();
+                Some(Err(error))
+            }
+        }
+    }
+}
+
+/// `new RewindableGenerator(function () { foreach (...) yield $k =>
+/// $this->doResolveServices($v); }, function (): int { ... })`.
+pub(super) fn rewindable_generator(
+    shared: Weak<Mutex<ContainerBuilder>>,
+    values: &PhpArray,
+) -> Value {
+    let pairs: Arc<Vec<(Key, Value)>> =
+        Arc::new(values.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
+    let generator = {
+        let shared = shared.clone();
+        let pairs = pairs.clone();
+        move || -> Box<dyn Iterator<Item = Result<(Value, Value)>>> {
+            Box::new(Run {
+                builder: shared.clone(),
+                values: pairs.as_ref().clone().into_iter(),
+                inline: InlineServices::new(),
+            })
+        }
+    };
+    let count = move || -> Result<i64> {
+        let builder = upgrade(&shared)?;
+        let mut builder = lock(&builder)?;
+        let mut inline = InlineServices::new();
+        let mut count = 0;
+        for (_, value) in pairs.iter() {
+            if !skipped(&mut builder, value, &mut inline)? {
+                count += 1;
+            }
+        }
+        Ok(count)
+    };
+    RewindableGenerator::with_count_callback(generator, count).into_value()
+}
+
+/// `new ServiceLocator($this->resolveServices(...), $refs, $types)`:
+/// each entry `[$v, null]`, typed by its `TypedReference`'s type or `?`.
+pub(super) fn service_locator(shared: Weak<Mutex<ContainerBuilder>>, values: &PhpArray) -> Value {
+    let mut refs = Vec::new();
+    let mut types = Vec::new();
+    for (key, value) in values.iter() {
+        let key = String::from_utf8_lossy(&key.bytes()).into_owned();
+        let declared = Reference::from_value(value)
+            .and_then(Reference::type_)
+            .unwrap_or("?")
+            .to_owned();
+        refs.push((key.clone(), vec![value.clone(), Value::Null]));
+        types.push((key, declared));
+    }
+    let factory: ArgumentFactory = Arc::new(move |arguments: &[Value]| {
+        let builder = upgrade(&shared)?;
+        let mut builder = lock(&builder)?;
+        builder.resolve_services(arguments.first().unwrap_or(&Value::Null))
+    });
+    ServiceLocator::argument(factory, refs, Some(types)).into_value()
+}
+
+/// `fn () => $this->resolveServices($reference)`.
+pub(super) fn service_closure(shared: Weak<Mutex<ContainerBuilder>>, reference: Value) -> Value {
+    Closure::object(move |_| {
+        let builder = upgrade(&shared)?;
+        let mut builder = lock(&builder)?;
+        builder.resolve_services(&reference)
+    })
+}
+
+/// `Symfony\Component\DependencyInjection\ContainerBuilder`.
+const CONTAINER_BUILDER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\ContainerBuilder";
+
+/// `$this` as a service (`service_container`): the shared builder, whose
+/// container methods are called by name.
+#[derive(Debug)]
+struct SharedBuilder(Weak<Mutex<ContainerBuilder>>);
+
+impl SharedBuilder {
+    fn call(&self, name: &str, arguments: &[Value]) -> Result<Value> {
+        let text = |i: usize| {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+        };
+        let builder = upgrade(&self.0)?;
+        let mut builder = lock(&builder)?;
+        Ok(match name.to_ascii_lowercase().as_str() {
+            "get" => {
+                let behavior = match arguments.get(1) {
+                    Some(Value::Int(i)) => {
+                        InvalidBehavior::from_int(*i).unwrap_or(InvalidBehavior::Exception)
+                    }
+                    _ => InvalidBehavior::Exception,
+                };
+                builder.get(&text(0), behavior)?.unwrap_or_default()
+            }
+            "has" => Value::Bool(builder.has(&text(0))),
+            "initialized" => Value::Bool(builder.initialized(&text(0))),
+            "getparameter" => builder.get_parameter(&text(0))?,
+            "hasparameter" => Value::Bool(builder.has_parameter(&text(0))),
+            "getremovedids" => {
+                let mut ids = PhpArray::new();
+                for (id, _) in builder.get_removed_ids().iter() {
+                    ids.insert(id, Value::Bool(true));
+                }
+                Value::Array(ids)
+            }
+            _ => {
+                return Err(Error::new(
+                    crate::exception::ErrorKind::Other("Error".to_owned()),
+                    format!("Call to undefined method {CONTAINER_BUILDER_CLASS}::{name}()"),
+                ));
+            }
+        })
+    }
+}
+
+impl php_value::value::PhpObject for SharedBuilder {
+    fn class(&self) -> &str {
+        CONTAINER_BUILDER_CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [
+            CONTAINER_BUILDER_CLASS,
+            super::CONTAINER_CLASS,
+            crate::container_interface::CONTAINER_INTERFACE,
+            "Psr\\Container\\ContainerInterface",
+            "Symfony\\Component\\DependencyInjection\\TaggedContainerInterface",
+            "Symfony\\Contracts\\Service\\ResetInterface",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        Some(
+            self.call(name, arguments)
+                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
+        )
+    }
+}
+
+/// `service_container`: the shared builder as an object.
+pub(super) fn container(shared: Weak<Mutex<ContainerBuilder>>) -> Value {
+    Value::new_object(SharedBuilder(shared))
+}
