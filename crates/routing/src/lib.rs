@@ -22,6 +22,7 @@ pub mod compiled_url_generator_dumper;
 pub mod dependency_injection;
 pub mod exception;
 pub mod generator;
+pub mod loader;
 mod ordered;
 mod php;
 pub mod redirectable_url_matcher;

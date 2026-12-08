@@ -4,11 +4,16 @@
 //!
 //! Upstream: none
 
-#![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+#![allow(
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
 
 mod common;
 mod url_matcher;
 
+mod add_expression_language_providers_pass_test;
 mod compiled_route_test;
 mod compiled_url_generator_dumper_test;
 mod compiled_url_generator_recorded;
@@ -21,6 +26,7 @@ mod route_collection_test;
 mod route_compiler_test;
 mod route_recorded;
 mod route_test;
+mod routing_controller_pass_test;
 mod routing_resolver_pass_test;
 mod upstream;
 mod url_generator_recorded;

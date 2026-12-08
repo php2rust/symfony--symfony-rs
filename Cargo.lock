@@ -1694,9 +1694,12 @@ dependencies = [
  "symfony-cache",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-event-dispatcher",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-routing",
 ]
 
 [[package]]

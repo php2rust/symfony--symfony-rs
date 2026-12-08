@@ -1,4 +1,5 @@
-//! symfony/framework-bundle. So far: the bundle's own compiler passes
+//! symfony/framework-bundle. So far: the bundle (`FrameworkBundle`), its
+//! own compiler passes
 //! (`DependencyInjection\Compiler\*` and
 //! `DependencyInjection\VirtualRequestStackPass`), its configuration tree
 //! (`DependencyInjection\Configuration`), its service files
@@ -15,8 +16,10 @@
 #![forbid(unsafe_code)]
 
 pub mod dependency_injection;
+pub mod framework_bundle;
 pub mod resources;
 
+pub use framework_bundle::FrameworkBundle;
 use php_value::Value;
 use symfony_dependency_injection::{Error, ErrorKind, Reference};
 

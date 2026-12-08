@@ -303,6 +303,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         if let Some(classes) = self.subclass().class_registry() {
             container.set_class_registry(classes);
         }
+        container.set_bundle_classes(self.subclass().bundle_classes().clone());
         let parameters = self.subclass().get_kernel_parameters(self)?;
         container.get_parameter_bag_mut().add(&parameters)?;
 

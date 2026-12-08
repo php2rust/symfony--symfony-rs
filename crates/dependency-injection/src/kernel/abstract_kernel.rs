@@ -45,7 +45,7 @@ type BundleConstructor = dyn Fn() -> Arc<dyn BundleInterface> + Send + Sync;
 /// with their `#[RequiredBundle]` attributes: the Rust side of
 /// `class_exists($class)`, `new \ReflectionClass($class)` and `new
 /// $class()` for bundles.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct BundleClasses {
     classes: Vec<(String, Vec<RequiredBundle>, Arc<BundleConstructor>)>,
 }

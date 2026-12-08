@@ -59,6 +59,7 @@ use crate::definition::Definition;
 use crate::exception::{Error, ErrorKind, Result};
 use crate::extension::ExtensionInterface;
 use crate::id_map::IdMap;
+use crate::kernel::BundleClasses;
 use crate::parameter_bag::{EnvPlaceholderMap, ParameterBag, escape_value};
 use crate::reference::{Parameter, Reference};
 
@@ -256,6 +257,8 @@ pub struct ContainerBuilder {
     removed_binding_ids: Vec<i64>,
     class_reflectors: HashMap<String, Option<Arc<ClassMetadata>>>,
     classes: Arc<ClassRegistry>,
+    /// The bundle classes `new $class()` can create: the kernel's.
+    bundle_classes: BundleClasses,
     env_var_resolver: Option<Arc<dyn EnvVarResolver>>,
     /// `MergeExtensionConfigurationContainerBuilder`'s `$extensionClass`.
     merge_extension_class: Option<String>,
@@ -316,6 +319,7 @@ impl ContainerBuilder {
             removed_binding_ids: Vec::new(),
             class_reflectors: HashMap::new(),
             classes: Arc::new(ClassRegistry::new()),
+            bundle_classes: BundleClasses::new(),
             env_var_resolver: None,
             merge_extension_class: None,
             attribute_configurator_reflectors: HashMap::new(),
@@ -358,6 +362,17 @@ impl ContainerBuilder {
     pub fn set_class_registry(&mut self, classes: Arc<ClassRegistry>) {
         self.classes = classes;
         self.class_reflectors.clear();
+    }
+
+    /// Sets the bundle classes a compiler pass may instantiate by name
+    /// (`class_exists($bundle)` and `new $bundle()`): the kernel's.
+    pub fn set_bundle_classes(&mut self, classes: BundleClasses) {
+        self.bundle_classes = classes;
+    }
+
+    /// The bundle classes a compiler pass may instantiate by name.
+    pub fn bundle_classes(&self) -> &BundleClasses {
+        &self.bundle_classes
     }
 
     /// Sets what reads env vars for `getEnv()`.
