@@ -10,8 +10,8 @@
 //! this port links (routing, http-kernel, framework-bundle) always exist,
 //! so they are added directly; the passes of components not ported here
 //! (translation, validator, serializer, property-info, form, workflow,
-//! mime, messenger, http-client, scheduler, json-streamer, object-mapper,
-//! json-path) come from the registry. symfony-config has no
+//! mime, messenger, http-client, scheduler, json-streamer, object-mapper)
+//! come from the registry. symfony-config has no
 //! `ClassExistenceResource`, so `addCompilerPassIfExists()` tracks no
 //! resource (see symfony-dependency-injection's `ContainerBuilder`).
 //! `FormEvents::ALIASES` and `WorkflowEvents::ALIASES` are not merged:
@@ -60,7 +60,7 @@ use symfony_routing::dependency_injection::{
 
 use crate::dependency_injection::compiler::{
     AddDebugLogProcessorPass, AssetsContextPass, ContainerBuilderDebugDumpPass,
-    DeprecateJsonStreamerValueTransformerTagPass, ErrorLoggerCompilerPass,
+    DeprecateJsonStreamerValueTransformerTagPass, ErrorLoggerCompilerPass, JsonPathPass,
     PhpConfigReferenceDumpPass, ProfilerPass, RemoveUnusedSessionMarshallingHandlerPass,
     TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass, TranslationLintCommandPass,
     TranslationUpdateCommandPass, UnusedTagsPass,
@@ -148,9 +148,6 @@ pub mod optional_passes {
     /// `ReverseMappingPass::class`.
     pub const REVERSE_MAPPING_PASS: &str =
         "Symfony\\Component\\ObjectMapper\\DependencyInjection\\ReverseMappingPass";
-    /// `JsonPathPass::class`.
-    pub const JSON_PATH_PASS: &str =
-        "Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\JsonPathPass";
     /// `WorkflowDebugPass::class`.
     pub const WORKFLOW_DEBUG_PASS: &str =
         "Symfony\\Component\\Workflow\\DependencyInjection\\WorkflowDebugPass";
@@ -544,10 +541,15 @@ impl BundleSubclass for FrameworkBundle {
             optional::STREAMABLE_PASS,
             optional::TRANSFORMER_PASS,
             optional::REVERSE_MAPPING_PASS,
-            optional::JSON_PATH_PASS,
         ] {
             add_compiler_pass_if_exists(container, class, BeforeOptimization, 0)?;
         }
+        add(
+            container,
+            Pass::new(JsonPathPass::new()),
+            BeforeOptimization,
+            0,
+        )?;
 
         if container.get_parameter("kernel.debug")?.is_truthy() {
             if container.has_parameter(".kernel.config_dir")

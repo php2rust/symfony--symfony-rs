@@ -197,6 +197,15 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         Ok(())
     }
 
+    /// The class `configureContainer()`'s first parameter is typed with,
+    /// `None` when it has none or a builtin type. Anything but a
+    /// `ContainerConfigurator` (or a parent of it) makes
+    /// `registerContainerConfiguration()` call it with `($container,
+    /// $loader)` and stop there.
+    fn configure_container_type(&self) -> Option<&'static str> {
+        Some("Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator")
+    }
+
     /// `configureContainer(ContainerConfigurator $container,
     /// LoaderInterface $loader, ContainerBuilder $builder)`.
     fn configure_container(

@@ -17,6 +17,7 @@ metadata declares, and a missing one is refused with a `LogicException`.
 | `AssetsContextPass`: without a router request context, the base path and secure parameters default to `""` and `false`; with one, null parameters become inline definitions calling `getBaseUrl()` / `isSecure()` on it; a missing parameter is upstream's `ParameterNotFoundException` | `DependencyInjection/Compiler/AssetsContextPass.php` | 6 recorded cases |
 | `DeprecateJsonStreamerValueTransformerTagPass`: services tagged only `json_streamer.value_transformer` also get `json_streamer.property_value_transformer`, with upstream's deprecation; abstract services refused | `DependencyInjection/Compiler/DeprecateJsonStreamerValueTransformerTagPass.php` | DeprecateJsonStreamerValueTransformerTagPassTest (1 of 1); 3 recorded cases |
 | `ErrorLoggerCompilerPass`: the error handler configurator logs to `monolog.logger.php` (unless logging is off) and `monolog.logger.deprecation` | `DependencyInjection/Compiler/ErrorLoggerCompilerPass.php` | ErrorLoggerCompilerPassTest (2 of 2); 5 recorded cases |
+| `JsonPathPass`: each `json_path.function` tag's arity and return type (`FunctionReturnType::from()` of a string, read from the enum's cases in the class registry; upstream's `ValueError` for a value no case has) as `json_path.crawler`'s second argument | `DependencyInjection/Compiler/JsonPathPass.php` | JsonPathPassTest (3 of 3), 1 unit test |
 | `ProfilerPass`: data collectors added to the profiler by priority then discovery order (`SplPriorityQueue`); templates from the tag, or from `getTemplate()` for `TemplateAwareDataCollectorInterface` subclasses; the `data_collector.templates` parameter; upstream's message for a template without an id | `DependencyInjection/Compiler/ProfilerPass.php` | ProfilerPassTest (3 of 3); 4 recorded cases |
 | `RemoveUnusedSessionMarshallingHandlerPass`: the marshalling handler removed unless a service decorates `session.marshaller` | `DependencyInjection/Compiler/RemoveUnusedSessionMarshallingHandlerPass.php` | 2 recorded cases |
 | `TestServiceContainerWeakRefPass` and `TestServiceContainerRealRefPass`: the private services locator (private and `container.private` services, decorators' inner services, private aliases followed to their target), then pointed at the services left after optimization; the test container's renamed ids, non-shared services and private shared services | `DependencyInjection/Compiler/TestServiceContainerWeakRefPass.php`, `DependencyInjection/Compiler/TestServiceContainerRealRefPass.php` | TestServiceContainerRefPassesTest (1 of 1); 4 recorded cases (two through `compile()`) |
@@ -126,13 +127,21 @@ default to the trait's, `KernelTrait`'s methods included.
 | `getCacheDir()`, `getBuildDir()`, `getShareDir()` from `APP_CACHE_DIR`, `APP_BUILD_DIR`, `APP_SHARE_DIR` (relative to the project directory, `false` turning the share directory off); `getLogDir()` from `APP_LOG_DIR` as it is; `getConfigDir()` overridable | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (3), 1 unit test |
 | `registerBundles()` (`FrameworkBundle` without `config/bundles.php`), `getBundlesDefinition()` (`FrameworkBundle` in all environments by default, with the bundles it requires), `getKernelParameters()` (the charset, each bundle's namespace, the known and allowed environments) | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (6), 1 unit test |
 | `registerContainerConfiguration()`: `KernelTrait`'s, then the `framework.router` resource `kernel::loadRoutes` and the `kernel` service's `controller.service_arguments` and `routing.route_loader` tags, autoconfigured | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (1), 1 unit test |
+| The container a FrameworkBundle micro kernel builds and compiles (`initializeBundles()`, `buildContainer()`, `compile()`): every service, alias, parameter, tag and argument as `XmlDumper` writes them, with a `configureContainer(ContainerBuilder $c, LoaderInterface $loader)` | `Kernel/MicroKernelTrait.php`, `FrameworkBundle.php`, `DependencyInjection/FrameworkExtension.php` | 1 recorded kernel (166 services) |
+
+The recorded kernel (`scripts/record.sh framework-bundle-kernel`,
+`tests/data/kernel.json`) installs only symfony/framework-bundle and
+symfony/console. The recorder gives the metadata of every class PHP
+loaded, with the return values of the static hooks the compiler passes
+call (`getProvidedTypes()`, `getSubscribedServices()`, ...), and the
+compiled container. Both sides set `cache.prefix_seed`, whose default
+holds the project directory; the port's `vendor://` paths are compared
+as `vendor/`.
 
 ## Not ported yet
 
 - `Resources/config/routing/*.php`, the bundle's route files.
 
-- `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
-  `FunctionReturnType` enum.
 - PhpConfigReferenceDumpPassTest::testProcessGeneratesExpectedReferenceFile:
   its TestBundle's tree has a boolean root node, which a Rust
   `ConfigurationInterface` cannot return.
@@ -142,7 +151,6 @@ default to the trait's, `KernelTrait`'s methods included.
   `ErrorHandler` steps (symfony/error-handler is not ported).
 - `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
   symfony/routing's loaders and `RoutingConfigurator`.
-- The MicroKernelTraitTest tests that boot a kernel (10): compiling every
-  FrameworkBundle service needs the class metadata of all of them, which
-  no recorder gives yet.
+- The MicroKernelTraitTest tests that boot a kernel (10): the recorded
+  kernel compiles, but they also need their fixtures' classes and routes.
 - Everything else in the package.

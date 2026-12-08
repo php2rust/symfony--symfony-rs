@@ -475,6 +475,29 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             .file_loader()
             .set_current_dir(&php_value::path::dirname_str(&file));
 
+        // `!is_a(ContainerConfigurator::class, $configuratorClass, true)`:
+        // ContainerConfigurator extends AbstractConfigurator.
+        let takes_builder = self.subclass().configure_container_type().is_some_and(|type_| {
+            ![
+                "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator",
+                "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\AbstractConfigurator",
+            ]
+            .iter()
+            .any(|class| class.eq_ignore_ascii_case(type_.trim_start_matches('\\')))
+        });
+        if takes_builder {
+            let configurator = ContainerConfigurator::new(
+                container.clone(),
+                kernel_loader,
+                &file,
+                &file,
+                Some(self.environment()),
+            );
+            return self
+                .subclass()
+                .configure_container(self, &configurator, loader, container);
+        }
+
         let this = self.to_value()?;
         set_value_pre_processor(Some(Arc::new(move |value: Value, _| {
             if value.identical(&this) {
