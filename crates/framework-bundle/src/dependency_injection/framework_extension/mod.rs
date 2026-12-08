@@ -25,6 +25,7 @@ mod http_client;
 mod lock;
 mod mailer;
 mod messenger;
+mod notifier;
 mod php;
 mod profiler;
 mod router;
@@ -704,8 +705,13 @@ impl FrameworkExtension {
 
         // notifier depends on messenger, mailer being registered
         if self.read_config_enabled("notifier", &ctx, at(config, "notifier"))? {
-            self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
-            return Err(not_ported("notifier"));
+            let webhook_enabled =
+                self.read_config_enabled("webhook", &ctx, at(config, "webhook"))?;
+            self.register_notifier_configuration(
+                &array_of(config, "notifier"),
+                &ctx,
+                webhook_enabled,
+            )?;
         }
 
         // profiler depends on form, validation, translation, messenger, mailer, http-client, notifier, serializer being registered. console is optional
@@ -742,12 +748,33 @@ impl FrameworkExtension {
         }
 
         if self.read_config_enabled("webhook", &ctx, at(config, "webhook"))? {
-            self.read_config_enabled("serializer", &ctx, at(config, "serializer"))?;
-            return Err(not_ported("webhook"));
+            let serializer_enabled =
+                self.read_config_enabled("serializer", &ctx, at(config, "serializer"))?;
+            notifier::register_webhook_configuration(
+                &array_of(config, "webhook"),
+                &ctx,
+                serializer_enabled,
+            )?;
+
+            // If Webhook is installed but the HttpClient component is not available, we should throw an error
+            if !self.read_config_enabled("http_client", &ctx, at(config, "http_client"))? {
+                ctx.c()
+                    .get_definition("webhook.transport")?
+                    .set_arguments(PhpArray::new())
+                    .add_error(DefinitionError::Text(format!(
+                        "You cannot use the \"webhook transport\" service since the HttpClient component is not {}",
+                        if classes.class_exists("Symfony\\Component\\HttpClient\\ScopingHttpClient") {
+                            "enabled. Try setting \"framework.http_client.enabled\" to true."
+                        } else {
+                            "installed. Try running \"composer require symfony/http-client\"."
+                        }
+                    )))
+                    .add_tag("container.error", PhpArray::new());
+            }
         }
 
         if self.read_config_enabled("remote_event", &ctx, at(config, "remote_event"))? {
-            ctx.load("remote_event.php")?;
+            notifier::register_remote_event_configuration(&ctx)?;
         }
 
         if self.read_config_enabled("html_sanitizer", &ctx, at(config, "html_sanitizer"))? {
@@ -788,13 +815,6 @@ impl FrameworkExtension {
             self.platform.clone(),
         ))
     }
-}
-
-/// The section a later change of this port fills in.
-fn not_ported(section: &str) -> Error {
-    Error::logic(format!(
-        "The \"framework.{section}\" configuration is not ported yet: disable it to load the extension."
-    ))
 }
 
 /// `$config[$key]` as an array.
