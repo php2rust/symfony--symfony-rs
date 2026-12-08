@@ -1735,6 +1735,7 @@ dependencies = [
  "php2rust-value",
  "psr-container",
  "psr-log",
+ "regex",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",

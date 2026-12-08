@@ -13,6 +13,7 @@
 
 pub mod argument_resolver;
 pub mod bundle;
+pub mod cache_warmer;
 pub mod container_controller_resolver;
 pub mod controller;
 pub mod controller_metadata;
