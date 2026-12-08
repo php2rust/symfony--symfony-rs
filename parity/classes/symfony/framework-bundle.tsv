@@ -72,7 +72,7 @@ EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	122	pending
 EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	pending	
 FrameworkBundle.php	FrameworkBundle	211	ported	crates/framework-bundle/src/framework_bundle.rs
 HttpCache/HttpCache.php	HttpCache	53	pending	
-Kernel/MicroKernelTrait.php	MicroKernelTrait	110	pending	
+Kernel/MicroKernelTrait.php	MicroKernelTrait	110	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
 KernelBrowser.php	KernelBrowser	164	pending	
 Resources/bin/check-unused-known-tags.php	-	9	pending	
 Resources/config/asset_mapper.php	-	239	ported	crates/framework-bundle/src/resources/config/asset_mapper.rs

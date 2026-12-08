@@ -115,6 +115,18 @@ whose class must give the pass through its constructor. No
 | `boot()`: `Request::enableHttpMethodParameterOverride()`, `setAllowedHttpMethodOverride()` (upstream's error for GET, HEAD, CONNECT and TRACE), `BinaryFileResponse::trustXSendfileTypeHeader()` and the `mime_types` service, from the container's parameters | `FrameworkBundle.php` | 2 unit tests |
 | `#[RequiredBundle]` (ServicesBundle, then ConsoleBundle with `ignoreOnInvalid`) and the `framework` extension | `FrameworkBundle.php` | 2 unit tests |
 
+## The micro kernel
+
+`kernel::MicroKernel<K>` is `use MicroKernelTrait;` for a kernel `K`
+(a `MicroKernelSubclass`), under http-kernel's `Kernel`. Its hooks
+default to the trait's, `KernelTrait`'s methods included.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `getCacheDir()`, `getBuildDir()`, `getShareDir()` from `APP_CACHE_DIR`, `APP_BUILD_DIR`, `APP_SHARE_DIR` (relative to the project directory, `false` turning the share directory off); `getLogDir()` from `APP_LOG_DIR` as it is; `getConfigDir()` overridable | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (3), 1 unit test |
+| `registerBundles()` (`FrameworkBundle` without `config/bundles.php`), `getBundlesDefinition()` (`FrameworkBundle` in all environments by default, with the bundles it requires), `getKernelParameters()` (the charset, each bundle's namespace, the known and allowed environments) | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (6), 1 unit test |
+| `registerContainerConfiguration()`: `KernelTrait`'s, then the `framework.router` resource `kernel::loadRoutes` and the `kernel` service's `controller.service_arguments` and `routing.route_loader` tags, autoconfigured | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (1), 1 unit test |
+
 ## Not ported yet
 
 - `Resources/config/routing/*.php`, the bundle's route files.
@@ -128,4 +140,9 @@ whose class must give the pass through its constructor. No
 - `FrameworkBundle::considerProfilerEnabled()` (it reads `$GLOBALS['app']`
   and `$_SERVER`), and `boot()`'s `DOCTRINE_DEPRECATIONS` and
   `ErrorHandler` steps (symfony/error-handler is not ported).
+- `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
+  symfony/routing's loaders and `RoutingConfigurator`.
+- The MicroKernelTraitTest tests that boot a kernel (10): compiling every
+  FrameworkBundle service needs the class metadata of all of them, which
+  no recorder gives yet.
 - Everything else in the package.

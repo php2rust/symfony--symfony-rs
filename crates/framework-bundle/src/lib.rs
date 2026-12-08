@@ -17,6 +17,7 @@
 
 pub mod dependency_injection;
 pub mod framework_bundle;
+pub mod kernel;
 pub mod resources;
 
 pub use framework_bundle::FrameworkBundle;

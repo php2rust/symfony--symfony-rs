@@ -157,6 +157,11 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.do_get_cache_dir()
     }
 
+    /// `getConfigDir()`.
+    fn get_config_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_config_dir()
+    }
+
     /// `getBuildDir()`.
     fn get_build_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
         kernel.do_get_build_dir()

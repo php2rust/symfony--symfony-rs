@@ -28,6 +28,10 @@ symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }
 
 [dev-dependencies]
+# ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
+symfony-console-dependency-injection = { path = "../console-dependency-injection" }
+# $_SERVER for the kernels of MicroKernelTraitTest.
+symfony-dotenv = { path = "../dotenv" }
 # PHPUnit's assertEquals() for the pass tests.
 php-value = { workspace = true, features = ["vectors"] }
 # Reading the oracle's vectors (tests/data/passes.json).
