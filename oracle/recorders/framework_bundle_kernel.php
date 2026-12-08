@@ -12,7 +12,8 @@
 // Records:
 // - "versions": the installed packages and their normalized versions;
 // - "classes": every class, interface, trait and enum PHP has declared
-//   once the container is compiled (Composer's own left out), with what
+//   once the container is compiled, and that of a debug kernel without a
+//   secret (MicroKernelTraitTest's DebugWarmupKernel) (Composer's own left out), with what
 //   ReflectionClass says of it: kind, file, abstract, final, internal,
 //   parent, interfaces, traits, the methods it declares (with those its
 //   traits import), properties, attributes and constants; a declared
@@ -144,6 +145,47 @@ class RecordedKernel extends Kernel
 $kernel = new RecordedKernel('test', false);
 $container = $kernel->compiledBuilder();
 $xml = (new XmlDumper($container))->dump();
+
+/** MicroKernelTraitTest's DebugWarmupKernel: a debug kernel without a secret. */
+class RecordedDebugKernel extends Kernel
+{
+    use MicroKernelTrait;
+
+    public function getProjectDir(): string
+    {
+        return $GLOBALS['projectDir'];
+    }
+
+    public function getCacheDir(): string
+    {
+        return $GLOBALS['projectDir'].'/var/debug';
+    }
+
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+    }
+
+    protected function configureContainer(ContainerBuilder $c, LoaderInterface $loader): void
+    {
+        $c->loadFromExtension('framework', ['http_method_override' => false, 'handle_all_throwables' => true]);
+        $c->register('logger', \Psr\Log\NullLogger::class);
+    }
+
+    public function compiledBuilder(): ContainerBuilder
+    {
+        $this->initializeBundles();
+        $container = $this->buildContainer();
+        $container->compile();
+
+        return $container;
+    }
+}
+
+// Its compile declares the classes a debug kernel's container uses; the
+// logger the test kernels register is declared too.
+(new RecordedDebugKernel('test', true))->compiledBuilder();
+class_exists(\Psr\Log\NullLogger::class);
 
 $root = static fn (string $s): string => str_replace([$vendorDir, $projectDir], ['ROOT/vendor', 'ROOT/project'], $s);
 

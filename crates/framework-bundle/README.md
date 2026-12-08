@@ -126,6 +126,8 @@ default to the trait's, `KernelTrait`'s methods included.
 |---|---|---|
 | `getCacheDir()`, `getBuildDir()`, `getShareDir()` from `APP_CACHE_DIR`, `APP_BUILD_DIR`, `APP_SHARE_DIR` (relative to the project directory, `false` turning the share directory off); `getLogDir()` from `APP_LOG_DIR` as it is; `getConfigDir()` overridable | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (3), 1 unit test |
 | `registerBundles()` (`FrameworkBundle` without `config/bundles.php`), `getBundlesDefinition()` (`FrameworkBundle` in all environments by default, with the bundles it requires), `getKernelParameters()` (the charset, each bundle's namespace, the known and allowed environments) | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (6), 1 unit test |
+| `boot()` of a micro kernel on its compiled `ContainerBuilder`: the `cache_warmer` warm-up, the bundles' `boot()`, the container's parameters (`configureContainer()` given a `ContainerBuilder`, or the default `packages/*.yaml` imports from an overridden config directory) | `Kernel/MicroKernelTrait.php`, http-kernel `Kernel.php` | MicroKernelTraitTest (2) |
+| `RouterCacheWarmer`: warms a `WarmableInterface` router (in the build directory or, without one, the cache directory), with upstream's `LogicException` for a router that is not one; optional; its subscribed `router` | `CacheWarmer/RouterCacheWarmer.php` | RouterCacheWarmerTest (4) |
 | `registerContainerConfiguration()`: `KernelTrait`'s, then the `framework.router` resource `kernel::loadRoutes` and the `kernel` service's `controller.service_arguments` and `routing.route_loader` tags, autoconfigured | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (1), 1 unit test |
 | The container a FrameworkBundle micro kernel builds and compiles (`initializeBundles()`, `buildContainer()`, `compile()`): every service, alias, parameter, tag and argument as `XmlDumper` writes them, with a `configureContainer(ContainerBuilder $c, LoaderInterface $loader)` | `Kernel/MicroKernelTrait.php`, `FrameworkBundle.php`, `DependencyInjection/FrameworkExtension.php` | 1 recorded kernel (166 services) |
 
@@ -151,9 +153,9 @@ as `vendor/`.
   `ErrorHandler` steps (symfony/error-handler is not ported).
 - `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
   symfony/routing's loaders and `RoutingConfigurator`.
-- The MicroKernelTraitTest tests that boot a kernel (10). Their container
-  compiles as PHP's does, but `boot()` warms the cache: it creates
-  `cache_warmer`, whose tagged iterator and service locators the port's
-  `ContainerBuilder` refuses to create (the emitted container does), with
-  warmers whose run-time classes are not ported.
+- The MicroKernelTraitTest tests that boot a kernel, then handle requests
+  (6, through `loadRoutes()`) or run a command (1, FrameworkBundle's
+  `Console\Application`), and the one that boots a debug kernel (its
+  `cache.system` needs symfony/cache's `AbstractAdapter::createSystemCache()`
+  adapters).
 - Everything else in the package.

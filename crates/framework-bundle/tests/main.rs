@@ -23,6 +23,7 @@ mod micro_kernel_trait;
 mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;
+mod router_cache_warmer_test;
 mod service_files_recorded;
 mod test_service_container_ref_passes;
 mod unused_tags_pass;
