@@ -173,6 +173,11 @@ foreach ([
 ] as $name) {
     $names[] = $name;
 }
+// The notifier bridges registerNotifierConfiguration() names.
+preg_match_all('/NotifierBridge\\\\([\w\\\\]+)::class/', file_get_contents((new ReflectionClass(FrameworkExtension::class))->getFileName()), $m);
+foreach ($m[1] as $name) {
+    $names[] = 'Symfony\\Component\\Notifier\\Bridge\\'.$name;
+}
 // The classes whose methods (method_exists()) and constants are asked.
 $detailed = [
     'Symfony\Component\HttpClient\CachingHttpClient',
@@ -745,6 +750,31 @@ $case('messenger routing bad wildcard', false, ['messenger' => ['enabled' => tru
 $case('messenger routing unknown sender', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => 'in-memory://'], 'routing' => ['*' => 'other']]]);
 $case('messenger unknown failure transport', false, ['messenger' => ['enabled' => true, 'failure_transport' => 'nope', 'transports' => ['t' => 'in-memory://']]]);
 $case('messenger unknown transport failure transport', false, ['messenger' => ['enabled' => true, 'transports' => ['t' => ['dsn' => 'in-memory://', 'failure_transport' => 'nope']]]]);
+
+$case('notifier', false, ['notifier' => true]);
+$case('notifier full', false, [
+    'messenger' => true,
+    'mailer' => ['enabled' => true, 'dsn' => 'null://null', 'envelope' => ['sender' => 'app@example.com']],
+    'webhook' => true,
+    'http_client' => true,
+    'notifier' => [
+        'enabled' => true,
+        'chatter_transports' => ['slack' => 'slack://TOKEN@default?channel=x'],
+        'texter_transports' => ['twilio' => 'twilio://SID:TOKEN@default?from=1'],
+        'channel_policy' => ['urgent' => ['email', 'chat/slack'], 'low' => 'sms'],
+        'admin_recipients' => [['email' => 'admin@example.com', 'phone' => '+15550100'], ['email' => 'ops@example.com']],
+        'notification_on_failed_messages' => true,
+        'message_bus' => 'my.bus',
+    ],
+]);
+$case('notifier without message bus', true, ['messenger' => true, 'notifier' => ['enabled' => true, 'message_bus' => false]]);
+$case('webhook', false, ['webhook' => true]);
+$case('webhook full', false, ['http_client' => true, 'serializer' => true, 'webhook' => [
+    'enabled' => true,
+    'message_bus' => 'my.bus',
+    'routing' => ['github' => ['service' => 'my.github_parser', 'secret' => 's3cr3t'], 'plain' => ['service' => 'my.parser']],
+]]);
+$case('remote event', false, ['remote_event' => true]);
 
 $json = json_encode([
     'classes' => $classes,
