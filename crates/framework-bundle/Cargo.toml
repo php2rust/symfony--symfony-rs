@@ -17,9 +17,12 @@ path = "tests/main.rs"
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 symfony-filesystem = { path = "../filesystem" }
 symfony-finder = { path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-kernel = { path = "../http-kernel" }
+symfony-routing = { path = "../routing", features = ["dependency-injection"] }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }

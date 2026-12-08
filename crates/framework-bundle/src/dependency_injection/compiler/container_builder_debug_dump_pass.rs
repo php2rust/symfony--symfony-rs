@@ -136,6 +136,6 @@ mod tests {
         ContainerBuilderDebugDumpPass::new()
             .process(&mut container)
             .unwrap();
-        assert!(container.get_compiler().get_log().is_empty());
+        assert_eq!(0, container.get_compiler().get_log().len());
     }
 }

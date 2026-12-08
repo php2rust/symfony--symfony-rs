@@ -17,6 +17,7 @@ mod dump;
 mod error_logger_compiler_pass;
 mod extension_recorded;
 mod passes_vectors;
+mod php_config_reference_dump_pass;
 mod profiler_pass;
 mod service_files_recorded;
 mod test_service_container_ref_passes;
