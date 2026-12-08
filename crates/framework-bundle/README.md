@@ -55,11 +55,14 @@ Each `Resources/config/*.php` file is embedded under
 `vendor://symfony/framework-bundle/Resources/config` with its Rust port,
 which the `PhpFileLoader` that loads the file runs (`resources::config::
 php_files()`). What a file asks PHP (`class_exists(LazyString::class)` in
-`messenger.php`) is asked of the container's class registry.
+`messenger.php`, `EmailValidator`'s file in `validator.php`) is asked of
+the container's class registry; `validator.php`'s `load()` globs the
+constraint validators' files on disk.
 
 | Contract | Source | Evidence |
 |---|---|---|
 | The 63 service files other than `validator.php`: each loaded into an empty container leaves upstream's definitions (class, parent, flags, deprecation, factory, configurator, arguments, method calls, properties, tags, decoration, changes), aliases and parameters, in upstream's order | `Resources/config/*.php` | 63 recorded containers |
+| `validator.php`, with the constraint validators its `load()` registers (abstract, excluded, tagged; `.abstract.` ids for abstract classes) | `Resources/config/validator.php` | the extension's recorded containers with validation enabled (below) |
 
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-services`, `tests/data/services.json`).
@@ -79,6 +82,7 @@ translator's directories) is asked of the container's class registry;
 | Contract | Source | Evidence |
 |---|---|---|
 | `load()`: the core services and parameters (secret, locales, trusted proxies and hosts, error controller, test client), the request, assets, HTTP cache, ESI, SSI, fragments, translator (directory discovery, resource files, globals, pseudo-localization, providers), debug and error handler, router, property access, secrets, exception listener, type info, property info, cache pools, session, CSRF and profiler sections, the disabled paths of every other section, and the interfaces and attributes the container autoconfigures; upstream's errors | `DependencyInjection/FrameworkExtension.php` | 54 recorded containers |
+| `load()`'s form section (CSRF field, token id, the violation mapper when `ValidatorExtension::$violationMapper` exists) and validation section (mapping files from the bundles, `config/validator` and `mapping.paths`, attribute and static method mapping, the mapping cache, the not-compromised-password and email validators, property info auto-mapping); upstream's errors | `DependencyInjection/FrameworkExtension.php` | 16 recorded containers |
 
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-extension`, `tests/data/extension.json`): the first is
@@ -86,7 +90,7 @@ compared in full and in order, the others by what they change.
 
 Sections not ported yet: enabling `asset_mapper`, `http_client`,
 `mailer`, `serializer`, `json_streamer`, `lock`, `semaphore`,
-`rate_limiter`, `form`, `validation`, `workflows`, `scheduler`,
+`rate_limiter`, `workflows`, `scheduler`,
 `messenger`, `notifier`, `webhook` or `html_sanitizer` (when its
 component is installed) is a `LogicException` saying so. Upstream's
 refusal of the `symfony/symfony` package (`InstalledVersions`) is not
@@ -94,8 +98,6 @@ ported: the port has no Composer install to ask.
 
 ## Not ported yet
 
-- `Resources/config/validator.php`: its `load()` of the validator
-  component's constraint validators needs that component's files.
 - `Resources/config/routing/*.php`, the bundle's route files.
 
 - `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
