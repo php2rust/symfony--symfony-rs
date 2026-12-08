@@ -16,6 +16,7 @@ mod deprecate_json_streamer_value_transformer_tag_pass;
 mod dump;
 mod error_logger_compiler_pass;
 mod extension_recorded;
+mod framework_bundle;
 mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;
