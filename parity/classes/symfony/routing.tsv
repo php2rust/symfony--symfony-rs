@@ -3,8 +3,8 @@ Alias.php	Alias	49	ported	crates/routing/src/alias.rs
 Attribute/DeprecatedAlias.php	DeprecatedAlias	11	pending	
 Attribute/Route.php	Route	45	pending	
 CompiledRoute.php	CompiledRoute	77	ported	crates/routing/src/compiled_route.rs
-DependencyInjection/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	17	pending	
-DependencyInjection/RoutingControllerPass.php	RoutingControllerPass	21	pending	
+DependencyInjection/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	17	ported	crates/routing/src/dependency_injection/add_expression_language_providers_pass.rs
+DependencyInjection/RoutingControllerPass.php	RoutingControllerPass	21	ported	crates/routing/src/dependency_injection/routing_controller_pass.rs
 DependencyInjection/RoutingResolverPass.php	RoutingResolverPass	19	ported	crates/routing/src/dependency_injection/routing_resolver_pass.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/routing/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/routing/src/exception.rs
@@ -33,7 +33,7 @@ Loader/Configurator/AliasConfigurator.php	AliasConfigurator	15	pending
 Loader/Configurator/CollectionConfigurator.php	CollectionConfigurator	84	pending	
 Loader/Configurator/ImportConfigurator.php	ImportConfigurator	41	pending	
 Loader/Configurator/RouteConfigurator.php	RouteConfigurator	32	pending	
-Loader/Configurator/RoutesReference.php	RoutesReference	8	pending	
+Loader/Configurator/RoutesReference.php	RoutesReference	8	ported	crates/routing/src/loader/configurator/routes_reference.rs
 Loader/Configurator/RoutingConfigurator.php	RoutingConfigurator	43	pending	
 Loader/Configurator/Traits/AddTrait.php	AddTrait	26	pending	
 Loader/Configurator/Traits/HostTrait.php	HostTrait	32	pending	

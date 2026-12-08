@@ -265,12 +265,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 27 | 0 | 130 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 0 | 0 | 2,734 |
-| symfony/framework-bundle | 1,089 | 43 | 1 | 1,045 |
+| symfony/framework-bundle | 1,089 | 46 | 1 | 1,042 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 0 | 0 | 941 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
-| symfony/http-kernel | 1,045 | 308 | 9 | 728 |
+| symfony/http-kernel | 1,045 | 310 | 9 | 726 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
@@ -280,7 +280,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 0 | 0 | 227 |
 | symfony/property-info | 143 | 0 | 0 | 143 |
-| symfony/routing | 896 | 373 | 1 | 522 |
+| symfony/routing | 896 | 377 | 1 | 518 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
 | symfony/security-core | 158 | 0 | 0 | 158 |
@@ -299,7 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,083** | **93** | **16,230** |
+| **Total** | **21,406** | **5,092** | **93** | **16,221** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each

@@ -1,7 +1,7 @@
 # Symfony FrameworkBundle
 
 Private workspace crate: a port of `symfony/framework-bundle` v8.1.10
-(`2332352f`), grown one part at a time: so far the bundle's own compiler
+(`2332352f`), grown one part at a time: so far the bundle class, its own compiler
 passes, its `framework` configuration tree and its service files. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 
@@ -22,6 +22,8 @@ metadata declares, and a missing one is refused with a `LogicException`.
 | `TestServiceContainerWeakRefPass` and `TestServiceContainerRealRefPass`: the private services locator (private and `container.private` services, decorators' inner services, private aliases followed to their target), then pointed at the services left after optimization; the test container's renamed ids, non-shared services and private shared services | `DependencyInjection/Compiler/TestServiceContainerWeakRefPass.php`, `DependencyInjection/Compiler/TestServiceContainerRealRefPass.php` | TestServiceContainerRefPassesTest (1 of 1); 4 recorded cases (two through `compile()`) |
 | `TranslationLintCommandPass` and `TranslationUpdateCommandPass`: the `lint:translations` and `translation:extract` commands removed when the translator or the writer (classes resolved from parameters) lacks what they need | `DependencyInjection/Compiler/TranslationLintCommandPass.php`, `DependencyInjection/Compiler/TranslationUpdateCommandPass.php` | 9 recorded cases |
 | `UnusedTagsPass`: unused tags logged with the known and defined tags that contain them or are within a third of their length in Levenshtein distance | `DependencyInjection/Compiler/UnusedTagsPass.php` | UnusedTagsPassTest (1 of 2, 1 `n/a`); 2 recorded cases |
+| `ContainerBuilderDebugDumpPass`: in debug, the container dumped as XML into the `debug.container.dump` file through a `ConfigCache` with the container's resources; a fresh cache is kept; the `.ser` serialization is refused with upstream's log message (PHP cannot serialize a ContainerBuilder either) | `DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php` | 2 unit tests |
+| `PhpConfigReferenceDumpPass`: `config/reference.php` written with the `AppReference` and `RoutesReference` doc comments, the array shapes of each bundle's configuration (the extensions of the bundles in `.kernel.bundles_definition` and their known environments), the bundle and `when@env` shapes, a resource on each bundle class and the file; a write error ignored | `DependencyInjection/Compiler/PhpConfigReferenceDumpPass.php` | PhpConfigReferenceDumpPassTest (3 of 4); the generated file compared with `Tests/Fixtures/reference.php` |
 | `VirtualRequestStackPass`: without `.virtual_request_stack`, the debug event dispatcher and log processor get `request_stack` | `DependencyInjection/VirtualRequestStackPass.php` | 4 recorded cases |
 
 The recorded cases come from PHP (`scripts/record.sh
@@ -98,13 +100,32 @@ Every section is ported. Upstream's
 refusal of the `symfony/symfony` package (`InstalledVersions`) is not
 ported: the port has no Composer install to ask.
 
+## The bundle
+
+`FrameworkBundle` is `FrameworkBundle.php`. `addCompilerPassIfExists()`
+asks the container's class registry: the passes of the components this
+port links (routing, http-kernel, framework-bundle) are added directly,
+and the passes of components it does not link come from the registry,
+whose class must give the pass through its constructor. No
+`ClassExistenceResource` is tracked, as symfony-config does not have one.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `build()`: every pass with upstream's type and priority, in upstream's order; the debug passes (and `PhpConfigReferenceDumpPass` with `.kernel.config_dir` and `.kernel.bundles_definition`) when `kernel.debug` is set; `KernelEvents::ALIASES` and the hot path events for `AddEventAliasesPass` | `FrameworkBundle.php` | 5 unit tests |
+| `boot()`: `Request::enableHttpMethodParameterOverride()`, `setAllowedHttpMethodOverride()` (upstream's error for GET, HEAD, CONNECT and TRACE), `BinaryFileResponse::trustXSendfileTypeHeader()` and the `mime_types` service, from the container's parameters | `FrameworkBundle.php` | 2 unit tests |
+| `#[RequiredBundle]` (ServicesBundle, then ConsoleBundle with `ignoreOnInvalid`) and the `framework` extension | `FrameworkBundle.php` | 2 unit tests |
+
 ## Not ported yet
 
 - `Resources/config/routing/*.php`, the bundle's route files.
 
 - `JsonPathPass` and JsonPathPassTest (3 tests): they need symfony/json-path's
   `FunctionReturnType` enum.
-- `PhpConfigReferenceDumpPass` (and its 4 tests) and
-  `ContainerBuilderDebugDumpPass`.
+- PhpConfigReferenceDumpPassTest::testProcessGeneratesExpectedReferenceFile:
+  its TestBundle's tree has a boolean root node, which a Rust
+  `ConfigurationInterface` cannot return.
 - FrameworkExtensionTestCase.
-- `FrameworkBundle.php`, and everything else in the package.
+- `FrameworkBundle::considerProfilerEnabled()` (it reads `$GLOBALS['app']`
+  and `$_SERVER`), and `boot()`'s `DOCTRINE_DEPRECATIONS` and
+  `ErrorHandler` steps (symfony/error-handler is not ported).
+- Everything else in the package.
