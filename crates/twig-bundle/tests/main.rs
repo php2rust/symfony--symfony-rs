@@ -16,6 +16,11 @@ mod attribute_extension_pass;
 mod configuration_test;
 #[path = "../../framework-bundle/tests/dump.rs"]
 mod dump;
+mod extension_pass_test;
 mod extension_recorded;
+mod safe_class_pass_test;
 mod service_files_recorded;
+mod twig_bundle;
+mod twig_environment_pass_test;
 mod twig_extension_test;
+mod twig_loader_pass_test;

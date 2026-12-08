@@ -23,13 +23,26 @@ use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
+use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 use symfony_dependency_injection::{ContainerBuilder, Definition, ParameterBag, Reference};
 use symfony_twig_bundle::dependency_injection::TwigExtension;
+use symfony_twig_bundle::dependency_injection::compiler::{RuntimeLoaderPass, SafeClassPass};
 use symfony_twig_bundle::register_classes;
 
 const ENVIRONMENT: &str = "Twig\\Environment";
+const BODY_RENDERER: &str = "Symfony\\Bridge\\Twig\\Mime\\BodyRenderer";
+const HTML_TO_TEXT_CONVERTER: &str =
+    "?Symfony\\Component\\Mime\\HtmlToTextConverter\\HtmlToTextConverterInterface";
+const LOCALE_SWITCHER: &str = "?Symfony\\Component\\Translation\\LocaleSwitcher";
+const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
+const FORM_RENDERER: &str = "Symfony\\Component\\Form\\FormRenderer";
+const HTML_ERROR_RENDERER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer";
 
 /// The `full` fixture's `pi` global.
 #[expect(clippy::approx_constant, reason = "upstream's fixture value")]
@@ -618,4 +631,128 @@ fn testDefaultPathContainingAPercentSign() {
         paths.contains(&format!("{project_dir}/templates")),
         "{paths:?}"
     );
+}
+
+/// What the full compile of `testRuntimeLoader` reflects beyond
+/// [`classes`]: the Twig bridge's classes whose constructors the named
+/// arguments of the bundle's services refer to (upstream's run has the
+/// bridge installed).
+fn runtime_loader_classes() -> Arc<ClassRegistry> {
+    let mut registry = Arc::unwrap_or_clone(classes());
+    let constructor = |parameters: &[(&str, &str, Option<Value>)]| {
+        MethodMetadata::public("__construct").with_parameters(
+            parameters
+                .iter()
+                .map(|(name, type_, default)| {
+                    let parameter = ParameterMetadata::new(name, Some(type_));
+                    match default {
+                        Some(default) => parameter.with_default(default.clone()),
+                        None => parameter,
+                    }
+                })
+                .collect(),
+        )
+    };
+    registry.add_class(
+        ClassMetadata::class(BODY_RENDERER).with_method(constructor(&[
+            ("twig", ENVIRONMENT, None),
+            ("context", "array", Some(Value::Array(PhpArray::new()))),
+            ("converter", HTML_TO_TEXT_CONVERTER, Some(Value::Null)),
+            ("localeSwitcher", LOCALE_SWITCHER, Some(Value::Null)),
+        ])),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testRuntimeLoader() {
+    let Some(dir) = dir() else { return };
+    set_version();
+    let mut container = create_container(&dir, None, None);
+    container.set_class_registry(runtime_loader_classes());
+    container.load_from_extension("twig", None).expect("load");
+    container
+        .set_parameter("kernel.environment", Value::from("test"))
+        .expect("parameter");
+    container
+        .set_parameter("debug.file_link_format", Value::from("test"))
+        .expect("parameter");
+    container
+        .set_parameter("foo", Value::from("FooClass"))
+        .expect("parameter");
+    container
+        .register("http_kernel", Some("FooClass"))
+        .expect("register");
+    container
+        .register("foo", Some("%foo%"))
+        .expect("register")
+        .add_tag("twig.runtime", PhpArray::new());
+    container
+        .register("error_renderer.html", Some(HTML_ERROR_RENDERER))
+        .expect("register");
+    let foo_safe = container.register("foo_safe", None).expect("register");
+    foo_safe.set_class(Some("stdClass"));
+    foo_safe.add_resource_tag("twig.safe_class", php_array!["strategy" => "html"]);
+    let bar_safe = container.register("bar_safe", None).expect("register");
+    bar_safe.set_class(Some("stdClass"));
+    bar_safe.add_resource_tag(
+        "twig.safe_class",
+        php_array!["strategy" => php_array!["html", "js"]],
+    );
+    container
+        .add_compiler_pass(Pass::new(SafeClassPass::new()), PassType::BeforeRemoving, 0)
+        .expect("pass");
+    container
+        .add_compiler_pass(
+            Pass::new(RuntimeLoaderPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )
+        .expect("pass");
+    let config = container.get_compiler_pass_config();
+    config.set_removing_passes(Vec::new());
+    config.set_after_removing_passes(Vec::new());
+    container.compile(false).expect("compile");
+
+    assert!(container.has_definition("twig.runtime.escaper"));
+    let escaper = definition(&container, "twig.runtime.escaper");
+    assert_eq!(Value::from("UTF-8"), escaper.argument(0).expect("charset"));
+
+    let calls = escaper.method_calls();
+    let safe_class_call = |strategies: &[&str]| {
+        Value::Array(php_array![
+            "addSafeClass",
+            php_array![
+                "stdClass",
+                PhpArray::list(strategies.iter().map(|s| Value::from(*s)))
+            ],
+        ])
+    };
+    assert!(calls.values().any(|c| *c == safe_class_call(&["html"])));
+    assert!(
+        calls
+            .values()
+            .any(|c| *c == safe_class_call(&["html", "js"]))
+    );
+
+    let loader = definition(&container, "twig.runtime_loader");
+    let locator = loader.argument(0).expect("locator");
+    let locator = Reference::from_value(&locator)
+        .expect("reference")
+        .to_string();
+    let args = definition(&container, &locator).argument(0).expect("map");
+    let args = args.as_array().expect("map");
+    // assertEquals($id, $reference): PHPUnit compares a string with an
+    // object by its `__toString()`.
+    let first_value = |class: &str| {
+        let closure = args.get(&Key::from(class)).expect(class);
+        let closure = ServiceClosureArgument::from_value(closure).expect("closure");
+        let value = closure.values().get(&Key::Int(0)).cloned().expect("value");
+        Reference::from_value(&value)
+            .expect("reference")
+            .to_string()
+    };
+    assert_eq!("twig.runtime.escaper", first_value(ESCAPER_RUNTIME));
+    assert_eq!("twig.form.renderer", first_value(FORM_RENDERER));
+    assert_eq!("foo", first_value("FooClass"));
 }

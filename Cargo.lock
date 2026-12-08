@@ -1852,6 +1852,7 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-http-kernel",
 ]
 
 [[package]]
