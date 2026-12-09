@@ -6,19 +6,21 @@
 //! file calls them from `#[test]` functions with upstream's names.
 //! `toStream()` gives a [`ResponseResource`], php-value having no user
 //! stream wrappers; its methods are PHP's stream functions. Upstream's
-//! tests that need `NoPrivateNetworkHttpClient` or `RetryableHttpClient`
-//! are not ported yet; the HTTP/2 push tests need vulcain and an HTTP/2
-//! client.
+//! tests that need `RetryableHttpClient` are not ported yet; the HTTP/2
+//! push tests need vulcain and an HTTP/2 client.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTestCase.php
 
+use std::collections::HashMap;
+use std::net::IpAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use php_value::{PhpArray, Value};
-use symfony_http_client::HttpClientInterface;
 use symfony_http_client::callback::call;
-use symfony_http_client::response::{ResponseResource, StreamWrapper};
+use symfony_http_client::native_http_client::with_mocked_hosts;
+use symfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
+use symfony_http_client::{HttpClientInterface, NoPrivateNetworkHttpClient};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{
@@ -500,6 +502,161 @@ pub fn testMisspelledScheme<H: Harness>() {
         b"Invalid URL: host is missing in \"http:/localhost:8057/\".",
         e.message().as_bytes()
     );
+}
+
+pub fn testNoPrivateNetwork<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetwork");
+    let client = NoPrivateNetworkHttpClient::new(client, None, &[]);
+
+    let e = expect_exception(
+        client.request("GET", b"http://localhost:8888", PhpArray::new()),
+        TRANSPORT_EXCEPTION,
+    );
+    assert!(
+        e.message()
+            .to_string()
+            .contains("Host \"localhost\" is blocked")
+    );
+}
+
+pub fn testNoPrivateNetworkWithResolve<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetworkWithResolve");
+    let client = NoPrivateNetworkHttpClient::new(client, None, &[]);
+
+    let e = expect_exception(
+        client.request(
+            "GET",
+            b"http://symfony.com",
+            options([(
+                "resolve",
+                Value::Array(assoc([("symfony.com", s("127.0.0.1"))])),
+            )]),
+        ),
+        TRANSPORT_EXCEPTION,
+    );
+    assert!(
+        e.message()
+            .to_string()
+            .contains("Host \"symfony.com\" is blocked")
+    );
+}
+
+pub fn testNoPrivateNetworkWithResolveAndRedirect<H: Harness<Client: 'static>>() {
+    with_mocked_hosts(HashMap::from([
+        ("localhost".to_owned(), vec![IpAddr::from([127, 0, 0, 1])]),
+        ("symfony.com".to_owned(), vec![IpAddr::from([10, 0, 0, 1])]),
+    ]));
+
+    let client = H::get_http_client("testNoPrivateNetworkWithResolveAndRedirect");
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["10.0.0.1/32"]), &[]);
+
+    // PHP throws when the response, not kept, is destructed.
+    let result = client
+        .request(
+            "GET",
+            b"http://localhost:8057/302?location=https://symfony.com/",
+            PhpArray::new(),
+        )
+        .and_then(|response| {
+            let response: Arc<AsyncResponse> = response
+                .into_any()
+                .downcast()
+                .unwrap_or_else(|_| panic!("an AsyncResponse"));
+            response.do_destruct()
+        });
+    with_mocked_hosts(HashMap::new());
+
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert!(
+        e.message()
+            .to_string()
+            .contains("Host \"symfony.com\" is blocked")
+    );
+}
+
+pub fn testNoPrivateNetwork304<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetwork304");
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["104.26.14.6/32"]), &[]);
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/304",
+        options([
+            ("headers", Value::Array(assoc([("If-Match", s("\"abc\""))]))),
+            ("buffer", Value::Bool(false)),
+        ]),
+    );
+
+    assert_eq!(304, response.get_status_code().unwrap());
+    assert_eq!("", response.get_content(false).unwrap().to_string());
+}
+
+pub fn testNoPrivateNetwork302<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetwork302");
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["104.26.14.6/32"]), &[]);
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/302/relative",
+        PhpArray::new(),
+    );
+
+    let body = response.to_array(true).unwrap();
+
+    assert_eq!("/", text(at(&body, "REQUEST_URI")));
+    assert!(response.get_info(Some("redirect_url")).is_null());
+
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/302/relative",
+        options([("max_redirects", Value::Int(0))]),
+    );
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!(
+        "http://localhost:8057/",
+        text(&response.get_info(Some("redirect_url")))
+    );
+}
+
+pub fn testNoPrivateNetworkStream<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetworkStream");
+
+    let response = request(&client, "GET", "http://localhost:8057", PhpArray::new());
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["104.26.14.6/32"]), &[]);
+    drop(response);
+
+    let response = request(&client, "GET", "http://localhost:8057", PhpArray::new());
+    let chunks = client.stream(vec![Arc::clone(&response)], None);
+    let mut result = Vec::new();
+    let mut r = None;
+
+    for item in chunks {
+        let (resp, chunk) = item.unwrap();
+        if chunk.is_timeout().unwrap() {
+            result.push("t");
+        } else if chunk.is_last().unwrap() {
+            result.push("l");
+        } else if chunk.is_first().unwrap() {
+            result.push("f");
+        }
+        r = Some(resp);
+    }
+
+    assert!(Arc::ptr_eq(&response, &r.unwrap()));
+    assert_eq!(vec!["f", "l"], result);
+
+    let mut chunk = None;
+    let mut i = 0;
+
+    for item in client.stream(vec![Arc::clone(&response)], None) {
+        chunk = Some(item.unwrap().1);
+        i += 1;
+    }
+
+    assert_eq!(1, i);
+    assert!(chunk.unwrap().is_last().unwrap());
 }
 
 pub fn testNoRedirectWithInvalidLocation<H: Harness>() {
