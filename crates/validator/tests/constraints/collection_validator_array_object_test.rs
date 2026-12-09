@@ -1,7 +1,5 @@
 //! Port of CollectionValidatorArrayObjectTest.php: `CollectionValidatorTestCase` on
-//! `prepareTestData()` = `array_object`. testNullNotConsideredExtraField and
-//! testRequiredFieldPresent wait for php-value's `ArrayObject::offsetExists()`
-//! to count a null entry (compatibility-tools PR 38).
+//! `prepareTestData()` = `array_object`.
 //!
 //! Upstream: symfony/validator Tests/Constraints/CollectionValidatorArrayObjectTest.php
 
@@ -44,6 +42,11 @@ fn testExtraFieldsDisallowedWithOptionalValues() -> TestResult {
 }
 
 #[test]
+fn testNullNotConsideredExtraField() -> TestResult {
+    case::null_not_considered_extra_field(case::array_object)
+}
+
+#[test]
 fn testExtraFieldsAllowed() -> TestResult {
     case::extra_fields_allowed(case::array_object)
 }
@@ -76,6 +79,11 @@ fn testOptionalFieldSingleConstraint() -> TestResult {
 #[test]
 fn testOptionalFieldMultipleConstraints() -> TestResult {
     case::optional_field_multiple_constraints(case::array_object)
+}
+
+#[test]
+fn testRequiredFieldPresent() -> TestResult {
+    case::required_field_present(case::array_object)
 }
 
 #[test]
