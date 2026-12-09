@@ -258,16 +258,25 @@ impl AssetMapperInterface for FnAssetMapper {
 type FindEntry = dyn Fn(&[u8]) -> Option<ImportMapEntry> + Send + Sync;
 type ConvertPath = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
 
-/// A `createStub(ImportMapConfigReader::class)`: no entries;
+/// A `createStub(ImportMapConfigReader::class)`: the given entries (none
+/// when unset);
 /// `findRootImportMapEntry()` and `convertPathToFilesystemPath()` answer
 /// with callbacks (null and "" when unset).
 #[derive(Default)]
 pub struct FnImportMapConfig {
+    pub entries: ImportMapEntries,
     pub find_root_import_map_entry: Option<Box<FindEntry>>,
     pub convert_path_to_filesystem_path: Option<Box<ConvertPath>>,
 }
 
 impl FnImportMapConfig {
+    /// `->method('getEntries')->willReturn($entries)`.
+    #[must_use]
+    pub fn with_entries(mut self, entries: ImportMapEntries) -> Self {
+        self.entries = entries;
+        self
+    }
+
     #[must_use]
     pub fn on_find_root(
         mut self,
@@ -289,7 +298,7 @@ impl FnImportMapConfig {
 
 impl ImportMapConfig for FnImportMapConfig {
     fn get_entries(&self) -> symfony_asset_mapper::Result<ImportMapEntries> {
-        Ok(ImportMapEntries::default())
+        Ok(self.entries.clone())
     }
 
     fn write_entries(&self, _entries: ImportMapEntries) -> symfony_asset_mapper::Result<()> {

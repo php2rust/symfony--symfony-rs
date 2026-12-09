@@ -20,6 +20,8 @@ php-value = { workspace = true }
 php-pcre = { workspace = true }
 # The compilers' "missing import" warnings.
 psr-log = { workspace = true }
+# The importmap renderer's asset packages (Packages::getUrl()).
+symfony-asset = { path = "../asset" }
 # hash('xxh128') (symfony-config's), the cached asset factory's ConfigCache.
 symfony-config = { path = "../config" }
 # Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().

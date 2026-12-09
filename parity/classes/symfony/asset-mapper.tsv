@@ -42,11 +42,11 @@ ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
 ImportMap/ImportMapEntries.php	ImportMapEntries	34	ported	crates/asset-mapper/src/import_map/import_map_entries.rs
 ImportMap/ImportMapEntry.php	ImportMapEntry	43	ported	crates/asset-mapper/src/import_map/import_map_entry.rs
-ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	pending	
+ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	ported	crates/asset-mapper/src/import_map/import_map_generator.rs
 ImportMap/ImportMapManager.php	ImportMapManager	128	pending	
 ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	pending	
 ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	pending	
-ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	pending	
+ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	ported	crates/asset-mapper/src/import_map/import_map_renderer.rs
 ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
 ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	pending	
 ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	pending	
