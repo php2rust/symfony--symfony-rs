@@ -1966,6 +1966,13 @@ impl Request {
         self.session = SessionSlot::Session(session);
     }
 
+    /// `$this->session = $request->session`: the other request's session,
+    /// its factory or neither, as `InlineFragmentRenderer` copies it to a
+    /// sub-request with a closure bound to this class.
+    pub fn share_session(&mut self, request: &Self) {
+        self.session = request.session.clone();
+    }
+
     /// `setSessionFactory($factory)`.
     pub fn set_session_factory(&mut self, factory: SessionFactory) {
         self.session = SessionSlot::Factory(factory);

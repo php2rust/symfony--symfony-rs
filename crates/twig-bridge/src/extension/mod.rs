@@ -3,9 +3,11 @@
 //! Upstream: none
 
 pub mod http_foundation_extension;
+pub mod http_kernel_extension;
 pub mod profiler_extension;
 pub mod routing_extension;
 
 pub use http_foundation_extension::HttpFoundationExtension;
+pub use http_kernel_extension::{HttpKernelExtension, HttpKernelRuntime};
 pub use profiler_extension::ProfilerExtension;
 pub use routing_extension::RoutingExtension;

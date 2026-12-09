@@ -85,3 +85,4 @@ mod streamed_response_recorded;
 mod streamed_response_test;
 mod strict_session_handler_test;
 mod uploaded_file_test;
+mod uri_signer_test;

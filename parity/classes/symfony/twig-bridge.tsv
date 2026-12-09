@@ -15,8 +15,8 @@ Extension/ExpressionExtension.php	ExpressionExtension	17	pending
 Extension/FormExtension.php	FormExtension	209	pending	
 Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending	
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs
-Extension/HttpKernelExtension.php	HttpKernelExtension	20	pending	
-Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	pending	
+Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
+Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
 Extension/ImportMapExtension.php	ImportMapExtension	12	pending	
 Extension/ImportMapRuntime.php	ImportMapRuntime	13	pending	
 Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	pending	
