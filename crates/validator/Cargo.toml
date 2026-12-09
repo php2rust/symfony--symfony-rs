@@ -30,6 +30,8 @@ symfony-clock = { path = "../clock" }
 symfony-property-access = { path = "../property-access" }
 # preg_match() for Regex.
 php-pcre = { workspace = true }
+# Countries, Languages and Currencies for Country, Language and Currency.
+symfony-intl = { path = "../intl" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }
