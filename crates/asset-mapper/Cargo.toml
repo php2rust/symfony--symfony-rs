@@ -24,6 +24,8 @@ psr-log = { workspace = true }
 symfony-asset = { path = "../asset" }
 # hash('xxh128') (symfony-config's), the cached asset factory's ConfigCache.
 symfony-config = { path = "../config" }
+# The main request's base URL (MapperAwareAssetPackage's front controller).
+symfony-http-foundation = { path = "../http-foundation" }
 # Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().
 symfony-filesystem = { path = "../filesystem" }
 # PHP's view of the filesystem (is_file(), realpath(), readdir()).
