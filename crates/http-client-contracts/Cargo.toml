@@ -1,0 +1,13 @@
+[package]
+name = "symfony-http-client-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/http-client-contracts: the options defaults and the exception interfaces"
+
+[dependencies]
+php-value = { workspace = true }
+
+[lints]
+workspace = true

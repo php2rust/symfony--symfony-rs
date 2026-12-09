@@ -569,30 +569,30 @@ Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitOnRejectedPromise
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitingFromACallbackDoesNotConsumeASecondStream	pending	
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitingFromAnInlineCallbackFailsWithoutStrandingTheHandler	pending	
 Tests/HttpClientTest.php	HttpClientTest::testCreateClient	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testAuthBearerOption	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerOption	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerValue	pending	
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testAuthBearerOption
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerOption
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerValue	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerValue
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipart	pending	
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartForwardStream	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithObjectWithoutPublicProperties	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprint	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprintException	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprintTypeException	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testParseMalformedUrl	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testParseUrl	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareAuthBasic	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareRequestUrl	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareRequestWithBodyIsArray	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testRemoveDotSegments	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveBaseUrlWithoutScheme	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveUrl	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveUrlWithoutScheme	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testSetAuthBasicAndBearerOptions	pending	
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testSetJSONAndBodyOptions	pending	
-Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBasic	pending	
-Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBearer	pending	
-Tests/HttpOptionsTest.php	HttpOptionsTest::testSetHeader	pending	
-Tests/HttpOptionsTest.php	HttpOptionsTest::testSetMaxConnectDuration	pending	
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithObjectWithoutPublicProperties	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyWithObjectWithoutPublicProperties
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprint	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizePeerFingerprint
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprintException	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizePeerFingerprintException
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprintTypeException	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizePeerFingerprintTypeException
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testParseMalformedUrl	ported	crates/http-client/tests/http_client_trait_test.rs::testParseMalformedUrl
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testParseUrl	ported	crates/http-client/tests/http_client_trait_test.rs::testParseUrl
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareAuthBasic	ported	crates/http-client/tests/http_client_trait_test.rs::testPrepareAuthBasic
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareRequestUrl	ported	crates/http-client/tests/http_client_trait_test.rs::testPrepareRequestUrl
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testPrepareRequestWithBodyIsArray	ported	crates/http-client/tests/http_client_trait_test.rs::testPrepareRequestWithBodyIsArray
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testRemoveDotSegments	ported	crates/http-client/tests/http_client_trait_test.rs::testRemoveDotSegments
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveBaseUrlWithoutScheme	ported	crates/http-client/tests/http_client_trait_test.rs::testResolveBaseUrlWithoutScheme
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveUrl	ported	crates/http-client/tests/http_client_trait_test.rs::testResolveUrl
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testResolveUrlWithoutScheme	ported	crates/http-client/tests/http_client_trait_test.rs::testResolveUrlWithoutScheme
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testSetAuthBasicAndBearerOptions	ported	crates/http-client/tests/http_client_trait_test.rs::testSetAuthBasicAndBearerOptions
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testSetJSONAndBodyOptions	ported	crates/http-client/tests/http_client_trait_test.rs::testSetJSONAndBodyOptions
+Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBasic	ported	crates/http-client/tests/http_options_test.rs::testSetAuthBasic
+Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBearer	ported	crates/http-client/tests/http_options_test.rs::testSetAuthBearer
+Tests/HttpOptionsTest.php	HttpOptionsTest::testSetHeader	ported	crates/http-client/tests/http_options_test.rs::testSetHeader
+Tests/HttpOptionsTest.php	HttpOptionsTest::testSetMaxConnectDuration	ported	crates/http-client/tests/http_options_test.rs::testSetMaxConnectDuration
 Tests/HttplugClientTest.php	HttplugClientTest::testAsyncNetworkException	pending	
 Tests/HttplugClientTest.php	HttplugClientTest::testAutoUpgradeHttpVersion	pending	
 Tests/HttplugClientTest.php	HttplugClientTest::testInvalidHeaderResponse	pending	
@@ -609,10 +609,10 @@ Tests/HttplugClientTest.php	HttplugClientTest::testSendRequest	pending
 Tests/HttplugClientTest.php	HttplugClientTest::testWait	pending	
 Tests/Internal/CurlClientStateTest.php	CurlClientStateTest::testOriginKeyFormat	pending	
 Tests/Internal/CurlClientStateTest.php	CurlClientStateTest::testResetClearsNtlmRequiresFreshConnection	pending	
-Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunk	pending	
-Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunkByteByByte	pending	
-Tests/Internal/DechunkerTest.php	DechunkerTest::testInvalidData	pending	
-Tests/Internal/DechunkerTest.php	DechunkerTest::testTruncatedData	pending	
+Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunk	ported	crates/http-client/tests/dechunker_test.rs::testDechunk
+Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunkByteByByte	ported	crates/http-client/tests/dechunker_test.rs::testDechunkByteByByte
+Tests/Internal/DechunkerTest.php	DechunkerTest::testInvalidData	ported	crates/http-client/tests/dechunker_test.rs::testInvalidData
+Tests/Internal/DechunkerTest.php	DechunkerTest::testTruncatedData	ported	crates/http-client/tests/dechunker_test.rs::testTruncatedData
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorDoesNotThrowException	pending	
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorThrowsException	pending	
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testSuccessfulPing	pending	
