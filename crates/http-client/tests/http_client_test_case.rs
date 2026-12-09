@@ -1220,6 +1220,101 @@ pub fn testUncheckedTimeoutThrows<H: Harness>() {
     expect_exception(drain(&client, vec![response], Some(0.1)), TRANSPORT);
 }
 
+pub fn testTimeoutOnInitialize<H: Harness>() {
+    let p1 = TestHttpServer::start(8067).unwrap();
+    let p2 = TestHttpServer::start(8077).unwrap();
+
+    let client = H::get_http_client("testTimeoutOnInitialize");
+    let start = Instant::now();
+    let timeout = || options([("timeout", Value::Float(0.25))]);
+    let responses = vec![
+        request(
+            &client,
+            "GET",
+            "http://localhost:8067/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8077/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8067/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8077/timeout-header",
+            timeout(),
+        ),
+    ];
+
+    let results: Vec<_> = responses.iter().map(|r| r.get_content(true)).collect();
+    drop(responses);
+    let duration = start.elapsed().as_secs_f64();
+    p1.stop();
+    p2.stop();
+
+    for result in results {
+        expect_exception(result, TRANSPORT);
+    }
+    assert!(1.0 > duration, "{duration}");
+}
+
+pub fn testTimeoutOnDestruct<H: Harness>() {
+    let p1 = TestHttpServer::start(8067).unwrap();
+    let p2 = TestHttpServer::start(8077).unwrap();
+
+    let client = H::get_http_client("testTimeoutOnDestruct");
+    let start = Instant::now();
+    let timeout = || options([("timeout", Value::Float(0.25))]);
+    let mut responses = vec![
+        request(
+            &client,
+            "GET",
+            "http://localhost:8067/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8077/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8067/timeout-header",
+            timeout(),
+        ),
+        request(
+            &client,
+            "GET",
+            "http://localhost:8077/timeout-header",
+            timeout(),
+        ),
+    ];
+
+    // unset($response): PHP's destructor throws.
+    let mut results = Vec::new();
+    while !responses.is_empty() {
+        results.push(H::destruct(responses.remove(0)));
+    }
+    let duration = start.elapsed().as_secs_f64();
+    p1.stop();
+    p2.stop();
+
+    for result in results {
+        expect_exception(result, TRANSPORT);
+    }
+    assert!(1.0 > duration, "{duration}");
+}
+
 pub fn testTimeoutWithActiveConcurrentStream<H: Harness>() {
     let p1 = TestHttpServer::start(8067).unwrap();
     let p2 = TestHttpServer::start(8077).unwrap();

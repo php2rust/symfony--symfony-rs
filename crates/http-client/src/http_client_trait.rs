@@ -1651,7 +1651,7 @@ pub fn set_server_var(name: &str, value: Option<&str>) {
 
 /// `$_SERVER[$name]` of a CLI process: its environment, with the changes
 /// of [`set_server_var`].
-fn server_var(name: &str) -> Option<String> {
+pub(crate) fn server_var(name: &str) -> Option<String> {
     if let Some(changed) = server_changes()
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -1660,6 +1660,27 @@ fn server_var(name: &str) -> Option<String> {
         return changed.clone();
     }
     std::env::var(name).ok()
+}
+
+/// `getProxyUrl($proxy, $url)`: the `proxy` option, else the
+/// `http_proxy`, `HTTP_PROXY`, `all_proxy` or `ALL_PROXY` variables (for
+/// `https:`, `https_proxy` or `HTTPS_PROXY` first), as PHP's CLI reads
+/// them from `$_SERVER`.
+pub fn get_proxy_url(proxy: Option<&[u8]>, url: &UrlParts) -> Option<Vec<u8>> {
+    if let Some(p) = proxy {
+        return Some(p.to_vec());
+    }
+    // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
+    let mut found = server_var("http_proxy")
+        .or_else(|| server_var("HTTP_PROXY"))
+        .or_else(|| server_var("all_proxy"))
+        .or_else(|| server_var("ALL_PROXY"));
+    if url.scheme.as_deref() == Some(b"https:") {
+        found = server_var("https_proxy")
+            .or_else(|| server_var("HTTPS_PROXY"))
+            .or(found);
+    }
+    found.map(String::into_bytes)
 }
 
 /// `getProxy($proxy, $url, $noProxy)`: the `proxy` option, else the
@@ -1676,21 +1697,7 @@ pub fn get_proxy(
     url: &UrlParts,
     no_proxy: Option<&[u8]>,
 ) -> Result<Option<Proxy>> {
-    let proxy: Option<Vec<u8>> = if let Some(p) = proxy {
-        Some(p.to_vec())
-    } else {
-        // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
-        let mut found = server_var("http_proxy")
-            .or_else(|| server_var("HTTP_PROXY"))
-            .or_else(|| server_var("all_proxy"))
-            .or_else(|| server_var("ALL_PROXY"));
-        if url.scheme.as_deref() == Some(b"https:") {
-            found = server_var("https_proxy")
-                .or_else(|| server_var("HTTPS_PROXY"))
-                .or(found);
-        }
-        found.map(String::into_bytes)
-    };
+    let proxy = get_proxy_url(proxy, url);
     let Some(proxy) = proxy else {
         return Ok(None);
     };

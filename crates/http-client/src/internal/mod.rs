@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod client_state;
+pub mod curl_client_state;
 pub mod dechunker;
 pub mod filter_ip;
 pub mod follow_redirects_trait;

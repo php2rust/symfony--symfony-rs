@@ -192,7 +192,7 @@ pub fn add_response_headers_debug(
 
 /// `preg_match('#^HTTP/\d+(?:\.\d+)? (\d\d\d)(?: |$)#', $h)` on a line of
 /// at least 11 bytes with `/` at offset 4.
-fn status_code(h: &[u8]) -> Option<i64> {
+pub(crate) fn status_code(h: &[u8]) -> Option<i64> {
     if h.len() < 11 || h[4] != b'/' || !h.starts_with(b"HTTP/") {
         return None;
     }
