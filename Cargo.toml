@@ -32,6 +32,7 @@ members = [
     "crates/runtime",
     "crates/css-selector",
     "crates/dom-xpath",
+    "crates/dom-crawler",
     "crates/options-resolver",
     "crates/password-hasher",
     "crates/finder",
