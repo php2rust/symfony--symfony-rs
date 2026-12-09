@@ -2293,6 +2293,7 @@ dependencies = [
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
+ "symfony-string",
  "symfony-translation-contracts",
  "symfony-type-info",
 ]
