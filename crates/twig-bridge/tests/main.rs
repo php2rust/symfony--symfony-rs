@@ -12,3 +12,5 @@
 
 mod app_variable_test;
 mod handler_profiler_recorded;
+mod http_foundation_extension_test;
+mod routing_extension_test;

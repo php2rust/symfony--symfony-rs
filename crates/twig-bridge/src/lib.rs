@@ -13,6 +13,7 @@
 
 pub mod app_variable;
 pub mod extension;
+mod php;
 pub mod undefined_callable_handler;
 
 pub use app_variable::AppVariable;
