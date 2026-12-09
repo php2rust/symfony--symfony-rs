@@ -15,6 +15,8 @@ pub mod async_decorator_trait;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod dns_resolving_http_client;

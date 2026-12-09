@@ -19,6 +19,7 @@ mod event_source_http_client_test;
 mod filter_ip_test;
 mod generic_retry_strategy_test;
 mod har_file_response_factory_test;
+mod http_client_data_collector_test;
 mod http_client_pass_test;
 mod http_client_test_case;
 mod http_client_trait_test;

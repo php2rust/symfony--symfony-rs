@@ -18,6 +18,9 @@ path = "tests/main.rs"
 # definitions (symfony/dependency-injection is in upstream's require-dev
 # only).
 dependency-injection = ["dep:symfony-dependency-injection"]
+# The DataCollector namespace (HttpClientDataCollector), a profiler
+# collector (symfony/http-kernel is in upstream's require-dev only).
+data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 
 [dependencies]
 getrandom = "0.4.3"
@@ -46,11 +49,14 @@ symfony-mime = { path = "../mime" }
 # TraceableHttpClient's stopwatch events.
 symfony-stopwatch = { path = "../stopwatch" }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-var-dumper = { path = "../var-dumper", optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
-symfony-http-client = { path = ".", features = ["dependency-injection"] }
+symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-http-kernel = { path = "../http-kernel" }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
 
