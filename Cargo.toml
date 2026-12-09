@@ -36,6 +36,7 @@ members = [
     "crates/intl",
     "crates/http-client-contracts",
     "crates/http-client",
+    "crates/type-info",
     "crates/property-info",
     "crates/property-access",
     "examples/request-lab",

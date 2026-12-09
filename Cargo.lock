@@ -2053,6 +2053,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-type-info"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "symfony-var-exporter"
 version = "0.1.0"
 dependencies = [
