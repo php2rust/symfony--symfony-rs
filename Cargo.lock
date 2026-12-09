@@ -2229,6 +2229,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-translation-contracts"
+version = "0.1.0"
+dependencies = [
+ "php2rust-intl",
+ "php2rust-regex",
+ "php2rust-test-support",
+ "php2rust-value",
+]
+
+[[package]]
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
@@ -2260,6 +2270,17 @@ name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+]
+
+[[package]]
+name = "symfony-validator"
+version = "0.1.0"
+dependencies = [
+ "php2rust-test-support",
+ "php2rust-value",
+ "serde_json",
+ "symfony-translation-contracts",
+ "symfony-type-info",
 ]
 
 [[package]]
