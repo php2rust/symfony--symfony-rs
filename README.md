@@ -64,7 +64,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait` |
-| [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
+| [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | [`psr-cache`](https://github.com/php2rust/php-fig--cache-rs) | `psr/cache` | The PSR-6 interfaces |
 | `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](crates/deprecation-contracts) provides the shared handler |
@@ -259,7 +259,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/dependency-injection | 1,436 | 1,070 | 1 | 365 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 0 | 0 | 377 |
-| symfony/dom-crawler | 222 | 0 | 0 | 222 |
+| symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
 | symfony/error-handler | 114 | 0 | 0 | 114 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |

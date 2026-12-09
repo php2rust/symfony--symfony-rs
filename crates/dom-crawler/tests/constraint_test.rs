@@ -1,10 +1,13 @@
 //! Port of Symfony\Component\DomCrawler\Tests\Test\Constraint\*Test.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php Tests/Test/Constraint/CrawlerAnySelectorTextSameTest.php Tests/Test/Constraint/CrawlerSelectorAttributeValueSameTest.php Tests/Test/Constraint/CrawlerSelectorExistsTest.php Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php Tests/Test/Constraint/CrawlerSelectorTextSameTest.php
 
 use symfony_dom_crawler::test::constraint::{
-    Constraint, CrawlerAnySelectorTextContains, CrawlerAnySelectorTextSame, CrawlerSelectorAttributeValueSame,
-    CrawlerSelectorExists, CrawlerSelectorTextContains, CrawlerSelectorTextSame,
+    Constraint, CrawlerAnySelectorTextContains, CrawlerAnySelectorTextSame,
+    CrawlerSelectorAttributeValueSame, CrawlerSelectorExists, CrawlerSelectorTextContains,
+    CrawlerSelectorTextSame,
 };
 use symfony_dom_crawler::{Crawler, CrawlerInput, Error};
 
@@ -74,12 +77,16 @@ fn CrawlerAnySelectorTextSameTest_testConstraint() {
 
 #[test]
 fn CrawlerSelectorAttributeValueSameTest_testConstraint() {
-    let mut constraint = CrawlerSelectorAttributeValueSame::new("input[name=\"username\"]", "value", "Fabien");
+    let mut constraint =
+        CrawlerSelectorAttributeValueSame::new("input[name=\"username\"]", "value", "Fabien");
     assert!(matches(
         &mut constraint,
         "<html><body><form><input type=\"text\" name=\"username\" value=\"Fabien\">"
     ));
-    assert!(!matches(&mut constraint, "<html><body><form><input type=\"text\" name=\"username\">"));
+    assert!(!matches(
+        &mut constraint,
+        "<html><body><form><input type=\"text\" name=\"username\">"
+    ));
     assert!(!matches(&mut constraint, "<html><head><title>Bar"));
 
     assert_fails(

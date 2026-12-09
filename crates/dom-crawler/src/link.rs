@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Link.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Link.php
 
 use crate::abstract_uri_element::{UriElement, UriElementState};
 use crate::dom::DomNode;
@@ -19,10 +21,16 @@ impl Link {
     ///
     /// The node is not a link, or its URL is relative and the current URI
     /// is not absolute.
-    pub fn new(node: DomNode, current_uri: Option<&str>, method: Option<&str>) -> Result<Self, Error> {
+    pub fn new(
+        node: DomNode,
+        current_uri: Option<&str>,
+        method: Option<&str>,
+    ) -> Result<Self, Error> {
         let name = node.node_name();
         if name != "a" && name != "area" && name != "link" {
-            return Err(Error::logic(format!("Unable to navigate from a \"{name}\" tag.")));
+            return Err(Error::logic(format!(
+                "Unable to navigate from a \"{name}\" tag."
+            )));
         }
         let raw = node.get_attribute("href");
         Ok(Self {

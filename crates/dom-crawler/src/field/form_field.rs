@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler Field/FormField.php
+//!
 //! The abstract class's state and its concrete methods; the subclasses
 //! hold a [`FormFieldState`].
 

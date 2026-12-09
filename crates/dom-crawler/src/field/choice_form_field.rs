@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Field\ChoiceFormField.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Field/ChoiceFormField.php
 
 use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value};
@@ -18,6 +20,10 @@ pub struct ChoiceOption {
 
 /// `ChoiceFormField`: a `<select>`, or checkbox and radio `<input>`s.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's fields: $multiple and $validationDisabled"
+)]
 pub struct ChoiceFormField {
     pub(crate) state: FormFieldState,
     r#type: String,
@@ -32,8 +38,7 @@ fn display(value: &Value) -> String {
         Value::Array(_) => "Array".to_owned(),
         v => v
             .to_php_string()
-            .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|s| String::from_utf8_lossy(s.as_bytes()).into_owned()),
     }
 }
 
@@ -79,7 +84,7 @@ impl ChoiceFormField {
             }
             self.options.push(option);
         } else {
-            self.r#type = "select".to_owned();
+            "select".clone_into(&mut self.r#type);
             if node.has_attribute("multiple") {
                 self.multiple = true;
                 self.state.value = Value::from(PhpArray::new());
@@ -99,7 +104,8 @@ impl ChoiceFormField {
                 self.options.push(option_value);
             }
             // if no option is selected and if it is a simple select box, take the first option as the value
-            if !found && !self.multiple
+            if !found
+                && !self.multiple
                 && let Some(first) = self.options.first()
             {
                 self.state.value = Value::from(first.value.clone());
@@ -252,7 +258,11 @@ impl ChoiceFormField {
                 self.state.name, self.r#type
             )));
         }
-        let expected_tag = if self.r#type == "select" { "option" } else { "input" };
+        let expected_tag = if self.r#type == "select" {
+            "option"
+        } else {
+            "input"
+        };
         let name = node.node_name();
         if expected_tag != name {
             return Err(Error::logic(format!(
@@ -263,7 +273,11 @@ impl ChoiceFormField {
         let option = self.build_option_value(node);
         let value = option.value.clone();
         self.options.push(option);
-        if node.has_attribute(if self.r#type == "select" { "selected" } else { "checked" }) {
+        if node.has_attribute(if self.r#type == "select" {
+            "selected"
+        } else {
+            "checked"
+        }) {
             self.select_value(&value);
         }
         Ok(())
@@ -294,7 +308,11 @@ impl ChoiceFormField {
     }
 
     fn build_option_value(&self, node: &DomNode) -> ChoiceOption {
-        let default_default_value = if self.state.node.node_name() == "select" { "" } else { "on" };
+        let default_default_value = if self.state.node.node_name() == "select" {
+            ""
+        } else {
+            "on"
+        };
         let node_value = node.node_value().unwrap_or_default();
         let default_value = if !node_value.is_empty() && node_value != "0" {
             node_value
@@ -318,7 +336,10 @@ impl ChoiceFormField {
             return true;
         }
         options.iter().any(|option| {
-            loose_equals(&Value::from(option.value.as_str()), &Value::from(option_value))
+            loose_equals(
+                &Value::from(option.value.as_str()),
+                &Value::from(option_value),
+            )
         })
     }
 

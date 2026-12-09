@@ -2,7 +2,9 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! The FormFieldRegistry tests use real `InputFormField`s where upstream
+//! Upstream: symfony/dom-crawler Tests/FormTest.php
+//!
+//! The `FormFieldRegistry` tests use real `InputFormField`s where upstream
 //! uses mocks, and check the values that the mocks' `setValue()`
 //! expectations name.
 
@@ -61,7 +63,13 @@ fn create_form(form: &str, method: Option<&str>, current_uri: Option<&str>) -> F
     let dom = load_html(&format!("<html>{form}</html>"));
     let nodes = dom.xpath_query(b"//input | //button", None, &[]).unwrap();
     let current_uri = current_uri.unwrap_or("http://example.com/");
-    Form::new(nodes.last().unwrap().clone(), Some(current_uri), method, None).unwrap()
+    Form::new(
+        nodes.last().unwrap().clone(),
+        Some(current_uri),
+        method,
+        None,
+    )
+    .unwrap()
 }
 
 fn create_test_html5_form() -> DomDocument {
@@ -145,10 +153,19 @@ fn testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor() {
         ",
     );
     let nodes = dom.get_elements_by_tag_name("input");
-    assert!(matches!(Form::new(nodes[0].clone(), Some("http://example.com"), None, None), Err(Error::Logic(_))));
-    assert!(matches!(Form::new(nodes[1].clone(), Some("http://example.com"), None, None), Err(Error::Logic(_))));
+    assert!(matches!(
+        Form::new(nodes[0].clone(), Some("http://example.com"), None, None),
+        Err(Error::Logic(_))
+    ));
+    assert!(matches!(
+        Form::new(nodes[1].clone(), Some("http://example.com"), None, None),
+        Err(Error::Logic(_))
+    ));
     let nodes = dom.get_elements_by_tag_name("button");
-    assert!(matches!(Form::new(nodes[0].clone(), Some("http://example.com"), None, None), Err(Error::Logic(_))));
+    assert!(matches!(
+        Form::new(nodes[0].clone(), Some("http://example.com"), None, None),
+        Err(Error::Logic(_))
+    ));
 }
 
 #[test]
@@ -165,7 +182,10 @@ fn testConstructorThrowsExceptionIfNoRelatedForm() {
         ",
     );
     for node in dom.get_elements_by_tag_name("input").into_iter().take(2) {
-        assert!(matches!(Form::new(node, Some("http://example.com"), None, None), Err(Error::Logic(_))));
+        assert!(matches!(
+            Form::new(node, Some("http://example.com"), None, None),
+            Err(Error::Logic(_))
+        ));
     }
 }
 
@@ -183,6 +203,7 @@ fn testConstructorLoadsOnlyFieldsOfTheRightForm() {
 }
 
 #[test]
+#[expect(clippy::similar_names, reason = "upstream's $form1 and $form2")]
 fn testConstructorHandlesFormAttribute() {
     let dom = create_test_html5_form();
     let inputs = dom.get_elements_by_tag_name("input");
@@ -191,13 +212,25 @@ fn testConstructorHandlesFormAttribute() {
 
     // Tests if submit buttons are correctly assigned to forms
     let form1 = Form::new(buttons[1].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(&forms[0], form1.get_form_node(), "HTML5-compliant form attribute handled incorrectly");
+    assert_eq!(
+        &forms[0],
+        form1.get_form_node(),
+        "HTML5-compliant form attribute handled incorrectly"
+    );
 
     let form1 = Form::new(inputs[3].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(&forms[0], form1.get_form_node(), "HTML5-compliant form attribute handled incorrectly");
+    assert_eq!(
+        &forms[0],
+        form1.get_form_node(),
+        "HTML5-compliant form attribute handled incorrectly"
+    );
 
     let form2 = Form::new(buttons[0].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(&forms[1], form2.get_form_node(), "HTML5-compliant form attribute handled incorrectly");
+    assert_eq!(
+        &forms[1],
+        form2.get_form_node(),
+        "HTML5-compliant form attribute handled incorrectly"
+    );
 }
 
 #[test]
@@ -224,8 +257,16 @@ fn testConstructorHandlesFormValues() {
             Value::from(arr(vec![("contactType", s("")), ("firstName", s("John"))])),
         ),
     ]);
-    assert_php_eq!(form1.get_php_values(), values1, "HTML5-compliant form attribute handled incorrectly");
-    assert_php_eq!(form2.get_php_values(), values2, "HTML5-compliant form attribute handled incorrectly");
+    assert_php_eq!(
+        form1.get_php_values(),
+        values1,
+        "HTML5-compliant form attribute handled incorrectly"
+    );
+    assert_php_eq!(
+        form2.get_php_values(),
+        values2,
+        "HTML5-compliant form attribute handled incorrectly"
+    );
 }
 
 #[test]
@@ -245,7 +286,10 @@ fn testMultiValuedFields() {
         None,
     );
 
-    assert_eq!(names(&form), ["foo[2]", "foo[3]", "bar[foo][0]", "bar[foo][foobar]"]);
+    assert_eq!(
+        names(&form),
+        ["foo[2]", "foo[3]", "bar[foo][0]", "bar[foo][foobar]"]
+    );
 
     for name in ["foo[2]", "foo[3]", "bar[foo][0]", "bar[foo][foobar]"] {
         assert_eq!(field(&form, name).get_value(), &s("foo"), "{name}");
@@ -258,7 +302,10 @@ fn testMultiValuedFields() {
 
     form.offset_set(
         "bar",
-        &Value::from(arr(vec![("foo", Value::from(arr(vec![("0", s("bar")), ("foobar", s("foobar"))])))])),
+        &Value::from(arr(vec![(
+            "foo",
+            Value::from(arr(vec![("0", s("bar")), ("foobar", s("foobar"))])),
+        )])),
     )
     .unwrap();
     assert_eq!(field(&form, "bar[foo][0]").get_value(), &s("bar"));
@@ -266,22 +313,78 @@ fn testMultiValuedFields() {
 }
 
 #[test]
+#[expect(clippy::type_complexity, reason = "upstream's provider rows")]
 fn testConstructor() {
     let cases: Vec<(&str, &str, Vec<(&str, &str, Value)>)> = vec![
-        ("does not take into account input fields without a name attribute", "<input type=\"text\" value=\"foo\" />\n <input type=\"submit\" />", vec![]),
-        ("does not take into account input fields with an empty name attribute value", "<input type=\"text\" name=\"\" value=\"foo\" />\n <input type=\"submit\" />", vec![]),
-        ("takes into account disabled input fields", "<input type=\"text\" name=\"foo\" value=\"foo\" disabled=\"disabled\" />\n <input type=\"submit\" />", vec![("foo", "InputFormField", s("foo"))]),
-        ("appends the submitted button value", "<input type=\"submit\" name=\"bar\" value=\"bar\" />", vec![("bar", "InputFormField", s("bar"))]),
-        ("appends the submitted button value for Button element", "<button type=\"submit\" name=\"bar\" value=\"bar\">Bar</button>", vec![("bar", "InputFormField", s("bar"))]),
-        ("appends the submitted button value but not other submit buttons", "<input type=\"submit\" name=\"bar\" value=\"bar\" />\n <input type=\"submit\" name=\"foobar\" value=\"foobar\" />", vec![("foobar", "InputFormField", s("foobar"))]),
-        ("turns an image input into x and y fields", "<input type=\"image\" name=\"bar\" />", vec![("bar.x", "InputFormField", s("0")), ("bar.y", "InputFormField", s("0"))]),
-        ("returns textareas", "<textarea name=\"foo\">foo</textarea>\n <input type=\"submit\" />", vec![("foo", "TextareaFormField", s("foo"))]),
-        ("returns inputs", "<input type=\"text\" name=\"foo\" value=\"foo\" />\n <input type=\"submit\" />", vec![("foo", "InputFormField", s("foo"))]),
-        ("returns checkboxes", "<input type=\"checkbox\" name=\"foo\" value=\"foo\" checked=\"checked\" />\n <input type=\"submit\" />", vec![("foo", "ChoiceFormField", s("foo"))]),
+        (
+            "does not take into account input fields without a name attribute",
+            "<input type=\"text\" value=\"foo\" />\n <input type=\"submit\" />",
+            vec![],
+        ),
+        (
+            "does not take into account input fields with an empty name attribute value",
+            "<input type=\"text\" name=\"\" value=\"foo\" />\n <input type=\"submit\" />",
+            vec![],
+        ),
+        (
+            "takes into account disabled input fields",
+            "<input type=\"text\" name=\"foo\" value=\"foo\" disabled=\"disabled\" />\n <input type=\"submit\" />",
+            vec![("foo", "InputFormField", s("foo"))],
+        ),
+        (
+            "appends the submitted button value",
+            "<input type=\"submit\" name=\"bar\" value=\"bar\" />",
+            vec![("bar", "InputFormField", s("bar"))],
+        ),
+        (
+            "appends the submitted button value for Button element",
+            "<button type=\"submit\" name=\"bar\" value=\"bar\">Bar</button>",
+            vec![("bar", "InputFormField", s("bar"))],
+        ),
+        (
+            "appends the submitted button value but not other submit buttons",
+            "<input type=\"submit\" name=\"bar\" value=\"bar\" />\n <input type=\"submit\" name=\"foobar\" value=\"foobar\" />",
+            vec![("foobar", "InputFormField", s("foobar"))],
+        ),
+        (
+            "turns an image input into x and y fields",
+            "<input type=\"image\" name=\"bar\" />",
+            vec![
+                ("bar.x", "InputFormField", s("0")),
+                ("bar.y", "InputFormField", s("0")),
+            ],
+        ),
+        (
+            "returns textareas",
+            "<textarea name=\"foo\">foo</textarea>\n <input type=\"submit\" />",
+            vec![("foo", "TextareaFormField", s("foo"))],
+        ),
+        (
+            "returns inputs",
+            "<input type=\"text\" name=\"foo\" value=\"foo\" />\n <input type=\"submit\" />",
+            vec![("foo", "InputFormField", s("foo"))],
+        ),
+        (
+            "returns checkboxes",
+            "<input type=\"checkbox\" name=\"foo\" value=\"foo\" checked=\"checked\" />\n <input type=\"submit\" />",
+            vec![("foo", "ChoiceFormField", s("foo"))],
+        ),
         // upstream compares `false` with assertEquals: the value is null.
-        ("returns not-checked checkboxes", "<input type=\"checkbox\" name=\"foo\" value=\"foo\" />\n <input type=\"submit\" />", vec![("foo", "ChoiceFormField", Value::Null)]),
-        ("returns radio buttons", "<input type=\"radio\" name=\"foo\" value=\"foo\" />\n <input type=\"radio\" name=\"foo\" value=\"bar\" checked=\"bar\" />\n <input type=\"submit\" />", vec![("foo", "ChoiceFormField", s("bar"))]),
-        ("returns file inputs", "<input type=\"file\" name=\"foo\" />\n <input type=\"submit\" />", vec![("foo", "FileFormField", no_file())]),
+        (
+            "returns not-checked checkboxes",
+            "<input type=\"checkbox\" name=\"foo\" value=\"foo\" />\n <input type=\"submit\" />",
+            vec![("foo", "ChoiceFormField", Value::Null)],
+        ),
+        (
+            "returns radio buttons",
+            "<input type=\"radio\" name=\"foo\" value=\"foo\" />\n <input type=\"radio\" name=\"foo\" value=\"bar\" checked=\"bar\" />\n <input type=\"submit\" />",
+            vec![("foo", "ChoiceFormField", s("bar"))],
+        ),
+        (
+            "returns file inputs",
+            "<input type=\"file\" name=\"foo\" />\n <input type=\"submit\" />",
+            vec![("foo", "FileFormField", no_file())],
+        ),
     ];
     for (message, html, expected) in cases {
         let form = create_form(&format!("<form>{html}</form>"), None, None);
@@ -290,7 +393,10 @@ fn testConstructor() {
             .into_iter()
             .map(|(name, f)| (name, f.class_name(), f.get_value().clone()))
             .collect();
-        let expected: Vec<(String, &str, Value)> = expected.into_iter().map(|(n, c, v)| (n.to_owned(), c, v)).collect();
+        let expected: Vec<(String, &str, Value)> = expected
+            .into_iter()
+            .map(|(n, c, v)| (n.to_owned(), c, v))
+            .collect();
         assert_eq!(actual, expected, "->getDefaultValues() {message}");
     }
 }
@@ -298,50 +404,142 @@ fn testConstructor() {
 #[test]
 fn testGetFormNode() {
     let dom = load_html("<html><form><input type=\"submit\" /></form></html>");
-    let form = Form::new(dom.get_elements_by_tag_name("input")[0].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(&dom.get_elements_by_tag_name("form")[0], form.get_form_node());
+    let form = Form::new(
+        dom.get_elements_by_tag_name("input")[0].clone(),
+        Some("http://example.com"),
+        None,
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        &dom.get_elements_by_tag_name("form")[0],
+        form.get_form_node()
+    );
 }
 
 #[test]
 fn testGetFormNodeFromNamedForm() {
     let dom = load_html("<html><form name=\"my_form\"><input type=\"submit\" /></form></html>");
-    let form = Form::new(dom.get_elements_by_tag_name("form")[0].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(&dom.get_elements_by_tag_name("form")[0], form.get_form_node());
+    let form = Form::new(
+        dom.get_elements_by_tag_name("form")[0].clone(),
+        Some("http://example.com"),
+        None,
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        &dom.get_elements_by_tag_name("form")[0],
+        form.get_form_node()
+    );
 }
 
 #[test]
 fn testGetMethod() {
-    assert_eq!(create_form("<form><input type=\"submit\" /></form>", None, None).get_method(), "GET");
-    assert_eq!(create_form("<form method=\"post\"><input type=\"submit\" /></form>", None, None).get_method(), "POST");
-    assert_eq!(create_form("<form method=\"post\"><input type=\"submit\" /></form>", Some("put"), None).get_method(), "PUT");
-    assert_eq!(create_form("<form method=\"post\"><input type=\"submit\" /></form>", Some("delete"), None).get_method(), "DELETE");
-    assert_eq!(create_form("<form method=\"post\"><input type=\"submit\" /></form>", Some("patch"), None).get_method(), "PATCH");
+    assert_eq!(
+        create_form("<form><input type=\"submit\" /></form>", None, None).get_method(),
+        "GET"
+    );
+    assert_eq!(
+        create_form(
+            "<form method=\"post\"><input type=\"submit\" /></form>",
+            None,
+            None
+        )
+        .get_method(),
+        "POST"
+    );
+    assert_eq!(
+        create_form(
+            "<form method=\"post\"><input type=\"submit\" /></form>",
+            Some("put"),
+            None
+        )
+        .get_method(),
+        "PUT"
+    );
+    assert_eq!(
+        create_form(
+            "<form method=\"post\"><input type=\"submit\" /></form>",
+            Some("delete"),
+            None
+        )
+        .get_method(),
+        "DELETE"
+    );
+    assert_eq!(
+        create_form(
+            "<form method=\"post\"><input type=\"submit\" /></form>",
+            Some("patch"),
+            None
+        )
+        .get_method(),
+        "PATCH"
+    );
 }
 
 #[test]
 fn testGetMethodWithOverride() {
-    let form = create_form("<form method=\"get\"><input type=\"submit\" formmethod=\"post\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"get\"><input type=\"submit\" formmethod=\"post\" /></form>",
+        None,
+        None,
+    );
     assert_eq!(form.get_method(), "POST");
 }
 
 #[test]
 fn testGetName() {
-    assert_eq!(create_form("<form name=\"foo\"><input type=\"submit\" /></form>", None, None).get_name(), "foo");
+    assert_eq!(
+        create_form(
+            "<form name=\"foo\"><input type=\"submit\" /></form>",
+            None,
+            None
+        )
+        .get_name(),
+        "foo"
+    );
 }
 
 #[test]
 fn testGetNameOnFormWithoutName() {
-    assert_eq!(create_form("<form><input type=\"submit\" /></form>", None, None).get_name(), "");
+    assert_eq!(
+        create_form("<form><input type=\"submit\" /></form>", None, None).get_name(),
+        ""
+    );
 }
 
 #[test]
 fn testGetSetValue() {
-    let mut form = create_form("<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.offset_get("foo").unwrap().as_field().unwrap().get_value(), &s("foo"));
+    let mut form = create_form(
+        "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_eq!(
+        form.offset_get("foo")
+            .unwrap()
+            .as_field()
+            .unwrap()
+            .get_value(),
+        &s("foo")
+    );
     form.offset_set("foo", &s("bar")).unwrap();
-    assert_eq!(form.offset_get("foo").unwrap().as_field().unwrap().get_value(), &s("bar"));
-    assert!(matches!(form.offset_set("foobar", &s("bar")), Err(Error::InvalidArgument(_))));
-    assert!(matches!(form.offset_get("foobar"), Err(Error::InvalidArgument(_))));
+    assert_eq!(
+        form.offset_get("foo")
+            .unwrap()
+            .as_field()
+            .unwrap()
+            .get_value(),
+        &s("bar")
+    );
+    assert!(matches!(
+        form.offset_set("foobar", &s("bar")),
+        Err(Error::InvalidArgument(_))
+    ));
+    assert!(matches!(
+        form.offset_get("foobar"),
+        Err(Error::InvalidArgument(_))
+    ));
 }
 
 #[test]
@@ -361,7 +559,14 @@ fn testDisableValidation() {
     );
     form.disable_validation();
     let choice = |form: &mut Form, name: &str, value: &str| {
-        form.get_mut(name).unwrap().as_field_mut().unwrap().as_choice_mut().unwrap().select(&s(value)).unwrap();
+        form.get_mut(name)
+            .unwrap()
+            .as_field_mut()
+            .unwrap()
+            .as_choice_mut()
+            .unwrap()
+            .select(&s(value))
+            .unwrap();
     };
     choice(&mut form, "foo[bar]", "foo");
     choice(&mut form, "foo[baz]", "bar");
@@ -371,212 +576,533 @@ fn testDisableValidation() {
 
 #[test]
 fn testOffsetUnset() {
-    let mut form = create_form("<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", None, None);
+    let mut form = create_form(
+        "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     form.offset_unset("foo");
-    assert!(!form.offset_exists("foo"), "->offsetUnset() removes a field");
+    assert!(
+        !form.offset_exists("foo"),
+        "->offsetUnset() removes a field"
+    );
 }
 
 #[test]
 fn testOffsetExists() {
-    let form = create_form("<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     assert!(form.offset_exists("foo"));
     assert!(!form.offset_exists("bar"));
 }
 
 #[test]
 fn testGetValues() {
-    let all = arr(vec![("foo[bar]", s("foo")), ("bar", s("bar")), ("baz", Value::from(PhpArray::new()))]);
+    let all = arr(vec![
+        ("foo[bar]", s("foo")),
+        ("bar", s("bar")),
+        ("baz", Value::from(PhpArray::new())),
+    ]);
     let bar = arr(vec![("bar", s("bar"))]);
 
-    let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_values(), all, "->getValues() returns all form field values");
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        all,
+        "->getValues() returns all form field values"
+    );
 
-    let form = create_form("<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_values(), bar, "->getValues() does not include not-checked checkboxes");
+    let form = create_form(
+        "<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        bar,
+        "->getValues() does not include not-checked checkboxes"
+    );
 
-    let form = create_form("<form><input type=\"file\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_values(), bar, "->getValues() does not include file input fields");
+    let form = create_form(
+        "<form><input type=\"file\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        bar,
+        "->getValues() does not include file input fields"
+    );
 
-    let form = create_form("<form><input type=\"text\" name=\"foo\" value=\"foo\" disabled=\"disabled\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_values(), bar, "->getValues() does not include disabled fields");
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo\" value=\"foo\" disabled=\"disabled\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        bar,
+        "->getValues() does not include disabled fields"
+    );
 
-    let form = create_form("<form><template><input type=\"text\" name=\"foo\" value=\"foo\" /></template><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_values(), bar, "->getValues() does not include template fields");
+    let form = create_form(
+        "<form><template><input type=\"text\" name=\"foo\" value=\"foo\" /></template><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        bar,
+        "->getValues() does not include template fields"
+    );
     assert!(!form.has("foo"));
 
-    let form = create_form("<turbo-stream><template><form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form></template></turbo-stream>", None, None);
-    assert_php_eq!(form.get_values(), all, "->getValues() returns all form field values from template field inside a turbo-stream");
+    let form = create_form(
+        "<turbo-stream><template><form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form></template></turbo-stream>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_values(),
+        all,
+        "->getValues() returns all form field values from template field inside a turbo-stream"
+    );
 }
 
 #[test]
 fn testSetValues() {
-    let mut form = create_form("<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" checked=\"checked\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    form.set_values(&arr(vec![("foo", Value::Bool(false)), ("bar", s("foo"))])).unwrap();
+    let mut form = create_form(
+        "<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" checked=\"checked\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    form.set_values(&arr(vec![("foo", Value::Bool(false)), ("bar", s("foo"))]))
+        .unwrap();
     assert_php_eq!(form.get_values(), arr(vec![("bar", s("foo"))]));
 }
 
 #[test]
 fn testMultiselectSetValues() {
-    let mut form = create_form("<form><select multiple=\"multiple\" name=\"multi\"><option value=\"foo\">foo</option><option value=\"bar\">bar</option></select><input type=\"submit\" /></form>", None, None);
-    form.set_values(&arr(vec![("multi", list(&["foo", "bar"]))])).unwrap();
-    assert_php_eq!(form.get_values(), arr(vec![("multi", list(&["foo", "bar"]))]));
+    let mut form = create_form(
+        "<form><select multiple=\"multiple\" name=\"multi\"><option value=\"foo\">foo</option><option value=\"bar\">bar</option></select><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    form.set_values(&arr(vec![("multi", list(&["foo", "bar"]))]))
+        .unwrap();
+    assert_php_eq!(
+        form.get_values(),
+        arr(vec![("multi", list(&["foo", "bar"]))])
+    );
 }
 
 #[test]
 fn testGetPhpValues() {
-    let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
-
-    let form = create_form("<form><input type=\"text\" name=\"fo.o[ba.r]\" value=\"foo\" /><input type=\"text\" name=\"ba r\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_values(), arr(vec![("fo.o", Value::from(arr(vec![("ba.r", s("foo"))]))), ("ba r", s("bar"))]));
-
-    let form = create_form("<form><input type=\"text\" name=\"fo.o[ba.r][]\" value=\"foo\" /><input type=\"text\" name=\"fo.o[ba.r][ba.z]\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     assert_php_eq!(
         form.get_php_values(),
-        arr(vec![("fo.o", Value::from(arr(vec![("ba.r", Value::from(arr(vec![("0", s("foo")), ("ba.z", s("bar"))])))])))])
+        arr(vec![
+            ("foo", Value::from(arr(vec![("bar", s("foo"))]))),
+            ("bar", s("bar"))
+        ])
     );
 
-    let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
+    let form = create_form(
+        "<form><input type=\"text\" name=\"fo.o[ba.r]\" value=\"foo\" /><input type=\"text\" name=\"ba r\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_values(),
+        arr(vec![
+            ("fo.o", Value::from(arr(vec![("ba.r", s("foo"))]))),
+            ("ba r", s("bar"))
+        ])
+    );
+
+    let form = create_form(
+        "<form><input type=\"text\" name=\"fo.o[ba.r][]\" value=\"foo\" /><input type=\"text\" name=\"fo.o[ba.r][ba.z]\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_values(),
+        arr(vec![(
+            "fo.o",
+            Value::from(arr(vec![(
+                "ba.r",
+                Value::from(arr(vec![("0", s("foo")), ("ba.z", s("bar"))]))
+            )]))
+        )])
+    );
+
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_values(),
+        arr(vec![
+            ("foo", Value::from(arr(vec![("bar", s("foo"))]))),
+            ("bar", s("bar"))
+        ])
+    );
 }
 
 #[test]
 fn testGetFiles() {
     let files = arr(vec![("foo[bar]", no_file())]);
 
-    let form = create_form("<form><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() returns an empty array if method is get");
+    let form = create_form(
+        "<form><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_files(),
+        PhpArray::new(),
+        "->getFiles() returns an empty array if method is get"
+    );
 
     let html = "<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>";
     for method in [None, Some("put"), Some("delete"), Some("patch")] {
-        assert_eq!(create_form(html, method, None).get_files(), files, "{method:?}");
+        assert_eq!(
+            create_form(html, method, None).get_files(),
+            files,
+            "{method:?}"
+        );
     }
 
-    let form = create_form("<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" disabled=\"disabled\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include disabled file fields");
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" disabled=\"disabled\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_files(),
+        PhpArray::new(),
+        "->getFiles() does not include disabled file fields"
+    );
 
-    let form = create_form("<form method=\"post\"><template><input type=\"file\" name=\"foo\"/></template><input type=\"text\" name=\"bar\" value=\"bar\"/><input type=\"submit\"/></form>", None, None);
-    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include template file fields");
+    let form = create_form(
+        "<form method=\"post\"><template><input type=\"file\" name=\"foo\"/></template><input type=\"text\" name=\"bar\" value=\"bar\"/><input type=\"submit\"/></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_files(),
+        PhpArray::new(),
+        "->getFiles() does not include template file fields"
+    );
     assert!(!form.has("foo"));
 
-    let form = create_form("<turbo-stream><template><form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form></template></turbo-stream>", None, None);
-    assert_php_eq!(form.get_files(), files, "->getFiles() return files fields from template inside turbo-stream");
+    let form = create_form(
+        "<turbo-stream><template><form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form></template></turbo-stream>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_files(),
+        files,
+        "->getFiles() return files fields from template inside turbo-stream"
+    );
 }
 
 #[test]
 fn testGetPhpFiles() {
-    let form = create_form("<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_files(), arr(vec![("foo", Value::from(arr(vec![("bar", no_file())])))]));
-
-    let form = create_form("<form method=\"post\"><input type=\"file\" name=\"f.o o[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_files(), arr(vec![("f.o o", Value::from(arr(vec![("bar", no_file())])))]));
-
-    let form = create_form("<form method=\"post\"><input type=\"file\" name=\"f.o o[bar][ba.z]\" /><input type=\"file\" name=\"f.o o[bar][]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     assert_php_eq!(
         form.get_php_files(),
-        arr(vec![("f.o o", Value::from(arr(vec![("bar", Value::from(arr(vec![("ba.z", no_file()), ("0", no_file())])))])))])
+        arr(vec![("foo", Value::from(arr(vec![("bar", no_file())])))])
     );
 
-    let form = create_form("<form method=\"post\"><input type=\"file\" name=\"size[error]\" /><input type=\"text\" name=\"error\" value=\"error\" /><input type=\"submit\" /></form>", None, None);
-    assert_php_eq!(form.get_php_files(), arr(vec![("size", Value::from(arr(vec![("error", no_file())])))]));
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\"f.o o[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_files(),
+        arr(vec![("f.o o", Value::from(arr(vec![("bar", no_file())])))])
+    );
+
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\"f.o o[bar][ba.z]\" /><input type=\"file\" name=\"f.o o[bar][]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_files(),
+        arr(vec![(
+            "f.o o",
+            Value::from(arr(vec![(
+                "bar",
+                Value::from(arr(vec![("ba.z", no_file()), ("0", no_file())]))
+            )]))
+        )])
+    );
+
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\"size[error]\" /><input type=\"text\" name=\"error\" value=\"error\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    assert_php_eq!(
+        form.get_php_files(),
+        arr(vec![("size", Value::from(arr(vec![("error", no_file())])))])
+    );
 }
 
 #[test]
+#[expect(clippy::type_complexity, reason = "upstream's provider rows")]
 fn testGetUri() {
     let cases: [(&str, &str, Vec<(&str, Value)>, &str, Option<&str>); 12] = [
-        ("returns the URI of the form", "<form action=\"/foo\"><input type=\"submit\" /></form>", vec![], "/foo", None),
-        ("appends the form values if the method is get", "<form action=\"/foo\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo?foo=foo", None),
-        ("appends the form values and merges the submitted values", "<form action=\"/foo\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![("foo", s("bar"))], "/foo?foo=bar", None),
-        ("does not append values if the method is post", "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo", None),
-        ("does not append values if the method is patch", "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo", Some("PUT")),
-        ("does not append values if the method is delete", "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo", Some("DELETE")),
-        ("does not append values if the method is put", "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo", Some("PATCH")),
-        ("appends the form values to an existing query string", "<form action=\"/foo?bar=bar\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo?bar=bar&foo=foo", None),
-        ("replaces query values with the form values", "<form action=\"/foo?bar=bar\"><input type=\"text\" name=\"bar\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/foo?bar=foo", None),
-        ("returns an empty URI if the action is empty", "<form><input type=\"submit\" /></form>", vec![], "/", None),
-        ("appends the form values even if the action is empty", "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/?foo=foo", None),
-        ("chooses the path if the action attribute value is a sharp (#)", "<form action=\"#\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>", vec![], "/#", None),
+        (
+            "returns the URI of the form",
+            "<form action=\"/foo\"><input type=\"submit\" /></form>",
+            vec![],
+            "/foo",
+            None,
+        ),
+        (
+            "appends the form values if the method is get",
+            "<form action=\"/foo\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?foo=foo",
+            None,
+        ),
+        (
+            "appends the form values and merges the submitted values",
+            "<form action=\"/foo\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![("foo", s("bar"))],
+            "/foo?foo=bar",
+            None,
+        ),
+        (
+            "does not append values if the method is post",
+            "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo",
+            None,
+        ),
+        (
+            "does not append values if the method is patch",
+            "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo",
+            Some("PUT"),
+        ),
+        (
+            "does not append values if the method is delete",
+            "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo",
+            Some("DELETE"),
+        ),
+        (
+            "does not append values if the method is put",
+            "<form action=\"/foo\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo",
+            Some("PATCH"),
+        ),
+        (
+            "appends the form values to an existing query string",
+            "<form action=\"/foo?bar=bar\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?bar=bar&foo=foo",
+            None,
+        ),
+        (
+            "replaces query values with the form values",
+            "<form action=\"/foo?bar=bar\"><input type=\"text\" name=\"bar\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?bar=foo",
+            None,
+        ),
+        (
+            "returns an empty URI if the action is empty",
+            "<form><input type=\"submit\" /></form>",
+            vec![],
+            "/",
+            None,
+        ),
+        (
+            "appends the form values even if the action is empty",
+            "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/?foo=foo",
+            None,
+        ),
+        (
+            "chooses the path if the action attribute value is a sharp (#)",
+            "<form action=\"#\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/#",
+            None,
+        ),
     ];
     for (message, html, values, uri, method) in cases {
         let mut form = create_form(html, method, None);
         form.set_values(&arr(values)).unwrap();
-        assert_eq!(form.get_uri().unwrap(), format!("http://example.com{uri}"), "->getUri() {message}");
+        assert_eq!(
+            form.get_uri().unwrap(),
+            format!("http://example.com{uri}"),
+            "->getUri() {message}"
+        );
     }
 }
 
 #[test]
 fn testGetBaseUri() {
-    let dom = load_html("<form method=\"post\" action=\"foo.php\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>");
+    let dom = load_html(
+        "<form method=\"post\" action=\"foo.php\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+    );
     let nodes = dom.get_elements_by_tag_name("input");
-    let form = Form::new(nodes.last().unwrap().clone(), Some("http://www.foo.com/"), None, None).unwrap();
+    let form = Form::new(
+        nodes.last().unwrap().clone(),
+        Some("http://www.foo.com/"),
+        None,
+        None,
+    )
+    .unwrap();
     assert_eq!(form.get_uri().unwrap(), "http://www.foo.com/foo.php");
 }
 
 #[test]
 fn testGetUriWithAnchor() {
-    let form = create_form("<form action=\"#foo\"><input type=\"submit\" /></form>", None, Some("http://example.com/id/123"));
+    let form = create_form(
+        "<form action=\"#foo\"><input type=\"submit\" /></form>",
+        None,
+        Some("http://example.com/id/123"),
+    );
     assert_eq!(form.get_uri().unwrap(), "http://example.com/id/123#foo");
 }
 
 #[test]
 fn testGetUriActionAbsolute() {
     let html = "<form id=\"login_form\" action=\"https://login.foo.com/login.php?login_attempt=1\" method=\"POST\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>";
-    for current in [None, Some("https://login.foo.com"), Some("https://login.foo.com/bar/"), Some("https://www.foo.com"), Some("https://www.foo.com/bar/")] {
+    for current in [
+        None,
+        Some("https://login.foo.com"),
+        Some("https://login.foo.com/bar/"),
+        Some("https://www.foo.com"),
+        Some("https://www.foo.com/bar/"),
+    ] {
         let form = create_form(html, None, current);
-        assert_eq!(form.get_uri().unwrap(), "https://login.foo.com/login.php?login_attempt=1", "{current:?}");
+        assert_eq!(
+            form.get_uri().unwrap(),
+            "https://login.foo.com/login.php?login_attempt=1",
+            "{current:?}"
+        );
     }
 }
 
 #[test]
 fn testGetUriAbsolute() {
-    let form = create_form("<form action=\"foo\"><input type=\"submit\" /></form>", None, Some("http://localhost/foo/"));
+    let form = create_form(
+        "<form action=\"foo\"><input type=\"submit\" /></form>",
+        None,
+        Some("http://localhost/foo/"),
+    );
     assert_eq!(form.get_uri().unwrap(), "http://localhost/foo/foo");
-    let form = create_form("<form action=\"/foo\"><input type=\"submit\" /></form>", None, Some("http://localhost/foo/"));
+    let form = create_form(
+        "<form action=\"/foo\"><input type=\"submit\" /></form>",
+        None,
+        Some("http://localhost/foo/"),
+    );
     assert_eq!(form.get_uri().unwrap(), "http://localhost/foo");
 }
 
 #[test]
 fn testGetUriWithOnlyQueryString() {
-    let form = create_form("<form action=\"?get=param\"><input type=\"submit\" /></form>", None, Some("http://localhost/foo/bar"));
-    assert_eq!(form.get_uri().unwrap(), "http://localhost/foo/bar?get=param");
+    let form = create_form(
+        "<form action=\"?get=param\"><input type=\"submit\" /></form>",
+        None,
+        Some("http://localhost/foo/bar"),
+    );
+    assert_eq!(
+        form.get_uri().unwrap(),
+        "http://localhost/foo/bar?get=param"
+    );
 }
 
 #[test]
 fn testGetUriWithoutAction() {
-    let form = create_form("<form><input type=\"submit\" /></form>", None, Some("http://localhost/foo/bar"));
+    let form = create_form(
+        "<form><input type=\"submit\" /></form>",
+        None,
+        Some("http://localhost/foo/bar"),
+    );
     assert_eq!(form.get_uri().unwrap(), "http://localhost/foo/bar");
 }
 
 #[test]
 fn testGetUriWithActionOverride() {
-    let form = create_form("<form action=\"/foo\"><button type=\"submit\" formaction=\"/bar\" /></form>", None, Some("http://localhost/foo/"));
+    let form = create_form(
+        "<form action=\"/foo\"><button type=\"submit\" formaction=\"/bar\" /></form>",
+        None,
+        Some("http://localhost/foo/"),
+    );
     assert_eq!(form.get_uri().unwrap(), "http://localhost/bar");
 }
 
 #[test]
 fn testHas() {
-    let form = create_form("<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     assert!(!form.has("foo"));
     assert!(form.has("bar"));
 }
 
 #[test]
 fn testRemove() {
-    let mut form = create_form("<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let mut form = create_form(
+        "<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     form.remove("bar");
     assert!(!form.has("bar"));
 }
 
 #[test]
 fn testGet() {
-    let form = create_form("<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     assert!(matches!(field(&form, "bar"), FormField::Input(_)));
     assert!(matches!(form.get("foo"), Err(Error::InvalidArgument(_))));
 }
 
 #[test]
 fn testAll() {
-    let form = create_form("<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"post\"><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
     let fields = form.all();
     assert_eq!(fields.len(), 1);
     assert_eq!(fields[0].0, "bar");
@@ -593,12 +1119,16 @@ fn testSubmitWithoutAFormButton() {
 
 #[test]
 fn testTypeAttributeIsCaseInsensitive() {
-    let form = create_form("<form method=\"post\"><input type=\"IMAGE\" name=\"example\" /></form>", None, None);
+    let form = create_form(
+        "<form method=\"post\"><input type=\"IMAGE\" name=\"example\" /></form>",
+        None,
+        None,
+    );
     assert!(form.has("example.x"));
     assert!(form.has("example.y"));
 }
 
-/// A field named `name` (upstream: a FormField mock).
+/// A field named `name` (upstream: a `FormField` mock).
 fn field_named(name: &str) -> FormField {
     let dom = DomDocument::new();
     let node: DomNode = dom.create_element("input").unwrap();
@@ -611,10 +1141,19 @@ fn testFormFieldRegistryAcceptAnyNames() {
     let name = "[t:dbt%3adate;]data_daterange_enddate_value";
     let mut registry = FormFieldRegistry::default();
     registry.add(field_named(name));
-    assert_eq!(registry.get(name).unwrap().as_field().unwrap().get_name(), name);
+    assert_eq!(
+        registry.get(name).unwrap().as_field().unwrap().get_name(),
+        name
+    );
     registry.set(name, &Value::Null).unwrap();
 
-    let mut form = create_form(&format!("<form><input type=\"text\" name=\"{name}\" value=\"bar\" /><input type=\"submit\" /></form>"), None, None);
+    let mut form = create_form(
+        &format!(
+            "<form><input type=\"text\" name=\"{name}\" value=\"bar\" /><input type=\"submit\" /></form>"
+        ),
+        None,
+        None,
+    );
     form.offset_set(name, &s("bar")).unwrap();
 
     registry.remove(name);
@@ -622,12 +1161,18 @@ fn testFormFieldRegistryAcceptAnyNames() {
 
 #[test]
 fn testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist() {
-    assert!(matches!(FormFieldRegistry::default().get("foo"), Err(Error::InvalidArgument(_))));
+    assert!(matches!(
+        FormFieldRegistry::default().get("foo"),
+        Err(Error::InvalidArgument(_))
+    ));
 }
 
 #[test]
 fn testFormFieldRegistrySetThrowAnExceptionWhenTheFieldDoesNotExist() {
-    assert!(matches!(FormFieldRegistry::default().set("foo", &Value::Null), Err(Error::InvalidArgument(_))));
+    assert!(matches!(
+        FormFieldRegistry::default().set("foo", &Value::Null),
+        Err(Error::InvalidArgument(_))
+    ));
 }
 
 #[test]
@@ -665,7 +1210,15 @@ fn testFormRegistrySetValues() {
     registry.add(field_named("foo[3]"));
     registry.add(field_named("foo[bar][baz]"));
 
-    let value = |registry: &FormFieldRegistry, name: &str| registry.get(name).unwrap().as_field().unwrap().get_value().clone();
+    let value = |registry: &FormFieldRegistry, name: &str| {
+        registry
+            .get(name)
+            .unwrap()
+            .as_field()
+            .unwrap()
+            .get_value()
+            .clone()
+    };
 
     registry.set("foo[2]", &Value::Int(2)).unwrap();
     registry.set("foo[3]", &Value::Int(3)).unwrap();
@@ -702,7 +1255,10 @@ fn testFormRegistrySetArrayOnNotCompoundField() {
     let mut registry = FormFieldRegistry::default();
     registry.add(field_named("bar"));
     let error = registry.set("bar", &list(&["baz"])).unwrap_err();
-    assert!(error.message().contains("Unreachable field \"0\""), "{error:?}");
+    assert!(
+        error.message().contains("Unreachable field \"0\""),
+        "{error:?}"
+    );
 }
 
 #[test]
@@ -723,21 +1279,42 @@ fn testDifferentFieldTypesWithSameName() {
             </html>
         "#,
     );
-    let form = Form::new(dom.get_elements_by_tag_name("form")[0].clone(), Some("http://example.com"), None, None).unwrap();
+    let form = Form::new(
+        dom.get_elements_by_tag_name("form")[0].clone(),
+        Some("http://example.com"),
+        None,
+        None,
+    )
+    .unwrap();
     assert!(matches!(field(&form, "option"), FormField::Choice(_)));
 }
 
 #[test]
 fn testGetPhpValuesWithEmptyTextarea() {
-    let dom = load_html("\n<html>\n<form>\n<textarea name=\"example\"></textarea>\n</form>\n</html>");
-    let form = Form::new(dom.get_elements_by_tag_name("form")[0].clone(), Some("http://example.com"), None, None).unwrap();
+    let dom =
+        load_html("\n<html>\n<form>\n<textarea name=\"example\"></textarea>\n</form>\n</html>");
+    let form = Form::new(
+        dom.get_elements_by_tag_name("form")[0].clone(),
+        Some("http://example.com"),
+        None,
+        None,
+    )
+    .unwrap();
     assert_php_eq!(form.get_php_values(), arr(vec![("example", s(""))]));
 }
 
 #[test]
 fn testGetReturnTypes() {
-    let dom = load_html("\n<html>\n<form>\n<textarea name=\"foo[collection][0][bar]\">item 0</textarea>\n</form>\n</html>");
-    let form = Form::new(dom.get_elements_by_tag_name("form")[0].clone(), Some("http://example.com"), None, None).unwrap();
+    let dom = load_html(
+        "\n<html>\n<form>\n<textarea name=\"foo[collection][0][bar]\">item 0</textarea>\n</form>\n</html>",
+    );
+    let form = Form::new(
+        dom.get_elements_by_tag_name("form")[0].clone(),
+        Some("http://example.com"),
+        None,
+        None,
+    )
+    .unwrap();
 
     // FormField
     let textarea = field(&form, "foo[collection][0][bar]");
@@ -759,5 +1336,12 @@ fn testGetReturnTypes() {
     let entries: Vec<_> = group.iter().collect();
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].0, &Key::Int(0));
-    assert!(entries[0].1.as_group().unwrap().get(&Key::from_bytes(b"bar")).is_some());
+    assert!(
+        entries[0]
+            .1
+            .as_group()
+            .unwrap()
+            .get(&Key::from_bytes(b"bar"))
+            .is_some()
+    );
 }

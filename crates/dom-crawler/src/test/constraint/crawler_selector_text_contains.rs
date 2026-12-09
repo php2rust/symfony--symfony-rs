@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Test\Constraint\CrawlerSelectorTextContains.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerSelectorTextContains.php
 
 use super::Constraint;
 use crate::crawler::Crawler;
@@ -35,7 +37,10 @@ impl Constraint for CrawlerSelectorTextContains {
                 self.node_text, self.selector, self.expected_text
             );
         }
-        format!("the Crawler has a node matching selector \"{}\"", self.selector)
+        format!(
+            "the Crawler has a node matching selector \"{}\"",
+            self.selector
+        )
     }
 
     fn matches(&mut self, crawler: &Crawler) -> Result<bool, Error> {

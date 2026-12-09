@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler FormFieldRegistry.php
+//!
 //! Upstream's nested PHP array of fields is [`Entry`]: a field, or a
 //! [`Group`] of entries with PHP array keys (`name[]` appends at the next
 //! integer key, `"0"` is the key `0`).
@@ -97,12 +99,11 @@ impl Group {
         {
             self.next = i.saturating_add(1);
         }
-        let at = match self.entries.iter().position(|(k, _)| *k == key) {
-            Some(at) => at,
-            None => {
-                self.entries.push((key, Entry::Group(Self::default())));
-                self.entries.len() - 1
-            }
+        let at = if let Some(at) = self.entries.iter().position(|(k, _)| *k == key) {
+            at
+        } else {
+            self.entries.push((key, Entry::Group(Self::default())));
+            self.entries.len() - 1
         };
         &mut self.entries[at].1
     }
@@ -166,7 +167,8 @@ impl FormFieldRegistry {
         let mut target = &self.fields;
         for path in &segments {
             let found = target.get(&Key::from_bytes(path.as_bytes()));
-            let found = found.ok_or_else(|| Error::invalid(format!("Unreachable field \"{path}\".")))?;
+            let found =
+                found.ok_or_else(|| Error::invalid(format!("Unreachable field \"{path}\".")))?;
             entry = Some(found);
             if let Entry::Group(group) = found {
                 target = group;

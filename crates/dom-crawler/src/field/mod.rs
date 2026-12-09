@@ -9,12 +9,11 @@ pub mod form_field;
 pub mod input_form_field;
 pub mod textarea_form_field;
 
-use php_value::Value;
-
 pub use choice_form_field::ChoiceFormField;
 pub use file_form_field::FileFormField;
 pub use form_field::FormFieldState;
 pub use input_form_field::InputFormField;
+use php_value::Value;
 pub use textarea_form_field::TextareaFormField;
 
 use crate::dom::DomNode;

@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerAnySelectorTextSame.php
+//!
 //! The argument is a [`Crawler`] by type, so upstream's check that it is
 //! one has no counterpart.
 

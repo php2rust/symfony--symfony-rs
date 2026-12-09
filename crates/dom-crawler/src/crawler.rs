@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler Crawler.php
+//!
 //! PHP's union parameters (`\DOMNodeList|\DOMNode|array|string|null`) are
 //! [`CrawlerInput`]; `\DOMNodeList` is a `Vec<DomNode>`. A crawler is
 //! [`Clone`]: clones share the namespace cache, as sub-crawlers share
@@ -13,11 +15,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::PhpArray;
 use symfony_css_selector::CssSelectorConverter;
 
+use crate::abstract_uri_element::UriElement;
 use crate::dom::{DomDocument, DomNode, NodeType, XPathValue};
 use crate::error::Error;
 use crate::form::Form;
 use crate::image::Image;
-use crate::abstract_uri_element::UriElement;
 use crate::link::Link;
 
 /// What `Crawler::add()` takes.
@@ -26,7 +28,7 @@ pub enum CrawlerInput {
     /// A `\DOMNode` (a `\DOMDocument` adds its document element).
     Node(DomNode),
     /// A `\DOMNodeList`, or an array of inputs.
-    Nodes(Vec<CrawlerInput>),
+    Nodes(Vec<Self>),
     /// HTML or XML content.
     Content(Vec<u8>),
 }
@@ -123,13 +125,15 @@ fn php_trim(s: &str) -> &str {
 }
 
 fn strspn(s: &[u8], chars: &[u8], from: usize) -> usize {
-    s.get(from..)
-        .map_or(0, |rest| rest.iter().take_while(|b| chars.contains(b)).count())
+    s.get(from..).map_or(0, |rest| {
+        rest.iter().take_while(|b| chars.contains(b)).count()
+    })
 }
 
 fn strcspn(s: &[u8], chars: &[u8], from: usize) -> usize {
-    s.get(from..)
-        .map_or(0, |rest| rest.iter().take_while(|b| !chars.contains(b)).count())
+    s.get(from..).map_or(0, |rest| {
+        rest.iter().take_while(|b| !chars.contains(b)).count()
+    })
 }
 
 impl Crawler {
@@ -253,7 +257,9 @@ impl Crawler {
     pub fn add_html_content(&mut self, content: &[u8], charset: &str) -> Result<(), Error> {
         let dom = parse_html5(content, charset);
         self.add_document(&dom)?;
-        let base = self.filter_relative_xpath("descendant-or-self::base").extract(&["href"]);
+        let base = self
+            .filter_relative_xpath("descendant-or-self::base")
+            .extract(&["href"]);
         let base_href = match base.first() {
             Some(Extracted::One(href)) => href.clone(),
             _ => String::new(),
@@ -390,7 +396,7 @@ impl Crawler {
             Some(l) => start.saturating_add(l).min(count),
         };
         let range = usize::try_from(start).unwrap_or(0)..usize::try_from(end).unwrap_or(0);
-        self.create_sub_crawler(self.nodes.get(range).map(<[DomNode]>::to_vec).unwrap_or_default())
+        self.create_sub_crawler(self.nodes.get(range).map_or_default(<[DomNode]>::to_vec))
     }
 
     /// `reduce()`: the nodes for which `closure` does not return `false`.
@@ -563,7 +569,11 @@ impl Crawler {
     ///
     /// The node list is empty.
     pub fn node_name(&self) -> Result<String, Error> {
-        Ok(self.nodes.first().ok_or_else(Error::empty_list)?.node_name())
+        Ok(self
+            .nodes
+            .first()
+            .ok_or_else(Error::empty_list)?
+            .node_name())
     }
 
     /// `text()`: the text of the first node, whitespace normalized when
@@ -781,7 +791,11 @@ impl Crawler {
     ///
     /// The list is empty, the node is not an element, or not a link.
     pub fn link(&self, method: &str) -> Result<Link, Error> {
-        Link::new(self.first_element()?, self.base_href.as_deref(), Some(method))
+        Link::new(
+            self.first_element()?,
+            self.base_href.as_deref(),
+            Some(method),
+        )
     }
 
     /// `links()`: a Link for each node.
@@ -846,7 +860,8 @@ impl Crawler {
         if let Some(entry) = self.namespaces.iter_mut().find(|(p, _)| p == prefix) {
             namespace.clone_into(&mut entry.1);
         } else {
-            self.namespaces.push((prefix.to_owned(), namespace.to_owned()));
+            self.namespaces
+                .push((prefix.to_owned(), namespace.to_owned()));
         }
     }
 
@@ -964,6 +979,10 @@ impl Crawler {
         namespace
     }
 
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "callers build the list for it"
+    )]
     fn create_sub_crawler(&self, nodes: Vec<DomNode>) -> Self {
         let mut crawler = Self::empty(self.uri.as_deref(), self.base_href.as_deref());
         // The nodes are from the crawler's document.
@@ -1007,7 +1026,10 @@ impl<'a> IntoIterator for &'a Crawler {
 fn xml_type(r#type: &[u8]) -> Option<bool> {
     (0..r#type.len()).find_map(|i| {
         let rest = &r#type[i..];
-        if rest.len() >= 3 && rest[0].eq_ignore_ascii_case(&b'x') && rest[1..3].eq_ignore_ascii_case(b"ml") {
+        if rest.len() >= 3
+            && rest[0].eq_ignore_ascii_case(&b'x')
+            && rest[1..3].eq_ignore_ascii_case(b"ml")
+        {
             Some(rest[0] == b'x')
         } else if rest.len() >= 4 && rest[..4].eq_ignore_ascii_case(b"html") {
             Some(false)
@@ -1072,9 +1094,27 @@ fn find_ci(haystack: &[u8], needle: &[u8], from: usize) -> Option<usize> {
 /// kept; for a charset that neither knows, upstream returns its input.
 fn converts_ascii(charset: &str) -> bool {
     const CHANGED: [&str; 21] = [
-        "UCS-2", "ISO-10646-UCS-2", "UCS2", "UNICODE", "UCS-2BE", "BYTE2BE", "UCS-2LE", "BYTE2LE",
-        "UTF-32", "UTF32", "UTF-32BE", "UTF-32LE", "UTF-16", "UTF16", "UTF-16BE", "UTF-16LE",
-        "UTF-7", "UTF7", "ISO-2022-KR", "UNICODELITTLE", "UNICODEBIG",
+        "UCS-2",
+        "ISO-10646-UCS-2",
+        "UCS2",
+        "UNICODE",
+        "UCS-2BE",
+        "BYTE2BE",
+        "UCS-2LE",
+        "BYTE2LE",
+        "UTF-32",
+        "UTF32",
+        "UTF-32BE",
+        "UTF-32LE",
+        "UTF-16",
+        "UTF16",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-7",
+        "UTF7",
+        "ISO-2022-KR",
+        "UNICODELITTLE",
+        "UNICODEBIG",
     ];
     !CHANGED.iter().any(|c| c.eq_ignore_ascii_case(charset))
 }
@@ -1131,7 +1171,10 @@ fn find_namespace_prefixes(xpath: &str) -> Vec<String> {
             continue;
         }
         let end = i + 1 + x[i + 1..].iter().take_while(|&&b| rest(b)).count();
-        if x.get(end) == Some(&b':') && x.get(end + 1).is_some_and(|b| !matches!(b, b'"' | b'/' | b':')) {
+        if x.get(end) == Some(&b':')
+            && x.get(end + 1)
+                .is_some_and(|b| !matches!(b, b'"' | b'/' | b':'))
+        {
             let prefix = String::from_utf8_lossy(&x[i..end]).into_owned();
             if !prefixes.contains(&prefix) {
                 prefixes.push(prefix);
@@ -1219,8 +1262,15 @@ fn relativize(xpath: &str) -> String {
         } else if let Some(rest) = expression.strip_prefix("descendant::") {
             format!("descendant-or-self::{rest}")
         } else if [
-            "ancestor", "ancestor-or-self", "attribute", "following", "following-sibling",
-            "namespace", "parent", "preceding", "preceding-sibling",
+            "ancestor",
+            "ancestor-or-self",
+            "attribute",
+            "following",
+            "following-sibling",
+            "namespace",
+            "parent",
+            "preceding",
+            "preceding-sibling",
         ]
         .iter()
         .any(|axis| expression.starts_with(&format!("{axis}::")))
@@ -1265,7 +1315,12 @@ fn replace(haystack: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
 
 fn trim_bytes(s: &[u8]) -> &[u8] {
     let start = s.iter().take_while(|b| TRIM.contains(b)).count();
-    let end = s.len() - s[start..].iter().rev().take_while(|b| TRIM.contains(b)).count();
+    let end = s.len()
+        - s[start..]
+            .iter()
+            .rev()
+            .take_while(|b| TRIM.contains(b))
+            .count();
     &s[start..end]
 }
 
@@ -1275,14 +1330,17 @@ mod tests {
 
     #[test]
     fn relativize_keeps_unions() {
-        assert_eq!(relativize("//a | .//b"), "descendant-or-self::a | descendant-or-self::b");
+        assert_eq!(
+            relativize("//a | .//b"),
+            "descendant-or-self::a | descendant-or-self::b"
+        );
     }
 
     #[test]
     fn kept_charsets_as_php() {
         let recorded: Vec<(String, bool)> =
             serde_json::from_str(include_str!("../tests/data/charsets.json")).unwrap_or_default();
-        assert!(!recorded.is_empty());
+        assert_ne!(recorded, [] as [(std::string::String, bool); 0]);
         for (name, kept) in recorded {
             assert_eq!(converts_ascii(&name), kept, "{name}");
         }
@@ -1290,6 +1348,9 @@ mod tests {
 
     #[test]
     fn namespace_prefixes() {
-        assert_eq!(find_namespace_prefixes("//media:group/yt:aspectRatio"), ["media", "yt"]);
+        assert_eq!(
+            find_namespace_prefixes("//media:group/yt:aspectRatio"),
+            ["media", "yt"]
+        );
     }
 }

@@ -261,7 +261,7 @@ impl DomDocument {
                     let html = php2rust_dom_html::save_html_node(&doc, element, false);
                     html.strip_prefix(b"<a")
                         .and_then(|h| h.strip_suffix(b"></a>"))
-                        .map_or(html.clone(), <[u8]>::to_vec)
+                        .map_or_else(|| html.clone(), <[u8]>::to_vec)
                 })
             }
             Some(XNode::Namespace(..)) => Vec::new(),
@@ -496,7 +496,7 @@ impl DomNode {
     #[must_use]
     pub fn node_name(&self) -> String {
         let XNode::Node(id) = self.node else {
-            return self.named().map(|(name, _)| name).unwrap_or_default();
+            return self.named().map_or_default(|(name, _)| name);
         };
         match self.document.read().tree.kind(id) {
             Kind::Document => "#document".to_owned(),
@@ -533,11 +533,10 @@ impl DomNode {
             XNode::Node(id) => {
                 let data = self.document.read();
                 match data.tree.kind(id) {
-                    Kind::Document => {
-                        data.tree.document_element().map_or_else(String::new, |e| {
-                            text_content(&data.tree, e)
-                        })
-                    }
+                    Kind::Document => data
+                        .tree
+                        .document_element()
+                        .map_or_else(String::new, |e| text_content(&data.tree, e)),
                     Kind::DocumentType { .. } => String::new(),
                     _ => {
                         drop(data);
@@ -618,7 +617,12 @@ impl DomNode {
             .attributes(id)
             .iter()
             .filter(|a| data.mode == Mode::Html || !xml::is_declaration(&a.name))
-            .map(|a| (a.name.clone(), String::from_utf8_lossy(a.value()).into_owned()))
+            .map(|a| {
+                (
+                    a.name.clone(),
+                    String::from_utf8_lossy(a.value()).into_owned(),
+                )
+            })
             .collect()
     }
 
@@ -641,8 +645,7 @@ impl DomNode {
             .read()
             .tree
             .attribute(id, name)
-            .map(|a| String::from_utf8_lossy(a.value()).into_owned())
-            .unwrap_or_default()
+            .map_or_default(|a| String::from_utf8_lossy(a.value()).into_owned())
     }
 
     /// `$element->setAttribute($name, $value)`.
@@ -704,7 +707,9 @@ impl DomNode {
         let (XNode::Node(parent), XNode::Node(child_id)) = (self.node, child.node) else {
             return Err(DomException::not_found());
         };
-        if self.document != child.document || !self.document.write().tree.remove_child(parent, child_id) {
+        if self.document != child.document
+            || !self.document.write().tree.remove_child(parent, child_id)
+        {
             return Err(DomException::not_found());
         }
         Ok(())
@@ -733,7 +738,12 @@ impl DomNode {
         if let Some(previous) = data.tree.parent(new_id) {
             data.tree.remove_child(previous, new_id);
         }
-        let at = data.tree.children(parent).iter().position(|&c| c == old_id).unwrap_or(at);
+        let at = data
+            .tree
+            .children(parent)
+            .iter()
+            .position(|&c| c == old_id)
+            .unwrap_or(at);
         data.tree.nodes[parent].children[at] = new_id;
         data.tree.nodes[new_id].parent = Some(parent);
         data.tree.nodes[old_id].parent = None;

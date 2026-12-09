@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Field\TextareaFormField.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Field/TextareaFormField.php
 
 use php_value::Value;
 

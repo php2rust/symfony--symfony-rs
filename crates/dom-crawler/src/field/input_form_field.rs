@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Field\InputFormField.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Field/InputFormField.php
 
 use php_value::Value;
 
@@ -32,10 +34,14 @@ impl InputFormField {
         }
         let r#type = state.node.get_attribute("type").to_lowercase();
         if r#type == "checkbox" {
-            return Err(Error::logic("Checkboxes should be instances of ChoiceFormField."));
+            return Err(Error::logic(
+                "Checkboxes should be instances of ChoiceFormField.",
+            ));
         }
         if r#type == "file" {
-            return Err(Error::logic("File inputs should be instances of FileFormField."));
+            return Err(Error::logic(
+                "File inputs should be instances of FileFormField.",
+            ));
         }
         state.value = Value::from(state.node.get_attribute("value"));
         Ok(Self { state })

@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Test\Constraint\CrawlerSelectorCount.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerSelectorCount.php
 
 use super::Constraint;
 use crate::crawler::Crawler;

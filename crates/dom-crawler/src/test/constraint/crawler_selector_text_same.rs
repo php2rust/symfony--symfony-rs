@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Test\Constraint\CrawlerSelectorTextSame.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerSelectorTextSame.php
 
 use super::{Constraint, trim};
 use crate::crawler::Crawler;

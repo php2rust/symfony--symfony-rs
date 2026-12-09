@@ -2,15 +2,16 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler AbstractUriElement.php
+//!
 //! The abstract class is the [`UriElement`] trait; the state it holds is
 //! [`UriElementState`], which [`Link`](crate::Link), [`Image`](crate::Image)
 //! and [`Form`](crate::Form) keep.
 
 use crate::dom::DomNode;
 use crate::error::Error;
-use crate::uri_resolver::{UriResolver, url_scheme};
-
 pub use crate::uri_resolver::canonicalize_path;
+use crate::uri_resolver::{UriResolver, url_scheme};
 
 /// What an `AbstractUriElement` holds.
 #[derive(Debug, Clone)]
@@ -32,9 +33,9 @@ impl UriElementState {
         let method = method
             .filter(|m| !m.is_empty() && *m != "0")
             .map(str::to_ascii_uppercase);
-        let element_uri_is_relative = url_scheme(raw_uri.trim_matches(|c| {
-            matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B')
-        }))
+        let element_uri_is_relative = url_scheme(
+            raw_uri.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B')),
+        )
         .is_none_or(|s| s.is_empty() || s == b"0");
         let base_uri_is_absolute = current_uri.is_some_and(|uri| {
             let head: String = uri.chars().take(4).collect::<String>().to_lowercase();

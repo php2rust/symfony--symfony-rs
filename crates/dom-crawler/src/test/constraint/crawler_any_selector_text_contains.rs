@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerAnySelectorTextContains.php
+//!
 //! The argument is a [`Crawler`] by type, so upstream's check that it is
 //! one has no counterpart.
 
@@ -36,7 +38,10 @@ impl Constraint for CrawlerAnySelectorTextContains {
                 self.selector, self.expected_text
             );
         }
-        format!("the Crawler has a node matching selector \"{}\"", self.selector)
+        format!(
+            "the Crawler has a node matching selector \"{}\"",
+            self.selector
+        )
     }
 
     fn matches(&mut self, crawler: &Crawler) -> Result<bool, Error> {

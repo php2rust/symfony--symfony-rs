@@ -59,8 +59,8 @@ pub fn copy(source: &php_dom::Document) -> Document {
                 let mut attributes = Vec::new();
                 for prefix in &prefixes {
                     let here = source.lookup_namespace_uri(n, prefix.as_deref());
-                    let above =
-                        source_parent.and_then(|p| source.lookup_namespace_uri(p, prefix.as_deref()));
+                    let above = source_parent
+                        .and_then(|p| source.lookup_namespace_uri(p, prefix.as_deref()));
                     if here != above {
                         attributes.push(Attribute {
                             name: prefix
@@ -122,7 +122,7 @@ pub struct Namespaced<'a>(pub &'a Document);
 impl Namespaced<'_> {
     /// The namespace `prefix` (`None`: the default namespace) is bound to
     /// at `node`.
-    fn resolve(&self, node: NodeId, prefix: Option<&str>) -> Option<String> {
+    fn resolve(self, node: NodeId, prefix: Option<&str>) -> Option<String> {
         if prefix == Some("xml") {
             return Some(XML_NAMESPACE.to_owned());
         }
@@ -140,7 +140,7 @@ impl Namespaced<'_> {
 
     /// A name in the namespace its prefix is bound to; an unbound prefix
     /// stays part of the local name.
-    fn qname(&self, node: NodeId, name: &str, default: bool) -> QName {
+    fn qname(self, node: NodeId, name: &str, default: bool) -> QName {
         if let Some((prefix, local)) = name.split_once(':')
             && let Some(namespace) = self.resolve(node, Some(prefix))
         {
@@ -216,7 +216,10 @@ impl Tree for Namespaced<'_> {
                 if seen.iter().any(|(p, _)| p == prefix) {
                     continue;
                 }
-                seen.push((prefix.to_owned(), String::from_utf8_lossy(a.value()).into_owned()));
+                seen.push((
+                    prefix.to_owned(),
+                    String::from_utf8_lossy(a.value()).into_owned(),
+                ));
             }
             at = self.0.parent(n);
         }

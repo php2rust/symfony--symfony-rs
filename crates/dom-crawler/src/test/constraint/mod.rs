@@ -53,7 +53,12 @@ pub trait Constraint {
     ///
     /// The crawler does not match (without `return_result`), or the
     /// selector is not valid CSS.
-    fn evaluate(&mut self, crawler: &Crawler, description: &str, return_result: bool) -> Result<bool, Error> {
+    fn evaluate(
+        &mut self,
+        crawler: &Crawler,
+        description: &str,
+        return_result: bool,
+    ) -> Result<bool, Error> {
         let success = self.matches(crawler)?;
         if return_result || success {
             return Ok(success);

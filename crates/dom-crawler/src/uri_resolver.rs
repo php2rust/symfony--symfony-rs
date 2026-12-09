@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\UriResolver.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler UriResolver.php
 
 use crate::error::Error;
 
@@ -61,8 +63,9 @@ impl UriResolver {
             // preg_replace('#^([^/]*)//.*$#', '$1', ...): `.` stops at a
             // line break, so a base with one after `//` is kept whole.
             let scheme = match base_uri_cleaned.find("//") {
-                Some(p) if !base_uri_cleaned[..p].contains('/')
-                    && !base_uri_cleaned[p..].contains('\n') =>
+                Some(p)
+                    if !base_uri_cleaned[..p].contains('/')
+                        && !base_uri_cleaned[p..].contains('\n') =>
                 {
                     &base_uri_cleaned[..p]
                 }
@@ -82,8 +85,7 @@ impl UriResolver {
         let rest = base_uri.get(base_uri_cleaned.len()..).unwrap_or_default();
         let path = php_value::url::parse_url(rest.as_bytes())
             .and_then(|url| url.path)
-            .map(|p| String::from_utf8_lossy(&p).into_owned())
-            .unwrap_or_default();
+            .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
         let dir = path.rfind('/').map_or("", |p| &path[..p]);
         let path = canonicalize_path(&format!("{dir}/{uri}"));
 

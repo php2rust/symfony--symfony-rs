@@ -14,7 +14,7 @@ pub enum Error {
     InvalidArgument(String),
     /// `\LogicException`.
     Logic(String),
-    /// A CssSelector `ExceptionInterface` from `filter()` and friends.
+    /// A `CssSelector` `ExceptionInterface` from `filter()` and friends.
     CssSelector(String),
     /// A `\DOMException`.
     Dom(DomException),
@@ -29,7 +29,11 @@ impl Error {
     #[must_use]
     pub fn message(&self) -> &str {
         match self {
-            Self::InvalidArgument(m) | Self::Logic(m) | Self::CssSelector(m) | Self::Type(m) | Self::ExpectationFailed(m) => m,
+            Self::InvalidArgument(m)
+            | Self::Logic(m)
+            | Self::CssSelector(m)
+            | Self::Type(m)
+            | Self::ExpectationFailed(m) => m,
             Self::Dom(e) => &e.message,
         }
     }

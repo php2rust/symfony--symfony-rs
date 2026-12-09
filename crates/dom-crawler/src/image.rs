@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Image.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Image.php
 
 use crate::abstract_uri_element::{UriElement, UriElementState};
 use crate::dom::DomNode;
@@ -22,7 +24,9 @@ impl Image {
     pub fn new(node: DomNode, current_uri: Option<&str>) -> Result<Self, Error> {
         let name = node.node_name();
         if name != "img" {
-            return Err(Error::logic(format!("Unable to visualize a \"{name}\" tag.")));
+            return Err(Error::logic(format!(
+                "Unable to visualize a \"{name}\" tag."
+            )));
         }
         let raw = node.get_attribute("src");
         Ok(Self {

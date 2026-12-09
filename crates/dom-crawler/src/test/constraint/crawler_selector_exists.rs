@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Test\Constraint\CrawlerSelectorExists.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Test/Constraint/CrawlerSelectorExists.php
 
 use super::Constraint;
 use crate::crawler::Crawler;

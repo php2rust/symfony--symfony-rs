@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\DomCrawler\Field\FileFormField.php
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/dom-crawler Field/FileFormField.php
 
 use php_value::{PhpArray, Value};
 use symfony_filesystem::php;
@@ -67,7 +69,9 @@ impl FileFormField {
     /// The code is not an `UPLOAD_ERR_*` error.
     pub fn set_error_code(&mut self, error: i64) -> Result<(), Error> {
         if !ERROR_CODES.contains(&error) {
-            return Err(Error::invalid(format!("The error code \"{error}\" is not valid.")));
+            return Err(Error::invalid(format!(
+                "The error code \"{error}\" is not valid."
+            )));
         }
         self.state.value = file_value("", "", error, 0);
         Ok(())
@@ -117,9 +121,7 @@ impl FileFormField {
 fn copy_to_tmp(value: &str) -> Option<(String, String, i64)> {
     let size = std::fs::metadata(value).ok()?.len();
     let name = value.rsplit('/').next().unwrap_or(value).to_owned();
-    let extension = name
-        .rfind('.')
-        .map(|p| name[p + 1..].to_owned());
+    let extension = name.rfind('.').map(|p| name[p + 1..].to_owned());
     // copy to a tmp location
     let tmp = php::tempnam(&php::sys_get_temp_dir(), name.as_bytes()).value?;
     let mut tmp = String::from_utf8_lossy(&tmp).into_owned();

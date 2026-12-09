@@ -2,6 +2,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! Upstream: symfony/dom-crawler Form.php
+//!
 //! `\ArrayAccess` is `offset_exists`, `offset_get`, `offset_set` and
 //! `offset_unset`.
 
@@ -217,7 +219,8 @@ impl Form {
             && button.has_attribute("name")
             && truthy(&button.get_attribute("name"))
         {
-            if button.node_name() == "input" && button.get_attribute("type").to_lowercase() == "image"
+            if button.node_name() == "input"
+                && button.get_attribute("type").to_lowercase() == "image"
             {
                 let name = button.get_attribute("name");
                 button.set_attribute("value", "0")?;
@@ -233,7 +236,7 @@ impl Form {
                 // restore the original name of the input node
                 button.set_attribute("name", &name)?;
             } else {
-                self.set(InputFormField::new(button.clone())?.into());
+                self.set(InputFormField::new(button)?.into());
             }
         }
 
@@ -291,7 +294,8 @@ impl Form {
             }
         } else if node_name == "input" && r#type == "file" {
             self.set(FileFormField::new(node)?.into());
-        } else if node_name == "input" && !["submit", "button", "image"].contains(&r#type.as_str()) {
+        } else if node_name == "input" && !["submit", "button", "image"].contains(&r#type.as_str())
+        {
             self.set(InputFormField::new(node)?.into());
         } else if node_name == "textarea" {
             self.set(TextareaFormField::new(node)?.into());
@@ -336,13 +340,12 @@ impl UriElement for Form {
             let current_parameters = parse_url(uri.as_bytes())
                 .and_then(|u| u.query)
                 .filter(|q| !q.is_empty() && q.as_slice() != b"0")
-                .map(|q| parse_str(&q))
-                .unwrap_or_default();
+                .map_or_default(|q| parse_str(&q));
             let merged = array_merge(&current_parameters, &self.get_values());
             let query_string = http_build_query(&merged, b"&").unwrap_or_default();
             let base = uri.find('?').map_or(uri.as_str(), |p| &uri[..p]);
             let joined = format!("{base}?{}", String::from_utf8_lossy(&query_string));
-            uri = joined.trim_end_matches('?').to_owned();
+            joined.trim_end_matches('?').clone_into(&mut uri);
         }
         Ok(uri)
     }
@@ -364,7 +367,8 @@ fn set_node(node: DomNode) -> Result<(DomNode, DomNode), Error> {
     let name = node.node_name();
     if name == "button"
         || name == "input"
-            && ["submit", "button", "image"].contains(&node.get_attribute("type").to_lowercase().as_str())
+            && ["submit", "button", "image"]
+                .contains(&node.get_attribute("type").to_lowercase().as_str())
     {
         if node.has_attribute("form") {
             // if the node has the HTML5-compliant 'form' attribute, use it
@@ -380,7 +384,9 @@ fn set_node(node: DomNode) -> Result<(DomNode, DomNode), Error> {
         let mut at = node;
         loop {
             let Some(parent) = at.parent_node() else {
-                return Err(Error::logic("The selected node does not have a form ancestor."));
+                return Err(Error::logic(
+                    "The selected node does not have a form ancestor.",
+                ));
             };
             at = parent;
             if at.node_name() == "form" {
@@ -388,7 +394,9 @@ fn set_node(node: DomNode) -> Result<(DomNode, DomNode), Error> {
             }
         }
     } else if name != "form" {
-        return Err(Error::logic(format!("Unable to submit on a \"{name}\" tag.")));
+        return Err(Error::logic(format!(
+            "Unable to submit on a \"{name}\" tag."
+        )));
     }
     Ok((button, node))
 }
@@ -430,12 +438,15 @@ fn cast_sizes(value: &mut Value) {
     if let Value::Array(array) = value {
         let keys: Vec<Key> = array.keys().cloned().collect();
         for key in keys {
-            let is_size = matches!(&key, Key::Str(s) if s.as_bytes() == b"size" || s.as_bytes() == b"error");
+            let is_size =
+                matches!(&key, Key::Str(s) if s.as_bytes() == b"size" || s.as_bytes() == b"error");
             if let Some(v) = array.get_mut(&key) {
                 match v {
                     Value::Array(_) => cast_sizes(v),
                     Value::String(s)
-                        if is_size && !s.as_bytes().is_empty() && s.as_bytes().iter().all(u8::is_ascii_digit) =>
+                        if is_size
+                            && !s.as_bytes().is_empty()
+                            && s.as_bytes().iter().all(u8::is_ascii_digit) =>
                     {
                         if let Ok(i) = String::from_utf8_lossy(s.as_bytes()).parse::<i64>() {
                             *v = Value::Int(i);
@@ -454,7 +465,9 @@ fn cast_sizes(value: &mut Value) {
 fn replace_recursive(base: &mut PhpArray, replacement: &PhpArray) {
     for (key, value) in replacement.iter() {
         match (base.get_mut(key), value) {
-            (Some(Value::Array(existing)), Value::Array(inner)) => replace_recursive(existing, inner),
+            (Some(Value::Array(existing)), Value::Array(inner)) => {
+                replace_recursive(existing, inner);
+            }
             _ => base.insert(key.clone(), value.clone()),
         }
     }
