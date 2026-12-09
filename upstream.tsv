@@ -28,3 +28,16 @@ symfony/notifier	https://github.com/symfony/notifier.git	v8.1.11
 symfony/webhook	https://github.com/symfony/webhook.git	v8.1.7
 symfony/remote-event	https://github.com/symfony/remote-event.git	v8.1.0
 symfony/json-streamer	https://github.com/symfony/json-streamer.git	v8.1.12
+
+# What a FrameworkBundle test kernel's install has beyond upstream/'s
+# Symfony packages (the asset-mapper test install: symfony/asset-mapper with
+# its require-dev, recursively), for oracle/recorders/framework_bundle_test_kernel.php.
+psr/cache	https://github.com/php-fig/cache.git	3.0.0
+psr/clock	https://github.com/php-fig/clock.git	1.0.0
+psr/event-dispatcher	https://github.com/php-fig/event-dispatcher.git	1.0.0
+psr/link	https://github.com/php-fig/link.git	2.0.1
+composer/semver	https://github.com/composer/semver.git	3.6.0
+symfony/web-link	https://github.com/symfony/web-link.git	v8.1.0
+symfony/polyfill-php85	https://github.com/symfony/polyfill-php85.git	v1.44.0
+symfony/polyfill-deepclone	https://github.com/symfony/polyfill-deepclone.git	v1.44.1
+symfony/polyfill-mbstring	https://github.com/symfony/polyfill-mbstring.git	v1.44.1

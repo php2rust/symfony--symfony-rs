@@ -130,6 +130,7 @@ default to the trait's, `KernelTrait`'s methods included.
 | `RouterCacheWarmer`: warms a `WarmableInterface` router (in the build directory or, without one, the cache directory), with upstream's `LogicException` for a router that is not one; optional; its subscribed `router` | `CacheWarmer/RouterCacheWarmer.php` | RouterCacheWarmerTest (4) |
 | `registerContainerConfiguration()`: `KernelTrait`'s, then the `framework.router` resource `kernel::loadRoutes` and the `kernel` service's `controller.service_arguments` and `routing.route_loader` tags, autoconfigured | `Kernel/MicroKernelTrait.php` | MicroKernelTraitTest (1), 1 unit test |
 | The container a FrameworkBundle micro kernel builds and compiles (`initializeBundles()`, `buildContainer()`, `compile()`): every service, alias, parameter, tag and argument as `XmlDumper` writes them, with a `configureContainer(ContainerBuilder $c, LoaderInterface $loader)` | `Kernel/MicroKernelTrait.php`, `FrameworkBundle.php`, `DependencyInjection/FrameworkExtension.php` | 1 recorded kernel (166 services) |
+| The same for a `Kernel` subclass with `registerContainerConfiguration()`: symfony/asset-mapper's test kernel (`http_client`, `assets`, `asset_mapper`, `test`, a `NullLogger` from `build()`), on that package's own install (its require-dev included, so `HttpClientPass` runs) | `Kernel.php`, `FrameworkBundle.php`, `DependencyInjection/FrameworkExtension.php` | 1 recorded kernel (`tests/test_kernel_recorded.rs`) |
 
 The recorded kernel (`scripts/record.sh framework-bundle-kernel`,
 `tests/data/kernel.json`) installs only symfony/framework-bundle and
@@ -139,6 +140,13 @@ call (`getProvidedTypes()`, `getSubscribedServices()`, ...), and the
 compiled container. Both sides set `cache.prefix_seed`, whose default
 holds the project directory; the port's `vendor://` paths are compared
 as `vendor/`.
+
+The recorded test kernel (`scripts/record.sh framework-bundle-test-kernel`,
+`tests/data/test_kernel.json`) loads symfony/asset-mapper and its
+require-dev closure from `upstream/` (`oracle/recorders/lib/upstream_install.php`).
+It keeps the default `cache.prefix_seed`, so the port's kernel gives PHP's
+project directory path; it reads no file there. The recording also lists
+the services the booted container holds, for the run-time port to come.
 
 ## The test case
 

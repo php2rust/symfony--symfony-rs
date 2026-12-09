@@ -1075,6 +1075,7 @@ crates/http-client/src/contracts.rs	symfony/http-client-contracts	HttpClientInte
 crates/http-client/src/contracts.rs	symfony/http-client-contracts	ResponseInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/src/contracts.rs	symfony/http-client-contracts	ChunkInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/src/contracts.rs	symfony/http-client-contracts	ResponseStreamInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
+crates/http-client/src/dependency_injection/http_client_pass.rs	symfony/http-client	DependencyInjection/HttpClientPass.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/InvalidArgumentException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/TransportException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/TimeoutException.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1099,6 +1100,7 @@ crates/http-client/src/response/transport.rs	symfony/http-client	Response/Transp
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/CommonResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/scoping_http_client.rs	symfony/http-client	ScopingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/dechunker_test.rs	symfony/http-client	Tests/Internal/DechunkerTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/http_client_pass_test.rs	symfony/http-client	Tests/DependencyInjection/HttpClientPassTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_test_case.rs	symfony/http-client-contracts	Test/HttpClientTestCase.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/tests/http_client_trait_test.rs	symfony/http-client	Tests/HttpClientTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_exception_trait_test.rs	symfony/http-client	Tests/Exception/HttpExceptionTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
