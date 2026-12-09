@@ -6,6 +6,7 @@
 
 pub mod auto_mapping;
 pub mod blank;
+pub mod callback;
 pub mod cascade;
 pub mod group_sequence;
 pub mod is_false;
@@ -33,6 +34,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
     let short = class.trim_start_matches('\\').strip_prefix(NAMESPACE)?;
     let validator: ConstraintValidatorRef = match short {
         "BlankValidator" => Arc::new(blank::BlankValidator),
+        "CallbackValidator" => Arc::new(callback::CallbackValidator),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),

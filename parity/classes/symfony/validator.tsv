@@ -21,8 +21,8 @@ Constraints/Bic.php	Bic	65	pending
 Constraints/BicValidator.php	BicValidator	120	pending	
 Constraints/Blank.php	Blank	20	ported	crates/validator/src/constraints/blank.rs
 Constraints/BlankValidator.php	BlankValidator	19	ported	crates/validator/src/constraints/blank.rs
-Constraints/Callback.php	Callback	16	pending	
-Constraints/CallbackValidator.php	CallbackValidator	36	pending	
+Constraints/Callback.php	Callback	16	ported	crates/validator/src/constraints/callback.rs
+Constraints/CallbackValidator.php	CallbackValidator	36	ported	crates/validator/src/constraints/callback.rs
 Constraints/CardScheme.php	CardScheme	36	pending	
 Constraints/CardSchemeValidator.php	CardSchemeValidator	81	pending	
 Constraints/Cascade.php	Cascade	16	ported	crates/validator/src/constraints/cascade.rs

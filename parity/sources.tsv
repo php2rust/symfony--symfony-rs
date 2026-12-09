@@ -1794,6 +1794,8 @@ crates/validator/src/constraints/auto_mapping.rs	symfony/validator	Constraints/D
 crates/validator/src/constraints/auto_mapping.rs	symfony/validator	Constraints/EnableAutoMapping.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/blank.rs	symfony/validator	Constraints/Blank.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/blank.rs	symfony/validator	Constraints/BlankValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/callback.rs	symfony/validator	Constraints/Callback.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/callback.rs	symfony/validator	Constraints/CallbackValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/cascade.rs	symfony/validator	Constraints/Cascade.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/group_sequence.rs	symfony/validator	Constraints/GroupSequence.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/is_false.rs	symfony/validator	Constraints/IsFalse.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -1858,6 +1860,7 @@ crates/validator/tests/constraint_test.rs	symfony/validator	Tests/ConstraintTest
 crates/validator/tests/constraint_violation_list_test.rs	symfony/validator	Tests/ConstraintViolationListTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraint_violation_test.rs	symfony/validator	Tests/ConstraintViolationTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/blank_validator_test.rs	symfony/validator	Tests/Constraints/BlankValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/callback_validator_test.rs	symfony/validator	Tests/Constraints/CallbackValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_false_validator_test.rs	symfony/validator	Tests/Constraints/IsFalseValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_null_validator_test.rs	symfony/validator	Tests/Constraints/IsNullValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_true_validator_test.rs	symfony/validator	Tests/Constraints/IsTrueValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
