@@ -11,6 +11,8 @@ mod asset_mapper;
 mod asset_mapper_compiler;
 mod asset_mapper_interface;
 mod asset_mapper_repository;
+#[cfg(feature = "console")]
+pub mod command;
 mod compiled_asset_mapper_config_reader;
 pub mod compiler;
 pub mod compressor;
