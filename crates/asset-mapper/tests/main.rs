@@ -8,7 +8,9 @@
 
 mod common;
 
+mod asset_mapper_compile_command_test;
 mod asset_mapper_compiler_test;
+mod asset_mapper_dev_server_subscriber_functional_test;
 mod asset_mapper_repository_test;
 mod asset_mapper_test;
 mod brotli_compressor_test;
@@ -18,6 +20,7 @@ mod commands_recorded;
 mod compile_debug_commands_recorded;
 mod compiled_asset_mapper_config_reader_test;
 mod css_asset_url_compiler_test;
+mod debug_assets_mapper_command_test;
 mod dev_server_subscriber_recorded;
 mod gzip_compressor_test;
 mod import_map_auditor_test;
@@ -33,9 +36,11 @@ mod java_script_import_path_compiler_test;
 mod java_script_import_test;
 mod javascript_sequence_parser_test;
 mod js_delivr_esm_resolver_test;
+mod kernel;
 mod local_public_assets_filesystem_test;
 mod mapped_asset_factory_test;
 mod mapped_asset_test;
+mod mapper_aware_asset_package_integration_test;
 mod mapper_aware_asset_package_test;
 mod package_update_info_test;
 mod public_assets_path_resolver_test;

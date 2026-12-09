@@ -8,11 +8,12 @@
 //! `testTimeoutOnInitialize`, `testTimeoutOnDestruct`,
 //! `testHttp2PushVulcain*` and `testUnixSocket` for this client (n/a in
 //! the parity manifest). The tests of symfony/http-client's own
-//! `HttpClientTestCase` are not ported yet.
+//! `HttpClientTestCase` run too (see
+//! [`crate::component_http_client_test_case`]).
 //!
 //! Upstream: symfony/http-client Tests/NativeHttpClientTest.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use php_value::PhpArray;
@@ -21,6 +22,7 @@ use symfony_http_client::response::transport;
 use symfony_http_client::{Exception, NativeHttpClient, NativeResponse, Response};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
+use crate::component_http_client_test_case as own;
 use crate::http_client_test_case::{self as case, Harness, set_up};
 
 struct Native;
@@ -38,6 +40,18 @@ impl Harness for Native {
             .downcast()
             .unwrap_or_else(|_| panic!("a NativeResponse"));
         transport::do_destruct(&response)
+    }
+
+    fn reset(client: &NativeHttpClient) {
+        client.reset();
+    }
+
+    fn client_state(client: &NativeHttpClient) -> (usize, usize) {
+        let state = client.client_state();
+        let multi = state.multi.lock();
+        let mut open: HashSet<i64> = multi.open_handles.clone();
+        open.extend(state.lock().open_handles.iter().map(|(id, _)| *id));
+        (multi.handles_activity.len(), open.len())
     }
 }
 
@@ -416,4 +430,148 @@ fn testBindToPort() {
 fn testBindToPortV6() {
     let _guard = set_up();
     case::testBindToPortV6::<Native>();
+}
+
+#[test]
+fn testAcceptHeader() {
+    let _guard = set_up();
+    own::testAcceptHeader::<Native>();
+}
+
+#[test]
+fn testStreamYieldsAllResponses() {
+    let _guard = set_up();
+    own::testStreamYieldsAllResponses::<Native>();
+}
+
+#[test]
+fn testPause() {
+    let _guard = set_up();
+    own::testPause::<Native>();
+}
+
+#[test]
+fn testPauseReplace() {
+    let _guard = set_up();
+    own::testPauseReplace::<Native>();
+}
+
+#[test]
+fn testPauseDuringBody() {
+    let _guard = set_up();
+    own::testPauseDuringBody::<Native>();
+}
+
+#[test]
+fn testDnsFailure() {
+    let _guard = set_up();
+    own::testDnsFailure::<Native>();
+}
+
+#[test]
+fn testHandleIsRemovedOnException() {
+    let _guard = set_up();
+    own::testHandleIsRemovedOnException::<Native>();
+}
+
+#[test]
+fn testDebugInfoOnDestruct() {
+    let _guard = set_up();
+    own::testDebugInfoOnDestruct::<Native>();
+}
+
+#[test]
+fn testFixContentLength() {
+    let _guard = set_up();
+    own::testFixContentLength::<Native>();
+}
+
+#[test]
+fn testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet() {
+    let _guard = set_up();
+    own::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet::<Native>();
+}
+
+#[test]
+fn testNegativeTimeout() {
+    let _guard = set_up();
+    own::testNegativeTimeout::<Native>();
+}
+
+#[test]
+fn testRedirectAfterPost() {
+    let _guard = set_up();
+    own::testRedirectAfterPost::<Native>();
+}
+
+#[test]
+fn testEmptyPut() {
+    let _guard = set_up();
+    own::testEmptyPut::<Native>();
+}
+
+#[test]
+fn testNullBody() {
+    let _guard = set_up();
+    own::testNullBody::<Native>();
+}
+
+#[test]
+fn testMisspelledScheme() {
+    let _guard = set_up();
+    own::testMisspelledScheme::<Native>();
+}
+
+#[test]
+fn testNoRedirectWithInvalidLocation() {
+    let _guard = set_up();
+    own::testNoRedirectWithInvalidLocation::<Native>();
+}
+
+#[test]
+fn testDefaultContentType() {
+    let _guard = set_up();
+    own::testDefaultContentType::<Native>();
+}
+
+#[test]
+fn testHeadRequestWithClosureBody() {
+    let _guard = set_up();
+    own::testHeadRequestWithClosureBody::<Native>();
+}
+
+#[test]
+fn testResponseCanBeProcessedAfterClientReset() {
+    let _guard = set_up();
+    own::testResponseCanBeProcessedAfterClientReset::<Native>();
+}
+
+#[test]
+fn testRedirectToADifferentSchemeDropsCredentials() {
+    let _guard = set_up();
+    own::testRedirectToADifferentSchemeDropsCredentials::<Native>();
+}
+
+#[test]
+fn testRedirectWithAuth() {
+    let _guard = set_up();
+    for (_, url, redirect_with_auth) in own::REDIRECT_WITH_AUTH_TESTS {
+        own::testRedirectWithAuth::<Native>(url, redirect_with_auth);
+    }
+}
+
+#[test]
+fn testRedirectWithHostHeader() {
+    let _guard = set_up();
+    for (_, url, redirect_with_auth, expected_host) in own::REDIRECT_WITH_HOST_HEADER_TESTS {
+        own::testRedirectWithHostHeader::<Native>(url, redirect_with_auth, expected_host);
+    }
+}
+
+#[test]
+fn testPostToGetRedirect() {
+    let _guard = set_up();
+    for status in [301, 302, 303] {
+        own::testPostToGetRedirect::<Native>(status);
+    }
 }
