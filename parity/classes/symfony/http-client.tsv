@@ -19,16 +19,16 @@ Exception/ChunkCacheItemNotFoundException.php	ChunkCacheItemNotFoundException	4	
 Exception/ClientException.php	ClientException	6	pending	
 Exception/EventSourceException.php	EventSourceException	5	pending	
 Exception/HttpExceptionTrait.php	HttpExceptionTrait	47	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	5	pending	
+Exception/InvalidArgumentException.php	InvalidArgumentException	5	ported	crates/http-client/src/exception.rs
 Exception/JsonException.php	JsonException	5	pending	
 Exception/RedirectionException.php	RedirectionException	6	pending	
 Exception/ServerException.php	ServerException	6	pending	
 Exception/TimeoutException.php	TimeoutException	5	pending	
-Exception/TransportException.php	TransportException	5	pending	
+Exception/TransportException.php	TransportException	5	ported	crates/http-client/src/exception.rs
 GuzzleHttpHandler.php	GuzzleHttpHandler	447	pending	
 HttpClient.php	HttpClient	38	pending	
-HttpClientTrait.php	HttpClientTrait	633	pending	
-HttpOptions.php	HttpOptions	173	pending	
+HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
+HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
 HttplugClient.php	HttplugClient	207	pending	
 Internal/AmpBody.php	AmpBody	108	pending	
 Internal/AmpClientState.php	AmpClientState	154	pending	
@@ -37,7 +37,7 @@ Internal/AmpResolver.php	AmpResolver	36	pending
 Internal/Canary.php	Canary	20	pending	
 Internal/ClientState.php	ClientState	7	pending	
 Internal/CurlClientState.php	CurlClientState	117	pending	
-Internal/Dechunker.php	Dechunker	82	pending	
+Internal/Dechunker.php	Dechunker	82	ported	crates/http-client/src/internal/dechunker.rs
 Internal/DnsCache.php	DnsCache	7	pending	
 Internal/FollowRedirectsTrait.php	FollowRedirectsTrait	56	pending	
 Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	pending	
