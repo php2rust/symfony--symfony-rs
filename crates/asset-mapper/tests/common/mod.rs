@@ -415,3 +415,26 @@ impl symfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage
         .concat()
     }
 }
+
+/// A `createMock(LoggerInterface::class)` that records each message.
+#[derive(Default)]
+pub struct RecordingLogger(pub std::sync::Mutex<Vec<(psr_log::LogLevel, String)>>);
+
+impl RecordingLogger {
+    /// The recorded `(level, message)` pairs.
+    pub fn records(&self) -> Vec<(psr_log::LogLevel, String)> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl psr_log::LoggerInterface for RecordingLogger {
+    fn log(&self, level: psr_log::LogLevel, message: &str, _context: psr_log::Context) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push((level, message.to_owned()));
+    }
+}

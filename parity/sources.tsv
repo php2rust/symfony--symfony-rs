@@ -9,7 +9,14 @@ crates/asset-mapper/src/compiler/css_asset_url_compiler.rs	symfony/asset-mapper	
 crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs	symfony/asset-mapper	Compiler/JavaScriptImportPathCompiler.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/compiler/parser/javascript_sequence_parser.rs	symfony/asset-mapper	Compiler/Parser/JavascriptSequenceParser.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/compiler/source_mapping_urls_compiler.rs	symfony/asset-mapper	Compiler/SourceMappingUrlsCompiler.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/brotli_compressor.rs	symfony/asset-mapper	Compressor/BrotliCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/chain_compressor.rs	symfony/asset-mapper	Compressor/ChainCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/compressor/compressor_interface.rs	symfony/asset-mapper	Compressor/CompressorInterface.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/compressor_trait.rs	symfony/asset-mapper	Compressor/CompressorTrait.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/compressor_trait.rs	symfony/asset-mapper	Compressor/SupportedCompressorInterface.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/gzip_compressor.rs	symfony/asset-mapper	Compressor/GzipCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/zopfli_compressor.rs	symfony/asset-mapper	Compressor/ZopfliCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/compressor/zstandard_compressor.rs	symfony/asset-mapper	Compressor/ZstandardCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/ExceptionInterface.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/RuntimeException.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/LogicException.php	0842b428dca2e1cff36226b5438807eb73484743
@@ -35,9 +42,12 @@ crates/asset-mapper/src/path/public_assets_path_resolver_interface.rs	symfony/as
 crates/asset-mapper/tests/asset_mapper_compiler_test.rs	symfony/asset-mapper	Tests/AssetMapperCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/asset_mapper_repository_test.rs	symfony/asset-mapper	Tests/AssetMapperRepositoryTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/asset_mapper_test.rs	symfony/asset-mapper	Tests/AssetMapperTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/brotli_compressor_test.rs	symfony/asset-mapper	Tests/Compressor/BrotliCompressorTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/cached_mapped_asset_factory_test.rs	symfony/asset-mapper	Tests/Factory/CachedMappedAssetFactoryTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/chain_compressor_test.rs	symfony/asset-mapper	Tests/Compressor/ChainCompressorTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/compiled_asset_mapper_config_reader_test.rs	symfony/asset-mapper	Tests/CompiledAssetMapperConfigReaderTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/css_asset_url_compiler_test.rs	symfony/asset-mapper	Tests/Compiler/CssAssetUrlCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/gzip_compressor_test.rs	symfony/asset-mapper	Tests/Compressor/GzipCompressorTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/import_map_config_reader_test.rs	symfony/asset-mapper	Tests/ImportMap/ImportMapConfigReaderTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/import_map_entries_test.rs	symfony/asset-mapper	Tests/ImportMap/ImportMapEntriesTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/import_map_entry_test.rs	symfony/asset-mapper	Tests/ImportMap/ImportMapEntryTest.php	0842b428dca2e1cff36226b5438807eb73484743
@@ -53,6 +63,7 @@ crates/asset-mapper/tests/mapper_aware_asset_package_test.rs	symfony/asset-mappe
 crates/asset-mapper/tests/public_assets_path_resolver_test.rs	symfony/asset-mapper	Tests/Path/PublicAssetsPathResolverTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/remote_package_storage_test.rs	symfony/asset-mapper	Tests/ImportMap/RemotePackageStorageTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/source_mapping_urls_compiler_test.rs	symfony/asset-mapper	Tests/Compiler/SourceMappingUrlsCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/zstandard_compressor_test.rs	symfony/asset-mapper	Tests/Compressor/ZstandardCompressorTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset/src/context/context_interface.rs	symfony/asset	Context/ContextInterface.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/src/context/null_context.rs	symfony/asset	Context/NullContext.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/src/context/request_stack_context.rs	symfony/asset	Context/RequestStackContext.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4

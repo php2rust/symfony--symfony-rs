@@ -20,14 +20,14 @@ Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	ported	crates/asset-mapp
 Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	160	ported	crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs
 Compiler/Parser/JavascriptSequenceParser.php	JavascriptSequenceParser	123	ported	crates/asset-mapper/src/compiler/parser/javascript_sequence_parser.rs
 Compiler/SourceMappingUrlsCompiler.php	SourceMappingUrlsCompiler	25	ported	crates/asset-mapper/src/compiler/source_mapping_urls_compiler.rs
-Compressor/BrotliCompressor.php	BrotliCompressor	23	pending	
-Compressor/ChainCompressor.php	ChainCompressor	27	pending	
+Compressor/BrotliCompressor.php	BrotliCompressor	23	ported	crates/asset-mapper/src/compressor/brotli_compressor.rs
+Compressor/ChainCompressor.php	ChainCompressor	27	ported	crates/asset-mapper/src/compressor/chain_compressor.rs
 Compressor/CompressorInterface.php	CompressorInterface	25	ported	crates/asset-mapper/src/compressor/compressor_interface.rs
-Compressor/CompressorTrait.php	CompressorTrait	67	pending	
-Compressor/GzipCompressor.php	GzipCompressor	46	pending	
-Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	pending	
-Compressor/ZopfliCompressor.php	ZopfliCompressor	23	pending	
-Compressor/ZstandardCompressor.php	ZstandardCompressor	23	pending	
+Compressor/CompressorTrait.php	CompressorTrait	67	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
+Compressor/GzipCompressor.php	GzipCompressor	46	ported	crates/asset-mapper/src/compressor/gzip_compressor.rs
+Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
+Compressor/ZopfliCompressor.php	ZopfliCompressor	23	ported	crates/asset-mapper/src/compressor/zopfli_compressor.rs
+Compressor/ZstandardCompressor.php	ZstandardCompressor	23	ported	crates/asset-mapper/src/compressor/zstandard_compressor.rs
 Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	pending	
 Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/asset-mapper/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
