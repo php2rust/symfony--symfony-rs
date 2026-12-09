@@ -11,6 +11,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/request_equals.rs"]
+mod request_equals;
 #[path = "common/controller_resolver_test_class.rs"]
 mod test_class;
 
@@ -27,9 +29,12 @@ mod controller_attributes_listener_pass_test;
 mod controller_resolver_recorded;
 mod controller_resolver_test;
 mod controller_resolver_this;
+mod fragment_handler_test;
 mod fragment_renderer_pass_test;
+mod hinclude_fragment_renderer_test;
 mod http_exception_test;
 mod http_kernel_test;
+mod inline_fragment_renderer_test;
 mod kernel_test;
 mod lifecycle;
 mod lifecycle_recorded;
@@ -42,5 +47,7 @@ mod request_attribute_value_resolver_test;
 mod request_value_resolver_test;
 mod response_listener_recorded;
 mod response_listener_test;
+mod routable_fragment_renderer_test;
 mod router_listener_recorded;
 mod router_listener_test;
+mod sub_request_handler_test;
