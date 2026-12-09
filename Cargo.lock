@@ -1823,6 +1823,7 @@ dependencies = [
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-client",
+ "symfony-http-client-contracts",
  "symfony-http-foundation",
  "symfony-var-exporter",
  "zstd",

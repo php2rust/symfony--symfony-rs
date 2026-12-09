@@ -26,6 +26,7 @@ mod import_map_renderer_test;
 mod java_script_import_path_compiler_test;
 mod java_script_import_test;
 mod javascript_sequence_parser_test;
+mod js_delivr_esm_resolver_test;
 mod local_public_assets_filesystem_test;
 mod mapped_asset_factory_test;
 mod mapped_asset_test;
