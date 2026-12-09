@@ -1931,8 +1931,10 @@ version = "0.1.0"
 dependencies = [
  "php2rust-twig",
  "php2rust-value",
+ "regex",
  "serde_json",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-routing",
  "symfony-stopwatch",
 ]
