@@ -31,6 +31,7 @@ members = [
     "crates/http-kernel",
     "crates/runtime",
     "crates/css-selector",
+    "crates/dom-xpath",
     "crates/options-resolver",
     "crates/password-hasher",
     "crates/finder",
@@ -66,6 +67,7 @@ symfony-console = { package = "php2rust-symfony-console", path = "crates/console
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator
 # (symfony/intl).
