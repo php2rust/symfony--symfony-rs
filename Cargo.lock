@@ -2479,9 +2479,12 @@ dependencies = [
 name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
+ "php2rust-date",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
+ "symfony-clock",
+ "symfony-property-access",
  "symfony-string",
  "symfony-translation-contracts",
  "symfony-type-info",

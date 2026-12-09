@@ -32,6 +32,8 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid`, `Callback` (closures, and methods whose bodies the program registers) | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (9), IsTrueValidatorTest (3), IsFalseValidatorTest (3), CallbackValidatorTest (15) |
 | `Composite` (nested constraints checked, groups merged or checked, implicit groups forwarded), `All`, `Collection` (fields as `Required` or `Optional`; arrays and `\Traversable&\ArrayAccess` objects), `Required`, `Optional` | `Constraints/Composite.php`, `All*.php`, `Collection*.php`, `Existence.php`, `Required.php`, `Optional.php` | CompositeTest (15), AllTest (4), CollectionTest (10 of 12) |
 | `Length` (bytes, code points, graphemes; charset check; normalizer) | `Constraints/Length.php`, `LengthValidator.php` | LengthTest (6 of 7), LengthValidatorTest (20) |
+| `Range` (numbers and dates; `min`/`max` or property paths read with symfony-property-access, an uninitialized property as no limit; string limits converted to the value's date class, relative to a `ClockInterface` when one is given); `formatValue()`'s `PRETTY_DATE` | `Constraints/Range.php`, `RangeValidator.php`, `ConstraintValidator.php` | RangeTest (6 of 7), RangeValidatorTest (28 of 48) |
+| `AllValidator` and `CollectionValidator` on arrays, `\ArrayObject` and an `\ArrayAccess` class (`offsetExists()` called as a method) | `Constraints/AllValidator.php`, `CollectionValidator.php` | AllValidatorTest (4), CollectionValidatorArrayTest (20), CollectionValidatorArrayObjectTest (18 of 20), CollectionValidatorCustomArrayObjectTest (20) |
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
 | `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
@@ -69,7 +71,18 @@ Known differences:
   as an encoding mbstring does not know (the charset violation).
 - A composite constraint takes its nested values as `Nested` (a
   constraint or another PHP value, which it refuses as upstream does).
-- AllValidatorTest and the CollectionValidator tests wait for `Range`.
+- `PRETTY_DATE` writes a date as ICU 72 and later do for the `en` locale
+  (`Mar 10, 2014, 12:00\u{202F}AM`, MEDIUM date and SHORT time in UTC);
+  this port has no ICU date formatter, so other default locales are not
+  followed.
+- Dates are php-date's `DateTime`/`DateTimeImmutable`; `Range` refuses a
+  date object of another implementation, and a date text php-date does
+  not read is an error, never "not a date". The 20 RangeValidatorTest
+  cases with `March 10, 2014` limits wait for the compatibility-tools pin
+  to move (php-date reads such dates since compatibility-tools 5709edf).
+- Two CollectionValidatorArrayObjectTest cases (a `null` entry) wait for
+  php-value's `ArrayObject::offsetExists()` to count a null entry
+  (compatibility-tools PR 38).
 - Not yet ported: the metadata cache and serialization, the attribute,
   YAML and XML loaders, the builder, `TraceableValidator`, and the other
   constraints (see the parity manifest).

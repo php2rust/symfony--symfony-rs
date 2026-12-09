@@ -1,0 +1,744 @@
+//! Port of RangeValidatorTest.php. Dates are php-date objects; the
+//! `PRETTY_DATE` strings are ICU 72's `en` form. The tests with
+//! `March 10, 2014` limits wait for php-date to read textual dates
+//! (compatibility-tools PR 37).
+//!
+//! Upstream: symfony/validator Tests/Constraints/RangeValidatorTest.php
+
+use std::sync::Arc;
+
+use php_date::DateTimeImmutable;
+use php_date::object::DateTime;
+use php_value::{Object, PhpArray, Value};
+use symfony_clock::MockClock;
+use symfony_validator::constraints::range::{Range, RangeOptions, RangeValidator};
+use symfony_validator::exception::Class;
+use symfony_validator::test::ConstraintValidatorTestCase;
+
+use crate::class_def::{ClassDef, first, getter};
+use crate::common::TestResult;
+
+fn test_case() -> ConstraintValidatorTestCase {
+    ConstraintValidatorTestCase::new(|| Arc::new(RangeValidator::default()))
+}
+
+fn range(options: RangeOptions) -> Range {
+    match Range::new(options) {
+        Ok(range) => range,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+fn text(value: &str) -> Value {
+    Value::from(value)
+}
+
+#[expect(clippy::unnecessary_wraps, reason = "a given optional argument")]
+fn some(value: &str) -> Option<String> {
+    Some(value.to_owned())
+}
+
+/// `new \DateTimeImmutable($text)` in UTC.
+fn immutable(text: &str) -> Value {
+    match DateTimeImmutable::new(text, None) {
+        Ok(date) => Value::new_object(date),
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// `new \DateTime($text)` in UTC.
+fn mutable(text: &str) -> Value {
+    match DateTimeImmutable::new(text, None) {
+        Ok(date) => DateTime::object(date),
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+const SPACE: char = '\u{202F}';
+
+fn pretty(date: &str) -> String {
+    format!("{date}, 12:00{SPACE}AM")
+}
+
+/// `getTenToTwenty()`.
+fn ten_to_twenty() -> Vec<Value> {
+    vec![
+        Value::Float(10.000_01),
+        Value::Float(19.999_99),
+        text("10.00001"),
+        text("19.99999"),
+        Value::Int(10),
+        Value::Int(20),
+        Value::Float(10.0),
+        Value::Float(20.0),
+    ]
+}
+
+/// `getLessThanTen()`.
+fn less_than_ten() -> Vec<(Value, &'static str)> {
+    vec![
+        (Value::Float(9.999_99), "9.99999"),
+        (text("9.99999"), "\"9.99999\""),
+        (Value::Int(5), "5"),
+        (Value::Float(1.0), "1"),
+    ]
+}
+
+/// `getMoreThanTwenty()`.
+fn more_than_twenty() -> Vec<(Value, &'static str)> {
+    vec![
+        (Value::Float(20.000_001), "20.000001"),
+        (text("20.000001"), "\"20.000001\""),
+        (Value::Int(21), "21"),
+        (Value::Float(30.0), "30"),
+    ]
+}
+
+/// `new Limit($value)` (RangeValidatorTest.php).
+fn limit(value: Value) -> Object {
+    let class = ClassDef::of("Symfony\\Component\\Validator\\Tests\\Constraints\\Limit")
+        .body("__construct", |this, args| {
+            this.set("value", first(args));
+            Ok(Value::Null)
+        })
+        .body("getValue", getter("value"));
+    match class.new_object(&[value]) {
+        Ok(object) => object,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// `new MinMax($min, $max)` (RangeValidatorTest.php).
+fn min_max(min: Value, max: Value) -> Object {
+    let class = ClassDef::of("Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax")
+        .body("__construct", |this, args| {
+            this.set("min", first(args));
+            this.set("max", args.get(1).cloned().unwrap_or_default());
+            Ok(Value::Null)
+        })
+        .body("getMin", getter("min"))
+        .body("getMax", getter("max"));
+    match class.new_object(&[min, max]) {
+        Ok(object) => object,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// `new MinMaxTyped()` with one property set.
+fn min_max_typed(property: &str, value: i64) -> Object {
+    let class =
+        ClassDef::of("Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\MinMaxTyped");
+    let object = match class.new_object(&[]) {
+        Ok(object) => object,
+        Err(error) => panic!("{error:?}"),
+    };
+    if let Some(store) = object.property_store() {
+        store.set(property, Value::Int(value));
+    }
+    object
+}
+
+/// Validates each value with a fresh test and asserts no violation.
+fn assert_valid(
+    values: Vec<Value>,
+    object: impl Fn() -> Option<Object>,
+    options: &RangeOptions,
+) -> TestResult {
+    for value in values {
+        let mut test = test_case();
+        test.set_object(object(), None);
+        test.validate(&value, &range(options.clone()))?;
+        test.assert_no_violation();
+    }
+    Ok(())
+}
+
+/// The violation one invalid value raises.
+struct Expected<'a> {
+    message: &'a str,
+    code: &'a str,
+    parameters: Vec<(&'a str, Value)>,
+}
+
+fn assert_invalid(
+    value: &Value,
+    object: Option<Object>,
+    options: RangeOptions,
+    expected: Expected<'_>,
+) -> TestResult {
+    let mut test = test_case();
+    test.set_object(object, None);
+    test.validate(value, &range(options))?;
+    let mut builder = test.build_violation(expected.message);
+    for (key, parameter) in expected.parameters {
+        builder = builder.set_parameter(key, parameter);
+    }
+    builder.set_code(expected.code).assert_raised();
+    Ok(())
+}
+
+fn none() -> Option<Object> {
+    None
+}
+
+#[test]
+fn testNullIsValid() -> TestResult {
+    let mut test = test_case();
+    test.validate(
+        &Value::Null,
+        &range(RangeOptions {
+            min: Value::Int(10),
+            max: Value::Int(20),
+            ..RangeOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testValidValuesMinNamed() -> TestResult {
+    let options = RangeOptions {
+        min: Value::Int(10),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), none, &options)
+}
+
+#[test]
+fn testValidValuesMaxNamed() -> TestResult {
+    let options = RangeOptions {
+        max: Value::Int(20),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), none, &options)
+}
+
+#[test]
+fn testValidValuesMinMaxNamed() -> TestResult {
+    let options = RangeOptions {
+        min: Value::Int(10),
+        max: Value::Int(20),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), none, &options)
+}
+
+#[test]
+fn testInvalidValuesMinNamed() -> TestResult {
+    for (value, formatted) in less_than_ten() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                min: Value::Int(10),
+                min_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_LOW_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(10)),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidValuesMaxNamed() -> TestResult {
+    for (value, formatted) in more_than_twenty() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                max: Value::Int(20),
+                max_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_HIGH_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(20)),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+fn not_in_range(formatted: Value, min: Value, max: Value) -> Expected<'static> {
+    Expected {
+        message: "myNotInRangeMessage",
+        code: Range::NOT_IN_RANGE_ERROR,
+        parameters: vec![
+            ("{{ value }}", formatted),
+            ("{{ min }}", min),
+            ("{{ max }}", max),
+        ],
+    }
+}
+
+fn combined_options() -> RangeOptions {
+    RangeOptions {
+        min: Value::Int(10),
+        max: Value::Int(20),
+        not_in_range_message: some("myNotInRangeMessage"),
+        ..RangeOptions::default()
+    }
+}
+
+#[test]
+fn testInvalidValuesCombinedMaxNamed() -> TestResult {
+    for (value, formatted) in more_than_twenty() {
+        assert_invalid(
+            &value,
+            None,
+            combined_options(),
+            not_in_range(text(formatted), Value::Int(10), Value::Int(20)),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidValuesCombinedMinNamed() -> TestResult {
+    for (value, formatted) in less_than_ten() {
+        assert_invalid(
+            &value,
+            None,
+            combined_options(),
+            not_in_range(text(formatted), Value::Int(10), Value::Int(20)),
+        )?;
+    }
+    Ok(())
+}
+
+fn assert_non_numeric(min: Value, max: Value, date_time_message: bool) -> TestResult {
+    let constraint = range(RangeOptions {
+        min,
+        max,
+        ..RangeOptions::default()
+    });
+    let mut test = test_case();
+    test.validate(&text("abcd"), &constraint)?;
+    let message = if date_time_message {
+        &constraint.invalid_date_time_message
+    } else {
+        &constraint.invalid_message
+    };
+    test.build_violation(message.as_str())
+        .set_parameter("{{ value }}", "\"abcd\"")
+        .set_code(Range::INVALID_CHARACTERS_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testNonNumeric() -> TestResult {
+    assert_non_numeric(Value::Int(10), Value::Int(20), false)
+}
+
+#[test]
+fn testThrowsOnInvalidStringDates() {
+    let message = |which: &str, given: &str, class: &str| {
+        format!(
+            "The {which} value \"{given}\" could not be converted to a \"{class}\" instance in the \"Symfony\\Component\\Validator\\Constraints\\Range\" constraint."
+        )
+    };
+    let cases = [
+        (
+            message("min", "foo", "DateTimeImmutable"),
+            immutable("now"),
+            text("foo"),
+            Value::Null,
+        ),
+        (
+            message("min", "foo", "DateTime"),
+            mutable("now"),
+            text("foo"),
+            Value::Null,
+        ),
+        (
+            message("max", "foo", "DateTimeImmutable"),
+            immutable("now"),
+            Value::Null,
+            text("foo"),
+        ),
+        (
+            message("max", "foo", "DateTime"),
+            mutable("now"),
+            Value::Null,
+            text("foo"),
+        ),
+        (
+            message("min", "bar", "DateTimeImmutable"),
+            immutable("now"),
+            text("bar"),
+            text("ccc"),
+        ),
+    ];
+    for (expected, value, min, max) in cases {
+        let mut test = test_case();
+        let result = test.validate(
+            &value,
+            &range(RangeOptions {
+                min,
+                max,
+                ..RangeOptions::default()
+            }),
+        );
+        let Err(error) = result else {
+            panic!("expected ConstraintDefinitionException");
+        };
+        assert!(matches!(error.class, Class::ConstraintDefinition));
+        assert_eq!(error.message, expected);
+    }
+}
+
+#[test]
+fn testNoViolationOnNullObjectWithPropertyPaths() -> TestResult {
+    let mut test = test_case();
+    test.set_object(None, None);
+    test.validate(
+        &Value::Int(1),
+        &range(RangeOptions {
+            min_property_path: some("minPropertyPath"),
+            max_property_path: some("maxPropertyPath"),
+            ..RangeOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testValidValuesMinPropertyPathNamed() -> TestResult {
+    let options = RangeOptions {
+        min_property_path: some("value"),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), || Some(limit(Value::Int(10))), &options)
+}
+
+#[test]
+fn testValidValuesMaxPropertyPath() -> TestResult {
+    let options = RangeOptions {
+        max_property_path: some("value"),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), || Some(limit(Value::Int(20))), &options)
+}
+
+#[test]
+fn testValidValuesMaxPropertyPathNamed() -> TestResult {
+    let options = RangeOptions {
+        max_property_path: some("value"),
+        ..RangeOptions::default()
+    };
+    assert_valid(ten_to_twenty(), || Some(limit(Value::Int(20))), &options)
+}
+
+fn min_max_paths() -> RangeOptions {
+    RangeOptions {
+        min_property_path: some("min"),
+        max_property_path: some("max"),
+        ..RangeOptions::default()
+    }
+}
+
+#[test]
+fn testValidValuesMinMaxPropertyPath() -> TestResult {
+    assert_valid(
+        ten_to_twenty(),
+        || Some(min_max(Value::Int(10), Value::Int(20))),
+        &min_max_paths(),
+    )
+}
+
+#[test]
+fn testInvalidValuesMinPropertyPath() -> TestResult {
+    for (value, formatted) in less_than_ten() {
+        assert_invalid(
+            &value,
+            Some(limit(Value::Int(10))),
+            RangeOptions {
+                min_property_path: some("value"),
+                min_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_LOW_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(10)),
+                    ("{{ min_limit_path }}", text("value")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidValuesMaxPropertyPath() -> TestResult {
+    for (value, formatted) in more_than_twenty() {
+        assert_invalid(
+            &value,
+            Some(limit(Value::Int(20))),
+            RangeOptions {
+                max_property_path: some("value"),
+                max_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_HIGH_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(20)),
+                    ("{{ max_limit_path }}", text("value")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+fn not_in_range_paths(formatted: Value, min: Value, max: Value) -> Expected<'static> {
+    let mut expected = not_in_range(formatted, min, max);
+    expected
+        .parameters
+        .push(("{{ max_limit_path }}", text("max")));
+    expected
+        .parameters
+        .push(("{{ min_limit_path }}", text("min")));
+    expected
+}
+
+fn min_max_paths_message() -> RangeOptions {
+    RangeOptions {
+        not_in_range_message: some("myNotInRangeMessage"),
+        ..min_max_paths()
+    }
+}
+
+#[test]
+fn testInvalidValuesCombinedMaxPropertyPathNamed() -> TestResult {
+    for (value, formatted) in more_than_twenty() {
+        assert_invalid(
+            &value,
+            Some(min_max(Value::Int(10), Value::Int(20))),
+            min_max_paths_message(),
+            not_in_range_paths(text(formatted), Value::Int(10), Value::Int(20)),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidValuesCombinedMinPropertyPathNamed() -> TestResult {
+    for (value, formatted) in less_than_ten() {
+        assert_invalid(
+            &value,
+            Some(min_max(Value::Int(10), Value::Int(20))),
+            min_max_paths_message(),
+            not_in_range_paths(text(formatted), Value::Int(10), Value::Int(20)),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testViolationOnNullObjectWithDefinedMin() -> TestResult {
+    for (value, formatted) in less_than_ten() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                min: Value::Int(10),
+                max_property_path: some("max"),
+                min_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_LOW_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(10)),
+                    ("{{ max_limit_path }}", text("max")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testViolationOnNullObjectWithDefinedMax() -> TestResult {
+    for (value, formatted) in more_than_twenty() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                min_property_path: some("min"),
+                max: Value::Int(20),
+                max_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_HIGH_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(formatted)),
+                    ("{{ limit }}", Value::Int(20)),
+                    ("{{ min_limit_path }}", text("min")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testMinPropertyPathReferencingUninitializedProperty() -> TestResult {
+    let mut test = test_case();
+    test.set_object(Some(min_max_typed("max", 5)), None);
+    test.validate(&Value::Int(5), &range(min_max_paths()))?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testMaxPropertyPathReferencingUninitializedProperty() -> TestResult {
+    let mut test = test_case();
+    test.set_object(Some(min_max_typed("min", 5)), None);
+    test.validate(&Value::Int(5), &range(min_max_paths()))?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testMessageIfMinAndMaxSet() -> TestResult {
+    let not_in_range_message = range(RangeOptions {
+        min: text(""),
+        ..RangeOptions::default()
+    })
+    .not_in_range_message;
+    let cases = [
+        (None, not_in_range_message),
+        (
+            some("not_in_range_message"),
+            "not_in_range_message".to_owned(),
+        ),
+    ];
+    for (message, expected) in cases {
+        let mut test = test_case();
+        test.validate(
+            &Value::Int(12),
+            &range(RangeOptions {
+                min: Value::Int(1),
+                max: Value::Int(10),
+                not_in_range_message: message,
+                ..RangeOptions::default()
+            }),
+        )?;
+        let mut parameters = PhpArray::new();
+        parameters.insert("{{ min }}", text("1"));
+        parameters.insert("{{ max }}", text("10"));
+        parameters.insert("{{ value }}", text("12"));
+        test.build_violation(expected.as_str())
+            .set_parameters(parameters)
+            .set_code(Range::NOT_IN_RANGE_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+fn mock_clock() -> MockClock {
+    match MockClock::new("2025-01-15 00:00:00 UTC", None) {
+        Ok(clock) => clock,
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+#[test]
+fn testValidRelativeRangeWithMockClock() -> TestResult {
+    let mut test = test_case();
+    test.validator = Arc::new(RangeValidator::with_clock(Arc::new(mock_clock())));
+    test.validate(
+        &immutable("2025-01-10 00:00:00 UTC"),
+        &range(RangeOptions {
+            min: text("-10 days"),
+            max: text("+10 days"),
+            ..RangeOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testInvalidRelativeRangeWithMockClock() -> TestResult {
+    let clock = mock_clock();
+    let mut test = test_case();
+    test.validator = Arc::new(RangeValidator::with_clock(Arc::new(clock.clone())));
+    let value = immutable("2025-02-01 00:00:00 UTC");
+    test.validate(
+        &value,
+        &range(RangeOptions {
+            min: text("-10 days"),
+            max: text("+10 days"),
+            not_in_range_message: some("myMessage"),
+            ..RangeOptions::default()
+        }),
+    )?;
+    let now = clock.now().into_inner();
+    let format =
+        |date: &DateTimeImmutable| symfony_validator::constraint_validator::pretty_date(date);
+    test.build_violation("myMessage")
+        .set_parameter("{{ value }}", text(&pretty("Feb 1, 2025")))
+        .set_parameter("{{ min }}", text(&format(&now.modify("-10 days")?)))
+        .set_parameter("{{ max }}", text(&format(&now.modify("+10 days")?)))
+        .set_code(Range::NOT_IN_RANGE_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testAbsoluteRangeWithMockClock() -> TestResult {
+    let mut test = test_case();
+    test.validator = Arc::new(RangeValidator::with_clock(Arc::new(mock_clock())));
+    test.validate(
+        &immutable("2025-03-15 00:00:00 UTC"),
+        &range(RangeOptions {
+            min: text("2025-01-01"),
+            max: text("2025-12-31"),
+            ..RangeOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testBackwardCompatWithoutClock() -> TestResult {
+    let mut test = test_case();
+    test.validate(
+        &immutable("2025-03-15 00:00:00 UTC"),
+        &range(RangeOptions {
+            min: text("2025-01-01"),
+            max: text("2025-12-31"),
+            ..RangeOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}

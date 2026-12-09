@@ -221,7 +221,13 @@ fn lookup(value: &Value, field: &Key) -> Result<Option<Value>, Error> {
         Value::Array(array) => Ok(array.get(field).cloned()),
         Value::Object(object) => {
             let offset = Value::from(field.clone());
-            match object.offset_exists(&offset) {
+            // `$value->offsetExists($field)`: the method, which for
+            // `\ArrayObject` counts a null entry (`isset()` does not).
+            let exists = match object.call_method("offsetExists", std::slice::from_ref(&offset)) {
+                Some(result) => Some(result.map(|exists| exists.is_truthy())),
+                None => object.offset_exists(&offset),
+            };
+            match exists {
                 Some(Ok(true)) => match object.offset_get(&offset) {
                     Some(result) => result.map(Some).map_err(Error::php),
                     None => Ok(Some(Value::Null)),

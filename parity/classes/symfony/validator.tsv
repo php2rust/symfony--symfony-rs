@@ -128,8 +128,8 @@ Constraints/PasswordStrength.php	PasswordStrength	32	pending
 Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	pending	
 Constraints/Positive.php	Positive	7	pending	
 Constraints/PositiveOrZero.php	PositiveOrZero	7	pending	
-Constraints/Range.php	Range	73	pending	
-Constraints/RangeValidator.php	RangeValidator	141	pending	
+Constraints/Range.php	Range	73	ported	crates/validator/src/constraints/range.rs
+Constraints/RangeValidator.php	RangeValidator	141	ported	crates/validator/src/constraints/range.rs
 Constraints/Regex.php	Regex	58	pending	
 Constraints/RegexValidator.php	RegexValidator	32	pending	
 Constraints/Required.php	Required	4	ported	crates/validator/src/constraints/existence.rs

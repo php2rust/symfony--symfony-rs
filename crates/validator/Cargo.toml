@@ -22,6 +22,12 @@ symfony-type-info = { path = "../type-info" }
 symfony-translation-contracts = { path = "../translation-contracts" }
 # mb_strlen(), mb_check_encoding() and grapheme_strlen() for Length.
 symfony-string = { path = "../string" }
+# Dates under validation and as limits (Range, comparisons).
+php-date = { workspace = true }
+# The clock relative date limits are read against.
+symfony-clock = { path = "../clock" }
+# minPropertyPath / maxPropertyPath and propertyPath options.
+symfony-property-access = { path = "../property-access" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }
