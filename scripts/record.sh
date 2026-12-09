@@ -23,6 +23,7 @@
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
 #   scripts/record.sh asset-mapper-serialized crates/asset-mapper/tests/data/serialized_assets.json (serialize() of MappedAsset)
 #   scripts/record.sh asset-mapper-downloader crates/asset-mapper/tests/data/downloader.json (installed.php, var_export())
+#   scripts/record.sh asset-mapper-versions crates/asset-mapper/tests/data/versions.json (version_compare())
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
@@ -326,6 +327,16 @@ asset_mapper_serialized() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "MappedAsset serialize() output written to $out"
+}
+
+asset_mapper_versions() {
+    local out=crates/asset-mapper/tests/data/versions.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_versions.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "version_compare() results written to $out"
 }
 
 stopwatch() {
@@ -1222,6 +1233,7 @@ case "${1:-}" in
     asset-mapper-renderer) asset_mapper_renderer ;;
     asset-mapper-serialized) asset_mapper_serialized ;;
     asset-mapper-downloader) asset_mapper_downloader ;;
+    asset-mapper-versions) asset_mapper_versions ;;
     clock) clock ;;
     cache) cache ;;
     intl-data) intl_data ;;
