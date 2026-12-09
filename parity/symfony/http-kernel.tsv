@@ -253,12 +253,12 @@ Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testGetA
 Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testWithBcLayerWithDefault	ported	crates/http-kernel/tests/argument_metadata_test.rs::testWithBcLayerWithDefault
 Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollect	pending	
 Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollectWithoutKernel	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectProperty	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectPropertyAsReference	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassUsePropertyAsReferenceInDestruct	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassUsePropertyInDestruct	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testCloneVarExistingFilePath	pending	
-Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testCloneVarStringWithScheme	pending	
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectProperty	ported	crates/http-kernel/tests/data_collector_test.rs::testClassPublicObjectProperty
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectPropertyAsReference	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassUsePropertyAsReferenceInDestruct	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassUsePropertyInDestruct	n/a: needs __destruct(), which Rust objects do not run as PHP does	
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testCloneVarExistingFilePath	ported	crates/http-kernel/tests/data_collector_test.rs::testCloneVarExistingFilePath
+Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testCloneVarStringWithScheme	ported	crates/http-kernel/tests/data_collector_test.rs::testCloneVarStringWithScheme
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testCollectDefault	pending	
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testCollectHtml	pending	
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testDump	pending	

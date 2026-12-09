@@ -55,12 +55,12 @@ ControllerMetadata/ArgumentMetadataFactory.php	ArgumentMetadataFactory	43	ported
 ControllerMetadata/ArgumentMetadataFactoryInterface.php	ArgumentMetadataFactoryInterface	5	ported	crates/http-kernel/src/controller_metadata.rs
 DataCollector/AjaxDataCollector.php	AjaxDataCollector	16	pending	
 DataCollector/ConfigDataCollector.php	ConfigDataCollector	189	pending	
-DataCollector/DataCollector.php	DataCollector	59	pending	
-DataCollector/DataCollectorInterface.php	DataCollectorInterface	9	pending	
+DataCollector/DataCollector.php	DataCollector	59	ported	crates/http-kernel/src/data_collector/data_collector.rs
+DataCollector/DataCollectorInterface.php	DataCollectorInterface	9	ported	crates/http-kernel/src/data_collector/data_collector_interface.rs
 DataCollector/DumpDataCollector.php	DumpDataCollector	246	pending	
 DataCollector/EventDataCollector.php	EventDataCollector	83	pending	
 DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending	
-DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	pending	
+DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	pending	
 DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	pending	
 DataCollector/RequestDataCollector.php	RequestDataCollector	422	pending	
