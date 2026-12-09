@@ -153,7 +153,7 @@ crate::constraint!(Regex {
 /// `preg_match($pattern, $subject)`: `Some(true)` for 1, `Some(false)`
 /// for 0, `None` for `false` (PHP warns of a pattern it cannot compile,
 /// and fails at the backtracking limit).
-fn preg_match(pattern: &str, subject: &[u8]) -> Result<Option<bool>, Error> {
+pub(crate) fn preg_match(pattern: &str, subject: &[u8]) -> Result<Option<bool>, Error> {
     match Pcre::new(pattern.as_bytes()) {
         Ok(pcre) => Ok(pcre.is_match(subject).ok()),
         Err(PcreError::Compile(_)) => Ok(None),

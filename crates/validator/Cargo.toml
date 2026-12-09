@@ -35,7 +35,8 @@ php-pcre = { workspace = true }
 php2rust-test-support = { workspace = true }
 # Decodes the recorded property defaults.
 php-value = { workspace = true, features = ["vectors"] }
-# Reads the recorded fixture reflection (tests/data/fixtures.json).
+# Reads the recorded fixture reflection (tests/data/fixtures.json) and
+# filter_var() answers (tests/data/filter_domain.json).
 serde_json = "1.0.154"
 
 [lints]

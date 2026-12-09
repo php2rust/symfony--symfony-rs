@@ -12,49 +12,12 @@ use php_value::{PhpArray, Thrown, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
-use crate::constraints::{ClassName, Common, expect_constraint};
+use crate::constraints::{ClassName, Common, Names, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::{Class, Error};
 
 /// `string|array $type`: one type or a list of types.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TypeNames {
-    One(String),
-    Many(Vec<String>),
-}
-
-impl TypeNames {
-    /// `(array) $constraint->type`.
-    pub fn as_slice(&self) -> &[String] {
-        match self {
-            Self::One(name) => std::slice::from_ref(name),
-            Self::Many(names) => names,
-        }
-    }
-
-    fn to_value(&self) -> Value {
-        match self {
-            Self::One(name) => Value::from(name.as_str()),
-            Self::Many(names) => Value::Array(
-                (0_i64..)
-                    .zip(names.iter().map(|name| Value::from(name.as_str())))
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl From<&str> for TypeNames {
-    fn from(name: &str) -> Self {
-        Self::One(name.to_owned())
-    }
-}
-
-impl<const N: usize> From<[&str; N]> for TypeNames {
-    fn from(names: [&str; N]) -> Self {
-        Self::Many(names.iter().map(|&name| name.to_owned()).collect())
-    }
-}
+pub type TypeNames = Names;
 
 /// `Type`.
 #[derive(Debug, Clone, PartialEq)]
