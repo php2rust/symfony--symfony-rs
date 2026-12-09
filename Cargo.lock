@@ -1929,6 +1929,7 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "symfony-http-foundation",
+ "symfony-routing",
  "symfony-stopwatch",
 ]
 

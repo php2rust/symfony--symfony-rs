@@ -44,6 +44,7 @@ pub mod session;
 pub mod streamed_json_response;
 pub mod streamed_response;
 pub mod uploaded_file;
+pub mod url_helper;
 
 /// PHP's default `post_max_size`. HTTP adapters must bound body reads to
 /// this size and pass an empty body on read failure, as the demo does.
