@@ -53,6 +53,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler` and the HttpFoundation, Profiler and Routing extensions, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
+| [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback; class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`. `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
@@ -62,7 +63,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
-| [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces. No real transport yet |
+| [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `ScopingHttpClient`, `HttpClient::create()` |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | [`psr-cache`](https://github.com/php2rust/php-fig--cache-rs) | `psr/cache` | The PSR-6 interfaces |
@@ -245,7 +246,7 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/asset-mapper | 160 | 140 | 4 | 16 |
+| symfony/asset-mapper | 160 | 152 | 4 | 4 |
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
@@ -270,7 +271,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/framework-bundle | 1,089 | 64 | 1 | 1,024 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
-| symfony/http-client | 941 | 0 | 0 | 941 |
+| symfony/http-client | 941 | 152 | 13 | 776 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
 | symfony/http-kernel | 1,045 | 362 | 12 | 671 |
 | symfony/intl | 209 | 183 | 26 | 0 |
@@ -296,12 +297,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
-| symfony/validator | 1,399 | 0 | 0 | 1,399 |
-| symfony/var-dumper | 237 | 10 | 3 | 224 |
+| symfony/validator | 1,399 | 129 | 0 | 1,270 |
+| symfony/var-dumper | 237 | 28 | 11 | 198 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,948** | **115** | **15,343** |
+| **Total** | **21,406** | **6,108** | **123** | **15,175** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 9, 2026 (each

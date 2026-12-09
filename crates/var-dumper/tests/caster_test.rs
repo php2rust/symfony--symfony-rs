@@ -1,12 +1,18 @@
 //! Port of Symfony\Component\VarDumper\Tests\Caster\CasterTest.php.
 //!
-//! `testAnonymousClass`, `testTypeErrorInDebugInfo` and
-//! `testClassHierarchy` dump with the `CliDumper`, not ported yet.
+//! The anonymous classes are declared with their class info, named as
+//! PHP names them (`stdClass@anonymous`, a NUL byte, then the file).
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/CasterTest.php
 
-use php_value::{Key, PhpArray, Value};
+use std::sync::Arc;
+
+use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_var_dumper::caster::caster::Caster;
+use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+
+use crate::common::Fixture;
 
 fn key(name: &str) -> Key {
     Key::from_bytes(name.as_bytes())
@@ -125,4 +131,114 @@ fn testFilter() {
             "filter {filter}: {diff:?} != {expected_diff:?}"
         );
     }
+}
+
+fn dump_matches_format(expected: &str, data: &Value) {
+    VarDumperTestTrait::new().assert_dump_matches_format(&Value::from(expected), data, 0, "");
+}
+
+fn private_foo(class: &str) -> PropertyInfo {
+    let mut property = PropertyInfo::new("foo")
+        .visibility(Visibility::Private)
+        .default_value(Value::from("foo"));
+    class.clone_into(&mut property.class);
+    property
+}
+
+#[test]
+fn testAnonymousClass() {
+    let class =
+        "stdClass@anonymous\0/upstream/Tests/Caster/CasterTest.php(134) : eval()'d code:1$0";
+    let info = Arc::new(
+        ClassInfo::new(class)
+            .extends_name("stdClass")
+            .property(private_foo(class)),
+    );
+    dump_matches_format(
+        concat!("stdClass@anonymous {\n", "  -foo: \"foo\"\n", "}"),
+        &Fixture::object(&info, &[]),
+    );
+
+    let class =
+        "Countable@anonymous\0/upstream/Tests/Caster/CasterTest.php(145) : eval()'d code:1$1";
+    let info = Arc::new(
+        ClassInfo::new(class)
+            .implements("Countable")
+            .property(private_foo(class)),
+    );
+    dump_matches_format(
+        concat!("Countable@anonymous {\n", "  -foo: \"foo\"\n", "}"),
+        &Fixture::object(&info, &[]),
+    );
+}
+
+/// `new class { public function __debugInfo(): array { ... get_class(null) ... } }`.
+#[derive(Debug)]
+struct ThrowingDebugInfo;
+
+impl PhpObject for ThrowingDebugInfo {
+    fn class(&self) -> &'static str {
+        "class@anonymous\0/upstream/Tests/Caster/CasterTest.php:159$0"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["__debugInfo".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        (name == "__debugInfo").then(|| {
+            Err(Thrown::new(
+                "TypeError",
+                "get_class(): Argument #1 ($object) must be of type object, null given",
+                0,
+            ))
+        })
+    }
+}
+
+#[test]
+fn testTypeErrorInDebugInfo() {
+    dump_matches_format("class@anonymous {}", &Value::new_object(ThrowingDebugInfo));
+}
+
+#[test]
+fn testClassHierarchy() {
+    let a_class = "Symfony\\Component\\VarDumper\\Tests\\Caster\\A";
+    let b_class = "Symfony\\Component\\VarDumper\\Tests\\Caster\\B";
+    let declared = |class: &str, name: &str, visibility: Visibility| {
+        let mut p = PropertyInfo::new(name)
+            .visibility(visibility)
+            .default_value(Value::from(name));
+        class.clone_into(&mut p.class);
+        p
+    };
+    let a = ClassInfo::new(a_class)
+        .property(declared(a_class, "a", Visibility::Public))
+        .property(declared(a_class, "b", Visibility::Protected))
+        .property(declared(a_class, "c", Visibility::Private));
+    let b = Arc::new(
+        ClassInfo::new(b_class)
+            .extends(&a)
+            .property(declared(b_class, "d", Visibility::Public))
+            .property(declared(b_class, "e", Visibility::Protected))
+            .property(declared(b_class, "f", Visibility::Private)),
+    );
+
+    dump_matches_format(
+        concat!(
+            "Symfony\\Component\\VarDumper\\Tests\\Caster\\B {\n",
+            "  +a: \"a\"\n",
+            "  #b: \"b\"\n",
+            "  -c: \"c\"\n",
+            "  +d: \"d\"\n",
+            "  #e: \"e\"\n",
+            "  -f: \"f\"\n",
+            "}",
+        ),
+        &Fixture::object(&b, &[]),
+    );
 }

@@ -19,6 +19,7 @@
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
 #   scripts/record.sh property-info-fixtures crates/property-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh type-info-fixtures crates/type-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
+#   scripts/record.sh validator-fixtures crates/validator/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
@@ -53,6 +54,7 @@
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
+#   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -301,6 +303,16 @@ type_info_fixtures() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "type-info fixture reflection written to $out"
+}
+
+validator_fixtures() {
+    local out=crates/validator/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_fixtures.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "validator fixture reflection written to $out"
 }
 
 asset_mapper() {
@@ -1129,6 +1141,16 @@ framework_bundle_kernel() {
     echo "FrameworkBundle kernel vectors written to $out"
 }
 
+framework_bundle_test_kernel() {
+    local out=crates/framework-bundle/tests/data/test_kernel.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_test_kernel.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle test kernel vectors written to $out"
+}
+
 framework_bundle_extension() {
     local out=crates/framework-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1273,6 +1295,7 @@ case "${1:-}" in
     http-client-native-wrapper) http_client_native_wrapper ;;
     property-info-fixtures) property_info_fixtures ;;
     type-info-fixtures) type_info_fixtures ;;
+    validator-fixtures) validator_fixtures ;;
     var-exporter) var_exporter ;;
     asset-mapper) asset_mapper ;;
     asset-mapper-renderer) asset_mapper_renderer ;;
@@ -1304,6 +1327,7 @@ case "${1:-}" in
     framework-bundle-services) framework_bundle_services ;;
     framework-bundle-extension) framework_bundle_extension ;;
     framework-bundle-kernel) framework_bundle_kernel ;;
+    framework-bundle-test-kernel) framework_bundle_test_kernel ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bridge-handler) twig_bridge_handler ;;

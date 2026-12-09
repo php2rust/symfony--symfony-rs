@@ -24,6 +24,8 @@ members = [
     "crates/dependency-injection",
     "crates/di-emitter",
     "crates/translation",
+    "crates/translation-contracts",
+    "crates/validator",
     "crates/http-foundation",
     "crates/routing",
     "crates/http-kernel",

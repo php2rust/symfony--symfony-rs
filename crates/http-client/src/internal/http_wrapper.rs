@@ -901,6 +901,106 @@ struct Verifier {
     provider: Arc<rustls::crypto::CryptoProvider>,
 }
 
+impl Verifier {
+    /// The handshake signature, checked with the certificate's public key
+    /// alone: with `verify_peer` off, OpenSSL takes any certificate (an
+    /// X.509 v1 one too, which webpki refuses to parse) but still checks
+    /// that the server holds its key.
+    fn verify_with_key(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        let bad = || rustls::Error::InvalidCertificate(rustls::CertificateError::BadEncoding);
+        let (algorithm, key) = subject_public_key(cert.as_ref()).ok_or_else(bad)?;
+        let candidates = self
+            .provider
+            .signature_verification_algorithms
+            .mapping
+            .iter()
+            .filter(|(scheme, _)| *scheme == dss.scheme)
+            .flat_map(|(_, algorithms)| algorithms.iter());
+        let mut error = rustls::Error::InvalidCertificate(
+            rustls::CertificateError::UnsupportedSignatureAlgorithmForPublicKeyContext {
+                signature_algorithm_id: Vec::new(),
+                public_key_algorithm_id: algorithm.to_vec(),
+            },
+        );
+        for candidate in candidates {
+            if candidate.public_key_alg_id().as_ref() != algorithm {
+                continue;
+            }
+            match candidate.verify_signature(key, message, dss.signature()) {
+                Ok(()) => return Ok(HandshakeSignatureValid::assertion()),
+                Err(_) => {
+                    error =
+                        rustls::Error::InvalidCertificate(rustls::CertificateError::BadSignature);
+                }
+            }
+        }
+        Err(error)
+    }
+}
+
+/// One DER element: its tag, its contents and what follows it.
+fn der_element(input: &[u8]) -> Option<(u8, &[u8], &[u8])> {
+    let (&tag, rest) = input.split_first()?;
+    let (&first, rest) = rest.split_first()?;
+    let (length, rest) = if first < 0x80 {
+        (usize::from(first), rest)
+    } else {
+        let count = usize::from(first & 0x7f);
+        if count == 0 || count > std::mem::size_of::<usize>() || rest.len() < count {
+            return None;
+        }
+        let (bytes, rest) = rest.split_at(count);
+        let length = bytes
+            .iter()
+            .fold(0_usize, |length, b| (length << 8) | usize::from(*b));
+        (length, rest)
+    };
+    if rest.len() < length {
+        return None;
+    }
+    let (contents, rest) = rest.split_at(length);
+    Some((tag, contents, rest))
+}
+
+/// The contents of the certificate's `AlgorithmIdentifier` (without its
+/// SEQUENCE header, as webpki compares them) and its public key bits.
+fn subject_public_key(cert: &[u8]) -> Option<(&[u8], &[u8])> {
+    const SEQUENCE: u8 = 0x30;
+    let (SEQUENCE, certificate, _) = der_element(cert)? else {
+        return None;
+    };
+    let (SEQUENCE, mut tbs, _) = der_element(certificate)? else {
+        return None;
+    };
+    // [0] version, absent in a v1 certificate.
+    if tbs.first() == Some(&0xa0) {
+        tbs = der_element(tbs)?.2;
+    }
+    // serialNumber, signature, issuer, validity, subject.
+    for _ in 0..5 {
+        tbs = der_element(tbs)?.2;
+    }
+    let (SEQUENCE, spki, _) = der_element(tbs)? else {
+        return None;
+    };
+    let (SEQUENCE, algorithm, rest) = der_element(spki)? else {
+        return None;
+    };
+    let (0x03, bits, _) = der_element(rest)? else {
+        return None;
+    };
+    // The bit string's count of unused bits is 0 for a key.
+    let (0, key) = bits.split_first()? else {
+        return None;
+    };
+    Some((algorithm, key))
+}
+
 impl ServerCertVerifier for Verifier {
     fn verify_server_cert(
         &self,
@@ -928,6 +1028,9 @@ impl ServerCertVerifier for Verifier {
         cert: &CertificateDer<'_>,
         dss: &DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        if self.inner.is_none() {
+            return self.verify_with_key(message, cert, dss);
+        }
         rustls::crypto::verify_tls12_signature(
             message,
             cert,
@@ -942,6 +1045,9 @@ impl ServerCertVerifier for Verifier {
         cert: &CertificateDer<'_>,
         dss: &DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        if self.inner.is_none() {
+            return self.verify_with_key(message, cert, dss);
+        }
         rustls::crypto::verify_tls13_signature(
             message,
             cert,

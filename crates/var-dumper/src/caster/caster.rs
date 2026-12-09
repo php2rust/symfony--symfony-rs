@@ -271,16 +271,33 @@ fn class_properties(obj: &Object, class: &str) -> PhpArray {
     }
     let mut properties = PhpArray::new();
     if let Some(info) = obj.class_info() {
-        let inherited = info.parent_private_properties.iter().chain(
+        // the root class's properties first, as the recursion on
+        // getParentClass() gives them; within a class, the non-private
+        // ones then the private ones (ClassInfo keeps no declaration
+        // order across the two)
+        let all = || {
             info.properties
                 .iter()
-                .filter(|p| !p.class.is_empty() && p.class != info.name),
-        );
-        let own = info
-            .properties
+                .chain(&info.parent_private_properties)
+        };
+        let chain = info
+            .parents
             .iter()
-            .filter(|p| p.class.is_empty() || p.class == info.name);
-        for p in inherited.chain(own) {
+            .rev()
+            .map(String::as_str)
+            .chain([info.name.as_str()]);
+        let declared_by = chain.flat_map(|class| {
+            all().filter(move |p| !p.class.is_empty() && p.class.eq_ignore_ascii_case(class))
+        });
+        let rest = all().filter(|p| {
+            p.class.is_empty()
+                || (!p.class.eq_ignore_ascii_case(&info.name)
+                    && !info
+                        .parents
+                        .iter()
+                        .any(|c| c.eq_ignore_ascii_case(&p.class)))
+        });
+        for p in declared_by.chain(rest) {
             if p.kind == PropertyKind::Static {
                 continue;
             }
