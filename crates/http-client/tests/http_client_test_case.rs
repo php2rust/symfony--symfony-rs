@@ -1104,10 +1104,6 @@ pub fn testIdnResolve<H: Harness>() {
     assert_eq!(200, response.get_status_code().unwrap());
 }
 
-#[expect(
-    dead_code,
-    reason = "NativeHttpClient overrides it; the other clients will run it"
-)]
 pub fn testIPv6Resolve<H: Harness>() {
     if !ipv6_loopback() {
         return;
@@ -1434,6 +1430,49 @@ pub fn testInformationalResponse<H: Harness>() {
         response.get_content(true).unwrap().as_bytes()
     );
     assert_eq!(200, response.get_status_code().unwrap());
+}
+
+pub fn testInformationalResponseStream<H: Harness>() {
+    let client = H::get_http_client("testInformationalResponseStream");
+    let response = request(&client, "GET", "http://localhost:8057/103", PhpArray::new());
+
+    let chunks: Vec<Chunk> = client
+        .stream(vec![Arc::clone(&response)], None)
+        .map(|item| item.unwrap().1)
+        .collect();
+
+    let (status, headers) = chunks[0].get_informational_status().unwrap().unwrap();
+    assert_eq!(103, status);
+    assert_eq!(
+        vec![
+            "</style.css>; rel=preload; as=style",
+            "</script.js>; rel=preload; as=script"
+        ],
+        crate::php::strings(at(&headers, "link"))
+    );
+    assert!(chunks[1].is_first().unwrap());
+    assert_eq!(
+        b"Here the body",
+        chunks[2].get_content().unwrap().as_bytes()
+    );
+    assert!(chunks[3].is_last().unwrap());
+    assert!(chunks[3].get_informational_status().unwrap().is_none());
+
+    let headers = response.get_headers(true).unwrap();
+    assert_eq!(
+        vec!["date", "content-length"],
+        headers
+            .keys()
+            .map(|k| match k {
+                Key::Int(i) => i.to_string(),
+                Key::Str(name) => name.to_string(),
+            })
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        crate::php::strings(&response.get_info(Some("response_headers")))
+            .contains(&"Link: </style.css>; rel=preload; as=style".to_owned())
+    );
 }
 
 pub fn testUserlandEncodingRequest<H: Harness>() {
