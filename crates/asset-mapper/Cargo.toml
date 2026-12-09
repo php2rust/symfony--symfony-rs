@@ -1,0 +1,39 @@
+[package]
+name = "symfony-asset-mapper"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/asset-mapper component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Arrays, json_encode()/json_decode() (the compiled manifests) and paths.
+php-value = { workspace = true }
+# The CSS and JavaScript compilers' patterns (preg_*).
+php-pcre = { workspace = true }
+# The compilers' "missing import" warnings.
+psr-log = { workspace = true }
+# hash('xxh128') (symfony-config's), the cached asset factory's ConfigCache.
+symfony-config = { path = "../config" }
+# Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().
+symfony-filesystem = { path = "../filesystem" }
+# PHP's view of the filesystem (is_file(), realpath(), readdir()).
+symfony-finder = { path = "../finder" }
+# VarExporter::export(), to write importmap.php.
+symfony-var-exporter = { path = "../var-exporter" }
+
+[dev-dependencies]
+# The recorded data providers (tests/data/providers.json).
+php2rust-test-support = { workspace = true }
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

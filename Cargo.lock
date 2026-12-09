@@ -1618,6 +1618,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
+name = "symfony-asset-mapper"
+version = "0.1.0"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-test-support",
+ "php2rust-value",
+ "psr-log",
+ "serde_json",
+ "symfony-config",
+ "symfony-filesystem",
+ "symfony-finder",
+ "symfony-var-exporter",
+]
+
+[[package]]
 name = "symfony-cache"
 version = "0.1.0"
 dependencies = [
@@ -2017,6 +2032,15 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-finder",
  "symfony-http-kernel",
+]
+
+[[package]]
+name = "symfony-var-exporter"
+version = "0.1.0"
+dependencies = [
+ "php2rust-test-support",
+ "php2rust-value",
+ "serde_json",
 ]
 
 [[package]]

@@ -1,0 +1,27 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+//!
+//! Upstream: none
+
+#![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+
+mod common;
+
+mod asset_mapper_compiler_test;
+mod asset_mapper_repository_test;
+mod asset_mapper_test;
+mod compiled_asset_mapper_config_reader_test;
+mod css_asset_url_compiler_test;
+mod import_map_config_reader_test;
+mod import_map_entries_test;
+mod import_map_entry_test;
+mod java_script_import_path_compiler_test;
+mod java_script_import_test;
+mod javascript_sequence_parser_test;
+mod local_public_assets_filesystem_test;
+mod mapped_asset_factory_test;
+mod mapped_asset_test;
+mod public_assets_path_resolver_test;
+mod remote_package_storage_test;
+mod source_mapping_urls_compiler_test;
