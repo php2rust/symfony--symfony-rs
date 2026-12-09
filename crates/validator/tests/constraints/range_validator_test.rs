@@ -1,7 +1,5 @@
 //! Port of RangeValidatorTest.php. Dates are php-date objects; the
-//! `PRETTY_DATE` strings are ICU 72's `en` form. The tests with
-//! `March 10, 2014` limits wait for php-date to read textual dates
-//! (compatibility-tools PR 37).
+//! `PRETTY_DATE` strings are ICU 72's `en` form.
 //!
 //! Upstream: symfony/validator Tests/Constraints/RangeValidatorTest.php
 
@@ -91,6 +89,39 @@ fn more_than_twenty() -> Vec<(Value, &'static str)> {
         (text("20.000001"), "\"20.000001\""),
         (Value::Int(21), "21"),
         (Value::Float(30.0), "30"),
+    ]
+}
+
+/// `getTenthToTwentiethMarch2014()`.
+fn tenth_to_twentieth_march_2014() -> Vec<Value> {
+    ["March 10, 2014", "March 15, 2014", "March 20, 2014"]
+        .iter()
+        .map(|date| mutable(date))
+        .chain(
+            ["March 10, 2014", "March 15, 2014", "March 20, 2014"]
+                .iter()
+                .map(|date| immutable(date)),
+        )
+        .collect()
+}
+
+/// `getSoonerThanTenthMarch2014()`.
+fn sooner_than_tenth_march_2014() -> Vec<(Value, String)> {
+    vec![
+        (mutable("March 20, 2013"), pretty("Mar 20, 2013")),
+        (mutable("March 9, 2014"), pretty("Mar 9, 2014")),
+        (immutable("March 20, 2013"), pretty("Mar 20, 2013")),
+        (immutable("March 9, 2014"), pretty("Mar 9, 2014")),
+    ]
+}
+
+/// `getLaterThanTwentiethMarch2014()`.
+fn later_than_twentieth_march_2014() -> Vec<(Value, String)> {
+    vec![
+        (mutable("March 21, 2014"), pretty("Mar 21, 2014")),
+        (mutable("March 9, 2015"), pretty("Mar 9, 2015")),
+        (immutable("March 21, 2014"), pretty("Mar 21, 2014")),
+        (immutable("March 9, 2015"), pretty("Mar 9, 2015")),
     ]
 }
 
@@ -319,6 +350,123 @@ fn testInvalidValuesCombinedMinNamed() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn testValidDatesMin() -> TestResult {
+    let options = RangeOptions {
+        min: text("March 10, 2014"),
+        ..RangeOptions::default()
+    };
+    assert_valid(tenth_to_twentieth_march_2014(), none, &options)
+}
+
+#[test]
+fn testValidDatesMax() -> TestResult {
+    let options = RangeOptions {
+        max: text("March 20, 2014"),
+        ..RangeOptions::default()
+    };
+    assert_valid(tenth_to_twentieth_march_2014(), none, &options)
+}
+
+#[test]
+fn testValidDatesMinMax() -> TestResult {
+    let options = RangeOptions {
+        min: text("March 10, 2014"),
+        max: text("March 20, 2014"),
+        ..RangeOptions::default()
+    };
+    assert_valid(tenth_to_twentieth_march_2014(), none, &options)
+}
+
+#[test]
+fn testInvalidDatesMin() -> TestResult {
+    for (value, formatted) in sooner_than_tenth_march_2014() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                min: text("March 10, 2014"),
+                min_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_LOW_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(&formatted)),
+                    ("{{ limit }}", text(&pretty("Mar 10, 2014"))),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidDatesMax() -> TestResult {
+    for (value, formatted) in later_than_twentieth_march_2014() {
+        assert_invalid(
+            &value,
+            None,
+            RangeOptions {
+                max: text("March 20, 2014"),
+                max_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_HIGH_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(&formatted)),
+                    ("{{ limit }}", text(&pretty("Mar 20, 2014"))),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+fn combined_dates() -> RangeOptions {
+    RangeOptions {
+        min: text("March 10, 2014"),
+        max: text("March 20, 2014"),
+        not_in_range_message: some("myNotInRangeMessage"),
+        ..RangeOptions::default()
+    }
+}
+
+fn march_limits() -> (Value, Value) {
+    (text(&pretty("Mar 10, 2014")), text(&pretty("Mar 20, 2014")))
+}
+
+#[test]
+fn testInvalidDatesCombinedMax() -> TestResult {
+    for (value, formatted) in later_than_twentieth_march_2014() {
+        let (min, max) = march_limits();
+        assert_invalid(
+            &value,
+            None,
+            combined_dates(),
+            not_in_range(text(&formatted), min, max),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidDatesCombinedMin() -> TestResult {
+    for (value, formatted) in sooner_than_tenth_march_2014() {
+        let (min, max) = march_limits();
+        assert_invalid(
+            &value,
+            None,
+            combined_dates(),
+            not_in_range(text(&formatted), min, max),
+        )?;
+    }
+    Ok(())
+}
+
 fn assert_non_numeric(min: Value, max: Value, date_time_message: bool) -> TestResult {
     let constraint = range(RangeOptions {
         min,
@@ -342,6 +490,36 @@ fn assert_non_numeric(min: Value, max: Value, date_time_message: bool) -> TestRe
 #[test]
 fn testNonNumeric() -> TestResult {
     assert_non_numeric(Value::Int(10), Value::Int(20), false)
+}
+
+#[test]
+fn testNonNumericWithParsableDatetimeMinAndMaxNull() -> TestResult {
+    assert_non_numeric(text("March 10, 2014"), Value::Null, true)
+}
+
+#[test]
+fn testNonNumericWithParsableDatetimeMaxAndMinNull() -> TestResult {
+    assert_non_numeric(Value::Null, text("March 20, 2014"), true)
+}
+
+#[test]
+fn testNonNumericWithParsableDatetimeMinAndMax() -> TestResult {
+    assert_non_numeric(text("March 10, 2014"), text("March 20, 2014"), true)
+}
+
+#[test]
+fn testNonNumericWithNonParsableDatetimeMin() -> TestResult {
+    assert_non_numeric(text("March 40, 2014"), text("March 20, 2014"), false)
+}
+
+#[test]
+fn testNonNumericWithNonParsableDatetimeMax() -> TestResult {
+    assert_non_numeric(text("March 10, 2014"), text("March 50, 2014"), false)
+}
+
+#[test]
+fn testNonNumericWithNonParsableDatetimeMinAndMax() -> TestResult {
+    assert_non_numeric(text("March 40, 2014"), text("March 50, 2014"), false)
 }
 
 #[test]
@@ -602,6 +780,119 @@ fn testViolationOnNullObjectWithDefinedMax() -> TestResult {
                     ("{{ min_limit_path }}", text("min")),
                 ],
             },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidDatesMinPropertyPath() -> TestResult {
+    let options = RangeOptions {
+        min_property_path: some("value"),
+        ..RangeOptions::default()
+    };
+    assert_valid(
+        tenth_to_twentieth_march_2014(),
+        || Some(limit(text("March 10, 2014"))),
+        &options,
+    )
+}
+
+#[test]
+fn testValidDatesMaxPropertyPath() -> TestResult {
+    let options = RangeOptions {
+        max_property_path: some("value"),
+        ..RangeOptions::default()
+    };
+    assert_valid(
+        tenth_to_twentieth_march_2014(),
+        || Some(limit(text("March 20, 2014"))),
+        &options,
+    )
+}
+
+#[test]
+fn testValidDatesMinMaxPropertyPath() -> TestResult {
+    assert_valid(
+        tenth_to_twentieth_march_2014(),
+        || Some(min_max(text("March 10, 2014"), text("March 20, 2014"))),
+        &min_max_paths(),
+    )
+}
+
+#[test]
+fn testInvalidDatesMinPropertyPath() -> TestResult {
+    for (value, formatted) in sooner_than_tenth_march_2014() {
+        assert_invalid(
+            &value,
+            Some(limit(text("March 10, 2014"))),
+            RangeOptions {
+                min_property_path: some("value"),
+                min_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_LOW_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(&formatted)),
+                    ("{{ limit }}", text(&pretty("Mar 10, 2014"))),
+                    ("{{ min_limit_path }}", text("value")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidDatesMaxPropertyPath() -> TestResult {
+    for (value, formatted) in later_than_twentieth_march_2014() {
+        assert_invalid(
+            &value,
+            Some(limit(text("March 20, 2014"))),
+            RangeOptions {
+                max_property_path: some("value"),
+                max_message: some("myMessage"),
+                ..RangeOptions::default()
+            },
+            Expected {
+                message: "myMessage",
+                code: Range::TOO_HIGH_ERROR,
+                parameters: vec![
+                    ("{{ value }}", text(&formatted)),
+                    ("{{ limit }}", text(&pretty("Mar 20, 2014"))),
+                    ("{{ max_limit_path }}", text("value")),
+                ],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidDatesCombinedMaxPropertyPath() -> TestResult {
+    for (value, formatted) in later_than_twentieth_march_2014() {
+        let (min, max) = march_limits();
+        assert_invalid(
+            &value,
+            Some(min_max(text("March 10, 2014"), text("March 20, 2014"))),
+            min_max_paths_message(),
+            not_in_range_paths(text(&formatted), min, max),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidDatesCombinedMinPropertyPath() -> TestResult {
+    for (value, formatted) in sooner_than_tenth_march_2014() {
+        let (min, max) = march_limits();
+        assert_invalid(
+            &value,
+            Some(min_max(text("March 10, 2014"), text("March 20, 2014"))),
+            min_max_paths_message(),
+            not_in_range_paths(text(&formatted), min, max),
         )?;
     }
     Ok(())

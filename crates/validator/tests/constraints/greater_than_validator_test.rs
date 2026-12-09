@@ -1,6 +1,4 @@
-//! Port of GreaterThanValidatorTest.php. Its date rows are `2005/01/01` dates, which the pinned php-date does
-//! not read yet (compatibility-tools PR 37), so testValidComparisonToValue
-//! and testInvalidComparisonToValue wait for the pin to move.
+//! Port of GreaterThanValidatorTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/GreaterThanValidatorTest.php
 use std::sync::Arc;
@@ -15,7 +13,7 @@ use symfony_validator::constraints::comparisons::{GreaterThan, GreaterThanValida
 use symfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case::{
-    self as case, Arg, InvalidRow, Spec,
+    self as case, Arg, InvalidRow, NULL, Spec,
 };
 
 fn spec() -> Spec {
@@ -25,15 +23,111 @@ fn spec() -> Spec {
             GreaterThan::new(options).map(|c| Arc::new(c) as ConstraintRef)
         },
         error_code: GreaterThan::TOO_LOW_ERROR,
-        all_valid_comparisons: Vec::new,
+        all_valid_comparisons: || case::valid_with_immutable(&provide_valid_comparisons()),
         valid_comparisons_to_property_path: &[6],
         all_invalid_comparisons: || case::invalid_with_immutable(&provide_invalid_comparisons()),
     }
 }
 
+/// `provideValidComparisons()`.
+fn provide_valid_comparisons() -> Vec<(Arg, Arg)> {
+    vec![
+        (Arg::from(2), Arg::from(1)),
+        (Arg::Date("2005/01/01"), Arg::Date("2001/01/01")),
+        (Arg::Date("2005/01/01"), Arg::from("2001/01/01")),
+        (Arg::Date("2005/01/01 UTC"), Arg::from("2001/01/01 UTC")),
+        (Arg::Object(5), Arg::Object(4)),
+        (Arg::from("333"), Arg::from("22")),
+        (NULL, Arg::from(1)),
+    ]
+}
+
 /// `provideInvalidComparisons()`.
 fn provide_invalid_comparisons() -> Vec<InvalidRow> {
-    vec![(Arg::from(1), "1", Arg::from(2), "2", "int")]
+    vec![
+        (Arg::from(1), "1", Arg::from(2), "2", "int"),
+        (Arg::from(2), "2", Arg::from(2), "2", "int"),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::Date("2005/01/01"),
+            "Jan 1, 2005, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from("2005/01/01"),
+            "Jan 1, 2005, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Date("2000/01/01 UTC"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from("2005/01/01 UTC"),
+            "Jan 1, 2005, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Date("2000/01/01 UTC"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from("2000/01/01 UTC"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (
+            Arg::Object(4),
+            "4",
+            Arg::Object(5),
+            "5",
+            "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+        ),
+        (
+            Arg::Object(5),
+            "5",
+            Arg::Object(5),
+            "5",
+            "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+        ),
+        (
+            Arg::from("22"),
+            "\"22\"",
+            Arg::from("333"),
+            "\"333\"",
+            "string",
+        ),
+        (
+            Arg::from("22"),
+            "\"22\"",
+            Arg::from("22"),
+            "\"22\"",
+            "string",
+        ),
+    ]
+}
+
+#[test]
+fn testValidComparisonToValue() -> Result<(), Error> {
+    case::valid_comparison_to_value(&spec())
+}
+
+#[test]
+fn testInvalidComparisonToValue() -> Result<(), Error> {
+    case::invalid_comparison_to_value(&spec())
 }
 
 #[test]
