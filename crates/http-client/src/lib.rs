@@ -31,6 +31,7 @@ pub mod response;
 pub mod retry;
 pub mod retryable_http_client;
 pub mod scoping_http_client;
+pub mod test;
 pub mod traceable_http_client;
 pub mod uri_template_http_client;
 
