@@ -1,9 +1,12 @@
 //! The tests of MockHttpClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a that the class declares
-//! itself. The tests it inherits from `HttpClientTestCase` need the test
-//! server and come with the real transport; upstream skips
-//! `testHttp2PushVulcain*`, `testUnixSocket` and
-//! `testDoesNotThrowOnDestruct*` for this client (n/a in the parity
+//! f892301df77ac25613b19fc2450139c950d1368a: the class's own tests, and
+//! the ones it inherits from `HttpClientTestCase` (both the contracts' and
+//! http-client's) with the clients of its `getHttpClient()`: canned
+//! `MockResponse`s, a stub client for `testInformationalResponseStream`,
+//! or by default a `MockHttpClient` whose responses a `NativeHttpClient`
+//! completed against the test server. Upstream skips
+//! `testHttp2PushVulcain*`, `testUnixSocket`, `testDoesNotThrowOnDestruct*`
+//! and the tests its `getHttpClient()` marks skipped (n/a in the parity
 //! manifest).
 //!
 //! PHP generators and `\ArrayIterator` are Rust iterators here: a body
@@ -13,17 +16,19 @@
 //!
 //! Upstream: symfony/http-client Tests/MockHttpClientTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_http_client::callback::Callback;
 use symfony_http_client::chunk::{DataChunk, ErrorChunk};
 use symfony_http_client::{
-    Chunk, Exception, FactoryItem, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
-    ResponseFactory, Returned,
+    Chunk, ChunkInterface, Exception, FactoryItem, HttpClientInterface, MockBody, MockHttpClient,
+    MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, Returned,
 };
 
+use crate::component_http_client_test_case as own;
+use crate::http_client_test_case::{self as case, Harness, set_up};
 use crate::php::{assoc, at, list, s, strings};
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
@@ -588,4 +593,847 @@ fn testMockStartTimeInfo() {
         Value::Float(1_701_187_598.313_123),
         response.get_info(Some("start_time"))
     );
+}
+
+// The tests `MockHttpClientTest` inherits from `HttpClientTestCase`, with
+// the clients of its `getHttpClient()`.
+
+/// The client of `getHttpClient()`: a `MockHttpClient`, or the stub of
+/// `testInformationalResponseStream()`.
+pub enum MockClient {
+    Mock(MockHttpClient),
+    Stub(StubClient),
+}
+
+impl HttpClientInterface for MockClient {
+    fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response, Exception> {
+        match self {
+            Self::Mock(client) => client.request(method, url, options),
+            Self::Stub(client) => client.request(method, url, options),
+        }
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        match self {
+            Self::Mock(client) => client.stream(responses, timeout),
+            Self::Stub(client) => client.stream(responses, timeout),
+        }
+    }
+
+    fn with_options(&self, options: PhpArray) -> Result<Self, Exception> {
+        Ok(match self {
+            Self::Mock(client) => Self::Mock(client.with_options(options)?),
+            Self::Stub(client) => Self::Stub(client.with_options(options)?),
+        })
+    }
+
+    fn reset(&self) {
+        match self {
+            Self::Mock(client) => client.reset(),
+            Self::Stub(client) => client.reset(),
+        }
+    }
+}
+
+/// `$this->createStub(HttpClientInterface::class)` with `request()` giving
+/// one response and `stream()` one stream.
+pub struct StubClient {
+    response: Response,
+    stream: Mutex<Option<ResponseStream>>,
+}
+
+impl HttpClientInterface for StubClient {
+    fn request(
+        &self,
+        _method: &str,
+        _url: &[u8],
+        _options: PhpArray,
+    ) -> Result<Response, Exception> {
+        Ok(Arc::clone(&self.response))
+    }
+
+    fn stream(&self, _responses: Vec<Response>, _timeout: Option<f64>) -> ResponseStream {
+        self.stream
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .unwrap_or_else(|| Box::new(std::iter::empty()))
+    }
+
+    fn with_options(&self, _options: PhpArray) -> Result<Self, Exception> {
+        unreachable!("the stub's withOptions() is not called")
+    }
+}
+
+/// `$this->createStub(ChunkInterface::class)`: PHPUnit's default answers,
+/// and the ones the test sets.
+#[derive(Debug, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one answer per stubbed method, as PHPUnit's stub has"
+)]
+struct StubChunk {
+    informational_status: Option<(i64, PhpArray)>,
+    first: bool,
+    last: bool,
+    content: &'static str,
+}
+
+impl ChunkInterface for StubChunk {
+    fn is_timeout(&self) -> Result<bool, Exception> {
+        Ok(false)
+    }
+
+    fn is_first(&self) -> Result<bool, Exception> {
+        Ok(self.first)
+    }
+
+    fn is_last(&self) -> Result<bool, Exception> {
+        Ok(self.last)
+    }
+
+    fn get_informational_status(&self) -> Result<Option<(i64, PhpArray)>, Exception> {
+        Ok(self.informational_status.clone())
+    }
+
+    fn get_content(&self) -> Result<PhpString, Exception> {
+        Ok(PhpString::from(self.content))
+    }
+
+    fn get_offset(&self) -> i64 {
+        0
+    }
+
+    fn get_error(&self) -> Option<PhpString> {
+        None
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+const JSON_BODY: &str = r#"{
+    "SERVER_PROTOCOL": "HTTP/1.1",
+    "SERVER_NAME": "127.0.0.1",
+    "REQUEST_URI": "/",
+    "REQUEST_METHOD": "GET",
+    "HTTP_ACCEPT": "*/*",
+    "HTTP_FOO": "baR",
+    "HTTP_HOST": "localhost:8057"
+}"#;
+
+fn headers_info(headers: &[&str]) -> PhpArray {
+    assoc([(
+        "response_headers",
+        Value::Array(PhpArray::list(headers.iter().map(|&h| s(h)))),
+    )])
+}
+
+/// The stub client of `testInformationalResponseStream`.
+fn informational_stub() -> MockClient {
+    let response: Response = MockResponse::new(
+        "Here the body",
+        headers_info(&[
+            "HTTP/1.1 103 ",
+            "Link: </style.css>; rel=preload; as=style",
+            "HTTP/1.1 200 ",
+            "Date: foo",
+            "Content-Length: 13",
+        ]),
+    );
+    let link = assoc([(
+        "link",
+        Value::Array(list([
+            s("</style.css>; rel=preload; as=style"),
+            s("</script.js>; rel=preload; as=script"),
+        ])),
+    )]);
+    let chunks: Vec<Chunk> = vec![
+        Arc::new(StubChunk {
+            informational_status: Some((103, link)),
+            ..StubChunk::default()
+        }),
+        Arc::new(StubChunk {
+            first: true,
+            ..StubChunk::default()
+        }),
+        Arc::new(StubChunk {
+            content: "Here the body",
+            ..StubChunk::default()
+        }),
+        Arc::new(StubChunk {
+            last: true,
+            ..StubChunk::default()
+        }),
+    ];
+    let stream_response = Arc::clone(&response);
+    let stream: ResponseStream = Box::new(
+        chunks
+            .into_iter()
+            .map(move |chunk| Ok((Arc::clone(&stream_response), chunk))),
+    );
+
+    MockClient::Stub(StubClient {
+        response,
+        stream: Mutex::new(Some(stream)),
+    })
+}
+
+/// `MockHttpClientTest::getHttpClient($testCase)`.
+fn get_mock_http_client(test_case: &str) -> MockClient {
+    let mut headers = vec!["Host: localhost:8057", "Content-Type: application/json"];
+    let body = JSON_BODY;
+
+    let responses: Vec<Arc<MockResponse>> = match test_case {
+        "testGetRequest" => {
+            headers.insert(0, "HTTP/1.1 200 OK");
+            vec![
+                MockResponse::new(body, headers_info(&headers)),
+                MockResponse::new(
+                    body,
+                    headers_info(&[
+                        "Host: localhost:8057",
+                        "Content-Length: 1000",
+                        "Content-Type: application/json",
+                    ]),
+                ),
+            ]
+        }
+        "testDnsError" => {
+            let mock_response = MockResponse::new("", assoc([("error", s("DNS error"))]));
+            vec![Arc::clone(&mock_response), mock_response]
+        }
+        "testToStream"
+        | "testBadRequestBody"
+        | "testOnProgressCancel"
+        | "testOnProgressError"
+        | "testReentrantBufferCallback"
+        | "testThrowingBufferCallback"
+        | "testInfoOnCanceledResponse"
+        | "testChangeResponseFactory" => {
+            vec![MockResponse::new(body, headers_info(&headers))]
+        }
+        "testTimeoutOnAccess" => vec![MockResponse::new("", assoc([("error", s("Timeout"))]))],
+        "testAcceptHeader" => vec![
+            MockResponse::new(body, headers_info(&headers)),
+            MockResponse::new(body.replace("*/*", "foo/bar"), headers_info(&headers)),
+            MockResponse::new(
+                body.replace("\"HTTP_ACCEPT\": \"*/*\",", ""),
+                headers_info(&headers),
+            ),
+        ],
+        "testResolve" => vec![
+            MockResponse::new(body, headers_info(&headers)),
+            MockResponse::new(body, headers_info(&headers)),
+            MockResponse::new(MockBody::pieces([""]), headers_info(&headers)),
+        ],
+        "testTimeoutOnStream" | "testUncheckedTimeoutThrows" | "testTimeoutIsNotAFatalError" => {
+            vec![MockResponse::new(
+                MockBody::pieces(["<1>", "", "<2>"]),
+                headers_info(&headers),
+            )]
+        }
+        "testInformationalResponseStream" => return informational_stub(),
+        "testNonBlockingStream" | "testSeekAsyncStream" => vec![MockResponse::new(
+            MockBody::pieces(["<1>", "", "<2>"]),
+            headers_info(&headers),
+        )],
+        "testMaxDuration" => vec![MockResponse::new(
+            "",
+            assoc([("error", s("Max duration was reached."))]),
+        )],
+        "testMaxConnectDurationInfo" => vec![MockResponse::new("", PhpArray::new())],
+        _ => return MockClient::Mock(forwarding_client(test_case)),
+    };
+
+    MockClient::Mock(MockHttpClient::with_factory(ResponseFactory::sequence(
+        responses.into_iter().map(FactoryItem::from),
+    )))
+}
+
+/// The default of `getHttpClient()`: each request completed by a
+/// `NativeHttpClient`, then given as a `MockResponse`.
+fn forwarding_client(test_case: &str) -> MockHttpClient {
+    let client = NativeHttpClient::default_client();
+    let test_case = test_case.to_owned();
+
+    MockHttpClient::with_factory(ResponseFactory::callback(move |method, url, options| {
+        // force the request to be completed so that we don't test side effects of the transport
+        let completed = client
+            .request(
+                method,
+                url,
+                union(&assoc([("buffer", Value::Bool(false))]), options),
+            )
+            .and_then(|response| {
+                let content = response.get_content(false)?;
+                let info = match response.get_info(None) {
+                    Value::Array(info) => info,
+                    _ => PhpArray::new(),
+                };
+
+                Ok(MockResponse::new(content.as_bytes().to_vec(), info))
+            });
+
+        match completed {
+            Ok(response) => Ok(Returned::from(response)),
+            Err(e) if test_case.starts_with("testNoPrivateNetwork") => Err(e),
+            Err(e) => panic!("{}", e.message()),
+        }
+    }))
+}
+
+/// `$a + $b` for arrays.
+fn union(a: &PhpArray, b: &PhpArray) -> PhpArray {
+    let mut out = a.clone();
+    for (k, v) in b.iter() {
+        if out.get(k).is_none() {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    out
+}
+
+struct Mock;
+
+impl Harness for Mock {
+    type Client = MockClient;
+
+    fn get_http_client(test_case: &str) -> MockClient {
+        get_mock_http_client(test_case)
+    }
+
+    fn destruct(response: Response) -> Result<(), Exception> {
+        let response: Arc<MockResponse> = response
+            .into_any()
+            .downcast()
+            .unwrap_or_else(|_| panic!("a MockResponse"));
+        response.destruct()
+    }
+
+    fn reset(client: &MockClient) {
+        client.reset();
+    }
+
+    fn client_state(_client: &MockClient) -> (usize, usize) {
+        unreachable!("upstream skips testHandleIsRemovedOnException for this client")
+    }
+}
+
+#[test]
+fn testIPv6Resolve() {
+    let _guard = set_up();
+    case::testIPv6Resolve::<Mock>();
+}
+
+#[test]
+fn testInformationalResponseStream() {
+    let _guard = set_up();
+    case::testInformationalResponseStream::<Mock>();
+}
+
+#[test]
+fn testRedirects() {
+    let _guard = set_up();
+    case::testRedirects::<Mock>(case::redirect_headers(false));
+    case::testRedirects::<Mock>(case::redirect_headers(true));
+}
+
+#[test]
+fn testGetRequest() {
+    let _guard = set_up();
+    case::testGetRequest::<Mock>();
+}
+
+#[test]
+fn testHeadRequest() {
+    let _guard = set_up();
+    case::testHeadRequest::<Mock>();
+}
+
+#[test]
+fn testNonBufferedGetRequest() {
+    let _guard = set_up();
+    case::testNonBufferedGetRequest::<Mock>();
+}
+
+#[test]
+fn testBufferSink() {
+    let _guard = set_up();
+    case::testBufferSink::<Mock>();
+}
+
+#[test]
+fn testConditionalBuffering() {
+    let _guard = set_up();
+    case::testConditionalBuffering::<Mock>();
+}
+
+#[test]
+fn testReentrantBufferCallback() {
+    let _guard = set_up();
+    case::testReentrantBufferCallback::<Mock>();
+}
+
+#[test]
+fn testThrowingBufferCallback() {
+    let _guard = set_up();
+    case::testThrowingBufferCallback::<Mock>();
+}
+
+#[test]
+fn testHttpVersion() {
+    let _guard = set_up();
+    case::testHttpVersion::<Mock>();
+}
+
+#[test]
+fn testClientError() {
+    let _guard = set_up();
+    case::testClientError::<Mock>();
+}
+
+#[test]
+fn testIgnoreErrors() {
+    let _guard = set_up();
+    case::testIgnoreErrors::<Mock>();
+}
+
+#[test]
+fn testDnsError() {
+    let _guard = set_up();
+    case::testDnsError::<Mock>();
+}
+
+#[test]
+fn testInlineAuth() {
+    let _guard = set_up();
+    case::testInlineAuth::<Mock>();
+}
+
+#[test]
+fn testBadRequestBody() {
+    let _guard = set_up();
+    case::testBadRequestBody::<Mock>();
+}
+
+#[test]
+fn test304() {
+    let _guard = set_up();
+    case::test304::<Mock>();
+}
+
+#[test]
+fn testInvalidRedirect() {
+    let _guard = set_up();
+    case::testInvalidRedirect::<Mock>();
+}
+
+#[test]
+fn testRelativeRedirects() {
+    let _guard = set_up();
+    case::testRelativeRedirects::<Mock>();
+}
+
+#[test]
+fn testRedirect307() {
+    let _guard = set_up();
+    case::testRedirect307::<Mock>();
+}
+
+#[test]
+fn testMaxRedirects() {
+    let _guard = set_up();
+    case::testMaxRedirects::<Mock>();
+}
+
+#[test]
+fn testStream() {
+    let _guard = set_up();
+    case::testStream::<Mock>();
+}
+
+#[test]
+fn testAddToStream() {
+    let _guard = set_up();
+    case::testAddToStream::<Mock>();
+}
+
+#[test]
+fn testOnProgress() {
+    let _guard = set_up();
+    case::testOnProgress::<Mock>();
+}
+
+#[test]
+fn testPostJson() {
+    let _guard = set_up();
+    case::testPostJson::<Mock>();
+}
+
+#[test]
+fn testPostArray() {
+    let _guard = set_up();
+    case::testPostArray::<Mock>();
+}
+
+#[test]
+fn testPostResource() {
+    let _guard = set_up();
+    case::testPostResource::<Mock>();
+}
+
+#[test]
+fn testPostCallback() {
+    let _guard = set_up();
+    case::testPostCallback::<Mock>();
+}
+
+#[test]
+fn testCancel() {
+    let _guard = set_up();
+    case::testCancel::<Mock>();
+}
+
+#[test]
+fn testInfoOnCanceledResponse() {
+    let _guard = set_up();
+    case::testInfoOnCanceledResponse::<Mock>();
+}
+
+#[test]
+fn testCancelInStream() {
+    let _guard = set_up();
+    case::testCancelInStream::<Mock>();
+}
+
+#[test]
+fn testOnProgressCancel() {
+    let _guard = set_up();
+    case::testOnProgressCancel::<Mock>();
+}
+
+#[test]
+fn testOnProgressError() {
+    let _guard = set_up();
+    case::testOnProgressError::<Mock>();
+}
+
+#[test]
+fn testResolve() {
+    let _guard = set_up();
+    case::testResolve::<Mock>();
+}
+
+#[test]
+fn testIdnResolve() {
+    let _guard = set_up();
+    case::testIdnResolve::<Mock>();
+}
+
+#[test]
+fn testNotATimeout() {
+    let _guard = set_up();
+    case::testNotATimeout::<Mock>();
+}
+
+#[test]
+fn testTimeoutOnAccess() {
+    let _guard = set_up();
+    case::testTimeoutOnAccess::<Mock>();
+}
+
+#[test]
+fn testTimeoutIsNotAFatalError() {
+    let _guard = set_up();
+    case::testTimeoutIsNotAFatalError::<Mock>();
+}
+
+#[test]
+fn testTimeoutOnStream() {
+    let _guard = set_up();
+    case::testTimeoutOnStream::<Mock>();
+}
+
+#[test]
+fn testUncheckedTimeoutThrows() {
+    let _guard = set_up();
+    case::testUncheckedTimeoutThrows::<Mock>();
+}
+
+#[test]
+fn testGetContentAfterDestruct() {
+    let _guard = set_up();
+    case::testGetContentAfterDestruct::<Mock>();
+}
+
+#[test]
+fn testGetEncodedContentAfterDestruct() {
+    let _guard = set_up();
+    case::testGetEncodedContentAfterDestruct::<Mock>();
+}
+
+#[test]
+fn testProxy() {
+    let _guard = set_up();
+    case::testProxy::<Mock>();
+}
+
+#[test]
+fn testNoProxy() {
+    let _guard = set_up();
+    case::testNoProxy::<Mock>();
+}
+
+#[test]
+fn testAutoEncodingRequest() {
+    let _guard = set_up();
+    case::testAutoEncodingRequest::<Mock>();
+}
+
+#[test]
+fn testBaseUri() {
+    let _guard = set_up();
+    case::testBaseUri::<Mock>();
+}
+
+#[test]
+fn testQuery() {
+    let _guard = set_up();
+    case::testQuery::<Mock>();
+}
+
+#[test]
+fn testInformationalResponse() {
+    let _guard = set_up();
+    case::testInformationalResponse::<Mock>();
+}
+
+#[test]
+fn testUserlandEncodingRequest() {
+    let _guard = set_up();
+    case::testUserlandEncodingRequest::<Mock>();
+}
+
+#[test]
+fn testMaxDuration() {
+    let _guard = set_up();
+    case::testMaxDuration::<Mock>();
+}
+
+#[test]
+fn testMaxConnectDurationInfo() {
+    let _guard = set_up();
+    case::testMaxConnectDurationInfo::<Mock>();
+}
+
+#[test]
+fn testWithOptions() {
+    let _guard = set_up();
+    case::testWithOptions::<Mock>();
+}
+
+#[test]
+fn testBindToPort() {
+    let _guard = set_up();
+    case::testBindToPort::<Mock>();
+}
+
+#[test]
+fn testBindToPortV6() {
+    let _guard = set_up();
+    case::testBindToPortV6::<Mock>();
+}
+
+#[test]
+fn testAcceptHeader() {
+    let _guard = set_up();
+    own::testAcceptHeader::<Mock>();
+}
+
+#[test]
+fn testStreamYieldsAllResponses() {
+    let _guard = set_up();
+    own::testStreamYieldsAllResponses::<Mock>();
+}
+
+#[test]
+fn testDebugInfoOnDestruct() {
+    let _guard = set_up();
+    own::testDebugInfoOnDestruct::<Mock>();
+}
+
+#[test]
+fn testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet() {
+    let _guard = set_up();
+    own::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet::<Mock>();
+}
+
+#[test]
+fn testNegativeTimeout() {
+    let _guard = set_up();
+    own::testNegativeTimeout::<Mock>();
+}
+
+#[test]
+fn testRedirectAfterPost() {
+    let _guard = set_up();
+    own::testRedirectAfterPost::<Mock>();
+}
+
+#[test]
+fn testEmptyPut() {
+    let _guard = set_up();
+    own::testEmptyPut::<Mock>();
+}
+
+#[test]
+fn testNullBody() {
+    let _guard = set_up();
+    own::testNullBody::<Mock>();
+}
+
+#[test]
+fn testMisspelledScheme() {
+    let _guard = set_up();
+    own::testMisspelledScheme::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetwork() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithResolve() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithResolve::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithResolveAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithResolveAndRedirect::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetwork304() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork304::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetwork302() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork302::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkStream() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkStream::<Mock>();
+}
+
+#[test]
+fn testNoRedirectWithInvalidLocation() {
+    let _guard = set_up();
+    own::testNoRedirectWithInvalidLocation::<Mock>();
+}
+
+#[test]
+fn testDefaultContentType() {
+    let _guard = set_up();
+    own::testDefaultContentType::<Mock>();
+}
+
+#[test]
+fn testHeadRequestWithClosureBody() {
+    let _guard = set_up();
+    own::testHeadRequestWithClosureBody::<Mock>();
+}
+
+#[test]
+fn testResponseCanBeProcessedAfterClientReset() {
+    let _guard = set_up();
+    own::testResponseCanBeProcessedAfterClientReset::<Mock>();
+}
+
+#[test]
+fn testRedirectToADifferentSchemeDropsCredentials() {
+    let _guard = set_up();
+    own::testRedirectToADifferentSchemeDropsCredentials::<Mock>();
+}
+
+#[test]
+fn testRedirectWithAuth() {
+    let _guard = set_up();
+    for (_, url, redirect_with_auth) in own::REDIRECT_WITH_AUTH_TESTS {
+        own::testRedirectWithAuth::<Mock>(url, redirect_with_auth);
+    }
+}
+
+#[test]
+fn testRedirectWithHostHeader() {
+    let _guard = set_up();
+    for (_, url, redirect_with_auth, expected_host) in own::REDIRECT_WITH_HOST_HEADER_TESTS {
+        own::testRedirectWithHostHeader::<Mock>(url, redirect_with_auth, expected_host);
+    }
+}
+
+#[test]
+fn testPostToGetRedirect() {
+    let _guard = set_up();
+    for status in [301, 302, 303] {
+        own::testPostToGetRedirect::<Mock>(status);
+    }
+}
+
+#[test]
+fn testToStream() {
+    let _guard = set_up();
+    own::testToStream::<Mock>();
+}
+
+#[test]
+fn testStreamCopyToStream() {
+    let _guard = set_up();
+    own::testStreamCopyToStream::<Mock>();
+}
+
+#[test]
+fn testToStream404() {
+    let _guard = set_up();
+    own::testToStream404::<Mock>();
+}
+
+#[test]
+fn testNonBlockingStream() {
+    let _guard = set_up();
+    own::testNonBlockingStream::<Mock>();
+}
+
+#[test]
+fn testSeekAsyncStream() {
+    let _guard = set_up();
+    own::testSeekAsyncStream::<Mock>();
+}
+
+#[test]
+fn testResponseStreamRewind() {
+    let _guard = set_up();
+    own::testResponseStreamRewind::<Mock>();
+}
+
+#[test]
+fn testStreamWrapperStreamRewind() {
+    let _guard = set_up();
+    own::testStreamWrapperStreamRewind::<Mock>();
+}
+
+#[test]
+fn testStreamWrapperWithClientStreamRewind() {
+    let _guard = set_up();
+    own::testStreamWrapperWithClientStreamRewind::<Mock>();
 }

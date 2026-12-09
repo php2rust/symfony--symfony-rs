@@ -616,125 +616,125 @@ Tests/Internal/DechunkerTest.php	DechunkerTest::testTruncatedData	ported	crates/
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorDoesNotThrowException	pending	
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorThrowsException	pending	
 Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testSuccessfulPing	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::test304	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testAcceptHeader	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testAddToStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testAutoEncodingRequest	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testBadRequestBody	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testBaseUri	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPort	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPortV6	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testBufferSink	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testCancel	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testCancelInStream	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::test304	ported	crates/http-client/tests/mock_http_client_test.rs::test304
+Tests/MockHttpClientTest.php	MockHttpClientTest::testAcceptHeader	ported	crates/http-client/tests/mock_http_client_test.rs::testAcceptHeader
+Tests/MockHttpClientTest.php	MockHttpClientTest::testAddToStream	ported	crates/http-client/tests/mock_http_client_test.rs::testAddToStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testAutoEncodingRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testAutoEncodingRequest
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBadRequestBody	ported	crates/http-client/tests/mock_http_client_test.rs::testBadRequestBody
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBaseUri	ported	crates/http-client/tests/mock_http_client_test.rs::testBaseUri
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPort	ported	crates/http-client/tests/mock_http_client_test.rs::testBindToPort
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPortV6	ported	crates/http-client/tests/mock_http_client_test.rs::testBindToPortV6
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBufferSink	ported	crates/http-client/tests/mock_http_client_test.rs::testBufferSink
+Tests/MockHttpClientTest.php	MockHttpClientTest::testCancel	ported	crates/http-client/tests/mock_http_client_test.rs::testCancel
+Tests/MockHttpClientTest.php	MockHttpClientTest::testCancelInStream	ported	crates/http-client/tests/mock_http_client_test.rs::testCancelInStream
 Tests/MockHttpClientTest.php	MockHttpClientTest::testCancelingMockResponseExecutesOnProgressWithUpdatedInfo	ported	crates/http-client/tests/mock_http_client_test.rs::testCancelingMockResponseExecutesOnProgressWithUpdatedInfo
 Tests/MockHttpClientTest.php	MockHttpClientTest::testChangeResponseFactory	ported	crates/http-client/tests/mock_http_client_test.rs::testChangeResponseFactory
-Tests/MockHttpClientTest.php	MockHttpClientTest::testChunkedEncoding	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testClientError	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testCompleteTypeError	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testConditionalBuffering	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDebugInfoOnDestruct	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDefaultContentType	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDestruct	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDnsError	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDnsFailure	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testChunkedEncoding	n/a: upstream skips it: MockHttpClient doesn't dechunk	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testClientError	ported	crates/http-client/tests/mock_http_client_test.rs::testClientError
+Tests/MockHttpClientTest.php	MockHttpClientTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time (inherited from HttpClientTestCase)	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testConditionalBuffering	ported	crates/http-client/tests/mock_http_client_test.rs::testConditionalBuffering
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/mock_http_client_test.rs::testDebugInfoOnDestruct
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDefaultContentType	ported	crates/http-client/tests/mock_http_client_test.rs::testDefaultContentType
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDestruct	n/a: upstream skips it: MockHttpClient doesn't timeout on destruct	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDnsError	ported	crates/http-client/tests/mock_http_client_test.rs::testDnsError
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDnsFailure	n/a: upstream skips it: MockHttpClient doesn't use a DNS	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	n/a: upstream skips it for MockHttpClient (Not supported)	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	n/a: upstream skips it for MockHttpClient (Not supported)	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testEmptyPut	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/mock_http_client_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
+Tests/MockHttpClientTest.php	MockHttpClientTest::testEmptyPut	ported	crates/http-client/tests/mock_http_client_test.rs::testEmptyPut
 Tests/MockHttpClientTest.php	MockHttpClientTest::testEmptyResponseFactory	ported	crates/http-client/tests/mock_http_client_test.rs::testEmptyResponseFactory
 Tests/MockHttpClientTest.php	MockHttpClientTest::testExceptionDirectlyInBody	ported	crates/http-client/tests/mock_http_client_test.rs::testExceptionDirectlyInBody
 Tests/MockHttpClientTest.php	MockHttpClientTest::testFixContentLength	ported	crates/http-client/tests/mock_http_client_test.rs::testFixContentLength
-Tests/MockHttpClientTest.php	MockHttpClientTest::testGetContentAfterDestruct	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testGetEncodedContentAfterDestruct	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testGetRequest	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testGzipBroken	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testHandleIsRemovedOnException	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testHeadRequest	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testHeadRequestWithClosureBody	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testGetContentAfterDestruct	ported	crates/http-client/tests/mock_http_client_test.rs::testGetContentAfterDestruct
+Tests/MockHttpClientTest.php	MockHttpClientTest::testGetEncodedContentAfterDestruct	ported	crates/http-client/tests/mock_http_client_test.rs::testGetEncodedContentAfterDestruct
+Tests/MockHttpClientTest.php	MockHttpClientTest::testGetRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testGetRequest
+Tests/MockHttpClientTest.php	MockHttpClientTest::testGzipBroken	n/a: upstream skips it: MockHttpClient doesn't unzip	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testHandleIsRemovedOnException	n/a: upstream skips it: MockHttpClient doesn't cache handles	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testHeadRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testHeadRequest
+Tests/MockHttpClientTest.php	MockHttpClientTest::testHeadRequestWithClosureBody	ported	crates/http-client/tests/mock_http_client_test.rs::testHeadRequestWithClosureBody
 Tests/MockHttpClientTest.php	MockHttpClientTest::testHttp2PushVulcain	n/a: upstream skips it: MockHttpClient doesn't support HTTP/2 PUSH	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: upstream skips it: MockHttpClient doesn't support HTTP/2 PUSH	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testHttpVersion	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testIPv6Resolve	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testIdnResolve	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testIgnoreErrors	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testInfoOnCanceledResponse	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testInformationalResponse	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testInformationalResponseStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testInlineAuth	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testInvalidRedirect	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testHttpVersion	ported	crates/http-client/tests/mock_http_client_test.rs::testHttpVersion
+Tests/MockHttpClientTest.php	MockHttpClientTest::testIPv6Resolve	ported	crates/http-client/tests/mock_http_client_test.rs::testIPv6Resolve
+Tests/MockHttpClientTest.php	MockHttpClientTest::testIdnResolve	ported	crates/http-client/tests/mock_http_client_test.rs::testIdnResolve
+Tests/MockHttpClientTest.php	MockHttpClientTest::testIgnoreErrors	ported	crates/http-client/tests/mock_http_client_test.rs::testIgnoreErrors
+Tests/MockHttpClientTest.php	MockHttpClientTest::testInfoOnCanceledResponse	ported	crates/http-client/tests/mock_http_client_test.rs::testInfoOnCanceledResponse
+Tests/MockHttpClientTest.php	MockHttpClientTest::testInformationalResponse	ported	crates/http-client/tests/mock_http_client_test.rs::testInformationalResponse
+Tests/MockHttpClientTest.php	MockHttpClientTest::testInformationalResponseStream	ported	crates/http-client/tests/mock_http_client_test.rs::testInformationalResponseStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testInlineAuth	ported	crates/http-client/tests/mock_http_client_test.rs::testInlineAuth
+Tests/MockHttpClientTest.php	MockHttpClientTest::testInvalidRedirect	ported	crates/http-client/tests/mock_http_client_test.rs::testInvalidRedirect
 Tests/MockHttpClientTest.php	MockHttpClientTest::testInvalidResponseFactory	ported	crates/http-client/tests/mock_http_client_test.rs::testInvalidResponseFactory
-Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxConnectDuration	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxConnectDurationInfo	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxDuration	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxRedirects	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxConnectDuration	n/a: upstream skips it: Real transport required	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxConnectDurationInfo	ported	crates/http-client/tests/mock_http_client_test.rs::testMaxConnectDurationInfo
+Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxDuration	ported	crates/http-client/tests/mock_http_client_test.rs::testMaxDuration
+Tests/MockHttpClientTest.php	MockHttpClientTest::testMaxRedirects	ported	crates/http-client/tests/mock_http_client_test.rs::testMaxRedirects
 Tests/MockHttpClientTest.php	MockHttpClientTest::testMergeDefaultOptions	ported	crates/http-client/tests/mock_http_client_test.rs::testMergeDefaultOptions
-Tests/MockHttpClientTest.php	MockHttpClientTest::testMisspelledScheme	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testMisspelledScheme	ported	crates/http-client/tests/mock_http_client_test.rs::testMisspelledScheme
 Tests/MockHttpClientTest.php	MockHttpClientTest::testMockStartTimeInfo	ported	crates/http-client/tests/mock_http_client_test.rs::testMockStartTimeInfo
 Tests/MockHttpClientTest.php	MockHttpClientTest::testMocking	ported	crates/http-client/tests/mock_http_client_test.rs::testMocking
 Tests/MockHttpClientTest.php	MockHttpClientTest::testMoreRequestsThanResponseFactoryResponses	ported	crates/http-client/tests/mock_http_client_test.rs::testMoreRequestsThanResponseFactoryResponses
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNegativeTimeout	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork302	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork304	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolve	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoProxy	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNoRedirectWithInvalidLocation	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNonBlockingStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNonBufferedGetRequest	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNotATimeout	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testNullBody	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgress	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgressCancel	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgressError	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPause	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPauseDuringBody	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPauseReplace	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPostArray	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPostCallback	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPostJson	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPostResource	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testPostToGetRedirect	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testProxy	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testQuery	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirect307	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectAfterPost	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectWithAuth	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectWithHostHeader	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirects	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testReentrantBufferCallback	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testRelativeRedirects	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNegativeTimeout	ported	crates/http-client/tests/mock_http_client_test.rs::testNegativeTimeout
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork302	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork302
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork304	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork304
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkWithResolve
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkWithResolveAndRedirect
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoProxy	ported	crates/http-client/tests/mock_http_client_test.rs::testNoProxy
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/mock_http_client_test.rs::testNoRedirectWithInvalidLocation
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNonBlockingStream	ported	crates/http-client/tests/mock_http_client_test.rs::testNonBlockingStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNonBufferedGetRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testNonBufferedGetRequest
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNotATimeout	ported	crates/http-client/tests/mock_http_client_test.rs::testNotATimeout
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNullBody	ported	crates/http-client/tests/mock_http_client_test.rs::testNullBody
+Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgress	ported	crates/http-client/tests/mock_http_client_test.rs::testOnProgress
+Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgressCancel	ported	crates/http-client/tests/mock_http_client_test.rs::testOnProgressCancel
+Tests/MockHttpClientTest.php	MockHttpClientTest::testOnProgressError	ported	crates/http-client/tests/mock_http_client_test.rs::testOnProgressError
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPause	n/a: upstream skips it: MockHttpClient doesn't support pauses by default	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPauseDuringBody	n/a: upstream skips it: MockHttpClient doesn't support pauses by default	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPauseReplace	n/a: upstream skips it: MockHttpClient doesn't support pauses by default	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPostArray	ported	crates/http-client/tests/mock_http_client_test.rs::testPostArray
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPostCallback	ported	crates/http-client/tests/mock_http_client_test.rs::testPostCallback
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPostJson	ported	crates/http-client/tests/mock_http_client_test.rs::testPostJson
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPostResource	ported	crates/http-client/tests/mock_http_client_test.rs::testPostResource
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/mock_http_client_test.rs::testPostToGetRedirect
+Tests/MockHttpClientTest.php	MockHttpClientTest::testProxy	ported	crates/http-client/tests/mock_http_client_test.rs::testProxy
+Tests/MockHttpClientTest.php	MockHttpClientTest::testQuery	ported	crates/http-client/tests/mock_http_client_test.rs::testQuery
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirect307	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirect307
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectAfterPost	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirectAfterPost
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirectToADifferentSchemeDropsCredentials
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectWithAuth	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirectWithAuth
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirectWithHostHeader	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirectWithHostHeader
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRedirects	ported	crates/http-client/tests/mock_http_client_test.rs::testRedirects
+Tests/MockHttpClientTest.php	MockHttpClientTest::testReentrantBufferCallback	ported	crates/http-client/tests/mock_http_client_test.rs::testReentrantBufferCallback
+Tests/MockHttpClientTest.php	MockHttpClientTest::testRelativeRedirects	ported	crates/http-client/tests/mock_http_client_test.rs::testRelativeRedirects
 Tests/MockHttpClientTest.php	MockHttpClientTest::testResetsRequestCount	ported	crates/http-client/tests/mock_http_client_test.rs::testResetsRequestCount
-Tests/MockHttpClientTest.php	MockHttpClientTest::testResolve	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testResponseCanBeProcessedAfterClientReset	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testResponseStreamRewind	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testSeekAsyncStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamCopyToStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamWrapperStreamRewind	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamWrapperWithClientStreamRewind	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamYieldsAllResponses	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testResolve	ported	crates/http-client/tests/mock_http_client_test.rs::testResolve
+Tests/MockHttpClientTest.php	MockHttpClientTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/mock_http_client_test.rs::testResponseCanBeProcessedAfterClientReset
+Tests/MockHttpClientTest.php	MockHttpClientTest::testResponseStreamRewind	ported	crates/http-client/tests/mock_http_client_test.rs::testResponseStreamRewind
+Tests/MockHttpClientTest.php	MockHttpClientTest::testSeekAsyncStream	ported	crates/http-client/tests/mock_http_client_test.rs::testSeekAsyncStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testStream	ported	crates/http-client/tests/mock_http_client_test.rs::testStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamCopyToStream	ported	crates/http-client/tests/mock_http_client_test.rs::testStreamCopyToStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/mock_http_client_test.rs::testStreamWrapperStreamRewind
+Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamWrapperWithClientStreamRewind	ported	crates/http-client/tests/mock_http_client_test.rs::testStreamWrapperWithClientStreamRewind
+Tests/MockHttpClientTest.php	MockHttpClientTest::testStreamYieldsAllResponses	ported	crates/http-client/tests/mock_http_client_test.rs::testStreamYieldsAllResponses
 Tests/MockHttpClientTest.php	MockHttpClientTest::testStringableBodyParam	ported	crates/http-client/tests/mock_http_client_test.rs::testStringableBodyParam
 Tests/MockHttpClientTest.php	MockHttpClientTest::testThrowExceptionInBodyGenerator	ported	crates/http-client/tests/mock_http_client_test.rs::testThrowExceptionInBodyGenerator
-Tests/MockHttpClientTest.php	MockHttpClientTest::testThrowingBufferCallback	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutIsNotAFatalError	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnAccess	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnDestruct	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnInitialize	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutWithActiveConcurrentStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream404	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testThrowingBufferCallback	ported	crates/http-client/tests/mock_http_client_test.rs::testThrowingBufferCallback
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutIsNotAFatalError	ported	crates/http-client/tests/mock_http_client_test.rs::testTimeoutIsNotAFatalError
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnAccess	ported	crates/http-client/tests/mock_http_client_test.rs::testTimeoutOnAccess
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnDestruct	n/a: upstream skips it: Real transport required	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnInitialize	n/a: upstream skips it: Real transport required	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/mock_http_client_test.rs::testTimeoutOnStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutWithActiveConcurrentStream	n/a: upstream skips it: Real transport required	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream	ported	crates/http-client/tests/mock_http_client_test.rs::testToStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream404	ported	crates/http-client/tests/mock_http_client_test.rs::testToStream404
 Tests/MockHttpClientTest.php	MockHttpClientTest::testTransportExceptionThrowsIfPerformedMoreRequestsThanConfigured	ported	crates/http-client/tests/mock_http_client_test.rs::testTransportExceptionThrowsIfPerformedMoreRequestsThanConfigured
-Tests/MockHttpClientTest.php	MockHttpClientTest::testUncheckedTimeoutThrows	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testUncheckedTimeoutThrows	ported	crates/http-client/tests/mock_http_client_test.rs::testUncheckedTimeoutThrows
 Tests/MockHttpClientTest.php	MockHttpClientTest::testUnixSocket	n/a: upstream skips it: MockHttpClient doesn't support binding to unix sockets	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testUnsupportedOption	pending	
-Tests/MockHttpClientTest.php	MockHttpClientTest::testUserlandEncodingRequest	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testUnsupportedOption	n/a: upstream skips it: MockHttpClient accepts any options by default	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testUserlandEncodingRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testUserlandEncodingRequest
 Tests/MockHttpClientTest.php	MockHttpClientTest::testValidResponseFactory	ported	crates/http-client/tests/mock_http_client_test.rs::testValidResponseFactory
-Tests/MockHttpClientTest.php	MockHttpClientTest::testWithOptions	pending	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testWithOptions	ported	crates/http-client/tests/mock_http_client_test.rs::testWithOptions
 Tests/MockHttpClientTest.php	MockHttpClientTest::testZeroStatusCode	ported	crates/http-client/tests/mock_http_client_test.rs::testZeroStatusCode
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::test304	ported	crates/http-client/tests/native_http_client_test.rs::test304
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAcceptHeader	ported	crates/http-client/tests/native_http_client_test.rs::testAcceptHeader
