@@ -319,13 +319,13 @@ Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDa
 Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDateTimes	pending	
 Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testNullIsValid	pending	
 Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testValidDateTimes	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testExpectsStringCompatibleType	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDateNamed	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDates	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testNullIsValid	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDates	pending	
-Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDatesWithNewLine	pending	
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/date_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/date_validator_test.rs::testExpectsStringCompatibleType
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDateNamed	ported	crates/validator/tests/constraints/date_validator_test.rs::testInvalidDateNamed
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDates	ported	crates/validator/tests/constraints/date_validator_test.rs::testInvalidDates
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/date_validator_test.rs::testNullIsValid
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDates	ported	crates/validator/tests/constraints/date_validator_test.rs::testValidDates
+Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDatesWithNewLine	ported	crates/validator/tests/constraints/date_validator_test.rs::testValidDatesWithNewLine
 Tests/Constraints/DisableAutoMappingTest.php	DisableAutoMappingTest::testDisableAutoMappingAttribute	pending	
 Tests/Constraints/DivisibleByTest.php	DivisibleByTest::testAttributes	pending	
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -641,8 +641,8 @@ Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testNullIsValid	porte
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testRequireHyphenIssns	ported	crates/validator/tests/constraints/issn_validator_test.rs::testRequireHyphenIssns
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testValidIssn	ported	crates/validator/tests/constraints/issn_validator_test.rs::testValidIssn
 Tests/Constraints/JsonTest.php	JsonTest::testAttributes	pending	
-Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testInvalidValues	pending	
-Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testJsonIsValid	pending	
+Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/json_validator_test.rs::testInvalidValues
+Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testJsonIsValid	ported	crates/validator/tests/constraints/json_validator_test.rs::testJsonIsValid
 Tests/Constraints/LanguageTest.php	LanguageTest::testAttributes	pending	
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testEmptyStringIsValid	pending	
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testExpectsStringCompatibleType	pending	
@@ -917,16 +917,16 @@ Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testN
 Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testStopsAtFirstConstraintWithViolations	pending	
 Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testWalkThroughConstraints	pending	
 Tests/Constraints/TimeTest.php	TimeTest::testAttributes	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testDefaultWithSeconds	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testExpectsStringCompatibleType	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testInvalidTimes	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testInvalidTimesWithoutSeconds	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testNullIsValid	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimes	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithNewLine	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSeconds	pending	
-Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSecondsWithNewLine	pending	
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testDefaultWithSeconds	ported	crates/validator/tests/constraints/time_validator_test.rs::testDefaultWithSeconds
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/time_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/time_validator_test.rs::testExpectsStringCompatibleType
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testInvalidTimes	ported	crates/validator/tests/constraints/time_validator_test.rs::testInvalidTimes
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testInvalidTimesWithoutSeconds	ported	crates/validator/tests/constraints/time_validator_test.rs::testInvalidTimesWithoutSeconds
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/time_validator_test.rs::testNullIsValid
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimes	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimes
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithNewLine	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithNewLine
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSeconds	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithoutSeconds
+Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSecondsWithNewLine	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithoutSecondsWithNewLine
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testAttributes	pending	
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testExceptionForGroupedTimezonesByCountryWithWrongZone	pending	
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testExceptionForGroupedTimezonesByCountryWithoutZone	pending	
@@ -970,26 +970,26 @@ Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlid	ported	
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlidAsBase58	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testValidUlidAsBase58
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlidAsRfc4122	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testValidUlidAsRfc4122
 Tests/Constraints/UniqueTest.php	UniqueTest::testAttributes	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testArrayOfObjectsUnique	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldNamesMustBeString	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldsAreOptional	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPath	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPathWithIteratorAggregate	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPathWithNonList	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsInvalidCaseInsensitiveComparison	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsInvalidNonStrictComparison	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsNonUniqueObjects	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsUniqueConstraintCompatibleType	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsUniqueObjects	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsValidCaseInsensitiveComparison	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsValidNonStrictComparison	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidCollectionValues	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidValueNamed	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidValues	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidCollectionValues	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidValues	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstError	pending	
-Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstErrorWithErrorPath	pending	
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testArrayOfObjectsUnique	ported	crates/validator/tests/constraints/unique_validator_test.rs::testArrayOfObjectsUnique
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldNamesMustBeString	ported	crates/validator/tests/constraints/unique_validator_test.rs::testCollectionFieldNamesMustBeString
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldsAreOptional	ported	crates/validator/tests/constraints/unique_validator_test.rs::testCollectionFieldsAreOptional
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPath	ported	crates/validator/tests/constraints/unique_validator_test.rs::testErrorPath
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPathWithIteratorAggregate	ported	crates/validator/tests/constraints/unique_validator_test.rs::testErrorPathWithIteratorAggregate
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testErrorPathWithNonList	ported	crates/validator/tests/constraints/unique_validator_test.rs::testErrorPathWithNonList
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsInvalidCaseInsensitiveComparison	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsInvalidCaseInsensitiveComparison
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsInvalidNonStrictComparison	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsInvalidNonStrictComparison
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsNonUniqueObjects	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsNonUniqueObjects
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsUniqueConstraintCompatibleType	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsUniqueConstraintCompatibleType
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsUniqueObjects	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsUniqueObjects
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsValidCaseInsensitiveComparison	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsValidCaseInsensitiveComparison
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testExpectsValidNonStrictComparison	ported	crates/validator/tests/constraints/unique_validator_test.rs::testExpectsValidNonStrictComparison
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidCollectionValues	ported	crates/validator/tests/constraints/unique_validator_test.rs::testInvalidCollectionValues
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidValueNamed	ported	crates/validator/tests/constraints/unique_validator_test.rs::testInvalidValueNamed
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/unique_validator_test.rs::testInvalidValues
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidCollectionValues	ported	crates/validator/tests/constraints/unique_validator_test.rs::testValidCollectionValues
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidValues	ported	crates/validator/tests/constraints/unique_validator_test.rs::testValidValues
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstError	ported	crates/validator/tests/constraints/unique_validator_test.rs::testWithoutStopOnFirstError
+Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstErrorWithErrorPath	ported	crates/validator/tests/constraints/unique_validator_test.rs::testWithoutStopOnFirstErrorWithErrorPath
 Tests/Constraints/UrlTest.php	UrlTest::testAttributes	pending	
 Tests/Constraints/UrlTest.php	UrlTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/url_test.rs::testNormalizerCanBeSet
 Tests/Constraints/UrlTest.php	UrlTest::testProtocolsAsString	ported	crates/validator/tests/constraints/url_test.rs::testProtocolsAsString
@@ -1058,22 +1058,22 @@ Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideoWithF
 Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooBig	pending	
 Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooSmall	pending	
 Tests/Constraints/WeekTest.php	WeekTest::testAttributes	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testConstructor	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testMaxIsBadlyFormatted	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testMinAndMaxWeeksAreTheSame	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testMinIsBadlyFormatted	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testMinWeekIsAfterMaxWeek	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testMinYearIsAfterMaxYear	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testWithoutArgument	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testBounds	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testInvalidValues	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testNonStringValues	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testNullIsValid	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooHigh	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooLow	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWeekIsValidWeekNumber	pending	
-Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWithNewLine	pending	
+Tests/Constraints/WeekTest.php	WeekTest::testConstructor	ported	crates/validator/tests/constraints/week_test.rs::testConstructor
+Tests/Constraints/WeekTest.php	WeekTest::testMaxIsBadlyFormatted	ported	crates/validator/tests/constraints/week_test.rs::testMaxIsBadlyFormatted
+Tests/Constraints/WeekTest.php	WeekTest::testMinAndMaxWeeksAreTheSame	ported	crates/validator/tests/constraints/week_test.rs::testMinAndMaxWeeksAreTheSame
+Tests/Constraints/WeekTest.php	WeekTest::testMinIsBadlyFormatted	ported	crates/validator/tests/constraints/week_test.rs::testMinIsBadlyFormatted
+Tests/Constraints/WeekTest.php	WeekTest::testMinWeekIsAfterMaxWeek	ported	crates/validator/tests/constraints/week_test.rs::testMinWeekIsAfterMaxWeek
+Tests/Constraints/WeekTest.php	WeekTest::testMinYearIsAfterMaxYear	ported	crates/validator/tests/constraints/week_test.rs::testMinYearIsAfterMaxYear
+Tests/Constraints/WeekTest.php	WeekTest::testWithoutArgument	ported	crates/validator/tests/constraints/week_test.rs::testWithoutArgument
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testBounds	ported	crates/validator/tests/constraints/week_validator_test.rs::testBounds
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/week_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/week_validator_test.rs::testInvalidValues
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testNonStringValues	ported	crates/validator/tests/constraints/week_validator_test.rs::testNonStringValues
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/week_validator_test.rs::testNullIsValid
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooHigh	ported	crates/validator/tests/constraints/week_validator_test.rs::testTooHigh
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooLow	ported	crates/validator/tests/constraints/week_validator_test.rs::testTooLow
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWeekIsValidWeekNumber	ported	crates/validator/tests/constraints/week_validator_test.rs::testWeekIsValidWeekNumber
+Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWithNewLine	ported	crates/validator/tests/constraints/week_validator_test.rs::testWithNewLine
 Tests/Constraints/WhenTest.php	WhenTest::testAttributes	pending	
 Tests/Constraints/WhenTest.php	WhenTest::testAttributesWithClosure	pending	
 Tests/Constraints/WhenTest.php	WhenTest::testMissingConstraints	pending	
