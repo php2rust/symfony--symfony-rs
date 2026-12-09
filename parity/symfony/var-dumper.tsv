@@ -2,7 +2,7 @@
 Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	pending	
 Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	pending	
 Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	pending	
-Tests/Caster/CasterTest.php	CasterTest::testFilter	pending	
+Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
 Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	pending	
 Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	pending	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	pending	
@@ -162,22 +162,22 @@ Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	pending
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	pending	
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	pending	
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	pending	
-Tests/Cloner/DataTest.php	DataTest::testArray	pending	
-Tests/Cloner/DataTest.php	DataTest::testBasicData	pending	
-Tests/Cloner/DataTest.php	DataTest::testHardRefs	pending	
-Tests/Cloner/DataTest.php	DataTest::testObject	pending	
-Tests/Cloner/DataTest.php	DataTest::testStub	pending	
+Tests/Cloner/DataTest.php	DataTest::testArray	ported	crates/var-dumper/tests/data_test.rs::testArray
+Tests/Cloner/DataTest.php	DataTest::testBasicData	ported	crates/var-dumper/tests/data_test.rs::testBasicData
+Tests/Cloner/DataTest.php	DataTest::testHardRefs	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Cloner/DataTest.php	DataTest::testObject	ported	crates/var-dumper/tests/data_test.rs::testObject
+Tests/Cloner/DataTest.php	DataTest::testStub	ported	crates/var-dumper/tests/data_test.rs::testStub
 Tests/Cloner/StubTest.php	StubTest::testUninitializedStubPropertiesAreLeftUninitialized	pending	
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullInTypedProperty	pending	
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullValue	pending	
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testAddCaster	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testCaster	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testJsonCast	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testLimits	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testMaxIntBoundary	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp74	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp81Enums	pending	
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testCaster	ported	crates/var-dumper/tests/var_cloner_test.rs::testCaster
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	ported	crates/var-dumper/tests/var_cloner_test.rs::testClone
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testJsonCast	n/a: var_dump() of an object (php-value refuses objects)	
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testLimits	ported	crates/var-dumper/tests/var_cloner_test.rs::testLimits
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testMaxIntBoundary	ported	crates/var-dumper/tests/var_cloner_test.rs::testMaxIntBoundary
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp74	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp81Enums	ported	crates/var-dumper/tests/var_cloner_test.rs::testPhp81Enums
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testDescribe	pending	
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesContextStrings	pending	
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheDumpedController	pending	

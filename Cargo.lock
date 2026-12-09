@@ -2093,6 +2093,7 @@ dependencies = [
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-routing",
+ "symfony-var-dumper",
  "tokio",
 ]
 
@@ -2257,6 +2258,14 @@ dependencies = [
 name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
+name = "symfony-var-dumper"
+version = "0.1.0"
+dependencies = [
+ "php2rust-test-support",
  "php2rust-value",
 ]
 

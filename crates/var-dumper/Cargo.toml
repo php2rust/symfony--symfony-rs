@@ -1,0 +1,22 @@
+[package]
+name = "symfony-var-dumper"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/var-dumper component: the VarCloner, its Data and Stub model, and the stub casters"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The values cloned, objects and their reflection.
+php-value = { workspace = true }
+
+[dev-dependencies]
+php2rust-test-support = { workspace = true }
+
+[lints]
+workspace = true
