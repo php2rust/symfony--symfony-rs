@@ -14,4 +14,5 @@ mod constraints;
 mod fixtures;
 mod mapping;
 mod util;
+mod validator;
 mod violation;
