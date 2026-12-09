@@ -1,0 +1,208 @@
+//! Upstream's test fixtures as Rust constraints and objects.
+//!
+//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php
+
+use php_value::{PhpArray, Value};
+use symfony_validator::ConstraintRef;
+use symfony_validator::constraint::{ConstraintBase, Target, Targets};
+
+/// `ConstraintA`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstraintA {
+    pub base: ConstraintBase,
+    pub property1: Value,
+    pub property2: Value,
+}
+
+impl ConstraintA {
+    pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA";
+
+    pub fn new(property1: Value, property2: Value, groups: Option<Vec<String>>) -> Self {
+        Self {
+            base: ConstraintBase::new(groups, Value::Null),
+            property1,
+            property2,
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties.insert("property1", self.property1.clone());
+        properties.insert("property2", self.property2.clone());
+        properties
+    }
+}
+
+symfony_validator::constraint!(ConstraintA {
+    fn get_targets(&self) -> Targets {
+        Targets::List(vec![Target::Property, Target::Class])
+    }
+});
+
+/// `ClassConstraint`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassConstraint {
+    pub base: ConstraintBase,
+}
+
+impl ClassConstraint {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Validator\\Tests\\Fixtures\\ClassConstraint";
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+symfony_validator::constraint!(ClassConstraint {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Class)
+    }
+});
+
+/// `ConstraintB`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ConstraintB {
+    pub base: ConstraintBase,
+}
+
+impl ConstraintB {
+    pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintB";
+
+    /// `new ConstraintB(null, $groups)`.
+    pub fn new(groups: Option<Vec<String>>) -> Self {
+        Self {
+            base: ConstraintBase::new(groups, Value::Null),
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+symfony_validator::constraint!(ConstraintB {
+    fn get_targets(&self) -> Targets {
+        Targets::List(vec![Target::Property, Target::Class])
+    }
+});
+
+/// `PropertyConstraint`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct PropertyConstraint {
+    pub base: ConstraintBase,
+}
+
+impl PropertyConstraint {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyConstraint";
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+symfony_validator::constraint!(PropertyConstraint {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Property)
+    }
+});
+
+/// A `Composite` whose option `nested` holds the constraints, with the
+/// targets given (`ClassCompositeConstraint` of `ClassMetadataTest`,
+/// `PropertyCompositeConstraint` of `MemberMetadataTest`).
+#[derive(Debug, Clone)]
+pub struct NestedComposite {
+    pub base: ConstraintBase,
+    pub nested: Vec<ConstraintRef>,
+    pub class: &'static str,
+    pub targets: Target,
+}
+
+impl PartialEq for NestedComposite {
+    fn eq(&self, other: &Self) -> bool {
+        self.base == other.base
+            && self.class == other.class
+            && symfony_validator::constraint::constraints_eq(&self.nested, &other.nested)
+    }
+}
+
+impl NestedComposite {
+    pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Constraints\\Composite";
+
+    /// `new ClassCompositeConstraint($nested)`.
+    pub fn class_composite(nested: Vec<ConstraintRef>) -> Self {
+        Self {
+            base: ConstraintBase::new(None, Value::Null),
+            nested,
+            class: "Symfony\\Component\\Validator\\Tests\\Mapping\\ClassCompositeConstraint",
+            targets: Target::Class,
+        }
+    }
+
+    /// `new PropertyCompositeConstraint($nested)`.
+    pub fn property_composite(nested: Vec<ConstraintRef>) -> Self {
+        Self {
+            base: ConstraintBase::new(None, Value::Null),
+            nested,
+            class: "Symfony\\Component\\Validator\\Tests\\Mapping\\PropertyCompositeConstraint",
+            targets: Target::Property,
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+impl php_value::PhpObject for NestedComposite {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.php_properties()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        symfony_validator::constraint::is_constraint_class(class)
+            || class.trim_start_matches('\\') == Self::CLASS
+    }
+}
+
+impl symfony_validator::Constraint for NestedComposite {
+    fn base(&self) -> &ConstraintBase {
+        &self.base
+    }
+
+    fn get_targets(&self) -> Targets {
+        Targets::One(self.targets)
+    }
+
+    fn nested_constraints(&self) -> Vec<ConstraintRef> {
+        self.nested.clone()
+    }
+
+    fn is_composite(&self) -> bool {
+        true
+    }
+
+    fn constraint_eq(&self, other: &dyn symfony_validator::Constraint) -> bool {
+        other
+            .downcast_ref::<Self>()
+            .is_some_and(|other| self == other)
+    }
+
+    fn clone_constraint(&self) -> ConstraintRef {
+        std::sync::Arc::new(self.clone())
+    }
+}
