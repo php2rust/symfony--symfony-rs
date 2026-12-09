@@ -1919,6 +1919,8 @@ crates/validator/src/constraints/all.rs	symfony/validator	Constraints/All.php	02
 crates/validator/src/constraints/all.rs	symfony/validator	Constraints/AllValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/auto_mapping.rs	symfony/validator	Constraints/DisableAutoMapping.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/auto_mapping.rs	symfony/validator	Constraints/EnableAutoMapping.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/bic.rs	symfony/validator	Constraints/Bic.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/bic.rs	symfony/validator	Constraints/BicValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/blank.rs	symfony/validator	Constraints/Blank.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/blank.rs	symfony/validator	Constraints/BlankValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/callback.rs	symfony/validator	Constraints/Callback.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2089,6 +2091,7 @@ crates/validator/tests/constraints/abstract_comparison_validator_test_case.rs	sy
 crates/validator/tests/constraints/abstract_comparison_validator_test_case.rs	symfony/validator	Tests/IcuCompatibilityTrait.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/all_test.rs	symfony/validator	Tests/Constraints/AllTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/all_validator_test.rs	symfony/validator	Tests/Constraints/AllValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/bic_validator_test.rs	symfony/validator	Tests/Constraints/BicValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/blank_validator_test.rs	symfony/validator	Tests/Constraints/BlankValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/callback_validator_test.rs	symfony/validator	Tests/Constraints/CallbackValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/card_scheme_test.rs	symfony/validator	Tests/Constraints/CardSchemeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b

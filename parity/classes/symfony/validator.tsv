@@ -17,8 +17,8 @@ Constraints/All.php	All	20	ported	crates/validator/src/constraints/all.rs
 Constraints/AllValidator.php	AllValidator	25	ported	crates/validator/src/constraints/all.rs
 Constraints/AtLeastOneOf.php	AtLeastOneOf	30	pending	
 Constraints/AtLeastOneOfValidator.php	AtLeastOneOfValidator	44	pending	
-Constraints/Bic.php	Bic	65	pending	
-Constraints/BicValidator.php	BicValidator	120	pending	
+Constraints/Bic.php	Bic	65	ported	crates/validator/src/constraints/bic.rs
+Constraints/BicValidator.php	BicValidator	120	ported	crates/validator/src/constraints/bic.rs
 Constraints/Blank.php	Blank	20	ported	crates/validator/src/constraints/blank.rs
 Constraints/BlankValidator.php	BlankValidator	19	ported	crates/validator/src/constraints/blank.rs
 Constraints/Callback.php	Callback	16	ported	crates/validator/src/constraints/callback.rs

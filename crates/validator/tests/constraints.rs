@@ -5,6 +5,7 @@
 mod abstract_comparison_validator_test_case;
 mod all_test;
 mod all_validator_test;
+mod bic_validator_test;
 mod blank_validator_test;
 mod callback_validator_test;
 mod card_scheme_test;

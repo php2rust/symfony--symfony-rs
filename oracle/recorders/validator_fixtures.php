@@ -51,6 +51,7 @@ foreach ($paths as $path) {
 // the test case's parent (PHPUnit) is not installed here.
 $testFileClasses = [
     'Constraints/AbstractComparisonValidatorTestCase.php' => ['ComparisonTest_Class'],
+    'Constraints/BicValidatorTest.php' => ['BicComparisonTestClass', 'BicDummy'],
     'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
 ];
 $declaredIn = [];
