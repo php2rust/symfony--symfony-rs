@@ -28,6 +28,8 @@ php-date = { workspace = true }
 symfony-clock = { path = "../clock" }
 # minPropertyPath / maxPropertyPath and propertyPath options.
 symfony-property-access = { path = "../property-access" }
+# preg_match() for Regex.
+php-pcre = { workspace = true }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

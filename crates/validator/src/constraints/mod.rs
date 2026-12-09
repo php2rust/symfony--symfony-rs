@@ -10,10 +10,13 @@ pub mod auto_mapping;
 pub mod blank;
 pub mod callback;
 pub mod cascade;
+pub mod choice;
 pub mod collection;
 pub mod comparisons;
 pub mod composite;
+pub mod count;
 pub mod divisible_by;
+pub mod email;
 pub mod existence;
 pub mod group_sequence;
 pub mod is_false;
@@ -23,7 +26,9 @@ pub mod length;
 pub mod not_blank;
 pub mod not_null;
 pub mod range;
+pub mod regex;
 pub mod traverse;
+pub mod type_constraint;
 pub mod valid;
 
 use std::sync::Arc;
@@ -48,8 +53,11 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "AllValidator" => Arc::new(all::AllValidator),
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
+        "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
+        "CountValidator" => Arc::new(count::CountValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
+        "EmailValidator" => Arc::new(email::EmailValidator::default()),
         "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
         "GreaterThanOrEqualValidator" => {
             Arc::new(comparisons::GreaterThanOrEqualValidator::default())
@@ -67,6 +75,8 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
+        "RegexValidator" => Arc::new(regex::RegexValidator),
+        "TypeValidator" => Arc::new(type_constraint::TypeValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
         _ => return None,
     };

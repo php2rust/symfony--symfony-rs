@@ -7,12 +7,18 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php_value::object::StdClass;
 use php_value::reflection::engine;
 use php_value::{Object, PhpArray, PhpString, Value};
 use symfony_validator::Error;
+use symfony_validator::constraints::Common;
+use symfony_validator::constraints::all::All;
 use symfony_validator::constraints::callback::{Callback, CallbackTarget};
 use symfony_validator::constraints::cascade::Cascade;
+use symfony_validator::constraints::composite::Nested;
+use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::traverse::Traverse;
+use symfony_validator::constraints::type_constraint::{Type, TypeNames};
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::exception::Class;
 use symfony_validator::groups::Groups;
@@ -561,4 +567,44 @@ fn call_initialized(entity: &Value) -> bool {
             .identical(&Value::Bool(true)),
         _ => false,
     }
+}
+
+#[test]
+fn testValidateTraverseNestedArrayByDefaultIfConstrainedWithoutCascading() -> TestResult {
+    let test = set_up();
+    let mut cascading_metadata = ClassMetadata::new(&fixture("CascadingEntity"));
+    cascading_metadata.add_property_constraint(
+        "children",
+        shared(All::new(
+            vec![Nested::Constraint(shared(Type::new(
+                Some(TypeNames::from(fixture("CascadedChild").as_str())),
+                None,
+                Common::default(),
+            )?))],
+            Common::default(),
+        )?),
+    )?;
+    let mut cascaded_metadata = ClassMetadata::new(&fixture("CascadedChild"));
+    cascaded_metadata
+        .add_property_constraint("name", shared(NotNull::new(None, Common::default())))?;
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(cascading_metadata));
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(cascaded_metadata));
+
+    let entity = cascading_entity().value(&[])?;
+    let children: PhpArray = (0_i64..)
+        .zip([
+            Value::new_object(StdClass::from_array(PhpArray::new())),
+            cascaded_child().value(&[])?,
+        ])
+        .collect();
+    set(&entity, "children", Value::Array(children));
+
+    let violations = test.validate(&entity, None, None)?;
+
+    assert_eq!(violations.count(), 1);
+    let constraint = violations.get(0)?.get_constraint();
+    assert!(constraint.is_some_and(|c| c.downcast_ref::<Type>().is_some()));
+    Ok(())
 }

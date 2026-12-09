@@ -28,8 +28,8 @@ Constraints/CardSchemeValidator.php	CardSchemeValidator	81	pending
 Constraints/Cascade.php	Cascade	16	ported	crates/validator/src/constraints/cascade.rs
 Constraints/Charset.php	Charset	22	pending	
 Constraints/CharsetValidator.php	CharsetValidator	27	pending	
-Constraints/Choice.php	Choice	58	pending	
-Constraints/ChoiceValidator.php	ChoiceValidator	77	pending	
+Constraints/Choice.php	Choice	58	ported	crates/validator/src/constraints/choice.rs
+Constraints/ChoiceValidator.php	ChoiceValidator	77	ported	crates/validator/src/constraints/choice.rs
 Constraints/Cidr.php	Cidr	72	pending	
 Constraints/CidrValidator.php	CidrValidator	56	pending	
 Constraints/Collection.php	Collection	46	ported	crates/validator/src/constraints/collection.rs
@@ -37,8 +37,8 @@ Constraints/CollectionValidator.php	CollectionValidator	52	ported	crates/validat
 Constraints/Composite.php	Composite	76	ported	crates/validator/src/constraints/composite.rs
 Constraints/Compound.php	Compound	60	pending	
 Constraints/CompoundValidator.php	CompoundValidator	16	pending	
-Constraints/Count.php	Count	51	pending	
-Constraints/CountValidator.php	CountValidator	54	pending	
+Constraints/Count.php	Count	51	ported	crates/validator/src/constraints/count.rs
+Constraints/CountValidator.php	CountValidator	54	ported	crates/validator/src/constraints/count.rs
 Constraints/Country.php	Country	32	pending	
 Constraints/CountryValidator.php	CountryValidator	28	pending	
 Constraints/CssColor.php	CssColor	60	pending	
@@ -52,8 +52,8 @@ Constraints/DateValidator.php	DateValidator	43	pending
 Constraints/DisableAutoMapping.php	DisableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/DivisibleBy.php	DivisibleBy	10	ported	crates/validator/src/constraints/divisible_by.rs
 Constraints/DivisibleByValidator.php	DivisibleByValidator	33	ported	crates/validator/src/constraints/divisible_by.rs
-Constraints/Email.php	Email	49	pending	
-Constraints/EmailValidator.php	EmailValidator	74	pending	
+Constraints/Email.php	Email	49	ported	crates/validator/src/constraints/email.rs
+Constraints/EmailValidator.php	EmailValidator	74	ported	crates/validator/src/constraints/email.rs
 Constraints/EnableAutoMapping.php	EnableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/EqualTo.php	EqualTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/EqualToValidator.php	EqualToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
@@ -130,8 +130,8 @@ Constraints/Positive.php	Positive	7	ported	crates/validator/src/constraints/comp
 Constraints/PositiveOrZero.php	PositiveOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Range.php	Range	73	ported	crates/validator/src/constraints/range.rs
 Constraints/RangeValidator.php	RangeValidator	141	ported	crates/validator/src/constraints/range.rs
-Constraints/Regex.php	Regex	58	pending	
-Constraints/RegexValidator.php	RegexValidator	32	pending	
+Constraints/Regex.php	Regex	58	ported	crates/validator/src/constraints/regex.rs
+Constraints/RegexValidator.php	RegexValidator	32	ported	crates/validator/src/constraints/regex.rs
 Constraints/Required.php	Required	4	ported	crates/validator/src/constraints/existence.rs
 Constraints/Sequentially.php	Sequentially	24	pending	
 Constraints/SequentiallyValidator.php	SequentiallyValidator	21	pending	
@@ -140,8 +140,8 @@ Constraints/TimeValidator.php	TimeValidator	40	pending
 Constraints/Timezone.php	Timezone	45	pending	
 Constraints/TimezoneValidator.php	TimezoneValidator	83	pending	
 Constraints/Traverse.php	Traverse	16	ported	crates/validator/src/constraints/traverse.rs
-Constraints/Type.php	Type	22	pending	
-Constraints/TypeValidator.php	TypeValidator	74	pending	
+Constraints/Type.php	Type	22	ported	crates/validator/src/constraints/type_constraint.rs
+Constraints/TypeValidator.php	TypeValidator	74	ported	crates/validator/src/constraints/type_constraint.rs
 Constraints/Ulid.php	Ulid	42	pending	
 Constraints/UlidValidator.php	UlidValidator	67	pending	
 Constraints/Unique.php	Unique	39	pending	
