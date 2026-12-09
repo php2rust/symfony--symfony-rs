@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php
+//! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php
 
 /// A console exception: its class and message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +16,9 @@ pub enum ConsoleError {
     Runtime(String),
     /// `LogicException` (extends `\LogicException`).
     Logic(String),
+    /// `MissingInputException` (extends `RuntimeException`): a question
+    /// got no input.
+    MissingInput(String),
     /// `CommandNotFoundException`, with the alternatives it suggests.
     CommandNotFound(String, Vec<String>),
     /// `NamespaceNotFoundException` (extends `CommandNotFoundException`).
@@ -37,6 +40,9 @@ impl ConsoleError {
             }
             Self::Runtime(_) => "Symfony\\Component\\Console\\Exception\\RuntimeException",
             Self::Logic(_) => "Symfony\\Component\\Console\\Exception\\LogicException",
+            Self::MissingInput(_) => {
+                "Symfony\\Component\\Console\\Exception\\MissingInputException"
+            }
             Self::CommandNotFound(..) => {
                 "Symfony\\Component\\Console\\Exception\\CommandNotFoundException"
             }
@@ -53,6 +59,7 @@ impl ConsoleError {
             | Self::InvalidOption(m)
             | Self::Runtime(m)
             | Self::Logic(m)
+            | Self::MissingInput(m)
             | Self::CommandNotFound(m, _)
             | Self::NamespaceNotFound(m, _)
             | Self::Other { message: m, .. } => m,
@@ -72,7 +79,7 @@ impl ConsoleError {
 
     /// `instanceof \RuntimeException`.
     pub fn is_runtime(&self) -> bool {
-        matches!(self, Self::Runtime(_))
+        matches!(self, Self::Runtime(_) | Self::MissingInput(_))
     }
 
     /// `instanceof CommandNotFoundException`: its alternatives.

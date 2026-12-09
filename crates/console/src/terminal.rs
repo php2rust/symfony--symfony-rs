@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\Console\Terminal.php: the color mode and the
-//! terminal's size.
+//! terminal's size, and whether `stty` is available.
 //!
 //! As symfony-demo-rs's console does, this behaves as Symfony does on
 //! Linux on every system: without `COLUMNS` / `LINES`, the size comes from
@@ -20,6 +20,8 @@ thread_local! {
     static COLOR_MODE: Cell<Option<AnsiColorMode>> = const { Cell::new(None) };
     /// `self::$width`, `self::$height`; the outer `Option` is "not yet read".
     static DIMENSIONS: Cell<Option<(Option<i64>, Option<i64>)>> = const { Cell::new(None) };
+    /// `self::$stty`.
+    static STTY: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -51,6 +53,18 @@ impl Terminal {
 
     pub fn set_color_mode(mode: Option<AnsiColorMode>) {
         COLOR_MODE.set(mode);
+    }
+
+    /// `hasSttyAvailable()`: whether `stty` prints the terminal's settings
+    /// (it does only when standard input is a terminal).
+    pub fn has_stty_available() -> bool {
+        if let Some(stty) = STTY.get() {
+            return stty;
+        }
+        // (bool) @shell_exec('stty 2> /dev/null')
+        let stty = shell_exec("stty 2> /dev/null").is_some_and(|out| out != "0");
+        STTY.set(Some(stty));
+        stty
     }
 
     #[expect(
@@ -90,6 +104,22 @@ fn dimensions() -> (Option<i64>, Option<i64>) {
     let dimensions = stty_columns().map_or((None, None), |s| parse_stty(&s));
     DIMENSIONS.set(Some(dimensions));
     dimensions
+}
+
+/// `shell_exec($command)`: the command's standard output, `None` when it
+/// printed nothing or could not run (PHP's `null` and `false`). Standard
+/// input and error are the process's own, as with PHP's `popen()`.
+pub(crate) fn shell_exec(command: &str) -> Option<String> {
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg(command)
+        .stdin(Stdio::inherit())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .output()
+        .ok()?;
+    let out = String::from_utf8_lossy(&output.stdout).into_owned();
+    (!out.is_empty()).then_some(out)
 }
 
 /// `readFromProcess(['stty', '-a'])`: stdout, with stdin inherited.

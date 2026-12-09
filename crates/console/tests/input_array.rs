@@ -290,7 +290,7 @@ fn testValidate() -> R {
 
 #[test]
 fn testSetGetInteractive() -> R {
-    let mut input = Input::array(PhpArray::new(), None)?;
+    let input = Input::array(PhpArray::new(), None)?;
     assert!(input.is_interactive());
     input.set_interactive(false);
     assert!(!input.is_interactive());

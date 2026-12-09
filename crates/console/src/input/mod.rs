@@ -14,6 +14,7 @@ pub mod input;
 pub mod input_argument;
 pub mod input_definition;
 pub mod input_option;
+pub mod input_stream;
 pub mod string_input;
 
 /// A closure giving suggested values; it must return an array.
