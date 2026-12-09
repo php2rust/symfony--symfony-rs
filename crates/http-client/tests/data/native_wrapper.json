@@ -3170,14 +3170,6 @@
                     0,
                     6,
                     6
-                ],
-                [
-                    8,
-                    0,
-                    null,
-                    0,
-                    6,
-                    6
                 ]
             ]
         },
@@ -3647,7 +3639,7 @@
         },
         {
             "name": "refused",
-            "path": "http://127.0.0.1:8059/",
+            "path": "http://127.0.0.1:8061/",
             "context": {
                 "protocol_version": "1.1",
                 "method": "GET",
@@ -3667,7 +3659,7 @@
             "opened": false,
             "warning": [
                 2,
-                "fopen(http://127.0.0.1:8059/): Failed to open stream: Connection refused"
+                "fopen(http://127.0.0.1:8061/): Failed to open stream: Connection refused"
             ],
             "wrapper_data": null,
             "meta": null,
