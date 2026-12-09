@@ -12,16 +12,19 @@ pub mod callback;
 pub mod card_scheme;
 pub mod cascade;
 pub mod choice;
+pub mod cidr;
 pub mod collection;
 pub mod comparisons;
 pub mod composite;
 pub mod count;
+pub mod css_color;
 pub mod divisible_by;
 pub mod email;
 pub mod existence;
 pub mod group_sequence;
 pub mod hostname;
 pub mod iban;
+pub mod ip;
 pub mod is_false;
 pub mod is_null;
 pub mod is_true;
@@ -30,6 +33,7 @@ pub mod isin;
 pub mod issn;
 pub mod length;
 pub mod luhn;
+pub mod mac_address;
 pub mod not_blank;
 pub mod not_null;
 pub mod range;
@@ -65,8 +69,10 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
         "CardSchemeValidator" => Arc::new(card_scheme::CardSchemeValidator),
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
+        "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
         "CountValidator" => Arc::new(count::CountValidator),
+        "CssColorValidator" => Arc::new(css_color::CssColorValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
         "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
@@ -77,6 +83,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "HostnameValidator" => Arc::new(hostname::HostnameValidator),
         "IbanValidator" => Arc::new(iban::IbanValidator),
         "IdenticalToValidator" => Arc::new(comparisons::IdenticalToValidator::default()),
+        "IpValidator" => Arc::new(ip::IpValidator),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),
@@ -87,6 +94,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
         "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
         "LuhnValidator" => Arc::new(luhn::LuhnValidator),
+        "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
         "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),

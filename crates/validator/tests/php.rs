@@ -4,3 +4,5 @@
 //! Upstream: none
 
 mod filter_domain_test;
+mod filter_ip_test;
+mod filter_mac_test;

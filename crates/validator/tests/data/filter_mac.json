@@ -1,0 +1,218 @@
+[
+    {
+        "input": "",
+        "valid": false
+    },
+    {
+        "input": "30",
+        "valid": false
+    },
+    {
+        "input": "30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a3030",
+        "valid": true
+    },
+    {
+        "input": "30302d30302d30302d30302d30302d3030",
+        "valid": true
+    },
+    {
+        "input": "66663a66663a66663a66663a66663a6666",
+        "valid": true
+    },
+    {
+        "input": "46462d46462d46462d46462d46462d4646",
+        "valid": true
+    },
+    {
+        "input": "66463a46663a30303a61423a63643a4546",
+        "valid": true
+    },
+    {
+        "input": "464646462e464646462e46464646",
+        "valid": true
+    },
+    {
+        "input": "303030302e303030302e30303030",
+        "valid": true
+    },
+    {
+        "input": "616263642e656630312e32333435",
+        "valid": true
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a3047",
+        "valid": false
+    },
+    {
+        "input": "47473a47473a47473a47473a47473a4747",
+        "valid": false
+    },
+    {
+        "input": "474747472e474747472e47474747",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a303030",
+        "valid": false
+    },
+    {
+        "input": "2d30303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "666f6f626172",
+        "valid": false
+    },
+    {
+        "input": "30302d30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30302d30302d30302d30302d3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30302d3030",
+        "valid": false
+    },
+    {
+        "input": "30302e30302e30302e30302e30302e3030",
+        "valid": false
+    },
+    {
+        "input": "303030303a303030303a30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302d303030302d30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e303030303a30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e303030302e30303047",
+        "valid": false
+    },
+    {
+        "input": "2030303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a303020",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a30300a",
+        "valid": false
+    },
+    {
+        "input": "0030303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "20303030302e303030302e30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e303030302e3030303020",
+        "valid": false
+    },
+    {
+        "input": "30303a3a30303a30303a30303a30303a30",
+        "valid": false
+    },
+    {
+        "input": "303a30303a30303a30303a30303a303030",
+        "valid": false
+    },
+    {
+        "input": "3030303a30303a30303a30303a30303a30",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a2b30",
+        "valid": false
+    },
+    {
+        "input": "2b303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30783a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a2030",
+        "valid": false
+    },
+    {
+        "input": "20303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "303030302e303030302e3030303030",
+        "valid": false
+    },
+    {
+        "input": "3030302e30303030302e30303030",
+        "valid": false
+    },
+    {
+        "input": "30303030302e303030302e303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e303030302e303030302e",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a30303a",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "30303a30303a30303a30303a30303a3000",
+        "valid": false
+    },
+    {
+        "input": "302d3a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "2d303a30303a30303a30303a30303a3030",
+        "valid": false
+    },
+    {
+        "input": "303030302e2d3030302e30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e2b3030302e30303030",
+        "valid": false
+    },
+    {
+        "input": "303030302e203030302e30303030",
+        "valid": false
+    },
+    {
+        "input": "334530302e303030302e30303030",
+        "valid": true
+    },
+    {
+        "input": "33662d30302d30302d30302d30302d3030",
+        "valid": true
+    }
+]

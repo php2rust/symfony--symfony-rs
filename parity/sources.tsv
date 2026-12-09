@@ -1921,6 +1921,8 @@ crates/validator/src/constraints/card_scheme.rs	symfony/validator	Constraints/Ca
 crates/validator/src/constraints/cascade.rs	symfony/validator	Constraints/Cascade.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/choice.rs	symfony/validator	Constraints/Choice.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/choice.rs	symfony/validator	Constraints/ChoiceValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/cidr.rs	symfony/validator	Constraints/Cidr.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/cidr.rs	symfony/validator	Constraints/CidrValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/collection.rs	symfony/validator	Constraints/Collection.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/collection.rs	symfony/validator	Constraints/CollectionValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/comparisons.rs	symfony/validator	Constraints/LessThan.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -1946,6 +1948,8 @@ crates/validator/src/constraints/comparisons.rs	symfony/validator	Constraints/Ne
 crates/validator/src/constraints/composite.rs	symfony/validator	Constraints/Composite.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/count.rs	symfony/validator	Constraints/Count.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/count.rs	symfony/validator	Constraints/CountValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/css_color.rs	symfony/validator	Constraints/CssColor.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/css_color.rs	symfony/validator	Constraints/CssColorValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/divisible_by.rs	symfony/validator	Constraints/DivisibleBy.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/divisible_by.rs	symfony/validator	Constraints/DivisibleByValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/email.rs	symfony/validator	Constraints/Email.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -1958,6 +1962,8 @@ crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/Hostn
 crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/HostnameValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/iban.rs	symfony/validator	Constraints/Iban.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/iban.rs	symfony/validator	Constraints/IbanValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/ip.rs	symfony/validator	Constraints/Ip.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/ip.rs	symfony/validator	Constraints/IpValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/is_false.rs	symfony/validator	Constraints/IsFalse.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/is_false.rs	symfony/validator	Constraints/IsFalseValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/is_null.rs	symfony/validator	Constraints/IsNull.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -1974,6 +1980,8 @@ crates/validator/src/constraints/length.rs	symfony/validator	Constraints/Length.
 crates/validator/src/constraints/length.rs	symfony/validator	Constraints/LengthValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/luhn.rs	symfony/validator	Constraints/Luhn.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/luhn.rs	symfony/validator	Constraints/LuhnValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/mac_address.rs	symfony/validator	Constraints/MacAddress.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/mac_address.rs	symfony/validator	Constraints/MacAddressValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_blank.rs	symfony/validator	Constraints/NotBlank.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_blank.rs	symfony/validator	Constraints/NotBlankValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_null.rs	symfony/validator	Constraints/NotNull.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2058,6 +2066,8 @@ crates/validator/tests/constraints/callback_validator_test.rs	symfony/validator	
 crates/validator/tests/constraints/card_scheme_test.rs	symfony/validator	Tests/Constraints/CardSchemeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/card_scheme_validator_test.rs	symfony/validator	Tests/Constraints/CardSchemeValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/choice_validator_test.rs	symfony/validator	Tests/Constraints/ChoiceValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/cidr_test.rs	symfony/validator	Tests/Constraints/CidrTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/cidr_validator_test.rs	symfony/validator	Tests/Constraints/CidrValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/collection_test.rs	symfony/validator	Tests/Constraints/CollectionTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/collection_validator_array_object_test.rs	symfony/validator	Tests/Constraints/CollectionValidatorArrayObjectTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/collection_validator_array_test.rs	symfony/validator	Tests/Constraints/CollectionValidatorArrayTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2069,6 +2079,8 @@ crates/validator/tests/constraints/count_validator_array_test.rs	symfony/validat
 crates/validator/tests/constraints/count_validator_countable_test.rs	symfony/validator	Tests/Constraints/CountValidatorCountableTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/count_validator_test_case.rs	symfony/validator	Tests/Constraints/CountValidatorTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/count_validator_test_case.rs	symfony/validator	Tests/Fixtures/Countable.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/css_color_test.rs	symfony/validator	Tests/Constraints/CssColorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/css_color_validator_test.rs	symfony/validator	Tests/Constraints/CssColorValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/divisible_by_validator_test.rs	symfony/validator	Tests/Constraints/DivisibleByValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/email_test.rs	symfony/validator	Tests/Constraints/EmailTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/email_validator_test.rs	symfony/validator	Tests/Constraints/EmailValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2078,6 +2090,8 @@ crates/validator/tests/constraints/greater_than_validator_test.rs	symfony/valida
 crates/validator/tests/constraints/hostname_validator_test.rs	symfony/validator	Tests/Constraints/HostnameValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/iban_validator_test.rs	symfony/validator	Tests/Constraints/IbanValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/identical_to_validator_test.rs	symfony/validator	Tests/Constraints/IdenticalToValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/ip_test.rs	symfony/validator	Tests/Constraints/IpTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/ip_validator_test.rs	symfony/validator	Tests/Constraints/IpValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_false_validator_test.rs	symfony/validator	Tests/Constraints/IsFalseValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_null_validator_test.rs	symfony/validator	Tests/Constraints/IsNullValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_true_validator_test.rs	symfony/validator	Tests/Constraints/IsTrueValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2089,6 +2103,8 @@ crates/validator/tests/constraints/length_validator_test.rs	symfony/validator	Te
 crates/validator/tests/constraints/less_than_or_equal_validator_test.rs	symfony/validator	Tests/Constraints/LessThanOrEqualValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/less_than_validator_test.rs	symfony/validator	Tests/Constraints/LessThanValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/luhn_validator_test.rs	symfony/validator	Tests/Constraints/LuhnValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/mac_address_test.rs	symfony/validator	Tests/Constraints/MacAddressTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/mac_address_validator_test.rs	symfony/validator	Tests/Constraints/MacAddressValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_blank_validator_test.rs	symfony/validator	Tests/Constraints/NotBlankValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_equal_to_validator_test.rs	symfony/validator	Tests/Constraints/NotEqualToValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_identical_to_test.rs	symfony/validator	Tests/Constraints/NotIdenticalToTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
