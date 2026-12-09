@@ -4,13 +4,16 @@
 //! Upstream: none
 
 mod batch_http_client;
+mod import_map_auditor;
 mod import_map_config_reader;
 mod import_map_entries;
 mod import_map_entry;
 mod import_map_generator;
 mod import_map_manager;
+mod import_map_package_audit;
 mod import_map_renderer;
 mod import_map_type;
+mod import_map_update_checker;
 mod java_script_import;
 mod package_require_options;
 mod package_update_info;
@@ -19,6 +22,7 @@ mod remote_package_downloader;
 mod remote_package_storage;
 pub mod resolver;
 
+pub use import_map_auditor::ImportMapAuditor;
 pub use import_map_config_reader::{ImportMapConfig, ImportMapConfigReader};
 pub use import_map_entries::ImportMapEntries;
 pub use import_map_entry::ImportMapEntry;
@@ -26,8 +30,10 @@ pub use import_map_generator::{
     IMPORT_MAP_CACHE_FILENAME, ImportMapGenerator, entrypoint_cache_filename,
 };
 pub use import_map_manager::{ImportMapManager, ParsedPackageName};
+pub use import_map_package_audit::{ImportMapPackageAudit, ImportMapPackageAuditVulnerability};
 pub use import_map_renderer::{ImportMapData, ImportMapRenderer};
 pub use import_map_type::ImportMapType;
+pub use import_map_update_checker::ImportMapUpdateChecker;
 pub use java_script_import::JavaScriptImport;
 pub use package_require_options::PackageRequireOptions;
 pub use package_update_info::PackageUpdateInfo;

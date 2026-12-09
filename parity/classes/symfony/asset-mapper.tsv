@@ -38,17 +38,17 @@ Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper
 Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
 Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	ported	crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs
 ImportMap/BatchHttpClient.php	BatchHttpClient	34	ported	crates/asset-mapper/src/import_map/batch_http_client.rs
-ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending	
+ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	ported	crates/asset-mapper/src/import_map/import_map_auditor.rs
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
 ImportMap/ImportMapEntries.php	ImportMapEntries	34	ported	crates/asset-mapper/src/import_map/import_map_entries.rs
 ImportMap/ImportMapEntry.php	ImportMapEntry	43	ported	crates/asset-mapper/src/import_map/import_map_entry.rs
 ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	ported	crates/asset-mapper/src/import_map/import_map_generator.rs
 ImportMap/ImportMapManager.php	ImportMapManager	128	ported	crates/asset-mapper/src/import_map/import_map_manager.rs
-ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	pending	
-ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	pending	
+ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	ported	crates/asset-mapper/src/import_map/import_map_package_audit.rs
+ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	ported	crates/asset-mapper/src/import_map/import_map_package_audit.rs
 ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	ported	crates/asset-mapper/src/import_map/import_map_renderer.rs
 ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
-ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	pending	
+ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	ported	crates/asset-mapper/src/import_map/import_map_update_checker.rs
 ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	pending	
 ImportMap/JavaScriptImport.php	JavaScriptImport	12	ported	crates/asset-mapper/src/import_map/java_script_import.rs
 ImportMap/PackageRequireOptions.php	PackageRequireOptions	14	ported	crates/asset-mapper/src/import_map/package_require_options.rs
