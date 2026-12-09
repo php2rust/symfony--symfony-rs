@@ -1639,6 +1639,7 @@ dependencies = [
  "php2rust-value",
  "psr-log",
  "serde_json",
+ "symfony-asset",
  "symfony-config",
  "symfony-filesystem",
  "symfony-finder",
