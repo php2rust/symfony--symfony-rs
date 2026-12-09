@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+mod batch_http_client;
 mod import_map_config_reader;
 mod import_map_entries;
 mod import_map_entry;

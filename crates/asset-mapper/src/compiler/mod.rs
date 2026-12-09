@@ -11,6 +11,7 @@ mod source_mapping_urls_compiler;
 use std::sync::Arc;
 
 pub use asset_compiler_interface::{AssetCompilerInterface, MissingImportMode};
+pub(crate) use css_asset_url_compiler::ASSET_URL_PATTERN;
 pub use css_asset_url_compiler::CssAssetUrlCompiler;
 pub use java_script_import_path_compiler::JavaScriptImportPathCompiler;
 use psr_log::LoggerInterface;

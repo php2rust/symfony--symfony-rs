@@ -37,6 +37,8 @@ symfony-asset = { path = "../asset" }
 symfony-config = { path = "../config" }
 # The package resolver's responses (ResponseInterface).
 symfony-http-client = { path = "../http-client" }
+# HttpExceptionInterface, which the resolver's errors are checked for.
+symfony-http-client-contracts = { path = "../http-client-contracts" }
 # The main request's base URL (MapperAwareAssetPackage's front controller).
 symfony-http-foundation = { path = "../http-foundation" }
 # Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().

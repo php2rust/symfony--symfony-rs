@@ -132,6 +132,37 @@ pub fn addcslashes(text: &[u8], characters: &[u8]) -> Vec<u8> {
     out
 }
 
+/// `preg_match_all($pattern, $subject)` (`PREG_PATTERN_ORDER`): the
+/// groups of every match; after an empty match the search goes on one
+/// character later.
+pub fn preg_match_all(pattern: &Pcre, subject: &[u8]) -> Result<Vec<Groups>> {
+    let mut all = Vec::new();
+    let mut offset = 0;
+    while offset <= subject.len() {
+        let Some(groups) = pattern
+            .captures_from(subject, offset)
+            .map_err(|e| Error::new(Class::PhpRuntime, e.to_string()))?
+        else {
+            break;
+        };
+        let Some(Some((start, end))) = groups.first().copied() else {
+            break;
+        };
+        offset = if end > start {
+            end
+        } else {
+            // the next character (a UTF-8 sequence counts as one)
+            end + subject[end..]
+                .iter()
+                .skip(1)
+                .position(|b| b & 0xc0 != 0x80)
+                .map_or(1, |n| n + 1)
+        };
+        all.push(groups);
+    }
+    Ok(all)
+}
+
 /// `strtr($string, $pairs)` with one-byte keys.
 pub fn strtr_bytes(text: &[u8], pairs: &[(u8, &[u8])]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());

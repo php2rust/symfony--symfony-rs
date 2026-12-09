@@ -37,7 +37,7 @@ Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	ported	crates/a
 Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper/src/factory/mapped_asset_factory.rs
 Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
 Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	ported	crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs
-ImportMap/BatchHttpClient.php	BatchHttpClient	34	pending	
+ImportMap/BatchHttpClient.php	BatchHttpClient	34	ported	crates/asset-mapper/src/import_map/batch_http_client.rs
 ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending	
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
 ImportMap/ImportMapEntries.php	ImportMapEntries	34	ported	crates/asset-mapper/src/import_map/import_map_entries.rs
@@ -56,7 +56,7 @@ ImportMap/PackageUpdateInfo.php	PackageUpdateInfo	20	ported	crates/asset-mapper/
 ImportMap/PackageVersionProblem.php	PackageVersionProblem	11	pending	
 ImportMap/RemotePackageDownloader.php	RemotePackageDownloader	119	ported	crates/asset-mapper/src/import_map/remote_package_downloader.rs
 ImportMap/RemotePackageStorage.php	RemotePackageStorage	72	ported	crates/asset-mapper/src/import_map/remote_package_storage.rs
-ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	pending	
+ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	ported	crates/asset-mapper/src/import_map/resolver/js_delivr_esm_resolver.rs
 ImportMap/Resolver/PackageResolverInterface.php	PackageResolverInterface	8	ported	crates/asset-mapper/src/import_map/resolver/package_resolver_interface.rs
 ImportMap/Resolver/ResolvedImportMapPackage.php	ResolvedImportMapPackage	12	ported	crates/asset-mapper/src/import_map/resolver/resolved_import_map_package.rs
 MappedAsset.php	MappedAsset	67	ported	crates/asset-mapper/src/mapped_asset.rs

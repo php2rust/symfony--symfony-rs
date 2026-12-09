@@ -135,11 +135,11 @@ Tests/ImportMap/RemotePackageStorageTest.php	RemotePackageStorageTest::testIsExt
 Tests/ImportMap/RemotePackageStorageTest.php	RemotePackageStorageTest::testSave	ported	crates/asset-mapper/tests/remote_package_storage_test.rs::testSave
 Tests/ImportMap/RemotePackageStorageTest.php	RemotePackageStorageTest::testSaveExtraFile	ported	crates/asset-mapper/tests/remote_package_storage_test.rs::testSaveExtraFile
 Tests/ImportMap/RemotePackageStorageTest.php	RemotePackageStorageTest::testSaveThrowsWhenFailing	ported	crates/asset-mapper/tests/remote_package_storage_test.rs::testSaveThrowsWhenFailing
-Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadCssFileWithUrlReferences	pending	
-Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadCssRecursivelyDownloadsUrlCss	pending	
-Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadPackages	pending	
-Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testImportRegex	pending	
-Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testResolvePackages	pending	
+Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadCssFileWithUrlReferences	ported	crates/asset-mapper/tests/js_delivr_esm_resolver_test.rs::testDownloadCssFileWithUrlReferences
+Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadCssRecursivelyDownloadsUrlCss	ported	crates/asset-mapper/tests/js_delivr_esm_resolver_test.rs::testDownloadCssRecursivelyDownloadsUrlCss
+Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testDownloadPackages	ported	crates/asset-mapper/tests/js_delivr_esm_resolver_test.rs::testDownloadPackages
+Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testImportRegex	ported	crates/asset-mapper/tests/js_delivr_esm_resolver_test.rs::testImportRegex
+Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php	JsDelivrEsmResolverTest::testResolvePackages	ported	crates/asset-mapper/tests/js_delivr_esm_resolver_test.rs::testResolvePackages
 Tests/MappedAssetTest.php	MappedAssetTest::testAddDependencies	ported	crates/asset-mapper/tests/mapped_asset_test.rs::testAddDependencies
 Tests/MappedAssetTest.php	MappedAssetTest::testAddJavaScriptImports	ported	crates/asset-mapper/tests/mapped_asset_test.rs::testAddJavaScriptImports
 Tests/MappedAssetTest.php	MappedAssetTest::testGetExtension	ported	crates/asset-mapper/tests/mapped_asset_test.rs::testGetExtension
