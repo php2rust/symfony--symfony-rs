@@ -303,18 +303,19 @@ percentage; later changes are authoritative in `parity/`):
 | **Total** | **21,406** | **5,125** | **93** | **16,188** |
 
 The packages that moved to their own php2rust repositories keep their test
-manifests there. Snapshot of those manifests, December 3, 2026 (each
-repository's `parity/` is authoritative):
+manifests there. Snapshot of those manifests, December 3, 2026 (the
+doctrine/dbal and doctrine/orm rows: December 9; each repository's
+`parity/` is authoritative):
 
 | Repository | Package | Upstream tests | Ported | N/A | Pending |
 |---|---|---:|---:|---:|---:|
 | [doctrine--collections-rs](https://github.com/php2rust/doctrine--collections-rs) | doctrine/collections | 194 | 193 | 1 | 0 |
-| [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,577 | 116 | 185 |
+| [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,733 | 145 | 0 |
 | [doctrine--event-manager-rs](https://github.com/php2rust/doctrine--event-manager-rs) | doctrine/event-manager | 8 | 8 | 0 | 0 |
 | [doctrine--inflector-rs](https://github.com/php2rust/doctrine--inflector-rs) | doctrine/inflector | 61 | 61 | 0 | 0 |
 | [doctrine--instantiator-rs](https://github.com/php2rust/doctrine--instantiator-rs) | doctrine/instantiator | 11 | 11 | 0 | 0 |
 | [doctrine--lexer-rs](https://github.com/php2rust/doctrine--lexer-rs) | doctrine/lexer | 19 | 19 | 0 | 0 |
-| [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,116 | 83 | 9 |
+| [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,148 | 60 | 0 |
 | [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 138 | 1 | 0 |
 | [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
 | [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
@@ -328,7 +329,7 @@ repository's `parity/` is authoritative):
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 0 | 0 | 17 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 0 | 0 | 6 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 373 | 72 | 333 |
-| **Total** | | **8,063** | **6,496** | **273** | **1,294** |
+| **Total** | | **8,063** | **6,684** | **279** | **1,100** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
