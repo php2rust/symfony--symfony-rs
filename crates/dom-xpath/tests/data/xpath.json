@@ -1,0 +1,4870 @@
+{
+    "documents": [
+        "<!DOCTYPE html>\n<html lang=\"en\"><head><title>Test</title><script>var a = 1 < 2;</script></head>\n<body class=\"main page\">\n  <!-- a comment -->\n  <div id=\"first\" class=\"box red\" data-n=\"3\">One <b>bold</b> two</div>\n  <div id=\"second\" class=\"box\">Two<p lang=\"fr-CA\">Bonjour</p></div>\n  <ul><li>1</li><li class=\"odd\">2</li><li>3</li><li class=\"odd\">4</li><li>5</li></ul>\n  <p><a href=\"/foo\" title=\"Foo\">Foo</a> <a href=\"http://example.com/bar\">Bar</a> <a name=\"x\">x</a></p>\n  <form action=\"/go\"><input type=\"text\" name=\"q\" value=\"hello\"><input type=\"checkbox\" name=\"c\" checked><select name=\"s\"><option value=\"1\">1</option><option value=\"2\" selected>2</option></select><textarea name=\"t\">Text</textarea></form>\n  <span>  spaced   out  </span><em></em>\n</body></html>",
+        "<div><p>a</p><p>b<span>c</span></p><p>d</p></div>"
+    ],
+    "cases": [
+        {
+            "document": 0,
+            "expression": "/",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        0
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "/html",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[last()]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[position() > 2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[last() - 1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "(//li)[2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "(//li)[last()]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//ul/li[@class=\"odd\"]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[not(@class)]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[@id]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//@id",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "id"
+                    ],
+                    "string": "first"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        19,
+                        "id"
+                    ],
+                    "string": "second"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//@class",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        9,
+                        "class"
+                    ],
+                    "string": "main page"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "class"
+                    ],
+                    "string": "box red"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        19,
+                        "class"
+                    ],
+                    "string": "box"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        27,
+                        "class"
+                    ],
+                    "string": "odd"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        31,
+                        "class"
+                    ],
+                    "string": "odd"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div/@*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "id"
+                    ],
+                    "string": "first"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "class"
+                    ],
+                    "string": "box red"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "data-n"
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        19,
+                        "id"
+                    ],
+                    "string": "second"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        19,
+                        "class"
+                    ],
+                    "string": "box"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//body/*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        24
+                    ],
+                    "string": "12345"
+                },
+                {
+                    "ref": [
+                        "node",
+                        36
+                    ],
+                    "string": "Foo Bar x"
+                },
+                {
+                    "ref": [
+                        "node",
+                        46
+                    ],
+                    "string": "12Text"
+                },
+                {
+                    "ref": [
+                        "node",
+                        57
+                    ],
+                    "string": "  spaced   out  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        59
+                    ],
+                    "string": ""
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//body/node()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        10
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        11
+                    ],
+                    "string": " a comment "
+                },
+                {
+                    "ref": [
+                        "node",
+                        12
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        18
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        23
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        24
+                    ],
+                    "string": "12345"
+                },
+                {
+                    "ref": [
+                        "node",
+                        35
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        36
+                    ],
+                    "string": "Foo Bar x"
+                },
+                {
+                    "ref": [
+                        "node",
+                        45
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        46
+                    ],
+                    "string": "12Text"
+                },
+                {
+                    "ref": [
+                        "node",
+                        56
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        57
+                    ],
+                    "string": "  spaced   out  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        59
+                    ],
+                    "string": ""
+                },
+                {
+                    "ref": [
+                        "node",
+                        60
+                    ],
+                    "string": "\n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//body/text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        10
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        12
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        18
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        23
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        35
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        45
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        56
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        60
+                    ],
+                    "string": "\n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//comment()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        11
+                    ],
+                    "string": " a comment "
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        5
+                    ],
+                    "string": "Test"
+                },
+                {
+                    "ref": [
+                        "node",
+                        7
+                    ],
+                    "string": "var a = 1 < 2;"
+                },
+                {
+                    "ref": [
+                        "node",
+                        8
+                    ],
+                    "string": "\n"
+                },
+                {
+                    "ref": [
+                        "node",
+                        10
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        12
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        14
+                    ],
+                    "string": "One "
+                },
+                {
+                    "ref": [
+                        "node",
+                        16
+                    ],
+                    "string": "bold"
+                },
+                {
+                    "ref": [
+                        "node",
+                        17
+                    ],
+                    "string": " two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        18
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        20
+                    ],
+                    "string": "Two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        22
+                    ],
+                    "string": "Bonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        23
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        26
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        28
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        30
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        32
+                    ],
+                    "string": "4"
+                },
+                {
+                    "ref": [
+                        "node",
+                        34
+                    ],
+                    "string": "5"
+                },
+                {
+                    "ref": [
+                        "node",
+                        35
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        38
+                    ],
+                    "string": "Foo"
+                },
+                {
+                    "ref": [
+                        "node",
+                        39
+                    ],
+                    "string": " "
+                },
+                {
+                    "ref": [
+                        "node",
+                        41
+                    ],
+                    "string": "Bar"
+                },
+                {
+                    "ref": [
+                        "node",
+                        42
+                    ],
+                    "string": " "
+                },
+                {
+                    "ref": [
+                        "node",
+                        44
+                    ],
+                    "string": "x"
+                },
+                {
+                    "ref": [
+                        "node",
+                        45
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        51
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        53
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        55
+                    ],
+                    "string": "Text"
+                },
+                {
+                    "ref": [
+                        "node",
+                        56
+                    ],
+                    "string": "\n  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        58
+                    ],
+                    "string": "  spaced   out  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        60
+                    ],
+                    "string": "\n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//script/text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        7
+                    ],
+                    "string": "var a = 1 < 2;"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//processing-instruction()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": "count(//li)",
+            "context": null,
+            "number": 5.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "count(//*)",
+            "context": null,
+            "number": 28.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "count(//@*)",
+            "context": null,
+            "number": 26.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "sum(//li)",
+            "context": null,
+            "number": 15.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "string(//title)",
+            "context": null,
+            "string": "Test"
+        },
+        {
+            "document": 0,
+            "expression": "string(//div)",
+            "context": null,
+            "string": "One bold two"
+        },
+        {
+            "document": 0,
+            "expression": "string(/)",
+            "context": null,
+            "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+        },
+        {
+            "document": 0,
+            "expression": "//div[@id=\"first\"]/b",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        15
+                    ],
+                    "string": "bold"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[contains(concat(' ', normalize-space(@class), ' '), ' box ')]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "descendant-or-self::div[@id = 'second']",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "descendant-or-self::*[@class and contains(concat(' ', normalize-space(@class), ' '), ' red ')]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[(count(preceding-sibling::*) + 1) mod 2 = 1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[(count(following-sibling::*) + 1) = 1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//p[starts-with(@lang, 'fr')]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        21
+                    ],
+                    "string": "Bonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[ancestor-or-self::*[@lang][1][@lang = 'fr' or starts-with(@lang, 'fr-')]]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        21
+                    ],
+                    "string": "Bonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//a[@href]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        37
+                    ],
+                    "string": "Foo"
+                },
+                {
+                    "ref": [
+                        "node",
+                        40
+                    ],
+                    "string": "Bar"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//a[starts-with(@href, 'http')]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        40
+                    ],
+                    "string": "Bar"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//a[substring(@href, string-length(@href) - 2) = 'bar']",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        40
+                    ],
+                    "string": "Bar"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/ancestor::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                },
+                {
+                    "ref": [
+                        "node",
+                        9
+                    ],
+                    "string": "\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                },
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/ancestor-or-self::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                },
+                {
+                    "ref": [
+                        "node",
+                        9
+                    ],
+                    "string": "\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                },
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        15
+                    ],
+                    "string": "bold"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/parent::div",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/..",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/following::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        21
+                    ],
+                    "string": "Bonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        24
+                    ],
+                    "string": "12345"
+                },
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                },
+                {
+                    "ref": [
+                        "node",
+                        36
+                    ],
+                    "string": "Foo Bar x"
+                },
+                {
+                    "ref": [
+                        "node",
+                        37
+                    ],
+                    "string": "Foo"
+                },
+                {
+                    "ref": [
+                        "node",
+                        40
+                    ],
+                    "string": "Bar"
+                },
+                {
+                    "ref": [
+                        "node",
+                        43
+                    ],
+                    "string": "x"
+                },
+                {
+                    "ref": [
+                        "node",
+                        46
+                    ],
+                    "string": "12Text"
+                },
+                {
+                    "ref": [
+                        "node",
+                        47
+                    ],
+                    "string": ""
+                },
+                {
+                    "ref": [
+                        "node",
+                        48
+                    ],
+                    "string": ""
+                },
+                {
+                    "ref": [
+                        "node",
+                        49
+                    ],
+                    "string": "12"
+                },
+                {
+                    "ref": [
+                        "node",
+                        50
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        52
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        54
+                    ],
+                    "string": "Text"
+                },
+                {
+                    "ref": [
+                        "node",
+                        57
+                    ],
+                    "string": "  spaced   out  "
+                },
+                {
+                    "ref": [
+                        "node",
+                        59
+                    ],
+                    "string": ""
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/preceding::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        3
+                    ],
+                    "string": "Testvar a = 1 < 2;"
+                },
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "Test"
+                },
+                {
+                    "ref": [
+                        "node",
+                        6
+                    ],
+                    "string": "var a = 1 < 2;"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/following-sibling::node()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        17
+                    ],
+                    "string": " two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//b/preceding-sibling::node()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        14
+                    ],
+                    "string": "One "
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[3]/preceding-sibling::li",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[3]/preceding-sibling::li[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[3]/following-sibling::li[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li/self::li[@class]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div/descendant::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        15
+                    ],
+                    "string": "bold"
+                },
+                {
+                    "ref": [
+                        "node",
+                        21
+                    ],
+                    "string": "Bonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div/descendant::text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        14
+                    ],
+                    "string": "One "
+                },
+                {
+                    "ref": [
+                        "node",
+                        16
+                    ],
+                    "string": "bold"
+                },
+                {
+                    "ref": [
+                        "node",
+                        17
+                    ],
+                    "string": " two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        20
+                    ],
+                    "string": "Two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        22
+                    ],
+                    "string": "Bonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[@id=\"first\"]/@class/..",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[@id=\"first\"]/@*/following::b",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": "//div[@id=\"first\"]/@data-n/preceding::title",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "Test"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div/@id | //li[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "id"
+                    ],
+                    "string": "first"
+                },
+                {
+                    "ref": [
+                        "attribute",
+                        19,
+                        "id"
+                    ],
+                    "string": "second"
+                },
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[1] | //div",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//input[@type=\"checkbox\"][@checked]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        48
+                    ],
+                    "string": ""
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//select/option[@selected]/@value",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        52,
+                        "value"
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//form//*[@name]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        47
+                    ],
+                    "string": ""
+                },
+                {
+                    "ref": [
+                        "node",
+                        48
+                    ],
+                    "string": ""
+                },
+                {
+                    "ref": [
+                        "node",
+                        49
+                    ],
+                    "string": "12"
+                },
+                {
+                    "ref": [
+                        "node",
+                        54
+                    ],
+                    "string": "Text"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "name(//body/*[1])",
+            "context": null,
+            "string": "div"
+        },
+        {
+            "document": 0,
+            "expression": "local-name(//@data-n)",
+            "context": null,
+            "string": "data-n"
+        },
+        {
+            "document": 0,
+            "expression": "namespace-uri(//div)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 0,
+            "expression": "name(//comment())",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 0,
+            "expression": "//div/namespace::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "namespace",
+                        13,
+                        "xml"
+                    ],
+                    "string": "http://www.w3.org/XML/1998/namespace"
+                },
+                {
+                    "ref": [
+                        "namespace",
+                        19,
+                        "xml"
+                    ],
+                    "string": "http://www.w3.org/XML/1998/namespace"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "count(//div[1]/namespace::xml)",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "name(//div[1]/namespace::*)",
+            "context": null,
+            "string": "xml"
+        },
+        {
+            "document": 0,
+            "expression": "string(//div[1]/namespace::*)",
+            "context": null,
+            "string": "http://www.w3.org/XML/1998/namespace"
+        },
+        {
+            "document": 0,
+            "expression": "//span[normalize-space(.) = \"spaced out\"]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        57
+                    ],
+                    "string": "  spaced   out  "
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "string-length(//span)",
+            "context": null,
+            "number": 16.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "normalize-space(//span)",
+            "context": null,
+            "string": "spaced out"
+        },
+        {
+            "document": 0,
+            "expression": "translate(//title, \"est\", \"EST\")",
+            "context": null,
+            "string": "TEST"
+        },
+        {
+            "document": 0,
+            "expression": "substring-before(\"a,b,c\", \",\")",
+            "context": null,
+            "string": "a"
+        },
+        {
+            "document": 0,
+            "expression": "substring-after(\"a,b,c\", \",\")",
+            "context": null,
+            "string": "b,c"
+        },
+        {
+            "document": 0,
+            "expression": "substring-after(\"abc\", \"\")",
+            "context": null,
+            "string": "abc"
+        },
+        {
+            "document": 0,
+            "expression": "substring(\"12345\", 2)",
+            "context": null,
+            "string": "2345"
+        },
+        {
+            "document": 0,
+            "expression": "substring(\"12345\", 1.5, 2.6)",
+            "context": null,
+            "string": "234"
+        },
+        {
+            "document": 0,
+            "expression": "substring(\"12345\", -1, 3)",
+            "context": null,
+            "string": "1"
+        },
+        {
+            "document": 0,
+            "expression": "concat(\"a\", 1, true(), //title)",
+            "context": null,
+            "string": "a1trueTest"
+        },
+        {
+            "document": 0,
+            "expression": "boolean(//nothing)",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "not(//li)",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "true() and false()",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "1 or 0",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "1 = 1.0",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "\"1\" = 1",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li = 3",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li != 3",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li > 4",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li < 1",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "//li = \"2\"",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li = //li",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//li != //li",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//nothing = //nothing",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "//nothing != \"\"",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "true() = //li",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "false() = //nothing",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 0,
+            "expression": "//div = \"Two\"",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "1 + 2 * 3",
+            "context": null,
+            "number": 7.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "7 mod 3",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "-7 mod 3",
+            "context": null,
+            "number": -1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "7 mod -3",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "5 div 2",
+            "context": null,
+            "number": 2.5,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "-(3)",
+            "context": null,
+            "number": -3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "- - 3",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "1 div 0",
+            "context": null,
+            "number": "INF"
+        },
+        {
+            "document": 0,
+            "expression": "0 div 0",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "-1 div 0",
+            "context": null,
+            "number": "-INF"
+        },
+        {
+            "document": 0,
+            "expression": "0.5 * 3",
+            "context": null,
+            "number": 1.5,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "floor(2.5)",
+            "context": null,
+            "number": 2.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "ceiling(2.1)",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "round(2.5)",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "round(-2.5)",
+            "context": null,
+            "number": -2.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "round(-0.2)",
+            "context": null,
+            "number": -0.0,
+            "negative_zero": true
+        },
+        {
+            "document": 0,
+            "expression": "number(\"  12.5 \")",
+            "context": null,
+            "number": 12.5,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\"abc\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "number(\"\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "number(true())",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(//li[2])",
+            "context": null,
+            "number": 2.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "string(1 div 3)",
+            "context": null,
+            "string": "0.333333333333333"
+        },
+        {
+            "document": 0,
+            "expression": "string(100)",
+            "context": null,
+            "string": "100"
+        },
+        {
+            "document": 0,
+            "expression": "string(-0.0001)",
+            "context": null,
+            "string": "-0.0001"
+        },
+        {
+            "document": 0,
+            "expression": "string(1e10)",
+            "context": null,
+            "string": "1e+10"
+        },
+        {
+            "document": 0,
+            "expression": "string(true())",
+            "context": null,
+            "string": "true"
+        },
+        {
+            "document": 0,
+            "expression": "lang(\"en\")",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 0,
+            "expression": "//p[lang(\"fr\")]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": "id(\"first\")",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "id(\"first second\")",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[@id = \"second\"]/p/text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        22
+                    ],
+                    "string": "Bonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//em/text()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": "string(//em)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 0,
+            "expression": "//title[.=\"Test\"]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "Test"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//title[. = \"Test\" and string-length(.) = 4]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "Test"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[. > 2][. < 5]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[position() = last()]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[last()][1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "(//li | //div)[3]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[self::li or self::div][2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[.//b]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[count(*) = 1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                },
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//body/*[3]/li[2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "/html/body/ul/li",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "html/body/ul/li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": "li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 0,
+            "expression": ".//li",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                },
+                {
+                    "ref": [
+                        "node",
+                        29
+                    ],
+                    "string": "3"
+                },
+                {
+                    "ref": [
+                        "node",
+                        31
+                    ],
+                    "string": "4"
+                },
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": ".",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "..",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        0
+                    ],
+                    "string": "Testvar a = 1 < 2;\n\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        3
+                    ],
+                    "string": "Testvar a = 1 < 2;"
+                },
+                {
+                    "ref": [
+                        "node",
+                        9
+                    ],
+                    "string": "\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "@lang",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        2,
+                        "lang"
+                    ],
+                    "string": "en"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "/descendant::li[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "descendant::li[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[1]/following::li[last()]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//ul/li[2]/preceding::*[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//div[2]/p/ancestor::*[2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        9
+                    ],
+                    "string": "\n  \n  One bold two\n  TwoBonjour\n  12345\n  Foo Bar x\n  12Text\n    spaced   out  \n"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//text()[normalize-space() = \"x\"]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        44
+                    ],
+                    "string": "x"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//a[text() = \"Foo\"]/@title",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        37,
+                        "title"
+                    ],
+                    "string": "Foo"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[local-name() = \"a\"]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        37
+                    ],
+                    "string": "Foo"
+                },
+                {
+                    "ref": [
+                        "node",
+                        40
+                    ],
+                    "string": "Bar"
+                },
+                {
+                    "ref": [
+                        "node",
+                        43
+                    ],
+                    "string": "x"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//*[name() = \"input\"][2]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        48
+                    ],
+                    "string": ""
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "string(123456789012)",
+            "context": null,
+            "string": "1.23456789012e+11"
+        },
+        {
+            "document": 0,
+            "expression": "string(2147483646)",
+            "context": null,
+            "string": "2147483646"
+        },
+        {
+            "document": 0,
+            "expression": "string(2147483647)",
+            "context": null,
+            "string": "2.147483647e+09"
+        },
+        {
+            "document": 0,
+            "expression": "string(2147483648)",
+            "context": null,
+            "string": "2.147483648e+09"
+        },
+        {
+            "document": 0,
+            "expression": "string(-2147483647)",
+            "context": null,
+            "string": "-2147483647"
+        },
+        {
+            "document": 0,
+            "expression": "string(-2147483648)",
+            "context": null,
+            "string": "-2.147483648e+09"
+        },
+        {
+            "document": 0,
+            "expression": "string(1000000000000000)",
+            "context": null,
+            "string": "1e+15"
+        },
+        {
+            "document": 0,
+            "expression": "string(99999999999999999999)",
+            "context": null,
+            "string": "1e+20"
+        },
+        {
+            "document": 0,
+            "expression": "string(1000000000)",
+            "context": null,
+            "string": "1000000000"
+        },
+        {
+            "document": 0,
+            "expression": "string(1000000000.5)",
+            "context": null,
+            "string": "1.0000000005e+09"
+        },
+        {
+            "document": 0,
+            "expression": "string(999999999.5)",
+            "context": null,
+            "string": "999999999.5"
+        },
+        {
+            "document": 0,
+            "expression": "string(100000.5)",
+            "context": null,
+            "string": "100000.5"
+        },
+        {
+            "document": 0,
+            "expression": "string(1234567.25)",
+            "context": null,
+            "string": "1234567.25"
+        },
+        {
+            "document": 0,
+            "expression": "string(0.0001)",
+            "context": null,
+            "string": "0.0001"
+        },
+        {
+            "document": 0,
+            "expression": "string(0.00001)",
+            "context": null,
+            "string": "0.00001"
+        },
+        {
+            "document": 0,
+            "expression": "string(0.000009)",
+            "context": null,
+            "string": "9e-06"
+        },
+        {
+            "document": 0,
+            "expression": "string(0.000123456789)",
+            "context": null,
+            "string": "0.000123456789"
+        },
+        {
+            "document": 0,
+            "expression": "string(-1234.5678)",
+            "context": null,
+            "string": "-1234.5678"
+        },
+        {
+            "document": 0,
+            "expression": "string(1e20)",
+            "context": null,
+            "string": "1e+20"
+        },
+        {
+            "document": 0,
+            "expression": "string(1e-7)",
+            "context": null,
+            "string": "1e-07"
+        },
+        {
+            "document": 0,
+            "expression": "string(1 div 7)",
+            "context": null,
+            "string": "0.142857142857143"
+        },
+        {
+            "document": 0,
+            "expression": "string(100 div 7)",
+            "context": null,
+            "string": "14.2857142857143"
+        },
+        {
+            "document": 0,
+            "expression": "string(1e9 div 7)",
+            "context": null,
+            "string": "142857142.857143"
+        },
+        {
+            "document": 0,
+            "expression": "string(1.7976931348623157e308)",
+            "context": null,
+            "string": "1.79769313486232e+308"
+        },
+        {
+            "document": 0,
+            "expression": "string(0.1 + 0.2)",
+            "context": null,
+            "string": "0.3"
+        },
+        {
+            "document": 0,
+            "expression": "string(123.456)",
+            "context": null,
+            "string": "123.456"
+        },
+        {
+            "document": 0,
+            "expression": "string(-0.000001)",
+            "context": null,
+            "string": "-1e-06"
+        },
+        {
+            "document": 0,
+            "expression": "string(1 div 3 * 1000000000000)",
+            "context": null,
+            "string": "3.33333333333333e+11"
+        },
+        {
+            "document": 0,
+            "expression": "number(\"1e3\")",
+            "context": null,
+            "number": 1000.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\" +5 \")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "number(\"-.5\")",
+            "context": null,
+            "number": -0.5,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\"5.\")",
+            "context": null,
+            "number": 5.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\".\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "number(\"1e\")",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\"1E-2\")",
+            "context": null,
+            "number": 0.01,
+            "negative_zero": false
+        },
+        {
+            "document": 0,
+            "expression": "number(\"- 1\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "number(\"0x10\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 0,
+            "expression": "//li[",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "foo:bar",
+            "context": null,
+            "warnings": [
+                "Undefined namespace prefix"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "bogus()",
+            "context": null,
+            "warnings": [
+                "xmlXPathCompOpEval: function bogus not found",
+                "Unregistered function"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "$v",
+            "context": null,
+            "warnings": [
+                "Undefined variable"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "count(1)",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "1 | 2",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "string(1, 2)",
+            "context": null,
+            "warnings": [
+                "Invalid number of arguments"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "concat(\"a\")",
+            "context": null,
+            "warnings": [
+                "Invalid number of arguments"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li/",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "@",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//@",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "1 +",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "processing-instruction(1)",
+            "context": null,
+            "warnings": [
+                "Start of literal",
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "child::",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "nope::li",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[1]]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "\"unterminated",
+            "context": null,
+            "warnings": [
+                "Unfinished literal"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "li[@class=]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "name(1)",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[position()",
+            "context": null,
+            "warnings": [
+                "Invalid predicate"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "following-sibling::text()",
+            "context": [
+                "node",
+                15
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        17
+                    ],
+                    "string": " two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "..",
+            "context": [
+                "node",
+                15
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "ancestor::*[1]",
+            "context": [
+                "node",
+                15
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "..",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        13
+                    ],
+                    "string": "One bold two"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "string(.)",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "string": "box red"
+        },
+        {
+            "document": 0,
+            "expression": "li[2]",
+            "context": [
+                "node",
+                24
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": ".//li[last()]",
+            "context": [
+                "node",
+                24
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        33
+                    ],
+                    "string": "5"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "//li[1]",
+            "context": [
+                "node",
+                24
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "position()",
+            "context": [
+                "node",
+                29
+            ],
+            "warnings": [
+                "Invalid context position"
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "preceding-sibling::*",
+            "context": [
+                "node",
+                29
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        25
+                    ],
+                    "string": "1"
+                },
+                {
+                    "ref": [
+                        "node",
+                        27
+                    ],
+                    "string": "2"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "following::*[1]",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        19
+                    ],
+                    "string": "TwoBonjour"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "preceding::*[1]",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        6
+                    ],
+                    "string": "var a = 1 < 2;"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "self::node()",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "attribute",
+                        13,
+                        "class"
+                    ],
+                    "string": "box red"
+                }
+            ]
+        },
+        {
+            "document": 0,
+            "expression": "name()",
+            "context": [
+                "attribute",
+                13,
+                "class"
+            ],
+            "string": "class"
+        },
+        {
+            "document": 0,
+            "expression": "string(.)",
+            "context": [
+                "node",
+                5
+            ],
+            "string": "Test"
+        },
+        {
+            "document": 0,
+            "expression": "../..",
+            "context": [
+                "node",
+                5
+            ],
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        3
+                    ],
+                    "string": "Testvar a = 1 < 2;"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "/",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        0
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "/html",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//div",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//div[1]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//div[2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[last()]",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//li[position() > 2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[last() - 1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "(//li)[2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "(//li)[last()]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//ul/li[@class=\"odd\"]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[not(@class)]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[@id]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//@id",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//@class",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div/@*",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//body/*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//body/node()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//body/text()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//comment()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        6
+                    ],
+                    "string": "a"
+                },
+                {
+                    "ref": [
+                        "node",
+                        8
+                    ],
+                    "string": "b"
+                },
+                {
+                    "ref": [
+                        "node",
+                        10
+                    ],
+                    "string": "c"
+                },
+                {
+                    "ref": [
+                        "node",
+                        12
+                    ],
+                    "string": "d"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//script/text()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//processing-instruction()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "count(//li)",
+            "context": null,
+            "number": 0.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "count(//*)",
+            "context": null,
+            "number": 7.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "count(//@*)",
+            "context": null,
+            "number": 0.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "sum(//li)",
+            "context": null,
+            "number": 0.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "string(//title)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "string(//div)",
+            "context": null,
+            "string": "abcd"
+        },
+        {
+            "document": 1,
+            "expression": "string(/)",
+            "context": null,
+            "string": "abcd"
+        },
+        {
+            "document": 1,
+            "expression": "//div[@id=\"first\"]/b",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[contains(concat(' ', normalize-space(@class), ' '), ' box ')]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "descendant-or-self::div[@id = 'second']",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "descendant-or-self::*[@class and contains(concat(' ', normalize-space(@class), ' '), ' red ')]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[(count(preceding-sibling::*) + 1) mod 2 = 1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[(count(following-sibling::*) + 1) = 1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//p[starts-with(@lang, 'fr')]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[ancestor-or-self::*[@lang][1][@lang = 'fr' or starts-with(@lang, 'fr-')]]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//a[@href]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//a[starts-with(@href, 'http')]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//a[substring(@href, string-length(@href) - 2) = 'bar']",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/ancestor::*",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/ancestor-or-self::*",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/parent::div",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/..",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/following::*",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/preceding::*",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/following-sibling::node()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//b/preceding-sibling::node()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[3]/preceding-sibling::li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[3]/preceding-sibling::li[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[3]/following-sibling::li[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li/self::li[@class]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div/descendant::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        5
+                    ],
+                    "string": "a"
+                },
+                {
+                    "ref": [
+                        "node",
+                        7
+                    ],
+                    "string": "bc"
+                },
+                {
+                    "ref": [
+                        "node",
+                        9
+                    ],
+                    "string": "c"
+                },
+                {
+                    "ref": [
+                        "node",
+                        11
+                    ],
+                    "string": "d"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//div/descendant::text()",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        6
+                    ],
+                    "string": "a"
+                },
+                {
+                    "ref": [
+                        "node",
+                        8
+                    ],
+                    "string": "b"
+                },
+                {
+                    "ref": [
+                        "node",
+                        10
+                    ],
+                    "string": "c"
+                },
+                {
+                    "ref": [
+                        "node",
+                        12
+                    ],
+                    "string": "d"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//div[@id=\"first\"]/@class/..",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[@id=\"first\"]/@*/following::b",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[@id=\"first\"]/@data-n/preceding::title",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div/@id | //li[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[1] | //div",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        4
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//input[@type=\"checkbox\"][@checked]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//select/option[@selected]/@value",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//form//*[@name]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "name(//body/*[1])",
+            "context": null,
+            "string": "div"
+        },
+        {
+            "document": 1,
+            "expression": "local-name(//@data-n)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "namespace-uri(//div)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "name(//comment())",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "//div/namespace::*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "namespace",
+                        4,
+                        "xml"
+                    ],
+                    "string": "http://www.w3.org/XML/1998/namespace"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "count(//div[1]/namespace::xml)",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "name(//div[1]/namespace::*)",
+            "context": null,
+            "string": "xml"
+        },
+        {
+            "document": 1,
+            "expression": "string(//div[1]/namespace::*)",
+            "context": null,
+            "string": "http://www.w3.org/XML/1998/namespace"
+        },
+        {
+            "document": 1,
+            "expression": "//span[normalize-space(.) = \"spaced out\"]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "string-length(//span)",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "normalize-space(//span)",
+            "context": null,
+            "string": "c"
+        },
+        {
+            "document": 1,
+            "expression": "translate(//title, \"est\", \"EST\")",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "substring-before(\"a,b,c\", \",\")",
+            "context": null,
+            "string": "a"
+        },
+        {
+            "document": 1,
+            "expression": "substring-after(\"a,b,c\", \",\")",
+            "context": null,
+            "string": "b,c"
+        },
+        {
+            "document": 1,
+            "expression": "substring-after(\"abc\", \"\")",
+            "context": null,
+            "string": "abc"
+        },
+        {
+            "document": 1,
+            "expression": "substring(\"12345\", 2)",
+            "context": null,
+            "string": "2345"
+        },
+        {
+            "document": 1,
+            "expression": "substring(\"12345\", 1.5, 2.6)",
+            "context": null,
+            "string": "234"
+        },
+        {
+            "document": 1,
+            "expression": "substring(\"12345\", -1, 3)",
+            "context": null,
+            "string": "1"
+        },
+        {
+            "document": 1,
+            "expression": "concat(\"a\", 1, true(), //title)",
+            "context": null,
+            "string": "a1true"
+        },
+        {
+            "document": 1,
+            "expression": "boolean(//nothing)",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "not(//li)",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 1,
+            "expression": "true() and false()",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "1 or 0",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 1,
+            "expression": "1 = 1.0",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 1,
+            "expression": "\"1\" = 1",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 1,
+            "expression": "//li = 3",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li != 3",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li > 4",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li < 1",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li = \"2\"",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li = //li",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//li != //li",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//nothing = //nothing",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//nothing != \"\"",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "true() = //li",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "false() = //nothing",
+            "context": null,
+            "boolean": true
+        },
+        {
+            "document": 1,
+            "expression": "//div = \"Two\"",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "1 + 2 * 3",
+            "context": null,
+            "number": 7.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "7 mod 3",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "-7 mod 3",
+            "context": null,
+            "number": -1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "7 mod -3",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "5 div 2",
+            "context": null,
+            "number": 2.5,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "-(3)",
+            "context": null,
+            "number": -3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "- - 3",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "1 div 0",
+            "context": null,
+            "number": "INF"
+        },
+        {
+            "document": 1,
+            "expression": "0 div 0",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "-1 div 0",
+            "context": null,
+            "number": "-INF"
+        },
+        {
+            "document": 1,
+            "expression": "0.5 * 3",
+            "context": null,
+            "number": 1.5,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "floor(2.5)",
+            "context": null,
+            "number": 2.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "ceiling(2.1)",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "round(2.5)",
+            "context": null,
+            "number": 3.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "round(-2.5)",
+            "context": null,
+            "number": -2.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "round(-0.2)",
+            "context": null,
+            "number": -0.0,
+            "negative_zero": true
+        },
+        {
+            "document": 1,
+            "expression": "number(\"  12.5 \")",
+            "context": null,
+            "number": 12.5,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\"abc\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "number(\"\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "number(true())",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(//li[2])",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "string(1 div 3)",
+            "context": null,
+            "string": "0.333333333333333"
+        },
+        {
+            "document": 1,
+            "expression": "string(100)",
+            "context": null,
+            "string": "100"
+        },
+        {
+            "document": 1,
+            "expression": "string(-0.0001)",
+            "context": null,
+            "string": "-0.0001"
+        },
+        {
+            "document": 1,
+            "expression": "string(1e10)",
+            "context": null,
+            "string": "1e+10"
+        },
+        {
+            "document": 1,
+            "expression": "string(true())",
+            "context": null,
+            "string": "true"
+        },
+        {
+            "document": 1,
+            "expression": "lang(\"en\")",
+            "context": null,
+            "boolean": false
+        },
+        {
+            "document": 1,
+            "expression": "//p[lang(\"fr\")]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "id(\"first\")",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "id(\"first second\")",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[@id = \"second\"]/p/text()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//em/text()",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "string(//em)",
+            "context": null,
+            "string": ""
+        },
+        {
+            "document": 1,
+            "expression": "//title[.=\"Test\"]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//title[. = \"Test\" and string-length(.) = 4]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[. > 2][. < 5]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[position() = last()]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[last()][1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "(//li | //div)[3]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[self::li or self::div][2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[.//b]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[count(*) = 1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//body/*[3]/li[2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "/html/body/ul/li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "html/body/ul/li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": ".//li",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": ".",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        2
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "..",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        0
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "*",
+            "context": null,
+            "nodes": [
+                {
+                    "ref": [
+                        "node",
+                        3
+                    ],
+                    "string": "abcd"
+                }
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "@lang",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "/descendant::li[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "descendant::li[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//li[1]/following::li[last()]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//ul/li[2]/preceding::*[1]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//div[2]/p/ancestor::*[2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//text()[normalize-space() = \"x\"]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//a[text() = \"Foo\"]/@title",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[local-name() = \"a\"]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "//*[name() = \"input\"][2]",
+            "context": null,
+            "nodes": []
+        },
+        {
+            "document": 1,
+            "expression": "string(123456789012)",
+            "context": null,
+            "string": "1.23456789012e+11"
+        },
+        {
+            "document": 1,
+            "expression": "string(2147483646)",
+            "context": null,
+            "string": "2147483646"
+        },
+        {
+            "document": 1,
+            "expression": "string(2147483647)",
+            "context": null,
+            "string": "2.147483647e+09"
+        },
+        {
+            "document": 1,
+            "expression": "string(2147483648)",
+            "context": null,
+            "string": "2.147483648e+09"
+        },
+        {
+            "document": 1,
+            "expression": "string(-2147483647)",
+            "context": null,
+            "string": "-2147483647"
+        },
+        {
+            "document": 1,
+            "expression": "string(-2147483648)",
+            "context": null,
+            "string": "-2.147483648e+09"
+        },
+        {
+            "document": 1,
+            "expression": "string(1000000000000000)",
+            "context": null,
+            "string": "1e+15"
+        },
+        {
+            "document": 1,
+            "expression": "string(99999999999999999999)",
+            "context": null,
+            "string": "1e+20"
+        },
+        {
+            "document": 1,
+            "expression": "string(1000000000)",
+            "context": null,
+            "string": "1000000000"
+        },
+        {
+            "document": 1,
+            "expression": "string(1000000000.5)",
+            "context": null,
+            "string": "1.0000000005e+09"
+        },
+        {
+            "document": 1,
+            "expression": "string(999999999.5)",
+            "context": null,
+            "string": "999999999.5"
+        },
+        {
+            "document": 1,
+            "expression": "string(100000.5)",
+            "context": null,
+            "string": "100000.5"
+        },
+        {
+            "document": 1,
+            "expression": "string(1234567.25)",
+            "context": null,
+            "string": "1234567.25"
+        },
+        {
+            "document": 1,
+            "expression": "string(0.0001)",
+            "context": null,
+            "string": "0.0001"
+        },
+        {
+            "document": 1,
+            "expression": "string(0.00001)",
+            "context": null,
+            "string": "0.00001"
+        },
+        {
+            "document": 1,
+            "expression": "string(0.000009)",
+            "context": null,
+            "string": "9e-06"
+        },
+        {
+            "document": 1,
+            "expression": "string(0.000123456789)",
+            "context": null,
+            "string": "0.000123456789"
+        },
+        {
+            "document": 1,
+            "expression": "string(-1234.5678)",
+            "context": null,
+            "string": "-1234.5678"
+        },
+        {
+            "document": 1,
+            "expression": "string(1e20)",
+            "context": null,
+            "string": "1e+20"
+        },
+        {
+            "document": 1,
+            "expression": "string(1e-7)",
+            "context": null,
+            "string": "1e-07"
+        },
+        {
+            "document": 1,
+            "expression": "string(1 div 7)",
+            "context": null,
+            "string": "0.142857142857143"
+        },
+        {
+            "document": 1,
+            "expression": "string(100 div 7)",
+            "context": null,
+            "string": "14.2857142857143"
+        },
+        {
+            "document": 1,
+            "expression": "string(1e9 div 7)",
+            "context": null,
+            "string": "142857142.857143"
+        },
+        {
+            "document": 1,
+            "expression": "string(1.7976931348623157e308)",
+            "context": null,
+            "string": "1.79769313486232e+308"
+        },
+        {
+            "document": 1,
+            "expression": "string(0.1 + 0.2)",
+            "context": null,
+            "string": "0.3"
+        },
+        {
+            "document": 1,
+            "expression": "string(123.456)",
+            "context": null,
+            "string": "123.456"
+        },
+        {
+            "document": 1,
+            "expression": "string(-0.000001)",
+            "context": null,
+            "string": "-1e-06"
+        },
+        {
+            "document": 1,
+            "expression": "string(1 div 3 * 1000000000000)",
+            "context": null,
+            "string": "3.33333333333333e+11"
+        },
+        {
+            "document": 1,
+            "expression": "number(\"1e3\")",
+            "context": null,
+            "number": 1000.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\" +5 \")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "number(\"-.5\")",
+            "context": null,
+            "number": -0.5,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\"5.\")",
+            "context": null,
+            "number": 5.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\".\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "number(\"1e\")",
+            "context": null,
+            "number": 1.0,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\"1E-2\")",
+            "context": null,
+            "number": 0.01,
+            "negative_zero": false
+        },
+        {
+            "document": 1,
+            "expression": "number(\"- 1\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "number(\"0x10\")",
+            "context": null,
+            "number": "NAN"
+        },
+        {
+            "document": 1,
+            "expression": "//li[",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//li]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "foo:bar",
+            "context": null,
+            "warnings": [
+                "Undefined namespace prefix"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "bogus()",
+            "context": null,
+            "warnings": [
+                "xmlXPathCompOpEval: function bogus not found",
+                "Unregistered function"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "$v",
+            "context": null,
+            "warnings": [
+                "Undefined variable"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "count(1)",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "1 | 2",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "string(1, 2)",
+            "context": null,
+            "warnings": [
+                "Invalid number of arguments"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "concat(\"a\")",
+            "context": null,
+            "warnings": [
+                "Invalid number of arguments"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//li/",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "@",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//@",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "1 +",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "processing-instruction(1)",
+            "context": null,
+            "warnings": [
+                "Start of literal",
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "child::",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "nope::li",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//li[1]]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "\"unterminated",
+            "context": null,
+            "warnings": [
+                "Unfinished literal"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "li[@class=]",
+            "context": null,
+            "warnings": [
+                "Invalid expression"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "name(1)",
+            "context": null,
+            "warnings": [
+                "Invalid type"
+            ]
+        },
+        {
+            "document": 1,
+            "expression": "//li[position()",
+            "context": null,
+            "warnings": [
+                "Invalid predicate"
+            ]
+        }
+    ]
+}

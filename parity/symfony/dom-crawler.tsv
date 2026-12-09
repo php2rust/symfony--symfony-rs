@@ -1,223 +1,223 @@
 # symfony/dom-crawler at 94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d: upstream test	method	status	rust test
-Tests/CrawlerTest.php	CrawlerTest::testAdd	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddContent	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddContentIgnoresCharsetOutsideMetaTags	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddContentNonUtf8	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddDocument	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtml5	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContent	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharsetGbk	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentInvalidBaseTag	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentUnsupportedCharset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentWithBaseTag	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddMultipleDocumentNode	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddNode	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddNodeList	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddNodes	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddXmlContent	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentCharset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentDoesNotExpandExternalEntities	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentWithErrors	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAlpineJs	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAncestors	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAncestorsThrowsIfNodeListIsEmpty	pending	
-Tests/CrawlerTest.php	CrawlerTest::testAttr	pending	
-Tests/CrawlerTest.php	CrawlerTest::testBaseTag	pending	
-Tests/CrawlerTest.php	CrawlerTest::testBaseTagWithForm	pending	
-Tests/CrawlerTest.php	CrawlerTest::testCaseSentivity	pending	
-Tests/CrawlerTest.php	CrawlerTest::testChaining	pending	
-Tests/CrawlerTest.php	CrawlerTest::testChildren	pending	
-Tests/CrawlerTest.php	CrawlerTest::testChildrenWithNodesFromSeveralTrees	pending	
-Tests/CrawlerTest.php	CrawlerTest::testChildrenWithPositionalSelector	pending	
-Tests/CrawlerTest.php	CrawlerTest::testClear	pending	
-Tests/CrawlerTest.php	CrawlerTest::testClosest	pending	
-Tests/CrawlerTest.php	CrawlerTest::testClosestWithOrphanedNode	pending	
-Tests/CrawlerTest.php	CrawlerTest::testClosestWithPositionalSelector	pending	
-Tests/CrawlerTest.php	CrawlerTest::testConstructor	pending	
-Tests/CrawlerTest.php	CrawlerTest::testCountOfNestedElements	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEach	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEmojis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEq	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsACrawlerIfXPathExpressionEvaluatesToANode	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfNamespacedXPathExpression	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfNamespacedXPathExpressionOnADocumentSubset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfXPathExpressionOnADocumentSubset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testEvaluateThrowsAnExceptionIfDocumentIsEmpty	pending	
-Tests/CrawlerTest.php	CrawlerTest::testExtract	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilter	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterRemovesDuplicates	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterWithDefaultNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterWithDefaultNamespaceOnly	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterWithMultipleNamespaces	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterWithNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPath	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAnUrl	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAncestorAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAncestorOrSelfAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxisAfterElementAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithChildAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithCustomDefaultNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithDefaultNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFakeRoot	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFollowingAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFollowingSiblingAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithManuallyRegisteredNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithMultipleNamespaces	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespaceAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespaceAxisAfterElementAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithParentAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithPrecedingAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithPrecedingSiblingAxis	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithSelfAxes	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilterXpathComplexQueries	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFilteredChildren	pending	
-Tests/CrawlerTest.php	CrawlerTest::testFirst	pending	
-Tests/CrawlerTest.php	CrawlerTest::testForm	pending	
-Tests/CrawlerTest.php	CrawlerTest::testGetBaseHref	pending	
-Tests/CrawlerTest.php	CrawlerTest::testGetUri	pending	
-Tests/CrawlerTest.php	CrawlerTest::testHtml	pending	
-Tests/CrawlerTest.php	CrawlerTest::testHtml5MalformedContent	pending	
-Tests/CrawlerTest.php	CrawlerTest::testHtml5ParserParseContentStartingWithValidHeading	pending	
-Tests/CrawlerTest.php	CrawlerTest::testImage	pending	
-Tests/CrawlerTest.php	CrawlerTest::testImages	pending	
-Tests/CrawlerTest.php	CrawlerTest::testInnerText	pending	
-Tests/CrawlerTest.php	CrawlerTest::testInvalidCharset	pending	
-Tests/CrawlerTest.php	CrawlerTest::testInvalidForm	pending	
-Tests/CrawlerTest.php	CrawlerTest::testInvalidLink	pending	
-Tests/CrawlerTest.php	CrawlerTest::testInvalidLinks	pending	
-Tests/CrawlerTest.php	CrawlerTest::testIteration	pending	
-Tests/CrawlerTest.php	CrawlerTest::testLast	pending	
-Tests/CrawlerTest.php	CrawlerTest::testLink	pending	
-Tests/CrawlerTest.php	CrawlerTest::testLinks	pending	
-Tests/CrawlerTest.php	CrawlerTest::testMatch	pending	
-Tests/CrawlerTest.php	CrawlerTest::testMatchAndChildrenWithNodeDetachedFromTheDocument	pending	
-Tests/CrawlerTest.php	CrawlerTest::testMatchWithPositionalSelector	pending	
-Tests/CrawlerTest.php	CrawlerTest::testMissingAttrValueIsNull	pending	
-Tests/CrawlerTest.php	CrawlerTest::testNextAll	pending	
-Tests/CrawlerTest.php	CrawlerTest::testNodeName	pending	
-Tests/CrawlerTest.php	CrawlerTest::testNormalizeWhiteSpace	pending	
-Tests/CrawlerTest.php	CrawlerTest::testOuterHtml	pending	
-Tests/CrawlerTest.php	CrawlerTest::testPreviousAll	pending	
-Tests/CrawlerTest.php	CrawlerTest::testReduce	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectButton	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithDoubleQuotesInNameAttribute	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithSingleQuotesInNameAttribute	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectImage	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectLink	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSelectLinkAndLinkFiltered	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSiblings	pending	
-Tests/CrawlerTest.php	CrawlerTest::testSlice	pending	
-Tests/CrawlerTest.php	CrawlerTest::testText	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceOnMultipleSelectKeepsExistingValues	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceRejectsMismatchedTagForRadio	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceRejectsMismatchedTagForSelect	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceToMultipleSelectAppendsSelectedValue	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceToSingleSelect	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxIsDisabled	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxWithEmptyBooleanAttribute	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxes	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testDisableValidation	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testGetType	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testInitialize	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testIsMultiple	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testMultipleSelects	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testOptionWithNoValue	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonIsDisabled	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtons	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonsWithEmptyBooleanAttribute	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelect	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectIsDisabled	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectWithEmptyBooleanAttribute	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectWithEmptyValue	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelects	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testTick	pending	
-Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testUntick	pending	
-Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testInitialize	pending	
-Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetErrorCode	pending	
-Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetRawFilePath	pending	
-Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetValue	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testGetName	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testGetSetHasValue	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByForAttribute	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByForAttributeWithQuotesInId	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByParentingRelation	pending	
-Tests/Field/FormFieldTest.php	FormFieldTest::testLabelReturnsNullIfNoneIsDefined	pending	
-Tests/Field/InputFormFieldTest.php	InputFormFieldTest::testInitialize	pending	
-Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitialize	pending	
-Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeDoesNotRepeatAdjacentTextNodes	pending	
-Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeWithParsedContent	pending	
-Tests/FormTest.php	FormTest::testAll	pending	
-Tests/FormTest.php	FormTest::testConstructor	pending	
-Tests/FormTest.php	FormTest::testConstructorHandlesFormAttribute	pending	
-Tests/FormTest.php	FormTest::testConstructorHandlesFormValues	pending	
-Tests/FormTest.php	FormTest::testConstructorLoadsOnlyFieldsOfTheRightForm	pending	
-Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfNoRelatedForm	pending	
-Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor	pending	
-Tests/FormTest.php	FormTest::testDifferentFieldTypesWithSameName	pending	
-Tests/FormTest.php	FormTest::testDisableValidation	pending	
-Tests/FormTest.php	FormTest::testFormFieldRegistryAcceptAnyNames	pending	
-Tests/FormTest.php	FormTest::testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist	pending	
-Tests/FormTest.php	FormTest::testFormFieldRegistryHasReturnsTrueWhenTheFQNExists	pending	
-Tests/FormTest.php	FormTest::testFormFieldRegistrySetThrowAnExceptionWhenTheFieldDoesNotExist	pending	
-Tests/FormTest.php	FormTest::testFormRegistryFieldsCanBeRemoved	pending	
-Tests/FormTest.php	FormTest::testFormRegistrySetArrayOnNotCompoundField	pending	
-Tests/FormTest.php	FormTest::testFormRegistrySetValueOnCompoundField	pending	
-Tests/FormTest.php	FormTest::testFormRegistrySetValues	pending	
-Tests/FormTest.php	FormTest::testFormRegistrySupportsMultivaluedFields	pending	
-Tests/FormTest.php	FormTest::testGet	pending	
-Tests/FormTest.php	FormTest::testGetBaseUri	pending	
-Tests/FormTest.php	FormTest::testGetFiles	pending	
-Tests/FormTest.php	FormTest::testGetFormNode	pending	
-Tests/FormTest.php	FormTest::testGetFormNodeFromNamedForm	pending	
-Tests/FormTest.php	FormTest::testGetMethod	pending	
-Tests/FormTest.php	FormTest::testGetMethodWithOverride	pending	
-Tests/FormTest.php	FormTest::testGetName	pending	
-Tests/FormTest.php	FormTest::testGetNameOnFormWithoutName	pending	
-Tests/FormTest.php	FormTest::testGetPhpFiles	pending	
-Tests/FormTest.php	FormTest::testGetPhpValues	pending	
-Tests/FormTest.php	FormTest::testGetPhpValuesWithEmptyTextarea	pending	
-Tests/FormTest.php	FormTest::testGetReturnTypes	pending	
-Tests/FormTest.php	FormTest::testGetSetValue	pending	
-Tests/FormTest.php	FormTest::testGetUri	pending	
-Tests/FormTest.php	FormTest::testGetUriAbsolute	pending	
-Tests/FormTest.php	FormTest::testGetUriActionAbsolute	pending	
-Tests/FormTest.php	FormTest::testGetUriWithActionOverride	pending	
-Tests/FormTest.php	FormTest::testGetUriWithAnchor	pending	
-Tests/FormTest.php	FormTest::testGetUriWithOnlyQueryString	pending	
-Tests/FormTest.php	FormTest::testGetUriWithoutAction	pending	
-Tests/FormTest.php	FormTest::testGetValues	pending	
-Tests/FormTest.php	FormTest::testHas	pending	
-Tests/FormTest.php	FormTest::testMultiValuedFields	pending	
-Tests/FormTest.php	FormTest::testMultiselectSetValues	pending	
-Tests/FormTest.php	FormTest::testOffsetExists	pending	
-Tests/FormTest.php	FormTest::testOffsetUnset	pending	
-Tests/FormTest.php	FormTest::testRemove	pending	
-Tests/FormTest.php	FormTest::testSetValues	pending	
-Tests/FormTest.php	FormTest::testSubmitWithoutAFormButton	pending	
-Tests/FormTest.php	FormTest::testTypeAttributeIsCaseInsensitive	pending	
-Tests/ImageTest.php	ImageTest::testAbsoluteBaseUriIsMandatoryWhenImageUrlIsRelative	pending	
-Tests/ImageTest.php	ImageTest::testBaseUriIsOptionalWhenImageUrlIsAbsolute	pending	
-Tests/ImageTest.php	ImageTest::testConstructorWithANonImgTag	pending	
-Tests/ImageTest.php	ImageTest::testGetUri	pending	
-Tests/LinkTest.php	LinkTest::testAbsoluteBaseUriIsMandatoryWhenLinkUrlIsRelative	pending	
-Tests/LinkTest.php	LinkTest::testBaseUriIsOptionalWhenLinkUrlIsAbsolute	pending	
-Tests/LinkTest.php	LinkTest::testConstructorWithANonATag	pending	
-Tests/LinkTest.php	LinkTest::testGetMethod	pending	
-Tests/LinkTest.php	LinkTest::testGetNode	pending	
-Tests/LinkTest.php	LinkTest::testGetUri	pending	
-Tests/LinkTest.php	LinkTest::testGetUriOnArea	pending	
-Tests/LinkTest.php	LinkTest::testGetUriOnLink	pending	
-Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testConstraint	pending	
-Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testDoesNotMatchIfNodeDoesContainExpectedText	pending	
-Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testDoesNotMatchIfNodeDoesNotExist	pending	
-Tests/Test/Constraint/CrawlerAnySelectorTextSameTest.php	CrawlerAnySelectorTextSameTest::testConstraint	pending	
-Tests/Test/Constraint/CrawlerSelectorAttributeValueSameTest.php	CrawlerSelectorAttributeValueSameTest::testConstraint	pending	
-Tests/Test/Constraint/CrawlerSelectorExistsTest.php	CrawlerSelectorExistsTest::testConstraint	pending	
-Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testConstraint	pending	
-Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testDoesNotMatchIfNodeDoesNotExist	pending	
-Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testDoesNotMatchIfNodeTextIsNotExpectedValue	pending	
-Tests/Test/Constraint/CrawlerSelectorTextSameTest.php	CrawlerSelectorTextSameTest::testConstraint	pending	
-Tests/UriResolverTest.php	UriResolverTest::testResolver	pending	
+Tests/CrawlerTest.php	CrawlerTest::testAdd	ported	crates/dom-crawler/tests/crawler_test.rs::testAdd
+Tests/CrawlerTest.php	CrawlerTest::testAddContent	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContent
+Tests/CrawlerTest.php	CrawlerTest::testAddContentIgnoresCharsetOutsideMetaTags	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContentIgnoresCharsetOutsideMetaTags
+Tests/CrawlerTest.php	CrawlerTest::testAddContentNonUtf8	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContentNonUtf8
+Tests/CrawlerTest.php	CrawlerTest::testAddDocument	ported	crates/dom-crawler/tests/crawler_test.rs::testAddDocument
+Tests/CrawlerTest.php	CrawlerTest::testAddHtml5	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtml5
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContent	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContent
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentCharset
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharsetGbk	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentCharsetGbk
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentInvalidBaseTag	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentInvalidBaseTag
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentUnsupportedCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentUnsupportedCharset
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentWithBaseTag	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentWithBaseTag
+Tests/CrawlerTest.php	CrawlerTest::testAddMultipleDocumentNode	ported	crates/dom-crawler/tests/crawler_test.rs::testAddMultipleDocumentNode
+Tests/CrawlerTest.php	CrawlerTest::testAddNode	ported	crates/dom-crawler/tests/crawler_test.rs::testAddNode
+Tests/CrawlerTest.php	CrawlerTest::testAddNodeList	ported	crates/dom-crawler/tests/crawler_test.rs::testAddNodeList
+Tests/CrawlerTest.php	CrawlerTest::testAddNodes	ported	crates/dom-crawler/tests/crawler_test.rs::testAddNodes
+Tests/CrawlerTest.php	CrawlerTest::testAddXmlContent	ported	crates/dom-crawler/tests/crawler_test.rs::testAddXmlContent
+Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testAddXmlContentCharset
+Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentDoesNotExpandExternalEntities	ported	crates/dom-crawler/tests/crawler_test.rs::testAddXmlContentDoesNotExpandExternalEntities
+Tests/CrawlerTest.php	CrawlerTest::testAddXmlContentWithErrors	ported	crates/dom-crawler/tests/crawler_test.rs::testAddXmlContentWithErrors
+Tests/CrawlerTest.php	CrawlerTest::testAlpineJs	ported	crates/dom-crawler/tests/crawler_test.rs::testAlpineJs
+Tests/CrawlerTest.php	CrawlerTest::testAncestors	ported	crates/dom-crawler/tests/crawler_test.rs::testAncestors
+Tests/CrawlerTest.php	CrawlerTest::testAncestorsThrowsIfNodeListIsEmpty	ported	crates/dom-crawler/tests/crawler_test.rs::testAncestorsThrowsIfNodeListIsEmpty
+Tests/CrawlerTest.php	CrawlerTest::testAttr	ported	crates/dom-crawler/tests/crawler_test.rs::testAttr
+Tests/CrawlerTest.php	CrawlerTest::testBaseTag	ported	crates/dom-crawler/tests/crawler_test.rs::testBaseTag
+Tests/CrawlerTest.php	CrawlerTest::testBaseTagWithForm	ported	crates/dom-crawler/tests/crawler_test.rs::testBaseTagWithForm
+Tests/CrawlerTest.php	CrawlerTest::testCaseSentivity	ported	crates/dom-crawler/tests/crawler_test.rs::testCaseSentivity
+Tests/CrawlerTest.php	CrawlerTest::testChaining	ported	crates/dom-crawler/tests/crawler_test.rs::testChaining
+Tests/CrawlerTest.php	CrawlerTest::testChildren	ported	crates/dom-crawler/tests/crawler_test.rs::testChildren
+Tests/CrawlerTest.php	CrawlerTest::testChildrenWithNodesFromSeveralTrees	ported	crates/dom-crawler/tests/crawler_test.rs::testChildrenWithNodesFromSeveralTrees
+Tests/CrawlerTest.php	CrawlerTest::testChildrenWithPositionalSelector	ported	crates/dom-crawler/tests/crawler_test.rs::testChildrenWithPositionalSelector
+Tests/CrawlerTest.php	CrawlerTest::testClear	ported	crates/dom-crawler/tests/crawler_test.rs::testClear
+Tests/CrawlerTest.php	CrawlerTest::testClosest	ported	crates/dom-crawler/tests/crawler_test.rs::testClosest
+Tests/CrawlerTest.php	CrawlerTest::testClosestWithOrphanedNode	ported	crates/dom-crawler/tests/crawler_test.rs::testClosestWithOrphanedNode
+Tests/CrawlerTest.php	CrawlerTest::testClosestWithPositionalSelector	ported	crates/dom-crawler/tests/crawler_test.rs::testClosestWithPositionalSelector
+Tests/CrawlerTest.php	CrawlerTest::testConstructor	ported	crates/dom-crawler/tests/crawler_test.rs::testConstructor
+Tests/CrawlerTest.php	CrawlerTest::testCountOfNestedElements	ported	crates/dom-crawler/tests/crawler_test.rs::testCountOfNestedElements
+Tests/CrawlerTest.php	CrawlerTest::testEach	ported	crates/dom-crawler/tests/crawler_test.rs::testEach
+Tests/CrawlerTest.php	CrawlerTest::testEmojis	ported	crates/dom-crawler/tests/crawler_test.rs::testEmojis
+Tests/CrawlerTest.php	CrawlerTest::testEq	ported	crates/dom-crawler/tests/crawler_test.rs::testEq
+Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsACrawlerIfXPathExpressionEvaluatesToANode	ported	crates/dom-crawler/tests/crawler_test.rs::testEvaluateReturnsACrawlerIfXPathExpressionEvaluatesToANode
+Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfNamespacedXPathExpression	ported	crates/dom-crawler/tests/crawler_test.rs::testEvaluateReturnsTypedResultOfNamespacedXPathExpression
+Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfNamespacedXPathExpressionOnADocumentSubset	ported	crates/dom-crawler/tests/crawler_test.rs::testEvaluateReturnsTypedResultOfNamespacedXPathExpressionOnADocumentSubset
+Tests/CrawlerTest.php	CrawlerTest::testEvaluateReturnsTypedResultOfXPathExpressionOnADocumentSubset	ported	crates/dom-crawler/tests/crawler_test.rs::testEvaluateReturnsTypedResultOfXPathExpressionOnADocumentSubset
+Tests/CrawlerTest.php	CrawlerTest::testEvaluateThrowsAnExceptionIfDocumentIsEmpty	ported	crates/dom-crawler/tests/crawler_test.rs::testEvaluateThrowsAnExceptionIfDocumentIsEmpty
+Tests/CrawlerTest.php	CrawlerTest::testExtract	ported	crates/dom-crawler/tests/crawler_test.rs::testExtract
+Tests/CrawlerTest.php	CrawlerTest::testFilter	ported	crates/dom-crawler/tests/crawler_test.rs::testFilter
+Tests/CrawlerTest.php	CrawlerTest::testFilterRemovesDuplicates	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterRemovesDuplicates
+Tests/CrawlerTest.php	CrawlerTest::testFilterWithDefaultNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterWithDefaultNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterWithDefaultNamespaceOnly	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterWithDefaultNamespaceOnly
+Tests/CrawlerTest.php	CrawlerTest::testFilterWithMultipleNamespaces	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterWithMultipleNamespaces
+Tests/CrawlerTest.php	CrawlerTest::testFilterWithNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterWithNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPath	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPath
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAnUrl	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAnUrl
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAncestorAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAncestorAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAncestorOrSelfAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAncestorOrSelfAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAttributeAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxisAfterElementAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAttributeAxisAfterElementAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithChildAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithChildAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithCustomDefaultNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithCustomDefaultNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithDefaultNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithDefaultNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFakeRoot	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithFakeRoot
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFollowingAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithFollowingAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFollowingSiblingAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithFollowingSiblingAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithManuallyRegisteredNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithManuallyRegisteredNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithMultipleNamespaces	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithMultipleNamespaces
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespaceAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithNamespaceAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithNamespaceAxisAfterElementAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithNamespaceAxisAfterElementAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithParentAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithParentAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithPrecedingAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithPrecedingAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithPrecedingSiblingAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithPrecedingSiblingAxis
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithSelfAxes	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithSelfAxes
+Tests/CrawlerTest.php	CrawlerTest::testFilterXpathComplexQueries	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXpathComplexQueries
+Tests/CrawlerTest.php	CrawlerTest::testFilteredChildren	ported	crates/dom-crawler/tests/crawler_test.rs::testFilteredChildren
+Tests/CrawlerTest.php	CrawlerTest::testFirst	ported	crates/dom-crawler/tests/crawler_test.rs::testFirst
+Tests/CrawlerTest.php	CrawlerTest::testForm	ported	crates/dom-crawler/tests/crawler_test.rs::testForm
+Tests/CrawlerTest.php	CrawlerTest::testGetBaseHref	ported	crates/dom-crawler/tests/crawler_test.rs::testGetBaseHref
+Tests/CrawlerTest.php	CrawlerTest::testGetUri	ported	crates/dom-crawler/tests/crawler_test.rs::testGetUri
+Tests/CrawlerTest.php	CrawlerTest::testHtml	ported	crates/dom-crawler/tests/crawler_test.rs::testHtml
+Tests/CrawlerTest.php	CrawlerTest::testHtml5MalformedContent	ported	crates/dom-crawler/tests/crawler_test.rs::testHtml5MalformedContent
+Tests/CrawlerTest.php	CrawlerTest::testHtml5ParserParseContentStartingWithValidHeading	ported	crates/dom-crawler/tests/crawler_test.rs::testHtml5ParserParseContentStartingWithValidHeading
+Tests/CrawlerTest.php	CrawlerTest::testImage	ported	crates/dom-crawler/tests/crawler_test.rs::testImage
+Tests/CrawlerTest.php	CrawlerTest::testImages	ported	crates/dom-crawler/tests/crawler_test.rs::testImages
+Tests/CrawlerTest.php	CrawlerTest::testInnerText	ported	crates/dom-crawler/tests/crawler_test.rs::testInnerText
+Tests/CrawlerTest.php	CrawlerTest::testInvalidCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testInvalidCharset
+Tests/CrawlerTest.php	CrawlerTest::testInvalidForm	ported	crates/dom-crawler/tests/crawler_test.rs::testInvalidForm
+Tests/CrawlerTest.php	CrawlerTest::testInvalidLink	ported	crates/dom-crawler/tests/crawler_test.rs::testInvalidLink
+Tests/CrawlerTest.php	CrawlerTest::testInvalidLinks	ported	crates/dom-crawler/tests/crawler_test.rs::testInvalidLinks
+Tests/CrawlerTest.php	CrawlerTest::testIteration	ported	crates/dom-crawler/tests/crawler_test.rs::testIteration
+Tests/CrawlerTest.php	CrawlerTest::testLast	ported	crates/dom-crawler/tests/crawler_test.rs::testLast
+Tests/CrawlerTest.php	CrawlerTest::testLink	ported	crates/dom-crawler/tests/crawler_test.rs::testLink
+Tests/CrawlerTest.php	CrawlerTest::testLinks	ported	crates/dom-crawler/tests/crawler_test.rs::testLinks
+Tests/CrawlerTest.php	CrawlerTest::testMatch	ported	crates/dom-crawler/tests/crawler_test.rs::testMatch
+Tests/CrawlerTest.php	CrawlerTest::testMatchAndChildrenWithNodeDetachedFromTheDocument	ported	crates/dom-crawler/tests/crawler_test.rs::testMatchAndChildrenWithNodeDetachedFromTheDocument
+Tests/CrawlerTest.php	CrawlerTest::testMatchWithPositionalSelector	ported	crates/dom-crawler/tests/crawler_test.rs::testMatchWithPositionalSelector
+Tests/CrawlerTest.php	CrawlerTest::testMissingAttrValueIsNull	ported	crates/dom-crawler/tests/crawler_test.rs::testMissingAttrValueIsNull
+Tests/CrawlerTest.php	CrawlerTest::testNextAll	ported	crates/dom-crawler/tests/crawler_test.rs::testNextAll
+Tests/CrawlerTest.php	CrawlerTest::testNodeName	ported	crates/dom-crawler/tests/crawler_test.rs::testNodeName
+Tests/CrawlerTest.php	CrawlerTest::testNormalizeWhiteSpace	ported	crates/dom-crawler/tests/crawler_test.rs::testNormalizeWhiteSpace
+Tests/CrawlerTest.php	CrawlerTest::testOuterHtml	ported	crates/dom-crawler/tests/crawler_test.rs::testOuterHtml
+Tests/CrawlerTest.php	CrawlerTest::testPreviousAll	ported	crates/dom-crawler/tests/crawler_test.rs::testPreviousAll
+Tests/CrawlerTest.php	CrawlerTest::testReduce	ported	crates/dom-crawler/tests/crawler_test.rs::testReduce
+Tests/CrawlerTest.php	CrawlerTest::testSelectButton	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButton
+Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithDoubleQuotesInNameAttribute	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButtonWithDoubleQuotesInNameAttribute
+Tests/CrawlerTest.php	CrawlerTest::testSelectButtonWithSingleQuotesInNameAttribute	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectButtonWithSingleQuotesInNameAttribute
+Tests/CrawlerTest.php	CrawlerTest::testSelectImage	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectImage
+Tests/CrawlerTest.php	CrawlerTest::testSelectLink	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectLink
+Tests/CrawlerTest.php	CrawlerTest::testSelectLinkAndLinkFiltered	ported	crates/dom-crawler/tests/crawler_test.rs::testSelectLinkAndLinkFiltered
+Tests/CrawlerTest.php	CrawlerTest::testSiblings	ported	crates/dom-crawler/tests/crawler_test.rs::testSiblings
+Tests/CrawlerTest.php	CrawlerTest::testSlice	ported	crates/dom-crawler/tests/crawler_test.rs::testSlice
+Tests/CrawlerTest.php	CrawlerTest::testText	ported	crates/dom-crawler/tests/crawler_test.rs::testText
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceOnMultipleSelectKeepsExistingValues	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testAddChoiceOnMultipleSelectKeepsExistingValues
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceRejectsMismatchedTagForRadio	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testAddChoiceRejectsMismatchedTagForRadio
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceRejectsMismatchedTagForSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testAddChoiceRejectsMismatchedTagForSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceToMultipleSelectAppendsSelectedValue	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testAddChoiceToMultipleSelectAppendsSelectedValue
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testAddChoiceToSingleSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testAddChoiceToSingleSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxIsDisabled	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testCheckboxIsDisabled
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxWithEmptyBooleanAttribute	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testCheckboxWithEmptyBooleanAttribute
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testCheckboxes	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testCheckboxes
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testDisableValidation	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testDisableValidation
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testGetType	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testGetType
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testInitialize	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testInitialize
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testIsMultiple	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testIsMultiple
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testMultipleSelects	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testMultipleSelects
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testOptionWithNoValue	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testOptionWithNoValue
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonIsDisabled	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testRadioButtonIsDisabled
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtons	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testRadioButtons
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testRadioButtonsWithEmptyBooleanAttribute	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testRadioButtonsWithEmptyBooleanAttribute
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelect	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelect
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectIsDisabled	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectIsDisabled
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectWithEmptyBooleanAttribute	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectWithEmptyBooleanAttribute
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelectWithEmptyValue	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelectWithEmptyValue
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testSelects	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testSelects
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testTick	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testTick
+Tests/Field/ChoiceFormFieldTest.php	ChoiceFormFieldTest::testUntick	ported	crates/dom-crawler/tests/field_test.rs::ChoiceFormFieldTest_testUntick
+Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testInitialize	ported	crates/dom-crawler/tests/field_test.rs::FileFormFieldTest_testInitialize
+Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetErrorCode	ported	crates/dom-crawler/tests/field_test.rs::FileFormFieldTest_testSetErrorCode
+Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetRawFilePath	ported	crates/dom-crawler/tests/field_test.rs::FileFormFieldTest_testSetRawFilePath
+Tests/Field/FileFormFieldTest.php	FileFormFieldTest::testSetValue	ported	crates/dom-crawler/tests/field_test.rs::FileFormFieldTest_testSetValue
+Tests/Field/FormFieldTest.php	FormFieldTest::testGetName	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testGetName
+Tests/Field/FormFieldTest.php	FormFieldTest::testGetSetHasValue	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testGetSetHasValue
+Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByForAttribute	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testLabelIsAssignedByForAttribute
+Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByForAttributeWithQuotesInId	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testLabelIsAssignedByForAttributeWithQuotesInId
+Tests/Field/FormFieldTest.php	FormFieldTest::testLabelIsAssignedByParentingRelation	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testLabelIsAssignedByParentingRelation
+Tests/Field/FormFieldTest.php	FormFieldTest::testLabelReturnsNullIfNoneIsDefined	ported	crates/dom-crawler/tests/field_test.rs::FormFieldTest_testLabelReturnsNullIfNoneIsDefined
+Tests/Field/InputFormFieldTest.php	InputFormFieldTest::testInitialize	ported	crates/dom-crawler/tests/field_test.rs::InputFormFieldTest_testInitialize
+Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitialize	ported	crates/dom-crawler/tests/field_test.rs::TextareaFormFieldTest_testInitialize
+Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeDoesNotRepeatAdjacentTextNodes	ported	crates/dom-crawler/tests/field_test.rs::TextareaFormFieldTest_testInitializeDoesNotRepeatAdjacentTextNodes
+Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeWithParsedContent	ported	crates/dom-crawler/tests/field_test.rs::TextareaFormFieldTest_testInitializeWithParsedContent
+Tests/FormTest.php	FormTest::testAll	ported	crates/dom-crawler/tests/form_test.rs::testAll
+Tests/FormTest.php	FormTest::testConstructor	ported	crates/dom-crawler/tests/form_test.rs::testConstructor
+Tests/FormTest.php	FormTest::testConstructorHandlesFormAttribute	ported	crates/dom-crawler/tests/form_test.rs::testConstructorHandlesFormAttribute
+Tests/FormTest.php	FormTest::testConstructorHandlesFormValues	ported	crates/dom-crawler/tests/form_test.rs::testConstructorHandlesFormValues
+Tests/FormTest.php	FormTest::testConstructorLoadsOnlyFieldsOfTheRightForm	ported	crates/dom-crawler/tests/form_test.rs::testConstructorLoadsOnlyFieldsOfTheRightForm
+Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfNoRelatedForm	ported	crates/dom-crawler/tests/form_test.rs::testConstructorThrowsExceptionIfNoRelatedForm
+Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor	ported	crates/dom-crawler/tests/form_test.rs::testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor
+Tests/FormTest.php	FormTest::testDifferentFieldTypesWithSameName	ported	crates/dom-crawler/tests/form_test.rs::testDifferentFieldTypesWithSameName
+Tests/FormTest.php	FormTest::testDisableValidation	ported	crates/dom-crawler/tests/form_test.rs::testDisableValidation
+Tests/FormTest.php	FormTest::testFormFieldRegistryAcceptAnyNames	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryAcceptAnyNames
+Tests/FormTest.php	FormTest::testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist
+Tests/FormTest.php	FormTest::testFormFieldRegistryHasReturnsTrueWhenTheFQNExists	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryHasReturnsTrueWhenTheFQNExists
+Tests/FormTest.php	FormTest::testFormFieldRegistrySetThrowAnExceptionWhenTheFieldDoesNotExist	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistrySetThrowAnExceptionWhenTheFieldDoesNotExist
+Tests/FormTest.php	FormTest::testFormRegistryFieldsCanBeRemoved	ported	crates/dom-crawler/tests/form_test.rs::testFormRegistryFieldsCanBeRemoved
+Tests/FormTest.php	FormTest::testFormRegistrySetArrayOnNotCompoundField	ported	crates/dom-crawler/tests/form_test.rs::testFormRegistrySetArrayOnNotCompoundField
+Tests/FormTest.php	FormTest::testFormRegistrySetValueOnCompoundField	ported	crates/dom-crawler/tests/form_test.rs::testFormRegistrySetValueOnCompoundField
+Tests/FormTest.php	FormTest::testFormRegistrySetValues	ported	crates/dom-crawler/tests/form_test.rs::testFormRegistrySetValues
+Tests/FormTest.php	FormTest::testFormRegistrySupportsMultivaluedFields	ported	crates/dom-crawler/tests/form_test.rs::testFormRegistrySupportsMultivaluedFields
+Tests/FormTest.php	FormTest::testGet	ported	crates/dom-crawler/tests/form_test.rs::testGet
+Tests/FormTest.php	FormTest::testGetBaseUri	ported	crates/dom-crawler/tests/form_test.rs::testGetBaseUri
+Tests/FormTest.php	FormTest::testGetFiles	ported	crates/dom-crawler/tests/form_test.rs::testGetFiles
+Tests/FormTest.php	FormTest::testGetFormNode	ported	crates/dom-crawler/tests/form_test.rs::testGetFormNode
+Tests/FormTest.php	FormTest::testGetFormNodeFromNamedForm	ported	crates/dom-crawler/tests/form_test.rs::testGetFormNodeFromNamedForm
+Tests/FormTest.php	FormTest::testGetMethod	ported	crates/dom-crawler/tests/form_test.rs::testGetMethod
+Tests/FormTest.php	FormTest::testGetMethodWithOverride	ported	crates/dom-crawler/tests/form_test.rs::testGetMethodWithOverride
+Tests/FormTest.php	FormTest::testGetName	ported	crates/dom-crawler/tests/form_test.rs::testGetName
+Tests/FormTest.php	FormTest::testGetNameOnFormWithoutName	ported	crates/dom-crawler/tests/form_test.rs::testGetNameOnFormWithoutName
+Tests/FormTest.php	FormTest::testGetPhpFiles	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpFiles
+Tests/FormTest.php	FormTest::testGetPhpValues	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpValues
+Tests/FormTest.php	FormTest::testGetPhpValuesWithEmptyTextarea	ported	crates/dom-crawler/tests/form_test.rs::testGetPhpValuesWithEmptyTextarea
+Tests/FormTest.php	FormTest::testGetReturnTypes	ported	crates/dom-crawler/tests/form_test.rs::testGetReturnTypes
+Tests/FormTest.php	FormTest::testGetSetValue	ported	crates/dom-crawler/tests/form_test.rs::testGetSetValue
+Tests/FormTest.php	FormTest::testGetUri	ported	crates/dom-crawler/tests/form_test.rs::testGetUri
+Tests/FormTest.php	FormTest::testGetUriAbsolute	ported	crates/dom-crawler/tests/form_test.rs::testGetUriAbsolute
+Tests/FormTest.php	FormTest::testGetUriActionAbsolute	ported	crates/dom-crawler/tests/form_test.rs::testGetUriActionAbsolute
+Tests/FormTest.php	FormTest::testGetUriWithActionOverride	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithActionOverride
+Tests/FormTest.php	FormTest::testGetUriWithAnchor	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithAnchor
+Tests/FormTest.php	FormTest::testGetUriWithOnlyQueryString	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithOnlyQueryString
+Tests/FormTest.php	FormTest::testGetUriWithoutAction	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithoutAction
+Tests/FormTest.php	FormTest::testGetValues	ported	crates/dom-crawler/tests/form_test.rs::testGetValues
+Tests/FormTest.php	FormTest::testHas	ported	crates/dom-crawler/tests/form_test.rs::testHas
+Tests/FormTest.php	FormTest::testMultiValuedFields	ported	crates/dom-crawler/tests/form_test.rs::testMultiValuedFields
+Tests/FormTest.php	FormTest::testMultiselectSetValues	ported	crates/dom-crawler/tests/form_test.rs::testMultiselectSetValues
+Tests/FormTest.php	FormTest::testOffsetExists	ported	crates/dom-crawler/tests/form_test.rs::testOffsetExists
+Tests/FormTest.php	FormTest::testOffsetUnset	ported	crates/dom-crawler/tests/form_test.rs::testOffsetUnset
+Tests/FormTest.php	FormTest::testRemove	ported	crates/dom-crawler/tests/form_test.rs::testRemove
+Tests/FormTest.php	FormTest::testSetValues	ported	crates/dom-crawler/tests/form_test.rs::testSetValues
+Tests/FormTest.php	FormTest::testSubmitWithoutAFormButton	ported	crates/dom-crawler/tests/form_test.rs::testSubmitWithoutAFormButton
+Tests/FormTest.php	FormTest::testTypeAttributeIsCaseInsensitive	ported	crates/dom-crawler/tests/form_test.rs::testTypeAttributeIsCaseInsensitive
+Tests/ImageTest.php	ImageTest::testAbsoluteBaseUriIsMandatoryWhenImageUrlIsRelative	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testAbsoluteBaseUriIsMandatoryWhenImageUrlIsRelative
+Tests/ImageTest.php	ImageTest::testBaseUriIsOptionalWhenImageUrlIsAbsolute	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testBaseUriIsOptionalWhenImageUrlIsAbsolute
+Tests/ImageTest.php	ImageTest::testConstructorWithANonImgTag	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testConstructorWithANonImgTag
+Tests/ImageTest.php	ImageTest::testGetUri	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testGetUri
+Tests/LinkTest.php	LinkTest::testAbsoluteBaseUriIsMandatoryWhenLinkUrlIsRelative	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testAbsoluteBaseUriIsMandatoryWhenLinkUrlIsRelative
+Tests/LinkTest.php	LinkTest::testBaseUriIsOptionalWhenLinkUrlIsAbsolute	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testBaseUriIsOptionalWhenLinkUrlIsAbsolute
+Tests/LinkTest.php	LinkTest::testConstructorWithANonATag	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testConstructorWithANonATag
+Tests/LinkTest.php	LinkTest::testGetMethod	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testGetMethod
+Tests/LinkTest.php	LinkTest::testGetNode	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testGetNode
+Tests/LinkTest.php	LinkTest::testGetUri	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testGetUri
+Tests/LinkTest.php	LinkTest::testGetUriOnArea	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testGetUriOnArea
+Tests/LinkTest.php	LinkTest::testGetUriOnLink	ported	crates/dom-crawler/tests/link_image_test.rs::LinkTest_testGetUriOnLink
+Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerAnySelectorTextContainsTest_testConstraint
+Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testDoesNotMatchIfNodeDoesContainExpectedText	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerAnySelectorTextContainsTest_testDoesNotMatchIfNodeDoesContainExpectedText
+Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php	CrawlerAnySelectorTextContainsTest::testDoesNotMatchIfNodeDoesNotExist	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerAnySelectorTextContainsTest_testDoesNotMatchIfNodeDoesNotExist
+Tests/Test/Constraint/CrawlerAnySelectorTextSameTest.php	CrawlerAnySelectorTextSameTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerAnySelectorTextSameTest_testConstraint
+Tests/Test/Constraint/CrawlerSelectorAttributeValueSameTest.php	CrawlerSelectorAttributeValueSameTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorAttributeValueSameTest_testConstraint
+Tests/Test/Constraint/CrawlerSelectorExistsTest.php	CrawlerSelectorExistsTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorExistsTest_testConstraint
+Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorTextContainsTest_testConstraint
+Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testDoesNotMatchIfNodeDoesNotExist	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorTextContainsTest_testDoesNotMatchIfNodeDoesNotExist
+Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php	CrawlerSelectorTextContainsTest::testDoesNotMatchIfNodeTextIsNotExpectedValue	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorTextContainsTest_testDoesNotMatchIfNodeTextIsNotExpectedValue
+Tests/Test/Constraint/CrawlerSelectorTextSameTest.php	CrawlerSelectorTextSameTest::testConstraint	ported	crates/dom-crawler/tests/constraint_test.rs::CrawlerSelectorTextSameTest_testConstraint
+Tests/UriResolverTest.php	UriResolverTest::testResolver	ported	crates/dom-crawler/tests/link_image_test.rs::UriResolverTest_testResolver

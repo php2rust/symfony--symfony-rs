@@ -115,6 +115,8 @@ fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_dependency_injection::service_locator::register_classes(&mut classes);
     symfony_http_kernel::cache_warmer::register_classes(&mut classes);
     symfony_framework_bundle::cache_warmer::register_classes(&mut classes);
+    symfony_http_kernel::cache_clearer::register_classes(&mut classes);
+    symfony_framework_bundle::secrets::register_classes(&mut classes);
     for fixture in fixtures {
         classes.add_class(fixture.clone());
     }

@@ -9,7 +9,10 @@
 //! response class implements [`TransportResponse`]: PHP's abstract
 //! `schedule()`, `perform()`, `select()` and `close()`.
 //!
-//! Not ported yet: `toStream()` (`StreamWrapper`) and the logger.
+//! `CommonResponseTrait`'s methods are generic over [`CommonResponse`],
+//! which every [`TransportResponse`] implements and `AsyncResponse` too.
+//!
+//! Not ported yet: the logger.
 //!
 //! Upstream: symfony/http-client Response/TransportResponseTrait.php Response/CommonResponseTrait.php
 
@@ -21,7 +24,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 
 use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};
-use crate::contracts::{Chunk, Response, ResponseInterface};
+use crate::contracts::{Chunk, Response, ResponseInterface, ResponseStream};
 use crate::exception::{Exception, Kind, Result};
 use crate::internal::client_state::{Activity, Multi};
 use crate::response::stream_wrapper::{ResponseResource, StreamWrapper};
@@ -270,6 +273,92 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
     /// The state, locked: never held while calling back into the loop.
     fn lock(&self) -> MutexGuard<'_, Core> {
         self.core().lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// What `CommonResponseTrait` needs from the class that uses it.
+pub trait CommonResponse: Send + Sync + Sized + 'static {
+    /// The response as a handle.
+    fn handle(&self) -> Response;
+
+    /// Whether `$initializer` is still set.
+    fn has_initializer(&self) -> bool;
+
+    /// `$this->initializer = null`.
+    fn clear_initializer(&self);
+
+    /// `($response->initializer)($response, -0.0)`.
+    ///
+    /// # Errors
+    ///
+    /// What the initializer throws.
+    fn run_initializer(response: &Arc<Self>) -> Result<bool>;
+
+    /// `self::stream([$response], $timeout)`.
+    fn stream_one(response: &Arc<Self>, timeout: Option<f64>) -> ResponseStream;
+
+    /// `$content`.
+    fn content(&self) -> Option<Resource>;
+
+    /// `$jsonData`.
+    fn json_data(&self) -> Option<PhpArray>;
+
+    /// `$this->jsonData = $data`.
+    fn set_json_data(&self, data: PhpArray);
+
+    /// `getInfo($name)`.
+    fn info_value(&self, name: &str) -> Value;
+
+    /// `$response->info['error'] = $message`.
+    fn set_error(&self, message: PhpString);
+
+    /// `close()`.
+    fn close_response(&self);
+}
+
+impl<R: TransportResponse> CommonResponse for R {
+    fn handle(&self) -> Response {
+        TransportResponse::handle(self)
+    }
+
+    fn has_initializer(&self) -> bool {
+        self.lock().initializer
+    }
+
+    fn clear_initializer(&self) {
+        self.lock().initializer = false;
+    }
+
+    fn run_initializer(response: &Arc<Self>) -> Result<bool> {
+        Ok(response.initializer())
+    }
+
+    fn stream_one(response: &Arc<Self>, timeout: Option<f64>) -> ResponseStream {
+        Box::new(TransportStream::new(vec![Arc::clone(response)], timeout))
+    }
+
+    fn content(&self) -> Option<Resource> {
+        self.lock().content.clone()
+    }
+
+    fn json_data(&self) -> Option<PhpArray> {
+        self.lock().json_data.clone()
+    }
+
+    fn set_json_data(&self, data: PhpArray) {
+        self.lock().json_data = Some(data);
+    }
+
+    fn info_value(&self, name: &str) -> Value {
+        self.lock().info(name)
+    }
+
+    fn set_error(&self, message: PhpString) {
+        self.lock().info.insert("error", Value::String(message));
+    }
+
+    fn close_response(&self) {
+        self.close();
     }
 }
 
@@ -716,15 +805,14 @@ impl<R: TransportResponse> Iterator for TransportStream<R> {
 /// # Errors
 ///
 /// The response's error, or what the loop throws (kept as the error).
-pub fn initialize<R: TransportResponse>(response: &Arc<R>) -> Result<()> {
-    let error = response.lock().error();
-    if let Some(error) = error {
+pub fn initialize<R: CommonResponse>(response: &Arc<R>) -> Result<()> {
+    if let Some(error) = error_of(&response.info_value("error")) {
         return Err(Exception::transport(error));
     }
 
     let result: Result<()> = (|| {
-        if response.initializer() {
-            for item in TransportStream::new(vec![Arc::clone(response)], Some(-0.0)) {
+        if R::run_initializer(response)? {
+            for item in R::stream_one(response, Some(-0.0)) {
                 let (_, chunk) = item?;
                 if chunk.is_first()? {
                     break;
@@ -736,16 +824,21 @@ pub fn initialize<R: TransportResponse>(response: &Arc<R>) -> Result<()> {
 
     if let Err(e) = result {
         // Persist timeouts thrown during initialization
-        response
-            .lock()
-            .info
-            .insert("error", Value::String(e.message().clone()));
-        response.close();
+        response.set_error(e.message().clone());
+        response.close_response();
         return Err(e);
     }
 
-    response.lock().initializer = false;
+    response.clear_initializer();
     Ok(())
+}
+
+/// An info `error` that is set.
+fn error_of(value: &Value) -> Option<PhpString> {
+    match value {
+        Value::Null => None,
+        other => Some(other.to_php_string().unwrap_or_default()),
+    }
 }
 
 /// `getStatusCode()`.
@@ -780,8 +873,8 @@ pub fn get_headers<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Resu
 /// # Errors
 ///
 /// The `RedirectionException`, `ClientException` or `ServerException`.
-pub fn check_status_code<R: TransportResponse>(response: &Arc<R>) -> Result<()> {
-    let code = response.lock().http_code();
+pub fn check_status_code<R: CommonResponse>(response: &Arc<R>) -> Result<()> {
+    let code = php_value::numeric::int_cast(&response.info_value("http_code"));
     if 300 > code {
         return Ok(());
     }
@@ -798,10 +891,10 @@ pub fn check_status_code<R: TransportResponse>(response: &Arc<R>) -> Result<()> 
 
 /// `getErrorBody()`: the first 32 KiB of the body; the rest is still read,
 /// and read errors are ignored.
-fn get_error_body<R: TransportResponse>(response: &Arc<R>) -> Vec<u8> {
+fn get_error_body<R: CommonResponse>(response: &Arc<R>) -> Vec<u8> {
     const MAX: usize = 32768;
     let mut body = Vec::new();
-    for item in TransportStream::new(vec![Arc::clone(response)], None) {
+    for item in R::stream_one(response, None) {
         let Ok((_, chunk)) = item else {
             break;
         };
@@ -822,17 +915,17 @@ fn get_error_body<R: TransportResponse>(response: &Arc<R>) -> Vec<u8> {
 ///
 /// What `initialize()` and the loop throw, an HTTP exception, or a
 /// `TransportException` when the body was read once without a buffer.
-pub fn get_content<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<PhpString> {
-    if response.lock().initializer {
+pub fn get_content<R: CommonResponse>(response: &Arc<R>, throw: bool) -> Result<PhpString> {
+    if response.has_initializer() {
         initialize(response)?;
     }
     if throw {
         check_status_code(response)?;
     }
 
-    if response.lock().content.is_none() {
+    if response.content().is_none() {
         let mut content: Option<Vec<u8>> = None;
-        for item in TransportStream::new(vec![Arc::clone(response)], None) {
+        for item in R::stream_one(response, None) {
             let (_, chunk) = item?;
             if !chunk.is_last()? {
                 content
@@ -845,19 +938,19 @@ pub fn get_content<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Resu
             return Ok(content.into());
         }
 
-        if response.lock().content.is_none() {
+        if response.content().is_none() {
             return Err(Exception::transport(
                 "Cannot get the content of the response twice: buffering is disabled.",
             ));
         }
     } else {
-        for item in TransportStream::new(vec![Arc::clone(response)], None) {
+        for item in R::stream_one(response, None) {
             // Chunks are buffered in $this->content already
             item?;
         }
     }
 
-    let Some(content) = response.lock().content.clone() else {
+    let Some(content) = response.content() else {
         return Ok(PhpString::default());
     };
     stream::rewind(&content)?;
@@ -869,18 +962,17 @@ pub fn get_content<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Resu
 /// # Errors
 ///
 /// What `getContent()` throws, or a `JsonException`.
-pub fn to_array<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<PhpArray> {
+pub fn to_array<R: CommonResponse>(response: &Arc<R>, throw: bool) -> Result<PhpArray> {
     let content = get_content(response, throw)?;
     if content.as_bytes().is_empty() {
         return Err(Exception::json("Response body is empty.", 0));
     }
 
-    let json_data = response.lock().json_data.clone();
-    if let Some(data) = json_data {
+    if let Some(data) = response.json_data() {
         return Ok(data);
     }
 
-    let url = response.url();
+    let url = response.info_value("url");
     let url = url.to_php_string().unwrap_or_default();
     let decoded = match php_value::json::decode_assoc(content.as_bytes(), 512, true) {
         Ok(decoded) => decoded,
@@ -902,10 +994,9 @@ pub fn to_array<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<
         return Err(Exception::json(message, 0));
     };
 
-    let mut core = response.lock();
-    if core.content.is_some() {
+    if response.content().is_some() {
         // Option "buffer" is true
-        core.json_data = Some(decoded.clone());
+        response.set_json_data(decoded.clone());
     }
     Ok(decoded)
 }

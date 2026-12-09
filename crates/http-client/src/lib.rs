@@ -11,11 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod async_decorator_trait;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod dns_resolving_http_client;
 pub mod exception;
 pub mod http_client;
 pub mod http_client_trait;
@@ -23,17 +25,23 @@ pub mod http_options;
 pub mod internal;
 pub mod mock_http_client;
 pub mod native_http_client;
+pub mod no_private_network_http_client;
 pub mod response;
+pub mod retry;
+pub mod retryable_http_client;
 pub mod scoping_http_client;
 
 pub use contracts::{
     Chunk, ChunkInterface, HttpClientInterface, Response, ResponseInterface, ResponseStream,
 };
+pub use dns_resolving_http_client::{DnsResolver, DnsResolvingHttpClient};
 pub use exception::{Exception, Kind, Result};
 pub use http_client::HttpClient;
 pub use http_client_trait::{HttpClientTrait, UrlParts};
 pub use http_options::HttpOptions;
 pub use mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory, Returned};
 pub use native_http_client::NativeHttpClient;
+pub use no_private_network_http_client::NoPrivateNetworkHttpClient;
 pub use response::{JsonMockResponse, MockBody, MockResponse, NativeResponse};
+pub use retryable_http_client::RetryableHttpClient;
 pub use scoping_http_client::ScopingHttpClient;

@@ -1,20 +1,20 @@
 # symfony/dom-crawler at 94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d: upstream file	classes	code lines	status	rust files
-AbstractUriElement.php	AbstractUriElement	51	pending	
-Crawler.php	Crawler	719	pending	
-Field/ChoiceFormField.php	ChoiceFormField	181	pending	
-Field/FileFormField.php	FileFormField	54	pending	
-Field/FormField.php	FormField	50	pending	
-Field/InputFormField.php	InputFormField	18	pending	
-Field/TextareaFormField.php	TextareaFormField	11	pending	
-Form.php	Form	248	pending	
-FormFieldRegistry.php	FormFieldRegistry	107	pending	
-Image.php	Image	19	pending	
-Link.php	Link	15	pending	
-Test/Constraint/CrawlerAnySelectorTextContains.php	CrawlerAnySelectorTextContains	41	pending	
-Test/Constraint/CrawlerAnySelectorTextSame.php	CrawlerAnySelectorTextSame	34	pending	
-Test/Constraint/CrawlerSelectorAttributeValueSame.php	CrawlerSelectorAttributeValueSame	28	pending	
-Test/Constraint/CrawlerSelectorCount.php	CrawlerSelectorCount	23	pending	
-Test/Constraint/CrawlerSelectorExists.php	CrawlerSelectorExists	22	pending	
-Test/Constraint/CrawlerSelectorTextContains.php	CrawlerSelectorTextContains	35	pending	
-Test/Constraint/CrawlerSelectorTextSame.php	CrawlerSelectorTextSame	27	pending	
-UriResolver.php	UriResolver	70	pending	
+AbstractUriElement.php	AbstractUriElement	51	ported	crates/dom-crawler/src/abstract_uri_element.rs
+Crawler.php	Crawler	719	ported	crates/dom-crawler/src/crawler.rs
+Field/ChoiceFormField.php	ChoiceFormField	181	ported	crates/dom-crawler/src/field/choice_form_field.rs
+Field/FileFormField.php	FileFormField	54	ported	crates/dom-crawler/src/field/file_form_field.rs
+Field/FormField.php	FormField	50	ported	crates/dom-crawler/src/field/form_field.rs
+Field/InputFormField.php	InputFormField	18	ported	crates/dom-crawler/src/field/input_form_field.rs
+Field/TextareaFormField.php	TextareaFormField	11	ported	crates/dom-crawler/src/field/textarea_form_field.rs
+Form.php	Form	248	ported	crates/dom-crawler/src/form.rs
+FormFieldRegistry.php	FormFieldRegistry	107	ported	crates/dom-crawler/src/form_field_registry.rs
+Image.php	Image	19	ported	crates/dom-crawler/src/image.rs
+Link.php	Link	15	ported	crates/dom-crawler/src/link.rs
+Test/Constraint/CrawlerAnySelectorTextContains.php	CrawlerAnySelectorTextContains	41	ported	crates/dom-crawler/src/test/constraint/crawler_any_selector_text_contains.rs
+Test/Constraint/CrawlerAnySelectorTextSame.php	CrawlerAnySelectorTextSame	34	ported	crates/dom-crawler/src/test/constraint/crawler_any_selector_text_same.rs
+Test/Constraint/CrawlerSelectorAttributeValueSame.php	CrawlerSelectorAttributeValueSame	28	ported	crates/dom-crawler/src/test/constraint/crawler_selector_attribute_value_same.rs
+Test/Constraint/CrawlerSelectorCount.php	CrawlerSelectorCount	23	ported	crates/dom-crawler/src/test/constraint/crawler_selector_count.rs
+Test/Constraint/CrawlerSelectorExists.php	CrawlerSelectorExists	22	ported	crates/dom-crawler/src/test/constraint/crawler_selector_exists.rs
+Test/Constraint/CrawlerSelectorTextContains.php	CrawlerSelectorTextContains	35	ported	crates/dom-crawler/src/test/constraint/crawler_selector_text_contains.rs
+Test/Constraint/CrawlerSelectorTextSame.php	CrawlerSelectorTextSame	27	ported	crates/dom-crawler/src/test/constraint/crawler_selector_text_same.rs
+UriResolver.php	UriResolver	70	ported	crates/dom-crawler/src/uri_resolver.rs

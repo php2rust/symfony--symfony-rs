@@ -18,9 +18,9 @@ Bundle/AbstractBundle.php	AbstractBundle	14	ported	crates/http-kernel/src/bundle
 Bundle/Bundle.php	Bundle	50	ported	crates/http-kernel/src/bundle/bundle.rs
 Bundle/BundleAdapter.php	BundleAdapter	49	ported	crates/http-kernel/src/bundle/bundle_adapter.rs
 Bundle/BundleInterface.php	BundleInterface	6	ported	crates/http-kernel/src/bundle/bundle_interface.rs
-CacheClearer/CacheClearerInterface.php	CacheClearerInterface	5	pending	
-CacheClearer/ChainCacheClearer.php	ChainCacheClearer	14	pending	
-CacheClearer/Psr6CacheClearer.php	Psr6CacheClearer	34	pending	
+CacheClearer/CacheClearerInterface.php	CacheClearerInterface	5	ported	crates/http-kernel/src/cache_clearer/mod.rs
+CacheClearer/ChainCacheClearer.php	ChainCacheClearer	14	ported	crates/http-kernel/src/cache_clearer/chain_cache_clearer.rs
+CacheClearer/Psr6CacheClearer.php	Psr6CacheClearer	34	ported	crates/http-kernel/src/cache_clearer/psr6_cache_clearer.rs
 CacheWarmer/CacheWarmer.php	CacheWarmer	13	pending	
 CacheWarmer/CacheWarmerAggregate.php	CacheWarmerAggregate	100	ported	crates/http-kernel/src/cache_warmer/cache_warmer_aggregate.rs crates/http-kernel/src/cache_warmer/mod.rs
 CacheWarmer/CacheWarmerInterface.php	CacheWarmerInterface	5	ported	crates/http-kernel/src/cache_warmer/mod.rs

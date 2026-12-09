@@ -23,7 +23,8 @@
 //!
 //! - needs typed properties (a `TypeError` on assignment):
 //!   testGetEvictsSharedServiceWhenPropertyInjectionFails;
-//! - needs lazy proxies or `Closure::fromCallable()` services:
+//! - needs lazy proxies or `Closure::fromCallable()` of a static method
+//!   or adapting a callable to an interface:
 //!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
