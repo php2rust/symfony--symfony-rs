@@ -4,7 +4,9 @@ crates/asset-mapper/src/asset_mapper_compiler.rs	symfony/asset-mapper	AssetMappe
 crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs	symfony/asset-mapper	AssetMapperDevServerSubscriber.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/asset_mapper_interface.rs	symfony/asset-mapper	AssetMapperInterface.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/asset_mapper_repository.rs	symfony/asset-mapper	AssetMapperRepository.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/command/asset_mapper_compile_command.rs	symfony/asset-mapper	Command/AssetMapperCompileCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/compress_assets_command.rs	symfony/asset-mapper	Command/CompressAssetsCommand.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/command/debug_asset_mapper_command.rs	symfony/asset-mapper	Command/DebugAssetMapperCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_audit_command.rs	symfony/asset-mapper	Command/ImportMapAuditCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_outdated_command.rs	symfony/asset-mapper	Command/ImportMapOutdatedCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_remove_command.rs	symfony/asset-mapper	Command/ImportMapRemoveCommand.php	0842b428dca2e1cff36226b5438807eb73484743
@@ -22,6 +24,7 @@ crates/asset-mapper/src/compressor/compressor_trait.rs	symfony/asset-mapper	Comp
 crates/asset-mapper/src/compressor/gzip_compressor.rs	symfony/asset-mapper	Compressor/GzipCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/compressor/zopfli_compressor.rs	symfony/asset-mapper	Compressor/ZopfliCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/compressor/zstandard_compressor.rs	symfony/asset-mapper	Compressor/ZstandardCompressor.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/event/pre_assets_compile_event.rs	symfony/asset-mapper	Event/PreAssetsCompileEvent.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/ExceptionInterface.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/RuntimeException.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/LogicException.php	0842b428dca2e1cff36226b5438807eb73484743

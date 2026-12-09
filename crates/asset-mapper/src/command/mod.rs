@@ -2,6 +2,9 @@
 //! and what the commands share: errors as console errors and PHP's
 //! `json_encode()`, `ucfirst()` and `implode()` on bytes.
 //!
+//! `asset-map:compile` dispatches `PreAssetsCompileEvent`
+//! (`crate::event`).
+//!
 //! `importmap:install` needs symfony/console's `ProgressBar`, and
 //! `importmap:require` / `importmap:update` need
 //! `ImportMapVersionChecker`; neither is ported yet.
@@ -11,12 +14,16 @@
 use php_value::Value;
 use symfony_console::ConsoleError;
 
+pub mod asset_mapper_compile_command;
 pub mod compress_assets_command;
+pub mod debug_asset_mapper_command;
 pub mod import_map_audit_command;
 pub mod import_map_outdated_command;
 pub mod import_map_remove_command;
 
+pub use asset_mapper_compile_command::AssetMapperCompileCommand;
 pub use compress_assets_command::CompressAssetsCommand;
+pub use debug_asset_mapper_command::DebugAssetMapperCommand;
 pub use import_map_audit_command::ImportMapAuditCommand;
 pub use import_map_outdated_command::ImportMapOutdatedCommand;
 pub use import_map_remove_command::ImportMapRemoveCommand;
@@ -61,6 +68,25 @@ pub(crate) fn strings(value: &Value) -> Vec<Vec<u8>> {
             .collect(),
         _ => Vec::new(),
     }
+}
+
+/// `str_replace($search, $replace, $subject)` on bytes.
+pub(crate) fn str_replace(search: &[u8], replace: &[u8], subject: &[u8]) -> Vec<u8> {
+    if search.is_empty() {
+        return subject.to_vec();
+    }
+    let mut out = Vec::with_capacity(subject.len());
+    let mut rest = subject;
+    while let Some(at) = rest
+        .windows(search.len())
+        .position(|window| window == search)
+    {
+        out.extend_from_slice(&rest[..at]);
+        out.extend_from_slice(replace);
+        rest = &rest[at + search.len()..];
+    }
+    out.extend_from_slice(rest);
+    out
 }
 
 /// `ucfirst($string)`: the first byte in ASCII upper case.
