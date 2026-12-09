@@ -1,20 +1,22 @@
-//! Port of Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor.php:
-//! the read and write info part (`getReadInfo()`, `getWriteInfo()` and the
-//! helpers they use). Property lists, types, `isReadable()`,
-//! `isWritable()` and `isInitializable()` are not ported yet (they need
-//! symfony/type-info).
-//!
-//! PHP reflects on a class name; here the class is described by a
-//! [`ClassInfo`] (see [`php_value::reflection`]).
+//! Port of Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor.php.
+//! The read and write info (`getReadInfo()`, `getWriteInfo()`) take the
+//! class as a [`ClassInfo`] (see [`php_value::reflection`]), as
+//! symfony/property-access has it from the object. The property lists,
+//! types and access checks take a class name, as PHP does, and find the
+//! class in [`symfony_type_info::class_table`] (PHP's loaded classes); see
+//! `extraction.rs`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/property-info Extractor/ReflectionExtractor.php
 
+mod extraction;
+
 use std::fmt;
 
 use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, Type, Visibility};
 use symfony_string::{EnglishInflector, Inflector};
+use symfony_type_info::type_resolver::TypeResolver;
 
 use crate::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
@@ -71,8 +73,9 @@ pub struct ReflectionExtractor {
     property_reflection_flags: i64,
     inflector: Box<dyn Inflector + Send + Sync>,
     magic_methods_flags: i64,
-    // `$arrayMutatorPrefixesFirst` and `$arrayMutatorPrefixesLast` are
-    // used only by the type extraction, which is not ported.
+    array_mutator_prefixes_first: Vec<String>,
+    array_mutator_prefixes_last: Vec<String>,
+    type_resolver: TypeResolver,
 }
 
 impl fmt::Debug for ReflectionExtractor {
@@ -121,7 +124,25 @@ impl ReflectionExtractor {
             accessor_prefixes.unwrap_or_else(|| owned(&DEFAULT_ACCESSOR_PREFIXES));
         let array_mutator_prefixes =
             array_mutator_prefixes.unwrap_or_else(|| owned(&DEFAULT_ARRAY_MUTATOR_PREFIXES));
+        let non_array_mutator_prefixes: Vec<String> = mutator_prefixes
+            .iter()
+            .filter(|p| !array_mutator_prefixes.contains(p))
+            .cloned()
+            .collect();
+        let array_mutator_prefixes_first = array_mutator_prefixes
+            .iter()
+            .chain(&non_array_mutator_prefixes)
+            .cloned()
+            .collect();
+        let array_mutator_prefixes_last = non_array_mutator_prefixes
+            .iter()
+            .chain(&array_mutator_prefixes)
+            .cloned()
+            .collect();
         Self {
+            array_mutator_prefixes_first,
+            array_mutator_prefixes_last,
+            type_resolver: extraction::reflection_type_resolver(),
             mutator_prefixes,
             accessor_prefixes,
             array_mutator_prefixes,

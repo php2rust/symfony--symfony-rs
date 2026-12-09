@@ -41,7 +41,7 @@ pub struct ClassEntry {
 /// [`ClassInfo`] does not hold. A converter fills it at build time
 /// (the use statements with
 /// [`crate::type_context_factory::collect_uses`] on the file).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct ClassSource {
     /// `getFileName()`: `None` for a class PHP defines.
     pub file_name: Option<String>,
@@ -59,6 +59,12 @@ pub struct ClassSource {
     pub promoted_properties: Vec<String>,
     /// `getTentativeReturnType()` of PHP's own methods, by name.
     pub tentative_return_types: Vec<(String, php_value::reflection::Type)>,
+    /// `isAbstract()` of a class (not of an interface or a trait).
+    pub is_abstract: bool,
+    /// The `set` hooks of properties that declare their parameter
+    /// (`getHook(PropertyHookType::Set)`), by property name: the method
+    /// is named `$name::set` and takes the one parameter.
+    pub set_hooks: Vec<(String, php_value::reflection::MethodInfo)>,
 }
 
 impl ClassSource {
@@ -84,6 +90,14 @@ impl ClassSource {
             .iter()
             .find(|(m, _)| m.eq_ignore_ascii_case(name))
             .map(|(_, t)| t)
+    }
+
+    /// The `set` hook of property `name`, when it declares one.
+    pub fn set_hook(&self, name: &str) -> Option<&php_value::reflection::MethodInfo> {
+        self.set_hooks
+            .iter()
+            .find(|(p, _)| p == name)
+            .map(|(_, m)| m)
     }
 }
 
