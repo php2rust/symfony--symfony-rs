@@ -391,6 +391,10 @@ impl SessionInterface for Session {
         self.used();
         self.storage.get_metadata_bag()
     }
+
+    fn as_flash_bag_aware(&self) -> Option<&dyn FlashBagAwareSessionInterface> {
+        Some(self)
+    }
 }
 
 impl FlashBagAwareSessionInterface for Session {

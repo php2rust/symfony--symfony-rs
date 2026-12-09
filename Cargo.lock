@@ -1928,6 +1928,7 @@ dependencies = [
  "php2rust-twig",
  "php2rust-value",
  "serde_json",
+ "symfony-http-foundation",
  "symfony-stopwatch",
 ]
 

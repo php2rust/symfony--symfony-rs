@@ -10,4 +10,5 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod app_variable_test;
 mod handler_profiler_recorded;
