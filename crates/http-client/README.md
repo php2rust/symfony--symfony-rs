@@ -5,9 +5,10 @@ Private workspace crate: a port of `symfony/http-client` v8.1.9
 not affiliated with or endorsed by Symfony.
 
 This stage holds the request checks that every client shares,
-`MockHttpClient` with its responses, and the response event loop that
-every transport uses. A real transport and the decorator clients come in
-the next stages.
+`MockHttpClient` with its responses, the response event loop that every
+transport uses, and `NativeHttpClient`, the real transport on a port of
+PHP's `http://` stream wrapper. The decorator clients come in the next
+stages.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -20,7 +21,10 @@ the next stages.
 | `DataChunk`, `FirstChunk`, `LastChunk`, `InformationalChunk`, `ErrorChunk` (an error chunk that nobody read throws when the stream moves on, as its PHP destructor does) | `Chunk/*.php` | `tests/mock_http_client_test.rs` |
 | The response event loop: `stream()` with idle timeouts, `getStatusCode()`, `getHeaders()`, `getContent()` with and without buffering, `toArray()` with upstream's JSON messages, `cancel()`, `getInfo()`, the `buffer` callback | `Response/TransportResponseTrait.php`, `Response/CommonResponseTrait.php` | `tests/mock_response_test.rs`, `tests/mock_http_client_test.rs` |
 | `MockResponse` (string or piece bodies, an error piece, `fromRequest()`, `fromFile()`, the request it got, simulated `total_time`, `on_progress`), `JsonMockResponse` | `Response/MockResponse.php`, `Response/JsonMockResponse.php` | `tests/mock_response_test.rs`, `tests/json_mock_response_test.rs` |
-| `MockHttpClient`: a response, a callback or a sequence as the factory; request count, `reset()`, `setResponseFactory()`, `withOptions()`; upstream's errors for an empty or exhausted factory or a value that is no response | `MockHttpClient.php` | `tests/mock_http_client_test.rs` (its own 16 tests; the inherited `HttpClientTestCase` tests come with the test server) |
+| `MockHttpClient`: a response, a callback or a sequence as the factory; request count, `reset()`, `setResponseFactory()`, `withOptions()`; upstream's errors for an empty or exhausted factory or a value that is no response | `MockHttpClient.php` | `tests/mock_http_client_test.rs` (its own 16 tests; the inherited `HttpClientTestCase` tests are not ported yet) |
+| `getProxy()`: the `proxy` option or the `http_proxy`/`https_proxy`/`all_proxy` variables, `no_proxy` rules, proxy credentials | `HttpClientTrait.php` | `testProxy`, `testNoProxy` below |
+| PHP's `http://` stream wrapper as `NativeHttpClient` uses it: the request head (header order, `Host`, `Connection: close`, `Content-Length`, the default `Content-Type` with its notice, `Authorization` from the URL's user info), proxies with `request_fulluri` and `CONNECT`, the answer head (1xx answers dropped, folded headers, partial head on timeout), raw chunked bodies, the `CONNECT` and `PROGRESS` notifications, PHP's warning texts; TLS with `verify_peer`, `verify_peer_name`, `cafile`, `capath`, `local_cert`, `local_pk`, `peer_fingerprint`, `crypto_method`, `capture_peer_cert_chain`; `bindto` | PHP's `http://` wrapper (no PHP source; recorded) | `tests/native_wrapper_test.rs` on 46 cases recorded from PHP 8.4.27 (`scripts/record.sh http-client-native-wrapper`) |
+| `NativeHttpClient` and `NativeResponse`: requests opened one at a time and read concurrently, the request headers it adds, its own redirects (`max_redirects`, POST to GET, `Authorization` and `Cookie` dropped for another host), DNS resolution with a per-client cache and `resolve`, proxies, `on_progress`, `max_duration`, `max_connect_duration`, `pause_handler`, `max_host_connections`, gzip answers decoded unless the caller set `Accept-Encoding`, the `debug` info, `reset()`, `withOptions()` | `NativeHttpClient.php`, `Response/NativeResponse.php`, `Internal/NativeClientState.php` | `tests/native_http_client_test.rs`: the 59 tests of http-client-contracts' `HttpClientTestCase` that upstream runs for this client, against the Rust test server |
 
 Differences from PHP, for input that Rust code cannot give or that
 php-value does not model (details in `src/http_client_trait.rs`):
@@ -38,7 +42,18 @@ php-value does not model (details in `src/http_client_trait.rs`):
 - `idn_to_ascii()` is UTS #46 from the `idna` crate; PHP's `intl`
   extension is taken as loaded. A file part's content type is guessed with
   symfony-mime, as when `symfony/mime` is installed.
-- `getProxy()` is not ported yet: it comes with the first transport.
+- `$_SERVER` is the process environment, changed only through
+  `set_server_var()`.
+- `NativeHttpClient` does not support the `ssl` options `passphrase` and
+  `ciphers`; `peer_certificate_chain` holds DER strings, not
+  `OpenSSLCertificate` objects. As PHP without the curl extension, its
+  `debug` info starts with the line that suggests curl.
+- A `NativeResponse` that nobody read is still sent and checked when it is
+  dropped, as PHP's destructor does, but the error that PHP throws there
+  is lost; call `getStatusCode()` or `getHeaders()` to see it.
+- The IPv6 tests skip, with a note on stderr, on a machine with no IPv6
+  loopback, and `testMaxConnectDuration` skips on a network that answers
+  connections to a non-routable address.
 - A PHP generator body is an iterator of `Result` pieces: a throw in the
   generator, or an exception object in the body, is an `Err` piece.
 - PHP destructors run when the last reference goes; Rust has no throwing
