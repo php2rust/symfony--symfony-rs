@@ -1,0 +1,41 @@
+[package]
+name = "symfony-dom-crawler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/dom-crawler component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The HTML5 tree construction of Dom\HTMLDocument (PLAN.md stack row
+# "HTML5 parsing for DomCrawler").
+html5ever = "0.40.1"
+# The DOMDocument tree and saveHTML().
+php2rust-dom-html = { workspace = true }
+# DOMXPath.
+php-dom-xpath = { path = "../dom-xpath" }
+# DOMDocument::loadXML().
+php-dom = { workspace = true }
+# http_build_query(), parse_str(), parse_url(), loose comparison.
+php-value = { workspace = true }
+# Charsets of Dom\HTMLDocument::createFromString() (PLAN.md stack row
+# "HTML5 parsing for DomCrawler").
+encoding_rs = "0.8.44"
+# filter() and the other CSS selector methods.
+symfony-css-selector = { path = "../css-selector" }
+# tempnam() and sys_get_temp_dir() for FileFormField.
+symfony-filesystem = { path = "../filesystem" }
+
+[dev-dependencies]
+php2rust-test-support = { workspace = true }
+serde_json = "1.0.154"
+encoding_rs = "0.8.44"
+php-value = { workspace = true }
+
+[lints]
+workspace = true
