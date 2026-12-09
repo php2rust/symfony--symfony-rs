@@ -1,11 +1,14 @@
 //! Port of Path/LocalPublicAssetsFilesystemTest.php.
 //!
 //! The writable root is a temporary directory per test (upstream uses one
-//! fixture directory and runs the tests one by one). testCompress waits
-//! for the `GzipCompressor` port.
+//! fixture directory and runs the tests one by one).
 //!
 //! Upstream: symfony/asset-mapper Tests/Path/LocalPublicAssetsFilesystemTest.php
 
+use std::io::Read;
+use std::sync::Arc;
+
+use symfony_asset_mapper::compressor::GzipCompressor;
 use symfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface};
 use symfony_filesystem::Filesystem;
 
@@ -36,5 +39,33 @@ fn testCopy() -> TestResult {
     assert!(exists(&root.path("/foo/bar.js")));
     let content = Filesystem::new().read_file(&root.path("/foo/bar.js"))?;
     assert_eq!(content.trim_ascii(), b"console.log('pizza/index.js');");
+    Ok(())
+}
+
+#[test]
+fn testCompress() -> TestResult {
+    let root = ScratchDir::new("lpaf-compress");
+    let filesystem = LocalPublicAssetsFilesystem::with_compressor(
+        root.0.clone(),
+        Some(Arc::new(GzipCompressor::default())),
+        vec![b"js".to_vec()],
+    );
+    filesystem.write(b"foo/baz/bar.js", b"foobar")?;
+
+    assert!(exists(&root.path("/foo/baz/bar.js")));
+    assert_eq!(
+        Filesystem::new().read_file(&root.path("/foo/baz/bar.js"))?,
+        b"foobar"
+    );
+
+    assert!(exists(&root.path("/foo/baz/bar.js.gz")));
+    let compressed = Filesystem::new().read_file(&root.path("/foo/baz/bar.js.gz"))?;
+    let mut decoded = Vec::new();
+    flate2::read::GzDecoder::new(compressed.as_slice()).read_to_end(&mut decoded)?;
+    assert_eq!(decoded, b"foobar");
+
+    filesystem.write(b"foo/baz/bar.css", b"foobar")?;
+    assert!(exists(&root.path("/foo/baz/bar.css")));
+    assert!(!exists(&root.path("/foo/baz/bar.css.gz")));
     Ok(())
 }

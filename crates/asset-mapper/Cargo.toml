@@ -13,7 +13,18 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# The PHP extensions brotli and zstd: with a feature on, its compressor
+# works in-process (the extension's stream wrapper) instead of running the
+# command.
+brotli = ["dep:brotli"]
+zstd = ["dep:zstd"]
+
 [dependencies]
+# BrotliCompressor's compress.brotli stream wrapper (ext-brotli).
+brotli = { version = "9.1.5", optional = true }
+# GzipCompressor's compress.zlib stream wrapper (ext-zlib).
+flate2 = "1.1.11"
 # Arrays, json_encode()/json_decode() (the compiled manifests) and paths.
 php-value = { workspace = true }
 # The CSS and JavaScript compilers' patterns (preg_*).
@@ -32,6 +43,8 @@ symfony-filesystem = { path = "../filesystem" }
 symfony-finder = { path = "../finder" }
 # VarExporter::export(), to write importmap.php.
 symfony-var-exporter = { path = "../var-exporter" }
+# ZstandardCompressor's compress.zstd stream wrapper (ext-zstd).
+zstd = { version = "0.14.5", optional = true }
 
 [dev-dependencies]
 # The recorded data providers (tests/data/providers.json).

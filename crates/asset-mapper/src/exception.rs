@@ -32,6 +32,12 @@ pub enum Class {
     Json,
     /// `\Error`: a typed property read before it was set.
     PhpError,
+    /// symfony/process's `ProcessFailedException` (a compressor's
+    /// command failed).
+    ProcessFailed,
+    /// symfony/process's `ProcessTimedOutException` (a compressor's
+    /// command ran past 60 seconds).
+    ProcessTimedOut,
     /// An exception of symfony/filesystem.
     Filesystem(symfony_filesystem::Class),
     /// An exception of symfony/asset (the renderer's asset packages).
@@ -55,6 +61,10 @@ impl Class {
             Self::PhpRuntime => "RuntimeException",
             Self::Json => "JsonException",
             Self::PhpError => "Error",
+            Self::ProcessFailed => "Symfony\\Component\\Process\\Exception\\ProcessFailedException",
+            Self::ProcessTimedOut => {
+                "Symfony\\Component\\Process\\Exception\\ProcessTimedOutException"
+            }
             Self::Filesystem(class) => class.name(),
             Self::Asset(class) => class.name(),
             Self::Unsupported => "(unsupported by the port)",
@@ -64,7 +74,11 @@ impl Class {
     /// `instanceof \RuntimeException`.
     pub fn is_runtime(self) -> bool {
         match self {
-            Self::Runtime | Self::CircularAssets | Self::PhpRuntime => true,
+            Self::Runtime
+            | Self::CircularAssets
+            | Self::PhpRuntime
+            | Self::ProcessFailed
+            | Self::ProcessTimedOut => true,
             Self::Asset(class) => class.is_runtime(),
             Self::Filesystem(class) => !matches!(
                 class,
