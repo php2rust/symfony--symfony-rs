@@ -17,6 +17,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Value};
 
 use crate::exception::Result;
+use crate::response::stream_wrapper::ResponseResource;
 
 /// `ResponseInterface`.
 pub trait ResponseInterface: Any + Send + Sync + fmt::Debug {
@@ -41,6 +42,12 @@ pub trait ResponseInterface: Any + Send + Sync + fmt::Debug {
 
     /// The response as `Any`, to reach its class's own methods.
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync>;
+
+    /// `toStream($throw)` of `StreamableInterface`: `None` when the class
+    /// does not implement it.
+    fn to_stream(self: Arc<Self>, _throw: bool) -> Option<Result<ResponseResource>> {
+        None
+    }
 }
 
 /// A response handle.

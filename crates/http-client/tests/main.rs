@@ -25,3 +25,4 @@ mod native_wrapper_test;
 mod php;
 mod scoping_http_client_test;
 mod test_redirect_server;
+mod user_stream_test;

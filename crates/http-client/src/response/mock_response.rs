@@ -23,6 +23,7 @@ use crate::contracts::{Response, ResponseInterface};
 use crate::exception::{Exception, Result};
 use crate::http_client_trait::BodyCallback;
 use crate::internal::client_state::{Activity, Multi};
+use crate::response::stream_wrapper::ResponseResource;
 use crate::response::transport::{self, Core, Group, TransportResponse, TransportStream};
 
 /// One piece of an iterable mock body: bytes, or the exception the
@@ -672,6 +673,10 @@ impl ResponseInterface for MockResponse {
 
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
+    }
+
+    fn to_stream(self: Arc<Self>, throw: bool) -> Option<Result<ResponseResource>> {
+        Some(transport::to_stream(&self, throw))
     }
 }
 
