@@ -3,8 +3,9 @@
 //!
 //! Options are a php-value [`PhpArray`], as PHP passes them, so that the
 //! client crates can check and merge them as `HttpClientTrait` does. The
-//! client, response and chunk interfaces come with the first client that
-//! implements them (symfony-http-client).
+//! client, response and chunk interfaces are in symfony-http-client, whose
+//! exception type their methods return. The feature `test-server` adds the
+//! test server of the `Test` namespace (`test`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,6 +14,8 @@
 #![forbid(unsafe_code)]
 
 pub mod exception;
+#[cfg(feature = "test-server")]
+pub mod test;
 
 use php_value::{PhpArray, Value};
 

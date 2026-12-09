@@ -11,6 +11,6 @@ Exception/TransportExceptionInterface.php	TransportExceptionInterface	4	ported	c
 HttpClientInterface.php	HttpClientInterface	44	ported	crates/http-client-contracts/src/lib.rs crates/http-client/src/contracts.rs
 ResponseInterface.php	ResponseInterface	15	ported	crates/http-client/src/contracts.rs
 ResponseStreamInterface.php	ResponseStreamInterface	6	ported	crates/http-client/src/contracts.rs
-Test/Fixtures/web/index.php	-	185	pending	
+Test/Fixtures/web/index.php	-	185	ported	crates/http-client-contracts/src/test/web.rs
 Test/HttpClientTestCase.php	HttpClientTestCase	939	pending	
-Test/TestHttpServer.php	TestHttpServer	39	pending	
+Test/TestHttpServer.php	TestHttpServer	39	ported	crates/http-client-contracts/src/test/test_http_server.rs
