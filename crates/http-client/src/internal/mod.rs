@@ -2,4 +2,5 @@
 //!
 //! Upstream: none
 
+pub mod client_state;
 pub mod dechunker;

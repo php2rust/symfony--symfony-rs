@@ -40,3 +40,18 @@ pub fn at<'a>(array: &'a PhpArray, name: &str) -> &'a Value {
         .get(&Key::from(name))
         .unwrap_or_else(|| panic!("no key {name}"))
 }
+
+/// `__DIR__.'/'.$name` in the upstream Tests directory, or `None` (with a
+/// note on stderr) when `upstream/` is not fetched.
+pub fn upstream_fixture(name: &str) -> Option<String> {
+    let path = format!(
+        "{}/../../upstream/symfony/http-client/Tests/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    if std::path::Path::new(&path).exists() {
+        Some(path)
+    } else {
+        eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
+        None
+    }
+}

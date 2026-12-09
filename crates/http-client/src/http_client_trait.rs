@@ -1758,7 +1758,7 @@ fn concat(parts: &[&[u8]]) -> Vec<u8> {
 }
 
 fn type_error(message: String) -> Exception {
-    Exception::Thrown(Thrown::new("TypeError", message, 0))
+    Exception::other("TypeError", message)
 }
 
 /// `$value instanceof \Closure`.
