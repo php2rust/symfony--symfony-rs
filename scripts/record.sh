@@ -32,6 +32,7 @@
 #   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
 #   scripts/record.sh dom-xpath    crates/dom-xpath/tests/data/xpath.json (DOMXPath::evaluate() on loadHTML() documents)
 #   scripts/record.sh dom-crawler-html5 crates/dom-crawler/tests/data/html5.json (Crawler::parseHtml5() trees and saveHTML())
+#   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
@@ -282,6 +283,17 @@ dom_xpath() {
 
 # Crawler::parseHtml5() on the plain PHP image (it loads Crawler.php
 # only).
+dom_crawler_charsets() {
+    local out=crates/dom-crawler/tests/data/charsets.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/dom_crawler_charsets.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "charsets")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Charsets written to $out"
+}
+
 dom_crawler_html5() {
     local out=crates/dom-crawler/tests/data/html5.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1348,6 +1360,7 @@ case "${1:-}" in
     asset-mapper-compile-debug) asset_mapper_compile_debug ;;
     dom-xpath) dom_xpath ;;
     dom-crawler-html5) dom_crawler_html5 ;;
+    dom-crawler-charsets) dom_crawler_charsets ;;
     clock) clock ;;
     cache) cache ;;
     intl-data) intl_data ;;
