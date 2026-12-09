@@ -246,7 +246,7 @@ percentage; later changes are authoritative in `parity/`):
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
 | symfony/asset-mapper | 160 | 88 | 3 | 69 |
-| symfony/asset | 34 | 0 | 0 | 34 |
+| symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 59 | 6 | 1,015 |

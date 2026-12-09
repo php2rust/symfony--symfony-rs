@@ -1,35 +1,35 @@
 # symfony/asset at 4bd4d143b7e53f40d45877df52eb2b18282bdac4: upstream test	method	status	rust test
-Tests/Context/NullContextTest.php	NullContextTest::testGetBasePath	pending	
-Tests/Context/NullContextTest.php	NullContextTest::testIsSecure	pending	
-Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testDefaultContext	pending	
-Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testGetBasePathEmpty	pending	
-Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testGetBasePathSet	pending	
-Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testIsSecureFalse	pending	
-Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testIsSecureTrue	pending	
-Tests/PackageTest.php	PackageTest::testGetUrl	pending	
-Tests/PackageTest.php	PackageTest::testGetVersion	pending	
-Tests/PackagesTest.php	PackagesTest::testGetUrl	pending	
-Tests/PackagesTest.php	PackagesTest::testGetVersion	pending	
-Tests/PackagesTest.php	PackagesTest::testGetterSetters	pending	
-Tests/PackagesTest.php	PackagesTest::testNoDefaultPackage	pending	
-Tests/PackagesTest.php	PackagesTest::testUndefinedPackage	pending	
-Tests/PathPackageTest.php	PathPackageTest::testGetUrl	pending	
-Tests/PathPackageTest.php	PathPackageTest::testGetUrlWithContext	pending	
-Tests/PathPackageTest.php	PathPackageTest::testVersionStrategyGivesAbsoluteURL	pending	
-Tests/UrlPackageTest.php	UrlPackageTest::testGetUrl	pending	
-Tests/UrlPackageTest.php	UrlPackageTest::testGetUrlWithContext	pending	
-Tests/UrlPackageTest.php	UrlPackageTest::testNoBaseUrls	pending	
-Tests/UrlPackageTest.php	UrlPackageTest::testVersionStrategyGivesAbsoluteURL	pending	
-Tests/UrlPackageTest.php	UrlPackageTest::testWrongBaseUrl	pending	
-Tests/VersionStrategy/EmptyVersionStrategyTest.php	EmptyVersionStrategyTest::testApplyVersion	pending	
-Tests/VersionStrategy/EmptyVersionStrategyTest.php	EmptyVersionStrategyTest::testGetVersion	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testApplyVersion	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testApplyVersionWhenKeyDoesNotExistInManifest	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testGetVersion	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testManifestFileWithBadJSONThrowsException	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testMissingManifestFileReturnsOriginalPathInNonStrictMode	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testMissingManifestFileThrowsException	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testRemoteManifestFileWithoutHttpClient	pending	
-Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testStrictExceptionWhenKeyDoesNotExistInManifest	pending	
-Tests/VersionStrategy/StaticVersionStrategyTest.php	StaticVersionStrategyTest::testApplyVersion	pending	
-Tests/VersionStrategy/StaticVersionStrategyTest.php	StaticVersionStrategyTest::testGetVersion	pending	
+Tests/Context/NullContextTest.php	NullContextTest::testGetBasePath	ported	crates/asset/tests/null_context_test.rs::testGetBasePath
+Tests/Context/NullContextTest.php	NullContextTest::testIsSecure	ported	crates/asset/tests/null_context_test.rs::testIsSecure
+Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testDefaultContext	ported	crates/asset/tests/request_stack_context_test.rs::testDefaultContext
+Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testGetBasePathEmpty	ported	crates/asset/tests/request_stack_context_test.rs::testGetBasePathEmpty
+Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testGetBasePathSet	ported	crates/asset/tests/request_stack_context_test.rs::testGetBasePathSet
+Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testIsSecureFalse	ported	crates/asset/tests/request_stack_context_test.rs::testIsSecureFalse
+Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testIsSecureTrue	ported	crates/asset/tests/request_stack_context_test.rs::testIsSecureTrue
+Tests/PackageTest.php	PackageTest::testGetUrl	ported	crates/asset/tests/package_test.rs::testGetUrl
+Tests/PackageTest.php	PackageTest::testGetVersion	ported	crates/asset/tests/package_test.rs::testGetVersion
+Tests/PackagesTest.php	PackagesTest::testGetUrl	ported	crates/asset/tests/packages_test.rs::testGetUrl
+Tests/PackagesTest.php	PackagesTest::testGetVersion	ported	crates/asset/tests/packages_test.rs::testGetVersion
+Tests/PackagesTest.php	PackagesTest::testGetterSetters	ported	crates/asset/tests/packages_test.rs::testGetterSetters
+Tests/PackagesTest.php	PackagesTest::testNoDefaultPackage	ported	crates/asset/tests/packages_test.rs::testNoDefaultPackage
+Tests/PackagesTest.php	PackagesTest::testUndefinedPackage	ported	crates/asset/tests/packages_test.rs::testUndefinedPackage
+Tests/PathPackageTest.php	PathPackageTest::testGetUrl	ported	crates/asset/tests/path_package_test.rs::testGetUrl
+Tests/PathPackageTest.php	PathPackageTest::testGetUrlWithContext	ported	crates/asset/tests/path_package_test.rs::testGetUrlWithContext
+Tests/PathPackageTest.php	PathPackageTest::testVersionStrategyGivesAbsoluteURL	ported	crates/asset/tests/path_package_test.rs::testVersionStrategyGivesAbsoluteURL
+Tests/UrlPackageTest.php	UrlPackageTest::testGetUrl	ported	crates/asset/tests/url_package_test.rs::testGetUrl
+Tests/UrlPackageTest.php	UrlPackageTest::testGetUrlWithContext	ported	crates/asset/tests/url_package_test.rs::testGetUrlWithContext
+Tests/UrlPackageTest.php	UrlPackageTest::testNoBaseUrls	ported	crates/asset/tests/url_package_test.rs::testNoBaseUrls
+Tests/UrlPackageTest.php	UrlPackageTest::testVersionStrategyGivesAbsoluteURL	ported	crates/asset/tests/url_package_test.rs::testVersionStrategyGivesAbsoluteURL
+Tests/UrlPackageTest.php	UrlPackageTest::testWrongBaseUrl	ported	crates/asset/tests/url_package_test.rs::testWrongBaseUrl
+Tests/VersionStrategy/EmptyVersionStrategyTest.php	EmptyVersionStrategyTest::testApplyVersion	ported	crates/asset/tests/empty_version_strategy_test.rs::testApplyVersion
+Tests/VersionStrategy/EmptyVersionStrategyTest.php	EmptyVersionStrategyTest::testGetVersion	ported	crates/asset/tests/empty_version_strategy_test.rs::testGetVersion
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testApplyVersion	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testApplyVersion
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testApplyVersionWhenKeyDoesNotExistInManifest	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testApplyVersionWhenKeyDoesNotExistInManifest
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testGetVersion	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testGetVersion
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testManifestFileWithBadJSONThrowsException	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testManifestFileWithBadJSONThrowsException
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testMissingManifestFileReturnsOriginalPathInNonStrictMode	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testMissingManifestFileReturnsOriginalPathInNonStrictMode
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testMissingManifestFileThrowsException	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testMissingManifestFileThrowsException
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testRemoteManifestFileWithoutHttpClient	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testRemoteManifestFileWithoutHttpClient
+Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	JsonManifestVersionStrategyTest::testStrictExceptionWhenKeyDoesNotExistInManifest	ported	crates/asset/tests/json_manifest_version_strategy_test.rs::testStrictExceptionWhenKeyDoesNotExistInManifest
+Tests/VersionStrategy/StaticVersionStrategyTest.php	StaticVersionStrategyTest::testApplyVersion	ported	crates/asset/tests/static_version_strategy_test.rs::testApplyVersion
+Tests/VersionStrategy/StaticVersionStrategyTest.php	StaticVersionStrategyTest::testGetVersion	ported	crates/asset/tests/static_version_strategy_test.rs::testGetVersion

@@ -16,6 +16,7 @@ members = [
     "crates/yaml",
     "crates/dotenv",
     "crates/filesystem",
+    "crates/asset",
     "crates/asset-mapper",
     "crates/var-exporter",
     "crates/config",
