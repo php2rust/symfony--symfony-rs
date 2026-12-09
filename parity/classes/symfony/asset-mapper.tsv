@@ -5,12 +5,12 @@ AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	pending
 AssetMapperInterface.php	AssetMapperInterface	8	ported	crates/asset-mapper/src/asset_mapper_interface.rs
 AssetMapperRepository.php	AssetMapperRepository	122	ported	crates/asset-mapper/src/asset_mapper_repository.rs
 Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	pending	
-Command/CompressAssetsCommand.php	CompressAssetsCommand	40	pending	
+Command/CompressAssetsCommand.php	CompressAssetsCommand	40	ported	crates/asset-mapper/src/command/compress_assets_command.rs
 Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	pending	
-Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	pending	
+Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	ported	crates/asset-mapper/src/command/import_map_audit_command.rs
 Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	pending	
-Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	pending	
-Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	pending	
+Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
+Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	ported	crates/asset-mapper/src/command/import_map_remove_command.rs
 Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	pending	
 Command/ImportMapUpdateCommand.php	ImportMapUpdateCommand	55	pending	
 Command/VersionProblemCommandTrait.php	VersionProblemCommandTrait	17	pending	
