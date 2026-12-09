@@ -287,6 +287,13 @@ impl BundleSubclass for FrameworkBundle {
         // parent::build($container) does nothing.
         let _ = bundle;
 
+        // Rust only: the bundle's run-time classes get their Rust
+        // constructors, as PHP's autoloader finds them once the bundle is
+        // installed.
+        let mut classes = (*container.class_registry()).clone();
+        classes.adopt_implementations(&crate::run_time_classes());
+        container.set_class_registry(std::sync::Arc::new(classes));
+
         let aliases: PhpArray = KernelEvents::ALIASES
             .iter()
             .map(|(class, name)| (Key::from(*class), Value::from(*name)))

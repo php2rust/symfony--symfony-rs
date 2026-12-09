@@ -11,6 +11,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/method_mock.rs"]
+mod method_mock;
 #[path = "common/request_equals.rs"]
 mod request_equals;
 #[path = "common/controller_resolver_test_class.rs"]
@@ -23,6 +25,7 @@ mod argument_resolver_test;
 mod bundle_recorded;
 mod bundle_test;
 mod cache_warmer_aggregate_test;
+mod chain_cache_clearer_test;
 mod container_controller_resolver_test;
 mod controller_argument_value_resolver_pass_test;
 mod controller_attributes_listener_pass_test;
@@ -41,6 +44,7 @@ mod lifecycle;
 mod lifecycle_recorded;
 mod logger_pass_test;
 mod merge_extension_configuration_pass_test;
+mod psr6_cache_clearer_test;
 mod register_controller_argument_locators_pass_test;
 mod register_locale_aware_services_pass_test;
 mod remove_empty_controller_argument_locators_pass_test;

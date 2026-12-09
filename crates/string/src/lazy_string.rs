@@ -460,3 +460,63 @@ impl Stringable for LazyString {
         Self::to_php_string(self)
     }
 }
+
+impl Thrown {
+    /// What PHP throws, as a PHP exception value; a callback's own error
+    /// keeps its message, as an `Exception`.
+    pub fn to_php(&self) -> php_value::Thrown {
+        php_value::Thrown::new(self.class().unwrap_or("Exception"), self.message(), 0)
+    }
+}
+
+/// A `LazyString` as a PHP object: a `\Stringable` and `\JsonSerializable`
+/// whose `__toString()` and `jsonSerialize()` run the callback once.
+impl php_value::PhpObject for LazyString {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Self::to_php_string(self).ok()
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn json_serialize(&self) -> Option<Result<Value, php_value::Thrown>> {
+        Some(
+            Self::json_serialize(self)
+                .map(Value::String)
+                .map_err(|e| e.to_php()),
+        )
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [CLASS, "Stringable", "JsonSerializable"]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["__toString", "jsonSerialize"].map(str::to_owned).to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        let result = match name.to_ascii_lowercase().as_str() {
+            "__tostring" => Self::to_php_string(self),
+            "jsonserialize" => Self::json_serialize(self),
+            _ => return None,
+        };
+        Some(result.map(Value::String).map_err(|e| e.to_php()))
+    }
+}

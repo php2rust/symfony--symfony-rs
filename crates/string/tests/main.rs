@@ -16,6 +16,7 @@ mod english_inflector_test;
 mod french_inflector_test;
 mod functions_test;
 mod inflector_vectors;
+mod lazy_string_object;
 mod lazy_string_test;
 mod lazy_string_vectors;
 mod spanish_inflector_test;

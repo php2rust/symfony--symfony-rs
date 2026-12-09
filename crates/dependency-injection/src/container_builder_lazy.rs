@@ -190,8 +190,19 @@ impl SharedBuilder {
                 .and_then(Value::to_php_string)
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
         };
-        let builder = upgrade(&self.0)?;
-        let mut builder = lock(&builder)?;
+        let shared = upgrade(&self.0)?;
+        // What reads env vars runs unlocked: the processors are services.
+        match name.to_ascii_lowercase().as_str() {
+            "getenv" => return super::env::get_env(&shared, &text(0)),
+            "getparameter" => {
+                return crate::container_interface::ContainerInterface::get_parameter(
+                    &*shared,
+                    &text(0),
+                );
+            }
+            _ => {}
+        }
+        let mut builder = lock(&shared)?;
         Ok(match name.to_ascii_lowercase().as_str() {
             "get" => {
                 let behavior = match arguments.get(1) {
@@ -220,7 +231,6 @@ impl SharedBuilder {
             )),
             "has" => Value::Bool(builder.has(&text(0))),
             "initialized" => Value::Bool(builder.initialized(&text(0))),
-            "getparameter" => builder.get_parameter(&text(0))?,
             "hasparameter" => Value::Bool(builder.has_parameter(&text(0))),
             "getremovedids" => {
                 let mut ids = PhpArray::new();

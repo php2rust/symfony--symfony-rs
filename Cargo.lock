@@ -2015,6 +2015,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
+ "sha2",
  "symfony-cache",
  "symfony-config",
  "symfony-console-dependency-injection",
@@ -2027,6 +2028,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+ "symfony-string",
 ]
 
 [[package]]
