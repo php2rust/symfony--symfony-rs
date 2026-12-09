@@ -49,7 +49,7 @@ fn php_error(message: String) -> Error {
     Error::new(ErrorKind::Other("Error".to_string()), message)
 }
 
-/// The Rust constructors of the run-time classes a FrameworkBundle
+/// The Rust constructors of the run-time classes a `FrameworkBundle`
 /// kernel's services use: the cache warmers and clearers, the secrets
 /// vault, `LazyString::fromCallable()` and the test container.
 /// `FrameworkBundle::build()` gives them to the classes its container's

@@ -108,7 +108,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Some(method) => {
             method.implementation = MethodMetadata::default()
                 .with_implementation(lazy_string_from_callable)
-                .implementation
+                .implementation;
         }
         None => lazy.methods.push(
             MethodMetadata::public("fromCallable")

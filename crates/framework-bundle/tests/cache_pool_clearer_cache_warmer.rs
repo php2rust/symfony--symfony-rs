@@ -18,7 +18,7 @@ use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
 struct Pool(Arc<AtomicUsize>);
 
 impl PhpObject for Pool {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Pool"
     }
 

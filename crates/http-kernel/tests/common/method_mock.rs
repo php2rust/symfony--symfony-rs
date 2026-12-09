@@ -38,7 +38,7 @@ impl MethodMock {
 }
 
 impl PhpObject for MethodMock {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "MockObject"
     }
 

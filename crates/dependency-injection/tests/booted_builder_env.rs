@@ -4,7 +4,7 @@
 //! `container.env_var_processors_locator` service (here an
 //! `EnvVarProcessor` service whose loaders are services), and a
 //! `Closure::fromCallable([service_container, 'getEnv'])` service reads
-//! env vars the same way (FrameworkBundle's `container.getenv`).
+//! env vars the same way (`FrameworkBundle`'s `container.getenv`).
 //!
 //! Upstream: none
 
@@ -23,7 +23,7 @@ use symfony_dependency_injection::{ContainerBuilder, Reference};
 struct Secrets;
 
 impl PhpObject for Secrets {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Secrets"
     }
 
@@ -40,7 +40,7 @@ impl PhpObject for Secrets {
     }
 }
 
-/// A compiled, shared builder with FrameworkBundle's env var services and
+/// A compiled, shared builder with `FrameworkBundle`'s env var services and
 /// the parameter `secret` = `%env(SYMFONY_RS_LOADED_SECRET)%`.
 fn booted() -> Arc<Mutex<ContainerBuilder>> {
     let mut registry = ClassRegistry::new();

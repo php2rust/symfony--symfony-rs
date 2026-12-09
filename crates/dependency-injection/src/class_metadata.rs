@@ -478,10 +478,9 @@ impl ClassRegistry {
                 continue;
             };
             let mut adopted = (**target).clone();
-            let mut changed = false;
-            if adopted.constructor.is_none() && source.constructor.is_some() {
+            let mut changed = adopted.constructor.is_none() && source.constructor.is_some();
+            if changed {
                 adopted.constructor.clone_from(&source.constructor);
-                changed = true;
             }
             for method in &source.methods {
                 let Some(implementation) = &method.implementation else {
