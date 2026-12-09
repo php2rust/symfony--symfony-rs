@@ -1,22 +1,23 @@
 //! Port of Symfony\Component\Console\Tester\CommandTester.php and the
 //! parts of Tester/TesterTrait.php it uses with `execute()`.
 //!
-//! The output is a `StreamOutput` over memory (`php://memory`). Not ported
-//! (M7): `setInputs()` and the input stream (they feed `QuestionHelper`),
-//! `capture_stderr_separately` (`ConsoleOutput`), `run()` with
+//! The output is a `StreamOutput` over memory (`php://memory`); the
+//! inputs `setInputs()` gives are a `php://memory` stream the input reads
+//! questions' answers from. Not ported: `capture_stderr_separately` (`ConsoleOutput`), `run()` with
 //! `ExecutionResult`, and the PHPUnit constraints.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Tester/CommandTester.php Tester/TesterTrait.php
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, stream};
 
 use crate::application::SharedCommand;
 use crate::command::command::{Code, Command};
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::input::input::Input;
+use crate::input::input_stream::InputStream;
 use crate::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 
 /// `execute()`'s options.
@@ -39,6 +40,7 @@ pub struct CommandTester {
     output: Option<StreamOutput<Vec<u8>>>,
     input: Option<Input>,
     status_code: Option<i64>,
+    inputs: Vec<String>,
 }
 
 impl CommandTester {
@@ -52,6 +54,7 @@ impl CommandTester {
             output: None,
             input: None,
             status_code: None,
+            inputs: Vec::new(),
         }
     }
 
@@ -67,6 +70,38 @@ impl CommandTester {
     /// `setInteractive($interactive)`.
     pub fn set_interactive(&mut self, interactive: bool) {
         self.interactive = Some(interactive);
+    }
+
+    /// `setInputs($inputs)`: the answers to the command's questions, in
+    /// order.
+    pub fn set_inputs<S: Into<String>>(
+        &mut self,
+        inputs: impl IntoIterator<Item = S>,
+    ) -> &mut Self {
+        self.inputs = inputs.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// `createStream($inputs)`: each input followed by `PHP_EOL`, unless
+    /// it ends with `"\x4"`.
+    fn create_stream(inputs: &[String]) -> Result<InputStream> {
+        let error = |e: php_value::dateparse::Unsupported| ConsoleError::Runtime(e.to_string());
+        let stream = stream::fopen(b"php://memory", b"r+")
+            .map_err(error)?
+            .ok_or_else(|| ConsoleError::Runtime("fopen(php://memory) failed".to_owned()))?;
+        let stream = InputStream::Resource(stream);
+
+        for input in inputs {
+            stream.fwrite(input.as_bytes())?;
+
+            if !input.ends_with('\x04') {
+                stream.fwrite(b"\n")?;
+            }
+        }
+
+        stream.rewind()?;
+
+        Ok(stream)
     }
 
     /// `setDecorated($decorated)`.
@@ -105,7 +140,7 @@ impl CommandTester {
         Ok(status)
     }
 
-    /// `createInput($input, [], $interactive)`.
+    /// `createInput($input, $this->inputs, $interactive)`.
     fn create_input(&self, mut parameters: PhpArray, interactive: Option<bool>) -> Result<Input> {
         let (name, app_has_command) = {
             let command = self.command.lock();
@@ -135,6 +170,8 @@ impl CommandTester {
         }
 
         let mut input = Input::array(parameters, None)?;
+        // Use an in-memory input stream even if no inputs are set so that QuestionHelper::ask() does not rely on the blocking STDIN.
+        input.set_stream(Self::create_stream(&self.inputs)?);
         if let Some(interactive) = interactive {
             input.set_interactive(interactive);
         }

@@ -1276,6 +1276,7 @@ name = "php2rust-symfony-console"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",

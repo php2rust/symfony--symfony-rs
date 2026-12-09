@@ -377,23 +377,23 @@ Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandLoaderIsRegistered	pen
 Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandsAreDiscovered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
 Tests/ConsoleBundleTest.php	ConsoleBundleTest::testEventDispatcherIsRegistered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
 Tests/ConsoleEventsTest.php	ConsoleEventsTest::testEventAliases	pending	needs the runtime Application with an event dispatcher from a compiled container
-Tests/CursorTest.php	CursorTest::testClearLine	pending	
-Tests/CursorTest.php	CursorTest::testClearOutput	pending	
-Tests/CursorTest.php	CursorTest::testGetCurrentPosition	pending	
-Tests/CursorTest.php	CursorTest::testHide	pending	
-Tests/CursorTest.php	CursorTest::testMoveDownMultipleLines	pending	
-Tests/CursorTest.php	CursorTest::testMoveDownOneLine	pending	
-Tests/CursorTest.php	CursorTest::testMoveLeftMultipleLines	pending	
-Tests/CursorTest.php	CursorTest::testMoveLeftOneLine	pending	
-Tests/CursorTest.php	CursorTest::testMoveRightMultipleLines	pending	
-Tests/CursorTest.php	CursorTest::testMoveRightOneLine	pending	
-Tests/CursorTest.php	CursorTest::testMoveToColumn	pending	
-Tests/CursorTest.php	CursorTest::testMoveToPosition	pending	
-Tests/CursorTest.php	CursorTest::testMoveUpMultipleLines	pending	
-Tests/CursorTest.php	CursorTest::testMoveUpOneLine	pending	
-Tests/CursorTest.php	CursorTest::testRestorePosition	pending	
-Tests/CursorTest.php	CursorTest::testSavePosition	pending	
-Tests/CursorTest.php	CursorTest::testShow	pending	
+Tests/CursorTest.php	CursorTest::testClearLine	ported	crates/console/tests/cursor.rs::testClearLine
+Tests/CursorTest.php	CursorTest::testClearOutput	ported	crates/console/tests/cursor.rs::testClearOutput
+Tests/CursorTest.php	CursorTest::testGetCurrentPosition	ported	crates/console/tests/cursor.rs::testGetCurrentPosition
+Tests/CursorTest.php	CursorTest::testHide	ported	crates/console/tests/cursor.rs::testHide
+Tests/CursorTest.php	CursorTest::testMoveDownMultipleLines	ported	crates/console/tests/cursor.rs::testMoveDownMultipleLines
+Tests/CursorTest.php	CursorTest::testMoveDownOneLine	ported	crates/console/tests/cursor.rs::testMoveDownOneLine
+Tests/CursorTest.php	CursorTest::testMoveLeftMultipleLines	ported	crates/console/tests/cursor.rs::testMoveLeftMultipleLines
+Tests/CursorTest.php	CursorTest::testMoveLeftOneLine	ported	crates/console/tests/cursor.rs::testMoveLeftOneLine
+Tests/CursorTest.php	CursorTest::testMoveRightMultipleLines	ported	crates/console/tests/cursor.rs::testMoveRightMultipleLines
+Tests/CursorTest.php	CursorTest::testMoveRightOneLine	ported	crates/console/tests/cursor.rs::testMoveRightOneLine
+Tests/CursorTest.php	CursorTest::testMoveToColumn	ported	crates/console/tests/cursor.rs::testMoveToColumn
+Tests/CursorTest.php	CursorTest::testMoveToPosition	ported	crates/console/tests/cursor.rs::testMoveToPosition
+Tests/CursorTest.php	CursorTest::testMoveUpMultipleLines	ported	crates/console/tests/cursor.rs::testMoveUpMultipleLines
+Tests/CursorTest.php	CursorTest::testMoveUpOneLine	ported	crates/console/tests/cursor.rs::testMoveUpOneLine
+Tests/CursorTest.php	CursorTest::testRestorePosition	ported	crates/console/tests/cursor.rs::testRestorePosition
+Tests/CursorTest.php	CursorTest::testSavePosition	ported	crates/console/tests/cursor.rs::testSavePosition
+Tests/CursorTest.php	CursorTest::testShow	ported	crates/console/tests/cursor.rs::testShow
 Tests/DependencyInjection/AddConsoleCommandPassTest.php	AddConsoleCommandPassTest::testEscapesDefaultFromPhp	pending	
 Tests/DependencyInjection/AddConsoleCommandPassTest.php	AddConsoleCommandPassTest::testProcess	ported	crates/console-dependency-injection/tests/add_console_command_pass.rs::testProcess
 Tests/DependencyInjection/AddConsoleCommandPassTest.php	AddConsoleCommandPassTest::testProcessCommandSubclassAddsTheUsagesOfItsAttributeOnce	pending	
@@ -640,64 +640,64 @@ Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testFormats	pendin
 Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testMultipleSectionsWithProgressIndicators	pending	
 Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testNonDecoratedOutput	pending	
 Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testWithConsoleSectionOutput	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAmbiguousChoiceFromChoicelist	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAsk	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskAndValidate	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskChoice	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskChoiceNonInteractive	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskConfirmation	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskConfirmationWithCustomTrueAnswer	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskHiddenResponse	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskHiddenResponseNotTrimmed	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithDataAfterNewline	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithEOF	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithMultipleNewlinesAtEnd	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithSingleNewline	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithWithCursorInMiddleOfSeekableInputStream	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskNonTrimmed	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInput	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInputForChoiceQuestion	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInputWithValidator	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskTimeout	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskTimeoutWithIncompatibleStream	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocomplete	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteCallback	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteIgnoresParameterizedEscapeSequences	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteTrimmable	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithExactMatch	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithMultiByteCharacter	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithNonSequentialKeys	pending	
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAmbiguousChoiceFromChoicelist	ported	crates/console/tests/question_helper.rs::testAmbiguousChoiceFromChoicelist
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAsk	ported	crates/console/tests/question_helper.rs::testAsk
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskAndValidate	ported	crates/console/tests/question_helper.rs::testAskAndValidate
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskChoice	ported	crates/console/tests/question_helper.rs::testAskChoice
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskChoiceNonInteractive	ported	crates/console/tests/question_helper.rs::testAskChoiceNonInteractive
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskConfirmation	ported	crates/console/tests/question_helper.rs::testAskConfirmation
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskConfirmationWithCustomTrueAnswer	ported	crates/console/tests/question_helper.rs::testAskConfirmationWithCustomTrueAnswer
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskHiddenResponse	ported	crates/console/tests/question_helper.rs::testAskHiddenResponse
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskHiddenResponseNotTrimmed	ported	crates/console/tests/question_helper.rs::testAskHiddenResponseNotTrimmed
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithDataAfterNewline	ported	crates/console/tests/question_helper.rs::testAskMultilineResponseWithDataAfterNewline
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithEOF	ported	crates/console/tests/question_helper.rs::testAskMultilineResponseWithEOF
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithMultipleNewlinesAtEnd	ported	crates/console/tests/question_helper.rs::testAskMultilineResponseWithMultipleNewlinesAtEnd
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithSingleNewline	ported	crates/console/tests/question_helper.rs::testAskMultilineResponseWithSingleNewline
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskMultilineResponseWithWithCursorInMiddleOfSeekableInputStream	ported	crates/console/tests/question_helper.rs::testAskMultilineResponseWithWithCursorInMiddleOfSeekableInputStream
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskNonTrimmed	ported	crates/console/tests/question_helper.rs::testAskNonTrimmed
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInput	ported	crates/console/tests/question_helper.rs::testAskThrowsExceptionOnMissingInput
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInputForChoiceQuestion	ported	crates/console/tests/question_helper.rs::testAskThrowsExceptionOnMissingInputForChoiceQuestion
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskThrowsExceptionOnMissingInputWithValidator	ported	crates/console/tests/question_helper.rs::testAskThrowsExceptionOnMissingInputWithValidator
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskTimeout	ported	crates/console/tests/question_helper.rs::testAskTimeout
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskTimeoutWithIncompatibleStream	ported	crates/console/tests/question_helper.rs::testAskTimeoutWithIncompatibleStream
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocomplete	ported	crates/console/tests/question_helper.rs::testAskWithAutocomplete
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteCallback	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteCallback
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteIgnoresParameterizedEscapeSequences	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteIgnoresParameterizedEscapeSequences
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteTrimmable	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteTrimmable
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithExactMatch	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteWithExactMatch
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithMultiByteCharacter	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteWithMultiByteCharacter
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithAutocompleteWithNonSequentialKeys	ported	crates/console/tests/question_helper.rs::testAskWithAutocompleteWithNonSequentialKeys
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithConstraintsWithDispatcher	pending	
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithConstraintsWithoutDispatcherExceedsMaxAttempts	pending	
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithConstraintsWithoutDispatcherInvalidThenValid	pending	
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskWithConstraintsWithoutDispatcherValidValue	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteMoveCursorBackwards	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteWithSpaceAfterPartialMatch	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteWithTrailingBackslash	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testChoiceOutputFormattingQuestionForUtf8Keys	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testDisableStty	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testEmptyChoices	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testExitCommandOnInputSIGINT	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testNoInteraction	pending	
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteMoveCursorBackwards	ported	crates/console/tests/question_helper.rs::testAutocompleteMoveCursorBackwards
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteWithSpaceAfterPartialMatch	ported	crates/console/tests/question_helper.rs::testAutocompleteWithSpaceAfterPartialMatch
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAutocompleteWithTrailingBackslash	ported	crates/console/tests/question_helper.rs::testAutocompleteWithTrailingBackslash
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testChoiceOutputFormattingQuestionForUtf8Keys	ported	crates/console/tests/question_helper.rs::testChoiceOutputFormattingQuestionForUtf8Keys
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testDisableStty	ported	crates/console/tests/question_helper.rs::testDisableStty
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testEmptyChoices	ported	crates/console/tests/question_helper.rs::testEmptyChoices
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testExitCommandOnInputSIGINT	n/a: needs pcntl signal handlers and symfony/process, not ported	
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testNoInteraction	ported	crates/console/tests/question_helper.rs::testNoInteraction
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testQuestionValidatorRepeatsThePrompt	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromChoiceList	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromSimpleChoices	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSpecialCharacterChoiceFromMultipleChoiceList	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testTraversableAutocomplete	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testTraversableMultiselectAutocomplete	pending	
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testValidatorExceptionPropagatesOnEmptyInput	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoice	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoiceWithChoiceValueAsDefault	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskEscapeAndFormatLabel	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskEscapeDefaultValue	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskMultilineQuestionIncludesHelpText	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskMultiselectChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskReturnsNullIfValidatorAllowsIt	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskThrowsExceptionOnMissingInput	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionCustomPrompt	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionPadding	pending	
-Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testLabelTrailingBackslash	pending	
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromChoiceList	ported	crates/console/tests/question_helper.rs::testSelectChoiceFromChoiceList
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromSimpleChoices	ported	crates/console/tests/question_helper.rs::testSelectChoiceFromSimpleChoices
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSpecialCharacterChoiceFromMultipleChoiceList	ported	crates/console/tests/question_helper.rs::testSpecialCharacterChoiceFromMultipleChoiceList
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testTraversableAutocomplete	ported	crates/console/tests/question_helper.rs::testTraversableAutocomplete
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testTraversableMultiselectAutocomplete	ported	crates/console/tests/question_helper.rs::testTraversableMultiselectAutocomplete
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testValidatorExceptionPropagatesOnEmptyInput	ported	crates/console/tests/question_helper.rs::testValidatorExceptionPropagatesOnEmptyInput
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoice	ported	crates/console/tests/symfony_question_helper.rs::testAskChoice
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem	ported	crates/console/tests/symfony_question_helper.rs::testAskChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskChoiceWithChoiceValueAsDefault	ported	crates/console/tests/symfony_question_helper.rs::testAskChoiceWithChoiceValueAsDefault
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskEscapeAndFormatLabel	ported	crates/console/tests/symfony_question_helper.rs::testAskEscapeAndFormatLabel
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskEscapeDefaultValue	ported	crates/console/tests/symfony_question_helper.rs::testAskEscapeDefaultValue
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskMultilineQuestionIncludesHelpText	ported	crates/console/tests/symfony_question_helper.rs::testAskMultilineQuestionIncludesHelpText
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskMultiselectChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem	ported	crates/console/tests/symfony_question_helper.rs::testAskMultiselectChoiceDefaultRendersFormatterTagsInsteadOfEscapingThem
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskReturnsNullIfValidatorAllowsIt	ported	crates/console/tests/symfony_question_helper.rs::testAskReturnsNullIfValidatorAllowsIt
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testAskThrowsExceptionOnMissingInput	ported	crates/console/tests/symfony_question_helper.rs::testAskThrowsExceptionOnMissingInput
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionCustomPrompt	ported	crates/console/tests/symfony_question_helper.rs::testChoiceQuestionCustomPrompt
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testChoiceQuestionPadding	ported	crates/console/tests/symfony_question_helper.rs::testChoiceQuestionPadding
+Tests/Helper/SymfonyQuestionHelperTest.php	SymfonyQuestionHelperTest::testLabelTrailingBackslash	ported	crates/console/tests/symfony_question_helper.rs::testLabelTrailingBackslash
 Tests/Helper/TableCellStyleTest.php	TableCellStyleTest::testCreateTableCellStyle	ported	crates/console/tests/table.rs::testCreateTableCellStyle
 Tests/Helper/TableStyleTest.php	TableStyleTest::testSetPadTypeWithInvalidType	ported	crates/console/tests/table.rs::testSetPadTypeWithInvalidType
 Tests/Helper/TableTest.php	TableTest::testAppendRowWithoutSectionOutput	ported	crates/console/tests/table.rs::testAppendRowWithoutSectionOutput
@@ -982,11 +982,11 @@ Tests/Output/StreamOutputTest.php	StreamOutputTest::testDoWriteOnFailure	ported	
 Tests/Output/StreamOutputTest.php	StreamOutputTest::testGetStream	ported	crates/console/tests/output.rs::testGetStream
 Tests/Output/StreamOutputTest.php	StreamOutputTest::testRawOutputPreservesNewlinesInContent	n/a: runs a PHP fixture script through symfony/process	
 Tests/Output/StreamOutputTest.php	StreamOutputTest::testStreamIsRequired	n/a: a non-stream argument is a type error at compile time in Rust	
-Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testNonTrimmable	pending	
-Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectAssociativeChoices	pending	
-Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectUseCases	pending	
-Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectWithNonStringChoices	pending	
-Tests/Question/ConfirmationQuestionTest.php	ConfirmationQuestionTest::testDefaultRegexUsecases	pending	
+Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testNonTrimmable	ported	crates/console/tests/question.rs::testNonTrimmable
+Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectAssociativeChoices	ported	crates/console/tests/question.rs::testSelectAssociativeChoices
+Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectUseCases	ported	crates/console/tests/question.rs::testSelectUseCases
+Tests/Question/ChoiceQuestionTest.php	ChoiceQuestionTest::testSelectWithNonStringChoices	ported	crates/console/tests/question.rs::testSelectWithNonStringChoices
+Tests/Question/ConfirmationQuestionTest.php	ConfirmationQuestionTest::testDefaultRegexUsecases	ported	crates/console/tests/question.rs::testDefaultRegexUsecases
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testBothPasteAndPathFalseThrowsException	pending	
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testDefaultOptions	pending	
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testGetQuestion	pending	
@@ -994,32 +994,32 @@ Tests/Question/FileQuestionTest.php	FileQuestionTest::testIsNotTrimmableByDefaul
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testSupportsConstraints	pending	
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testWithAllowPasteFalse	pending	
 Tests/Question/FileQuestionTest.php	FileQuestionTest::testWithAllowPathFalse	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetAutocompleterCallbackDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetAutocompleterValuesDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetDefaultDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetMaxAttemptsDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetNormalizerDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetQuestion	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetSetAutocompleterCallback	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetSetAutocompleterValues	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetSetMaxAttempts	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetSetNormalizer	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetSetValidator	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testGetValidatorDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testIsHiddenDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testIsHiddenFallbackDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testIsMultilineDefault	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testIsSetHidden	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testIsSetHiddenFallback	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterCallbackWhenHidden	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterCallbackWhenNotHidden	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterValuesInvalid	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterValuesWithTraversable	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetHiddenWithAutocompleterCallback	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetHiddenWithNoAutocompleterCallback	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetMaxAttemptsInvalid	pending	
-Tests/Question/QuestionTest.php	QuestionTest::testSetMultiline	pending	
+Tests/Question/QuestionTest.php	QuestionTest::testGetAutocompleterCallbackDefault	ported	crates/console/tests/question.rs::testGetAutocompleterCallbackDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetAutocompleterValuesDefault	ported	crates/console/tests/question.rs::testGetAutocompleterValuesDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetDefault	ported	crates/console/tests/question.rs::testGetDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetDefaultDefault	ported	crates/console/tests/question.rs::testGetDefaultDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetMaxAttemptsDefault	ported	crates/console/tests/question.rs::testGetMaxAttemptsDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetNormalizerDefault	ported	crates/console/tests/question.rs::testGetNormalizerDefault
+Tests/Question/QuestionTest.php	QuestionTest::testGetQuestion	ported	crates/console/tests/question.rs::testGetQuestion
+Tests/Question/QuestionTest.php	QuestionTest::testGetSetAutocompleterCallback	ported	crates/console/tests/question.rs::testGetSetAutocompleterCallback
+Tests/Question/QuestionTest.php	QuestionTest::testGetSetAutocompleterValues	ported	crates/console/tests/question.rs::testGetSetAutocompleterValues
+Tests/Question/QuestionTest.php	QuestionTest::testGetSetMaxAttempts	ported	crates/console/tests/question.rs::testGetSetMaxAttempts
+Tests/Question/QuestionTest.php	QuestionTest::testGetSetNormalizer	ported	crates/console/tests/question.rs::testGetSetNormalizer
+Tests/Question/QuestionTest.php	QuestionTest::testGetSetValidator	ported	crates/console/tests/question.rs::testGetSetValidator
+Tests/Question/QuestionTest.php	QuestionTest::testGetValidatorDefault	ported	crates/console/tests/question.rs::testGetValidatorDefault
+Tests/Question/QuestionTest.php	QuestionTest::testIsHiddenDefault	ported	crates/console/tests/question.rs::testIsHiddenDefault
+Tests/Question/QuestionTest.php	QuestionTest::testIsHiddenFallbackDefault	ported	crates/console/tests/question.rs::testIsHiddenFallbackDefault
+Tests/Question/QuestionTest.php	QuestionTest::testIsMultilineDefault	ported	crates/console/tests/question.rs::testIsMultilineDefault
+Tests/Question/QuestionTest.php	QuestionTest::testIsSetHidden	ported	crates/console/tests/question.rs::testIsSetHidden
+Tests/Question/QuestionTest.php	QuestionTest::testIsSetHiddenFallback	ported	crates/console/tests/question.rs::testIsSetHiddenFallback
+Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterCallbackWhenHidden	ported	crates/console/tests/question.rs::testSetAutocompleterCallbackWhenHidden
+Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterCallbackWhenNotHidden	ported	crates/console/tests/question.rs::testSetAutocompleterCallbackWhenNotHidden
+Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterValuesInvalid	ported	crates/console/tests/question.rs::testSetAutocompleterValuesInvalid
+Tests/Question/QuestionTest.php	QuestionTest::testSetAutocompleterValuesWithTraversable	ported	crates/console/tests/question.rs::testSetAutocompleterValuesWithTraversable
+Tests/Question/QuestionTest.php	QuestionTest::testSetHiddenWithAutocompleterCallback	ported	crates/console/tests/question.rs::testSetHiddenWithAutocompleterCallback
+Tests/Question/QuestionTest.php	QuestionTest::testSetHiddenWithNoAutocompleterCallback	ported	crates/console/tests/question.rs::testSetHiddenWithNoAutocompleterCallback
+Tests/Question/QuestionTest.php	QuestionTest::testSetMaxAttemptsInvalid	ported	crates/console/tests/question.rs::testSetMaxAttemptsInvalid
+Tests/Question/QuestionTest.php	QuestionTest::testSetMultiline	ported	crates/console/tests/question.rs::testSetMultiline
 Tests/SignalRegistry/SignalMapTest.php	SignalMapTest::testSignalDoesNotExist	pending	
 Tests/SignalRegistry/SignalMapTest.php	SignalMapTest::testSignalExists	pending	
 Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testOneCallbackForASignalSignalIsHandled	pending	
@@ -1114,11 +1114,11 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableExtendedComm
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCallableMethodCommands	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testChoiceWithoutChoicesAndWithoutEnumThrowsException	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandFromApplication	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithDefaultInputs	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithInputs	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithMultilineInputs	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithQuestionsButNoInputs	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithWrongInputsNumber	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithDefaultInputs	ported	crates/console/tests/command_tester.rs::testCommandWithDefaultInputs
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithInputs	ported	crates/console/tests/command_tester.rs::testCommandWithInputs
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithMultilineInputs	ported	crates/console/tests/command_tester.rs::testCommandWithMultilineInputs
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithQuestionsButNoInputs	ported	crates/console/tests/command_tester.rs::testCommandWithQuestionsButNoInputs
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithWrongInputsNumber	ported	crates/console/tests/command_tester.rs::testCommandWithWrongInputsNumber
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testErrorOutput	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testExecute	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetDisplay	pending	
@@ -1144,7 +1144,7 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItDoesNotConsumeAGener
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItProvidesUserInputs	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testMethodBasedCommandWithApplication	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testSymfonyStyleCommandWithInputs	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testSymfonyStyleCommandWithInputs	ported	crates/console/tests/command_tester.rs::testSymfonyStyleCommandWithInputs
 Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testConstraint	pending	
 Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testUnsuccessfulCommand	pending	
 Tests/Tester/Constraint/CommandIsInvalidTest.php	CommandIsInvalidTest::testConstraint	pending	

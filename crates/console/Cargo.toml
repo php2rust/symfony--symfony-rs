@@ -15,6 +15,7 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+php-pcre = { workspace = true }
 symfony-string = { path = "../string" }
 symfony-deprecation-contracts = { workspace = true }
 fancy-regex = "0.20.2"

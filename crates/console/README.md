@@ -25,7 +25,10 @@ refer to the symfony-rs plan, where this crate came from.
 | SymfonyStyle: blocks (success, error, warning, note, info, caution, comment, custom), outline blocks, title, section, listing, text, table, horizontal table, definition list, new lines and the blank lines it puts between them | `Style/SymfonyStyle.php`, `Style/OutputStyle.php`, `Output/TrimmedBufferOutput.php` | SymfonyStyleTest (6 of 22, 2 `n/a`) and 27 of its 28 output fixtures |
 | GitHub Actions annotations | `CI/GithubActionReporter.php` | GithubActionReporterTest (2 of 2) |
 | Event names and `ConsoleEvents::ALIASES`; `#[AsTargetedValueResolver]` (its name) | `ConsoleEvents.php`, `Attribute/AsTargetedValueResolver.php` | Through symfony-console-dependency-injection's ConsoleBundle cases (ConsoleEventsTest needs the compiled container, not ported yet) |
-| CommandTester's `execute()` and display; CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | Through CommandTest |
+| CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
+| Questions: plain, choice (single and multiple, associative, the default validator and its errors) and confirmation questions, defaults, validators and attempts, normalizers, trimming, hidden answers, multi-line answers (up to Ctrl+D), timeouts on a terminal, autocompletion with `stty` (arrows, Tab, backspace, escape sequences, multi-byte characters); the Symfony style's prompts and error blocks; `SymfonyStyle::ask()`, `askHidden()`, `confirm()`, `choice()`, `askQuestion()` | `Helper/QuestionHelper.php`, `Helper/SymfonyQuestionHelper.php`, `Helper/TerminalInputHelper.php`, `Question/Question.php`, `Question/ChoiceQuestion.php`, `Question/ConfirmationQuestion.php`, `Input/StreamableInputInterface.php`, `Exception/MissingInputException.php` | QuestionHelperTest (40 of 46, 1 `n/a`), SymfonyQuestionHelperTest (12 of 12), QuestionTest (26 of 26), ChoiceQuestionTest (4 of 4), ConfirmationQuestionTest (1 of 1); the autocomplete tests need `stty` (a terminal), as upstream's do |
+| Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
+| `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
 
 ## Rust shape
 
@@ -55,12 +58,22 @@ refer to the symfony-rs plan, where this crate came from.
   (`doRun()`, `renderThrowable()`, `configureIO()`, events, signals,
   command loaders, the container), invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
-  `#[Interact]`), an invokable subclass of Command, `setInputs()` and
-  `capture_stderr_separately` in the testers, and the help, list,
+  `#[Interact]`), an invokable subclass of Command,
+  `capture_stderr_separately` in the testers, ApplicationTester, and the help, list,
   `_complete` and `completion` commands' work: they are registered with
   their names, definitions and help, but running one is refused, and their
   suggestion closures are not ported.
-- SymfonyStyle's questions, progress bars and trees, and ConsoleOutput's
+- Questions: `FileQuestion` (and `askFile()`), constraints and the
+  `QUESTION_ANSWERED` event (symfony/validator is not ported), and the
+  `pcntl` signal handlers that restore the terminal on SIGINT are not
+  ported. The Windows paths (`hiddeninput.exe`, code pages, Ctrl+Z) are
+  not taken. `STDIN` is read by one thread that owns it, so a question
+  can wait with a timeout (`stream_select()`); php-value's streams do
+  not open `php://stdin`. A question helper records whether its helper
+  set has a `formatter` when it joins the set. A question that runs out
+  of input turns the input's interaction off through a shared borrow
+  (PHP's input object is shared).
+- SymfonyStyle's progress bars and trees, and ConsoleOutput's
   sections (which `appendRow()` and SymfonyStyle's tables use when the
   output has them) are M7 work; `appendRow()` refuses every output here.
 - Table's style registry (`setStyleDefinition()`) is per thread.
@@ -75,8 +88,8 @@ refer to the symfony-rs plan, where this crate came from.
   messages are the same.
 - NullOutput's formatter is an undecorated `OutputFormatter`, not a
   `NullOutputFormatter`.
-- `HelperSet::set()` calls a helper's `setHelperSet()`, but the M1-B
-  helpers keep nothing; `getHelperSet()` is not ported.
+- `HelperSet::set()` calls a helper's `setHelperSet()`; only the question
+  helper keeps something from it; `getHelperSet()` is not ported.
 - `stripcslashes()` and the natural order are written from PHP's manual
   and recorded answers. Recording found two things the manual does not
   say: a final lone backslash is kept, and whitespace right after a run of

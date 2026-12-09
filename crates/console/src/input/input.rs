@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\Console\Input\Input.php, with ArrayInput.php,
-//! ArgvInput.php and InputInterface.php.
+//! ArgvInput.php, InputInterface.php and StreamableInputInterface.php.
 //!
 //! PHP's subclasses are the `Source` of one `Input`: an array of
 //! parameters (`ArrayInput`) or command-line tokens (`ArgvInput`, and
@@ -9,13 +9,15 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/console Input/Input.php Input/ArrayInput.php Input/ArgvInput.php Input/InputInterface.php
+//! Upstream: symfony/console Input/Input.php Input/ArrayInput.php Input/ArgvInput.php Input/InputInterface.php Input/StreamableInputInterface.php
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
 use super::input_definition::InputDefinition;
+use super::input_stream::InputStream;
 use crate::exception::{ConsoleError, Result};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -31,8 +33,39 @@ pub struct Input {
     definition: InputDefinition,
     options: PhpArray,
     arguments: PhpArray,
-    interactive: bool,
+    interactive: Interactive,
     source: Source,
+    /// `StreamableInputInterface`'s stream (`setStream()`).
+    stream: Option<InputStream>,
+}
+
+/// `$interactive`. A question that runs out of input turns interaction
+/// off (`$input->setInteractive(false)`) on an input its caller still
+/// holds, as PHP's object is shared: so the flag can change through a
+/// shared borrow.
+#[derive(Debug, Default)]
+struct Interactive(AtomicBool);
+
+impl Interactive {
+    fn new(interactive: bool) -> Self {
+        Self(AtomicBool::new(interactive))
+    }
+
+    fn get(&self) -> bool {
+        self.0.load(Ordering::Relaxed)
+    }
+}
+
+impl Clone for Interactive {
+    fn clone(&self) -> Self {
+        Self::new(self.get())
+    }
+}
+
+impl PartialEq for Interactive {
+    fn eq(&self, other: &Self) -> bool {
+        self.get() == other.get()
+    }
 }
 
 impl Input {
@@ -77,7 +110,8 @@ impl Input {
             definition: InputDefinition::default(),
             options: PhpArray::new(),
             arguments: PhpArray::new(),
-            interactive: true,
+            interactive: Interactive::new(true),
+            stream: None,
             source: Source::Argv {
                 tokens,
                 lenient: false,
@@ -91,7 +125,8 @@ impl Input {
             definition: InputDefinition::default(),
             options: PhpArray::new(),
             arguments: PhpArray::new(),
-            interactive: true,
+            interactive: Interactive::new(true),
+            stream: None,
             source: Source::Argv {
                 tokens,
                 lenient: true,
@@ -104,7 +139,8 @@ impl Input {
             definition: InputDefinition::default(),
             options: PhpArray::new(),
             arguments: PhpArray::new(),
-            interactive: true,
+            interactive: Interactive::new(true),
+            stream: None,
             source,
         };
         if let Some(definition) = definition {
@@ -164,11 +200,23 @@ impl Input {
     }
 
     pub fn is_interactive(&self) -> bool {
-        self.interactive
+        self.interactive.get()
     }
 
-    pub fn set_interactive(&mut self, interactive: bool) {
-        self.interactive = interactive;
+    /// `setInteractive($interactive)`. It takes a shared borrow: see
+    /// [`Interactive`].
+    pub fn set_interactive(&self, interactive: bool) {
+        self.interactive.0.store(interactive, Ordering::Relaxed);
+    }
+
+    /// `setStream($stream)` (`StreamableInputInterface`).
+    pub fn set_stream(&mut self, stream: InputStream) {
+        self.stream = Some(stream);
+    }
+
+    /// `getStream()` (`StreamableInputInterface`).
+    pub fn get_stream(&self) -> Option<&InputStream> {
+        self.stream.as_ref()
     }
 
     /// `getArguments()`: `array_merge($defaults, $arguments)`.
