@@ -1,0 +1,3725 @@
+{
+    "php": "8.4.27",
+    "cases": [
+        {
+            "ip": "0.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "10.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "123.45.67.178",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "172.16.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "192.168.1.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "224.0.0.1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "255.255.255.255",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "127.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "8.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "90.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "110.0.0.110",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "240.0.0.1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "256.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.256.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.0.256.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0.0.0.256",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "-1.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "foobar",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 14680064,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "2001:0DB8:85A3:0000:0000:8A2E:0370:7334",
+            "flags": 14680064,
+            "valid": true
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80:0:0:0:202:b3ff:fe1e:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff:fe1e:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0:0:0:0:0:0:0:0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "0::",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "0::",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "0::",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "0::",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0::",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::0",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "0::0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "0::0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "0::0",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "0::0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "0::0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::255.255.255.255",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::123.45.67.178",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "z001:0db8:85a3:0000:0000:8a2e:0370:7334",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80:::202:b3ff:fe1e:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80::202:b3ff::fe1e:8329",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "2001:0db8:85a3:0000:0000:8a2e:0370:0.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::256.0.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.256.0.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.256.0",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::0.0.0.256",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::1",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::1",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "::ffff:1.2.3.4",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 6291456,
+            "valid": true
+        },
+        {
+            "ip": "fc00::1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 2097152,
+            "valid": true
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 10485760,
+            "valid": true
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "fe80::1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "100.64.0.1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "169.254.1.1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 0,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 8388608,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 4194304,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 12582912,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 1048576,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 9437184,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 5242880,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 13631488,
+            "valid": true
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "192.0.2.1",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": " 1.2.3.4",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4 ",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "1.2.3.4\n",
+            "flags": 14680064,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 0,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 8388608,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 4194304,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 12582912,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 1048576,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 9437184,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 5242880,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 13631488,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 2097152,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 10485760,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 6291456,
+            "valid": false
+        },
+        {
+            "ip": "01.2.3.4",
+            "flags": 14680064,
+            "valid": false
+        }
+    ]
+}
