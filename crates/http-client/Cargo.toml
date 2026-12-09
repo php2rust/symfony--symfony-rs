@@ -13,6 +13,12 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# The DependencyInjection namespace (HttpClientPass), which edits container
+# definitions (symfony/dependency-injection is in upstream's require-dev
+# only).
+dependency-injection = ["dep:symfony-dependency-injection"]
+
 [dependencies]
 getrandom = "0.4.3"
 # idn_to_ascii() with UTS #46 (PLAN.md stack row "HttpClient").
@@ -31,8 +37,12 @@ sha2 = "0.11.2"
 flate2 = "1.1.11"
 symfony-http-client-contracts = { path = "../http-client-contracts" }
 symfony-mime = { path = "../mime" }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+symfony-http-client = { path = ".", features = ["dependency-injection"] }
+symfony-dependency-injection = { path = "../dependency-injection" }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
 

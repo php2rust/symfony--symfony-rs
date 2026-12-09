@@ -12,6 +12,7 @@
 
 mod component_http_client_test_case;
 mod dechunker_test;
+mod http_client_pass_test;
 mod http_client_test_case;
 mod http_client_trait_test;
 mod http_exception_trait_test;

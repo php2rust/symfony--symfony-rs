@@ -42,6 +42,8 @@ serde_json = "1.0.154"
 # YamlReferenceDumper, for the reference dumps.
 symfony-config = { path = "../config", features = ["yaml"] }
 symfony-deprecation-contracts = { workspace = true }
+# HttpClientPass, for the asset-mapper test kernel (tests/test_kernel_recorded.rs).
+symfony-http-client = { path = "../http-client", features = ["dependency-injection"] }
 
 [lints]
 workspace = true

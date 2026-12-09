@@ -53,6 +53,7 @@
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
+#   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -1129,6 +1130,16 @@ framework_bundle_kernel() {
     echo "FrameworkBundle kernel vectors written to $out"
 }
 
+framework_bundle_test_kernel() {
+    local out=crates/framework-bundle/tests/data/test_kernel.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_test_kernel.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle test kernel vectors written to $out"
+}
+
 framework_bundle_extension() {
     local out=crates/framework-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1304,6 +1315,7 @@ case "${1:-}" in
     framework-bundle-services) framework_bundle_services ;;
     framework-bundle-extension) framework_bundle_extension ;;
     framework-bundle-kernel) framework_bundle_kernel ;;
+    framework-bundle-test-kernel) framework_bundle_test_kernel ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bridge-handler) twig_bridge_handler ;;
