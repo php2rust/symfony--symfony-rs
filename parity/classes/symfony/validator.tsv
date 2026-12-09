@@ -39,12 +39,12 @@ Constraints/Compound.php	Compound	60	pending
 Constraints/CompoundValidator.php	CompoundValidator	16	pending	
 Constraints/Count.php	Count	51	ported	crates/validator/src/constraints/count.rs
 Constraints/CountValidator.php	CountValidator	54	ported	crates/validator/src/constraints/count.rs
-Constraints/Country.php	Country	32	pending	
-Constraints/CountryValidator.php	CountryValidator	28	pending	
+Constraints/Country.php	Country	32	ported	crates/validator/src/constraints/country.rs
+Constraints/CountryValidator.php	CountryValidator	28	ported	crates/validator/src/constraints/country.rs crates/validator/src/constraints/intl_code.rs
 Constraints/CssColor.php	CssColor	60	ported	crates/validator/src/constraints/css_color.rs
 Constraints/CssColorValidator.php	CssColorValidator	57	ported	crates/validator/src/constraints/css_color.rs
-Constraints/Currency.php	Currency	25	pending	
-Constraints/CurrencyValidator.php	CurrencyValidator	28	pending	
+Constraints/Currency.php	Currency	25	ported	crates/validator/src/constraints/currency.rs
+Constraints/CurrencyValidator.php	CurrencyValidator	28	ported	crates/validator/src/constraints/currency.rs crates/validator/src/constraints/intl_code.rs
 Constraints/Date.php	Date	22	ported	crates/validator/src/constraints/date.rs
 Constraints/DateTime.php	DateTime	22	pending	
 Constraints/DateTimeValidator.php	DateTimeValidator	54	pending	
@@ -95,8 +95,8 @@ Constraints/Issn.php	Issn	40	ported	crates/validator/src/constraints/issn.rs
 Constraints/IssnValidator.php	IssnValidator	77	ported	crates/validator/src/constraints/issn.rs
 Constraints/Json.php	Json	20	ported	crates/validator/src/constraints/json.rs
 Constraints/JsonValidator.php	JsonValidator	27	ported	crates/validator/src/constraints/json.rs
-Constraints/Language.php	Language	32	pending	
-Constraints/LanguageValidator.php	LanguageValidator	28	pending	
+Constraints/Language.php	Language	32	ported	crates/validator/src/constraints/language.rs
+Constraints/LanguageValidator.php	LanguageValidator	28	ported	crates/validator/src/constraints/intl_code.rs crates/validator/src/constraints/language.rs
 Constraints/Length.php	Length	72	ported	crates/validator/src/constraints/length.rs
 Constraints/LengthValidator.php	LengthValidator	79	ported	crates/validator/src/constraints/length.rs
 Constraints/LessThan.php	LessThan	10	ported	crates/validator/src/constraints/comparisons.rs
@@ -133,8 +133,8 @@ Constraints/RangeValidator.php	RangeValidator	141	ported	crates/validator/src/co
 Constraints/Regex.php	Regex	58	ported	crates/validator/src/constraints/regex.rs
 Constraints/RegexValidator.php	RegexValidator	32	ported	crates/validator/src/constraints/regex.rs
 Constraints/Required.php	Required	4	ported	crates/validator/src/constraints/existence.rs
-Constraints/Sequentially.php	Sequentially	24	pending	
-Constraints/SequentiallyValidator.php	SequentiallyValidator	21	pending	
+Constraints/Sequentially.php	Sequentially	24	ported	crates/validator/src/constraints/sequentially.rs
+Constraints/SequentiallyValidator.php	SequentiallyValidator	21	ported	crates/validator/src/constraints/sequentially.rs
 Constraints/Time.php	Time	29	ported	crates/validator/src/constraints/time.rs
 Constraints/TimeValidator.php	TimeValidator	40	ported	crates/validator/src/constraints/time.rs
 Constraints/Timezone.php	Timezone	45	pending	
