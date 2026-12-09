@@ -239,7 +239,7 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 8, 2026 (test methods, not a compatibility
+Manifest snapshot, December 9, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
@@ -279,7 +279,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
 | symfony/process | 168 | 0 | 0 | 168 |
-| symfony/property-access | 227 | 0 | 0 | 227 |
+| symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 0 | 0 | 143 |
 | symfony/routing | 896 | 377 | 1 | 518 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
@@ -292,7 +292,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
-| symfony/twig-bridge | 2,021 | 0 | 0 | 2,021 |
+| symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 0 | 0 | 175 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
@@ -300,7 +300,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,125** | **93** | **16,188** |
+| **Total** | **21,406** | **5,363** | **103** | **15,940** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 3, 2026 (each

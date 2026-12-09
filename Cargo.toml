@@ -31,6 +31,8 @@ members = [
     "crates/mime",
     "crates/expression-language",
     "crates/intl",
+    "crates/property-info",
+    "crates/property-access",
     "examples/request-lab",
     "fixtures/converter-app",
     "fixtures/compiled-container",
@@ -48,28 +50,28 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
-psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "9dd7c4c831b40984b03791e65aa62898e7300f17" }
-psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "5b8e1fd5b8bd0c41f114426abd4f31ec292cbf40" }
-psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "a27b4fe0004c1906016fb6c0af2f7d5ac53efdc5" }
+psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "bc525786c1a33f46ae2e21062c138d6a688e9fef" }
+psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "33d18f18287f62b95ba3f68964a76901bf653119" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "8d20a7c2de39567cf2741e5fb522a95a44bc7182" }
 symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator
 # (symfony/intl).
-php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
+php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 # Shared test helpers (recorded vectors, PHPUnit-style checks, locks); a
 # dev-dependency only, at a newer rev than the crates above: it depends on
 # no other compatibility-tools crate, so the two revs do not clash.
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 # twig/twig (php2rust/twigphp--Twig-rs; library name `twig`), for
 # symfony/twig-bridge. It depends on this repository's
 # deprecation-contracts by git: the patch below makes it this workspace's
 # crate, so one deprecation handler sees both.
-twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "0745fecbc3692cd5ed6491e4be98bb19f6869b80" }
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "4b02f8e9f6a9d04fa5d8e7cfdef8d45c60102263" }
 
 # Crates of this repository that a git dependency (twig) takes from this
 # repository's git source: the workspace's own crates instead.

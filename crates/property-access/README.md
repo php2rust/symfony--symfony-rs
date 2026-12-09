@@ -1,0 +1,43 @@
+# Symfony PropertyAccess
+
+Private workspace crate: a port of `symfony/property-access` v8.1.10
+(`38ce2d53`), as installed by symfony/demo. MIT; Symfony source and tests
+copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
+Symfony.
+
+PHP objects are `php_value` objects. A class is described by a
+`php_value::reflection::ClassInfo` (methods, parameters, properties,
+visibility, hooks, magic methods). Objects without a `ClassInfo` get one
+made from their class name and methods.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| PropertyPath: parsing (`.` properties, `[...]` indexes, `?` null-safe parts), `getLength()`, `getParent()`, `getElements()`, `getElement()`, `isProperty()`, `isIndex()`, `isNullSafe()`, `__toString()`, the iterator; InvalidPropertyPathException, OutOfBoundsException with the upstream messages | `PropertyPath.php`, `PropertyPathInterface.php`, `PropertyPathIterator.php`, `PropertyPathIteratorInterface.php`, `Exception/*` | PropertyPathTest (24 of 24) |
+| PropertyPathBuilder: `append()`, `appendIndex()`, `appendProperty()`, `remove()`, `replace()` with offsets and lengths, `replaceByIndex()`, `replaceByProperty()`, `getLength()`, `getPropertyPath()`, `__toString()` | `PropertyPathBuilder.php` | PropertyPathBuilderTest (29 of 29) |
+| PropertyAccessor: `getValue()`, `setValue()`, `isReadable()`, `isWritable()` on arrays, objects, ArrayAccess, ArrayObject and Traversable objects; getters (`get`, `is`, `has`, `can`), setters, adders and removers (singular forms through the inflector), constructor promotion, public and hooked properties, asymmetric visibility, magic `__get`, `__set`, `__isset`, `__call` (each one on or off), uninitialized typed properties, null-safe paths, `stdClass` dotted names, readonly properties; NoSuchPropertyException, NoSuchIndexException, UnexpectedTypeException, InvalidArgumentException, AccessException, UninitializedPropertyException with the upstream messages; TypeErrors from the accessor's own calls turned into InvalidArgumentException; values written back through references to arrays | `PropertyAccessor.php`, `PropertyAccessorInterface.php` | PropertyAccessorTest (103 of 113), PropertyAccessorArrayTest, PropertyAccessorArrayObjectTest, PropertyAccessorTraversableArrayObjectTest (14 of 14 each), PropertyAccessorNonTraversableArrayObjectTest (6 of 6) |
+| Read and write info cache: the info arrays stored in a PSR-6 pool (`CachePool`), skipped for a `NullAdapter`; `createCache()` | `PropertyAccessor.php` | the tests above, with and without a pool |
+| PropertyAccessorBuilder and PropertyAccess factory: every enable, disable and is method, the cache pool, the read and write info extractors | `PropertyAccessorBuilder.php`, `PropertyAccess.php` | PropertyAccessorBuilderTest (13 of 13) |
+
+Not applicable (10 tests):
+
+- SimpleXMLElement is not ported: testSetSimpleXmlElementChild,
+  testSetChildOfSimpleXmlElementSubclass, testSetSimpleXmlElementAttribute,
+  testSimpleXmlElementChildrenWithSameNameAreNotWritable.
+- PDO is not ported: testPdoRowColumnIsNotWritable.
+- PHP 8.4 lazy objects: php-value does not run lazy initializers.
+  testGetValuePropertyThrowsExceptionIfUninitializedWithLazyGhost,
+  testGetValueGetterThrowsExceptionIfUninitializedWithLazyGhost,
+  testIsReadableWithMissingPropertyAndLazyGhost,
+  testIsWritableDoesNotInitializeLazyGhost,
+  testSetValueOfMissingPropertyDoesNotInitializeLazyGhost.
+
+Differences:
+
+- `createCache()` always gives a `NullAdapter`. Upstream uses APCu when it
+  is enabled; APCu does not exist outside PHP.
+- The `IS_REF_CHAINED` flag is not kept. `setValue()` stops at the first
+  value written through a reference or at the first object, which gives the
+  same result.
+
+The PHP test fixtures (`Tests/Fixtures/*.php`) are Rust classes in
+`tests/fixtures.rs`.
