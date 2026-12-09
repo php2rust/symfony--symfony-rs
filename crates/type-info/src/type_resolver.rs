@@ -6,17 +6,21 @@
 //!
 //! Upstream: symfony/type-info TypeResolver/TypeResolverInterface.php TypeResolver/TypeResolver.php
 
+mod php_doc_aware_reflection_type_resolver;
 mod reflection_parameter_type_resolver;
 mod reflection_property_type_resolver;
 mod reflection_return_type_resolver;
 mod reflection_type_resolver;
+mod string_type_resolver;
 
 use std::sync::Arc;
 
+pub use php_doc_aware_reflection_type_resolver::PhpDocAwareReflectionTypeResolver;
 pub use reflection_parameter_type_resolver::ReflectionParameterTypeResolver;
 pub use reflection_property_type_resolver::ReflectionPropertyTypeResolver;
 pub use reflection_return_type_resolver::ReflectionReturnTypeResolver;
 pub use reflection_type_resolver::ReflectionTypeResolver;
+pub use string_type_resolver::StringTypeResolver;
 
 use crate::reflection::Subject;
 use crate::type_context::TypeContext;
@@ -55,12 +59,23 @@ impl TypeResolver {
     }
 
     /// `TypeResolver::create($resolvers)`: by default the reflection
-    /// resolvers. A string resolver needs a `PHPDoc` parser, which is not
-    /// ported yet, as when phpstan/phpdoc-parser is not installed.
+    /// resolvers, the string resolver, and the `PHPDoc` aware resolvers
+    /// around the reflection ones (phpstan/phpdoc-parser is installed).
     pub fn create(resolvers: Option<Vec<(String, Arc<dyn TypeResolverInterface>)>>) -> Self {
         let resolvers = resolvers.unwrap_or_else(|| {
-            let type_context_factory = Arc::new(TypeContextFactory::new());
+            let string_type_resolver = Arc::new(StringTypeResolver::default());
+            let type_context_factory = Arc::new(TypeContextFactory::with_string_type_resolver(
+                Arc::clone(&string_type_resolver),
+                Vec::new(),
+            ));
             let reflection_type_resolver = Arc::new(ReflectionTypeResolver);
+            let php_doc_aware = |resolver: Arc<dyn TypeResolverInterface>| {
+                Arc::new(PhpDocAwareReflectionTypeResolver::new(
+                    resolver,
+                    Arc::clone(&string_type_resolver) as Arc<dyn TypeResolverInterface>,
+                    Arc::clone(&type_context_factory),
+                )) as Arc<dyn TypeResolverInterface>
+            };
             vec![
                 (
                     REFLECTION_TYPE.to_owned(),
@@ -68,24 +83,28 @@ impl TypeResolver {
                 ),
                 (
                     REFLECTION_PARAMETER.to_owned(),
-                    Arc::new(ReflectionParameterTypeResolver::new(
+                    php_doc_aware(Arc::new(ReflectionParameterTypeResolver::new(
                         Arc::clone(&reflection_type_resolver),
                         Arc::clone(&type_context_factory),
-                    )),
+                    ))),
                 ),
                 (
                     REFLECTION_PROPERTY.to_owned(),
-                    Arc::new(ReflectionPropertyTypeResolver::new(
+                    php_doc_aware(Arc::new(ReflectionPropertyTypeResolver::new(
                         Arc::clone(&reflection_type_resolver),
                         Arc::clone(&type_context_factory),
-                    )),
+                    ))),
                 ),
                 (
                     REFLECTION_FUNCTION_ABSTRACT.to_owned(),
-                    Arc::new(ReflectionReturnTypeResolver::new(
-                        reflection_type_resolver,
-                        type_context_factory,
-                    )),
+                    php_doc_aware(Arc::new(ReflectionReturnTypeResolver::new(
+                        Arc::clone(&reflection_type_resolver),
+                        Arc::clone(&type_context_factory),
+                    ))),
+                ),
+                (
+                    STRING.to_owned(),
+                    Arc::clone(&string_type_resolver) as Arc<dyn TypeResolverInterface>,
                 ),
             ]
         });

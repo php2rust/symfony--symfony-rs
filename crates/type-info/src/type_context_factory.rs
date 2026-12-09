@@ -8,25 +8,49 @@
 //!
 //! Upstream: symfony/type-info TypeContext/TypeContextFactory.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Thrown;
+use phpdoc_parser::ParserConfig;
+use phpdoc_parser::ast::php_doc::{PhpDocNode, PhpDocTagValueNode};
+use phpdoc_parser::lexer::Lexer;
+use phpdoc_parser::parser::{ConstExprParser, PhpDocParser, TokenIterator, TypeParser};
 
 use crate::reflection::{Function, Subject};
 use crate::type_context::TypeContext;
-use crate::{Exception, class_table};
+use crate::type_resolver::StringTypeResolver;
+use crate::{Exception, Type, class_table};
 
 /// Creates type contexts from class names and reflection subjects.
 #[derive(Debug, Default)]
 pub struct TypeContextFactory {
     base_type_context_cache: Mutex<HashMap<(String, String), Arc<TypeContext>>>,
     type_context_cache: Mutex<HashMap<(String, String), Arc<TypeContext>>>,
+    collecting_type_aliases: Mutex<HashSet<String>>,
+    string_type_resolver: Option<Arc<StringTypeResolver>>,
+    extra_type_aliases: Vec<(String, String)>,
 }
 
 impl TypeContextFactory {
+    /// `new TypeContextFactory()`: no string resolver, so no templates
+    /// and no type aliases.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// `new TypeContextFactory($stringTypeResolver, $extraTypeAliases)`:
+    /// templates and type aliases from doc comments; the extra aliases
+    /// (name to type string) come with every class's aliases.
+    pub fn with_string_type_resolver(
+        string_type_resolver: Arc<StringTypeResolver>,
+        extra_type_aliases: Vec<(String, String)>,
+    ) -> Self {
+        Self {
+            string_type_resolver: Some(string_type_resolver),
+            extra_type_aliases,
+            ..Self::default()
+        }
     }
 
     /// `createFromClassName($calledClassName, $declaringClassName)`;
@@ -61,20 +85,47 @@ impl TypeContextFactory {
 
     /// `createFromReflection($reflection)`: the context of the class
     /// that declares the subject; `None` for a function outside a class.
-    pub fn create_from_reflection(&self, reflection: &Subject<'_>) -> Option<TypeContext> {
+    pub fn create_from_reflection(
+        &self,
+        reflection: &Subject<'_>,
+    ) -> Result<Option<TypeContext>, Exception> {
         let class_name: &str = match reflection {
             Subject::Class(class) => &class.name,
             Subject::Property(property) => &property.class,
             Subject::Function(function) | Subject::Parameter { function, .. } => match function {
                 Function::Method(method) => &method.class,
-                Function::Function { scope_class, .. } => (*scope_class)?,
+                Function::Function { scope_class, .. } => match scope_class {
+                    Some(scope_class) => scope_class,
+                    None => return Ok(None),
+                },
             },
-            _ => return None,
+            _ => return Ok(None),
         };
         let class_name = class_table::get(class_name)
             .map_or_else(|| class_name.to_owned(), |e| e.info.name.clone());
-        let type_context = self.create_base_type_context(&class_name, &class_name);
-        Some(TypeContext::clone(&type_context))
+        let mut type_context =
+            TypeContext::clone(&self.create_base_type_context(&class_name, &class_name));
+
+        let class_doc = class_doc_comment(&class_name);
+        let function_doc = match reflection {
+            Subject::Function(function) | Subject::Parameter { function, .. } => {
+                function_doc_comment(*function)
+            }
+            _ => None,
+        };
+        let mut templates = match reflection {
+            Subject::Function(_) | Subject::Parameter { .. } => {
+                self.collect_templates(function_doc.as_deref(), &type_context)?
+            }
+            _ => Vec::new(),
+        };
+        let class_templates = self.collect_templates(class_doc.as_deref(), &type_context)?;
+        union_by_key(&mut templates, class_templates);
+        type_context.templates = templates;
+
+        type_context.type_aliases =
+            self.collect_type_aliases(class_doc.as_deref(), &type_context)?;
+        Ok(Some(type_context))
     }
 
     fn create_new_instance_from_class_name(
@@ -84,8 +135,25 @@ impl TypeContextFactory {
     ) -> Result<TypeContext, Exception> {
         let called = reflection_class_name(called_class_name)?;
         let declaring = reflection_class_name(declaring_class_name)?;
-        let type_context = self.create_base_type_context(&called, &declaring);
-        Ok(TypeContext::clone(&type_context))
+
+        let called_class_type_context = self.create_base_type_context(&called, &called);
+        let mut type_context =
+            TypeContext::clone(&self.create_base_type_context(&called, &declaring));
+
+        let mut templates = self.collect_templates(
+            class_doc_comment(&called).as_deref(),
+            &called_class_type_context,
+        )?;
+        let declaring_doc = class_doc_comment(&declaring);
+        union_by_key(
+            &mut templates,
+            self.collect_templates(declaring_doc.as_deref(), &type_context)?,
+        );
+        type_context.templates = templates;
+
+        type_context.type_aliases =
+            self.collect_type_aliases(declaring_doc.as_deref(), &type_context)?;
+        Ok(type_context)
     }
 
     fn create_base_type_context(
@@ -108,6 +176,249 @@ impl TypeContextFactory {
                 ..TypeContext::new(called_class_name, declaring_class_name)
             })
         }))
+    }
+
+    /// `collectTemplates()`: `@template`, `@phpstan-template` and
+    /// `@psalm-template` tags, name to bound (`mixed` when it has none or
+    /// it does not resolve).
+    fn collect_templates(
+        &self,
+        doc_comment: Option<&str>,
+        type_context: &TypeContext,
+    ) -> Result<Vec<(String, Type)>, Exception> {
+        let Some(string_type_resolver) = &self.string_type_resolver else {
+            return Ok(Vec::new());
+        };
+        let Some(doc_node) = doc_comment.and_then(php_doc_node) else {
+            return Ok(Vec::new());
+        };
+
+        let tags = list_union(&[
+            doc_node.get_tags_by_name("@template"),
+            doc_node.get_tags_by_name("@phpstan-template"),
+            doc_node.get_tags_by_name("@psalm-template"),
+        ]);
+        let mut templates = Vec::new();
+        for tag in tags {
+            let PhpDocTagValueNode::Template(value) = &tag.value else {
+                continue;
+            };
+            let mut ty = Type::mixed();
+            let type_string = value.bound.as_ref().map(ToString::to_string);
+            if let Some(type_string) = type_string.filter(|s| !s.is_empty()) {
+                match string_type_resolver.resolve_string(&type_string, Some(type_context)) {
+                    Ok(resolved) => ty = resolved,
+                    Err(Exception::Unsupported(_)) => {}
+                    Err(e) => return Err(e),
+                }
+            }
+            set_by_key(&mut templates, value.name.clone(), ty);
+        }
+        Ok(templates)
+    }
+
+    /// `collectTypeAliases()`: imported aliases, then the class's own
+    /// (`@phpstan-type`, `@psalm-type`), then the extra aliases.
+    fn collect_type_aliases(
+        &self,
+        doc_comment: Option<&str>,
+        type_context: &TypeContext,
+    ) -> Result<Vec<(String, Type)>, Exception> {
+        let Some(string_type_resolver) = &self.string_type_resolver else {
+            return Ok(Vec::new());
+        };
+
+        let mut extra_aliases = Vec::new();
+        for (name, type_string) in &self.extra_type_aliases {
+            set_by_key(
+                &mut extra_aliases,
+                name.clone(),
+                string_type_resolver.resolve_string(type_string, None)?,
+            );
+        }
+
+        let Some(doc_node) = doc_comment.and_then(php_doc_node) else {
+            return Ok(extra_aliases);
+        };
+
+        let mut aliases: Vec<(String, String)> = Vec::new();
+        let mut resolved_aliases: Vec<(String, Type)> = Vec::new();
+
+        for tag in list_union(&[
+            doc_node.get_tags_by_name("@psalm-import-type"),
+            doc_node.get_tags_by_name("@phpstan-import-type"),
+        ]) {
+            let PhpDocTagValueNode::TypeAliasImport(value) = &tag.value else {
+                continue;
+            };
+
+            let imported_from_type = string_type_resolver
+                .resolve_string(&value.imported_from.to_string(), Some(type_context))?;
+            let imported_from = match &imported_from_type {
+                Type::Object(t) => t.get_class_name().to_owned(),
+                Type::Enum(t) => t.get_class_name().to_owned(),
+                Type::BackedEnum(t) => t.get_class_name().to_owned(),
+                _ => {
+                    return Err(Exception::Logic(format!(
+                        "Type alias \"{}\" is not imported from a valid class name.",
+                        value.imported_alias
+                    )));
+                }
+            };
+
+            if self.collecting().contains(&imported_from) {
+                return Err(Exception::Logic(format!(
+                    "Cannot import \"{}\" type alias from \"{imported_from}\" as it is recursive.",
+                    value.imported_alias
+                )));
+            }
+
+            let declaring = type_context.declaring_class_name.clone();
+            self.collecting().insert(declaring.clone());
+            let imported_from_context = self.create_from_class_name(&imported_from, None);
+            self.collecting().remove(&declaring);
+            let imported_from_context = imported_from_context?;
+
+            let Some(type_alias) = imported_from_context.type_alias(&value.imported_alias) else {
+                return Err(Exception::Logic(format!(
+                    "Cannot find any \"{}\" type alias in \"{imported_from}\".",
+                    value.imported_alias
+                )));
+            };
+
+            set_by_key(
+                &mut resolved_aliases,
+                value
+                    .imported_as
+                    .clone()
+                    .unwrap_or_else(|| value.imported_alias.clone()),
+                type_alias.clone(),
+            );
+        }
+
+        for tag in list_union(&[
+            doc_node.get_tags_by_name("@psalm-type"),
+            doc_node.get_tags_by_name("@phpstan-type"),
+        ]) {
+            let PhpDocTagValueNode::TypeAlias(value) = &tag.value else {
+                continue;
+            };
+            match aliases.iter_mut().find(|(n, _)| *n == value.alias) {
+                Some(entry) => entry.1 = value.r#type.to_string(),
+                None => aliases.push((value.alias.clone(), value.r#type.to_string())),
+            }
+        }
+
+        let mut type_aliases =
+            self.resolve_type_aliases(aliases, resolved_aliases, type_context)?;
+        union_by_key(&mut type_aliases, extra_aliases);
+        Ok(type_aliases)
+    }
+
+    /// `resolveTypeAliases()`: resolves the aliases that it can, then the
+    /// others with those, until none is left or a round resolves none.
+    fn resolve_type_aliases(
+        &self,
+        mut to_resolve: Vec<(String, String)>,
+        mut resolved: Vec<(String, Type)>,
+        type_context: &TypeContext,
+    ) -> Result<Vec<(String, Type)>, Exception> {
+        let Some(string_type_resolver) = &self.string_type_resolver else {
+            return Ok(resolved);
+        };
+        loop {
+            if to_resolve.is_empty() {
+                return Ok(resolved);
+            }
+
+            let mut type_context = type_context.clone();
+            union_by_key(&mut type_context.type_aliases, resolved.clone());
+
+            let mut succeeded = false;
+            let mut last_failing_alias = None;
+            let mut remaining = Vec::new();
+            for (alias, ty) in to_resolve {
+                match string_type_resolver.resolve_string(&ty, Some(&type_context)) {
+                    Ok(t) => {
+                        set_by_key(&mut resolved, alias, t);
+                        succeeded = true;
+                    }
+                    Err(Exception::Unsupported(_)) => {
+                        last_failing_alias = Some(alias.clone());
+                        remaining.push((alias, ty));
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+
+            // nothing has succeeded, the result won't be different from the
+            // previous one, we can stop here.
+            if !succeeded {
+                return Err(Exception::Logic(format!(
+                    "Cannot resolve \"{}\" type alias.",
+                    last_failing_alias.unwrap_or_default()
+                )));
+            }
+            to_resolve = remaining;
+        }
+    }
+
+    fn collecting(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
+        self.collecting_type_aliases
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// `getPhpDocNode()`: the parsed doc comment; `None` when it does not
+/// parse (a doc comment always starts with `/**`, so it does).
+fn php_doc_node(doc_comment: &str) -> Option<PhpDocNode> {
+    let config = ParserConfig::default();
+    let const_expr_parser = ConstExprParser::new(config);
+    let parser = PhpDocParser::new(
+        config,
+        TypeParser::new(config, const_expr_parser.clone()),
+        const_expr_parser,
+    );
+    let mut tokens = TokenIterator::new(Lexer::new(config).tokenize(doc_comment), 0);
+    parser.parse(&mut tokens).ok()
+}
+
+/// `getDocComment()` of a class, a non-empty one.
+fn class_doc_comment(class_name: &str) -> Option<String> {
+    class_table::get(class_name)
+        .and_then(|e| e.source.doc_comment.clone())
+        .filter(|d| !d.is_empty())
+}
+
+/// `getDocComment()` of a method or a function.
+fn function_doc_comment(function: Function<'_>) -> Option<String> {
+    let method = function.info();
+    class_table::get(&method.class)
+        .and_then(|e| e.source.method_doc_comment(&method.name).map(str::to_owned))
+        .filter(|d| !d.is_empty())
+}
+
+/// `getTagsByName($a) + getTagsByName($b) + ...`: the lists keep the
+/// tags' child indexes, which differ, so the union keeps them all.
+fn list_union<'a, T>(lists: &[Vec<&'a T>]) -> Vec<&'a T> {
+    lists.iter().flatten().copied().collect()
+}
+
+/// `$a[$key] = $value`.
+fn set_by_key<T>(map: &mut Vec<(String, T)>, key: String, value: T) {
+    match map.iter_mut().find(|(k, _)| *k == key) {
+        Some(entry) => entry.1 = value,
+        None => map.push((key, value)),
+    }
+}
+
+/// `$a += $b`: keys `$a` lacks are appended.
+fn union_by_key<T>(map: &mut Vec<(String, T)>, other: Vec<(String, T)>) {
+    for (key, value) in other {
+        if !map.iter().any(|(k, _)| *k == key) {
+            map.push((key, value));
+        }
     }
 }
 

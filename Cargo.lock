@@ -1320,6 +1320,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "phpstan-phpdoc-parser"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?rev=fb9f7bda39ac600d987156f3f6b71d7f68e8413d#fb9f7bda39ac600d987156f3f6b71d7f68e8413d"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2260,6 +2269,8 @@ name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "phpstan-phpdoc-parser",
+ "serde_json",
 ]
 
 [[package]]

@@ -295,13 +295,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation | 319 | 81 | 2 | 236 |
 | symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
-| symfony/type-info | 175 | 131 | 0 | 44 |
+| symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
 | symfony/var-dumper | 237 | 10 | 3 | 224 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,905** | **114** | **15,387** |
+| **Total** | **21,406** | **5,948** | **115** | **15,343** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 9, 2026 (each
