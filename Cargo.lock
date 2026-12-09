@@ -2055,6 +2055,7 @@ dependencies = [
  "md-5",
  "php2rust-regex",
  "php2rust-value",
+ "psr-log",
  "rustls",
  "rustls-native-certs",
  "serde_json",

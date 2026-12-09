@@ -5,8 +5,7 @@
 //! The functions are generic over the same [`Harness`]; a client's test
 //! file calls them from `#[test]` functions with upstream's names.
 //! `toStream()` gives a [`ResponseResource`], php-value having no user
-//! stream wrappers; its methods are PHP's stream functions. Upstream's
-//! tests that need `RetryableHttpClient` are not ported yet; the HTTP/2
+//! stream wrappers; its methods are PHP's stream functions. The HTTP/2
 //! push tests need vulcain and an HTTP/2 client.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTestCase.php
@@ -20,7 +19,7 @@ use php_value::{PhpArray, Value};
 use symfony_http_client::callback::call;
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
-use symfony_http_client::{HttpClientInterface, NoPrivateNetworkHttpClient};
+use symfony_http_client::{HttpClientInterface, NoPrivateNetworkHttpClient, RetryableHttpClient};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{
@@ -657,6 +656,91 @@ pub fn testNoPrivateNetworkStream<H: Harness<Client: 'static>>() {
 
     assert_eq!(1, i);
     assert!(chunk.unwrap().is_last().unwrap());
+}
+
+/// `unset($response)` of the destruct tests: runs the destructor of the
+/// `AsyncResponse` a `RetryableHttpClient` gives.
+fn destruct_async(
+    response: symfony_http_client::Response,
+) -> Result<(), symfony_http_client::Exception> {
+    let response: Arc<AsyncResponse> = response
+        .into_any()
+        .downcast()
+        .unwrap_or_else(|_| panic!("an AsyncResponse"));
+    response.do_destruct()
+}
+
+pub fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode<
+    H: Harness<Client: 'static>,
+>() {
+    let client = RetryableHttpClient::new(
+        H::get_http_client("testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode"),
+        None,
+        3,
+        None,
+    );
+    let client = client
+        .with_options(options([
+            ("max_duration", Value::Float(0.1)),
+            ("timeout", Value::Float(0.1)),
+        ]))
+        .unwrap();
+
+    let response = request(
+        &client,
+        "GET",
+        "https://127.0.0.1:8000/api/cheeses",
+        PhpArray::new(),
+    );
+
+    expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+
+    if let Err(e) = destruct_async(response) {
+        panic!(
+            "Caught {}({}) but destruct should not throw",
+            e.class(),
+            e.message()
+        );
+    }
+}
+
+pub fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode<
+    H: Harness<Client: 'static>,
+>() {
+    let client = RetryableHttpClient::new(
+        H::get_http_client(
+            "testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode",
+        ),
+        None,
+        3,
+        None,
+    );
+    let client = client
+        .with_options(options([
+            ("max_duration", Value::Float(0.1)),
+            ("timeout", Value::Float(0.1)),
+        ]))
+        .unwrap();
+
+    let response = request(
+        &client,
+        "GET",
+        "https://127.0.0.1:8000/api/cheeses",
+        PhpArray::new(),
+    );
+
+    let streamed: Result<(), symfony_http_client::Exception> = client
+        .stream(vec![Arc::clone(&response)], None)
+        .try_for_each(|item| item.map(drop));
+    expect_exception(streamed, TRANSPORT_EXCEPTION);
+
+    if let Err(e) = destruct_async(response) {
+        panic!(
+            "Caught {}({}) but destruct should not throw",
+            e.class(),
+            e.message()
+        );
+    }
 }
 
 pub fn testNoRedirectWithInvalidLocation<H: Harness>() {

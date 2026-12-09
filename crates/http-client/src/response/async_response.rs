@@ -71,6 +71,32 @@ pub struct State {
     json_data: Option<PhpArray>,
 }
 
+impl State {
+    /// The state a context made outside an `AsyncResponse` shares: the
+    /// given response, info and passthru.
+    pub(crate) fn detached(
+        client: Arc<dyn HttpClientInterface>,
+        response: Response,
+        info: PhpArray,
+        passthru: Option<Passthru>,
+    ) -> Self {
+        Self {
+            client: Some(client),
+            response,
+            info,
+            passthru,
+            stream: None,
+            yielded: None,
+            has_thrown: false,
+            should_buffer: Value::Bool(true),
+            content: None,
+            offset: 0,
+            initializer: false,
+            json_data: None,
+        }
+    }
+}
+
 /// `AsyncResponse`.
 pub struct AsyncResponse {
     this: Weak<Self>,
