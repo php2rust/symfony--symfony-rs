@@ -24,6 +24,7 @@ assert_eq!(
 | Contract | Source | Evidence |
 |---|---|---|
 | `VarExporter::export()` of null, booleans, integers, floats (`var_export()`), strings (single-quoted; runs of `\0`, `\r`, `\n` and bidirectional controls as double-quoted escapes, a new line after `\n`) and arrays (list keys left out; nested arrays on their own lines; flat arrays on one line up to 20 items, wrapped past that) | `VarExporter.php`, `Internal/Exporter.php` | recorded `var-exporter` (107 values) |
+| `php_file`: what `include` of a data file returns (`return` of literals and arrays; other PHP refused with its line and column), and a `Parser` for files of a fixed shape around such values; moved from symfony-asset-mapper so symfony-cache's `PhpArrayAdapter` reads its files with it | none (PHP's syntax for literals) | asset-mapper's `ImportMapConfigReaderTest`, cache's `PhpArrayAdapterTest` |
 
 ## Rust shape
 

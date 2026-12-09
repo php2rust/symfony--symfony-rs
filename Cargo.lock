@@ -2023,6 +2023,9 @@ dependencies = [
  "symfony-cache-contracts",
  "symfony-clock",
  "symfony-dependency-injection",
+ "symfony-filesystem",
+ "symfony-finder",
+ "symfony-var-exporter",
  "twox-hash",
 ]
 
