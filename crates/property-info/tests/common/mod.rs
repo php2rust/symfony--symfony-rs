@@ -225,6 +225,15 @@ fn declare() {
                     ))
                 })
                 .collect(),
+            constants: list(class, "constants")
+                .iter()
+                .map(|c| {
+                    (
+                        c[0].as_str().expect("a constant name").to_owned(),
+                        vectors::decode(&c[1]).expect("a recorded value"),
+                    )
+                })
+                .collect(),
             ..ClassSource::default()
         };
         class_table::declare_with_source(info, kind, source);

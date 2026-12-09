@@ -4,7 +4,7 @@ DependencyInjection/PropertyInfoPass.php	PropertyInfoPass	26	ported	crates/prope
 Extractor/ConstructorArgumentTypeExtractorInterface.php	ConstructorArgumentTypeExtractorInterface	6	ported	crates/property-info/src/lib.rs
 Extractor/ConstructorExtractor.php	ConstructorExtractor	19	ported	crates/property-info/src/extractor/constructor_extractor.rs
 Extractor/PhpDocExtractor.php	PhpDocExtractor	356	pending	
-Extractor/PhpStanExtractor.php	PhpStanExtractor	355	pending	
+Extractor/PhpStanExtractor.php	PhpStanExtractor	355	ported	crates/property-info/src/extractor/php_stan_extractor.rs
 Extractor/ReflectionExtractor.php	ReflectionExtractor	673	ported	crates/property-info/src/extractor/reflection_extractor.rs crates/property-info/src/extractor/reflection_extractor/extraction.rs
 Extractor/SerializerExtractor.php	SerializerExtractor	27	pending	
 PropertyAccessExtractorInterface.php	PropertyAccessExtractorInterface	6	ported	crates/property-info/src/lib.rs
