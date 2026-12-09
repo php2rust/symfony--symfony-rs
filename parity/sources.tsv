@@ -1155,6 +1155,7 @@ crates/http-client/src/retry/retry_strategy_interface.rs	symfony/http-client	Ret
 crates/http-client/src/retryable_http_client.rs	symfony/http-client	RetryableHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/scoping_http_client.rs	symfony/http-client	ScopingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/traceable_http_client.rs	symfony/http-client	TraceableHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/uri_template_http_client.rs	symfony/http-client	UriTemplateHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/async_decorator_trait_test.rs	symfony/http-client	Tests/AsyncDecoratorTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/async_response_test.rs	symfony/http-client	Tests/Response/AsyncResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/component_http_client_test_case.rs	symfony/http-client	Tests/HttpClientTestCase.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1179,6 +1180,7 @@ crates/http-client/tests/test_logger.rs	symfony/http-client	Tests/TestLogger.php
 crates/http-client/tests/test_redirect_server.rs	symfony/http-client	Tests/TestRedirectServer.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/test_redirect_server.rs	symfony/http-client	Tests/Fixtures/tls/redirect-server.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/traceable_http_client_test.rs	symfony/http-client	Tests/TraceableHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/uri_template_http_client_test.rs	symfony/http-client	Tests/UriTemplateHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-foundation/src/accept_header.rs	symfony/http-foundation	AcceptHeader.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/accept_header.rs	symfony/http-foundation	AcceptHeaderItem.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/accept_language.rs	symfony/http-foundation	Request.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26

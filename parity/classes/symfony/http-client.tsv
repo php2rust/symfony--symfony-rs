@@ -71,4 +71,4 @@ ScopingHttpClient.php	ScopingHttpClient	77	ported	crates/http-client/src/scoping
 Test/HarFileResponseFactory.php	HarFileResponseFactory	57	pending	
 ThrottlingHttpClient.php	ThrottlingHttpClient	34	pending	
 TraceableHttpClient.php	TraceableHttpClient	72	ported	crates/http-client/src/traceable_http_client.rs
-UriTemplateHttpClient.php	UriTemplateHttpClient	51	pending	
+UriTemplateHttpClient.php	UriTemplateHttpClient	51	ported	crates/http-client/src/uri_template_http_client.rs

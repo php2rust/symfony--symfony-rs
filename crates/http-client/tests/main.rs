@@ -36,4 +36,5 @@ mod server_sent_event_test;
 mod test_logger;
 mod test_redirect_server;
 mod traceable_http_client_test;
+mod uri_template_http_client_test;
 mod user_stream_test;
