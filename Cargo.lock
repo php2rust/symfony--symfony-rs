@@ -2233,8 +2233,10 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-mime",
  "symfony-stopwatch",
+ "symfony-var-dumper",
 ]
 
 [[package]]
