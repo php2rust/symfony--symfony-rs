@@ -902,7 +902,7 @@ pub fn with_mocked_hosts<S: std::hash::BuildHasher>(hosts: HashMap<String, Vec<I
 }
 
 /// The host's addresses: the mocked ones, or the system's.
-fn lookup(host: &str) -> Vec<IpAddr> {
+pub(crate) fn lookup(host: &str) -> Vec<IpAddr> {
     let mocked = mocked_hosts()
         .lock()
         .unwrap_or_else(PoisonError::into_inner);

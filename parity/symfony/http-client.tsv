@@ -1,110 +1,110 @@
 # symfony/http-client at f892301df77ac25613b19fc2450139c950d1368a: upstream test	method	status	rust test
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::test304	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAcceptHeader	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAddToStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAutoEncodingRequest	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBadRequestBody	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBaseUri	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPort	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPortV6	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBufferSink	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancel	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancelInStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testChunkedEncoding	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testClientError	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCompleteTypeError	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testConditionalBuffering	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDebugInfoOnDestruct	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDefaultContentType	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDestruct	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDnsError	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDnsFailure	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testEmptyPut	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testFixContentLength	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetContentAfterDestruct	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetEncodedContentAfterDestruct	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetRequest	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGzipBroken	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHandleIsRemovedOnException	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequest	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequestWithClosureBody	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcain	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcainWithUnusedResponse	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttpVersion	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIPv6Resolve	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIdnResolve	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIgnoreErrors	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInfoOnCanceledResponse	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInformationalResponse	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInformationalResponseStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInlineAuth	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInvalidRedirect	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDuration	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDurationInfo	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDurationPreservesAsync	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxDuration	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxRedirects	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMisspelledScheme	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNegativeTimeout	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork302	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork304	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolve	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoProxy	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoRedirectWithInvalidLocation	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNonBlockingStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNonBufferedGetRequest	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNotATimeout	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNullBody	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgress	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgressCancel	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgressError	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPause	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPauseDuringBody	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPauseReplace	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostArray	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostCallback	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostJson	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostResource	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostToGetRedirect	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testProxy	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testQuery	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirect307	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectAfterPost	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectWithAuth	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectWithHostHeader	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirects	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testReentrantBufferCallback	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRelativeRedirects	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResolve	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResponseCanBeProcessedAfterClientReset	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResponseStreamRewind	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testSeekAsyncStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamCopyToStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamWrapperStreamRewind	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamWrapperWithClientStreamRewind	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamYieldsAllResponses	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testThrowingBufferCallback	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutIsNotAFatalError	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnAccess	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnDestruct	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnInitialize	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutWithActiveConcurrentStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream404	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUncheckedTimeoutThrows	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnixSocket	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnsupportedOption	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUserlandEncodingRequest	pending	
-Tests/AmpHttpClientTest.php	AmpHttpClientTest::testWithOptions	pending	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::test304	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAcceptHeader	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAddToStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAutoEncodingRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBadRequestBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBaseUri	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPort	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPortV6	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBufferSink	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancel	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancelInStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testChunkedEncoding	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testClientError	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCompleteTypeError	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testConditionalBuffering	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDebugInfoOnDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDefaultContentType	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDnsError	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDnsFailure	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testEmptyPut	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testFixContentLength	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetContentAfterDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetEncodedContentAfterDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGetRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGzipBroken	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHandleIsRemovedOnException	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequestWithClosureBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcain	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttpVersion	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIPv6Resolve	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIdnResolve	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testIgnoreErrors	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInfoOnCanceledResponse	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInformationalResponse	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInformationalResponseStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInlineAuth	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testInvalidRedirect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDuration	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDurationInfo	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxConnectDurationPreservesAsync	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxDuration	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMaxRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testMisspelledScheme	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNegativeTimeout	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork302	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork304	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolve	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoRedirectWithInvalidLocation	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNonBlockingStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNonBufferedGetRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNotATimeout	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNullBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgress	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgressCancel	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testOnProgressError	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPause	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPauseDuringBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPauseReplace	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostArray	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostCallback	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostJson	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostResource	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostToGetRedirect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testQuery	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirect307	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectAfterPost	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectWithAuth	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectWithHostHeader	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testReentrantBufferCallback	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRelativeRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResolve	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResponseCanBeProcessedAfterClientReset	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testResponseStreamRewind	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testSeekAsyncStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamCopyToStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamWrapperStreamRewind	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamWrapperWithClientStreamRewind	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testStreamYieldsAllResponses	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testThrowingBufferCallback	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutIsNotAFatalError	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnAccess	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnInitialize	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutWithActiveConcurrentStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream404	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUncheckedTimeoutThrows	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnixSocket	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnsupportedOption	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUserlandEncodingRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testWithOptions	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::test304	ported	crates/http-client/tests/async_decorator_trait_test.rs::test304
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAcceptHeader	ported	crates/http-client/tests/async_decorator_trait_test.rs::testAcceptHeader
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAddToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testAddToStream
@@ -160,12 +160,12 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxRedirects	port
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMisspelledScheme	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMisspelledScheme
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMultipleYieldInInitializer	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMultipleYieldInInitializer
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNegativeTimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNegativeTimeout
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork302	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork304	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolve	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork302	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork302
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork304	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork304
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkWithResolve
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkWithResolveAndRedirect
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoProxy
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoRedirectWithInvalidLocation
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBlockingStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNonBlockingStream
@@ -480,14 +480,14 @@ Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest:
 Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItDecoratesHttpClientWithTraceableHttpClient	ported	crates/http-client/tests/http_client_pass_test.rs::testItDecoratesHttpClientWithTraceableHttpClient
 Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRegistersDebugHttpClientToCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRegistersDebugHttpClientToCollector
 Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRequiresDataCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRequiresDataCollector
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testExplicitResolveOptionIsNotOverridden	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testIpHostsAreNotResolved	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testPostBecomesGetOnRedirect	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResetIsForwardedToResolver	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRedirect	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRequest	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverReturningNullFallsBackToTransport	pending	
-Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testWithOptions	pending	
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testExplicitResolveOptionIsNotOverridden	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testExplicitResolveOptionIsNotOverridden
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testIpHostsAreNotResolved	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testIpHostsAreNotResolved
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testPostBecomesGetOnRedirect	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testPostBecomesGetOnRedirect
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResetIsForwardedToResolver	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResetIsForwardedToResolver
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRedirect	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverIsCalledOnRedirect
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRequest	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverIsCalledOnRequest
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverReturningNullFallsBackToTransport	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverReturningNullFallsBackToTransport
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testWithOptions	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testWithOptions
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testContentType	pending	
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsNotYieldedAgainAfterReconnect	pending	
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsYieldedAfterTimeout	pending	
@@ -785,12 +785,12 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxDuration	ported	crat
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testMaxRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMisspelledScheme	ported	crates/http-client/tests/native_http_client_test.rs::testMisspelledScheme
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNegativeTimeout
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork302	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork304	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkStream	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolve	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork302	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork302
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork304	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork304
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkWithResolve
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkWithResolveAndRedirect
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoProxy	ported	crates/http-client/tests/native_http_client_test.rs::testNoProxy
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/native_http_client_test.rs::testNoRedirectWithInvalidLocation
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	ported	crates/http-client/tests/native_http_client_test.rs::testNonBlockingStream
@@ -841,13 +841,13 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnixSocket	n/a: upstrea
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnsupportedOption	ported	crates/http-client/tests/native_http_client_test.rs::testUnsupportedOption
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUserlandEncodingRequest	ported	crates/http-client/tests/native_http_client_test.rs::testUserlandEncodingRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testWithOptions	ported	crates/http-client/tests/native_http_client_test.rs::testWithOptions
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testAllowList	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testCustomOnProgressCallback	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByHost	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByIp	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testHeadersArePassedOnRedirect	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testNonCallableOnProgressCallback	pending	
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	pending	
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testAllowList	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testAllowList
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testCustomOnProgressCallback	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testCustomOnProgressCallback
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByHost	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testExcludeByHost
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByIp	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testExcludeByIp
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testHeadersArePassedOnRedirect	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testHeadersArePassedOnRedirect
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testNonCallableOnProgressCallback	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testNonCallableOnProgressCallback
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToADifferentSchemeDropsCredentials
 Tests/Psr18ClientTest.php	Psr18ClientTest::test404	pending	
 Tests/Psr18ClientTest.php	Psr18ClientTest::testAutoUpgradeHttpVersion	pending	
 Tests/Psr18ClientTest.php	Psr18ClientTest::testInvalidHeaderResponse	pending	
