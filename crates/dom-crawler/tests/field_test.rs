@@ -1,0 +1,514 @@
+//! Port of the tests in Symfony\Component\DomCrawler\Tests\Field:
+//! FormFieldTestCase.php (helpers), FormFieldTest.php,
+//! InputFormFieldTest.php, TextareaFormFieldTest.php,
+//! ChoiceFormFieldTest.php and FileFormFieldTest.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+
+use php_value::{Key, PhpArray, Value};
+use symfony_dom_crawler::Error;
+use symfony_dom_crawler::dom::{DomDocument, DomNode};
+use symfony_dom_crawler::field::{ChoiceFormField, FileFormField, InputFormField, TextareaFormField};
+
+use crate::form_test::{list, no_file, s};
+
+/// `FormFieldTestCase::createNode()`: `createElement($tag, $value)` with
+/// the attributes.
+fn create_node(tag: &str, value: &str, attributes: &[(&str, &str)]) -> DomNode {
+    let document = DomDocument::new();
+    let node = document.create_element(tag).unwrap();
+    if !value.is_empty() {
+        node.append_child(&document.create_text_node(value)).unwrap();
+    }
+    for (name, value) in attributes {
+        node.set_attribute(name, value).unwrap();
+    }
+    node
+}
+
+fn create_select_node(options: &[(&str, bool)], attributes: &[(&str, &str)], selected_attr_text: &str, with_value: bool) -> DomNode {
+    let document = DomDocument::new();
+    let node = document.create_element("select").unwrap();
+    for (name, value) in attributes {
+        node.set_attribute(name, value).unwrap();
+    }
+    node.set_attribute("name", "name").unwrap();
+    for (value, selected) in options {
+        let option = document.create_element("option").unwrap();
+        if !value.is_empty() {
+            option.append_child(&document.create_text_node(value)).unwrap();
+        }
+        if with_value {
+            option.set_attribute("value", value).unwrap();
+        }
+        if *selected {
+            option.set_attribute("selected", selected_attr_text).unwrap();
+        }
+        node.append_child(&option).unwrap();
+    }
+    node
+}
+
+fn select(options: &[(&str, bool)], attributes: &[(&str, &str)]) -> ChoiceFormField {
+    ChoiceFormField::new(create_select_node(options, attributes, "selected", true)).unwrap()
+}
+
+fn load_html(html: &str) -> DomDocument {
+    let dom = DomDocument::new();
+    assert!(dom.load_html(html.as_bytes()));
+    dom
+}
+
+fn is_logic<T: std::fmt::Debug>(result: Result<T, Error>) -> bool {
+    matches!(result, Err(Error::Logic(_)))
+}
+
+fn is_invalid<T: std::fmt::Debug>(result: Result<T, Error>) -> bool {
+    matches!(result, Err(Error::InvalidArgument(_)))
+}
+
+// FormFieldTest
+
+#[test]
+fn FormFieldTest_testGetName() {
+    let node = create_node("input", "", &[("type", "text"), ("name", "name"), ("value", "value")]);
+    let field = InputFormField::new(node).unwrap();
+    assert_eq!(symfony_dom_crawler::field::FormField::from(field).get_name(), "name");
+}
+
+#[test]
+fn FormFieldTest_testGetSetHasValue() {
+    let node = create_node("input", "", &[("type", "text"), ("name", "name"), ("value", "value")]);
+    let mut field = symfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap());
+    assert_eq!(field.get_value(), &s("value"));
+    field.set_value(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+    assert!(field.has_value(), "->hasValue() always returns true");
+}
+
+fn label_text(dom: &DomDocument, id: &str) -> Option<String> {
+    let field = symfony_dom_crawler::field::FormField::from(InputFormField::new(dom.get_element_by_id(id).unwrap()).unwrap());
+    field.get_label().map(|l| l.text_content())
+}
+
+#[test]
+fn FormFieldTest_testLabelReturnsNullIfNoneIsDefined() {
+    let dom = load_html("<html><form><input type=\"text\" id=\"foo\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form></html>");
+    assert_eq!(label_text(&dom, "foo"), None);
+}
+
+#[test]
+fn FormFieldTest_testLabelIsAssignedByForAttribute() {
+    let dom = load_html("<html><form>\n<label for=\"foo\">Foo label</label>\n<input type=\"text\" id=\"foo\" name=\"foo\" value=\"foo\" />\n<input type=\"submit\" />\n</form></html>");
+    assert_eq!(label_text(&dom, "foo").as_deref(), Some("Foo label"));
+}
+
+#[test]
+fn FormFieldTest_testLabelIsAssignedByForAttributeWithQuotesInId() {
+    for (id, escaped) in [("a\"b", "a&quot;b"), ("a'b", "a&#039;b"), ("a'b\"c", "a&#039;b&quot;c")] {
+        let dom = load_html(&format!(
+            "<html><form>\n<label for=\"{escaped}\">Foo label</label>\n<input type=\"text\" id=\"{escaped}\" name=\"foo\" value=\"foo\" />\n<input type=\"submit\" />\n</form></html>"
+        ));
+        assert_eq!(label_text(&dom, id).as_deref(), Some("Foo label"), "{id}");
+    }
+}
+
+#[test]
+fn FormFieldTest_testLabelIsAssignedByParentingRelation() {
+    let dom = load_html("<html><form>\n<label for=\"foo\">Foo label<input type=\"text\" id=\"foo\" name=\"foo\" value=\"foo\" /></label>\n<input type=\"submit\" />\n</form></html>");
+    assert_eq!(label_text(&dom, "foo").as_deref(), Some("Foo label"));
+}
+
+// InputFormFieldTest
+
+#[test]
+fn InputFormFieldTest_testInitialize() {
+    let node = create_node("input", "", &[("type", "text"), ("name", "name"), ("value", "value")]);
+    assert_eq!(symfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap()).get_value(), &s("value"));
+    assert!(is_logic(InputFormField::new(create_node("textarea", "", &[]))));
+    assert!(is_logic(InputFormField::new(create_node("input", "", &[("type", "checkbox")]))));
+    assert!(is_logic(InputFormField::new(create_node("input", "", &[("type", "file")]))));
+}
+
+// TextareaFormFieldTest
+
+fn textarea_value(node: DomNode) -> Value {
+    symfony_dom_crawler::field::FormField::from(TextareaFormField::new(node).unwrap()).get_value().clone()
+}
+
+#[test]
+fn TextareaFormFieldTest_testInitialize() {
+    assert_eq!(textarea_value(create_node("textarea", "foo bar", &[])), s("foo bar"));
+    assert!(is_logic(TextareaFormField::new(create_node("input", "", &[]))));
+    // Ensure that valid HTML can be used on a textarea.
+    assert_eq!(textarea_value(create_node("textarea", "foo bar <h1>Baz</h1>", &[])), s("foo bar <h1>Baz</h1>"));
+    // Ensure that we don't do any DOM manipulation/validation by passing in
+    // "invalid" HTML.
+    assert_eq!(textarea_value(create_node("textarea", "foo bar <h1>Baz</h2>", &[])), s("foo bar <h1>Baz</h2>"));
+}
+
+#[test]
+fn TextareaFormFieldTest_testInitializeWithParsedContent() {
+    let cases = [
+        ("text", "foo bar", "foo bar"),
+        ("empty", "", ""),
+        ("entity", "a&amp;b", "a&b"),
+        ("escaped markup", "foo bar &lt;h1&gt;Baz&lt;/h1&gt;", "foo bar <h1>Baz</h1>"),
+        ("comment", "a<!--c-->b", "ab"),
+        ("element", "foo bar <h1>Baz</h1>", "foo bar Baz"),
+        ("inline element", "a<b>c</b>", "ac"),
+        ("nested elements", "a<div><p>b</p></div>c", "abc"),
+    ];
+    for (name, content, expected) in cases {
+        let dom = load_html(&format!("<html><body><form><textarea name=\"name\">{content}</textarea></form></body></html>"));
+        let node = dom.get_elements_by_tag_name("textarea").remove(0);
+        assert_eq!(textarea_value(node), s(expected), "{name}");
+    }
+}
+
+#[test]
+fn TextareaFormFieldTest_testInitializeDoesNotRepeatAdjacentTextNodes() {
+    let document = DomDocument::new();
+    assert!(document.load_xml(b"<form><textarea name=\"name\">a<![CDATA[x]]>b</textarea></form>"));
+    let node = document.get_elements_by_tag_name("textarea").remove(0);
+    assert_eq!(textarea_value(node), s("axb"));
+}
+
+// ChoiceFormFieldTest
+
+#[test]
+fn ChoiceFormFieldTest_testInitialize() {
+    assert!(is_logic(ChoiceFormField::new(create_node("textarea", "", &[]))));
+    assert!(is_logic(ChoiceFormField::new(create_node("input", "", &[("type", "text")]))));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testGetType() {
+    let field = ChoiceFormField::new(create_node("input", "", &[("type", "radio"), ("name", "name"), ("value", "foo")])).unwrap();
+    assert_eq!(field.get_type(), "radio");
+    let field = ChoiceFormField::new(create_node("input", "", &[("type", "checkbox"), ("name", "name"), ("value", "foo")])).unwrap();
+    assert_eq!(field.get_type(), "checkbox");
+    let field = ChoiceFormField::new(create_node("select", "", &[])).unwrap();
+    assert_eq!(field.get_type(), "select");
+}
+
+#[test]
+fn ChoiceFormFieldTest_testIsMultiple() {
+    assert!(!ChoiceFormField::new(create_node("input", "", &[("type", "radio"), ("name", "name"), ("value", "foo")])).unwrap().is_multiple());
+    assert!(!ChoiceFormField::new(create_node("input", "", &[("type", "checkbox"), ("name", "name"), ("value", "foo")])).unwrap().is_multiple());
+    assert!(!ChoiceFormField::new(create_node("select", "", &[])).unwrap().is_multiple());
+    assert!(ChoiceFormField::new(create_node("select", "", &[("multiple", "multiple")])).unwrap().is_multiple());
+    assert!(ChoiceFormField::new(create_node("select", "", &[("multiple", "")])).unwrap().is_multiple());
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelects() {
+    let field = select(&[("foo", false), ("bar", false)], &[]);
+    assert!(field.has_value());
+    assert_eq!(field.get_value(), &s("foo"), "->getValue() returns the first option if none are selected");
+    assert!(!field.is_multiple());
+
+    let mut field = select(&[("foo", false), ("bar", true)], &[]);
+    assert_eq!(field.get_value(), &s("bar"));
+    field.set_value(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+    assert!(is_invalid(field.set_value(&s("foobar"))));
+    assert!(is_invalid(field.set_value(&list(&["foobar"]))));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceToSingleSelect() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    field.add_choice(&create_node("option", "Hello World", &[("value", "hello_world")])).unwrap();
+    assert_ne!(field.get_value(), &s("hello_world"));
+    field.set_value(&s("hello_world")).unwrap();
+    assert_eq!(field.get_value(), &s("hello_world"));
+    field.add_choice(&create_node("option", "Mr. Robot", &[("value", "mr_robot"), ("selected", "1")])).unwrap();
+    assert_eq!(field.get_value(), &s("mr_robot"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceToMultipleSelectAppendsSelectedValue() {
+    let mut field = select(&[("foo", true), ("bar", false)], &[("multiple", "multiple")]);
+    assert_eq!(field.get_value(), &list(&["foo"]));
+    field.add_choice(&create_node("option", "", &[("value", "baz"), ("selected", "1")])).unwrap();
+    assert_eq!(field.get_value(), &list(&["foo", "baz"]));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceRejectsMismatchedTagForSelect() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    let error = field.add_choice(&create_node("input", "", &[("value", "baz")])).unwrap_err();
+    assert!(matches!(&error, Error::Logic(m) if m.contains("expected an \"option\" tag, got \"input\"")), "{error:?}");
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceRejectsMismatchedTagForRadio() {
+    let mut field = ChoiceFormField::new(create_node("input", "", &[("type", "radio"), ("name", "name"), ("value", "foo")])).unwrap();
+    let error = field.add_choice(&create_node("option", "", &[("value", "bar")])).unwrap_err();
+    assert!(matches!(&error, Error::Logic(m) if m.contains("expected an \"input\" tag, got \"option\"")), "{error:?}");
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectWithEmptyBooleanAttribute() {
+    let field = ChoiceFormField::new(create_select_node(&[("foo", false), ("bar", true)], &[], "", true)).unwrap();
+    assert_eq!(field.get_value(), &s("bar"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectIsDisabled() {
+    let field = select(&[("foo", false), ("bar", true)], &[("disabled", "disabled")]);
+    assert!(field.is_disabled());
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceOnMultipleSelectKeepsExistingValues() {
+    let mut field = select(&[("foo", true), ("bar", false)], &[("multiple", "multiple")]);
+    assert_eq!(field.get_value(), &list(&["foo"]));
+    let new_option = create_node("option", "baz", &[("value", "baz"), ("selected", "selected")]);
+    field.add_choice(&new_option).unwrap();
+    assert_eq!(field.get_value(), &list(&["foo", "baz"]));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testMultipleSelects() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[("multiple", "multiple")]);
+    assert_eq!(field.get_value(), &Value::from(PhpArray::new()));
+    field.set_value(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &list(&["foo"]));
+    field.set_value(&s("bar")).unwrap();
+    assert_eq!(field.get_value(), &list(&["bar"]));
+    field.set_value(&list(&["foo", "bar"])).unwrap();
+    assert_eq!(field.get_value(), &list(&["foo", "bar"]));
+
+    let mut field = select(&[("foo", true), ("bar", true)], &[("multiple", "multiple")]);
+    assert_eq!(field.get_value(), &list(&["foo", "bar"]));
+    assert!(is_invalid(field.set_value(&list(&["foobar"]))));
+}
+
+fn radio(attributes: &[(&str, &str)]) -> DomNode {
+    let mut all = vec![("type", "radio"), ("name", "name")];
+    all.extend_from_slice(attributes);
+    create_node("input", "", &all)
+}
+
+#[test]
+fn ChoiceFormFieldTest_testRadioButtons() {
+    let mut field = ChoiceFormField::new(radio(&[("value", "foo")])).unwrap();
+    field.add_choice(&radio(&[("value", "bar")])).unwrap();
+    assert!(!field.has_value());
+    assert_eq!(field.get_value(), &Value::Null);
+    assert!(!field.is_multiple());
+
+    let mut field = ChoiceFormField::new(radio(&[("value", "foo")])).unwrap();
+    field.add_choice(&radio(&[("value", "bar"), ("checked", "checked")])).unwrap();
+    assert!(field.has_value());
+    assert_eq!(field.get_value(), &s("bar"));
+    field.set_value(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+    assert!(is_invalid(field.set_value(&s("foobar"))));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testRadioButtonsWithEmptyBooleanAttribute() {
+    let mut field = ChoiceFormField::new(radio(&[("value", "foo")])).unwrap();
+    field.add_choice(&radio(&[("value", "bar"), ("checked", "")])).unwrap();
+    assert!(field.has_value());
+    assert_eq!(field.get_value(), &s("bar"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testRadioButtonIsDisabled() {
+    let mut field = ChoiceFormField::new(radio(&[("value", "foo"), ("disabled", "disabled")])).unwrap();
+    field.add_choice(&radio(&[("value", "bar")])).unwrap();
+    field.add_choice(&radio(&[("value", "baz"), ("disabled", "")])).unwrap();
+
+    field.select(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+    assert!(field.is_disabled());
+
+    field.select(&s("bar")).unwrap();
+    assert_eq!(field.get_value(), &s("bar"));
+    assert!(!field.is_disabled());
+
+    field.select(&s("baz")).unwrap();
+    assert_eq!(field.get_value(), &s("baz"));
+    assert!(field.is_disabled());
+}
+
+fn checkbox(attributes: &[(&str, &str)]) -> ChoiceFormField {
+    let mut all = vec![("type", "checkbox"), ("name", "name")];
+    all.extend_from_slice(attributes);
+    ChoiceFormField::new(create_node("input", "", &all)).unwrap()
+}
+
+#[test]
+fn ChoiceFormFieldTest_testCheckboxes() {
+    let mut field = checkbox(&[]);
+    assert!(!field.has_value());
+    assert_eq!(field.get_value(), &Value::Null);
+    assert!(!field.is_multiple());
+    assert!(is_logic(field.add_choice(&create_node("input", "", &[]))));
+
+    let field = checkbox(&[("checked", "checked")]);
+    assert!(field.has_value());
+    assert_eq!(field.get_value(), &s("on"));
+
+    let field = checkbox(&[("checked", "checked"), ("value", "foo")]);
+    assert_eq!(field.get_value(), &s("foo"));
+
+    let mut field = checkbox(&[("checked", "checked"), ("value", "foo")]);
+    field.set_value(&Value::Bool(false)).unwrap();
+    assert_eq!(field.get_value(), &Value::Null);
+    field.set_value(&Value::Bool(true)).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+    assert!(is_invalid(field.set_value(&s("bar"))));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testCheckboxWithEmptyBooleanAttribute() {
+    let field = checkbox(&[("value", "foo"), ("checked", "")]);
+    assert!(field.has_value());
+    assert_eq!(field.get_value(), &s("foo"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testCheckboxIsDisabled() {
+    let mut field = checkbox(&[("disabled", "")]);
+    assert!(field.is_disabled());
+    field.tick().unwrap();
+    assert!(field.is_disabled());
+}
+
+#[test]
+fn ChoiceFormFieldTest_testTick() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    assert!(is_logic(field.tick()));
+    let mut field = checkbox(&[]);
+    field.tick().unwrap();
+    assert_eq!(field.get_value(), &s("on"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testUntick() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    assert!(is_logic(field.untick()));
+    let mut field = checkbox(&[("checked", "checked")]);
+    field.untick().unwrap();
+    assert_eq!(field.get_value(), &Value::Null);
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelect() {
+    let mut field = checkbox(&[("checked", "checked")]);
+    field.select(&Value::Bool(true)).unwrap();
+    assert_eq!(field.get_value(), &s("on"));
+    field.select(&Value::Bool(false)).unwrap();
+    assert_eq!(field.get_value(), &Value::Null);
+
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    field.select(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testOptionWithNoValue() {
+    let field = ChoiceFormField::new(create_select_node(&[("foo", false), ("bar", false)], &[], "selected", false)).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+
+    let mut field = ChoiceFormField::new(create_select_node(&[("foo", false), ("bar", true)], &[], "selected", false)).unwrap();
+    assert_eq!(field.get_value(), &s("bar"));
+    field.select(&s("foo")).unwrap();
+    assert_eq!(field.get_value(), &s("foo"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testDisableValidation() {
+    let mut field = select(&[("foo", false), ("bar", false)], &[]);
+    field.disable_validation();
+    field.set_value(&s("foobar")).unwrap();
+    assert_eq!(field.get_value(), &s("foobar"));
+
+    let mut field = select(&[("foo", false), ("bar", false)], &[("multiple", "multiple")]);
+    field.disable_validation();
+    field.set_value(&list(&["foobar"])).unwrap();
+    assert_eq!(field.get_value(), &list(&["foobar"]));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectWithEmptyValue() {
+    let field = ChoiceFormField::new(create_select_node(&[("", true), ("Female", false), ("Male", false)], &[], "selected", false)).unwrap();
+    assert_eq!(field.get_value(), &s(""));
+}
+
+// FileFormFieldTest
+
+fn file_field() -> FileFormField {
+    FileFormField::new(create_node("input", "", &[("type", "file")])).unwrap()
+}
+
+fn file_value(field: &FileFormField) -> PhpArray {
+    match symfony_dom_crawler::field::FormField::from(field.clone()).get_value() {
+        Value::Array(a) => a.clone(),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn FileFormFieldTest_testInitialize() {
+    assert_eq!(Value::from(file_value(&file_field())), no_file());
+    assert!(is_logic(FileFormField::new(create_node("textarea", "", &[]))));
+    assert!(is_logic(FileFormField::new(create_node("input", "", &[("type", "text")]))));
+}
+
+#[test]
+fn FileFormFieldTest_testSetValue() {
+    let this_file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/field_test.rs");
+    let no_extension = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/no-extension");
+    for method in ["setValue", "upload"] {
+        let mut field = file_field();
+        let mut call = |field: &mut FileFormField, value: Value| match method {
+            "setValue" => field.set_value(&value).unwrap(),
+            _ => field.upload(&value).unwrap(),
+        };
+        call(&mut field, Value::Null);
+        assert_eq!(Value::from(file_value(&field)), no_file(), "->{method}() clears the uploaded file if the value is null");
+
+        call(&mut field, s(this_file));
+        let value = file_value(&field);
+        let get = |k: &str| value.get(&Key::from_bytes(k.as_bytes())).cloned().unwrap();
+        assert_eq!(get("name"), s("field_test.rs"));
+        assert_eq!(get("type"), s(""));
+        let Value::String(tmp_name) = get("tmp_name") else { panic!() };
+        let tmp_name = String::from_utf8(tmp_name.as_bytes().to_vec()).unwrap();
+        assert!(std::path::Path::new(&tmp_name).exists(), "->{method}() creates a copy of the file at the tmp_name path");
+        assert_eq!(get("error"), Value::Int(0));
+        assert_eq!(get("size"), Value::Int(i64::try_from(std::fs::metadata(this_file).unwrap().len()).unwrap()));
+        assert!(tmp_name.ends_with(".rs"), "->{method}() keeps the same file extension in the tmp_name copy");
+        let _ = std::fs::remove_file(&tmp_name);
+
+        call(&mut field, s(no_extension));
+        let value = file_value(&field);
+        let Some(Value::String(tmp_name)) = value.get(&Key::from_bytes(b"tmp_name")).cloned() else { panic!() };
+        let tmp_name = String::from_utf8(tmp_name.as_bytes().to_vec()).unwrap();
+        let base = tmp_name.rsplit('/').next().unwrap();
+        assert!(!base.contains('.'), "->{method}() does not add a file extension in the tmp_name copy");
+        let _ = std::fs::remove_file(&tmp_name);
+    }
+}
+
+#[test]
+fn FileFormFieldTest_testSetErrorCode() {
+    let mut field = file_field();
+    field.set_error_code(2).unwrap();
+    assert_eq!(file_value(&field).get(&Key::from_bytes(b"error")), Some(&Value::Int(2)));
+    assert!(is_invalid(field.set_error_code(12345)));
+}
+
+#[test]
+fn FileFormFieldTest_testSetRawFilePath() {
+    let this_file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/field_test.rs");
+    let mut field = file_field();
+    field.set_file_path(this_file).unwrap();
+    assert_eq!(symfony_dom_crawler::field::FormField::from(field).get_value(), &s(this_file));
+}

@@ -184,19 +184,21 @@ impl FormFieldRegistry {
     /// As [`Self::get`].
     pub fn get_mut(&mut self, name: &str) -> Result<&mut Entry, Error> {
         let segments = get_segments(name);
-        let Some((last, init)) = segments.split_last() else {
-            return Err(Error::invalid("Unreachable field \"\"."));
-        };
+        let unreachable = |path: &str| Error::invalid(format!("Unreachable field \"{path}\"."));
         let mut target = &mut self.fields;
-        for path in init {
-            match target.get_mut(&Key::from_bytes(path.as_bytes())) {
-                Some(Entry::Group(group)) => target = group,
-                _ => return Err(Error::invalid(format!("Unreachable field \"{path}\"."))),
+        for (i, path) in segments.iter().enumerate() {
+            let entry = target
+                .get_mut(&Key::from_bytes(path.as_bytes()))
+                .ok_or_else(|| unreachable(path))?;
+            let Some(next) = segments.get(i + 1) else {
+                return Ok(entry);
+            };
+            match entry {
+                Entry::Group(group) => target = group,
+                Entry::Field(_) => return Err(unreachable(next)),
             }
         }
-        target
-            .get_mut(&Key::from_bytes(last.as_bytes()))
-            .ok_or_else(|| Error::invalid(format!("Unreachable field \"{last}\".")))
+        Err(unreachable(""))
     }
 
     /// `has()`.

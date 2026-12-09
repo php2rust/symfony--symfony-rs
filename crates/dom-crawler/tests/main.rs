@@ -9,6 +9,9 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod constraint_test;
 mod crawler_test;
 mod form_test;
+mod field_test;
 mod html5_recorded;
+mod link_image_test;

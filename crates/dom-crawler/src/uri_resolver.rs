@@ -28,7 +28,9 @@ impl UriResolver {
         } else {
             format!("{uri}#")
         };
-        if url_scheme(&probe).is_some() {
+        // `null !== parse_url(..., PHP_URL_SCHEME)` is also true when
+        // parse_url() returns false (a malformed URL).
+        if php_value::url::parse_url(probe.as_bytes()).is_none_or(|url| url.scheme.is_some()) {
             return Ok(uri.to_owned());
         }
 

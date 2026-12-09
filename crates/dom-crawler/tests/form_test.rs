@@ -12,6 +12,19 @@ use symfony_dom_crawler::field::{FormField, InputFormField};
 use symfony_dom_crawler::form_field_registry::{Entry, FormFieldRegistry};
 use symfony_dom_crawler::{Error, Form, UriElement};
 
+/// PHPUnit's `assertEquals()` of arrays: `==`, which ignores the order
+/// of keys.
+macro_rules! assert_php_eq {
+    ($left:expr, $right:expr $(, $($message:tt)+)?) => {{
+        let (left, right): (&PhpArray, &PhpArray) = (&$left, &$right);
+        assert!(
+            php_value::compare::loose_equals(&Value::from(left.clone()), &Value::from(right.clone())),
+            "{left:?} != {right:?} {}",
+            <[String]>::join(&[$(format!($($message)+))?], "")
+        );
+    }};
+}
+
 pub fn arr(pairs: Vec<(&str, Value)>) -> PhpArray {
     let mut array = PhpArray::new();
     for (k, v) in pairs {
@@ -211,8 +224,8 @@ fn testConstructorHandlesFormValues() {
             Value::from(arr(vec![("contactType", s("")), ("firstName", s("John"))])),
         ),
     ]);
-    assert_eq!(form1.get_php_values(), values1, "HTML5-compliant form attribute handled incorrectly");
-    assert_eq!(form2.get_php_values(), values2, "HTML5-compliant form attribute handled incorrectly");
+    assert_php_eq!(form1.get_php_values(), values1, "HTML5-compliant form attribute handled incorrectly");
+    assert_php_eq!(form2.get_php_values(), values2, "HTML5-compliant form attribute handled incorrectly");
 }
 
 #[test]
@@ -376,55 +389,55 @@ fn testGetValues() {
     let bar = arr(vec![("bar", s("bar"))]);
 
     let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_values(), all, "->getValues() returns all form field values");
+    assert_php_eq!(form.get_values(), all, "->getValues() returns all form field values");
 
     let form = create_form("<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_values(), bar, "->getValues() does not include not-checked checkboxes");
+    assert_php_eq!(form.get_values(), bar, "->getValues() does not include not-checked checkboxes");
 
     let form = create_form("<form><input type=\"file\" name=\"foo\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_values(), bar, "->getValues() does not include file input fields");
+    assert_php_eq!(form.get_values(), bar, "->getValues() does not include file input fields");
 
     let form = create_form("<form><input type=\"text\" name=\"foo\" value=\"foo\" disabled=\"disabled\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_values(), bar, "->getValues() does not include disabled fields");
+    assert_php_eq!(form.get_values(), bar, "->getValues() does not include disabled fields");
 
     let form = create_form("<form><template><input type=\"text\" name=\"foo\" value=\"foo\" /></template><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_values(), bar, "->getValues() does not include template fields");
+    assert_php_eq!(form.get_values(), bar, "->getValues() does not include template fields");
     assert!(!form.has("foo"));
 
     let form = create_form("<turbo-stream><template><form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form></template></turbo-stream>", None, None);
-    assert_eq!(form.get_values(), all, "->getValues() returns all form field values from template field inside a turbo-stream");
+    assert_php_eq!(form.get_values(), all, "->getValues() returns all form field values from template field inside a turbo-stream");
 }
 
 #[test]
 fn testSetValues() {
     let mut form = create_form("<form><input type=\"checkbox\" name=\"foo\" value=\"foo\" checked=\"checked\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
     form.set_values(&arr(vec![("foo", Value::Bool(false)), ("bar", s("foo"))])).unwrap();
-    assert_eq!(form.get_values(), arr(vec![("bar", s("foo"))]));
+    assert_php_eq!(form.get_values(), arr(vec![("bar", s("foo"))]));
 }
 
 #[test]
 fn testMultiselectSetValues() {
     let mut form = create_form("<form><select multiple=\"multiple\" name=\"multi\"><option value=\"foo\">foo</option><option value=\"bar\">bar</option></select><input type=\"submit\" /></form>", None, None);
     form.set_values(&arr(vec![("multi", list(&["foo", "bar"]))])).unwrap();
-    assert_eq!(form.get_values(), arr(vec![("multi", list(&["foo", "bar"]))]));
+    assert_php_eq!(form.get_values(), arr(vec![("multi", list(&["foo", "bar"]))]));
 }
 
 #[test]
 fn testGetPhpValues() {
     let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
+    assert_php_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
 
     let form = create_form("<form><input type=\"text\" name=\"fo.o[ba.r]\" value=\"foo\" /><input type=\"text\" name=\"ba r\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_values(), arr(vec![("fo.o", Value::from(arr(vec![("ba.r", s("foo"))]))), ("ba r", s("bar"))]));
+    assert_php_eq!(form.get_php_values(), arr(vec![("fo.o", Value::from(arr(vec![("ba.r", s("foo"))]))), ("ba r", s("bar"))]));
 
     let form = create_form("<form><input type=\"text\" name=\"fo.o[ba.r][]\" value=\"foo\" /><input type=\"text\" name=\"fo.o[ba.r][ba.z]\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(
+    assert_php_eq!(
         form.get_php_values(),
         arr(vec![("fo.o", Value::from(arr(vec![("ba.r", Value::from(arr(vec![("0", s("foo")), ("ba.z", s("bar"))])))])))])
     );
 
     let form = create_form("<form><input type=\"text\" name=\"foo[bar]\" value=\"foo\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><select multiple=\"multiple\" name=\"baz[]\"></select><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
+    assert_php_eq!(form.get_php_values(), arr(vec![("foo", Value::from(arr(vec![("bar", s("foo"))]))), ("bar", s("bar"))]));
 }
 
 #[test]
@@ -432,7 +445,7 @@ fn testGetFiles() {
     let files = arr(vec![("foo[bar]", no_file())]);
 
     let form = create_form("<form><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_files(), PhpArray::new(), "->getFiles() returns an empty array if method is get");
+    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() returns an empty array if method is get");
 
     let html = "<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>";
     for method in [None, Some("put"), Some("delete"), Some("patch")] {
@@ -440,32 +453,32 @@ fn testGetFiles() {
     }
 
     let form = create_form("<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" disabled=\"disabled\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include disabled file fields");
+    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include disabled file fields");
 
     let form = create_form("<form method=\"post\"><template><input type=\"file\" name=\"foo\"/></template><input type=\"text\" name=\"bar\" value=\"bar\"/><input type=\"submit\"/></form>", None, None);
-    assert_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include template file fields");
+    assert_php_eq!(form.get_files(), PhpArray::new(), "->getFiles() does not include template file fields");
     assert!(!form.has("foo"));
 
     let form = create_form("<turbo-stream><template><form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form></template></turbo-stream>", None, None);
-    assert_eq!(form.get_files(), files, "->getFiles() return files fields from template inside turbo-stream");
+    assert_php_eq!(form.get_files(), files, "->getFiles() return files fields from template inside turbo-stream");
 }
 
 #[test]
 fn testGetPhpFiles() {
     let form = create_form("<form method=\"post\"><input type=\"file\" name=\"foo[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_files(), arr(vec![("foo", Value::from(arr(vec![("bar", no_file())])))]));
+    assert_php_eq!(form.get_php_files(), arr(vec![("foo", Value::from(arr(vec![("bar", no_file())])))]));
 
     let form = create_form("<form method=\"post\"><input type=\"file\" name=\"f.o o[bar]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_files(), arr(vec![("f.o o", Value::from(arr(vec![("bar", no_file())])))]));
+    assert_php_eq!(form.get_php_files(), arr(vec![("f.o o", Value::from(arr(vec![("bar", no_file())])))]));
 
     let form = create_form("<form method=\"post\"><input type=\"file\" name=\"f.o o[bar][ba.z]\" /><input type=\"file\" name=\"f.o o[bar][]\" /><input type=\"text\" name=\"bar\" value=\"bar\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(
+    assert_php_eq!(
         form.get_php_files(),
         arr(vec![("f.o o", Value::from(arr(vec![("bar", Value::from(arr(vec![("ba.z", no_file()), ("0", no_file())])))])))])
     );
 
     let form = create_form("<form method=\"post\"><input type=\"file\" name=\"size[error]\" /><input type=\"text\" name=\"error\" value=\"error\" /><input type=\"submit\" /></form>", None, None);
-    assert_eq!(form.get_php_files(), arr(vec![("size", Value::from(arr(vec![("error", no_file())])))]));
+    assert_php_eq!(form.get_php_files(), arr(vec![("size", Value::from(arr(vec![("error", no_file())])))]));
 }
 
 #[test]
@@ -718,7 +731,7 @@ fn testDifferentFieldTypesWithSameName() {
 fn testGetPhpValuesWithEmptyTextarea() {
     let dom = load_html("\n<html>\n<form>\n<textarea name=\"example\"></textarea>\n</form>\n</html>");
     let form = Form::new(dom.get_elements_by_tag_name("form")[0].clone(), Some("http://example.com"), None, None).unwrap();
-    assert_eq!(form.get_php_values(), arr(vec![("example", s(""))]));
+    assert_php_eq!(form.get_php_values(), arr(vec![("example", s(""))]));
 }
 
 #[test]
