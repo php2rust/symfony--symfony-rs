@@ -730,6 +730,7 @@ crates/expression-language/tests/node_null_coalesced_name_node.rs	symfony/expres
 crates/expression-language/tests/node_unary_node.rs	symfony/expression-language	Tests/Node/UnaryNodeTest.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/tests/parser.rs	symfony/expression-language	Tests/ParserTest.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/IOException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
+crates/filesystem/src/exception.rs	symfony/filesystem	Exception/FileNotFoundException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/InvalidArgumentException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/RuntimeException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/filesystem.rs	symfony/filesystem	Filesystem.php	43d109c803d22c00bb820ed45df250b6a8792ca2

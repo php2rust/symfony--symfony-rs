@@ -1,10 +1,10 @@
 //! Port of Symfony\Component\Filesystem\Exception\IOException.php,
-//! InvalidArgumentException.php and RuntimeException.php (with their
+//! FileNotFoundException.php, InvalidArgumentException.php and RuntimeException.php (with their
 //! interfaces): one error type, its class a [`Class`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/filesystem Exception/IOException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php
+//! Upstream: symfony/filesystem Exception/IOException.php Exception/FileNotFoundException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php
 
 use std::fmt;
 
@@ -14,6 +14,9 @@ pub enum Class {
     /// `Exception\IOException` (extends `\RuntimeException`), with the
     /// path it concerns.
     Io,
+    /// `Exception\FileNotFoundException` (extends `IOException`), with
+    /// the path it concerns.
+    FileNotFound,
     /// `Exception\InvalidArgumentException` (extends
     /// `\InvalidArgumentException`).
     InvalidArgument,
@@ -29,6 +32,9 @@ impl Class {
     pub fn name(self) -> &'static str {
         match self {
             Self::Io => "Symfony\\Component\\Filesystem\\Exception\\IOException",
+            Self::FileNotFound => {
+                "Symfony\\Component\\Filesystem\\Exception\\FileNotFoundException"
+            }
             Self::InvalidArgument => {
                 "Symfony\\Component\\Filesystem\\Exception\\InvalidArgumentException"
             }
@@ -63,6 +69,21 @@ impl Error {
             message: message.into(),
             path: path.map(<[u8]>::to_vec),
         }
+    }
+
+    /// `new FileNotFoundException($message, 0, null, $path)`.
+    pub fn file_not_found(message: impl Into<Vec<u8>>, path: &[u8]) -> Self {
+        Self {
+            class: Class::FileNotFound,
+            message: message.into(),
+            path: Some(path.to_vec()),
+        }
+    }
+
+    /// Whether this is an `IOException` (a `FileNotFoundException`
+    /// included), as `catch (IOException $e)` sees it.
+    pub fn is_io(&self) -> bool {
+        matches!(self.class, Class::Io | Class::FileNotFound)
     }
 
     pub fn class(&self) -> Class {
