@@ -357,6 +357,12 @@ impl NativeHttpClient {
         Box::new(NativeResponse::stream(responses, timeout))
     }
 
+    /// The state the client shares with its responses (upstream's tests
+    /// read it as the private `$multi` by reflection).
+    pub const fn client_state(&self) -> &Arc<NativeClientState> {
+        &self.multi
+    }
+
     /// `reset()`.
     pub fn reset(&self) {
         self.multi.reset();
@@ -364,6 +370,10 @@ impl NativeHttpClient {
 }
 
 impl HttpClientInterface for NativeHttpClient {
+    fn reset(&self) {
+        Self::reset(self);
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         Ok(self.request_native(method, url, options)?)
     }

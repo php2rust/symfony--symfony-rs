@@ -2,7 +2,7 @@
 // Records how PHP reflects symfony/property-info's test fixtures
 // (Tests/Fixtures), for crates/property-info/tests/common: classes,
 // methods, parameters, properties, defaults (lib/typed.php's format),
-// doc comments, hooks.
+// doc comments, hooks, constants.
 //
 //   php oracle/recorders/property_info_fixtures.php > crates/property-info/tests/data/fixtures.json
 
@@ -39,7 +39,9 @@ foreach ($paths as $path) {
 
 $prefix = 'Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\';
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
-$names = array_values(array_filter($names, static fn ($n) => str_starts_with($n, $prefix)));
+// The fixture namespace, and the other classes the fixture files declare
+// (Extractor/DummyNamespace.php declares A\ and B\ classes).
+$names = array_values(array_filter($names, static fn ($n) => str_starts_with($n, $prefix) || str_starts_with((string) (new ReflectionClass($n))->getFileName(), $fixtures.'/')));
 sort($names);
 
 function visibility(ReflectionMethod|ReflectionProperty $r): string
@@ -87,6 +89,7 @@ foreach ($names as $name) {
         'backing' => $c->isEnum() ? type((new ReflectionEnum($name))->getBackingType()) : null,
         'methods' => [],
         'properties' => [],
+        'constants' => [],
     ];
     foreach ($c->getMethods() as $m) {
         $class['methods'][] = [
@@ -119,6 +122,13 @@ foreach ($names as $name) {
             'default' => $p->hasDefaultValue() || array_key_exists($p->name, $defaults) && $p->isStatic() ? typed_value($p->isStatic() ? $defaults[$p->name] : $p->getDefaultValue()) : null,
             'doc' => $p->getDocComment() ?: null,
         ];
+    }
+    // getReflectionConstants(), for `self::TYPE_*` types; enum cases are
+    // objects, so an enum's constants are left out.
+    if (!$c->isEnum()) {
+        foreach ($c->getReflectionConstants() as $const) {
+            $class['constants'][] = [$const->getName(), typed_value($const->getValue())];
+        }
     }
     $out[] = $class;
 }

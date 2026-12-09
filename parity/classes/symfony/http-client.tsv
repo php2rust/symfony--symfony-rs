@@ -1,6 +1,6 @@
 # symfony/http-client at f892301df77ac25613b19fc2450139c950d1368a: upstream file	classes	code lines	status	rust files
 AmpHttpClient.php	AmpHttpClient	111	pending	
-AsyncDecoratorTrait.php	AsyncDecoratorTrait	17	pending	
+AsyncDecoratorTrait.php	AsyncDecoratorTrait	17	ported	crates/http-client/src/async_decorator_trait.rs
 Caching/Freshness.php	Freshness	8	pending	
 CachingHttpClient.php	CachingHttpClient	776	pending	
 Chunk/DataChunk.php	DataChunk	38	ported	crates/http-client/src/chunk.rs
@@ -12,7 +12,7 @@ Chunk/ServerSentEvent.php	ServerSentEvent	77	pending
 CurlHttpClient.php	CurlHttpClient	456	pending	
 DataCollector/HttpClientDataCollector.php	HttpClientDataCollector	196	pending	
 DecoratorTrait.php	DecoratorTrait	33	pending	
-DependencyInjection/HttpClientPass.php	HttpClientPass	23	pending	
+DependencyInjection/HttpClientPass.php	HttpClientPass	23	ported	crates/http-client/src/dependency_injection/http_client_pass.rs
 DnsResolvingHttpClient.php	DnsResolvingHttpClient	52	pending	
 EventSourceHttpClient.php	EventSourceHttpClient	122	pending	
 Exception/ChunkCacheItemNotFoundException.php	ChunkCacheItemNotFoundException	4	pending	
@@ -51,16 +51,16 @@ NativeHttpClient.php	NativeHttpClient	361	ported	crates/http-client/src/native_h
 NoPrivateNetworkHttpClient.php	NoPrivateNetworkHttpClient	130	pending	
 Psr18Client.php	Psr18Client Psr18NetworkException Psr18RequestException	187	pending	
 Response/AmpResponse.php	AmpResponse	352	pending	
-Response/AsyncContext.php	AsyncContext	115	pending	
-Response/AsyncResponse.php	AsyncResponse	379	pending	
+Response/AsyncContext.php	AsyncContext	115	ported	crates/http-client/src/response/async_context.rs
+Response/AsyncResponse.php	AsyncResponse	379	ported	crates/http-client/src/response/async_response.rs
 Response/CommonResponseTrait.php	CommonResponseTrait	132	ported	crates/http-client/src/response/transport.rs
 Response/CurlResponse.php	CurlResponse	383	pending	
 Response/HttplugPromise.php	HttplugPromise	42	pending	
 Response/JsonMockResponse.php	JsonMockResponse	26	ported	crates/http-client/src/response/json_mock_response.rs
 Response/MockResponse.php	MockResponse	232	ported	crates/http-client/src/response/mock_response.rs
 Response/NativeResponse.php	NativeResponse	263	ported	crates/http-client/src/response/native_response.rs
-Response/ResponseStream.php	ResponseStream	31	pending	
-Response/StreamWrapper.php	StreamWrapper	219	pending	
+Response/ResponseStream.php	ResponseStream	31	ported	crates/http-client/src/async_decorator_trait.rs
+Response/StreamWrapper.php	StreamWrapper	219	ported	crates/http-client/src/response/stream_wrapper.rs
 Response/StreamableInterface.php	StreamableInterface	9	pending	
 Response/TraceableResponse.php	TraceableResponse	162	pending	
 Response/TransportResponseTrait.php	TransportResponseTrait	218	ported	crates/http-client/src/response/transport.rs

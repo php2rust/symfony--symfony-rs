@@ -5,6 +5,9 @@
 //!
 //! Upstream: symfony/validator Validator/ValidatorInterface.php Validator/ContextualValidatorInterface.php Validator/LazyProperty.php
 
+pub mod recursive_contextual_validator;
+pub mod recursive_validator;
+
 use std::fmt;
 use std::sync::Arc;
 

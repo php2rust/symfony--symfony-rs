@@ -13,8 +13,8 @@ ConstraintViolationList.php	ConstraintViolationList	94	ported	crates/validator/s
 ConstraintViolationListInterface.php	ConstraintViolationListInterface	12	ported	crates/validator/src/constraint_violation_list.rs
 Constraints/AbstractComparison.php	AbstractComparison	27	pending	
 Constraints/AbstractComparisonValidator.php	AbstractComparisonValidator	69	pending	
-Constraints/All.php	All	20	pending	
-Constraints/AllValidator.php	AllValidator	25	pending	
+Constraints/All.php	All	20	ported	crates/validator/src/constraints/all.rs
+Constraints/AllValidator.php	AllValidator	25	ported	crates/validator/src/constraints/all.rs
 Constraints/AtLeastOneOf.php	AtLeastOneOf	30	pending	
 Constraints/AtLeastOneOfValidator.php	AtLeastOneOfValidator	44	pending	
 Constraints/Bic.php	Bic	65	pending	
@@ -32,9 +32,9 @@ Constraints/Choice.php	Choice	58	pending
 Constraints/ChoiceValidator.php	ChoiceValidator	77	pending	
 Constraints/Cidr.php	Cidr	72	pending	
 Constraints/CidrValidator.php	CidrValidator	56	pending	
-Constraints/Collection.php	Collection	46	pending	
-Constraints/CollectionValidator.php	CollectionValidator	52	pending	
-Constraints/Composite.php	Composite	76	pending	
+Constraints/Collection.php	Collection	46	ported	crates/validator/src/constraints/collection.rs
+Constraints/CollectionValidator.php	CollectionValidator	52	ported	crates/validator/src/constraints/collection.rs
+Constraints/Composite.php	Composite	76	ported	crates/validator/src/constraints/composite.rs
 Constraints/Compound.php	Compound	60	pending	
 Constraints/CompoundValidator.php	CompoundValidator	16	pending	
 Constraints/Count.php	Count	51	pending	
@@ -57,7 +57,7 @@ Constraints/EmailValidator.php	EmailValidator	74	pending
 Constraints/EnableAutoMapping.php	EnableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/EqualTo.php	EqualTo	10	pending	
 Constraints/EqualToValidator.php	EqualToValidator	12	pending	
-Constraints/Existence.php	Existence	15	pending	
+Constraints/Existence.php	Existence	15	ported	crates/validator/src/constraints/existence.rs
 Constraints/Expression.php	Expression	51	pending	
 Constraints/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	pending	
 Constraints/ExpressionSyntax.php	ExpressionSyntax	28	pending	
@@ -97,8 +97,8 @@ Constraints/Json.php	Json	20	pending
 Constraints/JsonValidator.php	JsonValidator	27	pending	
 Constraints/Language.php	Language	32	pending	
 Constraints/LanguageValidator.php	LanguageValidator	28	pending	
-Constraints/Length.php	Length	72	pending	
-Constraints/LengthValidator.php	LengthValidator	79	pending	
+Constraints/Length.php	Length	72	ported	crates/validator/src/constraints/length.rs
+Constraints/LengthValidator.php	LengthValidator	79	ported	crates/validator/src/constraints/length.rs
 Constraints/LessThan.php	LessThan	10	pending	
 Constraints/LessThanOrEqual.php	LessThanOrEqual	10	pending	
 Constraints/LessThanOrEqualValidator.php	LessThanOrEqualValidator	12	pending	
@@ -123,7 +123,7 @@ Constraints/NotIdenticalTo.php	NotIdenticalTo	10	pending
 Constraints/NotIdenticalToValidator.php	NotIdenticalToValidator	12	pending	
 Constraints/NotNull.php	NotNull	20	ported	crates/validator/src/constraints/not_null.rs
 Constraints/NotNullValidator.php	NotNullValidator	19	ported	crates/validator/src/constraints/not_null.rs
-Constraints/Optional.php	Optional	4	pending	
+Constraints/Optional.php	Optional	4	ported	crates/validator/src/constraints/existence.rs
 Constraints/PasswordStrength.php	PasswordStrength	32	pending	
 Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	pending	
 Constraints/Positive.php	Positive	7	pending	
@@ -132,7 +132,7 @@ Constraints/Range.php	Range	73	pending
 Constraints/RangeValidator.php	RangeValidator	141	pending	
 Constraints/Regex.php	Regex	58	pending	
 Constraints/RegexValidator.php	RegexValidator	32	pending	
-Constraints/Required.php	Required	4	pending	
+Constraints/Required.php	Required	4	ported	crates/validator/src/constraints/existence.rs
 Constraints/Sequentially.php	Sequentially	24	pending	
 Constraints/SequentiallyValidator.php	SequentiallyValidator	21	pending	
 Constraints/Time.php	Time	29	pending	
@@ -221,15 +221,15 @@ Mapping/MetadataInterface.php	MetadataInterface	9	ported	crates/validator/src/ma
 Mapping/PropertyMetadata.php	PropertyMetadata	38	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/TraversalStrategy.php	TraversalStrategy	10	ported	crates/validator/src/mapping/mod.rs
-ObjectInitializerInterface.php	ObjectInitializerInterface	5	pending	
+ObjectInitializerInterface.php	ObjectInitializerInterface	5	ported	crates/validator/src/object_initializer_interface.rs
 Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	pending	
 Test/ConstraintValidatorTestCase.php	ConstraintValidatorTestCase ConstraintViolationAssertion AssertingContextualValidator	437	ported	crates/validator/src/test/mod.rs
 Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_path.rs
 Validation.php	Validation	40	pending	
 Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	ported	crates/validator/src/validator/mod.rs
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
-Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	pending	
-Validator/RecursiveValidator.php	RecursiveValidator	71	pending	
+Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
+Validator/RecursiveValidator.php	RecursiveValidator	71	ported	crates/validator/src/validator/recursive_validator.rs
 Validator/TraceableValidator.php	TraceableValidator	83	pending	
 Validator/ValidatorInterface.php	ValidatorInterface	14	ported	crates/validator/src/validator/mod.rs
 ValidatorBuilder.php	ValidatorBuilder	209	pending	

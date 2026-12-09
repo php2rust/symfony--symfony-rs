@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod cache_pool_clearer_cache_warmer;
 mod configuration_recorded;
 mod configuration_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
@@ -26,6 +27,8 @@ mod php_config_reference_dump_pass;
 mod profiler_pass;
 mod router_cache_warmer_test;
 mod service_files_recorded;
+mod sodium_vault_test;
 mod test_container;
+mod test_kernel_recorded;
 mod test_service_container_ref_passes;
 mod unused_tags_pass;

@@ -11,9 +11,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod async_decorator_trait;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod http_client;
 pub mod http_client_trait;

@@ -23,11 +23,11 @@ TypeContext/TypeContext.php	TypeContext	63	ported	crates/type-info/src/type_cont
 TypeContext/TypeContextFactory.php	TypeContextFactory	276	ported	crates/type-info/src/type_context_factory.rs
 TypeFactoryTrait.php	TypeFactoryTrait	255	ported	crates/type-info/src/ty.rs
 TypeIdentifier.php	TypeIdentifier	35	ported	crates/type-info/src/type_identifier.rs
-TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	75	pending	
+TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	75	ported	crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs
 TypeResolver/ReflectionParameterTypeResolver.php	ReflectionParameterTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_parameter_type_resolver.rs
 TypeResolver/ReflectionPropertyTypeResolver.php	ReflectionPropertyTypeResolver	26	ported	crates/type-info/src/type_resolver/reflection_property_type_resolver.rs
 TypeResolver/ReflectionReturnTypeResolver.php	ReflectionReturnTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_return_type_resolver.rs
 TypeResolver/ReflectionTypeResolver.php	ReflectionTypeResolver	53	ported	crates/type-info/src/type_resolver/reflection_type_resolver.rs
-TypeResolver/StringTypeResolver.php	StringTypeResolver	347	pending	
+TypeResolver/StringTypeResolver.php	StringTypeResolver	347	ported	crates/type-info/src/type_resolver/string_type_resolver.rs
 TypeResolver/TypeResolver.php	TypeResolver	68	ported	crates/type-info/src/type_resolver.rs
 TypeResolver/TypeResolverInterface.php	TypeResolverInterface	8	ported	crates/type-info/src/type_resolver.rs

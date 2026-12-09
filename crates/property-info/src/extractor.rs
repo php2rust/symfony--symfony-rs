@@ -3,7 +3,9 @@
 //! Upstream: none
 
 pub mod constructor_extractor;
+pub mod php_stan_extractor;
 pub mod reflection_extractor;
 
 pub use constructor_extractor::ConstructorExtractor;
+pub use php_stan_extractor::PhpStanExtractor;
 pub use reflection_extractor::ReflectionExtractor;

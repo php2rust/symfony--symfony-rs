@@ -105,124 +105,124 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnixSocket	pending
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUnsupportedOption	pending	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testUserlandEncodingRequest	pending	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testWithOptions	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::test304	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAcceptHeader	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAddToStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAutoEncodingRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBadRequestBody	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBaseUri	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPort	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPortV6	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferPurePassthru	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferSink	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancel	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancelInStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testChunkedEncoding	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testClientError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCompleteTypeError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConditionalBuffering	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConsumingDecoratedClient	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDebugInfoOnDestruct	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDefaultContentType	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDestruct	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDnsError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDnsFailure	pending	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::test304	ported	crates/http-client/tests/async_decorator_trait_test.rs::test304
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAcceptHeader	ported	crates/http-client/tests/async_decorator_trait_test.rs::testAcceptHeader
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAddToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testAddToStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testAutoEncodingRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testAutoEncodingRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBadRequestBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBadRequestBody
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBaseUri	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBaseUri
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPort	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBindToPort
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPortV6	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBindToPortV6
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferPurePassthru	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBufferPurePassthru
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferSink	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBufferSink
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancel	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancel
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancelInStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancelInStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testChunkedEncoding	ported	crates/http-client/tests/async_decorator_trait_test.rs::testChunkedEncoding
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testClientError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testClientError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConditionalBuffering	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConditionalBuffering
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConsumingDecoratedClient	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConsumingDecoratedClient
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDebugInfoOnDestruct
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDefaultContentType	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDefaultContentType
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDestruct
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDnsError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDnsError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDnsFailure	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDnsFailure
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testEmptyPut	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testFixContentLength	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetContentAfterDestruct	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetEncodedContentAfterDestruct	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGzipBroken	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHandleIsRemovedOnException	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHeadRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHeadRequestWithClosureBody	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttp2PushVulcain	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttp2PushVulcainWithUnusedResponse	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttpVersion	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIPv6Resolve	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIdnResolve	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIgnoreErrors	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInfoOnCanceledResponse	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInfoPassToDecorator	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInformationalResponse	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInformationalResponseStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInlineAuth	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInvalidRedirect	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testJsonTransclusion	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testLastChunkIsYieldOnHttpExceptionAtDestructTime	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxConnectDuration	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxConnectDurationInfo	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxDuration	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxRedirects	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMisspelledScheme	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMultipleYieldInInitializer	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNegativeTimeout	pending	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testEmptyPut	ported	crates/http-client/tests/async_decorator_trait_test.rs::testEmptyPut
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testFixContentLength	ported	crates/http-client/tests/async_decorator_trait_test.rs::testFixContentLength
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetContentAfterDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGetContentAfterDestruct
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetEncodedContentAfterDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGetEncodedContentAfterDestruct
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGetRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGzipBroken	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGzipBroken
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHandleIsRemovedOnException	n/a: upstream skips it: AsyncDecoratorTrait doesn't cache handles	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHeadRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testHeadRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHeadRequestWithClosureBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testHeadRequestWithClosureBody
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttp2PushVulcain	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2 (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttp2PushVulcainWithUnusedResponse	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2 (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testHttpVersion	ported	crates/http-client/tests/async_decorator_trait_test.rs::testHttpVersion
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIPv6Resolve	ported	crates/http-client/tests/async_decorator_trait_test.rs::testIPv6Resolve
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIdnResolve	ported	crates/http-client/tests/async_decorator_trait_test.rs::testIdnResolve
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testIgnoreErrors	ported	crates/http-client/tests/async_decorator_trait_test.rs::testIgnoreErrors
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInfoOnCanceledResponse	ported	crates/http-client/tests/async_decorator_trait_test.rs::testInfoOnCanceledResponse
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInfoPassToDecorator	ported	crates/http-client/tests/async_decorator_trait_test.rs::testInfoPassToDecorator
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInformationalResponse	ported	crates/http-client/tests/async_decorator_trait_test.rs::testInformationalResponse
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInformationalResponseStream	n/a: upstream skips it: NativeHttpClient doesn't support informational status codes (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInlineAuth	ported	crates/http-client/tests/async_decorator_trait_test.rs::testInlineAuth
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testInvalidRedirect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testInvalidRedirect
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testJsonTransclusion	ported	crates/http-client/tests/async_decorator_trait_test.rs::testJsonTransclusion
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testLastChunkIsYieldOnHttpExceptionAtDestructTime	ported	crates/http-client/tests/async_decorator_trait_test.rs::testLastChunkIsYieldOnHttpExceptionAtDestructTime
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxConnectDuration	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMaxConnectDuration
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxConnectDurationInfo	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMaxConnectDurationInfo
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxDuration	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMaxDuration
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMaxRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMaxRedirects
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMisspelledScheme	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMisspelledScheme
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testMultipleYieldInInitializer	ported	crates/http-client/tests/async_decorator_trait_test.rs::testMultipleYieldInInitializer
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNegativeTimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNegativeTimeout
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork302	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork304	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkStream	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolve	pending	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoProxy	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoRedirectWithInvalidLocation	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBlockingStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBufferedGetRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNotATimeout	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNullBody	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgress	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressCancel	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPause	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseDuringBody	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseReplace	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostArray	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostCallback	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostJson	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostResource	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostToGetRedirect	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreflightRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProcessingHappensOnce	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProxy	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testQuery	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRecurciveStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirect307	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectAfterPost	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectToADifferentSchemeDropsCredentials	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectWithAuth	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectWithHostHeader	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirects	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testReentrantBufferCallback	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRelativeRedirects	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResolve	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResponseCanBeProcessedAfterClientReset	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResponseStreamRewind	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetry404	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetry404WithThrow	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTimeout	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTransportError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testSeekAsyncStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamCopyToStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamWrapperStreamRewind	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamWrapperWithClientStreamRewind	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamYieldsAllResponses	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testThrowingBufferCallback	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutIsNotAFatalError	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnAccess	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnDestruct	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnInitialize	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutWithActiveConcurrentStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream404	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUncheckedTimeoutThrows	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUnixSocket	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUnsupportedOption	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUserlandEncodingRequest	pending	
-Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testWithOptions	pending	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoProxy
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoRedirectWithInvalidLocation
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBlockingStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNonBlockingStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBufferedGetRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNonBufferedGetRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNotATimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNotATimeout
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNullBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNullBody
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgress	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgress
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressCancel	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgressCancel
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgressError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPause	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPause
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseDuringBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPauseDuringBody
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseReplace	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPauseReplace
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostArray	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostArray
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostCallback	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostCallback
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostJson	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostJson
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostResource	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostResource
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostToGetRedirect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostToGetRedirect
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreflightRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreflightRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProcessingHappensOnce	ported	crates/http-client/tests/async_decorator_trait_test.rs::testProcessingHappensOnce
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testProxy
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testQuery	ported	crates/http-client/tests/async_decorator_trait_test.rs::testQuery
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRecurciveStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRecurciveStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirect307	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirect307
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectAfterPost	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirectAfterPost
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirectToADifferentSchemeDropsCredentials
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectWithAuth	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirectWithAuth
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirectWithHostHeader	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirectWithHostHeader
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRedirects
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testReentrantBufferCallback	ported	crates/http-client/tests/async_decorator_trait_test.rs::testReentrantBufferCallback
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRelativeRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRelativeRedirects
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResolve	ported	crates/http-client/tests/async_decorator_trait_test.rs::testResolve
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/async_decorator_trait_test.rs::testResponseCanBeProcessedAfterClientReset
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testResponseStreamRewind	ported	crates/http-client/tests/async_decorator_trait_test.rs::testResponseStreamRewind
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetry404	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetry404
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetry404WithThrow	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetry404WithThrow
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetryTimeout
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTransportError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetryTransportError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testSeekAsyncStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testSeekAsyncStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamCopyToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamCopyToStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamWrapperStreamRewind
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamWrapperWithClientStreamRewind	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamWrapperWithClientStreamRewind
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamYieldsAllResponses	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamYieldsAllResponses
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testThrowingBufferCallback	ported	crates/http-client/tests/async_decorator_trait_test.rs::testThrowingBufferCallback
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutIsNotAFatalError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutIsNotAFatalError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnAccess	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutOnAccess
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnDestruct	n/a: upstream skips it when HttpClient::create() gives a NativeHttpClient, as it does here (no curl or amp)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnInitialize	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutOnStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutWithActiveConcurrentStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testToStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream404	ported	crates/http-client/tests/async_decorator_trait_test.rs::testToStream404
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUncheckedTimeoutThrows	ported	crates/http-client/tests/async_decorator_trait_test.rs::testUncheckedTimeoutThrows
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUnixSocket	n/a: upstream skips it: NativeHttpClient doesn't support binding to unix sockets (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUnsupportedOption	ported	crates/http-client/tests/async_decorator_trait_test.rs::testUnsupportedOption
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testUserlandEncodingRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testUserlandEncodingRequest
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testWithOptions	ported	crates/http-client/tests/async_decorator_trait_test.rs::testWithOptions
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::test304StrongEtagDoesNotMatchWeakCachedEtag	pending	
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::test304UpdatedMetadataCanInvalidateCacheability	pending	
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::test304UpdatedMetadataEvictsUncacheableResponseBeforeStaleFallback	pending	
@@ -477,9 +477,9 @@ Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest:
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItEscapesCurlCommandArgumentsForAPosixShell	pending	
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsAsExpected	pending	
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItIsEmptyAfterReset	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItDecoratesHttpClientWithTraceableHttpClient	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRegistersDebugHttpClientToCollector	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRequiresDataCollector	pending	
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItDecoratesHttpClientWithTraceableHttpClient	ported	crates/http-client/tests/http_client_pass_test.rs::testItDecoratesHttpClientWithTraceableHttpClient
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRegistersDebugHttpClientToCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRegistersDebugHttpClientToCollector
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRequiresDataCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRequiresDataCollector
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testExplicitResolveOptionIsNotOverridden	pending	
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testIpHostsAreNotResolved	pending	
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testPostBecomesGetOnRedirect	pending	
@@ -737,7 +737,7 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testValidResponseFactory	ported
 Tests/MockHttpClientTest.php	MockHttpClientTest::testWithOptions	pending	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testZeroStatusCode	ported	crates/http-client/tests/mock_http_client_test.rs::testZeroStatusCode
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::test304	ported	crates/http-client/tests/native_http_client_test.rs::test304
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAcceptHeader	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAcceptHeader	ported	crates/http-client/tests/native_http_client_test.rs::testAcceptHeader
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAddToStream	ported	crates/http-client/tests/native_http_client_test.rs::testAddToStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAutoEncodingRequest	ported	crates/http-client/tests/native_http_client_test.rs::testAutoEncodingRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBadRequestBody	ported	crates/http-client/tests/native_http_client_test.rs::testBadRequestBody
@@ -751,23 +751,23 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testChunkedEncoding	ported	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testClientError	ported	crates/http-client/tests/native_http_client_test.rs::testClientError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConditionalBuffering	ported	crates/http-client/tests/native_http_client_test.rs::testConditionalBuffering
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDebugInfoOnDestruct	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDefaultContentType	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testDebugInfoOnDestruct
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDefaultContentType	ported	crates/http-client/tests/native_http_client_test.rs::testDefaultContentType
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsError	ported	crates/http-client/tests/native_http_client_test.rs::testDnsError
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsFailure	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsFailure	ported	crates/http-client/tests/native_http_client_test.rs::testDnsFailure
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testEmptyPut	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFixContentLength	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/native_http_client_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testEmptyPut	ported	crates/http-client/tests/native_http_client_test.rs::testEmptyPut
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFixContentLength	ported	crates/http-client/tests/native_http_client_test.rs::testFixContentLength
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetContentAfterDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testGetContentAfterDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetEncodedContentAfterDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testGetEncodedContentAfterDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetRequest	ported	crates/http-client/tests/native_http_client_test.rs::testGetRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGzipBroken	ported	crates/http-client/tests/native_http_client_test.rs::testGzipBroken
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHandleIsRemovedOnException	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHandleIsRemovedOnException	ported	crates/http-client/tests/native_http_client_test.rs::testHandleIsRemovedOnException
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequest	ported	crates/http-client/tests/native_http_client_test.rs::testHeadRequest
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequestWithClosureBody	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequestWithClosureBody	ported	crates/http-client/tests/native_http_client_test.rs::testHeadRequestWithClosureBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttp2PushVulcain	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttpVersion	ported	crates/http-client/tests/native_http_client_test.rs::testHttpVersion
@@ -783,8 +783,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxConnectDuration	port
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxConnectDurationInfo	ported	crates/http-client/tests/native_http_client_test.rs::testMaxConnectDurationInfo
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxDuration	ported	crates/http-client/tests/native_http_client_test.rs::testMaxDuration
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testMaxRedirects
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMisspelledScheme	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMisspelledScheme	ported	crates/http-client/tests/native_http_client_test.rs::testMisspelledScheme
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNegativeTimeout
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork302	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork304	pending	
@@ -792,41 +792,41 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkStream	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolve	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoProxy	ported	crates/http-client/tests/native_http_client_test.rs::testNoProxy
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLocation	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/native_http_client_test.rs::testNoRedirectWithInvalidLocation
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	ported	crates/http-client/tests/native_http_client_test.rs::testNonBlockingStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBufferedGetRequest	ported	crates/http-client/tests/native_http_client_test.rs::testNonBufferedGetRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNotATimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNotATimeout
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNullBody	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNullBody	ported	crates/http-client/tests/native_http_client_test.rs::testNullBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgress	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgress
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressCancel	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressCancel
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressError	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressError
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPause	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseDuringBody	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseReplace	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPause	ported	crates/http-client/tests/native_http_client_test.rs::testPause
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseDuringBody	ported	crates/http-client/tests/native_http_client_test.rs::testPauseDuringBody
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseReplace	ported	crates/http-client/tests/native_http_client_test.rs::testPauseReplace
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostArray	ported	crates/http-client/tests/native_http_client_test.rs::testPostArray
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostCallback	ported	crates/http-client/tests/native_http_client_test.rs::testPostCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostJson	ported	crates/http-client/tests/native_http_client_test.rs::testPostJson
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostResource	ported	crates/http-client/tests/native_http_client_test.rs::testPostResource
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostToGetRedirect	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/native_http_client_test.rs::testPostToGetRedirect
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testProxy	ported	crates/http-client/tests/native_http_client_test.rs::testProxy
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testQuery	ported	crates/http-client/tests/native_http_client_test.rs::testQuery
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirect307	ported	crates/http-client/tests/native_http_client_test.rs::testRedirect307
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectAfterPost	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithAuth	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithHostHeader	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectAfterPost	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectAfterPost
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectToADifferentSchemeDropsCredentials
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithAuth	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectWithAuth
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithHostHeader	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectWithHostHeader
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testReentrantBufferCallback	ported	crates/http-client/tests/native_http_client_test.rs::testReentrantBufferCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRelativeRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testRelativeRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResolve	ported	crates/http-client/tests/native_http_client_test.rs::testResolve
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseCanBeProcessedAfterClientReset	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeekAsyncStream	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/native_http_client_test.rs::testResponseCanBeProcessedAfterClientReset
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testResponseStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeekAsyncStream	ported	crates/http-client/tests/native_http_client_test.rs::testSeekAsyncStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStream	ported	crates/http-client/tests/native_http_client_test.rs::testStream
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamCopyToStream	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperWithClientStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamYieldsAllResponses	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamCopyToStream	ported	crates/http-client/tests/native_http_client_test.rs::testStreamCopyToStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testStreamWrapperStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperWithClientStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testStreamWrapperWithClientStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamYieldsAllResponses	ported	crates/http-client/tests/native_http_client_test.rs::testStreamYieldsAllResponses
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testThrowingBufferCallback	ported	crates/http-client/tests/native_http_client_test.rs::testThrowingBufferCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutIsNotAFatalError	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutIsNotAFatalError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnAccess	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutOnAccess
@@ -834,8 +834,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnDestruct	n/a: 
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnInitialize	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutOnStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutWithActiveConcurrentStream
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream404	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream	ported	crates/http-client/tests/native_http_client_test.rs::testToStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream404	ported	crates/http-client/tests/native_http_client_test.rs::testToStream404
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUncheckedTimeoutThrows	ported	crates/http-client/tests/native_http_client_test.rs::testUncheckedTimeoutThrows
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnixSocket	n/a: upstream skips it: NativeHttpClient doesn't support binding to unix sockets	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnsupportedOption	ported	crates/http-client/tests/native_http_client_test.rs::testUnsupportedOption
@@ -858,10 +858,10 @@ Tests/Psr18ClientTest.php	Psr18ClientTest::testRequestWithConsumedSeekableUnknow
 Tests/Psr18ClientTest.php	Psr18ClientTest::testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody	pending	
 Tests/Psr18ClientTest.php	Psr18ClientTest::testResponseReasonPhrase	pending	
 Tests/Psr18ClientTest.php	Psr18ClientTest::testSendRequest	pending	
-Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testAbandonedReplacementResponseDoesNotThrowOnDestruct	pending	
-Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testGettingTheContentTwiceIsNotMistakenForOutOfBandConsumption	pending	
-Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testReplacingTheResponseByAConsumedOneRearmsTheConsumptionGuard	pending	
-Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testStreamingAConsumedResponseWithoutPassthruHitsTheConsumptionGuard	pending	
+Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testAbandonedReplacementResponseDoesNotThrowOnDestruct	ported	crates/http-client/tests/async_response_test.rs::testAbandonedReplacementResponseDoesNotThrowOnDestruct
+Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testGettingTheContentTwiceIsNotMistakenForOutOfBandConsumption	ported	crates/http-client/tests/async_response_test.rs::testGettingTheContentTwiceIsNotMistakenForOutOfBandConsumption
+Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testReplacingTheResponseByAConsumedOneRearmsTheConsumptionGuard	ported	crates/http-client/tests/async_response_test.rs::testReplacingTheResponseByAConsumedOneRearmsTheConsumptionGuard
+Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testStreamingAConsumedResponseWithoutPassthruHitsTheConsumptionGuard	ported	crates/http-client/tests/async_response_test.rs::testStreamingAConsumedResponseWithoutPassthruHitsTheConsumptionGuard
 Tests/Response/CurlResponseTest.php	CurlResponseTest::testSelectCapsTheTimeoutCurlAccepts	pending	
 Tests/Response/HttplugPromiseTest.php	HttplugPromiseTest::testComplexNesting	pending	
 Tests/Response/JsonMockResponseTest.php	JsonMockResponseTest::testDefaults	ported	crates/http-client/tests/json_mock_response_test.rs::testDefaults

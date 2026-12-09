@@ -27,6 +27,10 @@ symfony-dotenv = { path = "../dotenv" }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }
+# SodiumVault's derived secret env var: hash('sha256').
+sha2 = { version = "0.11.2", default-features = false }
+# LazyString, the secrets' env var values.
+symfony-string = { path = "../string" }
 
 [dev-dependencies]
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
@@ -42,6 +46,8 @@ serde_json = "1.0.154"
 # YamlReferenceDumper, for the reference dumps.
 symfony-config = { path = "../config", features = ["yaml"] }
 symfony-deprecation-contracts = { workspace = true }
+# HttpClientPass, for the asset-mapper test kernel (tests/test_kernel_recorded.rs).
+symfony-http-client = { path = "../http-client", features = ["dependency-injection"] }
 
 [lints]
 workspace = true

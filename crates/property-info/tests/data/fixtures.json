@@ -1,5 +1,83 @@
 [
     {
+        "name": "A\\Dummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Extractor/DummyNamespace.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "property",
+                "class": "A\\Dummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n         * @var Property\n         */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "A\\Property",
+        "kind": "class",
+        "abstract": false,
+        "file": "Extractor/DummyNamespace.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "B\\Dummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Extractor/DummyNamespace.php",
+        "parent": "A\\Dummy",
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "property",
+                "class": "A\\Dummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n         * @var Property\n         */"
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\AdderRemoverDummy",
         "kind": "class",
         "abstract": false,
@@ -84,7 +162,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\AmountInterface",
@@ -97,7 +176,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\AsymmetricVisibility",
@@ -156,7 +236,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ChildDummyWithSelfReturningAccessor",
@@ -368,7 +449,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Clazz",
@@ -381,7 +463,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummy",
@@ -494,7 +577,8 @@
                 ],
                 "doc": "/** @var int */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithPropertyDocBlock",
@@ -567,7 +651,8 @@
                 "default": null,
                 "doc": "/** @var ConstructorDummy[] */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithVarTagsDocBlock",
@@ -732,7 +817,8 @@
                 "default": null,
                 "doc": "/** @var ConstructorDummy[] */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithoutDocBlock",
@@ -793,7 +879,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DefaultValue",
@@ -896,7 +983,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DockBlockFallback",
@@ -1053,7 +1141,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
@@ -2206,7 +2295,8 @@
                 ],
                 "doc": "/**\n     * @var RootDummyItem\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyCollection",
@@ -2234,7 +2324,8 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyGeneric",
@@ -2350,7 +2441,8 @@
                 ],
                 "doc": "/**\n     * @var Clazz<int, Dummy, string>\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyNamespace",
@@ -2381,7 +2473,8 @@
                 ],
                 "doc": "/** @var TestNamespace\\Fixtures\\Dummy */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyPropertyAndGetterWithDifferentTypes",
@@ -2441,7 +2534,8 @@
                 "default": null,
                 "doc": "/**\n         * @var string\n         */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal",
@@ -2540,7 +2634,8 @@
                 ],
                 "doc": "/**\n     * @var DummyUsedInTrait\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyUnionType",
@@ -2707,6 +2802,22 @@
                 ],
                 "doc": "/**\n     * @var mixed|null\n     */"
             }
+        ],
+        "constants": [
+            [
+                "TYPE_A",
+                [
+                    "string",
+                    "YQ=="
+                ]
+            ],
+            [
+                "TYPE_B",
+                [
+                    "string",
+                    "Yg=="
+                ]
+            ]
         ]
     },
     {
@@ -2804,7 +2915,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithGetterSetter",
@@ -2859,7 +2971,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithHasser",
@@ -2980,7 +3093,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithNonAsciiStaticAccessor",
@@ -3024,7 +3138,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSelfReturningAccessor",
@@ -3229,7 +3344,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithStaticConstructorAndAccessor",
@@ -3344,7 +3460,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithStaticGetter",
@@ -3369,7 +3486,8 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithStaticMutator",
@@ -3496,7 +3614,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithTemplateAndParent",
@@ -3545,7 +3664,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ChildOfParentUsingTrait",
@@ -3607,7 +3727,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ChildOfParentWithPromotedSelfDocBlock",
@@ -3661,7 +3782,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ChildWithConstructorOverride",
@@ -3732,7 +3854,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ChildWithSelfDocBlock",
@@ -3930,7 +4053,8 @@
                 ],
                 "doc": "/**\n     * @var array<string, static>\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ChildWithoutConstructorOverride",
@@ -3985,7 +4109,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ClassUsingNestedTrait",
@@ -4018,7 +4143,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ClassUsingTraitWithSelfDocBlock",
@@ -4082,7 +4208,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\DummyInDifferentNs",
@@ -4095,7 +4222,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\DummyWithStaticGetterInDifferentNs",
@@ -4120,7 +4248,8 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\DummyWithTemplateAndParentInDifferentNs",
@@ -4169,7 +4298,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\InnerTraitWithSelf",
@@ -4200,7 +4330,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsChild",
@@ -4358,7 +4489,8 @@
                 ],
                 "doc": "/**\n     * @var self|static|parent|list<self|static|parent>|array<string, ?static>|\\ArrayObject<int, parent>|$this\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsGrandParent",
@@ -4371,7 +4503,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsParent",
@@ -4531,7 +4664,8 @@
                 ],
                 "doc": "/**\n     * @var self|static|parent|list<self|static|parent>|array<string, ?static>|\\ArrayObject<int, parent>|$this\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsTrait",
@@ -4593,7 +4727,8 @@
                 ],
                 "doc": "/**\n     * @var self|static|parent|list<self|static|parent>|array<string, ?static>|\\ArrayObject<int, parent>|$this\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\OtherNamespace\\KeywordsChild",
@@ -4751,7 +4886,8 @@
                 ],
                 "doc": "/**\n     * @var self|static|parent|list<self|static|parent>|array<string, ?static>|\\ArrayObject<int, parent>|$this\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\OuterTrait",
@@ -4784,7 +4920,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentUsingTraitWithSelfDocBlock",
@@ -4848,7 +4985,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithPromotedPropertyDocBlock",
@@ -4903,7 +5041,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithPromotedSelfDocBlock",
@@ -4957,7 +5096,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithSelfDocBlock",
@@ -5138,7 +5278,8 @@
                 ],
                 "doc": "/**\n     * @var array<string, static>\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\PromotedPropertiesWithDocBlock",
@@ -5283,7 +5424,8 @@
                 "default": null,
                 "doc": "/**\n         * A corge property.\n         *\n         * A detailed explanation of corge.\n         */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock",
@@ -5345,7 +5487,8 @@
                 ],
                 "doc": "/**\n     * @var self\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\IFace",
@@ -5358,7 +5501,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\IgnorePropertyDummy",
@@ -5406,7 +5550,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\IntEnumDummy",
@@ -5503,7 +5648,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\IntRangeDummy",
@@ -5568,7 +5714,8 @@
                 ],
                 "doc": "/**\n     * @var int<50, max>\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\InvalidDummy",
@@ -5660,7 +5807,8 @@
                 ],
                 "doc": "/**\n     * @var\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LiteralDummy",
@@ -5691,7 +5839,8 @@
                 ],
                 "doc": "/**\n     * @var array{'quoted key': 'it\\'s'}\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderDocDummy",
@@ -5749,7 +5898,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderDummy",
@@ -5807,7 +5957,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderParentDummy",
@@ -5847,7 +5998,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderValue",
@@ -5860,7 +6012,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MutatorPrefixesDummy",
@@ -5950,7 +6103,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\NoProperties",
@@ -5963,7 +6117,8 @@
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\NotAnAccessorDummy",
@@ -6037,7 +6192,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\NotInstantiable",
@@ -6070,7 +6226,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ParentDummy",
@@ -6381,7 +6538,8 @@
                 ],
                 "doc": "/**\n     * @var RootDummyItem\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
@@ -6430,7 +6588,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php71Dummy",
@@ -6549,7 +6708,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php71DummyExtended",
@@ -6668,7 +6828,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php71DummyExtended2",
@@ -6791,7 +6952,8 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php74Dummy",
@@ -6961,7 +7123,8 @@
                 ],
                 "doc": "/** @var Dummy[]|null  */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php7Dummy",
@@ -7057,7 +7220,8 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php7ParentDummy",
@@ -7082,7 +7246,8 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php80Dummy",
@@ -7343,7 +7508,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php80PromotedDummy",
@@ -7403,7 +7569,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php81Dummy",
@@ -7474,7 +7641,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php82Dummy",
@@ -7558,7 +7726,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpStanPseudoTypesDummy",
@@ -8184,6 +8353,64 @@
                 ],
                 "doc": "/** @var self::STRINGS['A'] */"
             }
+        ],
+        "constants": [
+            [
+                "STRINGS",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "QQ=="
+                            ],
+                            [
+                                "string",
+                                "QQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "Qg=="
+                            ],
+                            [
+                                "string",
+                                "Qg=="
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "INTEGERS",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                1
+                            ]
+                        ],
+                        [
+                            [
+                                "int",
+                                1
+                            ],
+                            [
+                                "int",
+                                2
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         ]
     },
     {
@@ -8232,7 +8459,8 @@
                 ],
                 "doc": "/**\n     * @var unknownpseudo\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
@@ -8671,6 +8899,64 @@
                 ],
                 "doc": "/** @var self::STRINGS['A'] */"
             }
+        ],
+        "constants": [
+            [
+                "STRINGS",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "QQ=="
+                            ],
+                            [
+                                "string",
+                                "QQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "Qg=="
+                            ],
+                            [
+                                "string",
+                                "Qg=="
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "INTEGERS",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                1
+                            ]
+                        ],
+                        [
+                            [
+                                "int",
+                                1
+                            ],
+                            [
+                                "int",
+                                2
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         ]
     },
     {
@@ -8750,7 +9036,8 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\RootDummy\\RootDummyItem",
@@ -8763,7 +9050,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\SnakeCaseDummy",
@@ -8883,7 +9171,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\StringEnumDummy",
@@ -8980,7 +9269,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
@@ -8993,7 +9283,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
@@ -9024,7 +9315,8 @@
                 ],
                 "doc": "/**\n     * @var DummyInAnotherNamespace\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait",
@@ -9209,7 +9501,8 @@
                 ],
                 "doc": "/**\n     * @var DummyUsedInTrait\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsedInTrait",
@@ -9222,7 +9515,8 @@
         "doc": null,
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
@@ -9425,7 +9719,8 @@
                 ],
                 "doc": "/**\n     * @var DummyInAnotherNamespace\n     */"
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\UnderscoreDummy",
@@ -9492,7 +9787,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\VirtualProperties",
@@ -9613,7 +9909,8 @@
                 "default": null,
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     },
     {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\VoidNeverReturnTypeDummy",
@@ -9701,6 +9998,7 @@
                 ],
                 "doc": null
             }
-        ]
+        ],
+        "constants": []
     }
 ]

@@ -133,7 +133,7 @@ $cases = [
     'url user info' => ['@foo:bar%3Dbar', []],
     'url user only' => ['@foo', []],
     'url user info and authorization' => ['@foo:bar', ['header' => ['Host: 127.0.0.1:8058', 'Authorization: Bearer x']]],
-    'refused' => ['http://127.0.0.1:8059/', []],
+    'refused' => ['http://127.0.0.1:8061/', []],
     'unknown host' => ['http://unknown.invalid/', []],
 ];
 

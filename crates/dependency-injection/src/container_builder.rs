@@ -65,6 +65,8 @@ use crate::reference::{Parameter, Reference};
 
 #[path = "container_builder_create.rs"]
 mod create;
+#[path = "container_builder_env.rs"]
+mod env;
 #[path = "container_builder_lazy.rs"]
 mod lazy;
 
@@ -2355,11 +2357,15 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     }
 
     /// The dumped container resolves `%env()%` parameters when they are
-    /// read (`getDynamicParameter()` calls `getEnv()`), so the env
+    /// read (`getDynamicParameter()` calls `getEnv()`, through the
+    /// `container.env_var_processors_locator` processors), so the env
     /// placeholders `compile(false)` keeps are resolved here.
     fn get_parameter(&self, name: &str) -> Result<Value> {
+        let value = lock(self).get_parameter(name)?;
+        for env in env::used_envs(self, &value)? {
+            env::get_env(self, &env)?;
+        }
         let mut builder = lock(self);
-        let value = builder.get_parameter(name)?;
         let escaped = builder.parameter_bag.escape_value(&value);
         let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
         Ok(builder.parameter_bag.unescape_value(&resolved))

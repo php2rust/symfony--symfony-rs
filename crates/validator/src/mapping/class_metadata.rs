@@ -11,6 +11,8 @@
 //!
 //! Upstream: symfony/validator Mapping/ClassMetadata.php Mapping/ClassMetadataInterface.php
 
+use std::sync::Arc;
+
 use php_value::reflection::{ClassInfo, Type};
 use symfony_type_info::class_table;
 
@@ -40,7 +42,7 @@ pub struct ClassMetadata {
     generic: GenericMetadata,
     name: String,
     default_group: String,
-    arena: Vec<MemberMetadata>,
+    arena: Vec<Arc<MemberMetadata>>,
     members: Vec<(String, Vec<MemberId>)>,
     properties: Vec<(String, MemberId)>,
     getters: Vec<(String, MemberId)>,
@@ -107,6 +109,15 @@ impl ClassMetadata {
         &self.arena[id.0]
     }
 
+    /// The member behind an id, shared.
+    pub fn member_ref(&self, id: MemberId) -> Arc<MemberMetadata> {
+        self.arena[id.0].clone()
+    }
+
+    fn member_mut(&mut self, id: MemberId) -> &mut MemberMetadata {
+        Arc::make_mut(&mut self.arena[id.0])
+    }
+
     /// `addConstraint($constraint)`.
     pub fn add_constraint(&mut self, constraint: ConstraintRef) -> Result<&mut Self, Error> {
         check_constraint(&*constraint)?;
@@ -129,8 +140,7 @@ impl ClassMetadata {
                     continue;
                 }
                 if can_cascade(property.ty.as_ref()) {
-                    let valid: ConstraintRef =
-                        std::sync::Arc::new(Valid::new(Common::default(), None));
+                    let valid: ConstraintRef = Arc::new(Valid::new(Common::default(), None));
                     self.add_property_constraint(&property.name, valid)?;
                 }
             }
@@ -166,7 +176,7 @@ impl ClassMetadata {
     }
 
     fn push_member(&mut self, member: MemberMetadata) -> MemberId {
-        self.arena.push(member);
+        self.arena.push(Arc::new(member));
         MemberId(self.arena.len() - 1)
     }
 
@@ -195,7 +205,7 @@ impl ClassMetadata {
             id
         };
         constraint.add_implicit_group_name(&self.default_group);
-        self.arena[id.0].add_constraint(constraint)?;
+        self.member_mut(id).add_constraint(constraint)?;
         Ok(self)
     }
 
@@ -246,7 +256,7 @@ impl ClassMetadata {
             id
         };
         constraint.add_implicit_group_name(&self.default_group);
-        self.arena[id.0].add_constraint(constraint)?;
+        self.member_mut(id).add_constraint(constraint)?;
         Ok(self)
     }
 
@@ -357,7 +367,15 @@ impl ClassMetadata {
     pub fn get_property_metadata(&self, property: &str) -> Vec<&MemberMetadata> {
         self.get_property_metadata_ids(property)
             .into_iter()
-            .map(|id| &self.arena[id.0])
+            .map(|id| &*self.arena[id.0])
+            .collect()
+    }
+
+    /// `getPropertyMetadata($property)`, shared.
+    pub fn get_property_metadata_refs(&self, property: &str) -> Vec<Arc<MemberMetadata>> {
+        self.get_property_metadata_ids(property)
+            .into_iter()
+            .map(|id| self.arena[id.0].clone())
             .collect()
     }
 
@@ -525,23 +543,30 @@ impl MetadataInterface for ClassMetadata {
 /// A [`ClassMetadata`] that its holders share, as PHP shares the object:
 /// what one holder adds, the others see.
 #[derive(Debug)]
-pub struct SharedClassMetadata(std::sync::RwLock<ClassMetadata>);
+pub struct SharedClassMetadata {
+    /// The class name, which does not change after construction.
+    name: String,
+    metadata: std::sync::RwLock<ClassMetadata>,
+}
 
 impl SharedClassMetadata {
     pub fn new(metadata: ClassMetadata) -> std::sync::Arc<Self> {
-        std::sync::Arc::new(Self(std::sync::RwLock::new(metadata)))
+        std::sync::Arc::new(Self {
+            name: metadata.name.clone(),
+            metadata: std::sync::RwLock::new(metadata),
+        })
     }
 
     /// Reads the metadata.
     pub fn read(&self) -> std::sync::RwLockReadGuard<'_, ClassMetadata> {
-        self.0
+        self.metadata
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Changes the metadata.
     pub fn write(&self) -> std::sync::RwLockWriteGuard<'_, ClassMetadata> {
-        self.0
+        self.metadata
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -562,5 +587,9 @@ impl MetadataInterface for SharedClassMetadata {
 
     fn find_constraints(&self, group: &str) -> Vec<ConstraintRef> {
         self.read().find_constraints(group)
+    }
+
+    fn class_name(&self) -> Option<&str> {
+        Some(&self.name)
     }
 }

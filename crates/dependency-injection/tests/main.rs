@@ -30,6 +30,7 @@ mod auto_alias_service_pass_test;
 mod autowire_pass_test;
 mod autowire_required_methods_pass_test;
 mod autowire_required_properties_pass_test;
+mod booted_builder_env;
 mod check_alias_validity_pass_test;
 mod check_arguments_validity_pass_test;
 mod check_circular_references_pass_test;

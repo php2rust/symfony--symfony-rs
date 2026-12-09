@@ -1334,6 +1334,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "phpstan-phpdoc-parser"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?rev=fb9f7bda39ac600d987156f3f6b71d7f68e8413d#fb9f7bda39ac600d987156f3f6b71d7f68e8413d"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2020,6 +2029,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
+ "sha2",
  "symfony-cache",
  "symfony-config",
  "symfony-console-dependency-injection",
@@ -2028,9 +2038,11 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-filesystem",
  "symfony-finder",
+ "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+ "symfony-string",
 ]
 
 [[package]]
@@ -2049,6 +2061,8 @@ dependencies = [
  "sha1",
  "sha2",
  "socket2",
+ "symfony-dependency-injection",
+ "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-mime",
 ]
@@ -2173,6 +2187,7 @@ name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "phpstan-phpdoc-parser",
  "psr-cache",
  "serde_json",
  "symfony-cache",
@@ -2284,6 +2299,8 @@ name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "phpstan-phpdoc-parser",
+ "serde_json",
 ]
 
 [[package]]
@@ -2293,6 +2310,7 @@ dependencies = [
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
+ "symfony-string",
  "symfony-translation-contracts",
  "symfony-type-info",
 ]
