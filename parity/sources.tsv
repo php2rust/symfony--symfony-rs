@@ -1096,6 +1096,7 @@ crates/http-client/src/native_http_client.rs	symfony/http-client	NativeHttpClien
 crates/http-client/src/response/json_mock_response.rs	symfony/http-client	Response/JsonMockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/mock_response.rs	symfony/http-client	Response/MockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/native_response.rs	symfony/http-client	Response/NativeResponse.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/response/stream_wrapper.rs	symfony/http-client	Response/StreamWrapper.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/TransportResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/CommonResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/scoping_http_client.rs	symfony/http-client	ScopingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a

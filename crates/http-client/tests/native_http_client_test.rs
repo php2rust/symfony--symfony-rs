@@ -575,3 +575,51 @@ fn testPostToGetRedirect() {
         own::testPostToGetRedirect::<Native>(status);
     }
 }
+
+#[test]
+fn testToStream() {
+    let _guard = set_up();
+    own::testToStream::<Native>();
+}
+
+#[test]
+fn testStreamCopyToStream() {
+    let _guard = set_up();
+    own::testStreamCopyToStream::<Native>();
+}
+
+#[test]
+fn testToStream404() {
+    let _guard = set_up();
+    own::testToStream404::<Native>();
+}
+
+#[test]
+fn testNonBlockingStream() {
+    let _guard = set_up();
+    own::testNonBlockingStream::<Native>();
+}
+
+#[test]
+fn testSeekAsyncStream() {
+    let _guard = set_up();
+    own::testSeekAsyncStream::<Native>();
+}
+
+#[test]
+fn testResponseStreamRewind() {
+    let _guard = set_up();
+    own::testResponseStreamRewind::<Native>();
+}
+
+#[test]
+fn testStreamWrapperStreamRewind() {
+    let _guard = set_up();
+    own::testStreamWrapperStreamRewind::<Native>();
+}
+
+#[test]
+fn testStreamWrapperWithClientStreamRewind() {
+    let _guard = set_up();
+    own::testStreamWrapperWithClientStreamRewind::<Native>();
+}

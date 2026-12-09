@@ -29,6 +29,7 @@ use crate::internal::native_client_state::NativeClientState;
 use crate::native_http_client::{
     OnProgress, Progress, RedirectResolver, Resolver, implode_url, notification, url_host,
 };
+use crate::response::stream_wrapper::ResponseResource;
 use crate::response::transport::{
     self, Core, Group, Inflate, TransportResponse, TransportStream, now,
 };
@@ -770,6 +771,10 @@ impl ResponseInterface for NativeResponse {
 
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
+    }
+
+    fn to_stream(self: Arc<Self>, throw: bool) -> Option<Result<ResponseResource>> {
+        Some(transport::to_stream(&self, throw))
     }
 }
 
