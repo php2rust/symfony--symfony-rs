@@ -82,4 +82,47 @@ pub trait ContainerInterface: Send + Sync {
 
     /// `setParameter($name, $value)`.
     fn set_parameter(&self, name: &str, value: Value) -> Result<()>;
+
+    /// The container as a `Container` (a dumped container, or a compiled
+    /// `ContainerBuilder`): what a subclass of `Container` reaches in it.
+    /// `None` for any other implementation.
+    fn as_container(&self) -> Option<&dyn ContainerProtected> {
+        None
+    }
+}
+
+/// What `Container`'s protected members give a subclass that reaches
+/// into another instance (`FrameworkBundle`'s `TestContainer`):
+/// `$privates`, `$factories`, and the `Container` methods beyond
+/// `ContainerInterface`.
+pub trait ContainerProtected: ContainerInterface {
+    /// The container as a PHP object value (`$this`).
+    fn to_value(&self) -> Value;
+
+    /// `isset($this->privates[$id])`.
+    fn has_private(&self, id: &str) -> bool;
+
+    /// `$this->privates[$id] = $service`: `None` is `null`, which
+    /// `isset()` and the `??` lookups skip.
+    fn set_private(&self, id: &str, service: Option<Value>);
+
+    /// `$this->factories[$id] = $this->factories['service_container'][$id]
+    /// = $factory`: `$factory` is called with `($this, $id,
+    /// $invalidBehavior)` where the container would create the service.
+    fn set_factory(&self, id: &str, factory: Value);
+
+    /// `reset()`.
+    fn reset(&self);
+
+    /// `compile()`.
+    fn compile(&self) -> Result<()>;
+
+    /// `isCompiled()`.
+    fn is_compiled(&self) -> bool;
+
+    /// `getServiceIds()`.
+    fn get_service_ids(&self) -> Vec<String>;
+
+    /// `array_keys(getRemovedIds())`.
+    fn get_removed_ids(&self) -> Vec<String>;
 }
