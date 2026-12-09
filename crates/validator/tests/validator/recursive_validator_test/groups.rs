@@ -1,4 +1,4 @@
-//! RecursiveValidatorTest: validateProperty(), validatePropertyValue(),
+//! `RecursiveValidatorTest`: `validateProperty()`, `validatePropertyValue()`,
 //! groups, group sequences and group providers.
 //!
 //! Upstream: symfony/validator Tests/Validator/RecursiveValidatorTest.php
@@ -21,7 +21,7 @@ use super::{
 use crate::class_def::{ClassDef, fixture, group_sequence_provider_entity};
 use crate::common::{TestResult, shared};
 
-/// The callbacks of testValidateProperty() and testValidatePropertyValue()
+/// The callbacks of `testValidateProperty()` and `testValidatePropertyValue()`
 /// on `firstName` and `lastName`.
 fn add_first_and_last_name_callbacks(
     test: &super::Test,
@@ -179,8 +179,8 @@ fn testValidateDifferentObjectsSeparately() -> TestResult {
     Ok(())
 }
 
-/// The two callbacks of testValidateSingleGroup() and
-/// testValidateMultipleGroups().
+/// The two callbacks of `testValidateSingleGroup()` and
+/// `testValidateMultipleGroups()`.
 fn add_group_1_and_2_callbacks(test: &super::Test) -> TestResult {
     test.metadata()
         .add_constraint(callback_in(adds("Message"), &["Group 1"]))?;

@@ -33,6 +33,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
 | `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
+| `RecursiveValidator`, `RecursiveContextualValidator`: values, objects, arrays and traversables; property and getter nodes; `Valid` cascading with groups; `Traverse` and `Cascade`; group sequences (also from a class, a provider or a group provider service); `validateProperty()`, `validatePropertyValue()` (with the existence check); `inContext()`, `atPath()`, object initializers; `normalizeGroups()` (`Groups::from_value`) | `Validator/*.php`, `ObjectInitializerInterface.php` | RecursiveValidatorTest (75 of 87, 2 n/a) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
 
@@ -56,6 +57,11 @@ Known differences:
   is pending).
 - The factory shares each class's metadata (`SharedClassMetadata`), as PHP
   shares the object.
+- The validator's `$groups` argument is typed (`Option<Groups>`); a PHP
+  value goes through `Groups::from_value()`, which throws as
+  `normalizeGroups()` does.
+- php-value has no static properties, so the RecursiveValidatorTest
+  cases that set `CascadingEntity::$staticChild` are pending.
 - Not yet ported: the metadata cache and serialization, the attribute,
-  YAML and XML loaders, the recursive validator, the builder, and the
-  other constraints (see the parity manifest).
+  YAML and XML loaders, the builder, `TraceableValidator`, and the other
+  constraints (see the parity manifest).

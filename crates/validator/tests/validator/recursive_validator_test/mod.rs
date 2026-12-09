@@ -1,4 +1,4 @@
-//! Port of RecursiveValidatorTest.php (and the fixture
+//! Port of `RecursiveValidatorTest`.php (and the fixture
 //! FakeMetadataFactory.php).
 //!
 //! Upstream: symfony/validator Tests/Validator/RecursiveValidatorTest.php Tests/Fixtures/FakeMetadataFactory.php
@@ -10,7 +10,9 @@ use php_value::object::ArrayIterator;
 use php_value::reflection::engine;
 use php_value::{Object, PhpArray, Value};
 use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
+use symfony_validator::constraint_validator_factory::{
+    ConstraintValidatorFactory, ConstraintValidatorRef,
+};
 use symfony_validator::constraint_violation_list::ConstraintViolationList;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::callback::{Callback, CallbackTarget};
@@ -30,11 +32,14 @@ use symfony_validator::validator::{Constraints, ValidatorInterface};
 use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
 use symfony_validator::{ConstraintRef, Error};
 
+mod context;
 mod groups;
 mod nodes;
+mod rest;
 
 use crate::class_def::{declare_fixtures, entity, fixture, reference};
 use crate::common::shared;
+use crate::fixtures::{FailingConstraint, FailingConstraintValidator};
 
 fn entity_class() -> String {
     fixture("NestedAttribute\\Entity")
@@ -58,20 +63,6 @@ impl FakeMetadataFactory {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .insert(class, metadata.clone());
-    }
-
-    /// `addMetadataForValue($value, $metadata)`.
-    pub fn add_metadata_for_value(&self, value: &Value, metadata: MetadataRef) {
-        let key = match value {
-            Value::Object(object) => object_id(object).to_string(),
-            other => other
-                .to_php_string()
-                .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
-        };
-        self.metadatas
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(key, metadata);
     }
 
     fn lookup(&self, value: &Value) -> Option<Result<MetadataRef, String>> {
@@ -135,7 +126,16 @@ pub fn create_validator(
         translator,
         TranslationDomain::Default,
     ));
-    let validator_factory = Arc::new(ConstraintValidatorFactory::default());
+    let validator_factory = Arc::new(ConstraintValidatorFactory::new([
+        (
+            format!("{}Validator", FailingConstraint::CLASS),
+            Arc::new(FailingConstraintValidator) as ConstraintValidatorRef,
+        ),
+        (
+            format!("{}Validator", rest::TestConstraintHashesDoNotCollide::CLASS),
+            Arc::new(rest::TestConstraintHashesDoNotCollideValidator) as ConstraintValidatorRef,
+        ),
+    ]));
     RecursiveValidator::new(
         context_factory,
         metadata_factory,
@@ -299,6 +299,10 @@ pub fn int_keyed(key: i64, value: Value) -> Value {
 }
 
 /// `$groups`: one group.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the validator's `$groups` argument is nullable"
+)]
 pub fn group(name: &str) -> Option<Groups> {
     Some(Groups::from(name))
 }
@@ -441,8 +445,10 @@ pub fn property_metadata(
 
 /// `getConstraintMethods()`: `addPropertyConstraint` and
 /// `addGetterConstraint`.
-pub fn constraint_methods() -> [fn(&mut ClassMetadata, &str, ConstraintRef) -> Result<(), Error>; 2]
-{
+/// `addPropertyConstraint` or `addGetterConstraint`.
+pub type ConstraintMethod = fn(&mut ClassMetadata, &str, ConstraintRef) -> Result<(), Error>;
+
+pub fn constraint_methods() -> [ConstraintMethod; 2] {
     [
         |metadata, property, constraint| {
             metadata
@@ -455,9 +461,4 @@ pub fn constraint_methods() -> [fn(&mut ClassMetadata, &str, ConstraintRef) -> R
                 .map(drop)
         },
     ]
-}
-
-/// The object inside a value.
-pub fn object(value: &Value) -> Option<Object> {
-    value.as_object().cloned()
 }

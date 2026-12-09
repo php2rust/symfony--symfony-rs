@@ -318,7 +318,7 @@ impl<'a> RecursiveContextualValidator<'a> {
         metadata: &Arc<SharedClassMetadata>,
         property_path: &str,
         groups: Vec<Group>,
-        cascaded_groups: Option<Vec<Group>>,
+        cascaded_groups: Option<&[Group]>,
         traversal_strategy: TraversalStrategy,
     ) -> Result<(), Error> {
         let metadata_ref: MetadataRef = metadata.clone();
@@ -468,7 +468,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                     &member,
                     &property_path::append(property_path, &property_name),
                     remaining.clone(),
-                    cascaded_groups.clone(),
+                    cascaded_groups.map(<[Group]>::to_vec),
                     TraversalStrategy::IMPLICIT,
                 )?;
             }
@@ -660,7 +660,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                         &class_metadata,
                         property_path,
                         groups,
-                        cascaded_groups.clone(),
+                        cascaded_groups.as_deref(),
                         traversal_strategy,
                     )?;
                 }

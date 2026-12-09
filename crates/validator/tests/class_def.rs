@@ -476,3 +476,12 @@ pub fn group_sequence_provider_entity() -> ClassDef {
         })
         .body("getGroupSequence", getter("sequence"))
 }
+
+/// `Fixtures/EntityWithGroupedConstraintOnMethods.php`.
+pub fn entity_with_grouped_constraint_on_methods() -> ClassDef {
+    ClassDef::of(&fixture("EntityWithGroupedConstraintOnMethods"))
+        .body("isValidInFoo", |_, _| Ok(Value::Bool(false)))
+        .body("getBar", |_, _| {
+            Err(Thrown::new("Exception", "Should not be called", 0))
+        })
+}

@@ -1,4 +1,4 @@
-//! RecursiveValidatorTest: values, class, property and getter nodes,
+//! `RecursiveValidatorTest`: values, class, property and getter nodes,
 //! arrays, traversables and references.
 //!
 //! Upstream: symfony/validator Tests/Validator/RecursiveValidatorTest.php

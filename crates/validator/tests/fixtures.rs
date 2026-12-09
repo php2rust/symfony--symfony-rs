@@ -1,6 +1,6 @@
 //! Upstream's test fixtures as Rust constraints and objects.
 //!
-//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php
+//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php
 
 use php_value::{PhpArray, Value};
 use symfony_validator::ConstraintRef;
@@ -204,5 +204,58 @@ impl symfony_validator::Constraint for NestedComposite {
 
     fn clone_constraint(&self) -> ConstraintRef {
         std::sync::Arc::new(self.clone())
+    }
+}
+
+/// `FailingConstraint`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FailingConstraint {
+    pub base: ConstraintBase,
+    pub message: String,
+}
+
+impl Default for FailingConstraint {
+    fn default() -> Self {
+        Self {
+            base: ConstraintBase::new(None, Value::Null),
+            message: "Failed".to_owned(),
+        }
+    }
+}
+
+impl FailingConstraint {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraint";
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties.insert("message", Value::string(self.message.as_str()));
+        properties
+    }
+}
+
+symfony_validator::constraint!(FailingConstraint {
+    fn get_targets(&self) -> Targets {
+        Targets::List(vec![Target::Property, Target::Class])
+    }
+});
+
+/// `FailingConstraintValidator`.
+pub struct FailingConstraintValidator;
+
+impl symfony_validator::constraint_validator::ConstraintValidatorInterface
+    for FailingConstraintValidator
+{
+    fn validate(
+        &self,
+        _value: &Value,
+        constraint: &dyn symfony_validator::constraint::Constraint,
+        context: &mut symfony_validator::context::execution_context::ExecutionContext,
+    ) -> Result<(), symfony_validator::Error> {
+        let message = constraint
+            .downcast_ref::<FailingConstraint>()
+            .map_or_else(String::new, |c| c.message.clone());
+        context.add_violation(message.as_str(), PhpArray::new())
     }
 }
