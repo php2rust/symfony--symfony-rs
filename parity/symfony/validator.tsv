@@ -2,35 +2,35 @@
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithClassArgument	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithInvalidClassArgument	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithPathArgument	pending	
-Tests/ConstraintTest.php	ConstraintTest::testAddDefaultGroupAddsGroup	pending	
+Tests/ConstraintTest.php	ConstraintTest::testAddDefaultGroupAddsGroup	ported	crates/validator/tests/constraint_test.rs::testAddDefaultGroupAddsGroup
 Tests/ConstraintTest.php	ConstraintTest::testChildConstraintCanSatisfyRequiredOptionsOfParent	pending	
-Tests/ConstraintTest.php	ConstraintTest::testGetErrorNameForUnknownCode	pending	
-Tests/ConstraintTest.php	ConstraintTest::testGetTargetsCanBeArray	pending	
-Tests/ConstraintTest.php	ConstraintTest::testGetTargetsCanBeString	pending	
+Tests/ConstraintTest.php	ConstraintTest::testGetErrorNameForUnknownCode	ported	crates/validator/tests/constraint_test.rs::testGetErrorNameForUnknownCode
+Tests/ConstraintTest.php	ConstraintTest::testGetTargetsCanBeArray	ported	crates/validator/tests/constraint_test.rs::testGetTargetsCanBeArray
+Tests/ConstraintTest.php	ConstraintTest::testGetTargetsCanBeString	ported	crates/validator/tests/constraint_test.rs::testGetTargetsCanBeString
 Tests/ConstraintTest.php	ConstraintTest::testSerialize	pending	
 Tests/ConstraintTest.php	ConstraintTest::testSerializeInitializesGroupsOptionToDefault	pending	
 Tests/ConstraintTest.php	ConstraintTest::testSerializeKeepsCustomGroups	pending	
 Tests/ConstraintValidatorFactoryTest.php	ConstraintValidatorFactoryTest::testGetInstance	pending	
 Tests/ConstraintValidatorFactoryTest.php	ConstraintValidatorFactoryTest::testPredefinedGetInstance	pending	
 Tests/ConstraintValidatorTest.php	ConstraintValidatorTest::testFormatValue	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testAdd	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testAddAll	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testArrayAccess	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testCreateFromMessage	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testFindByCodes	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testInit	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testInitWithViolations	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testIterator	pending	
-Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testToString	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageCanBeStringableObject	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageCannotBeArray	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageObjectMustBeStringable	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testRetrievedMessageTemplateIsAStringEvenIfNotSet	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testRetrievedPropertyPathIsAStringEvenIfNotSet	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesArrayRoots	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesArrays	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesCodes	pending	
-Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringOmitsEmptyCodes	pending	
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testAdd	ported	crates/validator/tests/constraint_violation_list_test.rs::testAdd
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testAddAll	ported	crates/validator/tests/constraint_violation_list_test.rs::testAddAll
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testArrayAccess	ported	crates/validator/tests/constraint_violation_list_test.rs::testArrayAccess
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testCreateFromMessage	ported	crates/validator/tests/constraint_violation_list_test.rs::testCreateFromMessage
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testFindByCodes	ported	crates/validator/tests/constraint_violation_list_test.rs::testFindByCodes
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testInit	ported	crates/validator/tests/constraint_violation_list_test.rs::testInit
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testInitWithViolations	ported	crates/validator/tests/constraint_violation_list_test.rs::testInitWithViolations
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testIterator	ported	crates/validator/tests/constraint_violation_list_test.rs::testIterator
+Tests/ConstraintViolationListTest.php	ConstraintViolationListTest::testToString	ported	crates/validator/tests/constraint_violation_list_test.rs::testToString
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageCanBeStringableObject	ported	crates/validator/tests/constraint_violation_test.rs::testMessageCanBeStringableObject
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageCannotBeArray	ported	crates/validator/tests/constraint_violation_test.rs::testMessageCannotBeArray
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testMessageObjectMustBeStringable	ported	crates/validator/tests/constraint_violation_test.rs::testMessageObjectMustBeStringable
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testRetrievedMessageTemplateIsAStringEvenIfNotSet	ported	crates/validator/tests/constraint_violation_test.rs::testRetrievedMessageTemplateIsAStringEvenIfNotSet
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testRetrievedPropertyPathIsAStringEvenIfNotSet	ported	crates/validator/tests/constraint_violation_test.rs::testRetrievedPropertyPathIsAStringEvenIfNotSet
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesArrayRoots	ported	crates/validator/tests/constraint_violation_test.rs::testToStringHandlesArrayRoots
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesArrays	ported	crates/validator/tests/constraint_violation_test.rs::testToStringHandlesArrays
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringHandlesCodes	ported	crates/validator/tests/constraint_violation_test.rs::testToStringHandlesCodes
+Tests/ConstraintViolationTest.php	ConstraintViolationTest::testToStringOmitsEmptyCodes	ported	crates/validator/tests/constraint_violation_test.rs::testToStringOmitsEmptyCodes
 Tests/Constraints/AllTest.php	AllTest::testMissingConstraints	pending	
 Tests/Constraints/AllTest.php	AllTest::testMissingConstraintsDoctrineStyle	pending	
 Tests/Constraints/AllTest.php	AllTest::testRejectNonConstraints	pending	
@@ -72,9 +72,9 @@ Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testValidBics	pending
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testValidBicsWithNormalizerToUpper	pending	
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testValidComparisonToPropertyPath	pending	
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testValidComparisonToValue	pending	
-Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testBlankIsValid	pending	
-Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testInvalidValues	pending	
-Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testNullIsValid	pending	
+Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testBlankIsValid	ported	crates/validator/tests/constraints/blank_validator_test.rs::testBlankIsValid
+Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/blank_validator_test.rs::testInvalidValues
+Tests/Constraints/BlankValidatorTest.php	BlankValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/blank_validator_test.rs::testNullIsValid
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testArrayCallable	pending	
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testArrayCallableExplicitName	pending	
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testArrayCallableNullObject	pending	
@@ -604,15 +604,15 @@ Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testValidIpsV4WithWhitesp
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testValidIpsV6	pending	
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testValidPrivateIpsV4	pending	
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testValidReservedIpsV4	pending	
-Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testFalseIsValid	pending	
-Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testNullIsValid	pending	
-Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testTrueIsInvalid	pending	
-Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testInvalidValues	pending	
-Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testInvalidValuesNamed	pending	
-Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testNullIsValid	pending	
-Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testFalseIsInvalid	pending	
-Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testNullIsValid	pending	
-Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testTrueIsValid	pending	
+Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testFalseIsValid	ported	crates/validator/tests/constraints/is_false_validator_test.rs::testFalseIsValid
+Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/is_false_validator_test.rs::testNullIsValid
+Tests/Constraints/IsFalseValidatorTest.php	IsFalseValidatorTest::testTrueIsInvalid	ported	crates/validator/tests/constraints/is_false_validator_test.rs::testTrueIsInvalid
+Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/is_null_validator_test.rs::testInvalidValues
+Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testInvalidValuesNamed	ported	crates/validator/tests/constraints/is_null_validator_test.rs::testInvalidValuesNamed
+Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/is_null_validator_test.rs::testNullIsValid
+Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testFalseIsInvalid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testFalseIsInvalid
+Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testNullIsValid
+Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testTrueIsValid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testTrueIsValid
 Tests/Constraints/IsbnTest.php	IsbnTest::testAttributes	pending	
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testEmptyStringIsValid	pending	
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testExpectsStringCompatibleType	pending	
@@ -778,14 +778,14 @@ Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharacters
 Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharactersValidatorTest::testValidatorFiltersEmptyDefaultLocales	pending	
 Tests/Constraints/NotBlankTest.php	NotBlankTest::testAttributes	pending	
 Tests/Constraints/NotBlankTest.php	NotBlankTest::testNormalizerCanBeSet	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullFalse	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullTrue	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testBlankIsInvalid	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testEmptyArrayIsInvalid	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testFalseIsInvalid	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testNormalizedStringIsInvalid	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testNullIsInvalid	pending	
-Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testValidValues	pending	
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullFalse	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testAllowNullFalse
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullTrue	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testAllowNullTrue
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testBlankIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testBlankIsInvalid
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testEmptyArrayIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testEmptyArrayIsInvalid
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testFalseIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testFalseIsInvalid
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testNormalizedStringIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testNormalizedStringIsInvalid
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testNullIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testNullIsInvalid
+Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testValidValues	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testValidValues
 Tests/Constraints/NotCompromisedPasswordTest.php	NotCompromisedPasswordTest::testAttributes	pending	
 Tests/Constraints/NotCompromisedPasswordTest.php	NotCompromisedPasswordTest::testDefaultValues	pending	
 Tests/Constraints/NotCompromisedPasswordValidatorTest.php	NotCompromisedPasswordValidatorTest::testApiError	pending	
@@ -828,8 +828,8 @@ Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::t
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testThrowsOnInvalidStringDates	pending	
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testValidComparisonToPropertyPath	pending	
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testValidComparisonToValue	pending	
-Tests/Constraints/NotNullValidatorTest.php	NotNullValidatorTest::testNullIsInvalid	pending	
-Tests/Constraints/NotNullValidatorTest.php	NotNullValidatorTest::testValidValues	pending	
+Tests/Constraints/NotNullValidatorTest.php	NotNullValidatorTest::testNullIsInvalid	ported	crates/validator/tests/constraints/not_null_validator_test.rs::testNullIsInvalid
+Tests/Constraints/NotNullValidatorTest.php	NotNullValidatorTest::testValidValues	ported	crates/validator/tests/constraints/not_null_validator_test.rs::testValidValues
 Tests/Constraints/PasswordStrengthTest.php	PasswordStrengthTest::testConstructor	pending	
 Tests/Constraints/PasswordStrengthTest.php	PasswordStrengthTest::testConstructorWithParameters	pending	
 Tests/Constraints/PasswordStrengthTest.php	PasswordStrengthTest::testInvalidScoreOfFive	pending	
@@ -1282,7 +1282,7 @@ Tests/Test/CompoundConstraintTestCaseTest.php	CompoundConstraintTestCaseTest::te
 Tests/Test/CompoundConstraintTestCaseTest.php	CompoundConstraintTestCaseTest::testNoAssertRaisedButExpected	pending	
 Tests/Test/ConstraintValidatorTestCaseTest.php	ConstraintValidatorTestCaseTest::testAssertingContextualValidatorRemainingExpectationsThrow	pending	
 Tests/Test/ConstraintValidatorTestCaseTest.php	ConstraintValidatorTestCaseTest::testSetGroupAllowsNull	pending	
-Tests/Util/PropertyPathTest.php	PropertyPathTest::testAppend	pending	
+Tests/Util/PropertyPathTest.php	PropertyPathTest::testAppend	ported	crates/validator/tests/util/property_path_test.rs::testAppend
 Tests/ValidationTest.php	ValidationTest::testCreateCallableInvalid	pending	
 Tests/ValidationTest.php	ValidationTest::testCreateCallableValid	pending	
 Tests/ValidationTest.php	ValidationTest::testCreateIsValidCallableInvalid	pending	
@@ -1392,9 +1392,9 @@ Tests/ValidatorBuilderTest.php	ValidatorBuilderTest::testSetConstraintValidatorF
 Tests/ValidatorBuilderTest.php	ValidatorBuilderTest::testSetMappingCache	pending	
 Tests/ValidatorBuilderTest.php	ValidatorBuilderTest::testSetTranslationDomain	pending	
 Tests/ValidatorBuilderTest.php	ValidatorBuilderTest::testSetTranslator	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAddViolation	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAppendMultiplePropertyPaths	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAppendPropertyPath	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testCauseCanBeSet	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testCodeCanBeSet	pending	
-Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testTranslationDomainFalse	pending	
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAddViolation	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testAddViolation
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAppendMultiplePropertyPaths	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testAppendMultiplePropertyPaths
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testAppendPropertyPath	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testAppendPropertyPath
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testCauseCanBeSet	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testCauseCanBeSet
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testCodeCanBeSet	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testCodeCanBeSet
+Tests/Violation/ConstraintViolationBuilderTest.php	ConstraintViolationBuilderTest::testTranslationDomainFalse	ported	crates/validator/tests/violation/constraint_violation_builder_test.rs::testTranslationDomainFalse

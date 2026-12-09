@@ -1,0 +1,46 @@
+# Symfony Validator
+
+Private workspace crate: a port of `symfony/validator` v8.1.9 (`020b0f92`),
+as installed by symfony/demo. This first step holds the core: constraints,
+violations, the execution context, the violation builder, the validator
+interfaces and the test case that constraint tests use, with the simplest
+constraints. MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+```rust
+use std::sync::Arc;
+
+use php_value::Value;
+use symfony_validator::constraints::not_null::{NotNull, NotNullValidator};
+use symfony_validator::test::ConstraintValidatorTestCase;
+
+let mut test = ConstraintValidatorTestCase::new(|| Arc::new(NotNullValidator));
+test.validate(&Value::Null, &NotNull::default_constraint()).unwrap();
+assert_eq!(test.context.get_violations().count(), 1);
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `Constraint`: lazy `groups` (`['Default']` on first read), `payload`, `addImplicitGroupName()`, `validatedBy()`, `getTargets()`, `getErrorName()` | `Constraint.php` | ConstraintTest (4 of 8) |
+| `ConstraintViolation`: getters, `__toString()`, a string or `\Stringable` message | `ConstraintViolation.php`, `ConstraintViolationInterface.php` | ConstraintViolationTest (9) |
+| `ConstraintViolationList`: PHP array offsets, `addAll()`, `findByCodes()`, `createFromMessage()`, `__toString()` | `ConstraintViolationList.php`, `ConstraintViolationListInterface.php` | ConstraintViolationListTest (9) |
+| `ConstraintViolationBuilder`: paths, parameters, plural, code, cause, translation domain or none | `Violation/*.php` | ConstraintViolationBuilderTest (6) |
+| `ExecutionContext` and its factory: the node, groups, constraint, the validated-objects caches, object cache keys | `Context/*.php` | the constraint validator tests below |
+| `ConstraintValidator`'s `formatValue()`, `formatValues()`, `formatTypeOf()` (without `PRETTY_DATE`) | `ConstraintValidator.php` | the constraint validator tests below |
+| `ConstraintValidatorFactory`: validators by `validatedBy()`, cached | `ConstraintValidatorFactory.php` | used by the test case |
+| `ConstraintValidatorTestCase`, `ConstraintViolationAssertion`, `AssertingContextualValidator` | `Test/ConstraintValidatorTestCase.php` | used by the tests below |
+| `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid` | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (9), IsTrueValidatorTest (3), IsFalseValidatorTest (3) |
+| `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
+| The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
+
+Known differences:
+
+- Constraints are Rust structs (implementing `Constraint` and
+  `PhpObject`) built from an options struct with upstream's named
+  arguments; the `$options` array that upstream refuses cannot be passed.
+- A validator gets the context with each call (`validateInContext()`);
+  `initialize()` is gone (deprecated upstream).
+- The test case does not set the default locale and time zone yet; no
+  ported test depends on them.
+- Not yet ported: metadata and its loaders, the recursive validator, the
+  builder, and the other constraints (see the parity manifest).
