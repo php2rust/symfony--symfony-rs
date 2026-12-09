@@ -5,11 +5,11 @@ Private workspace crate: a port of `symfony/type-info` v8.1.10
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
-This part holds the type model, its factory, `TypeContext`, its
-factory (namespace and `use` statements; not yet `@template` and type
-aliases) and the reflection type resolvers. The PHPDoc string resolver
-needs a port of `phpstan/phpdoc-parser`, so it is not here yet; its tests
-and the tests that use it (44) are pending.
+This crate holds the type model, its factory, `TypeContext` and its
+factory (namespace, `use` statements, `@template` and type aliases), the
+reflection type resolvers and the PHPDoc resolvers. PHPDoc strings are
+parsed with `phpstan-phpdoc-parser`, php2rust's port of
+phpstan/phpdoc-parser.
 
 ```rust
 use symfony_type_info::{Type, TypeIdentifier};
@@ -25,7 +25,9 @@ assert!(ty.is_identified_by(&[TypeIdentifier::Array.into()]));
 | `TypeIdentifier`: the cases, `values()`, `from()` with PHP's `ValueError` text, `isStandalone()`, `isScalar()`, `isBool()` | `TypeIdentifier.php` | TypeFactoryTest, every type test |
 | The types: builtin, object, enum, backed enum, object shape, generic, collection (lists), array shape (sealed or with extra keys), template, union, nullable, intersection. Their constructors' checks and messages, `__toString()`, `isIdentifiedBy()` (class names through `is_a()`), `isNullable()`, `accepts()` and `traverse()` | `Type.php`, `Type/*.php` | ArrayShapeTypeTest, BackedEnumTypeTest, BuiltinTypeTest, CollectionTypeTest, EnumTypeTest, GenericTypeTest, IntersectionTypeTest, NullableTypeTest, ObjectShapeTypeTest, ObjectTypeTest, TemplateTypeTest, UnionTypeTest, TypeTest (81) |
 | The factory: every helper of `TypeFactoryTrait`, unions flattened and made nullable, `mergeCollectionValueTypes()`, `fromValue()` for scalars, callables, resources, objects, enums, arrays, `Traversable` and `ArrayAccess` objects | `TypeFactoryTrait.php`, `Type/CollectionType.php` | TypeFactoryTest (17, 21 `fromValue()` rows) |
-| `TypeContext`: `normalize()`, declaring, called and parent class; `TypeContextFactory::createFromClassName()` and `createFromReflection()` with the namespace and the `use` statements of the class file and of its traits (LF and CRLF), cached per class | `TypeContext/*.php` | TypeContextTest (6), TypeContextFactoryTest (5) |
+| `TypeContext`: `normalize()`, declaring, called and parent class; `TypeContextFactory::createFromClassName()` and `createFromReflection()` with the namespace and the `use` statements of the class file and of its traits (LF and CRLF), cached per class; `@template` (also of the parent class and of functions), `@phpstan-type`/`@psalm-type` aliases, imported aliases and extra aliases, with upstream's errors for unknown, recursive and cyclic aliases | `TypeContext/*.php` | TypeContextTest (6), TypeContextFactoryTest (16) |
+| `StringTypeResolver`: PHPDoc type strings (and `Stringable` values) to types: keywords, classes through the context, `self`/`static`/`parent`, generics, `array`/`list`/`iterable` forms, shapes, `key-of`/`value-of`, constants and wildcards (class constants from the class table), templates, aliases and extra aliases; upstream's messages and the wrapped `DomainException` of an unsupported string | `TypeResolver/StringTypeResolver.php` | StringTypeResolverTest (29, 1 n/a: there is no autoloader) |
+| `PhpDocAwareReflectionTypeResolver`: `@var`, `@param` (also for promoted properties) and `@return` read from the doc comments in the class table, with a fall back to the reflection type | `TypeResolver/PhpDocAwareReflectionTypeResolver.php` | PhpDocAwareReflectionTypeResolverTest (2), TypeResolverTest (`testResolve`) |
 | The reflection resolvers: reflection types, property, parameter and return types (PHP's tentative return types too), `self`, `static` and `parent` through the context, and `TypeResolver` that picks a resolver per subject | `TypeResolver/Reflection*.php`, `TypeResolver/TypeResolver*.php` | ReflectionTypeResolverTest (5), ReflectionPropertyTypeResolverTest (6), ReflectionParameterTypeResolverTest (8), ReflectionReturnTypeResolverTest (8), TypeResolverTest (2) |
 | The exceptions: `InvalidArgumentException`, `LogicException`, `RuntimeException`, `UnsupportedException` (subject and previous exception) | `Exception/*.php` | the tests above check classes and messages |
 

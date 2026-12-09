@@ -4,9 +4,11 @@
 //!
 //! The functions are generic over the same [`Harness`]; a client's test
 //! file calls them from `#[test]` functions with upstream's names.
-//! Upstream's tests that need `toStream()`, `StreamWrapper`,
-//! `NoPrivateNetworkHttpClient` or `RetryableHttpClient` are not ported
-//! yet; the HTTP/2 push tests need vulcain and an HTTP/2 client.
+//! `toStream()` gives a [`ResponseResource`], php-value having no user
+//! stream wrappers; its methods are PHP's stream functions. Upstream's
+//! tests that need `NoPrivateNetworkHttpClient` or `RetryableHttpClient`
+//! are not ported yet; the HTTP/2 push tests need vulcain and an HTTP/2
+//! client.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTestCase.php
 
@@ -16,6 +18,7 @@ use std::time::Instant;
 use php_value::{PhpArray, Value};
 use symfony_http_client::HttpClientInterface;
 use symfony_http_client::callback::call;
+use symfony_http_client::response::{ResponseResource, StreamWrapper};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{
@@ -95,6 +98,156 @@ pub fn testAcceptHeader<H: Harness>() {
     let request_headers = response.to_array(true).unwrap();
 
     assert!(!has(&request_headers, "HTTP_ACCEPT"));
+}
+
+fn to_stream(response: &symfony_http_client::Response, throw: bool) -> ResponseResource {
+    Arc::clone(response)
+        .to_stream(throw)
+        .expect("the response is streamable")
+        .unwrap()
+}
+
+fn fread(stream: &mut ResponseResource, length: usize) -> String {
+    let data = stream
+        .fread(length)
+        .unwrap()
+        .expect("fread() gives a string");
+    String::from_utf8_lossy(data.as_bytes()).into_owned()
+}
+
+fn stream_get_contents(stream: &mut ResponseResource) -> String {
+    String::from_utf8_lossy(stream.stream_get_contents().unwrap().as_bytes()).into_owned()
+}
+
+pub fn testToStream<H: Harness>() {
+    let client = H::get_http_client("testToStream");
+    let response = request(&client, "GET", "http://localhost:8057", PhpArray::new());
+    let mut stream = to_stream(&response, true);
+
+    assert_eq!(&"{\n    \"SERVER_PROTOCOL"[..10], fread(&mut stream, 10));
+    assert_eq!("VER_PROTOCOL", fread(&mut stream, 12));
+    assert!(!stream.feof());
+    assert!(stream.rewind().unwrap());
+
+    let body = fread(&mut stream, 1024);
+    assert!(
+        php_value::json::decode_assoc(body.as_bytes(), 512, true)
+            .unwrap()
+            .as_array()
+            .is_some()
+    );
+    assert_eq!("", fread(&mut stream, 1));
+    assert!(stream.feof());
+}
+
+pub fn testStreamCopyToStream<H: Harness>() {
+    let client = H::get_http_client("testStreamCopyToStream");
+    let response = request(&client, "GET", "http://localhost:8057", PhpArray::new());
+    let h = php_value::stream::fopen(b"php://temp", b"w+")
+        .unwrap()
+        .unwrap();
+    to_stream(&response, true)
+        .stream_copy_to_stream(&h)
+        .unwrap();
+
+    assert!(php_value::stream::rewind(&h).unwrap());
+    let read = |n| {
+        let data = php_value::stream::fread(&h, n).unwrap().unwrap();
+        String::from_utf8_lossy(data.as_bytes()).into_owned()
+    };
+    assert_eq!(&"{\n    \"SERVER_PROTOCOL"[..10], read(10));
+    assert_eq!("VER_PROTOCOL", read(12));
+    assert!(!php_value::stream::feof(&h).unwrap());
+}
+
+pub fn testToStream404<H: Harness>() {
+    let client = H::get_http_client("testToStream404");
+    let response = request(&client, "GET", "http://localhost:8057/404", PhpArray::new());
+    let mut stream = to_stream(&response, false);
+
+    assert_eq!(&"{\n    \"SERVER_PROTOCOL"[..10], fread(&mut stream, 10));
+    assert_eq!("VER_PROTOCOL", fread(&mut stream, 12));
+    assert!(Arc::ptr_eq(&response, stream.wrapper_data().get_response()));
+    assert_eq!(404, response.get_status_code().unwrap());
+
+    let response = request(&client, "GET", "http://localhost:8057/404", PhpArray::new());
+    expect_exception(
+        Arc::clone(&response).to_stream(true).unwrap(),
+        "Symfony\\Component\\HttpClient\\Exception\\ClientException",
+    );
+}
+
+pub fn testNonBlockingStream<H: Harness>() {
+    let client = H::get_http_client("testNonBlockingStream");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        PhpArray::new(),
+    );
+    let mut stream = to_stream(&response, true);
+    std::thread::sleep(std::time::Duration::from_millis(10));
+
+    assert!(stream.stream_set_blocking(false));
+    assert_eq!("<1>", fread(&mut stream, 8192));
+    assert!(!stream.feof());
+
+    assert!(stream.stream_set_blocking(true));
+    assert_eq!("<2>", fread(&mut stream, 8192));
+    assert_eq!("", fread(&mut stream, 8192));
+    assert!(stream.feof());
+}
+
+pub fn testSeekAsyncStream<H: Harness>() {
+    let client = H::get_http_client("testSeekAsyncStream");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        PhpArray::new(),
+    );
+    let mut stream = to_stream(&response, false);
+
+    assert_eq!(0, stream.fseek(0, 1).unwrap());
+    assert_eq!("<1>", fread(&mut stream, 8192));
+    assert!(!stream.feof());
+    assert_eq!("<2>", stream_get_contents(&mut stream));
+}
+
+pub fn testResponseStreamRewind<H: Harness>() {
+    let client = H::get_http_client("testResponseStreamRewind");
+    let response = request(&client, "GET", "http://localhost:8057/103", PhpArray::new());
+
+    let mut stream = to_stream(&response, true);
+
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
+    stream.rewind().unwrap();
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
+}
+
+pub fn testStreamWrapperStreamRewind<H: Harness>() {
+    let client = H::get_http_client("testStreamWrapperStreamRewind");
+    let response = request(&client, "GET", "http://localhost:8057/103", PhpArray::new());
+
+    let mut stream = StreamWrapper::create_resource(response, None).unwrap();
+
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
+    stream.rewind().unwrap();
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
+}
+
+pub fn testStreamWrapperWithClientStreamRewind<H: Harness>()
+where
+    H::Client: 'static,
+{
+    let client = H::get_http_client("testStreamWrapperWithClientStreamRewind");
+    let response = request(&client, "GET", "http://localhost:8057/103", PhpArray::new());
+
+    let mut stream = StreamWrapper::create_resource(response, Some(Arc::new(client))).unwrap();
+
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
+    stream.rewind().unwrap();
+    assert_eq!("Here the body", stream_get_contents(&mut stream));
 }
 
 pub fn testStreamYieldsAllResponses<H: Harness>() {

@@ -65,6 +65,9 @@ pub struct ClassSource {
     /// (`getHook(PropertyHookType::Set)`), by property name: the method
     /// is named `$name::set` and takes the one parameter.
     pub set_hooks: Vec<(String, php_value::reflection::MethodInfo)>,
+    /// `getReflectionConstants()`: name and value of each constant,
+    /// inherited ones included, in PHP's order.
+    pub constants: Vec<(String, php_value::Value)>,
 }
 
 impl ClassSource {

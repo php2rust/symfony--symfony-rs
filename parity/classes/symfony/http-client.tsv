@@ -60,7 +60,7 @@ Response/JsonMockResponse.php	JsonMockResponse	26	ported	crates/http-client/src/
 Response/MockResponse.php	MockResponse	232	ported	crates/http-client/src/response/mock_response.rs
 Response/NativeResponse.php	NativeResponse	263	ported	crates/http-client/src/response/native_response.rs
 Response/ResponseStream.php	ResponseStream	31	pending	
-Response/StreamWrapper.php	StreamWrapper	219	pending	
+Response/StreamWrapper.php	StreamWrapper	219	ported	crates/http-client/src/response/stream_wrapper.rs
 Response/StreamableInterface.php	StreamableInterface	9	pending	
 Response/TraceableResponse.php	TraceableResponse	162	pending	
 Response/TransportResponseTrait.php	TransportResponseTrait	218	ported	crates/http-client/src/response/transport.rs

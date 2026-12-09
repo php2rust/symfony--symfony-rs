@@ -62,6 +62,9 @@ resolver = "3"
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "bc525786c1a33f46ae2e21062c138d6a688e9fef" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "33d18f18287f62b95ba3f68964a76901bf653119" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "8d20a7c2de39567cf2741e5fb522a95a44bc7182" }
+# phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
+# `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
+phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "fb9f7bda39ac600d987156f3f6b71d7f68e8413d" }
 symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }

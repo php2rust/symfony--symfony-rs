@@ -21,9 +21,10 @@ use php_value::{Key, PhpArray, PhpString, Value};
 
 use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};
-use crate::contracts::{Chunk, Response};
+use crate::contracts::{Chunk, Response, ResponseInterface};
 use crate::exception::{Exception, Kind, Result};
 use crate::internal::client_state::{Activity, Multi};
+use crate::response::stream_wrapper::{ResponseResource, StreamWrapper};
 
 /// The state of `TransportResponseTrait` and `CommonResponseTrait`.
 #[derive(Debug)]
@@ -907,6 +908,36 @@ pub fn to_array<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<
         core.json_data = Some(decoded.clone());
     }
     Ok(decoded)
+}
+
+/// `toStream($throw)` of `CommonResponseTrait`: the body as a PHP stream,
+/// reading the response's buffer when it has one.
+///
+/// # Errors
+///
+/// With `throw`, what `getHeaders(true)` throws.
+pub fn to_stream<R: TransportResponse + ResponseInterface>(
+    response: &Arc<R>,
+    throw: bool,
+) -> Result<ResponseResource> {
+    if throw {
+        // Ensure headers arrived
+        get_headers(response, throw)?;
+    }
+
+    let streamed = Arc::clone(response);
+    let mut stream = StreamWrapper::open(
+        Arc::clone(response) as Response,
+        Box::new(move |timeout| {
+            Box::new(TransportStream::new(vec![Arc::clone(&streamed)], timeout))
+        }),
+    );
+    let bound = Arc::clone(response);
+    stream
+        .wrapper_mut()
+        .bind_handles(Box::new(move || bound.lock().content.clone()));
+
+    Ok(stream)
 }
 
 /// `cancel()` of `TransportResponseTrait`.

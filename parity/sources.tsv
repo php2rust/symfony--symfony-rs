@@ -1096,6 +1096,7 @@ crates/http-client/src/native_http_client.rs	symfony/http-client	NativeHttpClien
 crates/http-client/src/response/json_mock_response.rs	symfony/http-client	Response/JsonMockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/mock_response.rs	symfony/http-client	Response/MockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/native_response.rs	symfony/http-client	Response/NativeResponse.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/response/stream_wrapper.rs	symfony/http-client	Response/StreamWrapper.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/TransportResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/CommonResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/scoping_http_client.rs	symfony/http-client	ScopingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1784,10 +1785,12 @@ crates/type-info/src/type_context_factory.rs	symfony/type-info	TypeContext/TypeC
 crates/type-info/src/type_identifier.rs	symfony/type-info	TypeIdentifier.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver.rs	symfony/type-info	TypeResolver/TypeResolverInterface.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver.rs	symfony/type-info	TypeResolver/TypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
+crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs	symfony/type-info	TypeResolver/PhpDocAwareReflectionTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver/reflection_parameter_type_resolver.rs	symfony/type-info	TypeResolver/ReflectionParameterTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver/reflection_property_type_resolver.rs	symfony/type-info	TypeResolver/ReflectionPropertyTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver/reflection_return_type_resolver.rs	symfony/type-info	TypeResolver/ReflectionReturnTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/type_resolver/reflection_type_resolver.rs	symfony/type-info	TypeResolver/ReflectionTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
+crates/type-info/src/type_resolver/string_type_resolver.rs	symfony/type-info	TypeResolver/StringTypeResolver.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/array_shape_type_test.rs	symfony/type-info	Tests/Type/ArrayShapeTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/backed_enum_type_test.rs	symfony/type-info	Tests/Type/BackedEnumTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/builtin_type_test.rs	symfony/type-info	Tests/Type/BuiltinTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
@@ -1798,10 +1801,12 @@ crates/type-info/tests/intersection_type_test.rs	symfony/type-info	Tests/Type/In
 crates/type-info/tests/nullable_type_test.rs	symfony/type-info	Tests/Type/NullableTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/object_shape_type_test.rs	symfony/type-info	Tests/Type/ObjectShapeTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/object_type_test.rs	symfony/type-info	Tests/Type/ObjectTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
+crates/type-info/tests/php_doc_aware_reflection_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/PhpDocAwareReflectionTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/reflection_parameter_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/ReflectionParameterTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/reflection_property_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/ReflectionPropertyTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/reflection_return_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/ReflectionReturnTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/reflection_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/ReflectionTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
+crates/type-info/tests/string_type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/StringTypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/template_type_test.rs	symfony/type-info	Tests/Type/TemplateTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/type_context_factory_test.rs	symfony/type-info	Tests/TypeContext/TypeContextFactoryTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/type_context_test.rs	symfony/type-info	Tests/TypeContext/TypeContextTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
