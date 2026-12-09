@@ -86,7 +86,7 @@ symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contra
 # symfony/twig-bridge. It depends on this repository's
 # deprecation-contracts by git: the patch below makes it this workspace's
 # crate, so one deprecation handler sees both.
-twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "4962814981ad0c29ab4c9ab20aa9fb6bd31e80a3" }
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "25470c5f955b7b0494b950fafec798c3745a97d2" }
 
 # Crates of this repository that a git dependency (twig) takes from this
 # repository's git source: the workspace's own crates instead.
