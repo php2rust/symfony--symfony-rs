@@ -30,8 +30,8 @@ Constraints/Charset.php	Charset	22	pending
 Constraints/CharsetValidator.php	CharsetValidator	27	pending	
 Constraints/Choice.php	Choice	58	ported	crates/validator/src/constraints/choice.rs
 Constraints/ChoiceValidator.php	ChoiceValidator	77	ported	crates/validator/src/constraints/choice.rs
-Constraints/Cidr.php	Cidr	72	pending	
-Constraints/CidrValidator.php	CidrValidator	56	pending	
+Constraints/Cidr.php	Cidr	72	ported	crates/validator/src/constraints/cidr.rs
+Constraints/CidrValidator.php	CidrValidator	56	ported	crates/validator/src/constraints/cidr.rs
 Constraints/Collection.php	Collection	46	ported	crates/validator/src/constraints/collection.rs
 Constraints/CollectionValidator.php	CollectionValidator	52	ported	crates/validator/src/constraints/collection.rs
 Constraints/Composite.php	Composite	76	ported	crates/validator/src/constraints/composite.rs
@@ -41,8 +41,8 @@ Constraints/Count.php	Count	51	ported	crates/validator/src/constraints/count.rs
 Constraints/CountValidator.php	CountValidator	54	ported	crates/validator/src/constraints/count.rs
 Constraints/Country.php	Country	32	pending	
 Constraints/CountryValidator.php	CountryValidator	28	pending	
-Constraints/CssColor.php	CssColor	60	pending	
-Constraints/CssColorValidator.php	CssColorValidator	57	pending	
+Constraints/CssColor.php	CssColor	60	ported	crates/validator/src/constraints/css_color.rs
+Constraints/CssColorValidator.php	CssColorValidator	57	ported	crates/validator/src/constraints/css_color.rs
 Constraints/Currency.php	Currency	25	pending	
 Constraints/CurrencyValidator.php	CurrencyValidator	28	pending	
 Constraints/Date.php	Date	22	pending	
@@ -79,8 +79,8 @@ Constraints/IdenticalTo.php	IdenticalTo	10	ported	crates/validator/src/constrain
 Constraints/IdenticalToValidator.php	IdenticalToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Image.php	Image	183	pending	
 Constraints/ImageValidator.php	ImageValidator	239	pending	
-Constraints/Ip.php	Ip	87	pending	
-Constraints/IpValidator.php	IpValidator	60	pending	
+Constraints/Ip.php	Ip	87	ported	crates/validator/src/constraints/ip.rs
+Constraints/IpValidator.php	IpValidator	60	ported	crates/validator/src/constraints/ip.rs
 Constraints/IsFalse.php	IsFalse	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsFalseValidator.php	IsFalseValidator	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsNull.php	IsNull	20	ported	crates/validator/src/constraints/is_null.rs
@@ -107,8 +107,8 @@ Constraints/Locale.php	Locale	32	pending
 Constraints/LocaleValidator.php	LocaleValidator	32	pending	
 Constraints/Luhn.php	Luhn	26	ported	crates/validator/src/constraints/luhn.rs
 Constraints/LuhnValidator.php	LuhnValidator	43	ported	crates/validator/src/constraints/luhn.rs
-Constraints/MacAddress.php	MacAddress	55	pending	
-Constraints/MacAddressValidator.php	MacAddressValidator	74	pending	
+Constraints/MacAddress.php	MacAddress	55	ported	crates/validator/src/constraints/mac_address.rs
+Constraints/MacAddressValidator.php	MacAddressValidator	74	ported	crates/validator/src/constraints/mac_address.rs
 Constraints/Negative.php	Negative	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NegativeOrZero.php	NegativeOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NoSuspiciousCharacters.php	NoSuspiciousCharacters	61	pending	
