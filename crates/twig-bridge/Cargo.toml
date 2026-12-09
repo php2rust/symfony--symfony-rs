@@ -18,6 +18,7 @@ name = "symfony_twig_bridge"
 
 [dependencies]
 twig = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation" }
 symfony-stopwatch = { path = "../stopwatch" }
 php-value = { workspace = true }
 

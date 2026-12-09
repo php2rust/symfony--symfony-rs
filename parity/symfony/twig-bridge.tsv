@@ -1,33 +1,33 @@
 # symfony/twig-bridge at 934f61e24587a2028ea920b651257faf293ccb11: upstream test	method	status	rust test
-Tests/AppVariableTest.php	AppVariableTest::testDebug	pending	
-Tests/AppVariableTest.php	AppVariableTest::testDebugNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testEnvironment	pending	
-Tests/AppVariableTest.php	AppVariableTest::testEnvironmentNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRoute	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParameters	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParametersWithRequestStackNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParametersWithoutAttribute	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteWithRequestStackNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetEnabledLocales	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetEnabledLocalesWithEnabledLocalesNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetFlashes	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoRequest	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoSessionStarted	pending	
+Tests/AppVariableTest.php	AppVariableTest::testDebug	ported	crates/twig-bridge/tests/app_variable_test.rs::testDebug
+Tests/AppVariableTest.php	AppVariableTest::testDebugNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testDebugNotSet
+Tests/AppVariableTest.php	AppVariableTest::testEnvironment	ported	crates/twig-bridge/tests/app_variable_test.rs::testEnvironment
+Tests/AppVariableTest.php	AppVariableTest::testEnvironmentNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testEnvironmentNotSet
+Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRoute	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetCurrentRoute
+Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParameters	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetCurrentRouteParameters
+Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParametersWithRequestStackNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetCurrentRouteParametersWithRequestStackNotSet
+Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteParametersWithoutAttribute	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetCurrentRouteParametersWithoutAttribute
+Tests/AppVariableTest.php	AppVariableTest::testGetCurrentRouteWithRequestStackNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetCurrentRouteWithRequestStackNotSet
+Tests/AppVariableTest.php	AppVariableTest::testGetEnabledLocales	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetEnabledLocales
+Tests/AppVariableTest.php	AppVariableTest::testGetEnabledLocalesWithEnabledLocalesNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetEnabledLocalesWithEnabledLocalesNotSet
+Tests/AppVariableTest.php	AppVariableTest::testGetFlashes	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashes
+Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoRequest	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashesWithNoRequest
+Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoSessionStarted	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashesWithNoSessionStarted
 Tests/AppVariableTest.php	AppVariableTest::testGetLocale	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetLocaleWithLocaleSwitcherNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetRequest	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetRequestWithRequestStackNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetSession	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetSessionWithNoRequest	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetSessionWithRequestStackNotSet	pending	
+Tests/AppVariableTest.php	AppVariableTest::testGetRequest	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetRequest
+Tests/AppVariableTest.php	AppVariableTest::testGetRequestWithRequestStackNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetRequestWithRequestStackNotSet
+Tests/AppVariableTest.php	AppVariableTest::testGetSession	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetSession
+Tests/AppVariableTest.php	AppVariableTest::testGetSessionWithNoRequest	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetSessionWithNoRequest
+Tests/AppVariableTest.php	AppVariableTest::testGetSessionWithRequestStackNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetSessionWithRequestStackNotSet
 Tests/AppVariableTest.php	AppVariableTest::testGetToken	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetTokenWithNoToken	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetTokenWithTokenStorageNotSet	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetUser	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetUserWithNoToken	pending	
 Tests/AppVariableTest.php	AppVariableTest::testGetUserWithTokenStorageNotSet	pending	
-Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesFiltersEmptyValues	pending	
-Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesPreservesNonEmptyStringValues	pending	
+Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesFiltersEmptyValues	ported	crates/twig-bridge/tests/app_variable_test.rs::testSetEnabledLocalesFiltersEmptyValues
+Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesPreservesNonEmptyStringValues	ported	crates/twig-bridge/tests/app_variable_test.rs::testSetEnabledLocalesPreservesNonEmptyStringValues
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCommand	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateName	pending	

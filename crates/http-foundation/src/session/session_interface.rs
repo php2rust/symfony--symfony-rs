@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 
+use super::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
 use super::session_bag_interface::SessionBagInterface;
 use super::storage::metadata_bag::MetadataBag;
 use crate::exception::Result;
@@ -54,4 +55,10 @@ pub trait SessionInterface: fmt::Debug + Send + Sync {
     fn get_bag(&self, name: &str) -> Result<Arc<dyn SessionBagInterface>>;
     /// `getMetadataBag()`.
     fn get_metadata_bag(&self) -> Arc<MetadataBag>;
+
+    /// `$session instanceof FlashBagAwareSessionInterface`: the session
+    /// as one, if it is.
+    fn as_flash_bag_aware(&self) -> Option<&dyn FlashBagAwareSessionInterface> {
+        None
+    }
 }

@@ -1,5 +1,5 @@
 # symfony/twig-bridge at 934f61e24587a2028ea920b651257faf293ccb11: upstream file	classes	code lines	status	rust files
-AppVariable.php	AppVariable	135	pending	
+AppVariable.php	AppVariable	135	ported	crates/twig-bridge/src/app_variable.rs
 Attribute/Template.php	Template	12	pending	
 Command/DebugCommand.php	DebugCommand	477	pending	
 Command/LintCommand.php	LintCommand	243	pending	

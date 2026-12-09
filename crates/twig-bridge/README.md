@@ -14,6 +14,7 @@ compiled with its extensions, and the generated code calls this crate
 
 | Contract | Source | Evidence |
 |---|---|---|
+| `AppVariable`: the request (`getRequest()`), the session (`getSession()`) and its flash messages (`getFlashes()` for all, one or several types, `[]` without a request, a session or a flash bag), the environment, the debug flag, the enabled locales (empty values filtered out), the current route and its parameters; each getter's `RuntimeException` when its service or value was not set. As a PHP object (the `app` global of templates), the getters of values and the setters a container calls | `AppVariable.php` | AppVariableTest (21 of 29; the token, user and locale tests wait for symfony/security-core and `LocaleSwitcher`) |
 | `UndefinedCallableHandler`: `onUndefinedFilter()` and `onUndefinedFunction()` for every name of upstream's tables and for unknown names: `false` (`None`), the `SyntaxError` naming the package to install (`symfony/twig-bundle` when the package is installed) or the option to enable under symfony/symfony, and webpack-encore-bundle's functions returning `''`. What PHP asks of the install, `FullStack` and Composer's installed packages, the caller gives (`Install`) | `UndefinedCallableHandler.php` | `handler_profiler.json`: every name, with the demo's packages and with `FullStack` |
 | `ProfilerExtension`: Twig's `ProfilerExtension` (the profile tree, its node visitor named after this class) with a stopwatch event of category `template` for each template profile, stopped when it is left | `Extension/ProfilerExtension.php` | `handler_profiler.json`: an `enter()`/`leave()` series with and without a `Stopwatch` (profile tree, events, periods) |
 
@@ -24,4 +25,5 @@ twig-bridge-handler`). Upstream has no tests for these two classes.
 
 | Area | PHP | This port | Why |
 |---|---|---|---|
+| `app.request`, `app.session`, `app.token`, `app.user`, `app.locale` in templates | The request, session, token, user and locale | Not available to templates (the method does not exist on `app`); `app.request` and `app.session` are Rust methods | The request and the session are not PHP values yet; security-core and `LocaleSwitcher` are not ported |
 | `UndefinedCallableHandler`'s install checks | `class_exists(FullStack::class)` and `InstalledVersions::isInstalled()` at run time | The caller's `Install` | There is no Composer autoloader at run time; the converter reads the lock file at build time |
