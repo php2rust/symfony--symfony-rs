@@ -7,19 +7,23 @@
 use std::sync::Arc;
 
 use php_value::reflection::engine;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_translation_contracts::translator_trait::TranslatorTrait;
 use symfony_validator::constraint::{Constraint, ConstraintBase};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
-use symfony_validator::constraints::Common;
+use symfony_validator::constraints::all::All;
+use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use symfony_validator::constraints::existence::{Optional, Required};
 use symfony_validator::constraints::group_sequence::GroupSequence;
 use symfony_validator::constraints::is_false::IsFalse;
 use symfony_validator::constraints::is_null::IsNull;
 use symfony_validator::constraints::is_true::IsTrue;
+use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::valid::Valid;
+use symfony_validator::constraints::{Common, composite};
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::context::execution_context_factory::ExecutionContextFactory;
 use symfony_validator::exception::Class;
@@ -439,6 +443,143 @@ fn testValidatePropertyWithoutExistenceCheckDoesNotThrowOnNonExistentProperty() 
     let entity = new_entity();
 
     let violations = test.validate_property(&entity, "nonExistent", None)?;
+
+    assert_eq!(violations.count(), 0);
+    Ok(())
+}
+
+#[test]
+fn testCollectionConstraintViolationHasCorrectContext() -> TestResult {
+    let test = set_up();
+    let mut data = PhpArray::new();
+    data.insert("foo", Value::from("fooValue"));
+
+    // Missing field must not be the first in the collection validation
+    let constraint: ConstraintRef = shared(Collection::new(
+        Some(vec![
+            (Key::from("foo"), Field::from(not_null(&[]))),
+            (Key::from("bar"), Field::from(not_null(&[]))),
+        ]),
+        CollectionOptions::default(),
+    )?);
+
+    let violations = test.validate(
+        &Value::Array(data),
+        Some(Constraints::One(constraint.clone())),
+        None,
+    )?;
+
+    assert_eq!(violations.count(), 1);
+    assert!(
+        violations
+            .get(0)?
+            .get_constraint()
+            .is_some_and(|c| Arc::ptr_eq(c, &constraint))
+    );
+    Ok(())
+}
+
+/// `new Length(min: 2, groups: ['two'])`.
+fn length_2_in_two() -> Result<ConstraintRef, Error> {
+    Ok(shared(Length::new(LengthOptions {
+        min: Some(2),
+        common: in_groups(&["two"]),
+        ..LengthOptions::default()
+    })?))
+}
+
+/// `$entity->data = ['one' => 't', 'two' => '']`.
+fn entity_with_data() -> Value {
+    let entity = new_entity();
+    let mut data = PhpArray::new();
+    data.insert("one", Value::from("t"));
+    data.insert("two", Value::from(""));
+    set(&entity, "data", Value::Array(data));
+    entity
+}
+
+#[test]
+fn testCollectionConstraintValidateAllGroupsForNestedConstraints() -> TestResult {
+    let test = set_up();
+    test.metadata().add_property_constraint(
+        "data",
+        shared(Collection::new(
+            Some(vec![
+                (
+                    Key::from("one"),
+                    Field::from(vec![not_blank(&["one"]), length_2_in_two()?]),
+                ),
+                (Key::from("two"), Field::from(vec![not_blank(&["two"])])),
+            ]),
+            CollectionOptions::default(),
+        )?),
+    )?;
+
+    let entity = entity_with_data();
+
+    let violations = test
+        .validator
+        .validate(&entity, None, Some(Groups::from(["one", "two"])))?;
+
+    assert_eq!(violations.count(), 2);
+    assert_eq!(constraint_class(&violations, 0)?, Length::CLASS);
+    assert_eq!(constraint_class(&violations, 1)?, NotBlank::CLASS);
+    Ok(())
+}
+
+#[test]
+fn testAllConstraintValidateAllGroupsForNestedConstraints() -> TestResult {
+    let test = set_up();
+    test.metadata().add_property_constraint(
+        "data",
+        shared(All::new(
+            composite::list([not_blank(&["one"]), length_2_in_two()?]),
+            Common::default(),
+        )?),
+    )?;
+
+    let entity = entity_with_data();
+
+    let violations = test
+        .validator
+        .validate(&entity, None, Some(Groups::from(["one", "two"])))?;
+
+    assert_eq!(violations.count(), 3);
+    assert_eq!(constraint_class(&violations, 0)?, NotBlank::CLASS);
+    assert_eq!(constraint_class(&violations, 1)?, Length::CLASS);
+    assert_eq!(constraint_class(&violations, 2)?, Length::CLASS);
+    Ok(())
+}
+
+#[test]
+fn testRequiredConstraintIsIgnored() -> TestResult {
+    let test = set_up();
+
+    let violations = test.validator.validate(
+        &Value::Array(PhpArray::new()),
+        Some(Constraints::One(shared(Required::new(
+            Vec::new(),
+            Common::default(),
+        )?))),
+        None,
+    )?;
+
+    assert_eq!(violations.count(), 0);
+    Ok(())
+}
+
+#[test]
+fn testOptionalConstraintIsIgnored() -> TestResult {
+    let test = set_up();
+
+    let violations = test.validator.validate(
+        &Value::Array(PhpArray::new()),
+        Some(Constraints::One(shared(Optional::new(
+            Vec::new(),
+            Common::default(),
+        )?))),
+        None,
+    )?;
 
     assert_eq!(violations.count(), 0);
     Ok(())

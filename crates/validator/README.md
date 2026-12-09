@@ -30,10 +30,12 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `ConstraintValidatorFactory`: validators by `validatedBy()`, cached | `ConstraintValidatorFactory.php` | used by the test case |
 | `ConstraintValidatorTestCase`, `ConstraintViolationAssertion`, `AssertingContextualValidator` | `Test/ConstraintValidatorTestCase.php` | used by the tests below |
 | `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid`, `Callback` (closures, and methods whose bodies the program registers) | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (9), IsTrueValidatorTest (3), IsFalseValidatorTest (3), CallbackValidatorTest (15) |
+| `Composite` (nested constraints checked, groups merged or checked, implicit groups forwarded), `All`, `Collection` (fields as `Required` or `Optional`; arrays and `\Traversable&\ArrayAccess` objects), `Required`, `Optional` | `Constraints/Composite.php`, `All*.php`, `Collection*.php`, `Existence.php`, `Required.php`, `Optional.php` | CompositeTest (15), AllTest (4), CollectionTest (10 of 12) |
+| `Length` (bytes, code points, graphemes; charset check; normalizer) | `Constraints/Length.php`, `LengthValidator.php` | LengthTest (6 of 7), LengthValidatorTest (20) |
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
 | `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
-| `RecursiveValidator`, `RecursiveContextualValidator`: values, objects, arrays and traversables; property and getter nodes; `Valid` cascading with groups; `Traverse` and `Cascade`; group sequences (also from a class, a provider or a group provider service); `validateProperty()`, `validatePropertyValue()` (with the existence check); `inContext()`, `atPath()`, object initializers; `normalizeGroups()` (`Groups::from_value`) | `Validator/*.php`, `ObjectInitializerInterface.php` | RecursiveValidatorTest (75 of 87, 2 n/a) |
+| `RecursiveValidator`, `RecursiveContextualValidator`: values, objects, arrays and traversables; property and getter nodes; `Valid` cascading with groups; `Traverse` and `Cascade`; group sequences (also from a class, a provider or a group provider service); `validateProperty()`, `validatePropertyValue()` (with the existence check); `inContext()`, `atPath()`, object initializers; `normalizeGroups()` (`Groups::from_value`) | `Validator/*.php`, `ObjectInitializerInterface.php` | RecursiveValidatorTest (80 of 87, 2 n/a) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
 
@@ -62,6 +64,12 @@ Known differences:
   `normalizeGroups()` does.
 - php-value has no static properties, so the RecursiveValidatorTest
   cases that set `CascadingEntity::$staticChild` are pending.
+- `Length` knows the charsets UTF-8 (`utf8`), ASCII, ISO-8859-1,
+  ISO-8859-15, Windows-1252 and Windows-1250; another name is treated
+  as an encoding mbstring does not know (the charset violation).
+- A composite constraint takes its nested values as `Nested` (a
+  constraint or another PHP value, which it refuses as upstream does).
+- AllValidatorTest and the CollectionValidator tests wait for `Range`.
 - Not yet ported: the metadata cache and serialization, the attribute,
   YAML and XML loaders, the builder, `TraceableValidator`, and the other
   constraints (see the parity manifest).

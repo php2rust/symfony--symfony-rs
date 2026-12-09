@@ -20,6 +20,8 @@ php-value = { workspace = true }
 symfony-type-info = { path = "../type-info" }
 # Message translation and the default translator.
 symfony-translation-contracts = { path = "../translation-contracts" }
+# mb_strlen(), mb_check_encoding() and grapheme_strlen() for Length.
+symfony-string = { path = "../string" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

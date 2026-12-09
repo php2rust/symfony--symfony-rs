@@ -4,14 +4,19 @@
 //!
 //! Upstream: none
 
+pub mod all;
 pub mod auto_mapping;
 pub mod blank;
 pub mod callback;
 pub mod cascade;
+pub mod collection;
+pub mod composite;
+pub mod existence;
 pub mod group_sequence;
 pub mod is_false;
 pub mod is_null;
 pub mod is_true;
+pub mod length;
 pub mod not_blank;
 pub mod not_null;
 pub mod traverse;
@@ -33,17 +38,38 @@ pub const NAMESPACE: &str = "Symfony\\Component\\Validator\\Constraints\\";
 pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
     let short = class.trim_start_matches('\\').strip_prefix(NAMESPACE)?;
     let validator: ConstraintValidatorRef = match short {
+        "AllValidator" => Arc::new(all::AllValidator),
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
+        "CollectionValidator" => Arc::new(collection::CollectionValidator),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),
+        "LengthValidator" => Arc::new(length::LengthValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
         _ => return None,
     };
     Some(validator)
+}
+
+/// `foreach ($value as $key => $element)` for an array or a
+/// `\Traversable`; `None` for any other value.
+pub fn iterate(value: &Value) -> Result<Option<Vec<(Value, Value)>>, Error> {
+    match value {
+        Value::Array(array) => Ok(Some(
+            array
+                .iter()
+                .map(|(key, element)| (Value::from(key.clone()), element.clone()))
+                .collect(),
+        )),
+        Value::Object(object) if object.instance_of("Traversable") => match object.traverse() {
+            Some(result) => result.map(Some).map_err(Error::php),
+            None => Ok(Some(Vec::new())),
+        },
+        _ => Ok(None),
+    }
 }
 
 /// `if (!$constraint instanceof T) throw new UnexpectedTypeException(...)`.
