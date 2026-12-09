@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod component_http_client_test_case;
 mod dechunker_test;
 mod http_client_test_case;
 mod http_client_trait_test;
@@ -22,3 +23,4 @@ mod native_http_client_test;
 mod native_wrapper_test;
 mod php;
 mod scoping_http_client_test;
+mod test_redirect_server;
