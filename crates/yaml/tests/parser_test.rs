@@ -844,10 +844,15 @@ fn testParsingNotReadableFilesThrowsException() -> TestResult {
         &readable
     ));
     fs::set_permissions(&file, fs::Permissions::from_mode(0o200))?;
+    // Upstream skips this test for root ('root' === getenv('USER')). A
+    // superuser reads the file whatever its mode, so check that instead.
+    if fs::File::open(&file).is_ok() {
+        eprintln!("skipped: This test will fail if run under superuser");
+        return Ok(());
+    }
     assert_eq!(
         fs::File::open(&file).err().map(|error| error.kind()),
-        Some(std::io::ErrorKind::PermissionDenied),
-        "Run this permission-dependent case as an unprivileged user."
+        Some(std::io::ErrorKind::PermissionDenied)
     );
 
     // The Result error is ParseException, as upstream expects.

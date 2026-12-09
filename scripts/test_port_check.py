@@ -28,6 +28,7 @@ class PortCheckTest(unittest.TestCase):
             ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"),
             ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--all-features",
              "--", "-D", "warnings"),
+            ("/chosen/bash", "scripts/fetch-upstream.sh"),
             ("cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"),
             ("/chosen/bash", "scripts/sources.sh", "--check"),
             ("/chosen/bash", "scripts/parity-check.sh"),
@@ -40,7 +41,7 @@ class PortCheckTest(unittest.TestCase):
                     patch.object(dev_check, "run",
                                  side_effect=dev_check.subprocess.CalledProcessError(1, "x")) as run:
                 self.assertEqual(port_check.main(), 1)
-        self.assertEqual(run.call_count, 8)
+        self.assertEqual(run.call_count, 9)
 
 
 if __name__ == "__main__":

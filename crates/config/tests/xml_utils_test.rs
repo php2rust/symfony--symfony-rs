@@ -97,9 +97,17 @@ fn testLoadFile() -> TestResult {
         use std::os::unix::fs::PermissionsExt;
         let file = fixtures.join("not_readable.xml");
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000))?;
+        // A superuser reads the file whatever its mode, so mode 0 cannot
+        // make it unreadable; skip this case as upstream does when chmod
+        // has no effect (Windows, and the Yaml ParserTest for root).
+        let binds = std::fs::File::open(&file).is_err();
         let result = XmlUtils::load_file(&file, None);
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644))?;
-        expect_invalid_argument(result, "is not readable");
+        if binds {
+            expect_invalid_argument(result, "is not readable");
+        } else {
+            eprintln!("skipped: chmod 0 does not make the file unreadable for this user (root)");
+        }
     }
 
     expect_invalid_argument(

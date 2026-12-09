@@ -78,7 +78,8 @@ of real PHP running it. **Read upstream, never edit it.**
 the full pre-merge gate. It runs, without stopping at the first failure:
 the script unit tests, `cargo +nightly fmt --check` in package batches,
 `cargo clippy --workspace --all-targets -- -D warnings` with and without
-`--all-features`, `cargo test --workspace --all-features`, then
+`--all-features`, `scripts/fetch-upstream.sh` (the tests read `upstream/`),
+`cargo test --workspace --all-features`, then
 `scripts/sources.sh --check`, `scripts/parity-check.sh` and
 `scripts/classes.py check`. It reuses `scripts/dev_check.py` and exits
 non-zero if any check failed.
