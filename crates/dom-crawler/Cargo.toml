@@ -1,0 +1,28 @@
+[package]
+name = "symfony-dom-crawler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/dom-crawler component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The HTML5 tree construction of Dom\HTMLDocument (PLAN.md stack row
+# "HTML5 parsing for DomCrawler").
+html5ever = "0.40.1"
+# The DOMDocument tree and saveHTML().
+php2rust-dom-html = { workspace = true }
+# DOMXPath.
+php-dom-xpath = { path = "../dom-xpath" }
+
+[dev-dependencies]
+php2rust-test-support = { workspace = true }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
