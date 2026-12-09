@@ -181,6 +181,82 @@
         ]
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Data",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/AtLeastOneOfValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Data",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "bar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Data",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ExpressionConstraintNested",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/AtLeastOneOfValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getFoobar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ExpressionConstraintNested",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ExpressionConstraintNested",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
         "kind": "class",
         "abstract": false,

@@ -15,8 +15,8 @@ Constraints/AbstractComparison.php	AbstractComparison	27	ported	crates/validator
 Constraints/AbstractComparisonValidator.php	AbstractComparisonValidator	69	ported	crates/validator/src/constraints/abstract_comparison.rs
 Constraints/All.php	All	20	ported	crates/validator/src/constraints/all.rs
 Constraints/AllValidator.php	AllValidator	25	ported	crates/validator/src/constraints/all.rs
-Constraints/AtLeastOneOf.php	AtLeastOneOf	30	pending	
-Constraints/AtLeastOneOfValidator.php	AtLeastOneOfValidator	44	pending	
+Constraints/AtLeastOneOf.php	AtLeastOneOf	30	ported	crates/validator/src/constraints/at_least_one_of.rs
+Constraints/AtLeastOneOfValidator.php	AtLeastOneOfValidator	44	ported	crates/validator/src/constraints/at_least_one_of.rs
 Constraints/Bic.php	Bic	65	ported	crates/validator/src/constraints/bic.rs
 Constraints/BicValidator.php	BicValidator	120	ported	crates/validator/src/constraints/bic.rs
 Constraints/Blank.php	Blank	20	ported	crates/validator/src/constraints/blank.rs

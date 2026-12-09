@@ -6,6 +6,7 @@
 
 pub mod abstract_comparison;
 pub mod all;
+pub mod at_least_one_of;
 pub mod auto_mapping;
 pub mod bic;
 pub mod blank;
@@ -76,6 +77,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
     let short = class.trim_start_matches('\\').strip_prefix(NAMESPACE)?;
     let validator: ConstraintValidatorRef = match short {
         "AllValidator" => Arc::new(all::AllValidator),
+        "AtLeastOneOfValidator" => Arc::new(at_least_one_of::AtLeastOneOfValidator),
         "BicValidator" => Arc::new(bic::BicValidator),
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
