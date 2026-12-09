@@ -1821,6 +1821,7 @@ dependencies = [
  "symfony-config",
  "symfony-filesystem",
  "symfony-finder",
+ "symfony-http-client",
  "symfony-http-foundation",
  "symfony-var-exporter",
  "zstd",

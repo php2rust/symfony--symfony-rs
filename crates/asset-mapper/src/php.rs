@@ -2,7 +2,8 @@
 //! not offer as such: `preg_replace_callback()` with
 //! `PREG_OFFSET_CAPTURE` and a callback that may throw, and the
 //! importmap renderer's escaping (`htmlspecialchars()` with flags,
-//! `addslashes()`, `addcslashes()`, `strtr()`). Written from PHP's
+//! `addslashes()`, `addcslashes()`, `strtr()`) and `var_export()` of
+//! data (the downloader's `installed.php`). Written from PHP's
 //! documentation; no PHP source is used.
 //!
 //! Upstream: none
@@ -141,4 +142,148 @@ pub fn strtr_bytes(text: &[u8], pairs: &[(u8, &[u8])]) -> Vec<u8> {
         }
     }
     out
+}
+
+/// `var_export($value, true)` of data: arrays, strings, integers,
+/// floats, booleans and null (objects and resources are not data and
+/// are written as `NULL`, which `installed.php` never holds).
+pub fn var_export(value: &php_value::Value) -> Vec<u8> {
+    let mut out = Vec::new();
+    var_export_at(value, 1, &mut out);
+    out
+}
+
+fn spaces(out: &mut Vec<u8>, count: usize) {
+    out.resize(out.len() + count, b' ');
+}
+
+/// A single-quoted string: `\\` and `\'` escaped, a NUL byte written as
+/// `' . "\0" . '`.
+fn export_string(text: &[u8], out: &mut Vec<u8>) {
+    out.push(b'\'');
+    for &c in text {
+        match c {
+            b'\'' | b'\\' => out.extend_from_slice(&[b'\\', c]),
+            0 => out.extend_from_slice(b"' . \"\\0\" . '"),
+            _ => out.push(c),
+        }
+    }
+    out.push(b'\'');
+}
+
+fn var_export_at(value: &php_value::Value, level: usize, out: &mut Vec<u8>) {
+    use php_value::{Key, Value};
+    match value {
+        Value::Null | Value::Object(_) | Value::Resource(_) => out.extend_from_slice(b"NULL"),
+        Value::Bool(true) => out.extend_from_slice(b"true"),
+        Value::Bool(false) => out.extend_from_slice(b"false"),
+        Value::Int(i64::MIN) => out.extend_from_slice(b"-9223372036854775807-1"),
+        Value::Int(n) => out.extend_from_slice(n.to_string().as_bytes()),
+        Value::Float(f) => {
+            out.extend_from_slice(php_value::numeric::var_export_float(*f).as_bytes());
+        }
+        Value::String(text) => export_string(text.as_bytes(), out),
+        Value::Array(array) => {
+            if level > 1 {
+                out.push(b'\n');
+                spaces(out, level - 1);
+            }
+            out.extend_from_slice(b"array (\n");
+            for (key, item) in array.iter() {
+                spaces(out, level + 1);
+                match key {
+                    Key::Int(n) => out.extend_from_slice(n.to_string().as_bytes()),
+                    Key::Str(name) => export_string(name.as_bytes(), out),
+                }
+                out.extend_from_slice(b" => ");
+                var_export_at(item, level + 2, out);
+                out.extend_from_slice(b",\n");
+            }
+            if level > 1 {
+                spaces(out, level - 1);
+            }
+            out.push(b')');
+        }
+    }
+}
+
+/// `get_debug_type($value)` for data (decoded JSON, a data file's
+/// return value), which holds no objects or resources.
+pub fn debug_type(value: &php_value::Value) -> &'static str {
+    use php_value::Value;
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "bool",
+        Value::Int(_) => "int",
+        Value::Float(_) => "float",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+        Value::Resource(_) => "resource",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use php_value::{Key, PhpArray, PhpString, Value};
+
+    use super::var_export;
+
+    fn string(text: &[u8]) -> Value {
+        Value::from(PhpString::from(text.to_vec()))
+    }
+
+    fn array(pairs: Vec<(Key, Value)>) -> Value {
+        let mut array = PhpArray::new();
+        for (key, value) in pairs {
+            array.insert(key, value);
+        }
+        Value::Array(array)
+    }
+
+    /// The recorded `var_export()` of the values `installed.php` may hold
+    /// (tests/data/downloader.json, `scripts/record.sh
+    /// asset-mapper-downloader`).
+    #[test]
+    fn var_export_as_php() {
+        let json: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/data/downloader.json"))
+                .unwrap_or_else(|e| panic!("downloader.json: {e}"));
+        let encoded = json["var_export"]["base64"].as_str().unwrap_or_default();
+        let expected = php_value::base64::decode(encoded.as_bytes());
+
+        let list = PhpArray::list([
+            string(b"a"),
+            Value::Int(1),
+            Value::Int(-5),
+            Value::Int(i64::MIN),
+            Value::Float(1.5),
+            Value::Float(0.1),
+            Value::Float(1e100),
+            Value::Float(-0.0),
+            Value::Bool(true),
+            Value::Bool(false),
+            Value::Null,
+            Value::Array(PhpArray::new()),
+        ]);
+        let value = array(vec![
+            (Key::from_bytes(b"it's \\ a \0 string"), Value::Array(list)),
+            (
+                Key::Int(7),
+                array(vec![(
+                    Key::from_bytes(b"nested"),
+                    array(vec![(
+                        Key::from_bytes(b"deeper"),
+                        array(vec![(Key::from_bytes(b"x"), string(b"y"))]),
+                    )]),
+                )]),
+            ),
+            (Key::from_bytes(b""), string(b"quote ' and \\")),
+        ]);
+
+        assert_eq!(
+            String::from_utf8_lossy(&var_export(&value)),
+            String::from_utf8_lossy(&expected)
+        );
+    }
 }
