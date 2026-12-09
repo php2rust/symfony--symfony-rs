@@ -137,19 +137,17 @@ fn non_readable(guesser: &dyn MimeTypeGuesser) -> TestResult {
     std::fs::write(&path, b"")?;
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o333))?;
     let mode = std::fs::metadata(&path)?.permissions().mode();
-    let result = if format!("{mode:o}").ends_with("0333") {
+    if format!("{mode:o}").ends_with("0333") {
         let error = guesser
             .guess_mime_type(path.as_bytes())
             .expect_err("InvalidArgumentException");
         assert!(error.is_a("InvalidArgumentException"), "{error}");
-        Ok(())
     } else {
         eprintln!("skipped: Cannot verify chmod operations, change of file permissions failed");
-        Ok(())
-    };
+    }
     let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o666));
     let _ = std::fs::remove_file(&path);
-    result
+    Ok(())
 }
 
 #[cfg(not(unix))]

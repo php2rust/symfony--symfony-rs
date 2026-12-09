@@ -1,7 +1,8 @@
 //! Port of Symfony\Component\Filesystem\Path.php: the methods
 //! `Filesystem::dumpFile()` needs to follow a relative symbolic link
-//! (`makeAbsolute()`, `canonicalize()`, `isAbsolute()`) and the ones they
-//! share (`normalize()`, `getRoot()`, `getHomeDirectory()`).
+//! (`makeAbsolute()`, `canonicalize()`, `isAbsolute()`), the ones they
+//! share (`normalize()`, `getRoot()`, `getHomeDirectory()`), and
+//! `join()` and `makeRelative()` (symfony/asset-mapper).
 //!
 //! Paths are bytes. `DIRECTORY_SEPARATOR` is `/` on every system, as in
 //! the rest of this workspace (Linux behaviour is canonical), so the
@@ -176,6 +177,126 @@ impl Path {
         let mut out = scheme.to_vec();
         out.extend_from_slice(&Self::canonicalize_in(&joined, env)?);
         Ok(out)
+    }
+
+    /// `makeRelative($path, $basePath)` with the process environment.
+    pub fn make_relative(path: &[u8], base_path: &[u8]) -> Result<Vec<u8>, Error> {
+        Self::make_relative_in(path, base_path, &Env::process())
+    }
+
+    /// `makeRelative($path, $basePath)`: `path` relative to `base_path`,
+    /// both canonicalized first.
+    pub fn make_relative_in(path: &[u8], base_path: &[u8], env: &Env) -> Result<Vec<u8>, Error> {
+        let path = Self::canonicalize_in(path, env)?;
+        let base_path = Self::canonicalize_in(base_path, env)?;
+        let (root, mut relative_path) = split(&path);
+        let (base_root, relative_base_path) = split(&base_path);
+
+        // The base path is absolute and the path relative: the path is
+        // taken as relative to the base path already.
+        if root.is_empty() && !base_root.is_empty() {
+            if relative_base_path.is_empty() {
+                // The base path is the root: leading "../" and "./"
+                // segments are removed (not a leading dot of a name).
+                loop {
+                    if relative_path.starts_with(b"../") {
+                        relative_path.drain(..3);
+                    } else if relative_path.starts_with(b"./") {
+                        relative_path.drain(..2);
+                    } else {
+                        break;
+                    }
+                }
+                if relative_path == b".." {
+                    relative_path.clear();
+                }
+            }
+            return Ok(relative_path);
+        }
+
+        if !root.is_empty() && base_root.is_empty() {
+            let mut message = b"The absolute path \"".to_vec();
+            message.extend_from_slice(&path);
+            message.extend_from_slice(b"\" cannot be made relative to the relative path \"");
+            message.extend_from_slice(&base_path);
+            message.extend_from_slice(b"\". You should provide an absolute base path instead.");
+            return Err(Error::new(Class::InvalidArgument, message));
+        }
+
+        if !base_root.is_empty() && root != base_root {
+            let mut message = b"The path \"".to_vec();
+            message.extend_from_slice(&path);
+            message.extend_from_slice(b"\" cannot be made relative to \"");
+            message.extend_from_slice(&base_path);
+            message.extend_from_slice(b"\", because they have different roots (\"");
+            message.extend_from_slice(&root);
+            message.extend_from_slice(b"\" and \"");
+            message.extend_from_slice(&base_root);
+            message.extend_from_slice(b"\").");
+            return Err(Error::new(Class::InvalidArgument, message));
+        }
+
+        if relative_base_path.is_empty() {
+            return Ok(relative_path);
+        }
+
+        // As many "../" as base parts after the common prefix.
+        let mut parts: Vec<Option<&[u8]>> = relative_path.split(|&c| c == b'/').map(Some).collect();
+        let mut dot_dot_prefix = Vec::new();
+        let mut matching = true;
+        for (index, base_part) in relative_base_path.split(|&c| c == b'/').enumerate() {
+            if matching && parts.get(index).copied().flatten() == Some(base_part) {
+                parts[index] = None;
+                continue;
+            }
+            matching = false;
+            dot_dot_prefix.extend_from_slice(b"../");
+        }
+        let rest: Vec<&[u8]> = parts.into_iter().flatten().collect();
+        dot_dot_prefix.extend_from_slice(&rest.join(&b'/'));
+        let end = dot_dot_prefix
+            .iter()
+            .rposition(|&c| c != b'/')
+            .map_or(0, |i| i + 1);
+        dot_dot_prefix.truncate(end);
+        Ok(dot_dot_prefix)
+    }
+
+    /// `join(...$paths)` with the process environment.
+    pub fn join(paths: &[&[u8]]) -> Result<Vec<u8>, Error> {
+        Self::join_in(paths, &Env::process())
+    }
+
+    /// `join(...$paths)`: the non-empty parts joined with one `/` and
+    /// canonicalized; a part after a `scheme://` first part keeps its
+    /// leading slashes.
+    pub fn join_in(paths: &[&[u8]], env: &Env) -> Result<Vec<u8>, Error> {
+        let mut final_path: Option<Vec<u8>> = None;
+        let mut was_scheme = false;
+        for &path in paths {
+            if path.is_empty() {
+                continue;
+            }
+            let Some(joined) = final_path.as_mut() else {
+                final_path = Some(path.to_vec());
+                was_scheme = find(path, b"://").is_some();
+                continue;
+            };
+            if joined.last() != Some(&b'/') {
+                joined.push(b'/');
+            }
+            if was_scheme {
+                joined.extend_from_slice(path);
+            } else {
+                let start = path.iter().position(|&c| c != b'/').unwrap_or(path.len());
+                joined.extend_from_slice(&path[start..]);
+            }
+            was_scheme = false;
+        }
+        match final_path {
+            None => Ok(Vec::new()),
+            Some(path) => Self::canonicalize_in(&path, env),
+        }
     }
 }
 

@@ -516,3 +516,134 @@ pub fn parse_url_scheme_value(url: &[u8]) -> UrlScheme {
     }
     UrlScheme::Scheme(scheme.to_vec())
 }
+
+/// `filemtime($filename)`: the modification time in whole seconds, or
+/// `None` (PHP's false).
+pub fn filemtime(filename: &[u8]) -> Option<i64> {
+    let path = local_path(filename)?;
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    Some(match modified.duration_since(std::time::UNIX_EPOCH) {
+        Ok(after) => i64::try_from(after.as_secs()).unwrap_or(i64::MAX),
+        Err(before) => {
+            // floor() of a time before the epoch
+            let d = before.duration();
+            let secs = i64::try_from(d.as_secs()).unwrap_or(i64::MAX);
+            if d.subsec_nanos() > 0 {
+                -secs - 1
+            } else {
+                -secs
+            }
+        }
+    })
+}
+
+/// `filesize($filename)`, or `None` (PHP's false).
+pub fn filesize(filename: &[u8]) -> Option<u64> {
+    let path = local_path(filename)?;
+    std::fs::metadata(path).ok().map(|m| m.len())
+}
+
+/// `touch($filename, $mtime)`: sets the access and modification times
+/// of an existing file to `mtime` (whole seconds).
+pub fn touch(filename: &[u8], mtime: i64) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!(
+            "touch(): Unable to create file {} because {reason}",
+            shown(filename)
+        )),
+    };
+    let Some(path) = local_path(filename) else {
+        return failed("No such file or directory".into());
+    };
+    let time = if mtime >= 0 {
+        std::time::UNIX_EPOCH + std::time::Duration::from_secs(mtime.unsigned_abs())
+    } else {
+        std::time::UNIX_EPOCH - std::time::Duration::from_secs(mtime.unsigned_abs())
+    };
+    let times = std::fs::FileTimes::new()
+        .set_accessed(time)
+        .set_modified(time);
+    let result = std::fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .or_else(|_| std::fs::File::open(&path))
+        .and_then(|file| file.set_times(times));
+    match result {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(reason(&e)),
+    }
+}
+
+/// `fopen($filename, 'r')`: the open file, or PHP's warning.
+pub fn fopen_read(filename: &[u8]) -> Result<std::fs::File, String> {
+    let failed = |reason: &str| {
+        format!(
+            "fopen({}): Failed to open stream: {reason}",
+            shown(filename)
+        )
+    };
+    let Some(path) = local_path(filename) else {
+        return Err(failed("No such file or directory"));
+    };
+    std::fs::File::open(path).map_err(|e| failed(&reason(&e)))
+}
+
+/// `fopen($filename, 'w')`: the file, created or truncated, or PHP's
+/// warning.
+pub fn fopen_write(filename: &[u8]) -> Result<std::fs::File, String> {
+    let failed = |reason: &str| {
+        format!(
+            "fopen({}): Failed to open stream: {reason}",
+            shown(filename)
+        )
+    };
+    let Some(path) = local_path(filename) else {
+        return Err(failed("No such file or directory"));
+    };
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(path)
+        .map_err(|e| failed(&reason(&e)))
+}
+
+/// `unlink($filename)` with the warning PHP gives on failure.
+pub fn unlink_boxed(filename: &[u8]) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!("unlink({}): {reason}", shown(filename))),
+    };
+    let Some(path) = local_path(filename) else {
+        return failed("No such file or directory".into());
+    };
+    match std::fs::remove_file(path) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(reason(&e)),
+    }
+}
+
+/// `rmdir($dirname)` with the warning PHP gives on failure.
+pub fn rmdir(dirname: &[u8]) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!("rmdir({}): {reason}", shown(dirname))),
+    };
+    let Some(path) = local_path(dirname) else {
+        return failed("No such file or directory".into());
+    };
+    match std::fs::remove_dir(path) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(reason(&e)),
+    }
+}

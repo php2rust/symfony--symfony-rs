@@ -33,17 +33,17 @@ Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveById	pending
 Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveByName	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChownSymlink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testChownSymlinkFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesNewFile	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesTargetDirectoryIfItDoesNotExist	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyDoesNotOverrideExistingFileByDefault	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyFails	pending	
+Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesNewFile	ported	crates/filesystem/tests/filesystem_test.rs::testCopyCreatesNewFile
+Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesTargetDirectoryIfItDoesNotExist	ported	crates/filesystem/tests/filesystem_test.rs::testCopyCreatesTargetDirectoryIfItDoesNotExist
+Tests/FilesystemTest.php	FilesystemTest::testCopyDoesNotOverrideExistingFileByDefault	ported	crates/filesystem/tests/filesystem_test.rs::testCopyDoesNotOverrideExistingFileByDefault
+Tests/FilesystemTest.php	FilesystemTest::testCopyFails	ported	crates/filesystem/tests/filesystem_test.rs::testCopyFails
 Tests/FilesystemTest.php	FilesystemTest::testCopyForOriginUrlsAndExistingLocalFileDefaultsToCopy	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfForced	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfModified	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepExecutionPermission	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepRestrictivePermissions	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyUnreadableFileFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testCopyWithOverrideWithReadOnlyTargetFails	pending	
+Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfForced	ported	crates/filesystem/tests/filesystem_test.rs::testCopyOverridesExistingFileIfForced
+Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfModified	ported	crates/filesystem/tests/filesystem_test.rs::testCopyOverridesExistingFileIfModified
+Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepExecutionPermission	ported	crates/filesystem/tests/filesystem_test.rs::testCopyShouldKeepExecutionPermission
+Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepRestrictivePermissions	ported	crates/filesystem/tests/filesystem_test.rs::testCopyShouldKeepRestrictivePermissions
+Tests/FilesystemTest.php	FilesystemTest::testCopyUnreadableFileFails	ported	crates/filesystem/tests/filesystem_test.rs::testCopyUnreadableFileFails
+Tests/FilesystemTest.php	FilesystemTest::testCopyWithOverrideWithReadOnlyTargetFails	ported	crates/filesystem/tests/filesystem_test.rs::testCopyWithOverrideWithReadOnlyTargetFails
 Tests/FilesystemTest.php	FilesystemTest::testDumpFile	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFile
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileCleansUpAfterFailure	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileCleansUpAfterFailure
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileFollowsSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileFollowsSymlink
@@ -59,7 +59,7 @@ Tests/FilesystemTest.php	FilesystemTest::testFilesExistsFails	pending
 Tests/FilesystemTest.php	FilesystemTest::testFilesExistsTraversableObjectOfFilesAndDirectories	pending	
 Tests/FilesystemTest.php	FilesystemTest::testFilesNotExistsTraversableObjectOfFilesAndDirectories	pending	
 Tests/FilesystemTest.php	FilesystemTest::testInvalidFileNotExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testIsAbsolutePath	pending	
+Tests/FilesystemTest.php	FilesystemTest::testIsAbsolutePath	ported	crates/filesystem/tests/filesystem_test.rs::testIsAbsolutePath
 Tests/FilesystemTest.php	FilesystemTest::testLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testLinkIsNotOverwrittenIfAlreadyCreated	pending	
 Tests/FilesystemTest.php	FilesystemTest::testLinkIsOverwrittenIfPointsToDifferentTarget	pending	
@@ -97,14 +97,14 @@ Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathNotLink	pending
 Tests/FilesystemTest.php	FilesystemTest::testReadNonExistentFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadNonExistentFile
 Tests/FilesystemTest.php	FilesystemTest::testReadRelativeLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testReadUnreadableFile	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansArrayOfFilesAndDirectories	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansFilesAndDirectoriesIteratively	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansArrayOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansArrayOfFilesAndDirectories
+Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansFilesAndDirectoriesIteratively	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansFilesAndDirectoriesIteratively
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansInvalidLinks	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansTraversableObjectOfFilesAndDirectories	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveIgnoresNonExistingFiles	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansTraversableObjectOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansTraversableObjectOfFilesAndDirectories
+Tests/FilesystemTest.php	FilesystemTest::testRemoveIgnoresNonExistingFiles	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveIgnoresNonExistingFiles
 Tests/FilesystemTest.php	FilesystemTest::testRemoveLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testRemoveSymlink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveThrowsExceptionOnPermissionDenied	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRemoveThrowsExceptionOnPermissionDenied	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveThrowsExceptionOnPermissionDenied
 Tests/FilesystemTest.php	FilesystemTest::testRename	pending	
 Tests/FilesystemTest.php	FilesystemTest::testRenameOverwritesTheTargetIfItAlreadyExists	pending	
 Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionIfTargetAlreadyExists	pending	
@@ -145,14 +145,14 @@ Tests/PathTest.php	PathTest::testIsAbsolute	ported	crates/filesystem/tests/path_
 Tests/PathTest.php	PathTest::testIsBasePath	pending	
 Tests/PathTest.php	PathTest::testIsLocal	pending	
 Tests/PathTest.php	PathTest::testIsRelative	ported	crates/filesystem/tests/path_test.rs::testIsRelative
-Tests/PathTest.php	PathTest::testJoin	pending	
-Tests/PathTest.php	PathTest::testJoinVarArgs	pending	
+Tests/PathTest.php	PathTest::testJoin	ported	crates/filesystem/tests/path_test.rs::testJoin
+Tests/PathTest.php	PathTest::testJoinVarArgs	ported	crates/filesystem/tests/path_test.rs::testJoinVarArgs
 Tests/PathTest.php	PathTest::testMakeAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeAbsolute
 Tests/PathTest.php	PathTest::testMakeAbsoluteDoesNotFailIfDifferentRoot	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteDoesNotFailIfDifferentRoot
 Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathEmpty	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathEmpty
 Tests/PathTest.php	PathTest::testMakeAbsoluteFailsIfBasePathNotAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeAbsoluteFailsIfBasePathNotAbsolute
-Tests/PathTest.php	PathTest::testMakeRelative	pending	
-Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty	pending	
-Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute	pending	
-Tests/PathTest.php	PathTest::testMakeRelativeFailsIfDifferentRoot	pending	
+Tests/PathTest.php	PathTest::testMakeRelative	ported	crates/filesystem/tests/path_test.rs::testMakeRelative
+Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty
+Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute
+Tests/PathTest.php	PathTest::testMakeRelativeFailsIfDifferentRoot	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfDifferentRoot
 Tests/PathTest.php	PathTest::testNormalize	ported	crates/filesystem/tests/path_test.rs::testNormalize

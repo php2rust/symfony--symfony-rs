@@ -257,7 +257,7 @@ fn state(base: &Base, path: &[u8]) -> Json {
         .filter(|m| m.is_file())
         .and_then(|_| std::fs::read(&p).ok())
         .map(|c| replace(&c, &base.path, RECORDED_BASE));
-    let mode = stat.map_or(meta.permissions().mode(), |m| m.permissions().mode()) & 0o7777;
+    let mode = stat.map_or_else(|| meta.permissions().mode(), |m| m.permissions().mode()) & 0o7777;
     let link = meta
         .file_type()
         .is_symlink()

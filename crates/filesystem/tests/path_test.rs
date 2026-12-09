@@ -267,3 +267,258 @@ fn testGetHomeDirectoryForWindows() -> TestResult {
 fn testNormalize() {
     assert_eq!(Path::normalize(b"C:\\Foo\\Bar/test"), b"C:\\Foo\\Bar/test");
 }
+
+/// `getPathTests()` as (path, base path, absolute path), then the rows
+/// `provideMakeRelativeTests()` adds, as (absolute, base, relative).
+const MAKE_RELATIVE: &[(&str, &str, &str)] = &[
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/symfony",
+        "css/style.css",
+    ),
+    (
+        "/webmozart/css/style.css",
+        "/webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "/css/style.css",
+        "/webmozart/symfony",
+        "../../css/style.css",
+    ),
+    ("/css/style.css", "/", "css/style.css"),
+    (
+        "/symfony/css/style.css",
+        "/webmozart/css",
+        "../../symfony/css/style.css",
+    ),
+    ("/webmozart/symfony", "/webmozart/symfony", ""),
+    ("/webmozart", "/webmozart/symfony", ".."),
+    (
+        "/webmozart/symfony/./css/style.css",
+        "/webmozart/symfony",
+        "css/style.css",
+    ),
+    (
+        "/webmozart/symfony/../css/style.css",
+        "/webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "/webmozart/symfony/.././css/style.css",
+        "/webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "/webmozart/symfony/./../css/style.css",
+        "/webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "/webmozart/symfony/../../css/style.css",
+        "/webmozart/symfony",
+        "../../css/style.css",
+    ),
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/./symfony",
+        "css/style.css",
+    ),
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/../symfony",
+        "../webmozart/symfony/css/style.css",
+    ),
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/./../symfony",
+        "../webmozart/symfony/css/style.css",
+    ),
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/.././symfony",
+        "../webmozart/symfony/css/style.css",
+    ),
+    (
+        "/webmozart/symfony/css/style.css",
+        "/webmozart/../../symfony",
+        "../webmozart/symfony/css/style.css",
+    ),
+    ("/css", "/webmozart/symfony", "../../css"),
+    ("/webmozart/symfony", "/css", "../webmozart/symfony"),
+    ("/.htaccess", "/", ".htaccess"),
+    ("/./.htaccess", "/", ".htaccess"),
+    ("./.env", "/", ".env"),
+    (".env", "/", ".env"),
+    ("../.hidden/.file", "/", ".hidden/.file"),
+    ("...", "/", "..."),
+    ("..foo", "/", "..foo"),
+    (".env", "phar:///", ".env"),
+    ("..", "/", ""),
+    ("../..", "/", ""),
+    ("..", "phar:///", ""),
+    (
+        "phar:///webmozart/symfony/css/style.css",
+        "phar:///webmozart/symfony",
+        "css/style.css",
+    ),
+    (
+        "phar:///webmozart/css/style.css",
+        "phar:///webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "phar:///css/style.css",
+        "phar:///webmozart/symfony",
+        "../../css/style.css",
+    ),
+    ("../style.css", "/", "style.css"),
+    ("./style.css", "/", "style.css"),
+    ("../../style.css", "/", "style.css"),
+    ("../style.css", "phar:///", "style.css"),
+    ("./style.css", "phar:///", "style.css"),
+    ("../../style.css", "phar:///", "style.css"),
+    ("css/../style.css", "/", "style.css"),
+    ("css/./style.css", "/", "css/style.css"),
+    ("css/../style.css", "phar:///", "style.css"),
+    ("css/./style.css", "phar:///", "css/style.css"),
+    ("css/style.css", "/webmozart/symfony", "css/style.css"),
+    ("css/style.css", "webmozart/symfony", "../../css/style.css"),
+    ("css/style.css", "", "css/style.css"),
+];
+
+#[test]
+fn testMakeRelative() -> TestResult {
+    for (absolute, base, relative) in MAKE_RELATIVE {
+        assert_eq!(
+            Path::make_relative_in(absolute.as_bytes(), base.as_bytes(), &env())?,
+            relative.as_bytes(),
+            "{absolute} relative to {base}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute() {
+    let e = Path::make_relative_in(
+        b"/webmozart/symfony/css/style.css",
+        b"webmozart/symfony",
+        &env(),
+    )
+    .unwrap_err();
+    assert_eq!(e.class(), Class::InvalidArgument);
+    assert_eq!(
+        e.message(),
+        b"The absolute path \"/webmozart/symfony/css/style.css\" cannot be made relative to the relative path \"webmozart/symfony\". You should provide an absolute base path instead."
+    );
+}
+
+#[test]
+fn testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty() {
+    let e = Path::make_relative_in(b"/webmozart/symfony/css/style.css", b"", &env()).unwrap_err();
+    assert_eq!(
+        e.message(),
+        b"The absolute path \"/webmozart/symfony/css/style.css\" cannot be made relative to the relative path \"\". You should provide an absolute base path instead."
+    );
+}
+
+/// `provideAbsolutePathsWithDifferentRoots()` (the rows for `/`).
+const DIFFERENT_ROOTS: &[(&str, &str)] = &[
+    ("phar:///css/style.css", "/webmozart/symfony"),
+    ("/css/style.css", "phar:///webmozart/symfony"),
+];
+
+#[test]
+fn testMakeRelativeFailsIfDifferentRoot() {
+    for (absolute, base) in DIFFERENT_ROOTS {
+        let e = Path::make_relative_in(absolute.as_bytes(), base.as_bytes(), &env()).unwrap_err();
+        assert_eq!(
+            e.class(),
+            Class::InvalidArgument,
+            "{absolute} relative to {base}"
+        );
+    }
+}
+
+/// `provideJoinTests()` (the rows for `/` as `DIRECTORY_SEPARATOR`).
+const JOIN: &[(&[&str], &str)] = &[
+    (&["", ""], ""),
+    (&["/path/to/test", ""], "/path/to/test"),
+    (&["/path/to//test", ""], "/path/to/test"),
+    (&["", "/path/to/test"], "/path/to/test"),
+    (&["", "/path/to//test"], "/path/to/test"),
+    (&["/path/to/test", "subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test/", "subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test", "/subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test/", "/subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test", "./subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test/", "./subdir"], "/path/to/test/subdir"),
+    (&["/path/to/test/", "../parentdir"], "/path/to/parentdir"),
+    (&["/path/to/test", "../parentdir"], "/path/to/parentdir"),
+    (&["path/to/test/", "/subdir"], "path/to/test/subdir"),
+    (&["path/to/test", "/subdir"], "path/to/test/subdir"),
+    (&["../path/to/test", "/subdir"], "../path/to/test/subdir"),
+    (&["path", "../../subdir"], "../subdir"),
+    (&["/path", "../../subdir"], "/subdir"),
+    (&["../path", "../../subdir"], "../../subdir"),
+    (&["/path/to/test", "subdir", ""], "/path/to/test/subdir"),
+    (&["/path/to/test", "/subdir", ""], "/path/to/test/subdir"),
+    (&["/path/to/test/", "subdir", ""], "/path/to/test/subdir"),
+    (&["/path/to/test/", "/subdir", ""], "/path/to/test/subdir"),
+    (&["/path", ""], "/path"),
+    (&["/path", "to", "/test", ""], "/path/to/test"),
+    (&["/path", "", "/test", ""], "/path/test"),
+    (&["path", "to", "test", ""], "path/to/test"),
+    (&[], ""),
+    (&["base/path", "to/test"], "base/path/to/test"),
+    (&["/", "subdir"], "/subdir"),
+    (&["/", "/subdir"], "/subdir"),
+    (&["phar://", "/path/to/test"], "phar:///path/to/test"),
+    (&["phar:///", "/path/to/test"], "phar:///path/to/test"),
+    (
+        &["phar:///path/to/test", "subdir"],
+        "phar:///path/to/test/subdir",
+    ),
+    (
+        &["phar:///path/to/test", "subdir/"],
+        "phar:///path/to/test/subdir",
+    ),
+    (
+        &["phar:///path/to/test", "/subdir"],
+        "phar:///path/to/test/subdir",
+    ),
+    (
+        &["phar:///path/to/test/", "subdir"],
+        "phar:///path/to/test/subdir",
+    ),
+    (
+        &["phar:///path/to/test/", "/subdir"],
+        "phar:///path/to/test/subdir",
+    ),
+];
+
+fn join(paths: &[&str]) -> Result<Vec<u8>, symfony_filesystem::Error> {
+    let paths: Vec<&[u8]> = paths.iter().map(|p| p.as_bytes()).collect();
+    Path::join_in(&paths, &env())
+}
+
+#[test]
+fn testJoin() -> TestResult {
+    for (paths, result) in JOIN {
+        assert_eq!(join(paths)?, result.as_bytes(), "{paths:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testJoinVarArgs() -> TestResult {
+    assert_eq!(join(&["/path"])?, b"/path");
+    assert_eq!(join(&["/path", "to"])?, b"/path/to");
+    assert_eq!(join(&["/path", "to", "/test"])?, b"/path/to/test");
+    assert_eq!(
+        join(&["/path", "to", "/test", "subdir/"])?,
+        b"/path/to/test/subdir"
+    );
+    Ok(())
+}

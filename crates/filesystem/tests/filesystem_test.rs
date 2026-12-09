@@ -1,5 +1,6 @@
 //! FilesystemTest.php at symfony/filesystem v8.1.9: the tests of the
-//! ported subset (`dumpFile()`, `readFile()`, `chmod()`, `tempnam()`).
+//! ported subset (`dumpFile()`, `readFile()`, `chmod()`, `tempnam()`,
+//! `copy()`, `remove()`).
 //! Names and assertions are PHPUnit's. The workspace is a private
 //! temporary directory (`FilesystemTestCase::setUp()`). Rust cannot set the
 //! process umask safely, so testDumpFile expects `0666 & ~umask()` for
@@ -307,4 +308,279 @@ fn testTempnamOnUnwritableFallsBackToSysTmp() -> TestResult {
     assert!(symfony_finder::fs::file_exists(&filename));
     php::unlink(&filename);
     Ok(())
+}
+
+/// `touch($file, time() - 1000)`.
+fn touch_back(path: &[u8], seconds: u64) -> std::io::Result<i64> {
+    let time = std::time::SystemTime::now() - std::time::Duration::from_secs(seconds);
+    let whole = time
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(whole);
+    std::fs::File::options()
+        .write(true)
+        .open(os(path))?
+        .set_modified(time)?;
+    Ok(i64::try_from(whole).unwrap_or_default())
+}
+
+fn touch_at(path: &[u8], whole: i64) -> std::io::Result<()> {
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(whole.unsigned_abs());
+    std::fs::File::options()
+        .write(true)
+        .open(os(path))?
+        .set_modified(time)
+}
+
+/// Whether a mode that denies access binds this process: it does not
+/// for root, where upstream skips the test.
+#[cfg(unix)]
+fn modes_bind(ws: &Workspace) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let probe = os(&ws.join("/mode_probe"));
+    std::fs::write(&probe, "x").expect("write the probe");
+    std::fs::set_permissions(&probe, std::fs::Permissions::from_mode(0o222)).expect("chmod");
+    let binds = std::fs::File::open(&probe).is_err();
+    let _ = std::fs::remove_file(&probe);
+    binds
+}
+
+#[test]
+fn testCopyCreatesNewFile() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    Filesystem::new().copy(&source, &target, false)?;
+    assert!(os(&target).exists());
+    assert_eq!(contents(&target), b"SOURCE FILE");
+    Ok(())
+}
+
+#[test]
+fn testCopyFails() {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    let e = Filesystem::new().copy(&source, &target, false).unwrap_err();
+    assert!(e.is_io(), "{e}");
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyUnreadableFileFails() -> TestResult {
+    let ws = Workspace::new();
+    if !modes_bind(&ws) {
+        return Ok(()); // markTestSkipped: superuser
+    }
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    Filesystem::new().chmod(&[&source], 0o222, 0)?;
+    let e = Filesystem::new().copy(&source, &target, false).unwrap_err();
+    assert!(e.is_io(), "{e}");
+    Ok(())
+}
+
+#[test]
+fn testCopyOverridesExistingFileIfModified() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::write(os(&target), "TARGET FILE")?;
+    touch_back(&target, 1000)?;
+    Filesystem::new().copy(&source, &target, false)?;
+    assert!(os(&target).exists());
+    assert_eq!(contents(&target), b"SOURCE FILE");
+    Ok(())
+}
+
+#[test]
+fn testCopyDoesNotOverrideExistingFileByDefault() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::write(os(&target), "TARGET FILE")?;
+    let time = touch_back(&source, 1000)?;
+    touch_at(&target, time)?;
+    Filesystem::new().copy(&source, &target, false)?;
+    assert!(os(&target).exists());
+    assert_eq!(contents(&target), b"TARGET FILE");
+    Ok(())
+}
+
+#[test]
+fn testCopyOverridesExistingFileIfForced() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::write(os(&target), "TARGET FILE")?;
+    let time = touch_back(&source, 1000)?;
+    touch_at(&target, time)?;
+    Filesystem::new().copy(&source, &target, true)?;
+    assert!(os(&target).exists());
+    assert_eq!(contents(&target), b"SOURCE FILE");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyWithOverrideWithReadOnlyTargetFails() -> TestResult {
+    let ws = Workspace::new();
+    if !modes_bind(&ws) {
+        return Ok(()); // markTestSkipped: superuser
+    }
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::write(os(&target), "TARGET FILE")?;
+    let time = touch_back(&source, 1000)?;
+    touch_at(&target, time)?;
+    Filesystem::new().chmod(&[&target], 0o444, 0)?;
+    let e = Filesystem::new().copy(&source, &target, true).unwrap_err();
+    assert!(e.is_io(), "{e}");
+    Ok(())
+}
+
+#[test]
+fn testCopyCreatesTargetDirectoryIfItDoesNotExist() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let directory = ws.join("/directory");
+    let target = ws.join("/directory/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    Filesystem::new().copy(&source, &target, false)?;
+    assert!(os(&directory).is_dir());
+    assert!(os(&target).exists());
+    assert_eq!(contents(&target), b"SOURCE FILE");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyShouldKeepExecutionPermission() -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::set_permissions(os(&source), std::fs::Permissions::from_mode(0o745))?;
+    Filesystem::new().copy(&source, &target, false)?;
+    // upstream runs with umask(0)
+    assert_eq!(perms(&target), 0o745 & !php::umask());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyShouldKeepRestrictivePermissions() -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let ws = Workspace::new();
+    let source = ws.join("/copy_source_file");
+    let target = ws.join("/copy_target_file");
+    std::fs::write(os(&source), "SOURCE FILE")?;
+    std::fs::set_permissions(os(&source), std::fs::Permissions::from_mode(0o600))?;
+    Filesystem::new().copy(&source, &target, false)?;
+    assert_eq!(perms(&target), 0o600);
+    Ok(())
+}
+
+#[test]
+fn testRemoveCleansFilesAndDirectoriesIteratively() -> TestResult {
+    let ws = Workspace::new();
+    let base = ws.join("/directory/");
+    std::fs::create_dir(os(&base))?;
+    std::fs::create_dir(os(&ws.join("/directory/dir")))?;
+    std::fs::write(os(&ws.join("/directory/file")), "")?;
+    Filesystem::new().remove(&[&base])?;
+    assert!(!os(&base).exists());
+    Ok(())
+}
+
+#[test]
+fn testRemoveCleansArrayOfFilesAndDirectories() -> TestResult {
+    let ws = Workspace::new();
+    let dir = ws.join("/dir");
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&dir))?;
+    std::fs::write(os(&file), "")?;
+    Filesystem::new().remove(&[&dir, &file])?;
+    assert!(!os(&dir).exists());
+    assert!(!os(&file).exists());
+    Ok(())
+}
+
+#[test]
+fn testRemoveCleansTraversableObjectOfFilesAndDirectories() -> TestResult {
+    let ws = Workspace::new();
+    let dir = ws.join("/dir");
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&dir))?;
+    std::fs::write(os(&file), "")?;
+    // new \ArrayObject([...]): the same list, iterated
+    let files: Vec<&[u8]> = [dir.as_slice(), file.as_slice()].into_iter().collect();
+    Filesystem::new().remove(&files)?;
+    assert!(!os(&dir).exists());
+    assert!(!os(&file).exists());
+    Ok(())
+}
+
+#[test]
+fn testRemoveIgnoresNonExistingFiles() -> TestResult {
+    let ws = Workspace::new();
+    let dir = ws.join("/dir");
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&dir))?;
+    Filesystem::new().remove(&[&dir, &file])?;
+    assert!(!os(&dir).exists());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testRemoveThrowsExceptionOnPermissionDenied() -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let ws = Workspace::new();
+    if !modes_bind(&ws) {
+        return Ok(()); // a superuser removes the file anyway
+    }
+    let base = ws.join("/dir_permissions");
+    std::fs::create_dir(os(&base))?;
+    let file = ws.join("/dir_permissions/file");
+    std::fs::write(os(&file), "")?;
+    std::fs::set_permissions(os(&base), std::fs::Permissions::from_mode(0o400))?;
+    let result = Filesystem::new().remove(&[&file]);
+    std::fs::set_permissions(os(&base), std::fs::Permissions::from_mode(0o777))?;
+    let e = result.unwrap_err();
+    assert!(e.is_io(), "{e}");
+    let message = String::from_utf8_lossy(e.message()).into_owned();
+    let expected = format!(
+        "Failed to remove file \"{}\"",
+        String::from_utf8_lossy(&file)
+    );
+    assert!(message.contains(&expected), "{message}");
+    assert!(message.contains("Permission denied"), "{message}");
+    Ok(())
+}
+
+/// `providePathsForIsAbsolutePath()` (the rows for `/`).
+const IS_ABSOLUTE_PATH: &[(&str, bool)] = &[
+    ("/var/lib", true),
+    ("var/lib", false),
+    ("../var/lib", false),
+    ("", false),
+];
+
+#[test]
+fn testIsAbsolutePath() {
+    for (path, expected) in IS_ABSOLUTE_PATH {
+        assert_eq!(
+            Filesystem::new().is_absolute_path(path.as_bytes()),
+            *expected,
+            "{path}"
+        );
+    }
 }

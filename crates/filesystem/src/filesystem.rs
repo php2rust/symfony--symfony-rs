@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\Filesystem\Filesystem.php: `dumpFile()`
 //! with what it calls (`mkdir()`, `tempnam()`, `rename()`, `readlink()`),
-//! `readFile()` and `chmod()`, on local paths and `file://` URLs.
+//! `readFile()`, `chmod()`, `copy()`, `remove()` and `isAbsolutePath()`,
+//! on local paths and
+//! `file://` URLs.
 //!
 //! `dumpFile()` is upstream's atomic write: a temporary file in the
 //! target's directory (`tempnam()`, mode 0600), the content, the target's
@@ -297,6 +299,227 @@ impl Filesystem {
             )
         })
     }
+}
+
+impl Filesystem {
+    /// `isAbsolutePath($file)`: `Path::isAbsolute()`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn is_absolute_path(&self, file: &[u8]) -> bool {
+        Path::is_absolute(file)
+    }
+
+    /// `copy($originFile, $targetFile, $overwriteNewerFiles)`: copies a
+    /// local file unless the target exists and is as new (whole seconds),
+    /// keeping the source's mode (masked by the umask) and modification
+    /// time.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn copy(
+        &self,
+        origin_file: &[u8],
+        target_file: &[u8],
+        overwrite_newer_files: bool,
+    ) -> Result<(), Error> {
+        local_only(origin_file)?;
+        local_only(target_file)?;
+        if !fs::is_file(origin_file) {
+            return Err(Error::file_not_found(
+                quoted(
+                    "Failed to copy \"",
+                    origin_file,
+                    "\" because file does not exist.",
+                ),
+                origin_file,
+            ));
+        }
+        self.mkdir(&fs::dirname(target_file), 0o777)?;
+
+        let do_copy = if !overwrite_newer_files && fs::is_file(target_file) {
+            php::filemtime(origin_file) > php::filemtime(target_file)
+        } else {
+            true
+        };
+        if !do_copy {
+            return Ok(());
+        }
+
+        let failed_to_copy = |suffix: &str| {
+            let mut message = quoted("Failed to copy \"", origin_file, "\" to \"");
+            message.extend_from_slice(target_file);
+            message.extend_from_slice(suffix.as_bytes());
+            message
+        };
+        let mut source = php::fopen_read(origin_file).map_err(|warning| {
+            Error::io(
+                with_warning(
+                    failed_to_copy("\" because source file could not be opened for reading: "),
+                    Some(warning),
+                ),
+                Some(origin_file),
+            )
+        })?;
+        let mut target = php::fopen_write(target_file).map_err(|warning| {
+            Error::io(
+                with_warning(
+                    failed_to_copy("\" because target file could not be opened for writing: "),
+                    Some(warning),
+                ),
+                Some(origin_file),
+            )
+        })?;
+        // stream_copy_to_stream(): what was read and written before a
+        // failure
+        let bytes_copied = std::io::copy(&mut source, &mut target).unwrap_or(0);
+        drop((source, target));
+
+        if !fs::is_file(target_file) {
+            return Err(Error::io(failed_to_copy("\"."), Some(origin_file)));
+        }
+        let mode = php::fileperms(origin_file).unwrap_or(0) & 0o777 & !php::umask();
+        php::chmod(target_file, mode);
+        if let Some(mtime) = php::filemtime(origin_file) {
+            php::touch(target_file, mtime);
+        }
+        let bytes_origin = php::filesize(origin_file).unwrap_or(0);
+        if bytes_copied != bytes_origin {
+            let mut message = quoted(
+                "Failed to copy the whole content of \"",
+                origin_file,
+                "\" to \"",
+            );
+            message.extend_from_slice(target_file);
+            message.extend_from_slice(
+                format!("\" ({bytes_copied} of {bytes_origin} bytes copied).").as_bytes(),
+            );
+            return Err(Error::io(message, Some(origin_file)));
+        }
+        Ok(())
+    }
+
+    /// `remove($files)`: files, links and directories (recursively);
+    /// missing paths are ignored. A directory is first renamed to a
+    /// hidden name beside it, so a failure halfway leaves the original
+    /// name free, and renamed back when it cannot be removed.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn remove(&self, files: &[&[u8]]) -> Result<(), Error> {
+        for file in files {
+            local_only(file)?;
+        }
+        let files: Vec<Vec<u8>> = files.iter().map(|f| f.to_vec()).collect();
+        do_remove(files, false)
+    }
+}
+
+/// `doRemove($files, $isRecursive)`: in reverse order.
+fn do_remove(files: Vec<Vec<u8>>, is_recursive: bool) -> Result<(), Error> {
+    for mut file in files.into_iter().rev() {
+        if fs::is_link(&file) {
+            // https://bugs.php.net/52176: on Windows a link to a
+            // directory is removed with rmdir()
+            let Boxed { value, warning } = php::unlink_boxed(&file);
+            let removed = value || (cfg!(windows) && php::rmdir(&file).value);
+            if !removed && fs::file_exists(&file) {
+                return Err(Error::io(
+                    with_warning(
+                        quoted("Failed to remove symlink \"", &file, "\": "),
+                        warning,
+                    ),
+                    None,
+                ));
+            }
+        } else if fs::is_dir(&file) {
+            let mut orig_file = None;
+            if !is_recursive {
+                let mut tmp_name =
+                    fs::dirname(&fs::realpath(&file).unwrap_or_else(|| file.clone()));
+                tmp_name.extend_from_slice(b"/.!");
+                tmp_name.extend_from_slice(&hidden_suffix());
+                if fs::file_exists(&tmp_name) {
+                    let _ = do_remove(vec![tmp_name.clone()], true);
+                }
+                if !fs::file_exists(&tmp_name) && php::rename(&file, &tmp_name).value {
+                    orig_file = Some(std::mem::replace(&mut file, tmp_name));
+                }
+            }
+            let children: Vec<Vec<u8>> = fs::read_dir(&file)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|name| {
+                    let mut child = file.clone();
+                    child.push(b'/');
+                    child.extend_from_slice(&name);
+                    child
+                })
+                .collect();
+            do_remove(children, true)?;
+            let Boxed { value, warning } = php::rmdir(&file);
+            if !value && fs::file_exists(&file) && !is_recursive {
+                if let Some(orig) = orig_file
+                    && php::rename(&file, &orig).value
+                {
+                    file = orig;
+                }
+                return Err(Error::io(
+                    with_warning(
+                        quoted("Failed to remove directory \"", &file, "\": "),
+                        warning,
+                    ),
+                    None,
+                ));
+            }
+        } else {
+            let Boxed { value, warning } = php::unlink_boxed(&file);
+            if !value
+                && (warning
+                    .as_deref()
+                    .is_some_and(|w| w.contains("Permission denied"))
+                    || fs::file_exists(&file))
+            {
+                return Err(Error::io(
+                    with_warning(quoted("Failed to remove file \"", &file, "\": "), warning),
+                    None,
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `strrev(strtr(base64_encode(random_bytes(2)), '/=', '-!'))`.
+fn hidden_suffix() -> Vec<u8> {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut bytes = [0u8; 2];
+    if getrandom::fill(&mut bytes).is_err() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos());
+        let [a, b, ..] = nanos.to_le_bytes();
+        bytes = [a, b];
+    }
+    // two bytes encode as three characters and one "="
+    let n = u32::from(bytes[0]) << 16 | u32::from(bytes[1]) << 8;
+    let mut encoded: Vec<u8> = [18, 12, 6]
+        .iter()
+        .map(|shift| ALPHABET[usize::try_from((n >> shift) & 63).unwrap_or(0)])
+        .chain(std::iter::once(b'='))
+        .map(|c| match c {
+            b'/' => b'-',
+            b'=' => b'!',
+            c => c,
+        })
+        .collect();
+    encoded.reverse();
+    encoded
 }
 
 /// PHP's `basename($path)` (no suffix), with `/` as the separator.
