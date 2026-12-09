@@ -33,6 +33,7 @@ let _ = repository;
 | `importmap.php`: entries read (local, remote, type, entrypoint, upstream's messages for invalid keys, types and option pairs) and written (the header comment, `VarExporter::export()`); path conversions; `ImportMapEntry`, `ImportMapEntries`, `ImportMapType`; `RemotePackageStorage` (download paths, `save()`, extra files) | `ImportMap/ImportMapConfigReader.php`, `ImportMap/ImportMapEntry.php`, `ImportMap/ImportMapEntries.php`, `ImportMap/ImportMapType.php`, `ImportMap/RemotePackageStorage.php` | ImportMapConfigReaderTest (6 of 7), ImportMapEntryTest (4), ImportMapEntriesTest (4), RemotePackageStorageTest (7) |
 | The importmap data: entrypoint names, the raw data (`path` and `type` of each root entry and of the entries its JavaScript adds implicitly, upstream's messages for missing assets), the eager imports of an entrypoint (breadth first, deduplicated), the rendered entrypoints and their eager imports first with `preload`; the compiled `importmap.json` and `entrypoint.<name>.json` when present | `ImportMap/ImportMapGenerator.php` | ImportMapGeneratorTest (8) |
 | The importmap HTML: the `<script type="importmap">` JSON (an empty map is `{}`), asset packages for paths and `/` import names, the polyfill script (hidden from the map; the default jspm.io one with `crossorigin` and `integrity`; no `nonce` in its body), CSS and JSON loaders as `data:` URLs, `modulepreload` and stylesheet links, script attributes, entrypoint imports; upstream's messages for a missing polyfill and `src`/`type` attributes | `ImportMap/ImportMapRenderer.php` | ImportMapRendererTest (8 of 9), the whole HTML of 12 configurations recorded from PHP |
+| `CachedMappedAssetFactory`: each built asset kept in `<cacheDir>/<xxh128>.php` as PHP's `serialize()` text (declared-property order, back-references for a repeated dependency) with its file, directory, source and import resources; in debug mode checked on every call (`NonCachingSelfCheckingResourceChecker`); `reset()` forwarded | `Factory/CachedMappedAssetFactory.php`, `Factory/NonCachingSelfCheckingResourceChecker.php` | CachedMappedAssetFactoryTest (6), `serialize()` of 4 assets recorded from PHP |
 
 The tests' data providers are recorded from PHP
 (`scripts/record.sh asset-mapper`).
@@ -54,6 +55,9 @@ The tests' data providers are recorded from PHP
 - The importmap renderer adds no `preload` links to the request: the
   ported packages have no symfony/web-link (symfony/demo does not install
   it). Its charset is `UTF-8` only; another is refused.
-- Not ported yet: `CachedMappedAssetFactory`, the importmap manager,
+- A cache file that does not hold a serialized `MappedAsset` is refused
+  (`Unsupported`); one `JavaScriptImport` object added twice is written
+  twice, not as a back-reference (imports are values here).
+- Not ported yet: the importmap manager,
   the dev-server subscriber, compressors, commands, the remote package
   downloader, resolver and audit.

@@ -33,10 +33,10 @@ Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/a
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/asset-mapper/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/asset-mapper/src/exception.rs
-Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	pending	
+Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	ported	crates/asset-mapper/src/factory/cached_mapped_asset_factory.rs
 Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper/src/factory/mapped_asset_factory.rs
 Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
-Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	pending	
+Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	ported	crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs
 ImportMap/BatchHttpClient.php	BatchHttpClient	34	pending	
 ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending	
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
