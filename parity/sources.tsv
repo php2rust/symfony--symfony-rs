@@ -27,6 +27,7 @@ crates/asset-mapper/src/import_map/import_map_type.rs	symfony/asset-mapper	Impor
 crates/asset-mapper/src/import_map/java_script_import.rs	symfony/asset-mapper	ImportMap/JavaScriptImport.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/import_map/remote_package_storage.rs	symfony/asset-mapper	ImportMap/RemotePackageStorage.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/mapped_asset.rs	symfony/asset-mapper	MappedAsset.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/mapper_aware_asset_package.rs	symfony/asset-mapper	MapperAwareAssetPackage.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/path/local_public_assets_filesystem.rs	symfony/asset-mapper	Path/LocalPublicAssetsFilesystem.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/path/public_assets_filesystem_interface.rs	symfony/asset-mapper	Path/PublicAssetsFilesystemInterface.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/path/public_assets_path_resolver.rs	symfony/asset-mapper	Path/PublicAssetsPathResolver.php	0842b428dca2e1cff36226b5438807eb73484743
@@ -48,6 +49,7 @@ crates/asset-mapper/tests/javascript_sequence_parser_test.rs	symfony/asset-mappe
 crates/asset-mapper/tests/local_public_assets_filesystem_test.rs	symfony/asset-mapper	Tests/Path/LocalPublicAssetsFilesystemTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/mapped_asset_factory_test.rs	symfony/asset-mapper	Tests/Factory/MappedAssetFactoryTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/mapped_asset_test.rs	symfony/asset-mapper	Tests/MappedAssetTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/mapper_aware_asset_package_test.rs	symfony/asset-mapper	Tests/MapperAwareAssetPackageTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/public_assets_path_resolver_test.rs	symfony/asset-mapper	Tests/Path/PublicAssetsPathResolverTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/remote_package_storage_test.rs	symfony/asset-mapper	Tests/ImportMap/RemotePackageStorageTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/source_mapping_urls_compiler_test.rs	symfony/asset-mapper	Tests/Compiler/SourceMappingUrlsCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743

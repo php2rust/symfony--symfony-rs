@@ -60,7 +60,7 @@ ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	pending
 ImportMap/Resolver/PackageResolverInterface.php	PackageResolverInterface	8	pending	
 ImportMap/Resolver/ResolvedImportMapPackage.php	ResolvedImportMapPackage	12	pending	
 MappedAsset.php	MappedAsset	67	ported	crates/asset-mapper/src/mapped_asset.rs
-MapperAwareAssetPackage.php	MapperAwareAssetPackage	41	pending	
+MapperAwareAssetPackage.php	MapperAwareAssetPackage	41	ported	crates/asset-mapper/src/mapper_aware_asset_package.rs
 Path/LocalPublicAssetsFilesystem.php	LocalPublicAssetsFilesystem	40	ported	crates/asset-mapper/src/path/local_public_assets_filesystem.rs
 Path/PublicAssetsFilesystemInterface.php	PublicAssetsFilesystemInterface	7	ported	crates/asset-mapper/src/path/public_assets_filesystem_interface.rs
 Path/PublicAssetsPathResolver.php	PublicAssetsPathResolver	14	ported	crates/asset-mapper/src/path/public_assets_path_resolver.rs

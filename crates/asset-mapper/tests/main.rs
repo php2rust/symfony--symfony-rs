@@ -25,6 +25,7 @@ mod javascript_sequence_parser_test;
 mod local_public_assets_filesystem_test;
 mod mapped_asset_factory_test;
 mod mapped_asset_test;
+mod mapper_aware_asset_package_test;
 mod public_assets_path_resolver_test;
 mod remote_package_storage_test;
 mod source_mapping_urls_compiler_test;
