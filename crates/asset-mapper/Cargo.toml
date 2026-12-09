@@ -27,7 +27,7 @@ http-kernel = [
     "dep:symfony-http-kernel",
 ]
 # The commands (Symfony\Component\AssetMapper\Command), on symfony/console.
-console = ["dep:symfony-console"]
+console = ["dep:symfony-console", "dep:symfony-event-dispatcher-contracts"]
 zstd = ["dep:zstd"]
 
 [dependencies]
@@ -47,6 +47,8 @@ psr-log = { workspace = true }
 symfony-asset = { path = "../asset" }
 # The commands' input, output and styles (the `console` feature).
 symfony-console = { workspace = true, optional = true }
+# PreAssetsCompileEvent and asset-map:compile's dispatcher (`console`).
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts", optional = true }
 # The dev-server subscriber's cache pool items (`http-kernel`).
 symfony-cache = { path = "../cache", optional = true }
 # The dev-server subscriber (`http-kernel`).

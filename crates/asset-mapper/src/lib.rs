@@ -18,6 +18,8 @@ pub mod command;
 mod compiled_asset_mapper_config_reader;
 pub mod compiler;
 pub mod compressor;
+#[cfg(feature = "console")]
+pub mod event;
 pub mod exception;
 pub mod factory;
 pub mod import_map;
