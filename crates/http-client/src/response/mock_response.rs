@@ -620,7 +620,7 @@ impl TransportResponse for MockResponse {
         }
     }
 
-    fn select(_multi: &Multi, _timeout: f64) -> i32 {
+    fn select(_multi: &Multi, _responses: &[(i64, Arc<Self>)], _timeout: f64) -> i32 {
         42
     }
 

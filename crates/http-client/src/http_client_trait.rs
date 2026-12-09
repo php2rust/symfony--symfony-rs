@@ -1621,6 +1621,7 @@ fn unescape_browser_chars(encoded: &[u8]) -> Vec<u8> {
 /// What `getProxy()` gives: the proxy's `tcp://` or `ssl://` address,
 /// its `Proxy-Authorization` value, and the `no_proxy` rules.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(clippy::struct_field_names, reason = "the keys of PHP's array")]
 pub struct Proxy {
     /// `$proxy['url']`.
     pub url: String,
@@ -1630,8 +1631,34 @@ pub struct Proxy {
     pub no_proxy: Vec<String>,
 }
 
-/// `$_SERVER[$name]` of a CLI process: its environment.
+/// Changes to `$_SERVER` made by the process: a value, or `None` once
+/// unset.
+fn server_changes() -> &'static Mutex<std::collections::HashMap<String, Option<String>>> {
+    static CHANGES: std::sync::OnceLock<Mutex<std::collections::HashMap<String, Option<String>>>> =
+        std::sync::OnceLock::new();
+    CHANGES.get_or_init(Mutex::default)
+}
+
+/// `$_SERVER[$name] = $value`, or `unset($_SERVER[$name])` for `None`:
+/// PHP's CLI fills `$_SERVER` from the environment, and a script may
+/// change it without changing the environment.
+pub fn set_server_var(name: &str, value: Option<&str>) {
+    server_changes()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(name.to_owned(), value.map(str::to_owned));
+}
+
+/// `$_SERVER[$name]` of a CLI process: its environment, with the changes
+/// of [`set_server_var`].
 fn server_var(name: &str) -> Option<String> {
+    if let Some(changed) = server_changes()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(name)
+    {
+        return changed.clone();
+    }
     std::env::var(name).ok()
 }
 
@@ -1644,22 +1671,25 @@ fn server_var(name: &str) -> Option<String> {
 ///
 /// A `TransportException` for a proxy without host or with another scheme
 /// than `http` or `https`.
-pub fn get_proxy(proxy: Option<&[u8]>, url: &UrlParts, no_proxy: Option<&[u8]>) -> Result<Option<Proxy>> {
-    let proxy: Option<Vec<u8>> = match proxy {
-        Some(p) => Some(p.to_vec()),
-        None => {
-            // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
-            let mut found = server_var("http_proxy")
-                .or_else(|| server_var("HTTP_PROXY"))
-                .or_else(|| server_var("all_proxy"))
-                .or_else(|| server_var("ALL_PROXY"));
-            if url.scheme.as_deref() == Some(b"https:") {
-                found = server_var("https_proxy")
-                    .or_else(|| server_var("HTTPS_PROXY"))
-                    .or(found);
-            }
-            found.map(String::into_bytes)
+pub fn get_proxy(
+    proxy: Option<&[u8]>,
+    url: &UrlParts,
+    no_proxy: Option<&[u8]>,
+) -> Result<Option<Proxy>> {
+    let proxy: Option<Vec<u8>> = if let Some(p) = proxy {
+        Some(p.to_vec())
+    } else {
+        // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
+        let mut found = server_var("http_proxy")
+            .or_else(|| server_var("HTTP_PROXY"))
+            .or_else(|| server_var("all_proxy"))
+            .or_else(|| server_var("ALL_PROXY"));
+        if url.scheme.as_deref() == Some(b"https:") {
+            found = server_var("https_proxy")
+                .or_else(|| server_var("HTTPS_PROXY"))
+                .or(found);
         }
+        found.map(String::into_bytes)
     };
     let Some(proxy) = proxy else {
         return Ok(None);
@@ -1677,8 +1707,14 @@ pub fn get_proxy(proxy: Option<&[u8]>, url: &UrlParts, no_proxy: Option<&[u8]>) 
     let port = parsed.as_ref().and_then(|p| p.port);
     let host = String::from_utf8_lossy(&host).into_owned();
     let url = match scheme.as_slice() {
-        b"http" => format!("tcp://{host}:{}", port.map_or_else(|| "80".to_owned(), |p| p.to_string())),
-        b"https" => format!("ssl://{host}:{}", port.map_or_else(|| "443".to_owned(), |p| p.to_string())),
+        b"http" => format!(
+            "tcp://{host}:{}",
+            port.map_or_else(|| "80".to_owned(), |p| p.to_string())
+        ),
+        b"https" => format!(
+            "ssl://{host}:{}",
+            port.map_or_else(|| "443".to_owned(), |p| p.to_string())
+        ),
         other => {
             return Err(Exception::transport(format!(
                 "Unsupported proxy scheme \"{}\": \"http\" or \"https\" expected.",
@@ -1693,27 +1729,51 @@ pub fn get_proxy(proxy: Option<&[u8]>, url: &UrlParts, no_proxy: Option<&[u8]>) 
             .or_else(|| server_var("NO_PROXY"))
             .unwrap_or_default(),
     };
-    let no_proxy: Vec<String> = if no_proxy.is_empty() {
+    let no_proxy: Vec<String> = if no_proxy.is_empty() || no_proxy == "0" {
         Vec::new()
     } else {
-        no_proxy
-            .split(|c: char| c.is_ascii_whitespace() || c == ',')
-            .map(str::to_owned)
-            .collect()
+        // preg_split('/[\s,]+/', $noProxy)
+        let mut rules = vec![String::new()];
+        let mut in_separator = false;
+        for c in no_proxy.chars() {
+            if c.is_ascii_whitespace() || c == ',' || c == '\x0B' {
+                if !in_separator {
+                    rules.push(String::new());
+                }
+                in_separator = true;
+            } else {
+                in_separator = false;
+                if let Some(last) = rules.last_mut() {
+                    last.push(c);
+                }
+            }
+        }
+        rules
     };
 
     let auth = parsed.as_ref().and_then(|p| p.user.clone()).map(|user| {
-        let pass = parsed.as_ref().and_then(|p| p.pass.clone()).unwrap_or_default();
+        let pass = parsed
+            .as_ref()
+            .and_then(|p| p.pass.clone())
+            .unwrap_or_default();
         let credentials = [
             php_value::url::rawurldecode(&user),
             b":".to_vec(),
             php_value::url::rawurldecode(&pass),
         ]
         .concat();
-        [b"Basic ".as_slice(), php_value::base64::encode(&credentials).as_bytes()].concat()
+        [
+            b"Basic ".as_slice(),
+            php_value::base64::encode(&credentials).as_bytes(),
+        ]
+        .concat()
     });
 
-    Ok(Some(Proxy { url, auth, no_proxy }))
+    Ok(Some(Proxy {
+        url,
+        auth,
+        no_proxy,
+    }))
 }
 
 /// `shouldBuffer($headers)`: whether a response with these normalized

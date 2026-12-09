@@ -41,16 +41,19 @@
 
 use std::fmt::Write as _;
 use std::io::{self, Read, Write};
-use std::net::{Shutdown, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::client::WebPkiServerVerifier;
+use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
-use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore, SignatureScheme, StreamOwned};
+use rustls::{
+    ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore, SignatureScheme,
+    StreamOwned,
+};
 
 /// PHP's `STREAM_NOTIFY_*` events that `NativeHttpClient` listens to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +71,7 @@ pub enum Notification {
 
 /// The `ssl` context options.
 #[derive(Debug, Clone, Default)]
+#[expect(clippy::struct_excessive_bools, reason = "PHP's ssl context options")]
 pub struct SslOptions {
     /// `verify_peer`.
     pub verify_peer: bool,
@@ -111,6 +115,8 @@ pub struct HttpContext {
     pub request_fulluri: bool,
     /// The `ssl` options.
     pub ssl: SslOptions,
+    /// The `socket` option `bindto`: the local address to connect from.
+    pub bindto: Option<String>,
 }
 
 /// A failed `fopen()`: PHP's warning, and the notice it may have raised.
@@ -161,6 +167,7 @@ impl Write for Conn {
 }
 
 /// An open `http://` stream.
+#[expect(clippy::struct_excessive_bools, reason = "the stream's meta data")]
 pub struct HttpStream {
     conn: Conn,
     /// `stream_get_meta_data($h)['wrapper_data']`.
@@ -170,6 +177,7 @@ pub struct HttpStream {
     eof: bool,
     dl_now: i64,
     dl_size: i64,
+    timed_out: bool,
     /// The peer's certificates, leaf first, with `capture_peer_cert_chain`.
     pub peer_certificate_chain: Option<Vec<Vec<u8>>>,
 }
@@ -198,6 +206,8 @@ pub enum Failure<E> {
 /// The parts of a URL the wrapper needs.
 struct Target {
     tls: bool,
+    /// The URL's `user:pass`, still encoded.
+    userinfo: Option<String>,
     host: String,
     port: u16,
     authority: String,
@@ -217,9 +227,13 @@ fn parse_target(url: &str) -> Option<Target> {
         path_and_query.insert(0, '/');
     }
     let host_port = authority.rsplit('@').next().unwrap_or_default();
+    let userinfo = authority
+        .rsplit_once('@')
+        .map(|(userinfo, _)| userinfo.to_owned());
     let (host, port) = split_host_port(host_port, if tls { 443 } else { 80 })?;
     Some(Target {
         tls,
+        userinfo,
         host,
         port,
         authority: host_port.to_owned(),
@@ -272,7 +286,43 @@ fn reason(error: &io::Error) -> String {
     }
 }
 
-fn connect(host: &str, port: u16, timeout: f64) -> Result<TcpStream, String> {
+/// The `bindto` socket option: `ip:port`, `[ip]:port`, with `0` for any
+/// address.
+fn bind_address(bindto: &str) -> Option<SocketAddr> {
+    let (host, port) = split_host_port(bindto, 0)?;
+    let ip: IpAddr = if host == "0" || host.is_empty() {
+        IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED)
+    } else {
+        host.parse().ok()?
+    };
+    Some(SocketAddr::new(ip, port))
+}
+
+fn connect_one(
+    address: SocketAddr,
+    timeout: f64,
+    bindto: Option<SocketAddr>,
+) -> io::Result<TcpStream> {
+    let Some(local) = bindto else {
+        return match duration(timeout) {
+            Some(t) => TcpStream::connect_timeout(&address, t),
+            None => TcpStream::connect(address),
+        };
+    };
+    let socket = socket2::Socket::new(
+        socket2::Domain::for_address(address),
+        socket2::Type::STREAM,
+        Some(socket2::Protocol::TCP),
+    )?;
+    socket.bind(&local.into())?;
+    match duration(timeout) {
+        Some(t) => socket.connect_timeout(&address.into(), t)?,
+        None => socket.connect(&address.into())?,
+    }
+    Ok(socket.into())
+}
+
+fn connect(host: &str, port: u16, timeout: f64, bindto: Option<&str>) -> Result<TcpStream, String> {
     let addresses: Vec<_> = (host, port)
         .to_socket_addrs()
         .map_err(|_| {
@@ -281,13 +331,13 @@ fn connect(host: &str, port: u16, timeout: f64) -> Result<TcpStream, String> {
             )
         })?
         .collect();
+    let bindto = bindto.and_then(bind_address);
     let mut last = String::from("Connection refused");
     for address in addresses {
-        let attempt = match duration(timeout) {
-            Some(t) => TcpStream::connect_timeout(&address, t),
-            None => TcpStream::connect(address),
-        };
-        match attempt {
+        if bindto.is_some_and(|local| local.is_ipv4() != address.is_ipv4()) {
+            continue;
+        }
+        match connect_one(address, timeout, bindto) {
             Ok(stream) => {
                 // `tcp_nodelay` is set in NativeHttpClient's context.
                 drop(stream.set_nodelay(true));
@@ -305,10 +355,16 @@ fn connect(host: &str, port: u16, timeout: f64) -> Result<TcpStream, String> {
 ///
 /// PHP's warning when the request cannot be sent or no answer arrives, or
 /// the notification callback's error.
-pub fn open<E>(url: &str, context: &HttpContext, notify: Notify<'_, E>) -> Result<HttpStream, Failure<E>> {
-    let fail = |reason: &str| Failure::Warning(OpenError {
-        message: format!("fopen({url}): Failed to open stream: {reason}"),
-    });
+pub fn open<E>(
+    url: &str,
+    context: &HttpContext,
+    notify: Notify<'_, E>,
+) -> Result<HttpStream, Failure<E>> {
+    let fail = |reason: &str| {
+        Failure::Warning(OpenError {
+            message: format!("fopen({url}): Failed to open stream: {reason}"),
+        })
+    };
     let Some(target) = parse_target(url) else {
         return Err(fail("operation failed"));
     };
@@ -323,10 +379,17 @@ pub fn open<E>(url: &str, context: &HttpContext, notify: Notify<'_, E>) -> Resul
         split_host_port(rest, if tls { 443 } else { 80 }).map(|(h, port)| (tls, h, port))
     });
 
-    let (connect_host, connect_port) = proxy
-        .as_ref()
-        .map_or((target.host.clone(), target.port), |(_, h, p)| (h.clone(), *p));
-    let tcp = connect(&connect_host, connect_port, timeout).map_err(|r| fail(&r))?;
+    let (connect_host, connect_port) = proxy.as_ref().map_or_else(
+        || (target.host.clone(), target.port),
+        |(_, h, p)| (h.clone(), *p),
+    );
+    let tcp = connect(
+        &connect_host,
+        connect_port,
+        timeout,
+        context.bindto.as_deref(),
+    )
+    .map_err(|r| fail(&r))?;
     if let Some(t) = duration(timeout) {
         drop(tcp.set_read_timeout(Some(t)));
         drop(tcp.set_write_timeout(Some(t)));
@@ -338,8 +401,7 @@ pub fn open<E>(url: &str, context: &HttpContext, notify: Notify<'_, E>) -> Resul
     };
     notify(Notification::Connect).map_err(Failure::Callback)?;
 
-    let mut chain = None;
-    if target.tls {
+    let chain = if target.tls {
         if proxy.is_some() {
             tunnel(&mut conn, &target, &context.header).map_err(|r| fail(&r))?;
         }
@@ -347,18 +409,25 @@ pub fn open<E>(url: &str, context: &HttpContext, notify: Notify<'_, E>) -> Resul
             Conn::Plain(tcp) => tcp,
             Conn::Tls(_) => return Err(fail("TLS through an HTTPS proxy is not supported")),
         };
-        let name = context.ssl.peer_name.clone().unwrap_or_else(|| target.host.clone());
+        let name = context
+            .ssl
+            .peer_name
+            .clone()
+            .unwrap_or_else(|| target.host.clone());
         let (tls_conn, peer) = tls(tcp, &name, &context.ssl, true).map_err(|r| fail(&r))?;
         conn = tls_conn;
-        chain = peer;
-    }
+        peer
+    } else {
+        None
+    };
 
     let request = request_bytes(context, &target, proxy.is_some());
     if let Err(e) = conn.write_all(&request).and_then(|()| conn.flush()) {
         return Err(fail(&reason(&e)));
     }
 
-    let (wrapper_data, pending, eof) = read_head(&mut conn, timeout).map_err(|r| fail(&r))?;
+    let (wrapper_data, pending, eof, timed_out) =
+        read_head(&mut conn, timeout).map_err(|r| fail(&r))?;
     if wrapper_data.is_empty() {
         return Err(fail("HTTP request failed!"));
     }
@@ -378,6 +447,7 @@ pub fn open<E>(url: &str, context: &HttpContext, notify: Notify<'_, E>) -> Resul
         eof,
         dl_now: 0,
         dl_size,
+        timed_out,
         peer_certificate_chain: chain.filter(|_| context.ssl.capture_peer_cert_chain),
     };
     notify(Notification::Progress { dl_now: 0, dl_size }).map_err(Failure::Callback)?;
@@ -390,15 +460,39 @@ fn request_bytes(context: &HttpContext, target: &Target, proxied: bool) -> Vec<u
     } else {
         target.path_and_query.clone()
     };
-    let mut head = format!("{} {} HTTP/{}\r\n", context.method, uri, context.protocol_version);
+    // The version is read as a float.
+    let version = context
+        .protocol_version
+        .trim()
+        .parse::<f64>()
+        .unwrap_or(0.0);
+    let mut head = format!("{} {} HTTP/{version:.1}\r\n", context.method, uri);
     let headers: Vec<Vec<u8>> = context
         .header
         .iter()
         .filter(|h| !h.is_empty())
         // Proxy-Authorization goes to the CONNECT request only.
-        .filter(|h| !(target.tls && proxied && has_header(std::slice::from_ref(h), "proxy-authorization")))
+        .filter(|h| {
+            !(target.tls && proxied && has_header(std::slice::from_ref(h), "proxy-authorization"))
+        })
         .cloned()
         .collect();
+    if let Some(userinfo) = &target.userinfo
+        && !has_header(&headers, "authorization")
+    {
+        let (user, pass) = userinfo.split_once(':').unwrap_or((userinfo, ""));
+        let credentials = [
+            php_value::url::urldecode(user.as_bytes()),
+            b":".to_vec(),
+            php_value::url::urldecode(pass.as_bytes()),
+        ]
+        .concat();
+        let _ = write!(
+            head,
+            "Authorization: Basic {}\r\n",
+            php_value::base64::encode(&credentials)
+        );
+    }
     if !has_header(&headers, "host") {
         let _ = write!(head, "Host: {}\r\n", target.authority);
     }
@@ -448,7 +542,10 @@ fn tunnel(conn: &mut Conn, target: &Target, headers: &[Vec<u8>]) -> Result<(), S
         }
         if first {
             first = false;
-            let ok = line.split(|b| *b == b' ').nth(1).is_some_and(|c| c.starts_with(b"2"));
+            let ok = line
+                .split(|b| *b == b' ')
+                .nth(1)
+                .is_some_and(|c| c.starts_with(b"2"));
             if !ok {
                 return Err(format!(
                     "HTTP request failed! {}",
@@ -482,7 +579,11 @@ fn read_line(conn: &mut Conn, line: &mut Vec<u8>) -> io::Result<()> {
 
 /// Reads the head: the `wrapper_data` lines, body bytes read past it, and
 /// whether the connection ended.
-fn read_head(conn: &mut Conn, timeout: f64) -> Result<(Vec<Vec<u8>>, Vec<u8>, bool), String> {
+/// The head as read: its lines, the body bytes read with it, whether the
+/// connection ended, and whether the timeout cut it.
+type Head = (Vec<Vec<u8>>, Vec<u8>, bool, bool);
+
+fn read_head(conn: &mut Conn, timeout: f64) -> Result<Head, String> {
     let deadline = duration(timeout).map(|t| Instant::now() + t);
     let mut buffer: Vec<u8> = Vec::new();
     let mut eof = false;
@@ -503,7 +604,7 @@ fn read_head(conn: &mut Conn, timeout: f64) -> Result<(Vec<Vec<u8>>, Vec<u8>, bo
                 if lines.is_empty() {
                     continue;
                 }
-                return Ok((lines, buffer[at..].to_vec(), eof));
+                return Ok((lines, buffer[at..].to_vec(), eof, false));
             }
             if in_interim {
                 continue;
@@ -522,20 +623,25 @@ fn read_head(conn: &mut Conn, timeout: f64) -> Result<(Vec<Vec<u8>>, Vec<u8>, bo
             lines.push(line);
         }
         if eof {
-            return Ok((lines, Vec::new(), true));
+            return Ok((lines, Vec::new(), true, false));
         }
         if deadline.is_some_and(|d| Instant::now() >= d) {
-            return Ok((lines, buffer[at..].to_vec(), false));
+            return Ok((lines, buffer[at..].to_vec(), false, true));
         }
         let mut chunk = [0; 4096];
         match conn.read(&mut chunk) {
             Ok(0) => eof = true,
             Ok(n) => buffer.extend_from_slice(&chunk[..n]),
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                ) =>
+            {
                 // The head did not arrive in time: the stream opens with
                 // what was read.
-                return Ok((lines, buffer[at..].to_vec(), false));
+                return Ok((lines, buffer[at..].to_vec(), false, true));
             }
             Err(e) if lines.is_empty() && buffer.is_empty() => return Err(reason(&e)),
             Err(_) => eof = true,
@@ -572,7 +678,11 @@ impl HttpStream {
                     buffer.truncate(n);
                     data = buffer;
                 }
-                Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted) => {}
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                    ) => {}
                 // A reset or a TLS error ends the stream, as PHP's read
                 // returns nothing more.
                 Err(_) => self.eof = true,
@@ -586,6 +696,11 @@ impl HttpStream {
             })?;
         }
         Ok(data)
+    }
+
+    /// `stream_get_meta_data($h)['timed_out']`: the timeout cut the head.
+    pub const fn timed_out(&self) -> bool {
+        self.timed_out
     }
 
     /// `feof($h)`.
@@ -622,13 +737,16 @@ impl HttpStream {
     }
 }
 
+/// Certificates in DER, leaf first.
+type CertificateChain = Vec<Vec<u8>>;
+
 /// A TLS connection over `tcp`, checked as the `ssl` options say.
 fn tls(
     tcp: TcpStream,
     name: &str,
     ssl: &SslOptions,
     check: bool,
-) -> Result<(Conn, Option<Vec<Vec<u8>>>), String> {
+) -> Result<(Conn, Option<CertificateChain>), String> {
     let config = client_config(ssl, check)?;
     let server_name = ServerName::try_from(name.to_owned())
         .map_err(|_| format!("Unable to set the TLS server name \"{name}\""))?;
@@ -646,7 +764,11 @@ fn tls(
         .peer_certificates()
         .map(|certs| certs.iter().map(|c| c.as_ref().to_vec()).collect());
     if check && !ssl.peer_fingerprint.is_empty() {
-        let leaf = chain.as_ref().and_then(|c| c.first()).cloned().unwrap_or_default();
+        let leaf = chain
+            .as_ref()
+            .and_then(|c| c.first())
+            .cloned()
+            .unwrap_or_default();
         check_fingerprint(&leaf, &ssl.peer_fingerprint)?;
     }
     Ok((Conn::Tls(Box::new(stream)), chain))
@@ -661,7 +783,11 @@ fn check_fingerprint(leaf: &[u8], expected: &[(String, String)]) -> Result<(), S
             "md5" => hex(&Md5::digest(leaf)),
             "sha1" => hex(&Sha1::digest(leaf)),
             "sha256" => hex(&Sha256::digest(leaf)),
-            _ => return Err("Invalid peer_fingerprint array; md5, sha1 and sha256 are supported".to_owned()),
+            _ => {
+                return Err(
+                    "Invalid peer_fingerprint array; md5, sha1 and sha256 are supported".to_owned(),
+                );
+            }
         };
         if !actual.eq_ignore_ascii_case(digest) {
             return Err("peer_fingerprint match failure".to_owned());
@@ -685,7 +811,7 @@ fn client_config(ssl: &SslOptions, check: bool) -> Result<ClientConfig, String> 
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     // TLS 1.3 alone when only its bit is set; else 1.2 and 1.3.
     let versions: &[&rustls::SupportedProtocolVersion] =
-        if ssl.crypto_method != 0 && ssl.crypto_method & !65 == 0 {
+        if ssl.crypto_method != 0 && ssl.crypto_method & !0x41 == 0 {
             &[&rustls::version::TLS13]
         } else {
             rustls::DEFAULT_VERSIONS
@@ -696,7 +822,7 @@ fn client_config(ssl: &SslOptions, check: bool) -> Result<ClientConfig, String> 
 
     let verify = check && ssl.verify_peer;
     let builder = if verify {
-        let roots = Arc::new(roots(ssl)?);
+        let roots = Arc::new(roots(ssl));
         let webpki = WebPkiServerVerifier::builder_with_provider(roots, Arc::clone(&provider))
             .build()
             .map_err(|e| e.to_string())?;
@@ -708,11 +834,13 @@ fn client_config(ssl: &SslOptions, check: bool) -> Result<ClientConfig, String> 
                 provider,
             }))
     } else {
-        builder.dangerous().with_custom_certificate_verifier(Arc::new(Verifier {
-            inner: None,
-            check_name: false,
-            provider,
-        }))
+        builder
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(Verifier {
+                inner: None,
+                check_name: false,
+                provider,
+            }))
     };
 
     match (&ssl.local_cert, check) {
@@ -732,7 +860,7 @@ fn client_config(ssl: &SslOptions, check: bool) -> Result<ClientConfig, String> 
     }
 }
 
-fn roots(ssl: &SslOptions) -> Result<RootCertStore, String> {
+fn roots(ssl: &SslOptions) -> RootCertStore {
     let mut store = RootCertStore::empty();
     let mut files: Vec<PathBuf> = Vec::new();
     if let Some(cafile) = &ssl.cafile {
@@ -741,7 +869,12 @@ fn roots(ssl: &SslOptions) -> Result<RootCertStore, String> {
     if let Some(capath) = &ssl.capath
         && let Ok(entries) = std::fs::read_dir(capath)
     {
-        files.extend(entries.filter_map(Result::ok).map(|e| e.path()).filter(|p| p.is_file()));
+        files.extend(
+            entries
+                .filter_map(Result::ok)
+                .map(|e| e.path())
+                .filter(|p| p.is_file()),
+        );
     }
     if files.is_empty() {
         for cert in rustls_native_certs::load_native_certs().certs {
@@ -757,7 +890,7 @@ fn roots(ssl: &SslOptions) -> Result<RootCertStore, String> {
             }
         }
     }
-    Ok(store)
+    store
 }
 
 /// `verify_peer` and `verify_peer_name`.
@@ -781,12 +914,10 @@ impl ServerCertVerifier for Verifier {
             return Ok(ServerCertVerified::assertion());
         };
         match inner.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now) {
-            Err(rustls::Error::InvalidCertificate(rustls::CertificateError::NotValidForName
-            | rustls::CertificateError::NotValidForNameContext { .. }))
-                if !self.check_name =>
-            {
-                Ok(ServerCertVerified::assertion())
-            }
+            Err(rustls::Error::InvalidCertificate(
+                rustls::CertificateError::NotValidForName
+                | rustls::CertificateError::NotValidForNameContext { .. },
+            )) if !self.check_name => Ok(ServerCertVerified::assertion()),
             other => other,
         }
     }
@@ -834,6 +965,9 @@ mod tests {
     fn splits_hosts_and_ports() {
         assert_eq!(Some(("a".to_owned(), 80)), split_host_port("a", 80));
         assert_eq!(Some(("a".to_owned(), 8080)), split_host_port("a:8080", 80));
-        assert_eq!(Some(("::1".to_owned(), 8087)), split_host_port("[::1]:8087", 80));
+        assert_eq!(
+            Some(("::1".to_owned(), 8087)),
+            split_host_port("[::1]:8087", 80)
+        );
     }
 }

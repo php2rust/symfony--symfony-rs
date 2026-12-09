@@ -1,0 +1,419 @@
+//! The tests of NativeHttpClientTest.php at symfony/http-client
+//! f892301df77ac25613b19fc2450139c950d1368a: the reference tests of
+//! symfony/http-client-contracts' `HttpClientTestCase` run for
+//! `NativeHttpClient` (see [`crate::http_client_test_case`]), and the
+//! class's own `testIPv6Resolve`, which mocks the DNS.
+//!
+//! Upstream skips `testInformationalResponseStream`,
+//! `testTimeoutOnInitialize`, `testTimeoutOnDestruct`,
+//! `testHttp2PushVulcain*` and `testUnixSocket` for this client (n/a in
+//! the parity manifest). The tests of symfony/http-client's own
+//! `HttpClientTestCase` are not ported yet.
+//!
+//! Upstream: symfony/http-client Tests/NativeHttpClientTest.php
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use php_value::PhpArray;
+use symfony_http_client::native_http_client::with_mocked_hosts;
+use symfony_http_client::response::transport;
+use symfony_http_client::{Exception, NativeHttpClient, NativeResponse, Response};
+use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
+
+use crate::http_client_test_case::{self as case, Harness, set_up};
+
+struct Native;
+
+impl Harness for Native {
+    type Client = NativeHttpClient;
+
+    fn get_http_client(_test_case: &str) -> NativeHttpClient {
+        NativeHttpClient::default_client()
+    }
+
+    fn destruct(response: Response) -> Result<(), Exception> {
+        let response: Arc<NativeResponse> = response
+            .into_any()
+            .downcast()
+            .unwrap_or_else(|_| panic!("a NativeResponse"));
+        transport::do_destruct(&response)
+    }
+}
+
+#[test]
+fn testIPv6Resolve() {
+    let _guard = set_up();
+    if !case::ipv6_loopback() {
+        return;
+    }
+    TestHttpServer::start(-8087).unwrap();
+
+    with_mocked_hosts(HashMap::from([(
+        "symfony.com".to_owned(),
+        vec!["::1".parse().unwrap()],
+    )]));
+
+    let client = NativeHttpClient::default_client();
+    let response = symfony_http_client::HttpClientInterface::request(
+        &client,
+        "GET",
+        b"http://symfony.com:8087/",
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    let status = response.get_status_code();
+
+    with_mocked_hosts(HashMap::new());
+    assert_eq!(200, status.unwrap());
+}
+
+#[test]
+fn testRedirects() {
+    let _guard = set_up();
+    case::testRedirects::<Native>(case::redirect_headers(false));
+    case::testRedirects::<Native>(case::redirect_headers(true));
+}
+
+#[test]
+fn testGetRequest() {
+    let _guard = set_up();
+    case::testGetRequest::<Native>();
+}
+
+#[test]
+fn testHeadRequest() {
+    let _guard = set_up();
+    case::testHeadRequest::<Native>();
+}
+
+#[test]
+fn testNonBufferedGetRequest() {
+    let _guard = set_up();
+    case::testNonBufferedGetRequest::<Native>();
+}
+
+#[test]
+fn testBufferSink() {
+    let _guard = set_up();
+    case::testBufferSink::<Native>();
+}
+
+#[test]
+fn testConditionalBuffering() {
+    let _guard = set_up();
+    case::testConditionalBuffering::<Native>();
+}
+
+#[test]
+fn testReentrantBufferCallback() {
+    let _guard = set_up();
+    case::testReentrantBufferCallback::<Native>();
+}
+
+#[test]
+fn testThrowingBufferCallback() {
+    let _guard = set_up();
+    case::testThrowingBufferCallback::<Native>();
+}
+
+#[test]
+fn testUnsupportedOption() {
+    let _guard = set_up();
+    case::testUnsupportedOption::<Native>();
+}
+
+#[test]
+fn testHttpVersion() {
+    let _guard = set_up();
+    case::testHttpVersion::<Native>();
+}
+
+#[test]
+fn testChunkedEncoding() {
+    let _guard = set_up();
+    case::testChunkedEncoding::<Native>();
+}
+
+#[test]
+fn testClientError() {
+    let _guard = set_up();
+    case::testClientError::<Native>();
+}
+
+#[test]
+fn testIgnoreErrors() {
+    let _guard = set_up();
+    case::testIgnoreErrors::<Native>();
+}
+
+#[test]
+fn testDnsError() {
+    let _guard = set_up();
+    case::testDnsError::<Native>();
+}
+
+#[test]
+fn testInlineAuth() {
+    let _guard = set_up();
+    case::testInlineAuth::<Native>();
+}
+
+#[test]
+fn testBadRequestBody() {
+    let _guard = set_up();
+    case::testBadRequestBody::<Native>();
+}
+
+#[test]
+fn test304() {
+    let _guard = set_up();
+    case::test304::<Native>();
+}
+
+#[test]
+fn testInvalidRedirect() {
+    let _guard = set_up();
+    case::testInvalidRedirect::<Native>();
+}
+
+#[test]
+fn testRelativeRedirects() {
+    let _guard = set_up();
+    case::testRelativeRedirects::<Native>();
+}
+
+#[test]
+fn testRedirect307() {
+    let _guard = set_up();
+    case::testRedirect307::<Native>();
+}
+
+#[test]
+fn testMaxRedirects() {
+    let _guard = set_up();
+    case::testMaxRedirects::<Native>();
+}
+
+#[test]
+fn testStream() {
+    let _guard = set_up();
+    case::testStream::<Native>();
+}
+
+#[test]
+fn testAddToStream() {
+    let _guard = set_up();
+    case::testAddToStream::<Native>();
+}
+
+#[test]
+fn testOnProgress() {
+    let _guard = set_up();
+    case::testOnProgress::<Native>();
+}
+
+#[test]
+fn testPostJson() {
+    let _guard = set_up();
+    case::testPostJson::<Native>();
+}
+
+#[test]
+fn testPostArray() {
+    let _guard = set_up();
+    case::testPostArray::<Native>();
+}
+
+#[test]
+fn testPostResource() {
+    let _guard = set_up();
+    case::testPostResource::<Native>();
+}
+
+#[test]
+fn testPostCallback() {
+    let _guard = set_up();
+    case::testPostCallback::<Native>();
+}
+
+#[test]
+fn testCancel() {
+    let _guard = set_up();
+    case::testCancel::<Native>();
+}
+
+#[test]
+fn testInfoOnCanceledResponse() {
+    let _guard = set_up();
+    case::testInfoOnCanceledResponse::<Native>();
+}
+
+#[test]
+fn testCancelInStream() {
+    let _guard = set_up();
+    case::testCancelInStream::<Native>();
+}
+
+#[test]
+fn testOnProgressCancel() {
+    let _guard = set_up();
+    case::testOnProgressCancel::<Native>();
+}
+
+#[test]
+fn testOnProgressError() {
+    let _guard = set_up();
+    case::testOnProgressError::<Native>();
+}
+
+#[test]
+fn testResolve() {
+    let _guard = set_up();
+    case::testResolve::<Native>();
+}
+
+#[test]
+fn testIdnResolve() {
+    let _guard = set_up();
+    case::testIdnResolve::<Native>();
+}
+
+#[test]
+fn testNotATimeout() {
+    let _guard = set_up();
+    case::testNotATimeout::<Native>();
+}
+
+#[test]
+fn testTimeoutOnAccess() {
+    let _guard = set_up();
+    case::testTimeoutOnAccess::<Native>();
+}
+
+#[test]
+fn testTimeoutIsNotAFatalError() {
+    let _guard = set_up();
+    case::testTimeoutIsNotAFatalError::<Native>();
+}
+
+#[test]
+fn testTimeoutOnStream() {
+    let _guard = set_up();
+    case::testTimeoutOnStream::<Native>();
+}
+
+#[test]
+fn testUncheckedTimeoutThrows() {
+    let _guard = set_up();
+    case::testUncheckedTimeoutThrows::<Native>();
+}
+
+#[test]
+fn testTimeoutWithActiveConcurrentStream() {
+    let _guard = set_up();
+    case::testTimeoutWithActiveConcurrentStream::<Native>();
+}
+
+#[test]
+fn testDestruct() {
+    let _guard = set_up();
+    case::testDestruct::<Native>();
+}
+
+#[test]
+fn testGetContentAfterDestruct() {
+    let _guard = set_up();
+    case::testGetContentAfterDestruct::<Native>();
+}
+
+#[test]
+fn testGetEncodedContentAfterDestruct() {
+    let _guard = set_up();
+    case::testGetEncodedContentAfterDestruct::<Native>();
+}
+
+#[test]
+fn testProxy() {
+    let _guard = set_up();
+    case::testProxy::<Native>();
+}
+
+#[test]
+fn testNoProxy() {
+    let _guard = set_up();
+    case::testNoProxy::<Native>();
+}
+
+#[test]
+fn testAutoEncodingRequest() {
+    let _guard = set_up();
+    case::testAutoEncodingRequest::<Native>();
+}
+
+#[test]
+fn testBaseUri() {
+    let _guard = set_up();
+    case::testBaseUri::<Native>();
+}
+
+#[test]
+fn testQuery() {
+    let _guard = set_up();
+    case::testQuery::<Native>();
+}
+
+#[test]
+fn testInformationalResponse() {
+    let _guard = set_up();
+    case::testInformationalResponse::<Native>();
+}
+
+#[test]
+fn testUserlandEncodingRequest() {
+    let _guard = set_up();
+    case::testUserlandEncodingRequest::<Native>();
+}
+
+#[test]
+fn testGzipBroken() {
+    let _guard = set_up();
+    case::testGzipBroken::<Native>();
+}
+
+#[test]
+fn testMaxDuration() {
+    let _guard = set_up();
+    case::testMaxDuration::<Native>();
+}
+
+#[test]
+fn testMaxConnectDurationInfo() {
+    let _guard = set_up();
+    case::testMaxConnectDurationInfo::<Native>();
+}
+
+#[test]
+fn testMaxConnectDuration() {
+    let _guard = set_up();
+    case::testMaxConnectDuration::<Native>();
+}
+
+#[test]
+fn testWithOptions() {
+    let _guard = set_up();
+    case::testWithOptions::<Native>();
+}
+
+#[test]
+fn testBindToPort() {
+    let _guard = set_up();
+    case::testBindToPort::<Native>();
+}
+
+#[test]
+fn testBindToPortV6() {
+    let _guard = set_up();
+    case::testBindToPortV6::<Native>();
+}

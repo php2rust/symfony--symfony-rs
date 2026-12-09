@@ -1,7 +1,8 @@
 //! Port of the symfony/http-client component: the request checks every
 //! client shares (`HttpClientTrait`), `HttpOptions`, the chunks, the
 //! transport response event loop, `MockHttpClient` with `MockResponse` and
-//! `JsonMockResponse`, and the exceptions.
+//! `JsonMockResponse`, `NativeHttpClient` on PHP's `http://` stream
+//! wrapper, and the exceptions.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,6 +18,7 @@ pub mod http_client_trait;
 pub mod http_options;
 pub mod internal;
 pub mod mock_http_client;
+pub mod native_http_client;
 pub mod response;
 
 pub use contracts::{
@@ -26,4 +28,5 @@ pub use exception::{Exception, Kind, Result};
 pub use http_client_trait::{HttpClientTrait, UrlParts};
 pub use http_options::HttpOptions;
 pub use mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory, Returned};
-pub use response::{JsonMockResponse, MockBody, MockResponse};
+pub use native_http_client::NativeHttpClient;
+pub use response::{JsonMockResponse, MockBody, MockResponse, NativeResponse};

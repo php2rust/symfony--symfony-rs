@@ -145,6 +145,17 @@ pub fn add_response_headers(
     info: &mut PhpArray,
     headers: &mut PhpArray,
 ) {
+    add_response_headers_debug(response_headers, info, headers, &mut Vec::new());
+}
+
+/// `addResponseHeaders($responseHeaders, $info, $headers, $debug)`: also
+/// logs each line to `debug`, as curl's verbose output does.
+pub fn add_response_headers_debug(
+    response_headers: &[Vec<u8>],
+    info: &mut PhpArray,
+    headers: &mut PhpArray,
+    debug: &mut Vec<u8>,
+) {
     let mut lines = match info.get(&Key::from("response_headers")) {
         Some(Value::Array(lines)) => lines.clone(),
         _ => PhpArray::new(),
@@ -152,6 +163,7 @@ pub fn add_response_headers(
     for h in response_headers {
         if let Some(code) = status_code(h) {
             if !headers.is_empty() {
+                debug.extend_from_slice(b"< \r\n");
                 *headers = PhpArray::new();
             }
             info.insert("http_code", Value::Int(code));
@@ -165,8 +177,12 @@ pub fn add_response_headers(
             let _ = values.push(Value::String(value.into()));
             headers.insert(name, Value::Array(values));
         }
+        debug.extend_from_slice(b"< ");
+        debug.extend_from_slice(h);
+        debug.extend_from_slice(b"\r\n");
         let _ = lines.push(Value::String(h.as_slice().into()));
     }
+    debug.extend_from_slice(b"< \r\n");
     info.insert("response_headers", Value::Array(lines));
 }
 
@@ -238,11 +254,17 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
     fn perform(multi: &Multi, responses: &[(i64, Arc<Self>)]);
 
     /// `select($multi, $timeout)`: waits for network activity; `-1` when it
-    /// cannot wait.
-    fn select(multi: &Multi, timeout: f64) -> i32;
+    /// cannot wait. `responses` are the group's responses, which give a
+    /// response class its own client state.
+    fn select(multi: &Multi, responses: &[(i64, Arc<Self>)], timeout: f64) -> i32;
 
     /// `close()`: closes the response and its network handles.
     fn close(&self);
+
+    /// `getInfo('url')`.
+    fn url(&self) -> Value {
+        self.lock().info("url")
+    }
 
     /// The state, locked: never held while calling back into the loop.
     fn lock(&self) -> MutexGuard<'_, Core> {
@@ -251,7 +273,7 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
 }
 
 /// Monotonic seconds, PHP's `hrtime(true) / 1E9`.
-fn now() -> f64 {
+pub(crate) fn now() -> f64 {
     static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
     START.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
@@ -368,7 +390,7 @@ impl<R: TransportResponse> TransportStream<R> {
             let wait = self
                 .timeout_min
                 .min((self.timeout_max - self.elapsed_timeout).max(0.0));
-            if -1 == R::select(&group.multi, wait) {
+            if -1 == R::select(&group.multi, &group.responses, wait) {
                 // usleep(min(500, 1E6 * $timeoutMin))
                 let seconds = self.timeout_min.clamp(0.0, 0.0005);
                 std::thread::sleep(std::time::Duration::from_secs_f64(seconds));
@@ -411,10 +433,11 @@ impl<R: TransportResponse> TransportStream<R> {
                 group.responses.retain(|(id, _)| *id != j);
                 continue;
             } else if self.elapsed_timeout >= self.timeout_max {
-                let (offset, url) = {
+                let url = response.url();
+                let offset = {
                     let mut core = response.lock();
                     core.did_timeout = true;
-                    (core.offset, core.info("url"))
+                    core.offset
                 };
                 let message = idle_timeout_message(&url);
                 multi.handles_activity.insert(
@@ -470,7 +493,7 @@ impl<R: TransportResponse> TransportStream<R> {
                 Activity::Data(data) => {
                     let decoded = response.lock().inflate.add(&data);
                     let Some(data) = decoded else {
-                        let url = response.lock().info("url");
+                        let url = response.url();
                         let message = [
                             b"Error while processing content unencoding for \"".as_slice(),
                             url.to_php_string().unwrap_or_default().as_bytes(),
@@ -856,7 +879,7 @@ pub fn to_array<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<
         return Ok(data);
     }
 
-    let url = response.lock().info("url");
+    let url = response.url();
     let url = url.to_php_string().unwrap_or_default();
     let decoded = match php_value::json::decode_assoc(content.as_bytes(), 512, true) {
         Ok(decoded) => decoded,

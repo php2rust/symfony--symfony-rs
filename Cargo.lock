@@ -1948,8 +1948,10 @@ dependencies = [
  "php2rust-value",
  "rustls",
  "rustls-native-certs",
+ "serde_json",
  "sha1",
  "sha2",
+ "socket2",
  "symfony-http-client-contracts",
  "symfony-mime",
 ]

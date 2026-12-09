@@ -6,7 +6,8 @@
 // TCP server in a child process logs each raw request and answers with
 // canned bytes chosen by the request path. For each case this keeps the
 // raw request, `wrapper_data`, the body as read, the stream notifications,
-// and the warning fopen() raised.
+// and the warning fopen() raised; the canned answers are kept too, so a
+// test can serve them again.
 //
 // Run by `scripts/record.sh http-client-native-wrapper`.
 
@@ -127,6 +128,11 @@ $cases = [
     'gzip auto decode' => ['/gzip', ['auto_decode' => true]],
     'timeout in head' => ['/slow-head', ['timeout' => 0.1]],
     'timeout in body' => ['/slow-body', ['timeout' => 0.1]],
+    'protocol version 1' => ['/', ['protocol_version' => '1']],
+    'protocol version float' => ['/', ['protocol_version' => 1.0]],
+    'url user info' => ['@foo:bar%3Dbar', []],
+    'url user only' => ['@foo', []],
+    'url user info and authorization' => ['@foo:bar', ['header' => ['Host: 127.0.0.1:8058', 'Authorization: Bearer x']]],
     'refused' => ['http://127.0.0.1:8059/', []],
     'unknown host' => ['http://unknown.invalid/', []],
 ];
@@ -144,7 +150,11 @@ foreach ($cases as $name => [$path, $http]) {
 
         return true;
     });
-    $url = str_starts_with($path, 'http') ? $path : 'http://127.0.0.1:'.$port.$path;
+    $url = match (true) {
+        str_starts_with($path, 'http') => $path,
+        str_starts_with($path, '@') => 'http://'.substr($path, 1).'@127.0.0.1:'.$port.'/',
+        default => 'http://127.0.0.1:'.$port.$path,
+    };
     $h = fopen($url, 'r', false, $context);
     restore_error_handler();
     $meta = $h ? stream_get_meta_data($h) : null;
@@ -191,4 +201,4 @@ foreach ($cases as $name => [$path, $http]) {
 }
 
 proc_terminate($server);
-echo json_encode(['php' => \PHP_VERSION, 'cases' => $out], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+echo json_encode(['php' => \PHP_VERSION, 'answers' => array_map('base64_encode', $answers), 'cases' => $out], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
