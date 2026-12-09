@@ -17,6 +17,7 @@ mod chain_compressor_test;
 mod commands_recorded;
 mod compiled_asset_mapper_config_reader_test;
 mod css_asset_url_compiler_test;
+mod dev_server_subscriber_recorded;
 mod gzip_compressor_test;
 mod import_map_auditor_test;
 mod import_map_config_reader_test;

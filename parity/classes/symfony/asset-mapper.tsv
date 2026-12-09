@@ -1,7 +1,7 @@
 # symfony/asset-mapper at 0842b428dca2e1cff36226b5438807eb73484743: upstream file	classes	code lines	status	rust files
 AssetMapper.php	AssetMapper	59	ported	crates/asset-mapper/src/asset_mapper.rs
 AssetMapperCompiler.php	AssetMapperCompiler	28	ported	crates/asset-mapper/src/asset_mapper_compiler.rs
-AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	pending	
+AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	ported	crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs
 AssetMapperInterface.php	AssetMapperInterface	8	ported	crates/asset-mapper/src/asset_mapper_interface.rs
 AssetMapperRepository.php	AssetMapperRepository	122	ported	crates/asset-mapper/src/asset_mapper_repository.rs
 Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	pending	

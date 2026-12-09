@@ -1,6 +1,7 @@
 # rust file	package	upstream path	reference
 crates/asset-mapper/src/asset_mapper.rs	symfony/asset-mapper	AssetMapper.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/asset_mapper_compiler.rs	symfony/asset-mapper	AssetMapperCompiler.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs	symfony/asset-mapper	AssetMapperDevServerSubscriber.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/asset_mapper_interface.rs	symfony/asset-mapper	AssetMapperInterface.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/asset_mapper_repository.rs	symfony/asset-mapper	AssetMapperRepository.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/compress_assets_command.rs	symfony/asset-mapper	Command/CompressAssetsCommand.php	0842b428dca2e1cff36226b5438807eb73484743
