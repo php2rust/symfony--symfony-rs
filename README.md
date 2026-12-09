@@ -72,14 +72,16 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`request-lab`](examples/request-lab/README.md) | — | Independent example application on the ported kernel (RouterListener, ControllerResolver, ArgumentResolver, HttpKernel) through the HTTP adapter |
 
 To change a php2rust/compatibility-tools crate and see the result here
-at once, add an uncommitted `.cargo/config.toml` (the paths are where that
-repository is checked out beside this one):
+at once, add a `.cargo/config.toml` in the folder that holds this checkout
+and that repository side by side. Cargo reads it too and merges it with
+this repository's committed `.cargo/config.toml` (which sets the C flags
+for libcurl). A relative path there starts at that folder:
 
 ```toml
 [patch."https://github.com/php2rust/compatibility-tools"]
-php2rust-value = { path = "../compatibility-tools/crates/php2rust-value" }
-php2rust-regex = { path = "../compatibility-tools/crates/php2rust-regex" }
-php2rust-dom = { path = "../compatibility-tools/crates/php2rust-dom" }
+php2rust-value = { path = "compatibility-tools/crates/php2rust-value" }
+php2rust-regex = { path = "compatibility-tools/crates/php2rust-regex" }
+php2rust-dom = { path = "compatibility-tools/crates/php2rust-dom" }
 ```
 
 When the change is merged there, update `rev` in the root `Cargo.toml`.
@@ -271,7 +273,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/framework-bundle | 1,089 | 64 | 1 | 1,024 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
-| symfony/http-client | 941 | 588 | 145 | 208 |
+| symfony/http-client | 941 | 591 | 145 | 205 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
 | symfony/http-kernel | 1,045 | 362 | 12 | 671 |
 | symfony/intl | 209 | 183 | 26 | 0 |
@@ -302,7 +304,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **7,661** | **295** | **13,450** |
+| **Total** | **21,406** | **7,664** | **295** | **13,447** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 9, 2026 (each

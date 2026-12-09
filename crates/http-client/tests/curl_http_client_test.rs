@@ -10,12 +10,8 @@
 //! push is not ported) and `testCompleteTypeError` (Rust's types refuse
 //! a `stream()` argument that is no response at compile time).
 //!
-//! Pending: the 3 NTLM tests that need libcurl's NTLM. curl-sys 0.4.91
-//! compiles the NTLM sources of its bundled libcurl 8.22 but does not
-//! define `CURL_ENABLE_NTLM` and `HAVE_DES_ECB_ENCRYPT`, so NTLM stays
-//! off and `auth_ntlm` gives upstream's "not supported" error for
-//! `CURLOPT_HTTPAUTH`. They pass when the build has
-//! `CFLAGS="-DCURL_ENABLE_NTLM -DHAVE_DES_ECB_ENCRYPT"`.
+//! The NTLM tests need libcurl's NTLM, which the workspace's
+//! `.cargo/config.toml` turns on (curl-sys does not).
 //!
 //! `testUnixSocket` skips when the Docker socket is missing or does not
 //! answer (a socket file left by a stopped Docker daemon).
@@ -1268,6 +1264,86 @@ fn testNoNtlmLogMessagesForNonNtlmRequest() {
     let logs = logger.logs.lock().unwrap();
     let ntlm_logs: Vec<_> = logs.iter().filter(|m| m.contains("NTLM")).collect();
     assert!(ntlm_logs.is_empty(), "{ntlm_logs:?}");
+}
+
+/// `$state->ntlmRequiresFreshConnection[$origin] = true`.
+fn mark_ntlm_origin(client: &CurlHttpClient, origin: &str) {
+    let mut fields = client.client_state().lock();
+    if !fields
+        .ntlm_requires_fresh_connection
+        .iter()
+        .any(|o| o == origin)
+    {
+        fields
+            .ntlm_requires_fresh_connection
+            .push(origin.to_owned());
+    }
+}
+
+/// `'http://127.0.0.1:8057/custom?'.http_build_query([...])` of the
+/// NTLM tests: a 401 with an NTLM challenge.
+const NTLM_401_URL: &str = "http://127.0.0.1:8057/custom?status=401&headers%5B0%5D=WWW-Authenticate%3A+NTLM+TlRMTVNTUAACAAAAAwADADgAAAAGgokCB7m5ksVjjAsAAAAAAAAAAHYAdgA7AAAACgB8TwAAAA9QUkQ%3D&headers%5B1%5D=Content-Length%3A+0";
+
+#[test]
+fn testNtlmFreshConnectionForcedWhenOriginKnown() {
+    let _guard = set_up();
+    let client = get_http_client("testNtlmFreshConnectionForcedWhenOriginKnown");
+
+    request(&client, "GET", "http://127.0.0.1:8057/", PhpArray::new())
+        .get_content(true)
+        .unwrap();
+
+    mark_ntlm_origin(&client, "http://127.0.0.1:8057");
+
+    let response = request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8057/",
+        options([("auth_ntlm", Value::from("user:pass"))]),
+    );
+    response.get_status_code().unwrap();
+
+    assert!(!text(&response.get_info(Some("debug"))).contains("Re-using existing connection"));
+}
+
+#[test]
+fn testNtlmStateNotMutatedByFreshConnectionNtlm401() {
+    // A 401 + NTLM challenge that arrives on a fresh connection (NUM_CONNECTS != 0) is
+    // the legitimate first leg of libcurl's in-request handshake — not the cross-request
+    // de-auth case. Detection must NOT fire, and the origin must NOT be marked.
+    let _guard = set_up();
+    let client = get_http_client("testNtlmStateNotMutatedByFreshConnectionNtlm401");
+    request(
+        &client,
+        "GET",
+        NTLM_401_URL,
+        options([("auth_ntlm", Value::from("user:pass"))]),
+    )
+    .get_status_code()
+    .unwrap();
+
+    let state = client.client_state();
+
+    assert_eq!(
+        Vec::<String>::new(),
+        state.lock().ntlm_requires_fresh_connection
+    );
+}
+
+#[test]
+fn testNtlmLoopGuardDoesNotRetryWhenOriginAlreadyKnown() {
+    let _guard = set_up();
+    let client = get_http_client("testNtlmLoopGuardDoesNotRetryWhenOriginAlreadyKnown");
+    mark_ntlm_origin(&client, "http://127.0.0.1:8057");
+
+    let response = request(
+        &client,
+        "GET",
+        NTLM_401_URL,
+        options([("auth_ntlm", Value::from("user:pass"))]),
+    );
+
+    assert_eq!(401, response.get_status_code().unwrap());
 }
 
 #[test]
