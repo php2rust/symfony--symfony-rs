@@ -1,0 +1,20 @@
+//! The casters: an object as the array of what a dump shows of it, and
+//! the stub objects casters return.
+//!
+//! Upstream: none
+
+#[expect(
+    clippy::module_inception,
+    reason = "Caster.php in the Caster directory"
+)]
+pub mod caster;
+pub mod class_stub;
+pub mod const_stub;
+pub mod cut_array_stub;
+pub mod cut_stub;
+pub mod enum_stub;
+pub mod link_stub;
+pub mod scalar_stub;
+pub mod stub_caster;
+pub mod uninitialized_stub;
+pub mod virtual_stub;

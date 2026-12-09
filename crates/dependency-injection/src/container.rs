@@ -46,7 +46,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::{PhpArray, Value};
 
-use crate::container_interface::{ContainerInterface, InvalidBehavior};
+use crate::container_interface::{ContainerInterface, ContainerProtected, InvalidBehavior};
 use crate::exception::{Error, ErrorKind, Result};
 use crate::object::downcast;
 use crate::ordered_map::{OrderedMap, ThreadStack};
@@ -278,6 +278,11 @@ impl Container {
         self.this
             .upgrade()
             .map_or(Value::Null, |this| Value::Object(this))
+    }
+
+    /// The container as a shared handle, while it is alive.
+    pub(crate) fn arc(&self) -> Option<Arc<Self>> {
+        self.this.upgrade()
     }
 
     /// Whether `value` is this container (`$value === $this`).
@@ -932,6 +937,84 @@ impl ContainerInterface for Container {
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
         Self::set_parameter(self, name, value)
+    }
+
+    fn as_container(&self) -> Option<&dyn ContainerProtected> {
+        Some(self)
+    }
+}
+
+impl ContainerProtected for Container {
+    fn to_value(&self) -> Value {
+        Self::to_value(self)
+    }
+
+    fn has_private(&self, id: &str) -> bool {
+        self.state()
+            .privates
+            .get(id)
+            .is_some_and(|v| !matches!(v, Value::Null))
+    }
+
+    fn set_private(&self, id: &str, service: Option<Value>) {
+        self.state()
+            .privates
+            .insert(id, service.unwrap_or_default());
+    }
+
+    fn set_factory(&self, id: &str, factory: Value) {
+        let shown = id.to_owned();
+        let call: ServiceFactory = Arc::new(move |container: &Self| {
+            call_factory(
+                &factory,
+                container.to_value(),
+                &shown,
+                InvalidBehavior::Exception,
+            )
+        });
+        let mut state = self.state();
+        state.factories.insert(id, call.clone());
+        state.private_factories.insert(id, call);
+    }
+
+    fn reset(&self) {
+        Self::reset(self);
+    }
+
+    fn compile(&self) -> Result<()> {
+        Self::compile(self)
+    }
+
+    fn is_compiled(&self) -> bool {
+        Self::is_compiled(self)
+    }
+
+    fn get_service_ids(&self) -> Vec<String> {
+        Self::get_service_ids(self)
+    }
+
+    fn get_removed_ids(&self) -> Vec<String> {
+        Self::get_removed_ids(self)
+    }
+}
+
+/// `$factory($container, $id, $invalidBehavior)`: a factory set in
+/// `$this->factories` by a subclass (a `\Closure`, or an object with
+/// `__invoke()`).
+pub(crate) fn call_factory(
+    factory: &Value,
+    container: Value,
+    id: &str,
+    invalid_behavior: InvalidBehavior,
+) -> Result<Value> {
+    let arguments = [
+        container,
+        Value::from(id),
+        Value::Int(invalid_behavior.as_int()),
+    ];
+    match crate::closure::Closure::from_value(factory) {
+        Some(closure) => closure.invoke(&arguments),
+        None => call_method(factory, "__invoke", &arguments),
     }
 }
 

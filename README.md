@@ -246,14 +246,14 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/asset-mapper | 160 | 139 | 4 | 17 |
+| symfony/asset-mapper | 160 | 140 | 4 | 16 |
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 59 | 6 | 1,015 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 309 | 2 | 23 |
-| symfony/console | 1,152 | 349 | 11 | 792 |
+| symfony/console | 1,152 | 455 | 12 | 685 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
 | symfony/dependency-injection | 1,436 | 1,070 | 1 | 365 |
@@ -273,7 +273,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 0 | 0 | 941 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
-| symfony/http-kernel | 1,045 | 320 | 9 | 716 |
+| symfony/http-kernel | 1,045 | 362 | 12 | 671 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
@@ -298,11 +298,11 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 131 | 0 | 44 |
 | symfony/validator | 1,399 | 129 | 0 | 1,270 |
-| symfony/var-dumper | 237 | 0 | 0 | 237 |
+| symfony/var-dumper | 237 | 10 | 3 | 224 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,492** | **103** | **15,811** |
+| **Total** | **21,406** | **6,034** | **114** | **15,258** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 9, 2026 (each

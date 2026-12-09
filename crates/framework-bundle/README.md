@@ -140,6 +140,23 @@ compiled container. Both sides set `cache.prefix_seed`, whose default
 holds the project directory; the port's `vendor://` paths are compared
 as `vendor/`.
 
+## The test case
+
+`test::KernelTestCase` is `Test/KernelTestCase.php`: a test class's
+static state is a `KernelTestCase` value, and its overrides
+(`getKernelClass()`, `createKernel()`, and `new $class($env, $debug)`,
+which Rust cannot do from a class name) a `KernelTestCaseHooks`.
+`test::TestContainer` is `Test/TestContainer.php`, the
+`test.service_container` service: it reaches the kernel's container
+through the kernel's `getContainer()` and its `$privates` and
+`$factories` through the DI crate's `ContainerProtected`, on the compiled
+`ContainerBuilder` a kernel boots (no container is dumped).
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `bootKernel()` (rebooting once when the boot ran `cache_warmer`), `getContainer()` (with upstream's `LogicException` without `test.service_container`), `createKernel()` (`environment` and `debug` options, then `APP_ENV`/`APP_DEBUG` from `$_ENV` or `$_SERVER`, then `test` and `true`), `getKernelClass()` (`KERNEL_CLASS`, with upstream's message), `ensureKernelShutdown()` (the `services_resetter` instantiated, the kernel shut down, the container reset, the HTTP cache directory removed), `tearDown()`. Rust has no cycle collector: a service is destroyed when the reset container forgets it. `Kernel::$freshCache` and `SelfCheckingResourceChecker::$cache` do not exist here; the assertion traits are not ported | `Test/KernelTestCase.php` | KernelTestCaseTest (1 of 1) |
+| `TestContainer`: `has()`/`get()` through the private services locator, then the kernel's container; `set()` of a private service into `$privates` (upstream's error once it is initialized), of a non-shared one as a closure into `$factories` (upstream's error for anything else), of a public one into the container; renamed ids (aliases, decorated services); `initialized()` of a private shared service in `$privates`; `reset()` ignored; parameters, `compile()`, `isCompiled()`, service and removed ids from the kernel's container | `Test/TestContainer.php` | TestServiceContainerTest's assertions on a kernel that loads its `services.yml` with `test.php`'s services and the two test passes (tests/test_container.rs, 12 tests); TestServiceContainerTest itself pending (below) |
+
 ## Not ported yet
 
 - `Resources/config/routing/*.php`, the bundle's route files.
@@ -158,4 +175,7 @@ as `vendor/`.
   `Console\Application`), and the one that boots a debug kernel (its
   `cache.system` needs symfony/cache's `AbstractAdapter::createSystemCache()`
   adapters).
+- TestServiceContainerTest and KernelTestCaseFreshCacheTest: their
+  kernel's `framework.yml` enables validation and forms, whose cache
+  warmers create symfony/validator's services when the kernel boots.
 - Everything else in the package.

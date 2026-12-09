@@ -29,6 +29,7 @@ mod controller_attributes_listener_pass_test;
 mod controller_resolver_recorded;
 mod controller_resolver_test;
 mod controller_resolver_this;
+mod data_collector_test;
 mod fragment_handler_test;
 mod fragment_renderer_pass_test;
 mod hinclude_fragment_renderer_test;

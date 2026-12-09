@@ -1814,17 +1814,24 @@ dependencies = [
  "brotli",
  "flate2",
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
+ "psr-cache",
  "psr-log",
  "serde_json",
  "symfony-asset",
+ "symfony-asset-mapper",
+ "symfony-cache",
  "symfony-config",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-var-exporter",
  "zstd",
 ]
@@ -2087,6 +2094,7 @@ dependencies = [
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-routing",
+ "symfony-var-dumper",
  "tokio",
 ]
 
@@ -2273,6 +2281,14 @@ dependencies = [
  "serde_json",
  "symfony-translation-contracts",
  "symfony-type-info",
+]
+
+[[package]]
+name = "symfony-var-dumper"
+version = "0.1.0"
+dependencies = [
+ "php2rust-test-support",
+ "php2rust-value",
 ]
 
 [[package]]

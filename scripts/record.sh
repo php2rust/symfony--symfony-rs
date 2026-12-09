@@ -25,6 +25,9 @@
 #   scripts/record.sh asset-mapper-serialized crates/asset-mapper/tests/data/serialized_assets.json (serialize() of MappedAsset)
 #   scripts/record.sh asset-mapper-downloader crates/asset-mapper/tests/data/downloader.json (installed.php, var_export())
 #   scripts/record.sh asset-mapper-versions crates/asset-mapper/tests/data/versions.json (version_compare())
+#   scripts/record.sh asset-mapper-commands crates/asset-mapper/tests/data/commands.json (the commands' output)
+#   scripts/record.sh asset-mapper-dev-server crates/asset-mapper/tests/data/dev_server.json (AssetMapperDevServerSubscriber)
+#   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
@@ -348,6 +351,36 @@ asset_mapper_versions() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "version_compare() results written to $out"
+}
+
+asset_mapper_commands() {
+    local out=crates/asset-mapper/tests/data/commands.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_commands.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "AssetMapper command output written to $out"
+}
+
+asset_mapper_dev_server() {
+    local out=crates/asset-mapper/tests/data/dev_server.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_dev_server.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "AssetMapperDevServerSubscriber results written to $out"
+}
+
+asset_mapper_compile_debug() {
+    local out=crates/asset-mapper/tests/data/compile_debug.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_compile_debug.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "asset-map:compile and debug:asset-map output written to $out"
 }
 
 stopwatch() {
@@ -1246,6 +1279,9 @@ case "${1:-}" in
     asset-mapper-serialized) asset_mapper_serialized ;;
     asset-mapper-downloader) asset_mapper_downloader ;;
     asset-mapper-versions) asset_mapper_versions ;;
+    asset-mapper-commands) asset_mapper_commands ;;
+    asset-mapper-dev-server) asset_mapper_dev_server ;;
+    asset-mapper-compile-debug) asset_mapper_compile_debug ;;
     clock) clock ;;
     cache) cache ;;
     intl-data) intl_data ;;

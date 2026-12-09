@@ -1,0 +1,321 @@
+{
+    "requests": [
+        {
+            "prefix": null,
+            "uri": "/assets/file1-b3445cb7.css",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/css"
+                    ],
+                    "etag": [
+                        "\"b3445cb7\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "body { color: red; }\n",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/subdir/file5-f4fdc37375.js",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/javascript"
+                    ],
+                    "etag": [
+                        "\"f4fdc37375\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": null,
+                "file": "file2.js"
+            },
+            "stopped": true
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/voil%C3%A0-6344422da6.css",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/css"
+                    ],
+                    "etag": [
+                        "\"6344422da6\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "voilà",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/images/logo-abc.unknownext",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "etag": [
+                        "\"abc\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "x",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/file1-b3445cb7.css?x=1",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/css"
+                    ],
+                    "etag": [
+                        "\"b3445cb7\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "body { color: red; }\n",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/file1.css",
+            "sub": false,
+            "exception": {
+                "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+                "message": "Asset with public path \"/assets/file1.css\" not found.",
+                "status": 404
+            }
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/missing-0.js",
+            "sub": false,
+            "exception": {
+                "class": "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException",
+                "message": "The file \"/work/crates/asset-mapper/tests/Fixtures/dir1/missing.js\" does not exist",
+                "status": null
+            }
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/unknown.css",
+            "sub": false,
+            "exception": {
+                "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+                "message": "Asset with public path \"/assets/unknown.css\" not found.",
+                "status": 404
+            }
+        },
+        {
+            "prefix": null,
+            "uri": "/assetsfile1-b3445cb7.css",
+            "sub": false,
+            "response": null,
+            "stopped": false
+        },
+        {
+            "prefix": null,
+            "uri": "/other/file1-b3445cb7.css",
+            "sub": false,
+            "response": null,
+            "stopped": false
+        },
+        {
+            "prefix": null,
+            "uri": "/my-assets/custom-123.css",
+            "sub": false,
+            "response": null,
+            "stopped": false
+        },
+        {
+            "prefix": null,
+            "uri": "/assets/file1-b3445cb7.css",
+            "sub": true,
+            "response": null,
+            "stopped": false
+        },
+        {
+            "prefix": "/my-assets",
+            "uri": "/my-assets/custom-123.css",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/x-css"
+                    ],
+                    "etag": [
+                        "\"123\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "custom",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": "/my-assets",
+            "uri": "/my-assets/data-456.foo",
+            "sub": false,
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "application/x-foo"
+                    ],
+                    "etag": [
+                        "\"456\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "foo",
+                "file": null
+            },
+            "stopped": true
+        },
+        {
+            "prefix": "/my-assets",
+            "uri": "/assets/file1-b3445cb7.css",
+            "sub": false,
+            "response": null,
+            "stopped": false
+        }
+    ],
+    "cache": {
+        "key": "796346f3d31c3faabcf1b65d0f0f1258",
+        "value": "file1.css",
+        "first": {
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/css"
+                    ],
+                    "etag": [
+                        "\"b3445cb7\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "body { color: red; }\n",
+                "file": null
+            },
+            "stopped": true
+        },
+        "second": {
+            "response": {
+                "class": "Symfony\\Component\\HttpFoundation\\Response",
+                "status": 200,
+                "headers": {
+                    "cache-control": [
+                        "immutable, max-age=604800, public"
+                    ],
+                    "content-type": [
+                        "text/css"
+                    ],
+                    "etag": [
+                        "\"b3445cb7\""
+                    ],
+                    "x-assets-dev": [
+                        "1"
+                    ]
+                },
+                "content": "body { color: red; }\n",
+                "file": null
+            },
+            "stopped": true
+        },
+        "all_assets_calls": [
+            1,
+            1
+        ]
+    },
+    "response": {
+        "with header": true,
+        "without header": false,
+        "header 0": false
+    },
+    "subscribed_events": {
+        "kernel.request": [
+            [
+                "onKernelRequest",
+                35
+            ]
+        ],
+        "kernel.response": [
+            [
+                "onKernelResponse",
+                2048
+            ]
+        ]
+    }
+}
