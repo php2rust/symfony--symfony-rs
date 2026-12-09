@@ -2094,6 +2094,9 @@ dependencies = [
  "symfony-cache-contracts",
  "symfony-clock",
  "symfony-dependency-injection",
+ "symfony-filesystem",
+ "symfony-finder",
+ "symfony-var-exporter",
  "twox-hash",
 ]
 
@@ -2553,6 +2556,7 @@ name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
  "php2rust-date",
+ "php2rust-regex",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",

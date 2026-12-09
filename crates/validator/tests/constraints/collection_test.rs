@@ -7,6 +7,7 @@ use symfony_validator::ConstraintRef;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
 use symfony_validator::constraints::composite::Nested;
+use symfony_validator::constraints::email::{Email, EmailOptions};
 use symfony_validator::constraints::existence::{Optional, Required};
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::{Class, Error};
@@ -195,4 +196,50 @@ fn testMissingFields() {
             Collection::CLASS
         )
     );
+}
+
+fn email() -> Result<Nested, Error> {
+    Ok(Nested::Constraint(shared(Email::new(
+        EmailOptions::default(),
+    )?)))
+}
+
+#[test]
+fn testAcceptOptionalConstraintAsOneElementArray() -> TestResult {
+    let collection1 = Collection::new(
+        Some(vec![(
+            key("alternate_email"),
+            Field::from(vec![optional(vec![email()?])?]),
+        )]),
+        CollectionOptions::default(),
+    )?;
+    let collection2 = Collection::new(
+        Some(vec![(
+            key("alternate_email"),
+            Field::from(optional(vec![email()?])?),
+        )]),
+        CollectionOptions::default(),
+    )?;
+    assert_eq!(collection1, collection2);
+    Ok(())
+}
+
+#[test]
+fn testAcceptRequiredConstraintAsOneElementArray() -> TestResult {
+    let collection1 = Collection::new(
+        Some(vec![(
+            key("alternate_email"),
+            Field::from(vec![required(vec![email()?])?]),
+        )]),
+        CollectionOptions::default(),
+    )?;
+    let collection2 = Collection::new(
+        Some(vec![(
+            key("alternate_email"),
+            Field::from(required(vec![email()?])?),
+        )]),
+        CollectionOptions::default(),
+    )?;
+    assert_eq!(collection1, collection2);
+    Ok(())
 }
