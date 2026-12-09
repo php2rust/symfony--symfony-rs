@@ -58,8 +58,8 @@ Command/Descriptor/CliDescriptor.php	CliDescriptor	55	pending
 Command/Descriptor/DumpDescriptorInterface.php	DumpDescriptorInterface	7	pending	
 Command/Descriptor/HtmlDescriptor.php	HtmlDescriptor	92	pending	
 Command/ServerDumpCommand.php	ServerDumpCommand	78	pending	
-Dumper/AbstractDumper.php	AbstractDumper	141	pending	
-Dumper/CliDumper.php	CliDumper	516	pending	
+Dumper/AbstractDumper.php	AbstractDumper	141	ported	crates/var-dumper/src/dumper/abstract_dumper.rs
+Dumper/CliDumper.php	CliDumper	516	ported	crates/var-dumper/src/dumper/cli_dumper.rs
 Dumper/ContextProvider/CliContextProvider.php	CliContextProvider	14	pending	
 Dumper/ContextProvider/ContextProviderInterface.php	ContextProviderInterface	5	pending	
 Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	pending	
@@ -72,5 +72,5 @@ Exception/ThrowingCasterException.php	ThrowingCasterException	8	ported	crates/va
 Resources/functions/dump.php	-	43	pending	
 Server/Connection.php	Connection	60	pending	
 Server/DumpServer.php	DumpServer	69	pending	
-Test/VarDumperTestTrait.php	VarDumperTestTrait	55	pending	
+Test/VarDumperTestTrait.php	VarDumperTestTrait	55	ported	crates/var-dumper/src/test/var_dumper_test_trait.rs
 VarDumper.php	VarDumper	87	pending	

@@ -10,13 +10,17 @@
 
 pub mod caster;
 pub mod cloner;
+pub mod dumper;
 pub mod exception;
 pub mod reflection;
+pub mod test;
 
 pub use cloner::abstract_cloner::{CasterFn, ClonerInterface, caster};
 pub use cloner::data::Data;
 pub use cloner::stub::{Kind, Stub, StubObject};
 pub use cloner::var_cloner::VarCloner;
+pub use dumper::abstract_dumper::{DataDumperInterface, Output};
+pub use dumper::cli_dumper::CliDumper;
 
 /// `(string) $value`; an object that cannot be a string gives `""`.
 pub(crate) fn string(value: &php_value::Value) -> php_value::PhpString {

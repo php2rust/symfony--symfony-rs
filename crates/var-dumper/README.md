@@ -1,8 +1,10 @@
 # Symfony VarDumper
 
-Private workspace crate: a port of the cloner of `symfony/var-dumper`
-(the commit pinned in `parity/symfony/var-dumper.tsv`): `VarCloner`, the
-`Data` it makes, the `Stub` model, `Caster` and the stub casters. It is
+Private workspace crate: a port of the cloner and the CLI dumper of
+`symfony/var-dumper` (the commit pinned in
+`parity/symfony/var-dumper.tsv`): `VarCloner`, the `Data` it makes, the
+`Stub` model, `Caster`, the stub casters, `CliDumper` and
+`VarDumperTestTrait`. It is
 what `DataCollector::cloneVar()` in symfony-http-kernel uses. MIT;
 Symfony source and tests copyright Fabien Potencier. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
@@ -22,8 +24,10 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 |---|---|---|
 | `VarCloner::cloneVar()`: the breadth-first queue of items and stubs, `setMaxItems()`, `setMaxString()`, `setMinDepth()`, casters by class, parent, interface and `*` (an exception from a caster becomes a `ThrowingCasterException` entry) | `Cloner/VarCloner.php`, `Cloner/AbstractCloner.php`, `Exception/ThrowingCasterException.php` | VarClonerTest 5 of 8 (3 n/a) |
 | `Data`: `getType()`, `getValue()`, `seek()`, `__get()`, `ArrayAccess`, `count()`, iteration, `__toString()`, `with*()`, `dump()` through a `DumperInterface` | `Cloner/Data.php`, `Cloner/Cursor.php`, `Cloner/DumperInterface.php` | DataTest 4 of 5 (1 n/a) |
-| `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest `testFilter` |
-| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest |
+| `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`, anonymous classes, class hierarchy order), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest 4 of 4 |
+| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 3 of 13 |
+| `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 9 of 19 (8 n/a) |
+| `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
 
 ## Rust shape
 
@@ -41,7 +45,14 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 
 - PHP references (`&$value`) do not exist in `php_value::Value`: no hard
   reference stubs.
-- Not ported yet: the dumpers (`CliDumper`, `HtmlDumper`), the casters
+- `CliDumper::$defaultOutput` is always standard output, and
+  `php://output` is standard output too (there is no output buffering).
+  The `fileLinkFormat` display option is a `%f`/`%l` format string,
+  `file://%f#L%l` by default (`FileLinkFormatter` is not ported). Only
+  `php://stdout`, `php://stderr` and standard output can be a terminal.
+- A class's non-private properties come before its private ones in a
+  dump (`ClassInfo` keeps the two apart); PHP keeps declaration order.
+- Not ported yet: `HtmlDumper`, `ServerDumper`, the casters
   for dates, exceptions, reflection, SPL, resources and extensions,
   `ClassDumpStub` and `castClassDump()`, `ArgsStub`, `TraceStub`,
   `FrameStub`, `Stub::__serialize()`, `ClassStub::wrapCallable()` and the

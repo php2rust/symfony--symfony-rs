@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use php_value::reflection::{ClassInfo, PropertyStore};
 use php_value::{Key, PhpArray, PhpObject, Value};
+use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 use symfony_var_dumper::{Data, VarCloner};
 
 /// `(new VarCloner())->cloneVar($value)`.
@@ -125,55 +126,12 @@ fn named(object: &dyn PhpObject) -> PhpArray {
     out
 }
 
-/// PHPUnit's `assertStringMatchesFormat()`: `%s` `%S` `%a` `%A` `%w`
-/// `%i` `%d` `%x` `%f` `%c` `%e` `%%`.
+/// PHPUnit's `assertStringMatchesFormat()`.
 pub fn assert_string_matches_format(format: &[u8], actual: &[u8]) {
     assert!(
-        matches(format, actual),
+        string_matches_format(format, actual),
         "Failed asserting that string matches format.\n--- format\n{}\n--- actual\n{}",
         String::from_utf8_lossy(format),
         String::from_utf8_lossy(actual)
     );
-}
-
-fn matches(f: &[u8], s: &[u8]) -> bool {
-    match f {
-        [] => s.is_empty(),
-        [b'%', b'%', rest @ ..] => s.first() == Some(&b'%') && matches(rest, &s[1..]),
-        [b'%', b'e', rest @ ..] => s.first() == Some(&b'/') && matches(rest, &s[1..]),
-        [b'%', c @ (b's' | b'S' | b'a' | b'A' | b'w'), rest @ ..] => {
-            let min = usize::from(matches!(c, b's' | b'a'));
-            let allowed = |b: u8| match c {
-                b's' | b'S' => b != b'\n' && b != b'\r',
-                b'w' => b.is_ascii_whitespace(),
-                _ => true,
-            };
-            (min..=s.len())
-                .take_while(|n| *n == 0 || allowed(s[n - 1]))
-                .filter(|n| *n >= min)
-                .any(|n| matches(rest, &s[n..]))
-        }
-        [b'%', c @ (b'i' | b'd' | b'x' | b'f' | b'c'), rest @ ..] => {
-            let start = usize::from(*c == b'i' && matches!(s.first(), Some(b'+' | b'-')));
-            if *c == b'c' {
-                return !s.is_empty() && matches(rest, &s[1..]);
-            }
-            let allowed = |b: u8| match c {
-                b'x' => b.is_ascii_hexdigit(),
-                b'f' => {
-                    b.is_ascii_digit()
-                        || b == b'.'
-                        || b == b'e'
-                        || b == b'E'
-                        || b == b'-'
-                        || b == b'+'
-                }
-                _ => b.is_ascii_digit(),
-            };
-            (start + 1..=s.len())
-                .take_while(|n| allowed(s[n - 1]))
-                .any(|n| matches(rest, &s[n..]))
-        }
-        [b, rest @ ..] => s.first() == Some(b) && matches(rest, &s[1..]),
-    }
 }
