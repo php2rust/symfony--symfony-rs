@@ -24,6 +24,7 @@
 #   scripts/record.sh asset-mapper-downloader crates/asset-mapper/tests/data/downloader.json (installed.php, var_export())
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
+#   scripts/record.sh cache-php-array-adapter crates/cache/tests/data/php_array_adapter.json (PhpArrayAdapter::warmUp() files, hash('xxh128'))
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
 #   scripts/record.sh intl         crates/intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh yaml         crates/yaml/tests/data/*.json (lint:yaml included)
@@ -1175,6 +1176,16 @@ cache() {
     echo "Cache vectors written to $out"
 }
 
+cache_php_array_adapter() {
+    local out=crates/cache/tests/data/php_array_adapter.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/cache_php_array_adapter.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); print(len(d["cases"]), "warmUp() files")' "$tmp"
+    mv "$tmp" "$out"
+    echo "PhpArrayAdapter vectors written to $out"
+}
+
 expression_language() {
     local out=crates/expression-language/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1212,6 +1223,7 @@ case "${1:-}" in
     asset-mapper-downloader) asset_mapper_downloader ;;
     clock) clock ;;
     cache) cache ;;
+    cache-php-array-adapter) cache_php_array_adapter ;;
     intl-data) intl_data ;;
     intl) intl ;;
     yaml) yaml ;;

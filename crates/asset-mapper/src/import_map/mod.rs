@@ -13,7 +13,6 @@ mod import_map_type;
 mod java_script_import;
 mod package_require_options;
 mod package_update_info;
-pub mod php_file;
 mod remote_package_downloader;
 mod remote_package_storage;
 pub mod resolver;
@@ -32,3 +31,6 @@ pub use package_require_options::PackageRequireOptions;
 pub use package_update_info::PackageUpdateInfo;
 pub use remote_package_downloader::{PackageDownloader, RemotePackageDownloader};
 pub use remote_package_storage::{RemotePackageStorage, RemotePackageStore};
+/// What `include` of a data file returns (moved to symfony-var-exporter,
+/// which symfony-cache's `PhpArrayAdapter` also reads with).
+pub use symfony_var_exporter::php_file;

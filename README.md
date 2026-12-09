@@ -57,7 +57,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
-| [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter |
+| [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter |
 | [`symfony-cache-contracts`](crates/cache-contracts/README.md) | `symfony/cache-contracts` | ItemInterface, CacheInterface, TagAwareCacheInterface, NamespacedPoolInterface, CacheTrait's `get()` with early expiration |
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |

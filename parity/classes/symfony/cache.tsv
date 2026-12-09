@@ -13,7 +13,7 @@ Adapter/MemcachedAdapter.php	MemcachedAdapter	244	pending
 Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
 Adapter/PdoAdapter.php	PdoAdapter	310	pending	
-Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	pending	
+Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	pending	
 Adapter/ProxyAdapter.php	ProxyAdapter	172	pending	
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
