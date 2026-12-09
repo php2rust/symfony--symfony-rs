@@ -84,7 +84,7 @@ pub trait ChunkInterface: Any + Send + Sync + fmt::Debug {
 pub type Chunk = Arc<dyn ChunkInterface>;
 
 /// `ResponseStreamInterface`: `(response, chunk)` pairs; an error ends it.
-pub type ResponseStream = Box<dyn Iterator<Item = Result<(Response, Chunk)>>>;
+pub type ResponseStream = Box<dyn Iterator<Item = Result<(Response, Chunk)>> + Send>;
 
 /// `HttpClientInterface`.
 pub trait HttpClientInterface: Send + Sync {
@@ -98,4 +98,8 @@ pub trait HttpClientInterface: Send + Sync {
     fn with_options(&self, options: PhpArray) -> Result<Self>
     where
         Self: Sized;
+
+    /// `reset()` of `ResetInterface`; nothing for a client that does not
+    /// implement it.
+    fn reset(&self) {}
 }

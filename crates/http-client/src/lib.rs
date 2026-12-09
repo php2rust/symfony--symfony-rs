@@ -11,6 +11,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod async_decorator_trait;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;

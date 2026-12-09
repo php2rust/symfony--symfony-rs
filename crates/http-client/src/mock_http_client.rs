@@ -211,6 +211,10 @@ impl MockHttpClient {
 }
 
 impl HttpClientInterface for MockHttpClient {
+    fn reset(&self) {
+        Self::reset(self);
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         Ok(self.request_mock(method, url, options)?)
     }

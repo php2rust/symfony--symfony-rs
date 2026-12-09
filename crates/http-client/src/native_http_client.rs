@@ -370,6 +370,10 @@ impl NativeHttpClient {
 }
 
 impl HttpClientInterface for NativeHttpClient {
+    fn reset(&self) {
+        Self::reset(self);
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         Ok(self.request_native(method, url, options)?)
     }

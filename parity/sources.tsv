@@ -1066,6 +1066,8 @@ crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exce
 crates/http-client-contracts/src/lib.rs	symfony/http-client-contracts	HttpClientInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client-contracts/src/test/test_http_server.rs	symfony/http-client-contracts	Test/TestHttpServer.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client-contracts/src/test/web.rs	symfony/http-client-contracts	Test/Fixtures/web/index.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
+crates/http-client/src/async_decorator_trait.rs	symfony/http-client	AsyncDecoratorTrait.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/async_decorator_trait.rs	symfony/http-client	Response/ResponseStream.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/DataChunk.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/FirstChunk.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/LastChunk.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1093,6 +1095,8 @@ crates/http-client/src/internal/dechunker.rs	symfony/http-client	Internal/Dechun
 crates/http-client/src/internal/native_client_state.rs	symfony/http-client	Internal/NativeClientState.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/mock_http_client.rs	symfony/http-client	MockHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/native_http_client.rs	symfony/http-client	NativeHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/response/async_context.rs	symfony/http-client	Response/AsyncContext.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/response/async_response.rs	symfony/http-client	Response/AsyncResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/json_mock_response.rs	symfony/http-client	Response/JsonMockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/mock_response.rs	symfony/http-client	Response/MockResponse.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/native_response.rs	symfony/http-client	Response/NativeResponse.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1100,6 +1104,8 @@ crates/http-client/src/response/stream_wrapper.rs	symfony/http-client	Response/S
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/TransportResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/response/transport.rs	symfony/http-client	Response/CommonResponseTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/scoping_http_client.rs	symfony/http-client	ScopingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/async_decorator_trait_test.rs	symfony/http-client	Tests/AsyncDecoratorTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/async_response_test.rs	symfony/http-client	Tests/Response/AsyncResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/component_http_client_test_case.rs	symfony/http-client	Tests/HttpClientTestCase.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/dechunker_test.rs	symfony/http-client	Tests/Internal/DechunkerTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_pass_test.rs	symfony/http-client	Tests/DependencyInjection/HttpClientPassTest.php	f892301df77ac25613b19fc2450139c950d1368a
