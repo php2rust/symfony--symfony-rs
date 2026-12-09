@@ -20,7 +20,7 @@ Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	pending
 Extension/ImportMapExtension.php	ImportMapExtension	12	pending	
 Extension/ImportMapRuntime.php	ImportMapRuntime	13	pending	
 Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	pending	
-Extension/ProfilerExtension.php	ProfilerExtension	31	pending	
+Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Extension/RoutingExtension.php	RoutingExtension	41	pending	
 Extension/SecurityExtension.php	SecurityExtension	117	pending	
 Extension/SerializerExtension.php	SerializerExtension	12	pending	
@@ -53,6 +53,6 @@ TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	pending
 TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	pending	
 TokenParser/TransTokenParser.php	TransTokenParser	56	pending	
 Translation/TwigExtractor.php	TwigExtractor	50	pending	
-UndefinedCallableHandler.php	UndefinedCallableHandler	103	pending	
+UndefinedCallableHandler.php	UndefinedCallableHandler	103	ported	crates/twig-bridge/src/undefined_callable_handler.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Validator/Constraints/Twig.php	Twig	20	pending	
 Validator/Constraints/TwigValidator.php	TwigValidator	60	pending	
