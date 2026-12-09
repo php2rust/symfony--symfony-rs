@@ -1,92 +1,377 @@
-//! Port of the exceptions of symfony/http-client that need no response:
-//! `InvalidArgumentException` and `TransportException`.
+//! Port of the exceptions of symfony/http-client: `InvalidArgumentException`,
+//! `TransportException`, `TimeoutException`, `JsonException`,
+//! `EventSourceException`, and `ClientException`, `RedirectionException`
+//! and `ServerException` with `HttpExceptionTrait`'s message.
 //!
-//! An [`Exception`] is one of the concrete classes, with its message. PHP
-//! engine errors that the ported code can raise (a `TypeError` from a
-//! built-in function) are [`Exception::Thrown`].
+//! An [`Exception`] is a concrete class (its [`Kind`]), a message, a code,
+//! the previous exception and, for an HTTP exception, the response. Other
+//! throwables (a `\RuntimeException` that a mock body throws, a PHP
+//! engine error) are [`Kind::Other`] with their class name.
 //!
-//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php
+//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php Exception/TimeoutException.php Exception/JsonException.php Exception/EventSourceException.php Exception/ClientException.php Exception/RedirectionException.php Exception/ServerException.php Exception/HttpExceptionTrait.php
 
 use std::fmt;
 
-use php_value::{PhpString, Thrown};
+use php_value::{Key, PhpString, Thrown, Value};
 use symfony_http_client_contracts::exception::ExceptionInterface;
 
-/// An exception of the component.
+use crate::contracts::Response;
+
+/// The class of an [`Exception`].
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Exception {
-    /// `InvalidArgumentException` (extends `\InvalidArgumentException`,
-    /// implements `TransportExceptionInterface`).
-    InvalidArgument(PhpString),
-    /// `TransportException` (extends `\RuntimeException`, implements
-    /// `TransportExceptionInterface`).
-    Transport(PhpString),
-    /// An engine error or a built-in function's exception.
-    Thrown(Thrown),
+pub enum Kind {
+    /// `InvalidArgumentException` (extends `\InvalidArgumentException`).
+    InvalidArgument,
+    /// `TransportException` (extends `\RuntimeException`).
+    Transport,
+    /// `TimeoutException` (extends `TransportException`).
+    Timeout,
+    /// `JsonException` (extends `\JsonException`).
+    Json,
+    /// `EventSourceException` (extends `\RuntimeException`).
+    EventSource,
+    /// `ClientException`: a 4xx response.
+    Client,
+    /// `RedirectionException`: a 3xx response.
+    Redirection,
+    /// `ServerException`: a 5xx response.
+    Server,
+    /// Any other throwable, by its fully qualified class name.
+    Other(String),
+}
+
+const NAMESPACE: &str = "Symfony\\Component\\HttpClient\\Exception\\";
+
+impl Kind {
+    /// The short class name of the component's classes.
+    const fn short_name(&self) -> Option<&'static str> {
+        Some(match self {
+            Self::InvalidArgument => "InvalidArgumentException",
+            Self::Transport => "TransportException",
+            Self::Timeout => "TimeoutException",
+            Self::Json => "JsonException",
+            Self::EventSource => "EventSourceException",
+            Self::Client => "ClientException",
+            Self::Redirection => "RedirectionException",
+            Self::Server => "ServerException",
+            Self::Other(_) => return None,
+        })
+    }
+
+    /// The fully qualified class name.
+    pub fn class(&self) -> String {
+        match (self, self.short_name()) {
+            (_, Some(short)) => format!("{NAMESPACE}{short}"),
+            (Self::Other(class), None) => class.clone(),
+            (_, None) => String::new(),
+        }
+    }
+
+    /// The contract interface the class implements.
+    pub const fn interface(&self) -> Option<ExceptionInterface> {
+        Some(match self {
+            Self::InvalidArgument | Self::Transport => ExceptionInterface::Transport,
+            Self::Timeout => ExceptionInterface::Timeout,
+            Self::Json | Self::EventSource => ExceptionInterface::Decoding,
+            Self::Client => ExceptionInterface::Client,
+            Self::Redirection => ExceptionInterface::Redirection,
+            Self::Server => ExceptionInterface::Server,
+            Self::Other(_) => return None,
+        })
+    }
+
+    /// The PHP parent classes, nearest first.
+    fn parents(&self) -> &'static [&'static str] {
+        match self {
+            Self::InvalidArgument => &["InvalidArgumentException", "LogicException", "Exception"],
+            Self::Transport
+            | Self::EventSource
+            | Self::Client
+            | Self::Redirection
+            | Self::Server => &["RuntimeException", "Exception"],
+            Self::Timeout => &[
+                "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+                "RuntimeException",
+                "Exception",
+            ],
+            Self::Json => &["JsonException", "Exception"],
+            Self::Other(class) => match class.as_str() {
+                "RuntimeException" | "LogicException" | "InvalidArgumentException" => {
+                    &["Exception"]
+                }
+                _ => &[],
+            },
+        }
+    }
+}
+
+/// An exception of the component, or one that passes through it.
+#[derive(Clone)]
+pub struct Exception {
+    kind: Kind,
+    message: PhpString,
+    code: i64,
+    previous: Option<Box<Self>>,
+    response: Option<Response>,
 }
 
 /// The result of the component's operations.
 pub type Result<T, E = Exception> = std::result::Result<T, E>;
 
-const NAMESPACE: &str = "Symfony\\Component\\HttpClient\\Exception\\";
-
 impl Exception {
+    /// An exception of class `kind`.
+    pub fn new(kind: Kind, message: impl Into<PhpString>) -> Self {
+        Self {
+            kind,
+            message: message.into(),
+            code: 0,
+            previous: None,
+            response: None,
+        }
+    }
+
     /// An `InvalidArgumentException`.
     pub fn invalid_argument(message: impl Into<PhpString>) -> Self {
-        Self::InvalidArgument(message.into())
+        Self::new(Kind::InvalidArgument, message)
     }
 
     /// A `TransportException`.
     pub fn transport(message: impl Into<PhpString>) -> Self {
-        Self::Transport(message.into())
+        Self::new(Kind::Transport, message)
+    }
+
+    /// A `TimeoutException`.
+    pub fn timeout(message: impl Into<PhpString>) -> Self {
+        Self::new(Kind::Timeout, message)
+    }
+
+    /// A `JsonException` with its code.
+    pub fn json(message: impl Into<PhpString>, code: i64) -> Self {
+        Self::new(Kind::Json, message).with_code(code)
+    }
+
+    /// A throwable of another class, such as `RuntimeException`.
+    pub fn other(class: impl Into<String>, message: impl Into<PhpString>) -> Self {
+        Self::new(Kind::Other(class.into()), message)
+    }
+
+    /// The same exception with code `code`.
+    #[must_use]
+    pub fn with_code(mut self, code: i64) -> Self {
+        self.code = code;
+        self
+    }
+
+    /// The same exception with `previous` as its previous exception.
+    #[must_use]
+    pub fn with_previous(mut self, previous: Self) -> Self {
+        self.previous = Some(Box::new(previous));
+        self
+    }
+
+    /// `HttpExceptionTrait::__construct($response, $getErrorBody)`: a
+    /// `ClientException`, `RedirectionException` or `ServerException`
+    /// (`kind`) for `response`, with the status line or the API error
+    /// fields of a JSON body as its message. `error_body` gives the body
+    /// (`getErrorBody()`); without it, `getContent(false)` is read.
+    pub fn http(kind: Kind, response: Response, error_body: Option<&dyn Fn() -> Vec<u8>>) -> Self {
+        let code = match response.get_info(Some("http_code")) {
+            Value::Int(code) => code,
+            other => php_value::numeric::int_cast(&other),
+        };
+        let url = response
+            .get_info(Some("url"))
+            .to_php_string()
+            .unwrap_or_default();
+        let url = url.as_bytes();
+        let mut message = format!("HTTP {code} returned for \"").into_bytes();
+        message.extend_from_slice(url);
+        message.extend_from_slice(b"\".");
+        let mut http_code_found = false;
+        let mut is_json = false;
+
+        let headers = match response.get_info(Some("response_headers")) {
+            Value::Array(headers) => headers,
+            _ => php_value::PhpArray::new(),
+        };
+        let lines: Vec<Vec<u8>> = headers
+            .values()
+            .filter_map(Value::as_string)
+            .map(|h| h.as_bytes().to_vec())
+            .collect();
+        for h in lines.iter().rev() {
+            if h.starts_with(b"HTTP/") {
+                if http_code_found {
+                    break;
+                }
+                message = [&h[..], b" returned for \"", url, b"\"."].concat();
+                http_code_found = true;
+            }
+            if h.len() >= 13 && h[..13].eq_ignore_ascii_case(b"content-type:") {
+                if has_json_word(h) {
+                    is_json = true;
+                }
+                if http_code_found {
+                    break;
+                }
+            }
+        }
+
+        // Try to guess a better error message using common API error formats
+        // The MIME type isn't explicitly checked because some formats inherit from others
+        // Ex: JSON:API follows RFC 7807 semantics, Hydra can be used in any JSON-LD-compatible format
+        if is_json {
+            let body = match error_body {
+                Some(get) => get(),
+                None => response
+                    .get_content(false)
+                    .map_or_else(|_| Vec::new(), |c| c.as_bytes().to_vec()),
+            };
+            if let Some(better) = api_error_message(&body) {
+                message = better;
+            }
+        }
+
+        Self {
+            kind,
+            message: message.into(),
+            code,
+            previous: None,
+            response: Some(response),
+        }
+    }
+
+    /// The class.
+    pub const fn kind(&self) -> &Kind {
+        &self.kind
     }
 
     /// The class, fully qualified.
     pub fn class(&self) -> String {
-        match self {
-            Self::InvalidArgument(_) => format!("{NAMESPACE}InvalidArgumentException"),
-            Self::Transport(_) => format!("{NAMESPACE}TransportException"),
-            Self::Thrown(thrown) => thrown.class.clone(),
-        }
+        self.kind.class()
     }
 
     /// `getMessage()`.
     pub const fn message(&self) -> &PhpString {
-        match self {
-            Self::InvalidArgument(message) | Self::Transport(message) => message,
-            Self::Thrown(thrown) => &thrown.message,
-        }
+        &self.message
+    }
+
+    /// `getCode()`.
+    pub const fn code(&self) -> i64 {
+        self.code
+    }
+
+    /// `getPrevious()`.
+    pub fn previous(&self) -> Option<&Self> {
+        self.previous.as_deref()
+    }
+
+    /// `getResponse()`, for an HTTP exception.
+    pub const fn response(&self) -> Option<&Response> {
+        self.response.as_ref()
     }
 
     /// The contract interface the class implements, if any.
     pub const fn interface(&self) -> Option<ExceptionInterface> {
-        match self {
-            Self::InvalidArgument(_) | Self::Transport(_) => Some(ExceptionInterface::Transport),
-            Self::Thrown(_) => None,
-        }
+        self.kind.interface()
     }
 
     /// `instanceof $class`, for the class itself, its PHP parents and the
     /// contract interfaces.
     pub fn is_a(&self, class: &str) -> bool {
         let class = class.strip_prefix('\\').unwrap_or(class);
-        if class == self.class() || class == "Throwable" {
-            return true;
-        }
-        let parents: &[&str] = match self {
-            Self::InvalidArgument(_) => {
-                &["InvalidArgumentException", "LogicException", "Exception"]
-            }
-            Self::Transport(_) => &["RuntimeException", "Exception"],
-            Self::Thrown(_) => &[],
+        class == self.class()
+            || class == "Throwable"
+            || self.kind.parents().contains(&class)
+            || self.interface().is_some_and(|i| i.is_a(class))
+    }
+
+    /// A PHP `\Error` (thrown through the event loop as it is).
+    pub fn is_error(&self) -> bool {
+        matches!(&self.kind, Kind::Other(class) if class.ends_with("Error"))
+    }
+}
+
+/// `preg_match('/\bjson\b/i', $h)`.
+fn has_json_word(h: &[u8]) -> bool {
+    let word = |b: Option<&u8>| b.is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'_');
+    let lower = h.to_ascii_lowercase();
+    lower.windows(4).enumerate().any(|(i, w)| {
+        w == b"json"
+            && !word(i.checked_sub(1).and_then(|p| lower.get(p)))
+            && !word(lower.get(i + 4))
+    })
+}
+
+/// The message Hydra, RFC 7807 or JSON:API error fields make, if the body
+/// has them.
+fn api_error_message(body: &[u8]) -> Option<Vec<u8>> {
+    let Ok(Value::Array(body)) = php_value::json::decode_assoc(body, 512, false) else {
+        return None;
+    };
+    if body.is_empty() {
+        return None;
+    }
+    let field = |name: &str| body.get(&Key::from(name)).filter(|v| !v.is_null());
+    let text = |v: Option<&Value>| {
+        v.and_then(Value::to_php_string)
+            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+    };
+    let is_scalar = |v: Option<&Value>| {
+        v.is_none_or(|v| {
+            matches!(
+                v,
+                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+            )
+        })
+    };
+    let join = |title: Option<&Value>, detail: Option<&Value>| {
+        let separator: &[u8] = if title.is_some() && detail.is_some() {
+            b"\n\n"
+        } else {
+            b""
         };
-        parents.contains(&class) || self.interface().is_some_and(|i| i.is_a(class))
+        [text(title), separator.to_vec(), text(detail)].concat()
+    };
+
+    let (hydra_title, hydra_description) = (field("hydra:title"), field("hydra:description"));
+    if hydra_title.is_some() || hydra_description.is_some() {
+        // see http://www.hydra-cg.com/spec/latest/core/#description-of-http-status-codes-and-errors
+        return Some(join(hydra_title, hydra_description));
+    }
+    let (title, detail) = (field("title"), field("detail"));
+    if (title.is_some() || detail.is_some()) && is_scalar(title) && is_scalar(detail) {
+        // see RFC 7807 and https://jsonapi.org/format/#error-objects
+        return Some(join(title, detail));
+    }
+    None
+}
+
+impl fmt::Debug for Exception {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Exception")
+            .field("class", &self.class())
+            .field("message", &self.message)
+            .field("code", &self.code)
+            .field("previous", &self.previous)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Class, message, code and previous exception; the response is not
+/// compared.
+impl PartialEq for Exception {
+    fn eq(&self, other: &Self) -> bool {
+        self.kind == other.kind
+            && self.message == other.message
+            && self.code == other.code
+            && self.previous == other.previous
     }
 }
 
 impl fmt::Display for Exception {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.class(), self.message())
+        write!(f, "{}: {}", self.class(), self.message)
     }
 }
 
@@ -94,6 +379,10 @@ impl std::error::Error for Exception {}
 
 impl From<Thrown> for Exception {
     fn from(thrown: Thrown) -> Self {
-        Self::Thrown(thrown)
+        let mut exception = Self::other(thrown.class, thrown.message).with_code(thrown.code);
+        if let Some(previous) = thrown.previous {
+            exception = exception.with_previous(Self::from(*previous));
+        }
+        exception
     }
 }
