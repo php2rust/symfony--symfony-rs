@@ -1,0 +1,295 @@
+//! Port of Symfony\Component\VarDumper\Tests\Dumper\CliDumperTest.php.
+//!
+//! Upstream: symfony/var-dumper Tests/Dumper/CliDumperTest.php
+
+use std::sync::{Arc, Mutex};
+
+use php_value::constants::Registry;
+use php_value::object::StdClass;
+use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
+use php_value::serialize::{Classes, unserialize};
+use php_value::stream::{fclose, fopen, stream_get_contents, temp_stream};
+use php_value::{Key, PhpArray, Value};
+use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
+use symfony_var_dumper::test::var_dumper_test_trait::{VarDumperTestTrait, string_matches_format};
+use symfony_var_dumper::{
+    CliDumper, Data, DataDumperInterface, Kind, Output, Stub, StubObject, VarCloner,
+};
+
+use crate::common::Fixture;
+
+fn s(text: &str) -> Value {
+    Value::from(text)
+}
+
+fn dump_equals(expected: &str, data: &Value) {
+    VarDumperTestTrait::new().assert_dump_equals(&s(expected), data, 0, "");
+}
+
+fn dump_matches_format(expected: &str, data: &Value) {
+    VarDumperTestTrait::new().assert_dump_matches_format(&s(expected), data, 0, "");
+}
+
+#[test]
+fn testC1ControlCharsAreEscaped() {
+    dump_equals(r#""a\u{9B}b""#, &s("a\u{9B}b"));
+    dump_equals(r#""\e\u{9B}\u{80}""#, &s("\x1b\u{9B}\u{80}"));
+    dump_equals(r#""\u{A0}é""#, &s("\u{A0}\u{E9}"));
+}
+
+const COMMA_SEPARATOR: &str = concat!(
+    "array:3 [\n",
+    "  \"array\" => array:2 [\n",
+    "    0 => \"a\",\n",
+    "    1 => \"b\"\n",
+    "  ],\n",
+    "  \"string\" => \"hello\",\n",
+    "  \"multiline string\" => \"\"\"\n",
+    "    this\\n\n",
+    "    is\\n\n",
+    "    a\\multiline\\n\n",
+    "    string\n",
+    "    \"\"\"\n",
+    "]\n",
+);
+
+const TRAILING_COMMA: &str = concat!(
+    "array:3 [\n",
+    "  \"array\" => array:2 [\n",
+    "    0 => \"a\",\n",
+    "    1 => \"b\",\n",
+    "  ],\n",
+    "  \"string\" => \"hello\",\n",
+    "  \"multiline string\" => \"\"\"\n",
+    "    this\\n\n",
+    "    is\\n\n",
+    "    a\\multiline\\n\n",
+    "    string\n",
+    "    \"\"\",\n",
+    "]\n",
+);
+
+#[test]
+fn testDumpWithCommaFlag() {
+    // provideDumpWithCommaFlagTests
+    for (expected, flags) in [
+        (COMMA_SEPARATOR, CliDumper::DUMP_COMMA_SEPARATOR),
+        (TRAILING_COMMA, CliDumper::DUMP_TRAILING_COMMA),
+    ] {
+        let mut dumper = CliDumper::new(None, None, flags);
+        dumper.set_colors(false);
+        let mut cloner = VarCloner::default();
+
+        let mut var = PhpArray::new();
+        var.insert("array", Value::Array(PhpArray::list([s("a"), s("b")])));
+        var.insert("string", s("hello"));
+        var.insert("multiline string", s("this\nis\na\\multiline\nstring"));
+
+        let dump = dumper
+            .dump(&cloner.clone_var(&Value::Array(var)), true)
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(
+            expected,
+            String::from_utf8_lossy(dump.as_bytes()),
+            "flags {flags}"
+        );
+    }
+}
+
+#[test]
+fn testObjectCast() {
+    let mut properties = PhpArray::new();
+    properties.insert(1, Value::Int(1));
+    let var = StdClass::object(properties);
+    if let Value::Object(o) = &var {
+        o.property_store().unwrap().set("1", Value::Int(2));
+    }
+
+    dump_matches_format(concat!("{\n", "  +\"1\": 2\n", "}"), &var);
+}
+
+#[test]
+fn testClosedResource() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/cli_dumper_test.rs");
+    let var = fopen(file.as_bytes(), b"r").unwrap().unwrap();
+    fclose(&var).unwrap();
+
+    // php://output, read back as ob_get_clean() would
+    let output = temp_stream(b"");
+    let mut dumper = CliDumper::new(Some(Output::Stream(output.clone())), None, 0);
+    dumper.set_colors(false);
+    let mut cloner = VarCloner::default();
+    let data = cloner.clone_var(&Value::Resource(var.clone()));
+
+    dumper.dump(&data, false).unwrap();
+    let out = stream_get_contents(&output, None, 0).unwrap().unwrap();
+    let res = var.id();
+
+    assert!(string_matches_format(
+        format!("Closed resource @{res}\n").as_bytes(),
+        out.as_bytes()
+    ));
+}
+
+#[test]
+fn testVirtualProperties() {
+    let class = "Symfony\\Component\\VarDumper\\Tests\\Fixtures\\VirtualProperty";
+    let info = Arc::new(
+        ClassInfo::new(class)
+            .property(
+                PropertyInfo::new("firstName")
+                    .typed("string")
+                    .default_value(s("John")),
+            )
+            .property(
+                PropertyInfo::new("lastName")
+                    .typed("string")
+                    .default_value(s("Doe")),
+            )
+            .property(
+                PropertyInfo::new("fullName")
+                    .typed("string")
+                    .kind(PropertyKind::Virtual),
+            )
+            .property(
+                PropertyInfo::new("noType")
+                    .visibility(Visibility::Private)
+                    .kind(PropertyKind::Virtual),
+            ),
+    );
+
+    dump_equals(
+        concat!(
+            "Symfony\\Component\\VarDumper\\Tests\\Fixtures\\VirtualProperty {\n",
+            "  +firstName: \"John\"\n",
+            "  +lastName: \"Doe\"\n",
+            "  +fullName: ~ string\n",
+            "  -noType: ~\n",
+            "}",
+        ),
+        &Fixture::object(&info, &[]),
+    );
+}
+
+#[test]
+fn testBuiltInClassString() {
+    for class_string in ["stdClass", "locale", "FFI\\CType"] {
+        dump_matches_format(&format!("\"{class_string}\""), &s(class_string));
+    }
+}
+
+#[test]
+fn testIncompleteClass() {
+    let var = unserialize(
+        b"O:8:\"Foo\\Buzz\":0:{}",
+        &Classes::new(),
+        &Registry::default(),
+    )
+    .unwrap();
+
+    dump_matches_format("__PHP_Incomplete_Class(Foo\\Buzz) {}", &var);
+}
+
+#[test]
+fn testDumpArrayWithColor() {
+    let foo_bar = || {
+        let mut a = PhpArray::new();
+        a.insert("foo", s("bar"));
+        Value::Array(a)
+    };
+    // provideDumpArrayWithColor
+    let cases = [
+        (
+            foo_bar(),
+            0,
+            concat!(
+                "\x1b[0;38;5;208m\x1b[38;5;38marray:1\x1b[0;38;5;208m [\x1b[m\n",
+                "  \x1b[0;38;5;208m\"\x1b[38;5;113mfoo\x1b[0;38;5;208m\" => \"\x1b[1;38;5;113mbar\x1b[0;38;5;208m\"\x1b[m\n",
+                "\x1b[0;38;5;208m]\x1b[m\n",
+            ),
+        ),
+        (
+            Value::Array(PhpArray::new()),
+            CliDumper::DUMP_LIGHT_ARRAY,
+            "\x1b[0;38;5;208m[]\x1b[m\n",
+        ),
+        (
+            foo_bar(),
+            CliDumper::DUMP_LIGHT_ARRAY,
+            concat!(
+                "\x1b[0;38;5;208m[\x1b[m\n",
+                "  \x1b[0;38;5;208m\"\x1b[38;5;113mfoo\x1b[0;38;5;208m\" => \"\x1b[1;38;5;113mbar\x1b[0;38;5;208m\"\x1b[m\n",
+                "\x1b[0;38;5;208m]\x1b[m\n",
+            ),
+        ),
+        (
+            Value::Array(PhpArray::new()),
+            0,
+            "\x1b[0;38;5;208m[]\x1b[m\n",
+        ),
+    ];
+    for (value, flags, expected_out) in cases {
+        let out = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&out);
+        let mut dumper = CliDumper::new(
+            Some(Output::Callable(Box::new(move |line, depth, _pad| {
+                if depth >= 0 {
+                    let mut out = sink.lock().unwrap();
+                    out.extend("  ".repeat(usize::try_from(depth).unwrap()).bytes());
+                    out.extend_from_slice(line);
+                    out.push(b'\n');
+                }
+            }))),
+            None,
+            flags,
+        );
+        dumper.set_colors(true);
+        let mut cloner = VarCloner::default();
+        dumper.dump(&cloner.clone_var(&value), false).unwrap();
+
+        assert_eq!(
+            expected_out,
+            String::from_utf8_lossy(&out.lock().unwrap()),
+            "flags {flags}"
+        );
+    }
+}
+
+#[test]
+fn testCollapse() {
+    let stub = StubObject::new(
+        Kind::Stub,
+        Stub {
+            r#type: Stub::TYPE_OBJECT,
+            class: s("stdClass"),
+            position: 1,
+            ..Stub::default()
+        },
+    );
+
+    let mut row1 = PhpArray::new();
+    row1.insert(Key::from_bytes(b"\0~collapse=1\0foo"), Value::Int(123));
+    let mut bar = PhpArray::new();
+    bar.insert(1, Value::Int(2));
+    row1.insert(Key::from_bytes(b"\0+\0bar"), Value::Array(bar));
+    let mut row2 = PhpArray::new();
+    row2.insert("bar", Value::Int(123));
+    let data = Data::new(vec![PhpArray::list([stub.to_value()]), row1, row2]);
+
+    let mut dumper = CliDumper::default();
+    let dump = dumper.dump(&data, true).unwrap().unwrap();
+
+    assert_eq!(
+        concat!(
+            "{\n",
+            "  foo: 123\n",
+            "  +\"bar\": array:1 [\n",
+            "    \"bar\" => 123\n",
+            "  ]\n",
+            "}\n",
+        ),
+        String::from_utf8_lossy(dump.as_bytes())
+    );
+}

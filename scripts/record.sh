@@ -17,7 +17,9 @@
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
 #   scripts/record.sh http-client-test-server crates/http-client-contracts/tests/data/test_server.json (php -S on the contracts' test server)
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
+#   scripts/record.sh http-client-user-stream crates/http-client/tests/data/user_stream.json (PHP's stream functions on a user stream wrapper)
 #   scripts/record.sh property-info-fixtures crates/property-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
+#   scripts/record.sh validator-fixtures crates/validator/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
@@ -52,6 +54,7 @@
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
+#   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -272,6 +275,17 @@ http_client_native_wrapper() {
     echo "http:// stream wrapper vectors written to $out"
 }
 
+http_client_user_stream() {
+    local out=crates/http-client/tests/data/user_stream.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/http_client_user_stream.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["cases"]), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "user stream wrapper vectors written to $out"
+}
+
 var_exporter() {
     local out=crates/var-exporter/tests/data/export.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -290,6 +304,16 @@ property_info_fixtures() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "property-info fixture reflection written to $out"
+}
+
+validator_fixtures() {
+    local out=crates/validator/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_fixtures.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "validator fixture reflection written to $out"
 }
 
 asset_mapper() {
@@ -1118,6 +1142,16 @@ framework_bundle_kernel() {
     echo "FrameworkBundle kernel vectors written to $out"
 }
 
+framework_bundle_test_kernel() {
+    local out=crates/framework-bundle/tests/data/test_kernel.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_test_kernel.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle test kernel vectors written to $out"
+}
+
 framework_bundle_extension() {
     local out=crates/framework-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1260,7 +1294,9 @@ case "${1:-}" in
     stopwatch) stopwatch ;;
     http-client-test-server) http_client_test_server ;;
     http-client-native-wrapper) http_client_native_wrapper ;;
+    http-client-user-stream) http_client_user_stream ;;
     property-info-fixtures) property_info_fixtures ;;
+    validator-fixtures) validator_fixtures ;;
     var-exporter) var_exporter ;;
     asset-mapper) asset_mapper ;;
     asset-mapper-renderer) asset_mapper_renderer ;;
@@ -1292,6 +1328,7 @@ case "${1:-}" in
     framework-bundle-services) framework_bundle_services ;;
     framework-bundle-extension) framework_bundle_extension ;;
     framework-bundle-kernel) framework_bundle_kernel ;;
+    framework-bundle-test-kernel) framework_bundle_test_kernel ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bridge-handler) twig_bridge_handler ;;
@@ -1339,5 +1376,5 @@ case "${1:-}" in
     di-yaml-windows-file) di_yaml_windows_file ;;
     twig-trial) twig_trial ;;
     all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
 esac

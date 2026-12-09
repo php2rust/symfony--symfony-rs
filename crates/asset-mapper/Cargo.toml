@@ -77,7 +77,7 @@ symfony-asset-mapper = { path = ".", features = ["console", "http-kernel"] }
 # The recorded data providers (tests/data/providers.json).
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
-serde_json = "1.0.154"
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
 # The command tests (CommandTester).
 symfony-console = { workspace = true }
 # The dev-server subscriber's tests.

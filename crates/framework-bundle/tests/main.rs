@@ -27,5 +27,6 @@ mod profiler_pass;
 mod router_cache_warmer_test;
 mod service_files_recorded;
 mod test_container;
+mod test_kernel_recorded;
 mod test_service_container_ref_passes;
 mod unused_tags_pass;

@@ -477,9 +477,9 @@ Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest:
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItEscapesCurlCommandArgumentsForAPosixShell	pending	
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsAsExpected	pending	
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItIsEmptyAfterReset	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItDecoratesHttpClientWithTraceableHttpClient	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRegistersDebugHttpClientToCollector	pending	
-Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRequiresDataCollector	pending	
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItDecoratesHttpClientWithTraceableHttpClient	ported	crates/http-client/tests/http_client_pass_test.rs::testItDecoratesHttpClientWithTraceableHttpClient
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRegistersDebugHttpClientToCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRegistersDebugHttpClientToCollector
+Tests/DependencyInjection/HttpClientPassTest.php	HttpClientPassTest::testItRequiresDataCollector	ported	crates/http-client/tests/http_client_pass_test.rs::testItRequiresDataCollector
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testExplicitResolveOptionIsNotOverridden	pending	
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testIpHostsAreNotResolved	pending	
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testPostBecomesGetOnRedirect	pending	
@@ -737,7 +737,7 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testValidResponseFactory	ported
 Tests/MockHttpClientTest.php	MockHttpClientTest::testWithOptions	pending	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testZeroStatusCode	ported	crates/http-client/tests/mock_http_client_test.rs::testZeroStatusCode
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::test304	ported	crates/http-client/tests/native_http_client_test.rs::test304
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAcceptHeader	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAcceptHeader	ported	crates/http-client/tests/native_http_client_test.rs::testAcceptHeader
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAddToStream	ported	crates/http-client/tests/native_http_client_test.rs::testAddToStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testAutoEncodingRequest	ported	crates/http-client/tests/native_http_client_test.rs::testAutoEncodingRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBadRequestBody	ported	crates/http-client/tests/native_http_client_test.rs::testBadRequestBody
@@ -751,23 +751,23 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testChunkedEncoding	ported	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testClientError	ported	crates/http-client/tests/native_http_client_test.rs::testClientError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConditionalBuffering	ported	crates/http-client/tests/native_http_client_test.rs::testConditionalBuffering
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDebugInfoOnDestruct	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDefaultContentType	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testDebugInfoOnDestruct
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDefaultContentType	ported	crates/http-client/tests/native_http_client_test.rs::testDefaultContentType
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsError	ported	crates/http-client/tests/native_http_client_test.rs::testDnsError
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsFailure	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDnsFailure	ported	crates/http-client/tests/native_http_client_test.rs::testDnsFailure
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testEmptyPut	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFixContentLength	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/native_http_client_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testEmptyPut	ported	crates/http-client/tests/native_http_client_test.rs::testEmptyPut
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFixContentLength	ported	crates/http-client/tests/native_http_client_test.rs::testFixContentLength
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetContentAfterDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testGetContentAfterDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetEncodedContentAfterDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testGetEncodedContentAfterDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetRequest	ported	crates/http-client/tests/native_http_client_test.rs::testGetRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGzipBroken	ported	crates/http-client/tests/native_http_client_test.rs::testGzipBroken
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHandleIsRemovedOnException	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHandleIsRemovedOnException	ported	crates/http-client/tests/native_http_client_test.rs::testHandleIsRemovedOnException
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequest	ported	crates/http-client/tests/native_http_client_test.rs::testHeadRequest
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequestWithClosureBody	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHeadRequestWithClosureBody	ported	crates/http-client/tests/native_http_client_test.rs::testHeadRequestWithClosureBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttp2PushVulcain	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: upstream skips it: NativeHttpClient doesn't support HTTP/2	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testHttpVersion	ported	crates/http-client/tests/native_http_client_test.rs::testHttpVersion
@@ -783,8 +783,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxConnectDuration	port
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxConnectDurationInfo	ported	crates/http-client/tests/native_http_client_test.rs::testMaxConnectDurationInfo
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxDuration	ported	crates/http-client/tests/native_http_client_test.rs::testMaxDuration
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMaxRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testMaxRedirects
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMisspelledScheme	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testMisspelledScheme	ported	crates/http-client/tests/native_http_client_test.rs::testMisspelledScheme
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNegativeTimeout
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork302	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork304	pending	
@@ -792,41 +792,41 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkStream	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolve	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	pending	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoProxy	ported	crates/http-client/tests/native_http_client_test.rs::testNoProxy
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLocation	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLocation	ported	crates/http-client/tests/native_http_client_test.rs::testNoRedirectWithInvalidLocation
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	ported	crates/http-client/tests/native_http_client_test.rs::testNonBlockingStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBufferedGetRequest	ported	crates/http-client/tests/native_http_client_test.rs::testNonBufferedGetRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNotATimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNotATimeout
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNullBody	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNullBody	ported	crates/http-client/tests/native_http_client_test.rs::testNullBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgress	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgress
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressCancel	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressCancel
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressError	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressError
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPause	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseDuringBody	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseReplace	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPause	ported	crates/http-client/tests/native_http_client_test.rs::testPause
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseDuringBody	ported	crates/http-client/tests/native_http_client_test.rs::testPauseDuringBody
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseReplace	ported	crates/http-client/tests/native_http_client_test.rs::testPauseReplace
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostArray	ported	crates/http-client/tests/native_http_client_test.rs::testPostArray
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostCallback	ported	crates/http-client/tests/native_http_client_test.rs::testPostCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostJson	ported	crates/http-client/tests/native_http_client_test.rs::testPostJson
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostResource	ported	crates/http-client/tests/native_http_client_test.rs::testPostResource
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostToGetRedirect	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/native_http_client_test.rs::testPostToGetRedirect
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testProxy	ported	crates/http-client/tests/native_http_client_test.rs::testProxy
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testQuery	ported	crates/http-client/tests/native_http_client_test.rs::testQuery
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirect307	ported	crates/http-client/tests/native_http_client_test.rs::testRedirect307
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectAfterPost	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithAuth	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithHostHeader	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectAfterPost	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectAfterPost
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectToADifferentSchemeDropsCredentials
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithAuth	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectWithAuth
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirectWithHostHeader	ported	crates/http-client/tests/native_http_client_test.rs::testRedirectWithHostHeader
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testReentrantBufferCallback	ported	crates/http-client/tests/native_http_client_test.rs::testReentrantBufferCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testRelativeRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testRelativeRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResolve	ported	crates/http-client/tests/native_http_client_test.rs::testResolve
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseCanBeProcessedAfterClientReset	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeekAsyncStream	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/native_http_client_test.rs::testResponseCanBeProcessedAfterClientReset
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testResponseStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeekAsyncStream	ported	crates/http-client/tests/native_http_client_test.rs::testSeekAsyncStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStream	ported	crates/http-client/tests/native_http_client_test.rs::testStream
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamCopyToStream	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperWithClientStreamRewind	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamYieldsAllResponses	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamCopyToStream	ported	crates/http-client/tests/native_http_client_test.rs::testStreamCopyToStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testStreamWrapperStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperWithClientStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testStreamWrapperWithClientStreamRewind
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamYieldsAllResponses	ported	crates/http-client/tests/native_http_client_test.rs::testStreamYieldsAllResponses
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testThrowingBufferCallback	ported	crates/http-client/tests/native_http_client_test.rs::testThrowingBufferCallback
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutIsNotAFatalError	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutIsNotAFatalError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnAccess	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutOnAccess
@@ -834,8 +834,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnDestruct	n/a: 
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnInitialize	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutOnStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutWithActiveConcurrentStream
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream	pending	
-Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream404	pending	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream	ported	crates/http-client/tests/native_http_client_test.rs::testToStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream404	ported	crates/http-client/tests/native_http_client_test.rs::testToStream404
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUncheckedTimeoutThrows	ported	crates/http-client/tests/native_http_client_test.rs::testUncheckedTimeoutThrows
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnixSocket	n/a: upstream skips it: NativeHttpClient doesn't support binding to unix sockets	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testUnsupportedOption	ported	crates/http-client/tests/native_http_client_test.rs::testUnsupportedOption

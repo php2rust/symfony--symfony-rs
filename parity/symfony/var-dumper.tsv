@@ -1,9 +1,9 @@
 # symfony/var-dumper at 3412a5af7d34a19515a77890fc804fe8e50d1a4f: upstream test	method	status	rust test
 Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	pending	
-Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	pending	
-Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	pending	
+Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	ported	crates/var-dumper/tests/caster_test.rs::testAnonymousClass
+Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dumper/tests/caster_test.rs::testClassHierarchy
 Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
-Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	pending	
+Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	ported	crates/var-dumper/tests/caster_test.rs::testTypeErrorInDebugInfo
 Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	pending	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	pending	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocument	pending	
@@ -153,11 +153,11 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	pending
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingMethod	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testEmptyStub	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testEmptyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testEmptyStub
 Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyStub
+Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	pending	
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	pending	
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	pending	
@@ -188,25 +188,25 @@ Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsC
 Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsTheDumpedControllerAsMarkup	pending	
 Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItOutputsStylesAndScriptsOnFirstDescribeCall	pending	
 Tests/Command/ServerDumpCommandTest.php	ServerDumpCommandTest::testComplete	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testBuiltInClassString	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testC1ControlCharsAreEscaped	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassDumpStubNested	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassString	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testClosedResource	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testCollapse	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testColorsOnTerminalWhenDumpingToPhpOutput	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpArrayWithColor	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlag	pending	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testBuiltInClassString	ported	crates/var-dumper/tests/cli_dumper_test.rs::testBuiltInClassString
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testC1ControlCharsAreEscaped	ported	crates/var-dumper/tests/cli_dumper_test.rs::testC1ControlCharsAreEscaped
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassDumpStubNested	n/a: ClassDumpStub needs a PHP class table (static properties), which php-value does not have	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassString	n/a: a class-string dump needs a PHP class table (static properties), which php-value does not have	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testClosedResource	ported	crates/var-dumper/tests/cli_dumper_test.rs::testClosedResource
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testCollapse	ported	crates/var-dumper/tests/cli_dumper_test.rs::testCollapse
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testColorsOnTerminalWhenDumpingToPhpOutput	n/a: runs a PHP script (Fixtures/dump_colors.php) with PHP_BINARY under a PTY	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpArrayWithColor	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpArrayWithColor
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlag	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlag
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlagsAndExceptionCodeExcerpt	pending	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testFlags	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testGet	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testIncompleteClass	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testJsonCast	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testObjectCast	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testRefsInProperties	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testThrowingCaster	pending	
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testVirtualProperties	pending	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testFlags	n/a: putenv() needs std::env::set_var, which is unsafe in Rust 2024 (unsafe code is forbidden)	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testGet	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testIncompleteClass	ported	crates/var-dumper/tests/cli_dumper_test.rs::testIncompleteClass
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testJsonCast	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testObjectCast	ported	crates/var-dumper/tests/cli_dumper_test.rs::testObjectCast
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testRefsInProperties	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testThrowingCaster	n/a: the caster is PHP code given to eval() and a Twig template class fixture	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/cli_dumper_test.rs::testVirtualProperties
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnNullRequest	pending	
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	pending	
 Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	pending	
@@ -233,6 +233,6 @@ Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDumpForwardsToWrappedDum
 Tests/Server/ConnectionTest.php	ConnectionTest::testDump	pending	
 Tests/Server/ConnectionTest.php	ConnectionTest::testDumpClassString	pending	
 Tests/Server/ConnectionTest.php	ConnectionTest::testNoServer	pending	
-Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testAllowsNonScalarExpectation	pending	
-Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItCanBeConfigured	pending	
-Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItComparesLargeData	pending	
+Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testAllowsNonScalarExpectation	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testAllowsNonScalarExpectation
+Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItCanBeConfigured	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testItCanBeConfigured
+Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItComparesLargeData	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testItComparesLargeData

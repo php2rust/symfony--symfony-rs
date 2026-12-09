@@ -43,6 +43,13 @@ pub trait Harness {
     /// What PHP's destructor does when the last reference to `response`
     /// goes away.
     fn destruct(response: Response) -> Result<(), Exception>;
+
+    /// `$client->reset()`.
+    fn reset(client: &Self::Client);
+
+    /// The sizes of `$client->multi->handlesActivity` and
+    /// `->openHandles`, which upstream reads by reflection.
+    fn client_state(client: &Self::Client) -> (usize, usize);
 }
 
 /// `setUpBeforeClass()`: starts the test server once; the guard keeps the
@@ -144,11 +151,11 @@ pub fn same(a: &Response, b: &Response) -> bool {
     std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
 }
 
-fn options<const N: usize>(entries: [(&str, Value); N]) -> PhpArray {
+pub fn options<const N: usize>(entries: [(&str, Value); N]) -> PhpArray {
     assoc(entries)
 }
 
-fn text(value: &Value) -> String {
+pub fn text(value: &Value) -> String {
     value.to_php_string().map_or_else(String::new, |s| {
         String::from_utf8_lossy(s.as_bytes()).into_owned()
     })
@@ -179,7 +186,7 @@ fn drain<C: HttpClientInterface>(
     Ok(last)
 }
 
-fn request<C: HttpClientInterface>(
+pub fn request<C: HttpClientInterface>(
     client: &C,
     method: &str,
     url: &str,
