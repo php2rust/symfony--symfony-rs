@@ -11,6 +11,7 @@ members = [
     "crates/console-dependency-injection",
     "crates/framework-bundle",
     "crates/twig-bundle",
+    "crates/twig-bridge",
     "crates/deprecation-contracts",
     "crates/yaml",
     "crates/dotenv",
@@ -64,6 +65,16 @@ php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compa
 php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
+# twig/twig (php2rust/twigphp--Twig-rs; library name `twig`), for
+# symfony/twig-bridge. It depends on this repository's
+# deprecation-contracts by git: the patch below makes it this workspace's
+# crate, so one deprecation handler sees both.
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "0745fecbc3692cd5ed6491e4be98bb19f6869b80" }
+
+# Crates of this repository that a git dependency (twig) takes from this
+# repository's git source: the workspace's own crates instead.
+[patch."https://github.com/php2rust/symfony--symfony-rs"]
+php2rust-symfony-deprecation-contracts = { path = "crates/deprecation-contracts" }
 
 # Lints for every member that sets `[lints] workspace = true`. Members opt in
 # one at a time, once they pass with `-D warnings`; see PLAN.md

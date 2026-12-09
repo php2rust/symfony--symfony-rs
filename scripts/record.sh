@@ -37,6 +37,7 @@
 #   scripts/record.sh framework-bundle-services crates/framework-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-services crates/twig-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
+#   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
@@ -1011,6 +1012,16 @@ twig_bundle_services() {
     echo "TwigBundle service files written to $out"
 }
 
+twig_bridge_handler() {
+    local out=crates/twig-bridge/tests/data/handler_profiler.json tmp
+    mkdir -p oracle/out crates/twig-bridge/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/twig_bridge_handler_profiler.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBridge UndefinedCallableHandler and ProfilerExtension vectors written to $out"
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -1135,6 +1146,7 @@ case "${1:-}" in
     framework-bundle-kernel) framework_bundle_kernel ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
+    twig-bridge-handler) twig_bridge_handler ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
