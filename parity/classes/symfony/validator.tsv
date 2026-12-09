@@ -221,15 +221,15 @@ Mapping/MetadataInterface.php	MetadataInterface	9	ported	crates/validator/src/ma
 Mapping/PropertyMetadata.php	PropertyMetadata	38	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/TraversalStrategy.php	TraversalStrategy	10	ported	crates/validator/src/mapping/mod.rs
-ObjectInitializerInterface.php	ObjectInitializerInterface	5	pending	
+ObjectInitializerInterface.php	ObjectInitializerInterface	5	ported	crates/validator/src/object_initializer_interface.rs
 Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	pending	
 Test/ConstraintValidatorTestCase.php	ConstraintValidatorTestCase ConstraintViolationAssertion AssertingContextualValidator	437	ported	crates/validator/src/test/mod.rs
 Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_path.rs
 Validation.php	Validation	40	pending	
 Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	ported	crates/validator/src/validator/mod.rs
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
-Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	pending	
-Validator/RecursiveValidator.php	RecursiveValidator	71	pending	
+Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
+Validator/RecursiveValidator.php	RecursiveValidator	71	ported	crates/validator/src/validator/recursive_validator.rs
 Validator/TraceableValidator.php	TraceableValidator	83	pending	
 Validator/ValidatorInterface.php	ValidatorInterface	14	ported	crates/validator/src/validator/mod.rs
 ValidatorBuilder.php	ValidatorBuilder	209	pending	
