@@ -2171,6 +2171,7 @@ name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "phpstan-phpdoc-parser",
  "psr-cache",
  "serde_json",
  "symfony-cache",
