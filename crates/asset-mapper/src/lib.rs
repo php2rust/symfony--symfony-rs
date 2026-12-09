@@ -9,6 +9,8 @@
 
 mod asset_mapper;
 mod asset_mapper_compiler;
+#[cfg(feature = "http-kernel")]
+pub mod asset_mapper_dev_server_subscriber;
 mod asset_mapper_interface;
 mod asset_mapper_repository;
 #[cfg(feature = "console")]
