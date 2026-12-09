@@ -18,6 +18,7 @@ pub mod exception;
 pub mod factory;
 pub mod import_map;
 mod mapped_asset;
+mod mapper_aware_asset_package;
 pub mod path;
 mod php;
 
@@ -30,3 +31,4 @@ pub use compiled_asset_mapper_config_reader::{
 };
 pub use exception::{Class, Error, Result};
 pub use mapped_asset::{MappedAsset, MappedAssetArgs};
+pub use mapper_aware_asset_package::MapperAwareAssetPackage;

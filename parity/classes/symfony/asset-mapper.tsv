@@ -20,23 +20,23 @@ Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	ported	crates/asset-mapp
 Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	160	ported	crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs
 Compiler/Parser/JavascriptSequenceParser.php	JavascriptSequenceParser	123	ported	crates/asset-mapper/src/compiler/parser/javascript_sequence_parser.rs
 Compiler/SourceMappingUrlsCompiler.php	SourceMappingUrlsCompiler	25	ported	crates/asset-mapper/src/compiler/source_mapping_urls_compiler.rs
-Compressor/BrotliCompressor.php	BrotliCompressor	23	pending	
-Compressor/ChainCompressor.php	ChainCompressor	27	pending	
+Compressor/BrotliCompressor.php	BrotliCompressor	23	ported	crates/asset-mapper/src/compressor/brotli_compressor.rs
+Compressor/ChainCompressor.php	ChainCompressor	27	ported	crates/asset-mapper/src/compressor/chain_compressor.rs
 Compressor/CompressorInterface.php	CompressorInterface	25	ported	crates/asset-mapper/src/compressor/compressor_interface.rs
-Compressor/CompressorTrait.php	CompressorTrait	67	pending	
-Compressor/GzipCompressor.php	GzipCompressor	46	pending	
-Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	pending	
-Compressor/ZopfliCompressor.php	ZopfliCompressor	23	pending	
-Compressor/ZstandardCompressor.php	ZstandardCompressor	23	pending	
+Compressor/CompressorTrait.php	CompressorTrait	67	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
+Compressor/GzipCompressor.php	GzipCompressor	46	ported	crates/asset-mapper/src/compressor/gzip_compressor.rs
+Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
+Compressor/ZopfliCompressor.php	ZopfliCompressor	23	ported	crates/asset-mapper/src/compressor/zopfli_compressor.rs
+Compressor/ZstandardCompressor.php	ZstandardCompressor	23	ported	crates/asset-mapper/src/compressor/zstandard_compressor.rs
 Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	pending	
 Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/asset-mapper/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/asset-mapper/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/asset-mapper/src/exception.rs
-Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	pending	
+Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	ported	crates/asset-mapper/src/factory/cached_mapped_asset_factory.rs
 Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper/src/factory/mapped_asset_factory.rs
 Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
-Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	pending	
+Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	ported	crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs
 ImportMap/BatchHttpClient.php	BatchHttpClient	34	pending	
 ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending	
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
@@ -60,7 +60,7 @@ ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	pending
 ImportMap/Resolver/PackageResolverInterface.php	PackageResolverInterface	8	pending	
 ImportMap/Resolver/ResolvedImportMapPackage.php	ResolvedImportMapPackage	12	pending	
 MappedAsset.php	MappedAsset	67	ported	crates/asset-mapper/src/mapped_asset.rs
-MapperAwareAssetPackage.php	MapperAwareAssetPackage	41	pending	
+MapperAwareAssetPackage.php	MapperAwareAssetPackage	41	ported	crates/asset-mapper/src/mapper_aware_asset_package.rs
 Path/LocalPublicAssetsFilesystem.php	LocalPublicAssetsFilesystem	40	ported	crates/asset-mapper/src/path/local_public_assets_filesystem.rs
 Path/PublicAssetsFilesystemInterface.php	PublicAssetsFilesystemInterface	7	ported	crates/asset-mapper/src/path/public_assets_filesystem_interface.rs
 Path/PublicAssetsPathResolver.php	PublicAssetsPathResolver	14	ported	crates/asset-mapper/src/path/public_assets_path_resolver.rs

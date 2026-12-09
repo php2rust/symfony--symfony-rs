@@ -32,6 +32,12 @@ pub enum Class {
     Json,
     /// `\Error`: a typed property read before it was set.
     PhpError,
+    /// symfony/process's `ProcessFailedException` (a compressor's
+    /// command failed).
+    ProcessFailed,
+    /// symfony/process's `ProcessTimedOutException` (a compressor's
+    /// command ran past 60 seconds).
+    ProcessTimedOut,
     /// An exception of symfony/filesystem.
     Filesystem(symfony_filesystem::Class),
     /// An exception of symfony/asset (the renderer's asset packages).
@@ -55,6 +61,10 @@ impl Class {
             Self::PhpRuntime => "RuntimeException",
             Self::Json => "JsonException",
             Self::PhpError => "Error",
+            Self::ProcessFailed => "Symfony\\Component\\Process\\Exception\\ProcessFailedException",
+            Self::ProcessTimedOut => {
+                "Symfony\\Component\\Process\\Exception\\ProcessTimedOutException"
+            }
             Self::Filesystem(class) => class.name(),
             Self::Asset(class) => class.name(),
             Self::Unsupported => "(unsupported by the port)",
@@ -64,7 +74,11 @@ impl Class {
     /// `instanceof \RuntimeException`.
     pub fn is_runtime(self) -> bool {
         match self {
-            Self::Runtime | Self::CircularAssets | Self::PhpRuntime => true,
+            Self::Runtime
+            | Self::CircularAssets
+            | Self::PhpRuntime
+            | Self::ProcessFailed
+            | Self::ProcessTimedOut => true,
             Self::Asset(class) => class.is_runtime(),
             Self::Filesystem(class) => !matches!(
                 class,
@@ -180,5 +194,19 @@ impl From<symfony_asset::Error> for Error {
     /// An exception of the asset packages, passed through.
     fn from(error: symfony_asset::Error) -> Self {
         Self::new(Class::Asset(error.class()), error.get_message().to_vec())
+    }
+}
+
+impl From<symfony_config::Error> for Error {
+    /// An exception of symfony/config (the cache files, their resources),
+    /// passed through: `\InvalidArgumentException` for a resource that
+    /// does not exist, `\RuntimeException` for the rest.
+    fn from(error: symfony_config::Error) -> Self {
+        let class = if error.class().name() == "InvalidArgumentException" {
+            Class::InvalidArgument
+        } else {
+            Class::PhpRuntime
+        };
+        Self::new(class, error.get_message().to_vec())
     }
 }

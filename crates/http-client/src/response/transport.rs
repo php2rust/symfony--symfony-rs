@@ -9,8 +9,7 @@
 //! response class implements [`TransportResponse`]: PHP's abstract
 //! `schedule()`, `perform()`, `select()` and `close()`.
 //!
-//! Not ported yet: `toStream()` (`StreamWrapper`), gzip decoding
-//! (`inflate`) and the logger.
+//! Not ported yet: `toStream()` (`StreamWrapper`) and the logger.
 //!
 //! Upstream: symfony/http-client Response/TransportResponseTrait.php Response/CommonResponseTrait.php
 
@@ -54,6 +53,45 @@ pub struct Core {
     pub offset: i64,
     /// `$jsonData`.
     pub json_data: Option<PhpArray>,
+    /// `$inflate`.
+    pub inflate: Inflate,
+}
+
+/// `$inflate`: whether a gzip body may be decoded, then the decoder.
+#[derive(Default)]
+pub enum Inflate {
+    /// `null` or `false`: the body is passed on as it is.
+    #[default]
+    Off,
+    /// `true`: decode a gzip body once the headers say so.
+    Allowed,
+    /// `inflate_init(ZLIB_ENCODING_GZIP)`.
+    Gzip(Box<flate2::write::GzDecoder<Vec<u8>>>),
+}
+
+impl std::fmt::Debug for Inflate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Off => "Off",
+            Self::Allowed => "Allowed",
+            Self::Gzip(_) => "Gzip",
+        })
+    }
+}
+
+impl Inflate {
+    /// `inflate_add($inflate, $chunk)`: `None` on a decoding error.
+    fn add(&mut self, chunk: &[u8]) -> Option<Vec<u8>> {
+        use std::io::Write as _;
+        match self {
+            Self::Gzip(decoder) => {
+                decoder.write_all(chunk).ok()?;
+                decoder.flush().ok()?;
+                Some(std::mem::take(decoder.get_mut()))
+            }
+            _ => Some(chunk.to_vec()),
+        }
+    }
 }
 
 impl Default for Core {
@@ -74,6 +112,7 @@ impl Default for Core {
             content: None,
             offset: 0,
             json_data: None,
+            inflate: Inflate::Off,
         }
     }
 }
@@ -106,6 +145,17 @@ pub fn add_response_headers(
     info: &mut PhpArray,
     headers: &mut PhpArray,
 ) {
+    add_response_headers_debug(response_headers, info, headers, &mut Vec::new());
+}
+
+/// `addResponseHeaders($responseHeaders, $info, $headers, $debug)`: also
+/// logs each line to `debug`, as curl's verbose output does.
+pub fn add_response_headers_debug(
+    response_headers: &[Vec<u8>],
+    info: &mut PhpArray,
+    headers: &mut PhpArray,
+    debug: &mut Vec<u8>,
+) {
     let mut lines = match info.get(&Key::from("response_headers")) {
         Some(Value::Array(lines)) => lines.clone(),
         _ => PhpArray::new(),
@@ -113,6 +163,7 @@ pub fn add_response_headers(
     for h in response_headers {
         if let Some(code) = status_code(h) {
             if !headers.is_empty() {
+                debug.extend_from_slice(b"< \r\n");
                 *headers = PhpArray::new();
             }
             info.insert("http_code", Value::Int(code));
@@ -126,8 +177,12 @@ pub fn add_response_headers(
             let _ = values.push(Value::String(value.into()));
             headers.insert(name, Value::Array(values));
         }
+        debug.extend_from_slice(b"< ");
+        debug.extend_from_slice(h);
+        debug.extend_from_slice(b"\r\n");
         let _ = lines.push(Value::String(h.as_slice().into()));
     }
+    debug.extend_from_slice(b"< \r\n");
     info.insert("response_headers", Value::Array(lines));
 }
 
@@ -199,11 +254,17 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
     fn perform(multi: &Multi, responses: &[(i64, Arc<Self>)]);
 
     /// `select($multi, $timeout)`: waits for network activity; `-1` when it
-    /// cannot wait.
-    fn select(multi: &Multi, timeout: f64) -> i32;
+    /// cannot wait. `responses` are the group's responses, which give a
+    /// response class its own client state.
+    fn select(multi: &Multi, responses: &[(i64, Arc<Self>)], timeout: f64) -> i32;
 
     /// `close()`: closes the response and its network handles.
     fn close(&self);
+
+    /// `getInfo('url')`.
+    fn url(&self) -> Value {
+        self.lock().info("url")
+    }
 
     /// The state, locked: never held while calling back into the loop.
     fn lock(&self) -> MutexGuard<'_, Core> {
@@ -212,7 +273,7 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
 }
 
 /// Monotonic seconds, PHP's `hrtime(true) / 1E9`.
-fn now() -> f64 {
+pub(crate) fn now() -> f64 {
     static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
     START.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
@@ -329,7 +390,7 @@ impl<R: TransportResponse> TransportStream<R> {
             let wait = self
                 .timeout_min
                 .min((self.timeout_max - self.elapsed_timeout).max(0.0));
-            if -1 == R::select(&group.multi, wait) {
+            if -1 == R::select(&group.multi, &group.responses, wait) {
                 // usleep(min(500, 1E6 * $timeoutMin))
                 let seconds = self.timeout_min.clamp(0.0, 0.0005);
                 std::thread::sleep(std::time::Duration::from_secs_f64(seconds));
@@ -372,10 +433,11 @@ impl<R: TransportResponse> TransportStream<R> {
                 group.responses.retain(|(id, _)| *id != j);
                 continue;
             } else if self.elapsed_timeout >= self.timeout_max {
-                let (offset, url) = {
+                let url = response.url();
+                let offset = {
                     let mut core = response.lock();
                     core.did_timeout = true;
-                    (core.offset, core.info("url"))
+                    core.offset
                 };
                 let message = idle_timeout_message(&url);
                 multi.handles_activity.insert(
@@ -429,6 +491,21 @@ impl<R: TransportResponse> TransportStream<R> {
 
             match activity {
                 Activity::Data(data) => {
+                    let decoded = response.lock().inflate.add(&data);
+                    let Some(data) = decoded else {
+                        let url = response.url();
+                        let message = [
+                            b"Error while processing content unencoding for \"".as_slice(),
+                            url.to_php_string().unwrap_or_default().as_bytes(),
+                            b"\".",
+                        ]
+                        .concat();
+                        multi.lock().handles_activity.insert(
+                            j,
+                            [Activity::End(Some(Exception::transport(message)))].into(),
+                        );
+                        continue;
+                    };
                     let (offset, content) = {
                         let core = response.lock();
                         (core.offset, core.content.clone())
@@ -505,7 +582,17 @@ impl<R: TransportResponse> TransportStream<R> {
     /// closure decides where the body goes.
     fn on_headers(response: &Arc<R>) -> Result<()> {
         let (should_buffer, headers) = {
-            let core = response.lock();
+            let mut core = response.lock();
+            let gzip = matches!(
+                core.headers.get(&Key::from("content-encoding")),
+                Some(Value::Array(values))
+                    if values.values().next().and_then(Value::as_string).is_some_and(|v| v.as_bytes() == b"gzip")
+            );
+            core.inflate = if matches!(core.inflate, Inflate::Allowed) && gzip {
+                Inflate::Gzip(Box::new(flate2::write::GzDecoder::new(Vec::new())))
+            } else {
+                Inflate::Off
+            };
             (core.should_buffer.clone(), core.headers.clone())
         };
         let mut result = Ok(());
@@ -792,7 +879,7 @@ pub fn to_array<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Result<
         return Ok(data);
     }
 
-    let url = response.lock().info("url");
+    let url = response.url();
     let url = url.to_php_string().unwrap_or_default();
     let decoded = match php_value::json::decode_assoc(content.as_bytes(), 512, true) {
         Ok(decoded) => decoded,

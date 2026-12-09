@@ -1,0 +1,3707 @@
+{
+    "php": "8.4.27",
+    "answers": {
+        "/": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCmhlbGxv",
+        "/chunked": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo1DQpoZWxsbw0KMA0KDQo=",
+        "/103": "SFRUUC8xLjEgMTAzIEVhcmx5IEhpbnRzDQpMaW5rOiA8L2EuY3NzPg0KDQpIVFRQLzEuMSAyMDAgT0sNCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCm9r",
+        "/100": "SFRUUC8xLjEgMTAwIENvbnRpbnVlDQoNCkhUVFAvMS4xIDIwMCBPSw0KQ29udGVudC1MZW5ndGg6IDINCg0Kb2s=",
+        "/404": "SFRUUC8xLjEgNDA0IE5vdCBGb3VuZA0KQ29udGVudC1MZW5ndGg6IDMNCg0Kbm9w",
+        "/301": "SFRUUC8xLjEgMzAxIE1vdmVkIFBlcm1hbmVudGx5DQpMb2NhdGlvbjogLw0KQ29udGVudC1MZW5ndGg6IDANCg0K",
+        "/no-reason": "SFRUUC8xLjEgMjAwDQpDb250ZW50LUxlbmd0aDogMg0KDQpvaw==",
+        "/http10": "SFRUUC8xLjAgMjAwIE9LDQoNCnVudGlsIGNsb3Nl",
+        "/close": "SFRUUC8xLjEgMjAwIE9LDQpDb25uZWN0aW9uOiBjbG9zZQ0KDQp1bnRpbCBjbG9zZQ==",
+        "/lf": "SFRUUC8xLjEgMjAwIE9LClgtTGY6IDEKQ29udGVudC1MZW5ndGg6IDIKCm9r",
+        "/folded": "SFRUUC8xLjEgMjAwIE9LDQpYLUZvbGRlZDogYQ0KIGINCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCm9r",
+        "/cookies": "SFRUUC8xLjEgMjAwIE9LDQpTZXQtQ29va2llOiBhPTENClNldC1Db29raWU6IGI9Mg0KQ29udGVudC1MZW5ndGg6IDINCg0Kb2s=",
+        "/spaces": "SFRUUC8xLjEgMjAwIE9LDQpYLVNwYWNlczogICBhIGIgIA0KWC1FbXB0eToNCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCm9r",
+        "/garbage": "Z2FyYmFnZQ0KDQo=",
+        "/http2": "SFRUUC8yIDIwMA0KQ29udGVudC1MZW5ndGg6IDINCg0Kb2s=",
+        "/500": "SFRUUC8xLjEgNTAwIEludGVybmFsIFNlcnZlciBFcnJvcg0KQ29udGVudC1MZW5ndGg6IDANCg0K",
+        "/slow-body": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogNg0KDQphYmMAUEFVU0UAZGVm",
+        "/slow-head": "SFRUUC8xLjEgMjAwIE9LDQoAUEFVU0UAQ29udGVudC1MZW5ndGg6IDINCg0Kb2s=",
+        "/empty": "",
+        "/gzip": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUVuY29kaW5nOiBnemlwDQpDb250ZW50LUxlbmd0aDogMjUNCg0KH4sIAAAAAAAAA8tIzcnJBwCGphA2BQAAAA=="
+    },
+    "cases": [
+        {
+            "name": "get",
+            "path": "/",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "get http 1.0",
+            "path": "/",
+            "context": {
+                "protocol_version": "1.0",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjANCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "get no headers",
+            "path": "/",
+            "context": {
+                "header": [],
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpDb25uZWN0aW9uOiBjbG9zZQ0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "get header string",
+            "path": "/",
+            "context": {
+                "header": "Host: 127.0.0.1:8058\r\nX-A: 1",
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KWC1BOiAxDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "get user agent option",
+            "path": "/",
+            "context": {
+                "header": [
+                    "Host: 127.0.0.1:8058"
+                ],
+                "user_agent": "UA",
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpVc2VyLUFnZW50OiBVQQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "post body",
+            "path": "/",
+            "context": {
+                "method": "POST",
+                "content": "a=b",
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Content-Type: application/x-www-form-urlencoded"
+                ],
+                "protocol_version": "1.1",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "UE9TVCAvIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KQ29udGVudC1MZW5ndGg6IDMNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL3gtd3d3LWZvcm0tdXJsZW5jb2RlZA0KDQphPWI=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "post body no type",
+            "path": "/",
+            "context": {
+                "method": "POST",
+                "content": "a=b",
+                "header": [
+                    "Host: 127.0.0.1:8058"
+                ],
+                "protocol_version": "1.1",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "UE9TVCAvIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KQ29udGVudC1MZW5ndGg6IDMNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL3gtd3d3LWZvcm0tdXJsZW5jb2RlZA0KDQphPWI=",
+            "opened": true,
+            "warning": [
+                8,
+                "fopen(): Content-type not specified assuming application/x-www-form-urlencoded"
+            ],
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "post body length given",
+            "path": "/",
+            "context": {
+                "method": "POST",
+                "content": "a=b",
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Content-Length: 3",
+                    "Content-Type: text/plain"
+                ],
+                "protocol_version": "1.1",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "UE9TVCAvIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkNvbnRlbnQtTGVuZ3RoOiAzDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCg0KYT1i",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "post empty",
+            "path": "/",
+            "context": {
+                "method": "POST",
+                "content": "",
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Content-Length: 0"
+                ],
+                "protocol_version": "1.1",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "UE9TVCAvIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "put body",
+            "path": "/",
+            "context": {
+                "method": "PUT",
+                "content": "x",
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Content-Type: text/plain"
+                ],
+                "protocol_version": "1.1",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "UFVUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpDb250ZW50LUxlbmd0aDogMQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQp4",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "head",
+            "path": "/",
+            "context": {
+                "method": "HEAD",
+                "protocol_version": "1.1",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "SEVBRCAvIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "host header absent",
+            "path": "/",
+            "context": {
+                "header": [
+                    "Accept: */*"
+                ],
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpDb25uZWN0aW9uOiBjbG9zZQ0KQWNjZXB0OiAqLyoNCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "connection header",
+            "path": "/",
+            "context": {
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Connection: keep-alive"
+                ],
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpDb25uZWN0aW9uOiBrZWVwLWFsaXZlDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "proxy full uri",
+            "path": "/",
+            "context": {
+                "proxy": "tcp://127.0.0.1:8058",
+                "request_fulluri": true,
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIGh0dHA6Ly8xMjcuMC4wLjE6ODA1OC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "proxy",
+            "path": "/",
+            "context": {
+                "proxy": "tcp://127.0.0.1:8058",
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "query",
+            "path": "/?a=b&c",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8/YT1iJmMgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "chunked",
+            "path": "/chunked",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9jaHVua2VkIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Transfer-Encoding: chunked"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 15,
+                "seekable": false
+            },
+            "reads": [
+                "NQ0KaGVsbG8NCjANCg0K"
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    15,
+                    0
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    15,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": 103,
+            "path": "/103",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8xMDMgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": 100,
+            "path": "/100",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8xMDAgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": 404,
+            "path": "/404",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC80MDQgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 404 Not Found",
+                "Content-Length: 3"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 3,
+                "seekable": false
+            },
+            "reads": [
+                "bm9w"
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    9,
+                    2,
+                    "HTTP/1.1 404 Not Found\r\n",
+                    404,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 3",
+                    0,
+                    0,
+                    3
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    3
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    3,
+                    3
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    3,
+                    3
+                ]
+            ]
+        },
+        {
+            "name": "404 no ignore errors",
+            "path": "/404",
+            "context": {
+                "ignore_errors": false,
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC80MDQgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": false,
+            "warning": [
+                2,
+                "fopen(http://127.0.0.1:8058/404): Failed to open stream: HTTP request failed! HTTP/1.1 404 Not Found\r\n"
+            ],
+            "wrapper_data": null,
+            "meta": null,
+            "reads": [],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    9,
+                    2,
+                    "HTTP/1.1 404 Not Found\r\n",
+                    404,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 3",
+                    0,
+                    0,
+                    3
+                ]
+            ]
+        },
+        {
+            "name": 301,
+            "path": "/301",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8zMDEgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 301 Moved Permanently",
+                "Location: /",
+                "Content-Length: 0"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 0,
+                "seekable": false
+            },
+            "reads": [],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 0",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "no reason",
+            "path": "/no-reason",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9uby1yZWFzb24gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "http 1.0 answer",
+            "path": "/http10",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9odHRwMTAgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.0 200 OK"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 11,
+                "seekable": false
+            },
+            "reads": [
+                "dW50aWwgY2xvc2U="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    11,
+                    0
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    11,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "connection close answer",
+            "path": "/close",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9jbG9zZSBIVFRQLzEuMQ0KQ29ubmVjdGlvbjogY2xvc2UNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpBY2NlcHQ6ICovKg0KVXNlci1BZ2VudDogU3ltZm9ueSBIdHRwQ2xpZW50IChOYXRpdmUpDQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXANCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Connection: close"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 11,
+                "seekable": false
+            },
+            "reads": [
+                "dW50aWwgY2xvc2U="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    11,
+                    0
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    11,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "lf answer",
+            "path": "/lf",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9sZiBIVFRQLzEuMQ0KQ29ubmVjdGlvbjogY2xvc2UNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpBY2NlcHQ6ICovKg0KVXNlci1BZ2VudDogU3ltZm9ueSBIdHRwQ2xpZW50IChOYXRpdmUpDQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXANCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "X-Lf: 1",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "folded header",
+            "path": "/folded",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9mb2xkZWQgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "X-Folded: a b",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "cookies",
+            "path": "/cookies",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9jb29raWVzIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Set-Cookie: a=1",
+                "Set-Cookie: b=2",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "spaces",
+            "path": "/spaces",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9zcGFjZXMgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "X-Spaces:   a b",
+                "X-Empty:",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "garbage",
+            "path": "/garbage",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9nYXJiYWdlIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "garbage"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 0,
+                "seekable": false
+            },
+            "reads": [],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    9,
+                    2,
+                    "garbage\r\n",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "http2 answer",
+            "path": "/http2",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9odHRwMiBIVFRQLzEuMQ0KQ29ubmVjdGlvbjogY2xvc2UNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpBY2NlcHQ6ICovKg0KVXNlci1BZ2VudDogU3ltZm9ueSBIdHRwQ2xpZW50IChOYXRpdmUpDQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXANCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/2 200",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    9,
+                    2,
+                    "HTTP/2 200\r\n",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": 500,
+            "path": "/500",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC81MDAgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 500 Internal Server Error",
+                "Content-Length: 0"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 0,
+                "seekable": false
+            },
+            "reads": [],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    9,
+                    2,
+                    "HTTP/1.1 500 Internal Server Error\r\n",
+                    500,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 0",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "slow body",
+            "path": "/slow-body",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9zbG93LWJvZHkgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Length: 6"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 3,
+                "seekable": false
+            },
+            "reads": [
+                "YWJj",
+                "ZGVm"
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 6",
+                    0,
+                    0,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    3,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    6,
+                    6
+                ]
+            ]
+        },
+        {
+            "name": "slow head",
+            "path": "/slow-head",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9zbG93LWhlYWQgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Length: 2"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 2,
+                "seekable": false
+            },
+            "reads": [
+                "b2s="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 2",
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    2
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    2,
+                    2
+                ]
+            ]
+        },
+        {
+            "name": "empty answer",
+            "path": "/empty",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9lbXB0eSBIVFRQLzEuMQ0KQ29ubmVjdGlvbjogY2xvc2UNCkhvc3Q6IDEyNy4wLjAuMTo4MDU4DQpBY2NlcHQ6ICovKg0KVXNlci1BZ2VudDogU3ltZm9ueSBIdHRwQ2xpZW50IChOYXRpdmUpDQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXANCg0K",
+            "opened": false,
+            "warning": [
+                2,
+                "fopen(http://127.0.0.1:8058/empty): Failed to open stream: HTTP request failed!"
+            ],
+            "wrapper_data": null,
+            "meta": null,
+            "reads": [],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "gzip",
+            "path": "/gzip",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9nemlwIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Encoding: gzip",
+                "Content-Length: 25"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 25,
+                "seekable": false
+            },
+            "reads": [
+                "H4sIAAAAAAAAA8tIzcnJBwCGphA2BQAAAA=="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 25",
+                    0,
+                    0,
+                    25
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    25
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    25,
+                    25
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    25,
+                    25
+                ]
+            ]
+        },
+        {
+            "name": "gzip auto decode",
+            "path": "/gzip",
+            "context": {
+                "auto_decode": true,
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9nemlwIEhUVFAvMS4xDQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Encoding: gzip",
+                "Content-Length: 25"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 25,
+                "seekable": false
+            },
+            "reads": [
+                "H4sIAAAAAAAAA8tIzcnJBwCGphA2BQAAAA=="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 25",
+                    0,
+                    0,
+                    25
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    25
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    25,
+                    25
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    25,
+                    25
+                ]
+            ]
+        },
+        {
+            "name": "timeout in head",
+            "path": "/slow-head",
+            "context": {
+                "timeout": 0.1,
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9zbG93LWhlYWQgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK"
+            ],
+            "meta": {
+                "timed_out": true,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 0,
+                "seekable": false
+            },
+            "reads": [
+                "TIMED OUT"
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "name": "timeout in body",
+            "path": "/slow-body",
+            "context": {
+                "timeout": 0.1,
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC9zbG93LWJvZHkgSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Length: 6"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 3,
+                "seekable": false
+            },
+            "reads": [
+                "YWJj",
+                "ZGVm"
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 6",
+                    0,
+                    0,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    3,
+                    6
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    6,
+                    6
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    6,
+                    6
+                ]
+            ]
+        },
+        {
+            "name": "protocol version 1",
+            "path": "/",
+            "context": {
+                "protocol_version": "1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjANCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "protocol version float",
+            "path": "/",
+            "context": {
+                "protocol_version": 1,
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjANCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "url user info",
+            "path": "@foo:bar%3Dbar",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkF1dGhvcml6YXRpb246IEJhc2ljIFptOXZPbUpoY2oxaVlYST0NCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQWNjZXB0OiAqLyoNClVzZXItQWdlbnQ6IFN5bWZvbnkgSHR0cENsaWVudCAoTmF0aXZlKQ0KQWNjZXB0LUVuY29kaW5nOiBnemlwDQoNCg==",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    3,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "url user only",
+            "path": "@foo",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkF1dGhvcml6YXRpb246IEJhc2ljIFptOXZPZz09DQpDb25uZWN0aW9uOiBjbG9zZQ0KSG9zdDogMTI3LjAuMC4xOjgwNTgNCkFjY2VwdDogKi8qDQpVc2VyLUFnZW50OiBTeW1mb255IEh0dHBDbGllbnQgKE5hdGl2ZSkNCkFjY2VwdC1FbmNvZGluZzogZ3ppcA0KDQo=",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    3,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "url user info and authorization",
+            "path": "@foo:bar",
+            "context": {
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Authorization: Bearer x"
+                ],
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false
+            },
+            "request": "R0VUIC8gSFRUUC8xLjENCkNvbm5lY3Rpb246IGNsb3NlDQpIb3N0OiAxMjcuMC4wLjE6ODA1OA0KQXV0aG9yaXphdGlvbjogQmVhcmVyIHgNCg0K",
+            "opened": true,
+            "warning": null,
+            "wrapper_data": [
+                "HTTP/1.1 200 OK",
+                "Content-Type: text/plain",
+                "Content-Length: 5"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false
+            },
+            "reads": [
+                "aGVsbG8="
+            ],
+            "notifications": [
+                [
+                    2,
+                    0,
+                    null,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    4,
+                    0,
+                    "text/plain",
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    5,
+                    0,
+                    "Content-Length: 5",
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    0,
+                    5
+                ],
+                [
+                    7,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ],
+                [
+                    8,
+                    0,
+                    null,
+                    0,
+                    5,
+                    5
+                ]
+            ]
+        },
+        {
+            "name": "refused",
+            "path": "http://127.0.0.1:8059/",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": null,
+            "opened": false,
+            "warning": [
+                2,
+                "fopen(http://127.0.0.1:8059/): Failed to open stream: Connection refused"
+            ],
+            "wrapper_data": null,
+            "meta": null,
+            "reads": [],
+            "notifications": []
+        },
+        {
+            "name": "unknown host",
+            "path": "http://unknown.invalid/",
+            "context": {
+                "protocol_version": "1.1",
+                "method": "GET",
+                "content": "",
+                "ignore_errors": true,
+                "auto_decode": false,
+                "timeout": 5,
+                "follow_location": false,
+                "header": [
+                    "Host: 127.0.0.1:8058",
+                    "Accept: */*",
+                    "User-Agent: Symfony HttpClient (Native)",
+                    "Accept-Encoding: gzip"
+                ]
+            },
+            "request": null,
+            "opened": false,
+            "warning": [
+                2,
+                "fopen(http://unknown.invalid/): Failed to open stream: php_network_getaddresses: getaddrinfo for unknown.invalid failed: Name or service not known"
+            ],
+            "wrapper_data": null,
+            "meta": null,
+            "reads": [],
+            "notifications": []
+        }
+    ]
+}
