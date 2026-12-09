@@ -1,7 +1,9 @@
 //! Port of Symfony\Component\HttpFoundation\Exception\BadRequestException.php,
 //! UnexpectedValueException.php, RequestExceptionInterface.php,
 //! SuspiciousOperationException.php, ConflictingHeadersException.php,
-//! JsonException.php and SessionNotFoundException.php, with
+//! JsonException.php, SessionNotFoundException.php, LogicException.php
+//! and the signed URI exceptions (SignedUriException.php and its three
+//! subclasses), with
 //! the PHP exceptions the bags throw (`\UnexpectedValueException`,
 //! `\InvalidArgumentException`) and PHP's `\Error` for an enum class that
 //! has no `from()`; and the File exceptions (`File/Exception/*.php`)
@@ -14,7 +16,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/http-foundation Exception/BadRequestException.php Exception/UnexpectedValueException.php Exception/RequestExceptionInterface.php Exception/SuspiciousOperationException.php Exception/ConflictingHeadersException.php Exception/JsonException.php Exception/SessionNotFoundException.php File/Exception/FileException.php File/Exception/FileNotFoundException.php File/Exception/AccessDeniedException.php File/Exception/CannotWriteFileException.php File/Exception/ExtensionFileException.php File/Exception/FormSizeFileException.php File/Exception/IniSizeFileException.php File/Exception/NoFileException.php File/Exception/NoTmpDirFileException.php File/Exception/PartialFileException.php File/Exception/UnexpectedTypeException.php File/Exception/UploadException.php
+//! Upstream: symfony/http-foundation Exception/BadRequestException.php Exception/UnexpectedValueException.php Exception/RequestExceptionInterface.php Exception/SuspiciousOperationException.php Exception/ConflictingHeadersException.php Exception/JsonException.php Exception/SessionNotFoundException.php Exception/LogicException.php Exception/SignedUriException.php Exception/UnsignedUriException.php Exception/UnverifiedSignedUriException.php Exception/ExpiredSignedUriException.php File/Exception/FileException.php File/Exception/FileNotFoundException.php File/Exception/AccessDeniedException.php File/Exception/CannotWriteFileException.php File/Exception/ExtensionFileException.php File/Exception/FormSizeFileException.php File/Exception/IniSizeFileException.php File/Exception/NoFileException.php File/Exception/NoTmpDirFileException.php File/Exception/PartialFileException.php File/Exception/UnexpectedTypeException.php File/Exception/UploadException.php
 
 use php_value::PhpString;
 
@@ -87,6 +89,17 @@ pub enum Class {
     MimeInvalidArgument,
     /// `Symfony\Component\Mime\Exception\RuntimeException`.
     MimeRuntime,
+    /// `Symfony\Component\HttpFoundation\Exception\LogicException`.
+    Logic,
+    /// `Symfony\Component\HttpFoundation\Exception\UnsignedUriException`,
+    /// a `SignedUriException`.
+    UnsignedUri,
+    /// `Symfony\Component\HttpFoundation\Exception\UnverifiedSignedUriException`,
+    /// a `SignedUriException`.
+    UnverifiedSignedUri,
+    /// `Symfony\Component\HttpFoundation\Exception\ExpiredSignedUriException`,
+    /// a `SignedUriException`.
+    ExpiredSignedUri,
     /// Input this port does not reproduce; not a PHP class. It is refused
     /// rather than approximated.
     NotPorted,
@@ -159,6 +172,16 @@ impl Class {
                 "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException"
             }
             Self::MimeRuntime => "Symfony\\Component\\Mime\\Exception\\RuntimeException",
+            Self::Logic => "Symfony\\Component\\HttpFoundation\\Exception\\LogicException",
+            Self::UnsignedUri => {
+                "Symfony\\Component\\HttpFoundation\\Exception\\UnsignedUriException"
+            }
+            Self::UnverifiedSignedUri => {
+                "Symfony\\Component\\HttpFoundation\\Exception\\UnverifiedSignedUriException"
+            }
+            Self::ExpiredSignedUri => {
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExpiredSignedUriException"
+            }
             Self::NotPorted => "NotPorted",
             Self::Thrown => "Throwable",
         }
@@ -343,6 +366,37 @@ impl Class {
             Self::MimeRuntime => &[
                 "Symfony\\Component\\Mime\\Exception\\RuntimeException",
                 "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::Logic => &[
+                "Symfony\\Component\\HttpFoundation\\Exception\\LogicException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface",
+                "LogicException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::UnsignedUri => &[
+                "Symfony\\Component\\HttpFoundation\\Exception\\UnsignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface",
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::UnverifiedSignedUri => &[
+                "Symfony\\Component\\HttpFoundation\\Exception\\UnverifiedSignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface",
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::ExpiredSignedUri => &[
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExpiredSignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+                "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface",
                 "RuntimeException",
                 "Exception",
                 "Throwable",

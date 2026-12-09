@@ -240,7 +240,7 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 8, 2026 (test methods, not a compatibility
+Manifest snapshot, December 9, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
@@ -280,7 +280,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
 | symfony/process | 168 | 0 | 0 | 168 |
-| symfony/property-access | 227 | 0 | 0 | 227 |
+| symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 0 | 0 | 143 |
 | symfony/routing | 896 | 377 | 1 | 518 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
@@ -293,7 +293,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
-| symfony/twig-bridge | 2,021 | 0 | 0 | 2,021 |
+| symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 0 | 0 | 175 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
@@ -301,35 +301,40 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,125** | **93** | **16,188** |
+| **Total** | **21,406** | **5,363** | **103** | **15,940** |
 
 The packages that moved to their own php2rust repositories keep their test
-manifests there. Snapshot of those manifests, December 3, 2026 (each
+manifests there. Snapshot of those manifests, December 9, 2026 (each
 repository's `parity/` is authoritative):
 
 | Repository | Package | Upstream tests | Ported | N/A | Pending |
 |---|---|---:|---:|---:|---:|
 | [doctrine--collections-rs](https://github.com/php2rust/doctrine--collections-rs) | doctrine/collections | 194 | 193 | 1 | 0 |
-| [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,577 | 116 | 185 |
+| [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,733 | 145 | 0 |
 | [doctrine--event-manager-rs](https://github.com/php2rust/doctrine--event-manager-rs) | doctrine/event-manager | 8 | 8 | 0 | 0 |
 | [doctrine--inflector-rs](https://github.com/php2rust/doctrine--inflector-rs) | doctrine/inflector | 61 | 61 | 0 | 0 |
 | [doctrine--instantiator-rs](https://github.com/php2rust/doctrine--instantiator-rs) | doctrine/instantiator | 11 | 11 | 0 | 0 |
 | [doctrine--lexer-rs](https://github.com/php2rust/doctrine--lexer-rs) | doctrine/lexer | 19 | 19 | 0 | 0 |
-| [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,116 | 83 | 9 |
-| [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 138 | 1 | 0 |
+| [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,148 | 60 | 0 |
+| [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 139 | 0 | 0 |
 | [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
 | [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
-| [symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs) | symfony/monolog-bundle | 108 | 0 | 0 | 108 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 0 | 0 | 36 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 0 | 0 | 109 |
+| [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | monolog/monolog | 627 | 596 | 31 | 0 |
+| [symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs) | symfony/monolog-bundle | 108 | 92 | 16 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 23 | 0 | 13 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 46 | 1 | 62 |
 | [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 0 | 0 | 258 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 0 | 0 | 212 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 0 | 0 | 7 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/html-extra | 14 | 0 | 0 | 14 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 0 | 0 | 17 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 0 | 0 | 6 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 373 | 72 | 333 |
-| **Total** | | **8,063** | **6,496** | **273** | **1,294** |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 38 | 1 | 173 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cache-extra | 7 | 6 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cssinliner-extra | 5 | 4 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 5 | 1 | 1 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/html-extra | 14 | 13 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/inky-extra | 4 | 3 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 15 | 2 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 5 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/string-extra | 2 | 1 | 1 | 0 |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 661 | 115 | 2 |
+| **Total** | | **8,708** | **7,820** | **379** | **509** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages

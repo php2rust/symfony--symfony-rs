@@ -5,7 +5,7 @@ Extractor/ConstructorArgumentTypeExtractorInterface.php	ConstructorArgumentTypeE
 Extractor/ConstructorExtractor.php	ConstructorExtractor	19	pending	
 Extractor/PhpDocExtractor.php	PhpDocExtractor	356	pending	
 Extractor/PhpStanExtractor.php	PhpStanExtractor	355	pending	
-Extractor/ReflectionExtractor.php	ReflectionExtractor	673	pending	
+Extractor/ReflectionExtractor.php	ReflectionExtractor	673	ported	crates/property-info/src/extractor/reflection_extractor.rs
 Extractor/SerializerExtractor.php	SerializerExtractor	27	pending	
 PropertyAccessExtractorInterface.php	PropertyAccessExtractorInterface	6	pending	
 PropertyDescriptionExtractorInterface.php	PropertyDescriptionExtractorInterface	6	pending	
@@ -15,9 +15,9 @@ PropertyInfoExtractor.php	PropertyInfoExtractor	55	pending
 PropertyInfoExtractorInterface.php	PropertyInfoExtractorInterface	4	pending	
 PropertyInitializableExtractorInterface.php	PropertyInitializableExtractorInterface	5	pending	
 PropertyListExtractorInterface.php	PropertyListExtractorInterface	5	pending	
-PropertyReadInfo.php	PropertyReadInfo	37	pending	
-PropertyReadInfoExtractorInterface.php	PropertyReadInfoExtractorInterface	5	pending	
+PropertyReadInfo.php	PropertyReadInfo	37	ported	crates/property-info/src/property_read_info.rs
+PropertyReadInfoExtractorInterface.php	PropertyReadInfoExtractorInterface	5	ported	crates/property-info/src/lib.rs
 PropertyTypeExtractorInterface.php	PropertyTypeExtractorInterface	6	pending	
-PropertyWriteInfo.php	PropertyWriteInfo	81	pending	
-PropertyWriteInfoExtractorInterface.php	PropertyWriteInfoExtractorInterface	5	pending	
+PropertyWriteInfo.php	PropertyWriteInfo	81	ported	crates/property-info/src/property_write_info.rs
+PropertyWriteInfoExtractorInterface.php	PropertyWriteInfoExtractorInterface	5	ported	crates/property-info/src/lib.rs
 Util/PhpDocTypeHelper.php	PhpDocTypeHelper	181	pending	

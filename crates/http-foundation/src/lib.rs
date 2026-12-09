@@ -44,6 +44,7 @@ pub mod session;
 pub mod streamed_json_response;
 pub mod streamed_response;
 pub mod uploaded_file;
+pub mod uri_signer;
 pub mod url_helper;
 
 /// PHP's default `post_max_size`. HTTP adapters must bound body reads to

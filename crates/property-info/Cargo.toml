@@ -1,0 +1,14 @@
+[package]
+name = "symfony-property-info"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/property-info: PropertyReadInfo, PropertyWriteInfo and ReflectionExtractor's read and write info"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-string = { path = "../string" }
+
+[lints]
+workspace = true
