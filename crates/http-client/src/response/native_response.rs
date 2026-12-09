@@ -769,6 +769,10 @@ impl ResponseInterface for NativeResponse {
         }
     }
 
+    fn destruct(self: Arc<Self>) -> Result<()> {
+        transport::do_destruct(&self)
+    }
+
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
     }

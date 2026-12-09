@@ -30,6 +30,7 @@ pub mod response;
 pub mod retry;
 pub mod retryable_http_client;
 pub mod scoping_http_client;
+pub mod traceable_http_client;
 
 pub use contracts::{
     Chunk, ChunkInterface, HttpClientInterface, Response, ResponseInterface, ResponseStream,
@@ -45,3 +46,4 @@ pub use no_private_network_http_client::NoPrivateNetworkHttpClient;
 pub use response::{JsonMockResponse, MockBody, MockResponse, NativeResponse};
 pub use retryable_http_client::RetryableHttpClient;
 pub use scoping_http_client::ScopingHttpClient;
+pub use traceable_http_client::TraceableHttpClient;
