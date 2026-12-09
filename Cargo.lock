@@ -2219,6 +2219,7 @@ dependencies = [
  "getrandom 0.4.3",
  "idna",
  "md-5",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
  "psr-log",
@@ -2232,7 +2233,10 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-mime",
+ "symfony-stopwatch",
+ "symfony-var-dumper",
 ]
 
 [[package]]

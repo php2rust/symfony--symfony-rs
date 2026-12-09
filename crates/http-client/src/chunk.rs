@@ -16,6 +16,10 @@ use php_value::{PhpArray, PhpString};
 use crate::contracts::ChunkInterface;
 use crate::exception::{Exception, Result};
 
+pub mod server_sent_event;
+
+pub use server_sent_event::ServerSentEvent;
+
 /// What a [`DataChunk`] is: `DataChunk`, or one of its subclasses.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DataKind {
