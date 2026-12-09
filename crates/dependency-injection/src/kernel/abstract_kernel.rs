@@ -697,6 +697,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
             "getShareDir",
             "getLogDir",
             "getStartTime",
+            "getContainer",
         ]
         .map(str::to_owned)
         .to_vec()
@@ -742,6 +743,19 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
             "getsharedir" => optional(self.get_share_dir()),
             "getlogdir" => optional(self.get_log_dir()),
             "getstarttime" => Value::Float(self.get_start_time()),
+            "getcontainer" => match self.container() {
+                Ok(container) => container.as_container().map_or(
+                    Value::Null,
+                    crate::container_interface::ContainerProtected::to_value,
+                ),
+                Err(e) => {
+                    return Some(Err(php_value::value::Thrown::new(
+                        e.class(),
+                        e.message(),
+                        e.code(),
+                    )));
+                }
+            },
             _ => return None,
         };
         Some(Ok(value))

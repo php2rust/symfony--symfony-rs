@@ -21,6 +21,7 @@ pub mod dependency_injection;
 pub mod framework_bundle;
 pub mod kernel;
 pub mod resources;
+pub mod test;
 
 pub use framework_bundle::FrameworkBundle;
 use php_value::Value;

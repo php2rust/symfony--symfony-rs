@@ -155,11 +155,11 @@ Test/BrowserKitAssertionsTrait.php	BrowserKitAssertionsTrait	208	pending
 Test/ConsoleCommandAssertionsTrait.php	ConsoleCommandAssertionsTrait	55	pending	
 Test/DomCrawlerAssertionsTrait.php	DomCrawlerAssertionsTrait	115	pending	
 Test/HttpClientAssertionsTrait.php	HttpClientAssertionsTrait	89	pending	
-Test/KernelTestCase.php	KernelTestCase	112	pending	
+Test/KernelTestCase.php	KernelTestCase	112	ported	crates/framework-bundle/src/test/kernel_test_case.rs
 Test/MailerAssertionsTrait.php	MailerAssertionsTrait	102	pending	
 Test/NotificationAssertionsTrait.php	NotificationAssertionsTrait	65	pending	
 Test/TestBrowserToken.php	TestBrowserToken	36	pending	
-Test/TestContainer.php	TestContainer	96	pending	
+Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
 Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	pending	
 Test/WebTestCase.php	WebTestCase	38	pending	
 Translation/Translator.php	Translator	103	pending	

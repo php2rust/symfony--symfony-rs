@@ -202,6 +202,22 @@ impl SharedBuilder {
                 };
                 builder.get(&text(0), behavior)?.unwrap_or_default()
             }
+            "set" => {
+                let service = arguments
+                    .get(1)
+                    .cloned()
+                    .filter(|v| !matches!(v, Value::Null));
+                builder.set(&text(0), service)?;
+                Value::Null
+            }
+            "reset" => {
+                builder.reset();
+                Value::Null
+            }
+            "iscompiled" => Value::Bool(builder.is_compiled()),
+            "getserviceids" => Value::Array(PhpArray::list(
+                builder.get_service_ids().into_iter().map(Value::from),
+            )),
             "has" => Value::Bool(builder.has(&text(0))),
             "initialized" => Value::Bool(builder.initialized(&text(0))),
             "getparameter" => builder.get_parameter(&text(0))?,
@@ -255,6 +271,11 @@ impl php_value::value::PhpObject for SharedBuilder {
                 .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
         )
     }
+}
+
+/// The shared builder a `service_container` value is, while it is alive.
+pub(super) fn shared_builder(value: &Value) -> Option<Arc<Mutex<ContainerBuilder>>> {
+    crate::object::downcast::<SharedBuilder>(value).and_then(|b| b.0.upgrade())
 }
 
 /// `service_container`: the shared builder as an object.

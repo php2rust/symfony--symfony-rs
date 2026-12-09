@@ -237,6 +237,9 @@ pub struct ContainerBuilder {
     parameter_bag: ParameterBag,
     services: IdMap<Value>,
     privates: IdMap<Value>,
+    /// `$factories`: what a `Container` subclass sets there
+    /// (`TestContainer` replacing a non-shared service).
+    factories: IdMap<Value>,
     loading: Vec<String>,
     resolving: Vec<String>,
     env_cache: IdMap<Value>,
@@ -305,6 +308,7 @@ impl ContainerBuilder {
             parameter_bag,
             services: IdMap::new(),
             privates: IdMap::new(),
+            factories: IdMap::new(),
             loading: Vec::new(),
             resolving: Vec::new(),
             env_cache: IdMap::new(),
@@ -419,6 +423,34 @@ impl ContainerBuilder {
         self.parameter_bag.set(name, value.into())
     }
 
+    /// `Container::reset()`: resets the `ResetInterface` services that
+    /// are not uninitialized lazy objects, ignoring their errors, then
+    /// forgets every service, the env cache and the factories a subclass
+    /// set.
+    pub fn reset(&mut self) {
+        let services: Vec<Value> = {
+            let mut seen = std::collections::HashSet::new();
+            self.services
+                .iter()
+                .chain(self.privates.iter())
+                .filter(|(id, _)| seen.insert(id.to_owned()))
+                .map(|(_, service)| service.clone())
+                .collect()
+        };
+        for service in &services {
+            if crate::service_object::is_resettable(service)
+                && !crate::service_object::is_uninitialized_lazy_object(service)
+            {
+                // A failing reset does not stop the others.
+                let _ = crate::service_object::call_method(service, "reset", &[]);
+            }
+        }
+        self.env_cache = IdMap::new();
+        self.services = IdMap::new();
+        self.factories = IdMap::new();
+        self.privates = IdMap::new();
+    }
+
     /// `initialized($id)`.
     pub fn initialized(&self, id: &str) -> bool {
         id != "service_container" && self.services.contains_key(id)
@@ -446,6 +478,15 @@ impl ContainerBuilder {
                 ));
             };
             return Ok(Some(lazy::container(shared)));
+        }
+        if let Some(factory) = self.factories.get(id).cloned() {
+            let container = self.shared.clone().map_or(Value::Null, lazy::container);
+            let service =
+                crate::container::call_factory(&factory, container, id, invalid_behavior)?;
+            return Ok(match service {
+                Value::Null => None,
+                service => Some(service),
+            });
         }
         if self.loading.iter().any(|l| l == id) {
             let mut path = self.loading.clone();
@@ -2331,6 +2372,80 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
         lock(self).set_parameter(name, value)
     }
+
+    fn as_container(&self) -> Option<&dyn crate::container_interface::ContainerProtected> {
+        Some(self)
+    }
+}
+
+/// `ContainerBuilder extends Container`: its `$privates`, `$factories`
+/// and `Container` methods, through the lock. A factory is called with
+/// the lock held, so it must not call the builder back.
+impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
+    fn to_value(&self) -> Value {
+        lock(self)
+            .shared
+            .clone()
+            .map_or(Value::Null, lazy::container)
+    }
+
+    fn has_private(&self, id: &str) -> bool {
+        lock(self).privates.contains_key(id)
+    }
+
+    fn set_private(&self, id: &str, service: Option<Value>) {
+        let mut builder = lock(self);
+        match service {
+            Some(service) if !matches!(service, Value::Null) => {
+                builder.privates.insert(id, service);
+            }
+            _ => {
+                builder.privates.remove(id);
+            }
+        }
+    }
+
+    fn set_factory(&self, id: &str, factory: Value) {
+        lock(self).factories.insert(id, factory);
+    }
+
+    fn reset(&self) {
+        lock(self).reset();
+    }
+
+    fn compile(&self) -> Result<()> {
+        lock(self).compile(false)
+    }
+
+    fn is_compiled(&self) -> bool {
+        lock(self).is_compiled()
+    }
+
+    fn get_service_ids(&self) -> Vec<String> {
+        lock(self).get_service_ids()
+    }
+
+    fn get_removed_ids(&self) -> Vec<String> {
+        lock(self)
+            .get_removed_ids()
+            .iter()
+            .map(|(id, _)| id.to_owned())
+            .collect()
+    }
+}
+
+/// The container a `Container` object value is: a dumped `Container`, or
+/// the shared `ContainerBuilder` behind its `service_container` value.
+pub fn container_of(
+    value: &Value,
+) -> Option<Arc<dyn crate::container_interface::ContainerProtected>> {
+    if let Some(container) = crate::object::downcast::<crate::container::Container>(value) {
+        return container
+            .arc()
+            .map(|c| c as Arc<dyn crate::container_interface::ContainerProtected>);
+    }
+    lazy::shared_builder(value)
+        .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
 }
 
 fn lock<T>(builder: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
