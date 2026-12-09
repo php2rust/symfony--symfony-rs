@@ -1,9 +1,9 @@
 # symfony/asset-mapper at 0842b428dca2e1cff36226b5438807eb73484743: upstream file	classes	code lines	status	rust files
-AssetMapper.php	AssetMapper	59	pending	
-AssetMapperCompiler.php	AssetMapperCompiler	28	pending	
+AssetMapper.php	AssetMapper	59	ported	crates/asset-mapper/src/asset_mapper.rs
+AssetMapperCompiler.php	AssetMapperCompiler	28	ported	crates/asset-mapper/src/asset_mapper_compiler.rs
 AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	pending	
-AssetMapperInterface.php	AssetMapperInterface	8	pending	
-AssetMapperRepository.php	AssetMapperRepository	122	pending	
+AssetMapperInterface.php	AssetMapperInterface	8	ported	crates/asset-mapper/src/asset_mapper_interface.rs
+AssetMapperRepository.php	AssetMapperRepository	122	ported	crates/asset-mapper/src/asset_mapper_repository.rs
 Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	pending	
 Command/CompressAssetsCommand.php	CompressAssetsCommand	40	pending	
 Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	pending	
@@ -14,54 +14,54 @@ Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	pending
 Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	pending	
 Command/ImportMapUpdateCommand.php	ImportMapUpdateCommand	55	pending	
 Command/VersionProblemCommandTrait.php	VersionProblemCommandTrait	17	pending	
-CompiledAssetMapperConfigReader.php	CompiledAssetMapperConfigReader	33	pending	
-Compiler/AssetCompilerInterface.php	AssetCompilerInterface	11	pending	
-Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	pending	
-Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	160	pending	
-Compiler/Parser/JavascriptSequenceParser.php	JavascriptSequenceParser	123	pending	
-Compiler/SourceMappingUrlsCompiler.php	SourceMappingUrlsCompiler	25	pending	
+CompiledAssetMapperConfigReader.php	CompiledAssetMapperConfigReader	33	ported	crates/asset-mapper/src/compiled_asset_mapper_config_reader.rs
+Compiler/AssetCompilerInterface.php	AssetCompilerInterface	11	ported	crates/asset-mapper/src/compiler/asset_compiler_interface.rs
+Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	ported	crates/asset-mapper/src/compiler/css_asset_url_compiler.rs
+Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	160	ported	crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs
+Compiler/Parser/JavascriptSequenceParser.php	JavascriptSequenceParser	123	ported	crates/asset-mapper/src/compiler/parser/javascript_sequence_parser.rs
+Compiler/SourceMappingUrlsCompiler.php	SourceMappingUrlsCompiler	25	ported	crates/asset-mapper/src/compiler/source_mapping_urls_compiler.rs
 Compressor/BrotliCompressor.php	BrotliCompressor	23	pending	
 Compressor/ChainCompressor.php	ChainCompressor	27	pending	
-Compressor/CompressorInterface.php	CompressorInterface	25	pending	
+Compressor/CompressorInterface.php	CompressorInterface	25	ported	crates/asset-mapper/src/compressor/compressor_interface.rs
 Compressor/CompressorTrait.php	CompressorTrait	67	pending	
 Compressor/GzipCompressor.php	GzipCompressor	46	pending	
 Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	pending	
 Compressor/ZopfliCompressor.php	ZopfliCompressor	23	pending	
 Compressor/ZstandardCompressor.php	ZstandardCompressor	23	pending	
 Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	pending	
-Exception/CircularAssetsException.php	CircularAssetsException	13	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
+Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/asset-mapper/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/asset-mapper/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/asset-mapper/src/exception.rs
 Factory/CachedMappedAssetFactory.php	CachedMappedAssetFactory	60	pending	
-Factory/MappedAssetFactory.php	MappedAssetFactory	101	pending	
-Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	pending	
+Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper/src/factory/mapped_asset_factory.rs
+Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
 Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	pending	
 ImportMap/BatchHttpClient.php	BatchHttpClient	34	pending	
 ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	pending	
-ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	pending	
-ImportMap/ImportMapEntries.php	ImportMapEntries	34	pending	
-ImportMap/ImportMapEntry.php	ImportMapEntry	43	pending	
+ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
+ImportMap/ImportMapEntries.php	ImportMapEntries	34	ported	crates/asset-mapper/src/import_map/import_map_entries.rs
+ImportMap/ImportMapEntry.php	ImportMapEntry	43	ported	crates/asset-mapper/src/import_map/import_map_entry.rs
 ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	pending	
 ImportMap/ImportMapManager.php	ImportMapManager	128	pending	
 ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	pending	
 ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	pending	
 ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	pending	
-ImportMap/ImportMapType.php	ImportMapType	7	pending	
+ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
 ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	pending	
 ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	pending	
-ImportMap/JavaScriptImport.php	JavaScriptImport	12	pending	
+ImportMap/JavaScriptImport.php	JavaScriptImport	12	ported	crates/asset-mapper/src/import_map/java_script_import.rs
 ImportMap/PackageRequireOptions.php	PackageRequireOptions	14	pending	
 ImportMap/PackageUpdateInfo.php	PackageUpdateInfo	20	pending	
 ImportMap/PackageVersionProblem.php	PackageVersionProblem	11	pending	
 ImportMap/RemotePackageDownloader.php	RemotePackageDownloader	119	pending	
-ImportMap/RemotePackageStorage.php	RemotePackageStorage	72	pending	
+ImportMap/RemotePackageStorage.php	RemotePackageStorage	72	ported	crates/asset-mapper/src/import_map/remote_package_storage.rs
 ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	pending	
 ImportMap/Resolver/PackageResolverInterface.php	PackageResolverInterface	8	pending	
 ImportMap/Resolver/ResolvedImportMapPackage.php	ResolvedImportMapPackage	12	pending	
-MappedAsset.php	MappedAsset	67	pending	
+MappedAsset.php	MappedAsset	67	ported	crates/asset-mapper/src/mapped_asset.rs
 MapperAwareAssetPackage.php	MapperAwareAssetPackage	41	pending	
-Path/LocalPublicAssetsFilesystem.php	LocalPublicAssetsFilesystem	40	pending	
-Path/PublicAssetsFilesystemInterface.php	PublicAssetsFilesystemInterface	7	pending	
-Path/PublicAssetsPathResolver.php	PublicAssetsPathResolver	14	pending	
-Path/PublicAssetsPathResolverInterface.php	PublicAssetsPathResolverInterface	5	pending	
+Path/LocalPublicAssetsFilesystem.php	LocalPublicAssetsFilesystem	40	ported	crates/asset-mapper/src/path/local_public_assets_filesystem.rs
+Path/PublicAssetsFilesystemInterface.php	PublicAssetsFilesystemInterface	7	ported	crates/asset-mapper/src/path/public_assets_filesystem_interface.rs
+Path/PublicAssetsPathResolver.php	PublicAssetsPathResolver	14	ported	crates/asset-mapper/src/path/public_assets_path_resolver.rs
+Path/PublicAssetsPathResolverInterface.php	PublicAssetsPathResolverInterface	5	ported	crates/asset-mapper/src/path/public_assets_path_resolver_interface.rs
