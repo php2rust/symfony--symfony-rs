@@ -11,6 +11,7 @@ mod common;
 mod asset_mapper_compiler_test;
 mod asset_mapper_repository_test;
 mod asset_mapper_test;
+mod cached_mapped_asset_factory_test;
 mod compiled_asset_mapper_config_reader_test;
 mod css_asset_url_compiler_test;
 mod import_map_config_reader_test;

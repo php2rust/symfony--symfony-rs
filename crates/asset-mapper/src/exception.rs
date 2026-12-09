@@ -182,3 +182,17 @@ impl From<symfony_asset::Error> for Error {
         Self::new(Class::Asset(error.class()), error.get_message().to_vec())
     }
 }
+
+impl From<symfony_config::Error> for Error {
+    /// An exception of symfony/config (the cache files, their resources),
+    /// passed through: `\InvalidArgumentException` for a resource that
+    /// does not exist, `\RuntimeException` for the rest.
+    fn from(error: symfony_config::Error) -> Self {
+        let class = if error.class().name() == "InvalidArgumentException" {
+            Class::InvalidArgument
+        } else {
+            Class::PhpRuntime
+        };
+        Self::new(class, error.get_message().to_vec())
+    }
+}

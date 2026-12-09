@@ -14,8 +14,10 @@ crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/ExceptionInt
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/RuntimeException.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/LogicException.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/exception.rs	symfony/asset-mapper	Exception/CircularAssetsException.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/factory/cached_mapped_asset_factory.rs	symfony/asset-mapper	Factory/CachedMappedAssetFactory.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/factory/mapped_asset_factory.rs	symfony/asset-mapper	Factory/MappedAssetFactory.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs	symfony/asset-mapper	Factory/MappedAssetFactoryInterface.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs	symfony/asset-mapper	Factory/NonCachingSelfCheckingResourceChecker.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/import_map/import_map_config_reader.rs	symfony/asset-mapper	ImportMap/ImportMapConfigReader.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/import_map/import_map_entries.rs	symfony/asset-mapper	ImportMap/ImportMapEntries.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/import_map/import_map_entry.rs	symfony/asset-mapper	ImportMap/ImportMapEntry.php	0842b428dca2e1cff36226b5438807eb73484743
@@ -32,6 +34,7 @@ crates/asset-mapper/src/path/public_assets_path_resolver_interface.rs	symfony/as
 crates/asset-mapper/tests/asset_mapper_compiler_test.rs	symfony/asset-mapper	Tests/AssetMapperCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/asset_mapper_repository_test.rs	symfony/asset-mapper	Tests/AssetMapperRepositoryTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/asset_mapper_test.rs	symfony/asset-mapper	Tests/AssetMapperTest.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/tests/cached_mapped_asset_factory_test.rs	symfony/asset-mapper	Tests/Factory/CachedMappedAssetFactoryTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/compiled_asset_mapper_config_reader_test.rs	symfony/asset-mapper	Tests/CompiledAssetMapperConfigReaderTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/css_asset_url_compiler_test.rs	symfony/asset-mapper	Tests/Compiler/CssAssetUrlCompilerTest.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/tests/import_map_config_reader_test.rs	symfony/asset-mapper	Tests/ImportMap/ImportMapConfigReaderTest.php	0842b428dca2e1cff36226b5438807eb73484743
