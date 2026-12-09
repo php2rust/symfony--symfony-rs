@@ -116,6 +116,19 @@ impl MappedAsset {
         }
     }
 
+    /// An asset as `unserialize()` restores it: every property as it was
+    /// written, `publicExtension` included.
+    pub(crate) fn restore(
+        logical_path: Vec<u8>,
+        args: MappedAssetArgs,
+        public_extension: Option<Vec<u8>>,
+    ) -> Self {
+        Self {
+            public_extension,
+            ..Self::with(logical_path, args)
+        }
+    }
+
     /// `$sourcePath`: the file on disk.
     pub fn source_path(&self) -> Result<&[u8]> {
         self.source_path

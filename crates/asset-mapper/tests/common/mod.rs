@@ -186,14 +186,21 @@ impl MappedAssetFactoryInterface for MockFactory {
 }
 
 type Lookup = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> + Send + Sync;
+type PublicPathLookup = dyn Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync;
 
 /// A `createStub(AssetMapperInterface::class)`: `getAsset()` and
 /// `getAssetFromSourcePath()` answer with callbacks (null when unset),
-/// `allAssets()` is empty and `getPublicPath()` null.
+/// `allAssets()` is empty and `getPublicPath()` answers with a callback
+/// (null when unset).
 #[derive(Default)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "the fields are the stubbed methods' names"
+)]
 pub struct FnAssetMapper {
     pub get_asset: Option<Box<Lookup>>,
     pub get_asset_from_source_path: Option<Box<Lookup>>,
+    pub get_public_path: Option<Box<PublicPathLookup>>,
 }
 
 impl FnAssetMapper {
@@ -220,6 +227,16 @@ impl FnAssetMapper {
         + 'static,
     ) -> Self {
         self.get_asset_from_source_path = Some(Box::new(callback));
+        self
+    }
+
+    /// `->method('getPublicPath')->willReturnCallback($callback)`.
+    #[must_use]
+    pub fn on_public_path(
+        mut self,
+        callback: impl Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync + 'static,
+    ) -> Self {
+        self.get_public_path = Some(Box::new(callback));
         self
     }
 }
@@ -249,9 +266,9 @@ impl AssetMapperInterface for FnAssetMapper {
 
     fn get_public_path(
         &self,
-        _logical_path: &[u8],
+        logical_path: &[u8],
     ) -> symfony_asset_mapper::Result<Option<Vec<u8>>> {
-        Ok(None)
+        Ok(self.get_public_path.as_ref().and_then(|f| f(logical_path)))
     }
 }
 
@@ -396,5 +413,28 @@ impl symfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage
             import_map_type.value().as_bytes(),
         ]
         .concat()
+    }
+}
+
+/// A `createMock(LoggerInterface::class)` that records each message.
+#[derive(Default)]
+pub struct RecordingLogger(pub std::sync::Mutex<Vec<(psr_log::LogLevel, String)>>);
+
+impl RecordingLogger {
+    /// The recorded `(level, message)` pairs.
+    pub fn records(&self) -> Vec<(psr_log::LogLevel, String)> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl psr_log::LoggerInterface for RecordingLogger {
+    fn log(&self, level: psr_log::LogLevel, message: &str, _context: psr_log::Context) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push((level, message.to_owned()));
     }
 }

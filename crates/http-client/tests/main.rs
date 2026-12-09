@@ -11,10 +11,14 @@
 )]
 
 mod dechunker_test;
+mod http_client_test_case;
 mod http_client_trait_test;
 mod http_exception_trait_test;
 mod http_options_test;
 mod json_mock_response_test;
 mod mock_http_client_test;
 mod mock_response_test;
+mod native_http_client_test;
+mod native_wrapper_test;
 mod php;
+mod scoping_http_client_test;

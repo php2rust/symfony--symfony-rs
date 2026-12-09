@@ -26,7 +26,7 @@ Exception/ServerException.php	ServerException	6	ported	crates/http-client/src/ex
 Exception/TimeoutException.php	TimeoutException	5	ported	crates/http-client/src/exception.rs
 Exception/TransportException.php	TransportException	5	ported	crates/http-client/src/exception.rs
 GuzzleHttpHandler.php	GuzzleHttpHandler	447	pending	
-HttpClient.php	HttpClient	38	pending	
+HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
 HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
 HttplugClient.php	HttplugClient	207	pending	
@@ -41,13 +41,13 @@ Internal/Dechunker.php	Dechunker	82	ported	crates/http-client/src/internal/dechu
 Internal/DnsCache.php	DnsCache	7	pending	
 Internal/FollowRedirectsTrait.php	FollowRedirectsTrait	56	pending	
 Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	pending	
-Internal/NativeClientState.php	NativeClientState	20	pending	
+Internal/NativeClientState.php	NativeClientState	20	ported	crates/http-client/src/internal/native_client_state.rs
 Internal/OutgoingRequest.php	OutgoingRequest	9	pending	
 Internal/PushedResponse.php	PushedResponse	12	pending	
 Messenger/PingWebhookMessage.php	PingWebhookMessage	15	pending	
 Messenger/PingWebhookMessageHandler.php	PingWebhookMessageHandler	16	pending	
 MockHttpClient.php	MockHttpClient	74	ported	crates/http-client/src/mock_http_client.rs
-NativeHttpClient.php	NativeHttpClient	361	pending	
+NativeHttpClient.php	NativeHttpClient	361	ported	crates/http-client/src/native_http_client.rs
 NoPrivateNetworkHttpClient.php	NoPrivateNetworkHttpClient	130	pending	
 Psr18Client.php	Psr18Client Psr18NetworkException Psr18RequestException	187	pending	
 Response/AmpResponse.php	AmpResponse	352	pending	
@@ -58,7 +58,7 @@ Response/CurlResponse.php	CurlResponse	383	pending
 Response/HttplugPromise.php	HttplugPromise	42	pending	
 Response/JsonMockResponse.php	JsonMockResponse	26	ported	crates/http-client/src/response/json_mock_response.rs
 Response/MockResponse.php	MockResponse	232	ported	crates/http-client/src/response/mock_response.rs
-Response/NativeResponse.php	NativeResponse	263	pending	
+Response/NativeResponse.php	NativeResponse	263	ported	crates/http-client/src/response/native_response.rs
 Response/ResponseStream.php	ResponseStream	31	pending	
 Response/StreamWrapper.php	StreamWrapper	219	pending	
 Response/StreamableInterface.php	StreamableInterface	9	pending	
@@ -67,7 +67,7 @@ Response/TransportResponseTrait.php	TransportResponseTrait	218	ported	crates/htt
 Retry/GenericRetryStrategy.php	GenericRetryStrategy	72	pending	
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	8	pending	
 RetryableHttpClient.php	RetryableHttpClient	150	pending	
-ScopingHttpClient.php	ScopingHttpClient	77	pending	
+ScopingHttpClient.php	ScopingHttpClient	77	ported	crates/http-client/src/scoping_http_client.rs
 Test/HarFileResponseFactory.php	HarFileResponseFactory	57	pending	
 ThrottlingHttpClient.php	ThrottlingHttpClient	34	pending	
 TraceableHttpClient.php	TraceableHttpClient	72	pending	

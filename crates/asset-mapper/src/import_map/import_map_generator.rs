@@ -19,6 +19,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 
 use super::{ImportMapConfig, ImportMapEntry, ImportMapType};
 use crate::exception::{Class, Error, Result};
+use crate::php::debug_type;
 use crate::{AssetMapperInterface, CompiledAssetMapperConfig, MappedAsset};
 
 /// `ImportMapGenerator::IMPORT_MAP_CACHE_FILENAME`.
@@ -419,18 +420,4 @@ fn array_merge(first: &PhpArray, second: &PhpArray) -> Result<PhpArray> {
         }
     }
     Ok(merged)
-}
-
-/// `get_debug_type($value)` for a decoded JSON value.
-fn debug_type(value: &Value) -> &'static str {
-    match value {
-        Value::Null => "null",
-        Value::Bool(_) => "bool",
-        Value::Int(_) => "int",
-        Value::Float(_) => "float",
-        Value::String(_) => "string",
-        Value::Array(_) => "array",
-        Value::Object(_) => "object",
-        Value::Resource(_) => "resource",
-    }
 }
