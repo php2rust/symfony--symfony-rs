@@ -1618,6 +1618,104 @@ fn unescape_browser_chars(encoded: &[u8]) -> Vec<u8> {
     out
 }
 
+/// What `getProxy()` gives: the proxy's `tcp://` or `ssl://` address,
+/// its `Proxy-Authorization` value, and the `no_proxy` rules.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Proxy {
+    /// `$proxy['url']`.
+    pub url: String,
+    /// `$proxy['auth']`.
+    pub auth: Option<Vec<u8>>,
+    /// `$proxy['no_proxy']`.
+    pub no_proxy: Vec<String>,
+}
+
+/// `$_SERVER[$name]` of a CLI process: its environment.
+fn server_var(name: &str) -> Option<String> {
+    std::env::var(name).ok()
+}
+
+/// `getProxy($proxy, $url, $noProxy)`: the `proxy` option, else the
+/// `http_proxy`, `HTTP_PROXY`, `all_proxy` or `ALL_PROXY` variables (for
+/// `https:`, `https_proxy` or `HTTPS_PROXY` first), as PHP's CLI reads
+/// them from `$_SERVER`.
+///
+/// # Errors
+///
+/// A `TransportException` for a proxy without host or with another scheme
+/// than `http` or `https`.
+pub fn get_proxy(proxy: Option<&[u8]>, url: &UrlParts, no_proxy: Option<&[u8]>) -> Result<Option<Proxy>> {
+    let proxy: Option<Vec<u8>> = match proxy {
+        Some(p) => Some(p.to_vec()),
+        None => {
+            // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
+            let mut found = server_var("http_proxy")
+                .or_else(|| server_var("HTTP_PROXY"))
+                .or_else(|| server_var("all_proxy"))
+                .or_else(|| server_var("ALL_PROXY"));
+            if url.scheme.as_deref() == Some(b"https:") {
+                found = server_var("https_proxy")
+                    .or_else(|| server_var("HTTPS_PROXY"))
+                    .or(found);
+            }
+            found.map(String::into_bytes)
+        }
+    };
+    let Some(proxy) = proxy else {
+        return Ok(None);
+    };
+
+    let parsed = php_value::url::parse_url(&proxy);
+    let host = parsed.as_ref().and_then(|p| p.host.clone());
+    let Some(host) = host else {
+        return Err(Exception::transport("Invalid HTTP proxy: host is missing."));
+    };
+    let scheme = parsed
+        .as_ref()
+        .and_then(|p| p.scheme.clone())
+        .unwrap_or_else(|| b"http".to_vec());
+    let port = parsed.as_ref().and_then(|p| p.port);
+    let host = String::from_utf8_lossy(&host).into_owned();
+    let url = match scheme.as_slice() {
+        b"http" => format!("tcp://{host}:{}", port.map_or_else(|| "80".to_owned(), |p| p.to_string())),
+        b"https" => format!("ssl://{host}:{}", port.map_or_else(|| "443".to_owned(), |p| p.to_string())),
+        other => {
+            return Err(Exception::transport(format!(
+                "Unsupported proxy scheme \"{}\": \"http\" or \"https\" expected.",
+                String::from_utf8_lossy(other)
+            )));
+        }
+    };
+
+    let no_proxy = match no_proxy {
+        Some(n) => String::from_utf8_lossy(n).into_owned(),
+        None => server_var("no_proxy")
+            .or_else(|| server_var("NO_PROXY"))
+            .unwrap_or_default(),
+    };
+    let no_proxy: Vec<String> = if no_proxy.is_empty() {
+        Vec::new()
+    } else {
+        no_proxy
+            .split(|c: char| c.is_ascii_whitespace() || c == ',')
+            .map(str::to_owned)
+            .collect()
+    };
+
+    let auth = parsed.as_ref().and_then(|p| p.user.clone()).map(|user| {
+        let pass = parsed.as_ref().and_then(|p| p.pass.clone()).unwrap_or_default();
+        let credentials = [
+            php_value::url::rawurldecode(&user),
+            b":".to_vec(),
+            php_value::url::rawurldecode(&pass),
+        ]
+        .concat();
+        [b"Basic ".as_slice(), php_value::base64::encode(&credentials).as_bytes()].concat()
+    });
+
+    Ok(Some(Proxy { url, auth, no_proxy }))
+}
+
 /// `shouldBuffer($headers)`: whether a response with these normalized
 /// headers is text, JSON or XML.
 pub fn should_buffer(headers: &PhpArray) -> bool {

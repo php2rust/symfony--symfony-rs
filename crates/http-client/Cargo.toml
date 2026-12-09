@@ -17,14 +17,20 @@ path = "tests/main.rs"
 getrandom = "0.4.3"
 # idn_to_ascii() with UTS #46 (PLAN.md stack row "HttpClient").
 idna = "1.1.0"
+# NativeHttpClient's https:// (PLAN.md stack row "TLS for HttpClient").
+md-5 = "0.11.0"
 php-value = { workspace = true }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8.5"
+sha1 = "0.11.0"
+sha2 = "0.11.2"
+# Decoding gzip answers (PLAN.md stack row "gzip and deflate for HttpClient").
+flate2 = "1.1.11"
 symfony-http-client-contracts = { path = "../http-client-contracts" }
 symfony-mime = { path = "../mime" }
 
 [dev-dependencies]
-md-5 = "0.11.0"
-sha1 = "0.11.0"
-sha2 = "0.11.2"
+symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
 
 [lints]
 workspace = true

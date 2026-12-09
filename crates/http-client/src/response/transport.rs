@@ -9,8 +9,7 @@
 //! response class implements [`TransportResponse`]: PHP's abstract
 //! `schedule()`, `perform()`, `select()` and `close()`.
 //!
-//! Not ported yet: `toStream()` (`StreamWrapper`), gzip decoding
-//! (`inflate`) and the logger.
+//! Not ported yet: `toStream()` (`StreamWrapper`) and the logger.
 //!
 //! Upstream: symfony/http-client Response/TransportResponseTrait.php Response/CommonResponseTrait.php
 
@@ -54,6 +53,45 @@ pub struct Core {
     pub offset: i64,
     /// `$jsonData`.
     pub json_data: Option<PhpArray>,
+    /// `$inflate`.
+    pub inflate: Inflate,
+}
+
+/// `$inflate`: whether a gzip body may be decoded, then the decoder.
+#[derive(Default)]
+pub enum Inflate {
+    /// `null` or `false`: the body is passed on as it is.
+    #[default]
+    Off,
+    /// `true`: decode a gzip body once the headers say so.
+    Allowed,
+    /// `inflate_init(ZLIB_ENCODING_GZIP)`.
+    Gzip(Box<flate2::write::GzDecoder<Vec<u8>>>),
+}
+
+impl std::fmt::Debug for Inflate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Off => "Off",
+            Self::Allowed => "Allowed",
+            Self::Gzip(_) => "Gzip",
+        })
+    }
+}
+
+impl Inflate {
+    /// `inflate_add($inflate, $chunk)`: `None` on a decoding error.
+    fn add(&mut self, chunk: &[u8]) -> Option<Vec<u8>> {
+        use std::io::Write as _;
+        match self {
+            Self::Gzip(decoder) => {
+                decoder.write_all(chunk).ok()?;
+                decoder.flush().ok()?;
+                Some(std::mem::take(decoder.get_mut()))
+            }
+            _ => Some(chunk.to_vec()),
+        }
+    }
 }
 
 impl Default for Core {
@@ -74,6 +112,7 @@ impl Default for Core {
             content: None,
             offset: 0,
             json_data: None,
+            inflate: Inflate::Off,
         }
     }
 }
@@ -429,6 +468,21 @@ impl<R: TransportResponse> TransportStream<R> {
 
             match activity {
                 Activity::Data(data) => {
+                    let decoded = response.lock().inflate.add(&data);
+                    let Some(data) = decoded else {
+                        let url = response.lock().info("url");
+                        let message = [
+                            b"Error while processing content unencoding for \"".as_slice(),
+                            url.to_php_string().unwrap_or_default().as_bytes(),
+                            b"\".",
+                        ]
+                        .concat();
+                        multi.lock().handles_activity.insert(
+                            j,
+                            [Activity::End(Some(Exception::transport(message)))].into(),
+                        );
+                        continue;
+                    };
                     let (offset, content) = {
                         let core = response.lock();
                         (core.offset, core.content.clone())
@@ -505,7 +559,17 @@ impl<R: TransportResponse> TransportStream<R> {
     /// closure decides where the body goes.
     fn on_headers(response: &Arc<R>) -> Result<()> {
         let (should_buffer, headers) = {
-            let core = response.lock();
+            let mut core = response.lock();
+            let gzip = matches!(
+                core.headers.get(&Key::from("content-encoding")),
+                Some(Value::Array(values))
+                    if values.values().next().and_then(Value::as_string).is_some_and(|v| v.as_bytes() == b"gzip")
+            );
+            core.inflate = if matches!(core.inflate, Inflate::Allowed) && gzip {
+                Inflate::Gzip(Box::new(flate2::write::GzDecoder::new(Vec::new())))
+            } else {
+                Inflate::Off
+            };
             (core.should_buffer.clone(), core.headers.clone())
         };
         let mut result = Ok(());
