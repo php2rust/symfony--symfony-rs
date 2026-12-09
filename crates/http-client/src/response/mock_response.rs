@@ -695,6 +695,10 @@ impl ResponseInterface for MockResponse {
         transport::get_info(&self.lock(), info_type)
     }
 
+    fn destruct(self: Arc<Self>) -> Result<()> {
+        Self::destruct(&self)
+    }
+
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
     }

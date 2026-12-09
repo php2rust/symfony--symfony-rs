@@ -1086,6 +1086,10 @@ impl ResponseInterface for AsyncResponse {
         self.info(info_type)
     }
 
+    fn destruct(self: Arc<Self>) -> Result<()> {
+        self.do_destruct()
+    }
+
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
         self
     }

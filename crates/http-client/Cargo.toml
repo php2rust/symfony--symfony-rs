@@ -41,6 +41,8 @@ symfony-http-client-contracts = { path = "../http-client-contracts" }
 # IpUtils for NoPrivateNetworkHttpClient, as upstream requires symfony/http-foundation.
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-mime = { path = "../mime" }
+# TraceableHttpClient's stopwatch events.
+symfony-stopwatch = { path = "../stopwatch" }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]

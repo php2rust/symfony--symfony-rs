@@ -33,4 +33,5 @@ mod retryable_http_client_test;
 mod scoping_http_client_test;
 mod test_logger;
 mod test_redirect_server;
+mod traceable_http_client_test;
 mod user_stream_test;

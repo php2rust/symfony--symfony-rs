@@ -43,6 +43,16 @@ pub trait ResponseInterface: Any + Send + Sync + fmt::Debug {
     /// The response as `Any`, to reach its class's own methods.
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync>;
 
+    /// `$response->__destruct()` called explicitly, as `TraceableResponse`
+    /// does when the class has a destructor: what it throws.
+    ///
+    /// # Errors
+    ///
+    /// What the destructor throws.
+    fn destruct(self: Arc<Self>) -> Result<()> {
+        Ok(())
+    }
+
     /// `toStream($throw)` of `StreamableInterface`: `None` when the class
     /// does not implement it.
     fn to_stream(self: Arc<Self>, _throw: bool) -> Option<Result<ResponseResource>> {
