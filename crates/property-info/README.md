@@ -5,14 +5,20 @@ Private workspace crate: a partial port of `symfony/property-info` v8.1.10
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 
-This crate holds the extractor interfaces and the `ReflectionExtractor`.
-57 of the 143 upstream tests are ported; the other extractors and the
-DependencyInjection passes are pending.
+This crate holds the extractor interfaces, `ReflectionExtractor`,
+`PropertyInfoExtractor`, its PSR-6 cache and `ConstructorExtractor`, and
+the DependencyInjection passes (feature `dependency-injection`). 80 of the
+143 upstream tests are ported; the PhpDoc, PhpStan and Serializer
+extractors are pending.
 
 | Contract | Source | Evidence |
 |---|---|---|
 | PropertyReadInfo and PropertyWriteInfo (types, names, visibility, static, by-reference, adder and remover pairs, constructor, errors) | `PropertyReadInfo.php`, `PropertyWriteInfo.php` | ReflectionExtractorTest; PropertyAccessorTest through symfony-property-access |
 | The extractor interfaces: read info, write info, property list, type, access, initializable, description, constructor argument type | `Property*ExtractorInterface.php`, `Extractor/ConstructorArgumentTypeExtractorInterface.php` | ReflectionExtractorTest |
+| PropertyInfoExtractor: each question to its extractors in order, the first answer wins | `PropertyInfoExtractor.php`, `PropertyInfoExtractorInterface.php` | AbstractPropertyInfoExtractorTest (8) |
+| PropertyInfoCacheExtractor: answers kept in a PSR-6 pool under `rawurlencode($method.'.'.serialize($arguments))`, and in memory | `PropertyInfoCacheExtractor.php` | PropertyInfoCacheExtractorTest (8) |
+| ConstructorExtractor | `Extractor/ConstructorExtractor.php` | ConstructorExtractorTest (3) |
+| PropertyInfoPass, PropertyInfoConstructorPass: the tagged extractors by priority, as iterator arguments | `DependencyInjection/*.php` | PropertyInfoPassTest (2), PropertyInfoConstructorPassTest (2) |
 | ReflectionExtractor: `getReadInfo()` and `getWriteInfo()` (accessor, mutator, adder and remover prefixes, magic methods, constructor, hooks, asymmetric visibility, error messages), `getProperties()`, `getType()` (mutator, accessor, constructor, `set` hook, declared type, default value), `getTypeFromConstructor()`, `isReadable()`, `isWritable()`, `isInitializable()` | `Extractor/ReflectionExtractor.php` | ReflectionExtractorTest (57) |
 
 How the Rust form differs from PHP's:
@@ -27,11 +33,15 @@ How the Rust form differs from PHP's:
   type resolution throws, other than `UnsupportedException`, is an error
   (PHP throws it).
 - `isReadable()` returns `bool`; PHP's `?bool` is never `null` there.
+- The cache stores PHP values; a type is stored as a `TypeValue` object
+  of the type's PHP class. A pool that fails to read an item makes the
+  call skip the cache (PHP would throw; keys that `rawurlencode()` makes
+  are always valid PSR-6 keys, so only a broken pool fails).
 - The test fixtures are declared from how PHP reflects them, recorded by
   `oracle/recorders/property_info_fixtures.php` (`scripts/record.sh
   property-info-fixtures`) into `tests/data/fixtures.json`.
 
-Not ported yet: PropertyInfoExtractor, PropertyInfoCacheExtractor, the
-PhpDoc and PhpStan extractors (they need a port of
-phpstan/phpdoc-parser), SerializerExtractor (needs symfony/serializer's
-class metadata), ConstructorExtractor, and the DependencyInjection passes.
+Not ported yet: the PhpDoc and PhpStan extractors, `PhpDocTypeHelper`
+and `PropertyDocBlockExtractorInterface` (they need a port of
+phpstan/phpdoc-parser), and SerializerExtractor (needs symfony/serializer's
+class metadata and attribute loader).

@@ -7,17 +7,23 @@
 //!
 //! Upstream: symfony/property-info PropertyReadInfoExtractorInterface.php PropertyWriteInfoExtractorInterface.php PropertyListExtractorInterface.php PropertyTypeExtractorInterface.php PropertyAccessExtractorInterface.php PropertyInitializableExtractorInterface.php PropertyDescriptionExtractorInterface.php Extractor/ConstructorArgumentTypeExtractorInterface.php
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod extractor;
+mod property_info_cache_extractor;
+mod property_info_extractor;
 mod property_read_info;
 mod property_write_info;
 
 use php_value::reflection::ClassInfo;
+pub use property_info_cache_extractor::PropertyInfoCacheExtractor;
+pub use property_info_extractor::{PropertyInfoExtractor, PropertyInfoExtractorInterface};
 pub use property_read_info::{PropertyReadInfo, ReadType};
 pub use property_write_info::{PropertyWriteInfo, WriteType};
 use symfony_type_info::{Exception, Type};
 
-/// The `$context` options of `getReadInfo()` and `getWriteInfo()`; `None`
-/// is a key that is not set.
+/// The `$context` options the extractors read; `None` is a key that is
+/// not set.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[expect(
     clippy::struct_field_names,
@@ -33,6 +39,30 @@ pub struct Context {
     pub enable_constructor_extraction: Option<bool>,
     /// `enable_adder_remover_extraction`.
     pub enable_adder_remover_extraction: Option<bool>,
+}
+
+impl Context {
+    /// The context as PHP's `$context` array: the keys that are set, in
+    /// the order of the fields.
+    pub fn to_php_array(self) -> php_value::PhpArray {
+        let mut array = php_value::PhpArray::new();
+        if let Some(enabled) = self.enable_getter_setter_extraction {
+            array.insert("enable_getter_setter_extraction", enabled.into());
+        }
+        if let Some(flags) = self.enable_magic_methods_extraction {
+            array.insert(
+                "enable_magic_methods_extraction",
+                php_value::Value::Int(flags),
+            );
+        }
+        if let Some(enabled) = self.enable_constructor_extraction {
+            array.insert("enable_constructor_extraction", enabled.into());
+        }
+        if let Some(enabled) = self.enable_adder_remover_extraction {
+            array.insert("enable_adder_remover_extraction", enabled.into());
+        }
+        array
+    }
 }
 
 /// `PropertyReadInfoExtractorInterface`.
