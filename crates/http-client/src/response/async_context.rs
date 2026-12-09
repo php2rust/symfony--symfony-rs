@@ -88,6 +88,21 @@ impl AsyncContext {
         }
     }
 
+    /// `new AsyncContext($passthru, $client, $response, $info, $content,
+    /// $offset)`: a context outside an `AsyncResponse`, as upstream's tests
+    /// make one.
+    pub fn standalone(
+        passthru: Option<Passthru>,
+        client: Arc<dyn HttpClientInterface>,
+        response: Response,
+        info: PhpArray,
+        content: Option<Resource>,
+        offset: i64,
+    ) -> Self {
+        let state = State::detached(Arc::clone(&client), response, info, passthru);
+        Self::new(Arc::new(Mutex::new(state)), client, content, offset)
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }

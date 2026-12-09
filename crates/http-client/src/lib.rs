@@ -27,6 +27,8 @@ pub mod mock_http_client;
 pub mod native_http_client;
 pub mod no_private_network_http_client;
 pub mod response;
+pub mod retry;
+pub mod retryable_http_client;
 pub mod scoping_http_client;
 
 pub use contracts::{
@@ -41,4 +43,5 @@ pub use mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory, Returne
 pub use native_http_client::NativeHttpClient;
 pub use no_private_network_http_client::NoPrivateNetworkHttpClient;
 pub use response::{JsonMockResponse, MockBody, MockResponse, NativeResponse};
+pub use retryable_http_client::RetryableHttpClient;
 pub use scoping_http_client::ScopingHttpClient;

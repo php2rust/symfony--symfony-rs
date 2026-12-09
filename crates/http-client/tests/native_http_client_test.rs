@@ -559,6 +559,18 @@ fn testNoPrivateNetworkStream() {
 }
 
 #[test]
+fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode() {
+    let _guard = set_up();
+    own::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode::<Native>();
+}
+
+#[test]
+fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode() {
+    let _guard = set_up();
+    own::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode::<Native>();
+}
+
+#[test]
 fn testNoRedirectWithInvalidLocation() {
     let _guard = set_up();
     own::testNoRedirectWithInvalidLocation::<Native>();
