@@ -21,3 +21,4 @@ mod mock_response_test;
 mod native_http_client_test;
 mod native_wrapper_test;
 mod php;
+mod scoping_http_client_test;
