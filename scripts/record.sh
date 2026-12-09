@@ -19,6 +19,7 @@
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
 #   scripts/record.sh http-client-user-stream crates/http-client/tests/data/user_stream.json (PHP's stream functions on a user stream wrapper)
 #   scripts/record.sh property-info-fixtures crates/property-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
+#   scripts/record.sh type-info-fixtures crates/type-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh validator-fixtures crates/validator/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
@@ -304,6 +305,16 @@ property_info_fixtures() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "property-info fixture reflection written to $out"
+}
+
+type_info_fixtures() {
+    local out=crates/type-info/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/type_info_fixtures.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "type-info fixture reflection written to $out"
 }
 
 validator_fixtures() {
@@ -1296,6 +1307,7 @@ case "${1:-}" in
     http-client-native-wrapper) http_client_native_wrapper ;;
     http-client-user-stream) http_client_user_stream ;;
     property-info-fixtures) property_info_fixtures ;;
+    type-info-fixtures) type_info_fixtures ;;
     validator-fixtures) validator_fixtures ;;
     var-exporter) var_exporter ;;
     asset-mapper) asset_mapper ;;

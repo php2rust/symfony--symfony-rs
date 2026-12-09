@@ -51,7 +51,7 @@ impl TypeResolverInterface for ReflectionReturnTypeResolver {
         let type_context = if type_context.is_some() {
             type_context
         } else {
-            created = self.type_context_factory.create_from_reflection(subject);
+            created = self.type_context_factory.create_from_reflection(subject)?;
             created.as_ref()
         };
         let info = function.info();
