@@ -16,11 +16,17 @@ path = "tests/main.rs"
 [dependencies]
 # Values under validation, objects and their reflection.
 php-value = { workspace = true }
+# The declared classes: class_exists(), parents, interfaces, members.
+symfony-type-info = { path = "../type-info" }
 # Message translation and the default translator.
 symfony-translation-contracts = { path = "../translation-contracts" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }
+# Decodes the recorded property defaults.
+php-value = { workspace = true, features = ["vectors"] }
+# Reads the recorded fixture reflection (tests/data/fixtures.json).
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

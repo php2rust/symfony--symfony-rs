@@ -25,7 +25,7 @@ Constraints/Callback.php	Callback	16	pending
 Constraints/CallbackValidator.php	CallbackValidator	36	pending	
 Constraints/CardScheme.php	CardScheme	36	pending	
 Constraints/CardSchemeValidator.php	CardSchemeValidator	81	pending	
-Constraints/Cascade.php	Cascade	16	pending	
+Constraints/Cascade.php	Cascade	16	ported	crates/validator/src/constraints/cascade.rs
 Constraints/Charset.php	Charset	22	pending	
 Constraints/CharsetValidator.php	CharsetValidator	27	pending	
 Constraints/Choice.php	Choice	58	pending	
@@ -49,12 +49,12 @@ Constraints/Date.php	Date	22	pending
 Constraints/DateTime.php	DateTime	22	pending	
 Constraints/DateTimeValidator.php	DateTimeValidator	54	pending	
 Constraints/DateValidator.php	DateValidator	43	pending	
-Constraints/DisableAutoMapping.php	DisableAutoMapping	18	pending	
+Constraints/DisableAutoMapping.php	DisableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/DivisibleBy.php	DivisibleBy	10	pending	
 Constraints/DivisibleByValidator.php	DivisibleByValidator	33	pending	
 Constraints/Email.php	Email	49	pending	
 Constraints/EmailValidator.php	EmailValidator	74	pending	
-Constraints/EnableAutoMapping.php	EnableAutoMapping	18	pending	
+Constraints/EnableAutoMapping.php	EnableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/EqualTo.php	EqualTo	10	pending	
 Constraints/EqualToValidator.php	EqualToValidator	12	pending	
 Constraints/Existence.php	Existence	15	pending	
@@ -139,7 +139,7 @@ Constraints/Time.php	Time	29	pending
 Constraints/TimeValidator.php	TimeValidator	40	pending	
 Constraints/Timezone.php	Timezone	45	pending	
 Constraints/TimezoneValidator.php	TimezoneValidator	83	pending	
-Constraints/Traverse.php	Traverse	16	pending	
+Constraints/Traverse.php	Traverse	16	ported	crates/validator/src/constraints/traverse.rs
 Constraints/Type.php	Type	22	pending	
 Constraints/TypeValidator.php	TypeValidator	74	pending	
 Constraints/Ulid.php	Ulid	42	pending	
@@ -194,32 +194,32 @@ Exception/ValidationFailedException.php	ValidationFailedException	19	ported	crat
 Exception/ValidatorException.php	ValidatorException	4	ported	crates/validator/src/exception.rs
 GroupProviderInterface.php	GroupProviderInterface	6	pending	
 GroupSequenceProviderInterface.php	GroupSequenceProviderInterface	6	pending	
-Mapping/AutoMappingStrategy.php	AutoMappingStrategy	10	pending	
+Mapping/AutoMappingStrategy.php	AutoMappingStrategy	10	ported	crates/validator/src/mapping/generic_metadata.rs
 Mapping/CascadingStrategy.php	CascadingStrategy	9	ported	crates/validator/src/mapping/mod.rs
-Mapping/ClassMetadata.php	ClassMetadata	295	pending	
-Mapping/ClassMetadataInterface.php	ClassMetadataInterface	14	pending	
-Mapping/Factory/BlackHoleMetadataFactory.php	BlackHoleMetadataFactory	14	pending	
-Mapping/Factory/LazyLoadingMetadataFactory.php	LazyLoadingMetadataFactory	112	pending	
-Mapping/Factory/MetadataFactoryInterface.php	MetadataFactoryInterface	8	ported	crates/validator/src/mapping/factory.rs
-Mapping/GenericMetadata.php	GenericMetadata	90	pending	
-Mapping/GetterMetadata.php	GetterMetadata	33	pending	
+Mapping/ClassMetadata.php	ClassMetadata	295	ported	crates/validator/src/mapping/class_metadata.rs
+Mapping/ClassMetadataInterface.php	ClassMetadataInterface	14	ported	crates/validator/src/mapping/class_metadata.rs
+Mapping/Factory/BlackHoleMetadataFactory.php	BlackHoleMetadataFactory	14	ported	crates/validator/src/mapping/factory/black_hole_metadata_factory.rs
+Mapping/Factory/LazyLoadingMetadataFactory.php	LazyLoadingMetadataFactory	112	ported	crates/validator/src/mapping/factory/lazy_loading_metadata_factory.rs
+Mapping/Factory/MetadataFactoryInterface.php	MetadataFactoryInterface	8	ported	crates/validator/src/mapping/factory/mod.rs
+Mapping/GenericMetadata.php	GenericMetadata	90	ported	crates/validator/src/mapping/generic_metadata.rs
+Mapping/GetterMetadata.php	GetterMetadata	33	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/Loader/AbstractLoader.php	AbstractLoader	33	pending	
 Mapping/Loader/AttributeLoader.php	AttributeLoader	91	pending	
 Mapping/Loader/AutoMappingTrait.php	AutoMappingTrait	13	pending	
 Mapping/Loader/FileLoader.php	FileLoader	18	pending	
 Mapping/Loader/FilesLoader.php	FilesLoader	17	pending	
-Mapping/Loader/LoaderChain.php	LoaderChain	27	pending	
-Mapping/Loader/LoaderInterface.php	LoaderInterface	6	pending	
+Mapping/Loader/LoaderChain.php	LoaderChain	27	ported	crates/validator/src/mapping/loader/loader_chain.rs
+Mapping/Loader/LoaderInterface.php	LoaderInterface	6	ported	crates/validator/src/mapping/loader/mod.rs
 Mapping/Loader/PropertyInfoLoader.php	PropertyInfoLoader	150	pending	
-Mapping/Loader/StaticMethodLoader.php	StaticMethodLoader	29	pending	
+Mapping/Loader/StaticMethodLoader.php	StaticMethodLoader	29	ported	crates/validator/src/mapping/loader/static_method_loader.rs
 Mapping/Loader/XmlFileLoader.php	XmlFileLoader	147	pending	
 Mapping/Loader/XmlFilesLoader.php	XmlFilesLoader	8	pending	
 Mapping/Loader/YamlFileLoader.php	YamlFileLoader	117	pending	
 Mapping/Loader/YamlFilesLoader.php	YamlFilesLoader	8	pending	
-Mapping/MemberMetadata.php	MemberMetadata	75	pending	
+Mapping/MemberMetadata.php	MemberMetadata	75	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/MetadataInterface.php	MetadataInterface	9	ported	crates/validator/src/mapping/mod.rs
-Mapping/PropertyMetadata.php	PropertyMetadata	38	pending	
-Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	pending	
+Mapping/PropertyMetadata.php	PropertyMetadata	38	ported	crates/validator/src/mapping/member_metadata.rs
+Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/TraversalStrategy.php	TraversalStrategy	10	ported	crates/validator/src/mapping/mod.rs
 ObjectInitializerInterface.php	ObjectInitializerInterface	5	pending	
 Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	pending	

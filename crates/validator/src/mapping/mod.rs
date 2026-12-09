@@ -5,7 +5,11 @@
 //!
 //! Upstream: symfony/validator Mapping/MetadataInterface.php Mapping/CascadingStrategy.php Mapping/TraversalStrategy.php
 
+pub mod class_metadata;
 pub mod factory;
+pub mod generic_metadata;
+pub mod loader;
+pub mod member_metadata;
 
 use std::any::Any;
 use std::fmt;

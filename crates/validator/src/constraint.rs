@@ -179,6 +179,10 @@ pub trait Constraint: PhpObject {
 
     /// `==` with another constraint: same class and same properties.
     fn constraint_eq(&self, other: &dyn Constraint) -> bool;
+
+    /// `clone $constraint`: a new object with the same properties (nested
+    /// constraints stay shared, as PHP's shallow clone keeps them).
+    fn clone_constraint(&self) -> ConstraintRef;
 }
 
 impl dyn Constraint {
@@ -269,6 +273,10 @@ macro_rules! constraint {
 
             fn constraint_eq(&self, other: &dyn $crate::constraint::Constraint) -> bool {
                 other.downcast_ref::<Self>().is_some_and(|other| self == other)
+            }
+
+            fn clone_constraint(&self) -> $crate::constraint::ConstraintRef {
+                ::std::sync::Arc::new(::std::clone::Clone::clone(self))
             }
 
             $($items)*

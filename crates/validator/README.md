@@ -1,10 +1,10 @@
 # Symfony Validator
 
 Private workspace crate: a port of `symfony/validator` v8.1.9 (`020b0f92`),
-as installed by symfony/demo. This first step holds the core: constraints,
-violations, the execution context, the violation builder, the validator
-interfaces and the test case that constraint tests use, with the simplest
-constraints. MIT; Symfony source and tests copyright Fabien Potencier.
+as installed by symfony/demo. It holds the core (constraints, violations,
+the execution context, the violation builder, the validator interfaces
+and the test case that constraint tests use), the simplest constraints,
+and the class metadata with its factory and loaders. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
@@ -30,6 +30,9 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `ConstraintValidatorFactory`: validators by `validatedBy()`, cached | `ConstraintValidatorFactory.php` | used by the test case |
 | `ConstraintValidatorTestCase`, `ConstraintViolationAssertion`, `AssertingContextualValidator` | `Test/ConstraintValidatorTestCase.php` | used by the tests below |
 | `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid` | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (9), IsTrueValidatorTest (3), IsFalseValidatorTest (3) |
+| `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
+| `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
+| `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
 
@@ -42,5 +45,17 @@ Known differences:
   `initialize()` is gone (deprecated upstream).
 - The test case does not set the default locale and time zone yet; no
   ported test depends on them.
-- Not yet ported: metadata and its loaders, the recursive validator, the
-  builder, and the other constraints (see the parity manifest).
+- Classes are looked up in the class table of symfony-type-info, where
+  the program declares them (PHP's reflection). The tests declare the
+  fixtures as PHP reflects them (`scripts/record.sh validator-fixtures`).
+- `StaticMethodLoader` calls a body that the program registered for the
+  static method; a method without one is abstract.
+- `getPropertyValue()` cannot tell an `unset()` typed property from one
+  never initialized, so a `__get()` fallback is not called for it
+  (`testGetPropertyValueFromUninitializedPropertyShouldNotReturnNullIfMagicGetIsPresent`
+  is pending).
+- The factory shares each class's metadata (`SharedClassMetadata`), as PHP
+  shares the object.
+- Not yet ported: the metadata cache and serialization, the attribute,
+  YAML and XML loaders, the recursive validator, the builder, and the
+  other constraints (see the parity manifest).

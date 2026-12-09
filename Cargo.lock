@@ -2270,7 +2270,9 @@ version = "0.1.0"
 dependencies = [
  "php2rust-test-support",
  "php2rust-value",
+ "serde_json",
  "symfony-translation-contracts",
+ "symfony-type-info",
 ]
 
 [[package]]
