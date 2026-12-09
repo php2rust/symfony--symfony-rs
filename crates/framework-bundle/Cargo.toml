@@ -23,6 +23,7 @@ symfony-finder = { path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing", features = ["dependency-injection"] }
+symfony-dotenv = { path = "../dotenv" }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }
