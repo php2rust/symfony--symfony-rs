@@ -34,6 +34,8 @@ pub enum Class {
     PhpError,
     /// An exception of symfony/filesystem.
     Filesystem(symfony_filesystem::Class),
+    /// An exception of symfony/asset (the renderer's asset packages).
+    Asset(symfony_asset::Class),
     /// Not a PHP class: input this port refuses rather than approximates
     /// (PHP code in `importmap.php` beyond data).
     Unsupported,
@@ -54,6 +56,7 @@ impl Class {
             Self::Json => "JsonException",
             Self::PhpError => "Error",
             Self::Filesystem(class) => class.name(),
+            Self::Asset(class) => class.name(),
             Self::Unsupported => "(unsupported by the port)",
         }
     }
@@ -62,6 +65,7 @@ impl Class {
     pub fn is_runtime(self) -> bool {
         match self {
             Self::Runtime | Self::CircularAssets | Self::PhpRuntime => true,
+            Self::Asset(class) => class.is_runtime(),
             Self::Filesystem(class) => !matches!(
                 class,
                 symfony_filesystem::Class::InvalidArgument | symfony_filesystem::Class::Unsupported
@@ -169,5 +173,12 @@ impl std::error::Error for Error {
         self.previous
             .as_deref()
             .map(|e| e as &(dyn std::error::Error + 'static))
+    }
+}
+
+impl From<symfony_asset::Error> for Error {
+    /// An exception of the asset packages, passed through.
+    fn from(error: symfony_asset::Error) -> Self {
+        Self::new(Class::Asset(error.class()), error.get_message().to_vec())
     }
 }

@@ -46,7 +46,7 @@ ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	ported	crates/asset-mapp
 ImportMap/ImportMapManager.php	ImportMapManager	128	pending	
 ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	pending	
 ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	pending	
-ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	pending	
+ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	ported	crates/asset-mapper/src/import_map/import_map_renderer.rs
 ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
 ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	pending	
 ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	pending	

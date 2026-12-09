@@ -17,6 +17,7 @@ mod import_map_config_reader_test;
 mod import_map_entries_test;
 mod import_map_entry_test;
 mod import_map_generator_test;
+mod import_map_renderer_test;
 mod java_script_import_path_compiler_test;
 mod java_script_import_test;
 mod javascript_sequence_parser_test;
