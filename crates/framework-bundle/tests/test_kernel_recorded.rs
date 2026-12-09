@@ -95,7 +95,7 @@ impl RecordedTestKernel {
 }
 
 impl KernelSubclass for RecordedTestKernel {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "RecordedTestKernel"
     }
 
