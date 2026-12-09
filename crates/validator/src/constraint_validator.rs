@@ -8,6 +8,8 @@
 //!
 //! Upstream: symfony/validator ConstraintValidator.php ConstraintValidatorInterface.php
 
+use std::ops;
+
 use php_date::DateTimeImmutable;
 use php_date::object::date_of;
 use php_value::numeric::float_to_string;
@@ -45,6 +47,15 @@ impl Format {
 
     const fn has(self, flag: Self) -> bool {
         self.0 & flag.0 != 0
+    }
+}
+
+impl ops::BitOr for Format {
+    type Output = Self;
+
+    /// `self::OBJECT_TO_STRING | self::PRETTY_DATE`.
+    fn bitor(self, flag: Self) -> Self {
+        Self(self.0 | flag.0)
     }
 }
 

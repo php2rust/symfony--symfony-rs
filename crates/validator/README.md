@@ -33,6 +33,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `Composite` (nested constraints checked, groups merged or checked, implicit groups forwarded), `All`, `Collection` (fields as `Required` or `Optional`; arrays and `\Traversable&\ArrayAccess` objects), `Required`, `Optional` | `Constraints/Composite.php`, `All*.php`, `Collection*.php`, `Existence.php`, `Required.php`, `Optional.php` | CompositeTest (15), AllTest (4), CollectionTest (10 of 12) |
 | `Length` (bytes, code points, graphemes; charset check; normalizer) | `Constraints/Length.php`, `LengthValidator.php` | LengthTest (6 of 7), LengthValidatorTest (20) |
 | `Range` (numbers and dates; `min`/`max` or property paths read with symfony-property-access, an uninitialized property as no limit; string limits converted to the value's date class, relative to a `ClockInterface` when one is given); `formatValue()`'s `PRETTY_DATE` | `Constraints/Range.php`, `RangeValidator.php`, `ConstraintValidator.php` | RangeTest (6 of 7), RangeValidatorTest (28 of 48) |
+| `AbstractComparison` and its validator (a `value` or a `propertyPath` read with symfony-property-access; string values converted to the value's date class, relative to a `ClockInterface` when one is given): `LessThan`, `LessThanOrEqual`, `GreaterThan`, `GreaterThanOrEqual`, `EqualTo`, `NotEqualTo`, `IdenticalTo`, `NotIdenticalTo` (PHP's `<`, `<=`, `==`, `===` on php-value), `Positive`, `PositiveOrZero`, `Negative`, `NegativeOrZero` (validated by their parent's validator), `DivisibleBy` | `Constraints/AbstractComparison*.php`, `ZeroComparisonConstraintTrait.php`, `LessThan*.php`, `GreaterThan*.php`, `EqualTo*.php`, `NotEqualTo*.php`, `IdenticalTo*.php`, `NotIdenticalTo*.php`, `Positive*.php`, `Negative*.php`, `DivisibleBy*.php` | LessThanValidatorTest (11), LessThanOrEqualValidatorTest (12), GreaterThanValidatorTest (13 of 15), GreaterThanOrEqualValidatorTest (9 of 11), EqualToValidatorTest (11), NotEqualToValidatorTest (11), IdenticalToValidatorTest (11), NotIdenticalToValidatorTest (11), NotIdenticalToTest (1 of 2), DivisibleByValidatorTest (10) |
 | `AllValidator` and `CollectionValidator` on arrays, `\ArrayObject` and an `\ArrayAccess` class (`offsetExists()` called as a method) | `Constraints/AllValidator.php`, `CollectionValidator.php` | AllValidatorTest (4), CollectionValidatorArrayTest (20), CollectionValidatorArrayObjectTest (18 of 20), CollectionValidatorCustomArrayObjectTest (20) |
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
@@ -80,6 +81,12 @@ Known differences:
   not read is an error, never "not a date". The 20 RangeValidatorTest
   cases with `March 10, 2014` limits wait for the compatibility-tools pin
   to move (php-date reads such dates since compatibility-tools 5709edf).
+- `testValidComparisonToValue` and `testInvalidComparisonToValue` of
+  GreaterThanValidatorTest and GreaterThanOrEqualValidatorTest use
+  `2005/01/01` dates, which php-date reads since compatibility-tools
+  5709edf; they wait for the pin to move, as the Range cases do.
+- `DivisibleBy` compares `sprintf('%.12e')` forms only with each other,
+  so they are Rust's `{:.12e}`; `round()` is `f64::round`.
 - Two CollectionValidatorArrayObjectTest cases (a `null` entry) wait for
   php-value's `ArrayObject::offsetExists()` to count a null entry
   (compatibility-tools PR 38).

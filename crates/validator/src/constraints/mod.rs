@@ -4,13 +4,16 @@
 //!
 //! Upstream: none
 
+pub mod abstract_comparison;
 pub mod all;
 pub mod auto_mapping;
 pub mod blank;
 pub mod callback;
 pub mod cascade;
 pub mod collection;
+pub mod comparisons;
 pub mod composite;
+pub mod divisible_by;
 pub mod existence;
 pub mod group_sequence;
 pub mod is_false;
@@ -26,10 +29,13 @@ pub mod valid;
 use std::sync::Arc;
 
 use php_value::Value;
+use symfony_property_access::exception::Class as AccessClass;
+use symfony_property_access::{PropertyAccess, PropertyAccessorInterface};
 
 use crate::constraint::Constraint;
 use crate::constraint_validator_factory::ConstraintValidatorRef;
-use crate::exception::Error;
+use crate::context::execution_context::ExecutionContext;
+use crate::exception::{Class, Error};
 
 /// The namespace of the built-in constraints.
 pub const NAMESPACE: &str = "Symfony\\Component\\Validator\\Constraints\\";
@@ -43,11 +49,22 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
+        "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
+        "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
+        "GreaterThanOrEqualValidator" => {
+            Arc::new(comparisons::GreaterThanOrEqualValidator::default())
+        }
+        "GreaterThanValidator" => Arc::new(comparisons::GreaterThanValidator::default()),
+        "IdenticalToValidator" => Arc::new(comparisons::IdenticalToValidator::default()),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),
         "LengthValidator" => Arc::new(length::LengthValidator),
+        "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
+        "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
+        "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
+        "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "ValidValidator" => Arc::new(valid::ValidValidator),
@@ -71,6 +88,37 @@ pub fn iterate(value: &Value) -> Result<Option<Vec<(Value, Value)>>, Error> {
             None => Ok(Some(Vec::new())),
         },
         _ => Ok(None),
+    }
+}
+
+/// `$this->getPropertyAccessor()->getValue($object, $propertyPath)` on
+/// the validated object, as Range and the comparison constraints read
+/// their limit: `None` when there is no object, `null` for an
+/// uninitialized property, and a `ConstraintDefinitionException` naming
+/// `constraint` for a path that does not exist.
+pub(crate) fn property_path_value(
+    context: &ExecutionContext,
+    property_path: &str,
+    constraint: &str,
+) -> Result<Option<Value>, Error> {
+    let Some(object) = context.get_object() else {
+        return Ok(None);
+    };
+    let accessor = PropertyAccess::create_property_accessor();
+    match accessor.get_value(&Value::Object(object.clone()), property_path.into()) {
+        Ok(value) => Ok(Some(value)),
+        Err(error) => match error.class {
+            AccessClass::NoSuchProperty => Err(Error::new(
+                Class::ConstraintDefinition,
+                format!(
+                    "Invalid property path \"{property_path}\" provided to \"{constraint}\" constraint: {}",
+                    error.message
+                ),
+            )),
+            AccessClass::UninitializedProperty => Ok(Some(Value::Null)),
+            AccessClass::Php(thrown) => Err(Error::php(thrown)),
+            _ => Err(Error::new(Class::Runtime, error.message)),
+        },
     }
 }
 

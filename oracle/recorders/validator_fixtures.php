@@ -50,6 +50,7 @@ foreach ($paths as $path) {
 // declaration is taken from the file's tokens and declared on its own, as
 // the test case's parent (PHPUnit) is not installed here.
 $testFileClasses = [
+    'Constraints/AbstractComparisonValidatorTestCase.php' => ['ComparisonTest_Class'],
     'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
 ];
 $declaredIn = [];

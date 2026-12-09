@@ -11,12 +11,10 @@ use php_date::{DateError, DateTimeImmutable};
 use php_value::numeric::is_numeric;
 use php_value::{PhpArray, Thrown, Value, ops};
 use symfony_clock::{DatePoint, SharedClock};
-use symfony_property_access::exception::Class as AccessClass;
-use symfony_property_access::{PropertyAccess, PropertyAccessorInterface};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
-use crate::constraints::{ClassName, Common, expect_constraint};
+use crate::constraints::{ClassName, Common, expect_constraint, property_path_value};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::{Class, Error};
 use crate::violation::constraint_violation_builder::ConstraintViolationBuilder;
@@ -202,7 +200,7 @@ pub(crate) fn is_date_time(value: &Value) -> bool {
 }
 
 /// A date text php-date does not read: an error, never an answer.
-fn unsupported(error: &DateError) -> Option<Error> {
+pub(crate) fn unsupported(error: &DateError) -> Option<Error> {
     matches!(error, DateError::Unsupported(_)).then(|| Error::php(thrown(error)))
 }
 
@@ -248,26 +246,8 @@ impl RangeValidator {
         let Some(property_path) = property_path else {
             return Ok(default.clone());
         };
-        let Some(object) = context.get_object() else {
-            return Ok(default.clone());
-        };
-        let accessor = PropertyAccess::create_property_accessor();
-        match accessor.get_value(&Value::Object(object.clone()), property_path.into()) {
-            Ok(value) => Ok(value),
-            Err(error) => match error.class {
-                AccessClass::NoSuchProperty => Err(Error::new(
-                    Class::ConstraintDefinition,
-                    format!(
-                        "Invalid property path \"{property_path}\" provided to \"{}\" constraint: {}",
-                        Range::CLASS,
-                        error.message
-                    ),
-                )),
-                AccessClass::UninitializedProperty => Ok(Value::Null),
-                AccessClass::Php(thrown) => Err(Error::php(thrown)),
-                _ => Err(Error::new(Class::Runtime, error.message)),
-            },
-        }
+        Ok(property_path_value(context, property_path, Range::CLASS)?
+            .unwrap_or_else(|| default.clone()))
     }
 
     /// `$min`/`$max` given as a string, converted to the class of the
@@ -277,31 +257,49 @@ impl RangeValidator {
             return Ok(limit);
         };
         let text = text.to_string_lossy();
-        let date = match &self.clock {
-            Some(clock) => {
-                DatePoint::new(&text, None, Some(&clock.now())).map(DatePoint::into_inner)
-            }
-            None => DateTimeImmutable::new(&text, None),
-        };
-        let date = match date {
-            Ok(date) => date,
-            Err(error) => return Err(unsupported(&error).unwrap_or_else(|| Error::new(
-                Class::ConstraintDefinition,
-                format!(
-                    "The {which} value \"{text}\" could not be converted to a \"{}\" instance in the \"{}\" constraint.",
-                    value.debug_type(),
-                    Range::CLASS
-                ),
-            ))),
-        };
-        let is_mutable =
-            matches!(value, Value::Object(object) if object.downcast_ref::<DateTime>().is_some());
-        Ok(if is_mutable {
-            DateTime::object(date)
-        } else {
-            Value::new_object(date)
+        convert_date(&text, value, self.clock.as_ref()).map_err(|error| {
+            unsupported(&error).unwrap_or_else(|| {
+                Error::new(
+                    Class::ConstraintDefinition,
+                    format!(
+                        "The {which} value \"{text}\" could not be converted to a \"{}\" instance in the \"{}\" constraint.",
+                        value.debug_type(),
+                        Range::CLASS
+                    ),
+                )
+            })
         })
     }
+}
+
+/// `$value::createFromInterface(new DatePoint($text, null, $clock->now()))`
+/// with a clock, else `new $value($text)`: `text` read as a date of the
+/// class of the date `value`.
+pub(crate) fn convert_date(
+    text: &str,
+    value: &Value,
+    clock: Option<&SharedClock>,
+) -> Result<Value, DateError> {
+    let date = match clock {
+        Some(clock) => DatePoint::new(text, None, Some(&clock.now())).map(DatePoint::into_inner)?,
+        None => DateTimeImmutable::new(text, None)?,
+    };
+    let is_mutable =
+        matches!(value, Value::Object(object) if object.downcast_ref::<DateTime>().is_some());
+    Ok(if is_mutable {
+        DateTime::object(date)
+    } else {
+        Value::new_object(date)
+    })
+}
+
+/// The error for a date object that is not php-date's.
+pub(crate) fn foreign_date(constraint: &str) -> Error {
+    Error::php(Thrown::new(
+        "Unsupported",
+        format!("{constraint}: a date object that is not php-date's is not supported by this port"),
+        0,
+    ))
 }
 
 impl ConstraintValidatorInterface for RangeValidator {
@@ -349,11 +347,7 @@ impl ConstraintValidatorInterface for RangeValidator {
         // https://php.net/datetime.formats
         if is_date_time(value) {
             if date_of(value).is_none() {
-                return Err(Error::php(Thrown::new(
-                    "Unsupported",
-                    "Range: a date object that is not php-date's is not supported by this port",
-                    0,
-                )));
+                return Err(foreign_date("Range"));
             }
             min = self.to_date(min, value, "min")?;
             max = self.to_date(max, value, "max")?;

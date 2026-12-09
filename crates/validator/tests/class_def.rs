@@ -6,6 +6,7 @@
 //!
 //! Upstream: none
 
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Once};
@@ -14,7 +15,7 @@ use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, vectors};
+use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors};
 use serde_json::Value as Json;
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, ClassKind};
@@ -354,6 +355,26 @@ impl PhpObject for Fixture {
         }
         let body = self.def.get_hooks.get(name)?;
         Some(body(&This(self), &[]))
+    }
+
+    /// `(string) $object` of a class with a `__toString()` body.
+    fn to_php_string(&self) -> Option<PhpString> {
+        match self.run("__toString", &[])? {
+            Ok(Value::String(text)) => Some(text),
+            _ => None,
+        }
+    }
+
+    /// `$a <=> $b` of two objects of one class: PHP compares all their
+    /// properties, the non-public ones too.
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
+        let store = other.property_store()?;
+        (other.class() == self.class()).then(|| {
+            ops::compare(
+                &Value::Array(self.store.to_array()),
+                &Value::Array(store.to_array()),
+            )
+        })
     }
 }
 

@@ -18,6 +18,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use php_value::{PhpArray, PhpObject, Value};
 
+use crate::constraints::abstract_comparison::ComparisonRef;
 use crate::exception::{Class, Error};
 
 /// A shared constraint.
@@ -175,6 +176,12 @@ pub trait Constraint: PhpObject {
     /// Whether this is a `Composite` (its validation is cached per group).
     fn is_composite(&self) -> bool {
         false
+    }
+
+    /// The `AbstractComparison` properties of a comparison constraint
+    /// (`$constraint instanceof AbstractComparison`), none for others.
+    fn abstract_comparison(&self) -> Option<ComparisonRef<'_>> {
+        None
     }
 
     /// `==` with another constraint: same class and same properties.

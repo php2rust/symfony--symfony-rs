@@ -1,5 +1,68 @@
 [
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/AbstractComparisonValidatorTestCase.php",
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__toString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
         "kind": "class",
         "abstract": false,
