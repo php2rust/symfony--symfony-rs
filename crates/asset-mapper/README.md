@@ -31,6 +31,7 @@ let _ = repository;
 | `PublicAssetsPathResolver`, `LocalPublicAssetsFilesystem` (`write()`, `copy()`) | `Path/*.php` | PublicAssetsPathResolverTest (1), LocalPublicAssetsFilesystemTest (2 of 3) |
 | `CompiledAssetMapperConfigReader` (JSON files in the compiled directory) | `CompiledAssetMapperConfigReader.php` | CompiledAssetMapperConfigReaderTest (4) |
 | `importmap.php`: entries read (local, remote, type, entrypoint, upstream's messages for invalid keys, types and option pairs) and written (the header comment, `VarExporter::export()`); path conversions; `ImportMapEntry`, `ImportMapEntries`, `ImportMapType`; `RemotePackageStorage` (download paths, `save()`, extra files) | `ImportMap/ImportMapConfigReader.php`, `ImportMap/ImportMapEntry.php`, `ImportMap/ImportMapEntries.php`, `ImportMap/ImportMapType.php`, `ImportMap/RemotePackageStorage.php` | ImportMapConfigReaderTest (6 of 7), ImportMapEntryTest (4), ImportMapEntriesTest (4), RemotePackageStorageTest (7) |
+| The importmap data: entrypoint names, the raw data (`path` and `type` of each root entry and of the entries its JavaScript adds implicitly, upstream's messages for missing assets), the eager imports of an entrypoint (breadth first, deduplicated), the rendered entrypoints and their eager imports first with `preload`; the compiled `importmap.json` and `entrypoint.<name>.json` when present | `ImportMap/ImportMapGenerator.php` | ImportMapGeneratorTest (8) |
 
 The tests' data providers are recorded from PHP
 (`scripts/record.sh asset-mapper`).
@@ -49,6 +50,6 @@ The tests' data providers are recorded from PHP
 - The asset mapper that compilers receive is made by a factory closure
   (upstream's `Closure $assetMapperFactory`), once.
 - The pcre backtrack limit is php-pcre's fixed 1,000,000 (no `ini_set()`).
-- Not ported yet: `CachedMappedAssetFactory`, the importmap generator,
+- Not ported yet: `CachedMappedAssetFactory`, the importmap
   renderer and manager, the dev-server subscriber, compressors, commands,
   the remote package downloader, resolver and audit.
