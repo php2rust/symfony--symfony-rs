@@ -18,6 +18,7 @@ pub mod comparisons;
 pub mod composite;
 pub mod count;
 pub mod css_color;
+pub mod date;
 pub mod divisible_by;
 pub mod email;
 pub mod existence;
@@ -31,6 +32,7 @@ pub mod is_true;
 pub mod isbn;
 pub mod isin;
 pub mod issn;
+pub mod json;
 pub mod length;
 pub mod luhn;
 pub mod mac_address;
@@ -38,12 +40,15 @@ pub mod not_blank;
 pub mod not_null;
 pub mod range;
 pub mod regex;
+pub mod time;
 pub mod traverse;
 pub mod type_constraint;
 pub mod ulid;
+pub mod unique;
 pub mod url;
 pub mod uuid;
 pub mod valid;
+pub mod week;
 
 use std::sync::Arc;
 
@@ -73,6 +78,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
         "CountValidator" => Arc::new(count::CountValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),
+        "DateValidator" => Arc::new(date::DateValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
         "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
@@ -90,6 +96,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "IsbnValidator" => Arc::new(isbn::IsbnValidator),
         "IsinValidator" => Arc::new(isin::IsinValidator),
         "IssnValidator" => Arc::new(issn::IssnValidator),
+        "JsonValidator" => Arc::new(json::JsonValidator),
         "LengthValidator" => Arc::new(length::LengthValidator),
         "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
         "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
@@ -101,11 +108,14 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "RegexValidator" => Arc::new(regex::RegexValidator),
+        "TimeValidator" => Arc::new(time::TimeValidator),
         "TypeValidator" => Arc::new(type_constraint::TypeValidator),
         "UlidValidator" => Arc::new(ulid::UlidValidator),
+        "UniqueValidator" => Arc::new(unique::UniqueValidator),
         "UrlValidator" => Arc::new(url::UrlValidator),
         "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
+        "WeekValidator" => Arc::new(week::WeekValidator),
         _ => return None,
     };
     Some(validator)
