@@ -34,6 +34,57 @@ pub enum ClassKind {
 pub struct ClassEntry {
     pub info: ClassInfo,
     pub kind: ClassKind,
+    pub source: ClassSource,
+}
+
+/// What PHP reads from a class's source file and doc comments, which
+/// [`ClassInfo`] does not hold. A converter fills it at build time
+/// (the use statements with
+/// [`crate::type_context_factory::collect_uses`] on the file).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ClassSource {
+    /// `getFileName()`: `None` for a class PHP defines.
+    pub file_name: Option<String>,
+    /// The file's use statements, alias to class name, in file order.
+    pub uses: Vec<(String, String)>,
+    /// `getTraits()`: the traits the class uses itself.
+    pub traits: Vec<String>,
+    /// `getDocComment()` of the class.
+    pub doc_comment: Option<String>,
+    /// `getDocComment()` of methods, by name.
+    pub method_doc_comments: Vec<(String, String)>,
+    /// `getDocComment()` of properties, by name.
+    pub property_doc_comments: Vec<(String, String)>,
+    /// `isPromoted()`: the constructor-promoted properties.
+    pub promoted_properties: Vec<String>,
+    /// `getTentativeReturnType()` of PHP's own methods, by name.
+    pub tentative_return_types: Vec<(String, php_value::reflection::Type)>,
+}
+
+impl ClassSource {
+    /// The doc comment of method `name` (matched without case).
+    pub fn method_doc_comment(&self, name: &str) -> Option<&str> {
+        self.method_doc_comments
+            .iter()
+            .find(|(m, _)| m.eq_ignore_ascii_case(name))
+            .map(|(_, d)| d.as_str())
+    }
+
+    /// The doc comment of property `name`.
+    pub fn property_doc_comment(&self, name: &str) -> Option<&str> {
+        self.property_doc_comments
+            .iter()
+            .find(|(p, _)| p == name)
+            .map(|(_, d)| d.as_str())
+    }
+
+    /// The tentative return type of method `name`.
+    pub fn tentative_return_type(&self, name: &str) -> Option<&php_value::reflection::Type> {
+        self.tentative_return_types
+            .iter()
+            .find(|(m, _)| m.eq_ignore_ascii_case(name))
+            .map(|(_, t)| t)
+    }
 }
 
 #[derive(Default)]
@@ -149,7 +200,11 @@ fn internal_table() -> Table {
         info.interfaces = interfaces.iter().map(|i| (*i).to_owned()).collect();
         table.classes.insert(
             name.to_ascii_lowercase(),
-            Arc::new(ClassEntry { info, kind: *kind }),
+            Arc::new(ClassEntry {
+                info,
+                kind: *kind,
+                source: ClassSource::default(),
+            }),
         );
     }
     table.functions = INTERNAL_FUNCTIONS.iter().map(|f| (*f).to_owned()).collect();
@@ -165,12 +220,18 @@ fn key(name: &str) -> String {
 /// Declares a class, interface, trait or enum (a later declaration of the
 /// same name replaces it).
 pub fn declare(info: ClassInfo, kind: ClassKind) {
+    declare_with_source(info, kind, ClassSource::default());
+}
+
+/// Declares a class, interface, trait or enum with what its source file
+/// says.
+pub fn declare_with_source(info: ClassInfo, kind: ClassKind, source: ClassSource) {
     let name = key(&info.name);
     TABLE
         .write()
         .unwrap_or_else(PoisonError::into_inner)
         .classes
-        .insert(name, Arc::new(ClassEntry { info, kind }));
+        .insert(name, Arc::new(ClassEntry { info, kind, source }));
 }
 
 /// Declares a class.
@@ -237,9 +298,25 @@ pub fn function_exists(name: &str) -> bool {
 }
 
 /// `is_a($class, $parent, allow_string: true)`: false when `class` is
-/// not declared.
+/// not declared. The parents and interfaces of a declared parent or
+/// interface count too.
 pub fn is_a(class: &str, parent: &str) -> bool {
-    get(class).is_some_and(|e| e.info.is_a(parent))
+    get(class).is_some_and(|e| entry_is_a(&e, parent, 0))
+}
+
+fn entry_is_a(entry: &ClassEntry, parent: &str, depth: usize) -> bool {
+    if entry.info.is_a(parent) {
+        return true;
+    }
+    // A cycle is a broken declaration; stop as PHP never gets there.
+    depth < 64
+        && entry
+            .info
+            .parents
+            .iter()
+            .chain(&entry.info.interfaces)
+            .filter_map(|name| get(name))
+            .any(|e| entry_is_a(&e, parent, depth + 1))
 }
 
 /// `is_subclass_of($class, $parent)`: a parent or an interface, not the
@@ -249,8 +326,15 @@ pub fn is_subclass_of(class: &str, parent: &str) -> bool {
         !e.info
             .name
             .eq_ignore_ascii_case(parent.trim_start_matches('\\'))
-            && e.info.is_a(parent)
+            && entry_is_a(&e, parent, 0)
     })
+}
+
+/// Whether `name` is declared (`class_exists()`, `interface_exists()`,
+/// `trait_exists()` or `enum_exists()`: `new \ReflectionClass($name)`
+/// works).
+pub fn exists(name: &str) -> bool {
+    get(name).is_some()
 }
 
 /// `get_parent_class($class)`.

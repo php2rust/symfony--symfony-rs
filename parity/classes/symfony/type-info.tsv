@@ -19,15 +19,15 @@ Type/ObjectType.php	ObjectType	44	ported	crates/type-info/src/ty/object_type.rs
 Type/TemplateType.php	TemplateType	30	ported	crates/type-info/src/ty/template_type.rs
 Type/UnionType.php	UnionType	74	ported	crates/type-info/src/ty/union_type.rs
 Type/WrappingTypeInterface.php	WrappingTypeInterface	7	ported	crates/type-info/src/ty.rs
-TypeContext/TypeContext.php	TypeContext	63	pending	
-TypeContext/TypeContextFactory.php	TypeContextFactory	276	pending	
+TypeContext/TypeContext.php	TypeContext	63	ported	crates/type-info/src/type_context.rs
+TypeContext/TypeContextFactory.php	TypeContextFactory	276	ported	crates/type-info/src/type_context_factory.rs
 TypeFactoryTrait.php	TypeFactoryTrait	255	ported	crates/type-info/src/ty.rs
 TypeIdentifier.php	TypeIdentifier	35	ported	crates/type-info/src/type_identifier.rs
 TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	75	pending	
-TypeResolver/ReflectionParameterTypeResolver.php	ReflectionParameterTypeResolver	28	pending	
-TypeResolver/ReflectionPropertyTypeResolver.php	ReflectionPropertyTypeResolver	26	pending	
-TypeResolver/ReflectionReturnTypeResolver.php	ReflectionReturnTypeResolver	28	pending	
-TypeResolver/ReflectionTypeResolver.php	ReflectionTypeResolver	53	pending	
+TypeResolver/ReflectionParameterTypeResolver.php	ReflectionParameterTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_parameter_type_resolver.rs
+TypeResolver/ReflectionPropertyTypeResolver.php	ReflectionPropertyTypeResolver	26	ported	crates/type-info/src/type_resolver/reflection_property_type_resolver.rs
+TypeResolver/ReflectionReturnTypeResolver.php	ReflectionReturnTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_return_type_resolver.rs
+TypeResolver/ReflectionTypeResolver.php	ReflectionTypeResolver	53	ported	crates/type-info/src/type_resolver/reflection_type_resolver.rs
 TypeResolver/StringTypeResolver.php	StringTypeResolver	347	pending	
-TypeResolver/TypeResolver.php	TypeResolver	68	pending	
-TypeResolver/TypeResolverInterface.php	TypeResolverInterface	8	pending	
+TypeResolver/TypeResolver.php	TypeResolver	68	ported	crates/type-info/src/type_resolver.rs
+TypeResolver/TypeResolverInterface.php	TypeResolverInterface	8	ported	crates/type-info/src/type_resolver.rs

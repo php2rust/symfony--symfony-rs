@@ -11,8 +11,12 @@
 pub mod class_table;
 mod exception;
 mod php;
+pub mod reflection;
 pub mod ty;
+pub mod type_context;
+pub mod type_context_factory;
 mod type_identifier;
+pub mod type_resolver;
 
 pub use exception::{Exception, Unsupported};
 pub use ty::{Identifier, IsList, ShapeItem, Traversal, Type};
