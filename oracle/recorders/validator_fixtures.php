@@ -36,10 +36,98 @@ foreach ($paths as $path) {
     require_once $path;
 }
 
-$prefix = 'Symfony\\Component\\Validator\\Tests\\Fixtures\\';
+// Tests/Constraints/Fixtures: the fixtures of the constraint tests.
+$constraintFixtures = $root.'/validator/Tests/Constraints/Fixtures';
+// WhenTestWithClosure.php puts closures in attributes, which PHP 8.4
+// cannot compile (upstream runs that test on PHP 8.5 only).
+$paths = array_filter(glob($constraintFixtures.'/*.php'), static fn ($p) => 'WhenTestWithClosure.php' !== basename($p));
+sort($paths);
+foreach ($paths as $path) {
+    require_once $path;
+}
+
+// Classes that a test file declares next to its test case: the class
+// declaration is taken from the file's tokens and declared on its own, as
+// the test case's parent (PHPUnit) is not installed here.
+$testFileClasses = [
+    'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
+];
+$declaredIn = [];
+foreach ($testFileClasses as $file => $classes) {
+    $code = file_get_contents($root.'/validator/Tests/'.$file);
+    $tokens = token_get_all($code);
+    $namespace = '';
+    foreach ($tokens as $i => $token) {
+        if (is_array($token) && T_NAMESPACE === $token[0]) {
+            for ($j = $i + 1; ';' !== $tokens[$j]; ++$j) {
+                $namespace .= is_array($tokens[$j]) ? trim($tokens[$j][1]) : '';
+            }
+            break;
+        }
+    }
+    foreach ($classes as $class) {
+        $start = null;
+        foreach ($tokens as $i => $token) {
+            if (is_array($token) && T_CLASS === $token[0] && is_array($tokens[$i + 2]) && $class === $tokens[$i + 2][1]) {
+                $start = $i;
+                // keep "final" in front of "class"
+                for ($k = $i - 1; $k >= 0 && (is_array($tokens[$k]) && in_array($tokens[$k][0], [T_FINAL, T_WHITESPACE], true)); --$k) {
+                    $start = $k;
+                }
+                break;
+            }
+        }
+        if (null === $start) {
+            throw new RuntimeException(sprintf('No class "%s" in "%s".', $class, $file));
+        }
+        $text = '';
+        $depth = 0;
+        for ($i = $start; $i < count($tokens); ++$i) {
+            $piece = is_array($tokens[$i]) ? $tokens[$i][1] : $tokens[$i];
+            $text .= $piece;
+            if ('{' === $piece || (is_array($tokens[$i]) && T_CURLY_OPEN === $tokens[$i][0])) {
+                ++$depth;
+            } elseif ('}' === $piece) {
+                --$depth;
+                if (0 === $depth) {
+                    break;
+                }
+            }
+        }
+        eval('namespace '.$namespace.'; '.$text);
+        $declaredIn[$namespace.'\\'.$class] = $file;
+    }
+}
+
+$prefixes = [
+    'Symfony\\Component\\Validator\\Tests\\Fixtures\\',
+    'Symfony\\Component\\Validator\\Tests\\Constraints\\',
+];
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
-$names = array_values(array_filter($names, static fn ($n) => str_starts_with($n, $prefix)));
+$names = array_values(array_filter($names, static function ($n) use ($prefixes) {
+    foreach ($prefixes as $prefix) {
+        if (str_starts_with($n, $prefix)) {
+            return true;
+        }
+    }
+
+    return false;
+}));
 sort($names);
+
+/** The file of a class: relative to Tests/Fixtures, or to Tests/ for the others. */
+function class_file(ReflectionClass $c, string $fixtures, array $declaredIn): string
+{
+    if (isset($declaredIn[$c->name])) {
+        return $declaredIn[$c->name];
+    }
+    $file = $c->getFileName();
+    if (str_starts_with($file, $fixtures.'/')) {
+        return substr($file, strlen($fixtures) + 1);
+    }
+
+    return substr($file, strlen(dirname($fixtures)) + 1);
+}
 
 function visibility(ReflectionMethod|ReflectionProperty $r): string
 {
@@ -76,7 +164,7 @@ foreach ($names as $name) {
         'name' => $c->name,
         'kind' => $c->isEnum() ? 'enum' : ($c->isInterface() ? 'interface' : ($c->isTrait() ? 'trait' : 'class')),
         'abstract' => $c->isAbstract() && !$c->isInterface(),
-        'file' => substr($c->getFileName(), strlen($fixtures) + 1),
+        'file' => class_file($c, $fixtures, $declaredIn),
         'parent' => $c->getParentClass() ? $c->getParentClass()->name : null,
         'interfaces' => $c->getInterfaceNames(),
         'backing' => $c->isEnum() ? type((new ReflectionEnum($name))->getBackingType()) : null,

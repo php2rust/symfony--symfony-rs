@@ -19,6 +19,7 @@ pub mod is_true;
 pub mod length;
 pub mod not_blank;
 pub mod not_null;
+pub mod range;
 pub mod traverse;
 pub mod valid;
 
@@ -48,6 +49,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LengthValidator" => Arc::new(length::LengthValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
+        "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "ValidValidator" => Arc::new(valid::ValidValidator),
         _ => return None,
     };

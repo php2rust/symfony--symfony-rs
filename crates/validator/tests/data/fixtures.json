@@ -1,5 +1,441 @@
 [
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/BicTypedDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "iban",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildA",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/ChildA.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildA",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "childB",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildA",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildB",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/ChildB.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildB",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "childA",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildB",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\MinMaxTyped",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/MinMaxTyped.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "min",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\MinMaxTyped",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "int",
+                "default": null
+            },
+            {
+                "name": "max",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\MinMaxTyped",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/StringableValue.php",
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__toString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\TypedDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/TypedDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\TypedDummy",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/Fixtures/WhenTestWithAttributes.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getBaz",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "callback",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "bar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "qux",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "quux",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Limit",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/RangeValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Limit",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Limit",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\Limit",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/RangeValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "min",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "max",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getMin",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getMax",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "min",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "max",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
         "kind": "class",
         "abstract": true,
