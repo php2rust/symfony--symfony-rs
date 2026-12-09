@@ -9,6 +9,7 @@ pub mod all;
 pub mod auto_mapping;
 pub mod blank;
 pub mod callback;
+pub mod card_scheme;
 pub mod cascade;
 pub mod choice;
 pub mod collection;
@@ -19,16 +20,25 @@ pub mod divisible_by;
 pub mod email;
 pub mod existence;
 pub mod group_sequence;
+pub mod hostname;
+pub mod iban;
 pub mod is_false;
 pub mod is_null;
 pub mod is_true;
+pub mod isbn;
+pub mod isin;
+pub mod issn;
 pub mod length;
+pub mod luhn;
 pub mod not_blank;
 pub mod not_null;
 pub mod range;
 pub mod regex;
 pub mod traverse;
 pub mod type_constraint;
+pub mod ulid;
+pub mod url;
+pub mod uuid;
 pub mod valid;
 
 use std::sync::Arc;
@@ -53,6 +63,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "AllValidator" => Arc::new(all::AllValidator),
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
+        "CardSchemeValidator" => Arc::new(card_scheme::CardSchemeValidator),
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
         "CountValidator" => Arc::new(count::CountValidator),
@@ -63,13 +74,19 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
             Arc::new(comparisons::GreaterThanOrEqualValidator::default())
         }
         "GreaterThanValidator" => Arc::new(comparisons::GreaterThanValidator::default()),
+        "HostnameValidator" => Arc::new(hostname::HostnameValidator),
+        "IbanValidator" => Arc::new(iban::IbanValidator),
         "IdenticalToValidator" => Arc::new(comparisons::IdenticalToValidator::default()),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),
+        "IsbnValidator" => Arc::new(isbn::IsbnValidator),
+        "IsinValidator" => Arc::new(isin::IsinValidator),
+        "IssnValidator" => Arc::new(issn::IssnValidator),
         "LengthValidator" => Arc::new(length::LengthValidator),
         "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
         "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
+        "LuhnValidator" => Arc::new(luhn::LuhnValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
         "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
@@ -77,6 +94,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "RegexValidator" => Arc::new(regex::RegexValidator),
         "TypeValidator" => Arc::new(type_constraint::TypeValidator),
+        "UlidValidator" => Arc::new(ulid::UlidValidator),
+        "UrlValidator" => Arc::new(url::UrlValidator),
+        "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
         _ => return None,
     };
@@ -129,6 +149,48 @@ pub(crate) fn property_path_value(
             AccessClass::Php(thrown) => Err(Error::php(thrown)),
             _ => Err(Error::new(Class::Runtime, error.message)),
         },
+    }
+}
+
+/// A `string|array` option of names: one name or a list of names
+/// (`Type`'s `$type`, `CardScheme`'s `$schemes`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Names {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl Names {
+    /// `(array) $option`.
+    pub fn as_slice(&self) -> &[String] {
+        match self {
+            Self::One(name) => std::slice::from_ref(name),
+            Self::Many(names) => names,
+        }
+    }
+
+    /// The option as PHP has it.
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::One(name) => Value::from(name.as_str()),
+            Self::Many(names) => Value::Array(
+                (0_i64..)
+                    .zip(names.iter().map(|name| Value::from(name.as_str())))
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl From<&str> for Names {
+    fn from(name: &str) -> Self {
+        Self::One(name.to_owned())
+    }
+}
+
+impl<const N: usize> From<[&str; N]> for Names {
+    fn from(names: [&str; N]) -> Self {
+        Self::Many(names.iter().map(|&name| name.to_owned()).collect())
     }
 }
 
@@ -217,7 +279,10 @@ pub(crate) use message_constraint;
 /// The `normalizer` option: a callable applied to a string value before it
 /// is checked.
 #[derive(Clone)]
-pub struct Normalizer(Arc<NormalizerFn>);
+pub struct Normalizer {
+    function: Arc<NormalizerFn>,
+    name: Option<&'static str>,
+}
 
 /// The function of a [`Normalizer`].
 pub type NormalizerFn = dyn Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync;
@@ -226,21 +291,33 @@ impl Normalizer {
     pub fn new(
         normalizer: impl Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync + 'static,
     ) -> Self {
-        Self(Arc::new(normalizer))
+        Self {
+            function: Arc::new(normalizer),
+            name: None,
+        }
     }
 
     /// The `'trim'` callable.
     pub fn trim() -> Self {
-        Self::new(|s| {
-            Ok(Value::String(php_value::PhpString::from(
-                php_value::string::trim(s.as_bytes()).to_vec(),
-            )))
-        })
+        Self {
+            name: Some("trim"),
+            ..Self::new(|s| {
+                Ok(Value::String(php_value::PhpString::from(
+                    php_value::string::trim(s.as_bytes()).to_vec(),
+                )))
+            })
+        }
+    }
+
+    /// The function name, for a callable given as a string such as
+    /// `'trim'`.
+    pub fn name(&self) -> Option<&'static str> {
+        self.name
     }
 
     /// `($normalizer)($value)`.
     pub fn call(&self, value: &php_value::PhpString) -> Result<Value, Error> {
-        (self.0)(value)
+        (self.function)(value)
     }
 }
 
@@ -253,6 +330,7 @@ impl std::fmt::Debug for Normalizer {
 /// Callables are equal when they are the same callable.
 impl PartialEq for Normalizer {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
+        Arc::ptr_eq(&self.function, &other.function)
+            || (self.name.is_some() && self.name == other.name)
     }
 }

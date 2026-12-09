@@ -13,6 +13,7 @@ mod constraint_violation_test;
 mod constraints;
 mod fixtures;
 mod mapping;
+mod php;
 mod util;
 mod validator;
 mod violation;

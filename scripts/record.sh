@@ -22,6 +22,7 @@
 #   scripts/record.sh property-info-fixtures crates/property-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh type-info-fixtures crates/type-info/tests/data/fixtures.json (how PHP reflects the test fixtures)
 #   scripts/record.sh validator-fixtures crates/validator/tests/data/fixtures.json (how PHP reflects the test fixtures)
+#   scripts/record.sh validator-filter-domain crates/validator/tests/data/filter_domain.json (filter_var() FILTER_VALIDATE_DOMAIN)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
@@ -377,6 +378,16 @@ validator_fixtures() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "validator fixture reflection written to $out"
+}
+
+validator_filter_domain() {
+    local out=crates/validator/tests/data/filter_domain.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_filter_domain.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "filter_var() FILTER_VALIDATE_DOMAIN answers written to $out"
 }
 
 asset_mapper() {
@@ -1362,6 +1373,7 @@ case "${1:-}" in
     property-info-fixtures) property_info_fixtures ;;
     type-info-fixtures) type_info_fixtures ;;
     validator-fixtures) validator_fixtures ;;
+    validator-filter-domain) validator_filter_domain ;;
     var-exporter) var_exporter ;;
     asset-mapper) asset_mapper ;;
     asset-mapper-renderer) asset_mapper_renderer ;;
