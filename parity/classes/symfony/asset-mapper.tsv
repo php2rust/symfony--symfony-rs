@@ -4,9 +4,9 @@ AssetMapperCompiler.php	AssetMapperCompiler	28	ported	crates/asset-mapper/src/as
 AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	ported	crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs
 AssetMapperInterface.php	AssetMapperInterface	8	ported	crates/asset-mapper/src/asset_mapper_interface.rs
 AssetMapperRepository.php	AssetMapperRepository	122	ported	crates/asset-mapper/src/asset_mapper_repository.rs
-Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	pending	
+Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	ported	crates/asset-mapper/src/command/asset_mapper_compile_command.rs
 Command/CompressAssetsCommand.php	CompressAssetsCommand	40	ported	crates/asset-mapper/src/command/compress_assets_command.rs
-Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	pending	
+Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	ported	crates/asset-mapper/src/command/debug_asset_mapper_command.rs
 Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	ported	crates/asset-mapper/src/command/import_map_audit_command.rs
 Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	pending	
 Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
@@ -28,7 +28,7 @@ Compressor/GzipCompressor.php	GzipCompressor	46	ported	crates/asset-mapper/src/c
 Compressor/SupportedCompressorInterface.php	SupportedCompressorInterface	5	ported	crates/asset-mapper/src/compressor/compressor_trait.rs
 Compressor/ZopfliCompressor.php	ZopfliCompressor	23	ported	crates/asset-mapper/src/compressor/zopfli_compressor.rs
 Compressor/ZstandardCompressor.php	ZstandardCompressor	23	ported	crates/asset-mapper/src/compressor/zstandard_compressor.rs
-Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	pending	
+Event/PreAssetsCompileEvent.php	PreAssetsCompileEvent	14	ported	crates/asset-mapper/src/event/pre_assets_compile_event.rs
 Exception/CircularAssetsException.php	CircularAssetsException	13	ported	crates/asset-mapper/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset-mapper/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/asset-mapper/src/exception.rs

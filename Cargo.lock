@@ -1825,6 +1825,7 @@ dependencies = [
  "symfony-cache",
  "symfony-config",
  "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-client",
