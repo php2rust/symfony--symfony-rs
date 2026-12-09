@@ -26,7 +26,7 @@ Exception/ServerException.php	ServerException	6	ported	crates/http-client/src/ex
 Exception/TimeoutException.php	TimeoutException	5	ported	crates/http-client/src/exception.rs
 Exception/TransportException.php	TransportException	5	ported	crates/http-client/src/exception.rs
 GuzzleHttpHandler.php	GuzzleHttpHandler	447	pending	
-HttpClient.php	HttpClient	38	pending	
+HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
 HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
 HttplugClient.php	HttplugClient	207	pending	
@@ -67,7 +67,7 @@ Response/TransportResponseTrait.php	TransportResponseTrait	218	ported	crates/htt
 Retry/GenericRetryStrategy.php	GenericRetryStrategy	72	pending	
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	8	pending	
 RetryableHttpClient.php	RetryableHttpClient	150	pending	
-ScopingHttpClient.php	ScopingHttpClient	77	pending	
+ScopingHttpClient.php	ScopingHttpClient	77	ported	crates/http-client/src/scoping_http_client.rs
 Test/HarFileResponseFactory.php	HarFileResponseFactory	57	pending	
 ThrottlingHttpClient.php	ThrottlingHttpClient	34	pending	
 TraceableHttpClient.php	TraceableHttpClient	72	pending	

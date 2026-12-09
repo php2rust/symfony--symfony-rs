@@ -568,7 +568,7 @@ Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testVerifyStringCaFileMap
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitOnRejectedPromiseDoesNotBlockOtherResponses	pending	
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitingFromACallbackDoesNotConsumeASecondStream	pending	
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testWaitingFromAnInlineCallbackFailsWithoutStrandingTheHandler	pending	
-Tests/HttpClientTest.php	HttpClientTest::testCreateClient	pending	
+Tests/HttpClientTest.php	HttpClientTest::testCreateClient	n/a: it asserts a client other than NativeHttpClient (curl or amp); neither is ported, so create() gives NativeHttpClient as PHP without them does	
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testAuthBearerOption
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerOption
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerValue	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerValue
@@ -909,11 +909,11 @@ Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryWithMultiple
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryWithMultipleBaseUrisShufflesNestedArray	pending	
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testStreamNoRetry	pending	
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testWithOptionsKeepsTheBaseUrisOfTheOriginalClient	pending	
-Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUri	pending	
-Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testMatchingUrls	pending	
-Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testMatchingUrlsAndOptions	pending	
-Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testRelativeUrl	pending	
-Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testRelativeUrlWithDefaultRegexp	pending	
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUri	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUri
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testMatchingUrls	ported	crates/http-client/tests/scoping_http_client_test.rs::testMatchingUrls
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testMatchingUrlsAndOptions	ported	crates/http-client/tests/scoping_http_client_test.rs::testMatchingUrlsAndOptions
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testRelativeUrl	ported	crates/http-client/tests/scoping_http_client_test.rs::testRelativeUrl
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testRelativeUrlWithDefaultRegexp	ported	crates/http-client/tests/scoping_http_client_test.rs::testRelativeUrlWithDefaultRegexp
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testRetryableHttpClientIntegration	pending	
 Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testFactoryThrowsWhenJsonIsInvalid	pending	
 Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testFactoryThrowsWhenUnableToMatchResponse	pending	

@@ -6,9 +6,9 @@ not affiliated with or endorsed by Symfony.
 
 This stage holds the request checks that every client shares,
 `MockHttpClient` with its responses, the response event loop that every
-transport uses, and `NativeHttpClient`, the real transport on a port of
-PHP's `http://` stream wrapper. The decorator clients come in the next
-stages.
+transport uses, `NativeHttpClient`, the real transport on a port of
+PHP's `http://` stream wrapper, `ScopingHttpClient` and the `HttpClient`
+factory. The other decorator clients come in the next stages.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -25,6 +25,8 @@ stages.
 | `getProxy()`: the `proxy` option or the `http_proxy`/`https_proxy`/`all_proxy` variables, `no_proxy` rules, proxy credentials | `HttpClientTrait.php` | `testProxy`, `testNoProxy` below |
 | PHP's `http://` stream wrapper as `NativeHttpClient` uses it: the request head (header order, `Host`, `Connection: close`, `Content-Length`, the default `Content-Type` with its notice, `Authorization` from the URL's user info), proxies with `request_fulluri` and `CONNECT`, the answer head (1xx answers dropped, folded headers, partial head on timeout), raw chunked bodies, the `CONNECT` and `PROGRESS` notifications, PHP's warning texts; TLS with `verify_peer`, `verify_peer_name`, `cafile`, `capath`, `local_cert`, `local_pk`, `peer_fingerprint`, `crypto_method`, `capture_peer_cert_chain`; `bindto` | PHP's `http://` wrapper (no PHP source; recorded) | `tests/native_wrapper_test.rs` on 46 cases recorded from PHP 8.4.27 (`scripts/record.sh http-client-native-wrapper`) |
 | `NativeHttpClient` and `NativeResponse`: requests opened one at a time and read concurrently, the request headers it adds, its own redirects (`max_redirects`, POST to GET, `Authorization` and `Cookie` dropped for another host), DNS resolution with a per-client cache and `resolve`, proxies, `on_progress`, `max_duration`, `max_connect_duration`, `pause_handler`, `max_host_connections`, gzip answers decoded unless the caller set `Accept-Encoding`, the `debug` info, `reset()`, `withOptions()` | `NativeHttpClient.php`, `Response/NativeResponse.php`, `Internal/NativeClientState.php` | `tests/native_http_client_test.rs`: the 59 tests of http-client-contracts' `HttpClientTestCase` that upstream runs for this client, against the Rust test server |
+| `ScopingHttpClient`: default options by URL regexp (matched anchored, as `{...}A`), the default regexp for relative URLs, `forBaseUri()`, `withOptions()` | `ScopingHttpClient.php` | `tests/scoping_http_client_test.rs` (`testRetryableHttpClientIntegration` waits for `RetryableHttpClient`) |
+| `HttpClient::create()` and `createForBaseUri()`: a `NativeHttpClient`, as PHP gives without the curl extension and amphp/http-client | `HttpClient.php` | `testCreateClient` is n/a: it asserts a curl or amp client |
 
 Differences from PHP, for input that Rust code cannot give or that
 php-value does not model (details in `src/http_client_trait.rs`):
