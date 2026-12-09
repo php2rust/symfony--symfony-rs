@@ -2064,6 +2064,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-http-client",
  "symfony-http-client-contracts",
+ "symfony-http-foundation",
  "symfony-mime",
 ]
 
