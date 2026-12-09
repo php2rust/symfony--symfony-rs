@@ -31,5 +31,6 @@ mod routing_resolver_pass_test;
 mod upstream;
 mod url_generator_recorded;
 mod url_generator_test;
+mod url_helper_test;
 mod url_matcher_recorded;
 mod url_matcher_test;

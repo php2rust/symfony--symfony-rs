@@ -21,6 +21,7 @@
 use php_value::url::parse_url;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
 use crate::exception::Error;
 use crate::php::{int_argument, nullable_string_argument};
@@ -323,5 +324,20 @@ impl RequestContext {
     /// `isSecure()`.
     pub fn is_secure(&self) -> bool {
         self.scheme.as_bytes() == b"https"
+    }
+}
+
+impl UrlContextProvider for RequestContext {
+    /// What `UrlHelper` reads of the context.
+    fn url_context(&self) -> UrlContext {
+        UrlContext {
+            base_url: self.base_url.clone(),
+            path_info: self.path_info.clone(),
+            host: self.host.clone(),
+            scheme: self.scheme.clone(),
+            http_port: self.http_port,
+            https_port: self.https_port,
+            query_string: self.query_string.clone(),
+        }
     }
 }

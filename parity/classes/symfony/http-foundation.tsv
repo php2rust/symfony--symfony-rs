@@ -114,4 +114,4 @@ Test/Constraint/ResponseIsUnprocessable.php	ResponseIsUnprocessable	25	pending
 Test/Constraint/ResponseStatusCodeSame.php	ResponseStatusCodeSame	27	pending	
 Test/Constraint/SessionHasFlashMessage.php	SessionHasFlashMessage	52	pending	
 UriSigner.php	UriSigner	126	pending	
-UrlHelper.php	UrlHelper	82	pending	
+UrlHelper.php	UrlHelper	82	ported	crates/http-foundation/src/url_helper.rs
