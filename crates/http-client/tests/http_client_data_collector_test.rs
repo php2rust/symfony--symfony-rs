@@ -13,8 +13,8 @@ use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_http_client::data_collector::HttpClientDataCollector;
 use symfony_http_client::{
-    Exception, HttpClientInterface, MockHttpClient, NativeHttpClient, Response, ResponseFactory,
-    ResponseStream, TraceableHttpClient,
+    CurlHttpClient, Exception, HttpClientInterface, MockHttpClient, NativeHttpClient, Response,
+    ResponseFactory, ResponseStream, TraceableHttpClient,
 };
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
 
@@ -535,6 +535,46 @@ fn testItDoesNotGeneratesCurlCommandsForUploadedFiles() {
             Value::Array(assoc([("file", Value::Resource(file))])),
         )]),
     ));
+    assert_eq!(Value::Null, curl_command);
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testGeneratingCurlCommandForArraysWithResourcesAndUnreachableHost() {
+    let _guard = set_up();
+    let http_client = Arc::new(TraceableHttpClient::new(
+        CurlHttpClient::default_client(),
+        None,
+        None,
+    ));
+    let file = php_value::stream::fopen(b"php://temp", b"r")
+        .unwrap()
+        .expect("the stream");
+    match http_client.request(
+        "POST",
+        b"http://localhast:8057/",
+        assoc([(
+            "body",
+            Value::Array(assoc([("file", Value::Resource(file))])),
+        )]),
+    ) {
+        Ok(response) => drop(response),
+        Err(e) => assert!(e.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException")),
+    }
+
+    let mut sut = HttpClientDataCollector::new();
+    sut.register_client("http_client", http_client);
+    sut.late_collect();
+    let collected_data = clients(&sut);
+    let traces = at(&at(&collected_data, "http_client"), "traces");
+    assert_eq!(1, count(&traces));
+    let Value::Array(traces) = traces else {
+        unreachable!()
+    };
+    let curl_command = at(
+        traces.get(&Key::Int(0)).expect("the first trace"),
+        "curlCommand",
+    );
     assert_eq!(Value::Null, curl_command);
 }
 

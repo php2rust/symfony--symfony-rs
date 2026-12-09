@@ -13,6 +13,9 @@
 mod async_decorator_trait_test;
 mod async_response_test;
 mod component_http_client_test_case;
+mod curl_client_state_test;
+mod curl_http_client_test;
+mod curl_response_test;
 mod dechunker_test;
 mod dns_resolving_http_client_test;
 mod event_source_http_client_test;

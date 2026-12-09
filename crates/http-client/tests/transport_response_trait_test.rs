@@ -1,8 +1,8 @@
 //! Port of Symfony\Component\HttpClient\Tests\Response\TransportResponseTraitTest.php.
 //!
 //! The server's router is upstream's Fixtures/inflate/index.php. The
-//! `native` case runs here; `curl` comes with `CurlHttpClient`, and `amp`
-//! is n/a as for the other Amp tests.
+//! `native` and `curl` cases run here; `amp` is n/a as for the other Amp
+//! tests.
 //!
 //! Upstream: symfony/http-client Tests/Response/TransportResponseTraitTest.php Tests/Fixtures/inflate/index.php
 
@@ -12,7 +12,9 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 use flate2::Compression;
 use flate2::write::GzEncoder;
 use php_value::PhpArray;
-use symfony_http_client::{HttpClientInterface, NativeHttpClient, ResponseInterface};
+use symfony_http_client::{
+    CurlHttpClient, HttpClientInterface, NativeHttpClient, ResponseInterface,
+};
 use symfony_http_client_contracts::test::{Output, Process, Request, TestHttpServer};
 
 const PORT: i32 = 8097;
@@ -51,8 +53,33 @@ fn set_up() -> std::sync::MutexGuard<'static, ()> {
     guard
 }
 
-fn create_client() -> NativeHttpClient {
-    NativeHttpClient::new(PhpArray::new(), 6).expect("the client")
+/// What makes a client of a case.
+type ClientFactory = Box<dyn Fn() -> Box<dyn Client>>;
+
+/// `provideClients()` with `createClient($clientClass)`: `native` and
+/// `curl`.
+fn clients() -> [(&'static str, ClientFactory); 2] {
+    [
+        (
+            "native",
+            Box::new(|| Box::new(NativeHttpClient::new(PhpArray::new(), 6).expect("the client"))),
+        ),
+        (
+            "curl",
+            Box::new(|| Box::new(CurlHttpClient::new(PhpArray::new(), 6, 50).expect("the client"))),
+        ),
+    ]
+}
+
+/// The part of `HttpClientInterface` the tests call, object safe.
+trait Client {
+    fn get(&self, url: &str) -> symfony_http_client::Result<symfony_http_client::Response>;
+}
+
+impl<C: HttpClientInterface> Client for C {
+    fn get(&self, url: &str) -> symfony_http_client::Result<symfony_http_client::Response> {
+        self.request("GET", url.as_bytes(), PhpArray::new())
+    }
 }
 
 fn url(path: &str) -> String {
@@ -63,34 +90,43 @@ fn url(path: &str) -> String {
 #[expect(non_snake_case, reason = "upstream's test name")]
 fn testHighlyCompressedBodyIsAccepted() {
     let _guard = set_up();
-    let response = create_client()
-        .request("GET", url("/matrix").as_bytes(), PhpArray::new())
-        .unwrap();
+    for (name, create_client) in clients() {
+        let response = create_client().get(&url("/matrix")).unwrap();
 
-    assert!(matrix() == response.get_content(true).unwrap().as_bytes());
+        assert!(
+            matrix() == response.get_content(true).unwrap().as_bytes(),
+            "{name}"
+        );
+    }
 }
 
 #[test]
 #[expect(non_snake_case, reason = "upstream's test name")]
 fn testHighlyCompressedErrorBodyStaysReadableWhenTheResponseIsDiscarded() {
     let _guard = set_up();
-    let client = create_client();
-    let url = url("/matrix-error");
+    for (name, create_client) in clients() {
+        let client = create_client();
+        let url = url("/matrix-error");
 
-    // The response is discarded: PHP throws from its destructor.
-    let e = client
-        .request("GET", url.as_bytes(), PhpArray::new())
-        .and_then(ResponseInterface::destruct)
-        .expect_err("Symfony\\Component\\HttpClient\\Exception\\ServerException expected");
-    assert!(
-        e.is_a("Symfony\\Component\\HttpClient\\Exception\\ServerException"),
-        "{e:?}"
-    );
-    assert_eq!(
-        format!("HTTP/1.1 500 Internal Server Error returned for \"{url}\".").as_bytes(),
-        e.message().as_bytes()
-    );
+        // The response is discarded: PHP throws from its destructor.
+        let e = client
+            .get(&url)
+            .and_then(ResponseInterface::destruct)
+            .expect_err("Symfony\\Component\\HttpClient\\Exception\\ServerException expected");
+        assert!(
+            e.is_a("Symfony\\Component\\HttpClient\\Exception\\ServerException"),
+            "{name}: {e:?}"
+        );
+        assert_eq!(
+            format!("HTTP/1.1 500 Internal Server Error returned for \"{url}\".").as_bytes(),
+            e.message().as_bytes(),
+            "{name}"
+        );
 
-    let response = e.response().expect("the response");
-    assert!(matrix() == response.get_content(false).unwrap().as_bytes());
+        let response = e.response().expect("the response");
+        assert!(
+            matrix() == response.get_content(false).unwrap().as_bytes(),
+            "{name}"
+        );
+    }
 }
