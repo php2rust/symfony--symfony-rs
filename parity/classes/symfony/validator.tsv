@@ -23,8 +23,8 @@ Constraints/Blank.php	Blank	20	ported	crates/validator/src/constraints/blank.rs
 Constraints/BlankValidator.php	BlankValidator	19	ported	crates/validator/src/constraints/blank.rs
 Constraints/Callback.php	Callback	16	ported	crates/validator/src/constraints/callback.rs
 Constraints/CallbackValidator.php	CallbackValidator	36	ported	crates/validator/src/constraints/callback.rs
-Constraints/CardScheme.php	CardScheme	36	pending	
-Constraints/CardSchemeValidator.php	CardSchemeValidator	81	pending	
+Constraints/CardScheme.php	CardScheme	36	ported	crates/validator/src/constraints/card_scheme.rs
+Constraints/CardSchemeValidator.php	CardSchemeValidator	81	ported	crates/validator/src/constraints/card_scheme.rs
 Constraints/Cascade.php	Cascade	16	ported	crates/validator/src/constraints/cascade.rs
 Constraints/Charset.php	Charset	22	pending	
 Constraints/CharsetValidator.php	CharsetValidator	27	pending	
@@ -71,10 +71,10 @@ Constraints/GreaterThanOrEqualValidator.php	GreaterThanOrEqualValidator	12	porte
 Constraints/GreaterThanValidator.php	GreaterThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GroupSequence.php	GroupSequence	11	ported	crates/validator/src/constraints/group_sequence.rs
 Constraints/GroupSequenceProvider.php	GroupSequenceProvider	8	pending	
-Constraints/Hostname.php	Hostname	27	pending	
-Constraints/HostnameValidator.php	HostnameValidator	44	pending	
-Constraints/Iban.php	Iban	28	pending	
-Constraints/IbanValidator.php	IbanValidator	203	pending	
+Constraints/Hostname.php	Hostname	27	ported	crates/validator/src/constraints/hostname.rs
+Constraints/HostnameValidator.php	HostnameValidator	44	ported	crates/validator/src/constraints/hostname.rs
+Constraints/Iban.php	Iban	28	ported	crates/validator/src/constraints/iban.rs
+Constraints/IbanValidator.php	IbanValidator	203	ported	crates/validator/src/constraints/iban.rs
 Constraints/IdenticalTo.php	IdenticalTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/IdenticalToValidator.php	IdenticalToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Image.php	Image	183	pending	
@@ -87,12 +87,12 @@ Constraints/IsNull.php	IsNull	20	ported	crates/validator/src/constraints/is_null
 Constraints/IsNullValidator.php	IsNullValidator	19	ported	crates/validator/src/constraints/is_null.rs
 Constraints/IsTrue.php	IsTrue	20	ported	crates/validator/src/constraints/is_true.rs
 Constraints/IsTrueValidator.php	IsTrueValidator	20	ported	crates/validator/src/constraints/is_true.rs
-Constraints/Isbn.php	Isbn	41	pending	
-Constraints/IsbnValidator.php	IsbnValidator	106	pending	
-Constraints/Isin.php	Isin	26	pending	
-Constraints/IsinValidator.php	IsinValidator	50	pending	
-Constraints/Issn.php	Issn	40	pending	
-Constraints/IssnValidator.php	IssnValidator	77	pending	
+Constraints/Isbn.php	Isbn	41	ported	crates/validator/src/constraints/isbn.rs
+Constraints/IsbnValidator.php	IsbnValidator	106	ported	crates/validator/src/constraints/isbn.rs
+Constraints/Isin.php	Isin	26	ported	crates/validator/src/constraints/isin.rs
+Constraints/IsinValidator.php	IsinValidator	50	ported	crates/validator/src/constraints/isin.rs
+Constraints/Issn.php	Issn	40	ported	crates/validator/src/constraints/issn.rs
+Constraints/IssnValidator.php	IssnValidator	77	ported	crates/validator/src/constraints/issn.rs
 Constraints/Json.php	Json	20	pending	
 Constraints/JsonValidator.php	JsonValidator	27	pending	
 Constraints/Language.php	Language	32	pending	
@@ -105,8 +105,8 @@ Constraints/LessThanOrEqualValidator.php	LessThanOrEqualValidator	12	ported	crat
 Constraints/LessThanValidator.php	LessThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Locale.php	Locale	32	pending	
 Constraints/LocaleValidator.php	LocaleValidator	32	pending	
-Constraints/Luhn.php	Luhn	26	pending	
-Constraints/LuhnValidator.php	LuhnValidator	43	pending	
+Constraints/Luhn.php	Luhn	26	ported	crates/validator/src/constraints/luhn.rs
+Constraints/LuhnValidator.php	LuhnValidator	43	ported	crates/validator/src/constraints/luhn.rs
 Constraints/MacAddress.php	MacAddress	55	pending	
 Constraints/MacAddressValidator.php	MacAddressValidator	74	pending	
 Constraints/Negative.php	Negative	7	ported	crates/validator/src/constraints/comparisons.rs
@@ -142,14 +142,14 @@ Constraints/TimezoneValidator.php	TimezoneValidator	83	pending
 Constraints/Traverse.php	Traverse	16	ported	crates/validator/src/constraints/traverse.rs
 Constraints/Type.php	Type	22	ported	crates/validator/src/constraints/type_constraint.rs
 Constraints/TypeValidator.php	TypeValidator	74	ported	crates/validator/src/constraints/type_constraint.rs
-Constraints/Ulid.php	Ulid	42	pending	
-Constraints/UlidValidator.php	UlidValidator	67	pending	
+Constraints/Ulid.php	Ulid	42	ported	crates/validator/src/constraints/ulid.rs
+Constraints/UlidValidator.php	UlidValidator	67	ported	crates/validator/src/constraints/ulid.rs
 Constraints/Unique.php	Unique	39	pending	
 Constraints/UniqueValidator.php	UniqueValidator	60	pending	
-Constraints/Url.php	Url	47	pending	
-Constraints/UrlValidator.php	UrlValidator	80	pending	
-Constraints/Uuid.php	Uuid	70	pending	
-Constraints/UuidValidator.php	UuidValidator	138	pending	
+Constraints/Url.php	Url	47	ported	crates/validator/src/constraints/url.rs
+Constraints/UrlValidator.php	UrlValidator	80	ported	crates/validator/src/constraints/url.rs
+Constraints/Uuid.php	Uuid	70	ported	crates/validator/src/constraints/uuid.rs
+Constraints/UuidValidator.php	UuidValidator	138	ported	crates/validator/src/constraints/uuid.rs
 Constraints/Valid.php	Valid	29	ported	crates/validator/src/constraints/valid.rs
 Constraints/ValidValidator.php	ValidValidator	20	ported	crates/validator/src/constraints/valid.rs
 Constraints/Video.php	Video	205	pending	

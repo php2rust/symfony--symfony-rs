@@ -1,0 +1,462 @@
+[
+    {
+        "input": "",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "2e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "2e2e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "61",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e2e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "2e61",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "612e62",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e2e62",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "612e622e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e622e2e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "2d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "2d61",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612d62",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612d2e62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e2d62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e622d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e622d2e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612d2d62",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "2d2e61",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "5f",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "615f62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "5f61",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "615f",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e625f63",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "2a",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612a62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612062",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "2061",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6120",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "610062",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6100",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "31",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "312e32",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "312e322e332e34",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "30",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "302e30",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6131",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "3161",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "312d31",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "c3a9",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "61c3a9",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "c3a92e636f6d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "786e2d2d62636865722d6b76612e6578616d706c65",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "786e2d2d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "786e2d2d2d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6578616d706c652e636f6d",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "7777772e6578616d706c652e636f6d",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6d792d736974652e636f2e756b",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6c6f63616c686f7374",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6c6f63616c686f73742e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e622e632e642e652e66",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "2e6578616d706c652e636f6d",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6578616d706c652e2e636f6d",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6578616d706c652e636f6d2e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6578616d706c652e636f6d2e2e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "2d6578616d706c652e636f6d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6578616d706c652d2e636f6d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6578616d5f706c652e636f6d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "6578616d706c652e63",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6578616d706c652e313233",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "5b3a3a315d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "3a3a31",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "3132372e302e302e31",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "613a62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612f62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "614062",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612562",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612162",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e636f6d",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e636f6d",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "636f6d2e616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "636f6d2e61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e",
+        "domain": false,
+        "hostname": false
+    },
+    {
+        "input": "412e42",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "4142432d6465662e474849",
+        "domain": true,
+        "hostname": true
+    },
+    {
+        "input": "612e622e2d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e622e632d",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "612e2d2e62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "610962",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "610a62",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "0a61",
+        "domain": true,
+        "hostname": false
+    },
+    {
+        "input": "610a",
+        "domain": true,
+        "hostname": false
+    }
+]
