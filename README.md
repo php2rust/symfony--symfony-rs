@@ -245,7 +245,7 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/asset-mapper | 160 | 129 | 4 | 27 |
+| symfony/asset-mapper | 160 | 139 | 4 | 17 |
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
@@ -281,7 +281,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
-| symfony/property-info | 143 | 0 | 0 | 143 |
+| symfony/property-info | 143 | 80 | 0 | 63 |
 | symfony/routing | 896 | 377 | 1 | 518 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
@@ -295,7 +295,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation | 319 | 81 | 2 | 236 |
 | symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
-| symfony/type-info | 175 | 0 | 0 | 175 |
+| symfony/type-info | 175 | 131 | 0 | 44 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
 | symfony/var-dumper | 237 | 10 | 3 | 224 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |

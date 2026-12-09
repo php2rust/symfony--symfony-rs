@@ -1823,6 +1823,7 @@ dependencies = [
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-client",
+ "symfony-http-client-contracts",
  "symfony-http-foundation",
  "symfony-var-exporter",
  "zstd",
@@ -2151,7 +2152,13 @@ name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "psr-cache",
+ "serde_json",
+ "symfony-cache",
+ "symfony-dependency-injection",
+ "symfony-property-info",
  "symfony-string",
+ "symfony-type-info",
 ]
 
 [[package]]
@@ -2239,6 +2246,13 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-finder",
  "symfony-http-kernel",
+]
+
+[[package]]
+name = "symfony-type-info"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
 ]
 
 [[package]]
