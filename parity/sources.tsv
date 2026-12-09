@@ -586,6 +586,7 @@ crates/dependency-injection/src/compiler/validate_env_placeholders_pass.rs	symfo
 crates/dependency-injection/src/container.rs	symfony/dependency-injection	Container.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_builder.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_builder_create.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/container_builder_env.rs	symfony/dependency-injection	Container.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_builder_lazy.rs	symfony/dependency-injection	ContainerBuilder.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/container_interface.rs	symfony/dependency-injection	ContainerInterface.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/definition.rs	symfony/dependency-injection	Definition.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
@@ -925,6 +926,7 @@ crates/finder/tests/number_comparator.rs	symfony/finder	Tests/Comparator/NumberC
 crates/finder/tests/recursive_directory_iterator.rs	symfony/finder	Tests/Iterator/RecursiveDirectoryIteratorTest.php	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43
 crates/finder/tests/sortable_iterator.rs	symfony/finder	Tests/Iterator/SortableIteratorTest.php	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43
 crates/finder/tests/vcs_ignored_filter_iterator.rs	symfony/finder	Tests/Iterator/VcsIgnoredFilterIteratorTest.php	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43
+crates/framework-bundle/src/cache_warmer/cache_pool_clearer_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/CachePoolClearerCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/cache_warmer/mod.rs	symfony/framework-bundle	CacheWarmer/RouterCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/cache_warmer/router_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/RouterCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/data_collector/abstract_data_collector.rs	symfony/framework-bundle	DataCollector/AbstractDataCollector.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1042,6 +1044,8 @@ crates/framework-bundle/src/resources/config/web_link.rs	symfony/framework-bundl
 crates/framework-bundle/src/resources/config/webhook.rs	symfony/framework-bundle	Resources/config/webhook.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow.rs	symfony/framework-bundle	Resources/config/workflow.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow_debug.rs	symfony/framework-bundle	Resources/config/workflow_debug.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/secrets/mod.rs	symfony/framework-bundle	Secrets/AbstractVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/secrets/sodium_vault.rs	symfony/framework-bundle	Secrets/SodiumVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/kernel_test_case.rs	symfony/framework-bundle	Test/KernelTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/test_container.rs	symfony/framework-bundle	Test/TestContainer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/configuration_test.rs	symfony/framework-bundle	Tests/DependencyInjection/ConfigurationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1053,6 +1057,7 @@ crates/framework-bundle/tests/micro_kernel_trait.rs	symfony/framework-bundle	Tes
 crates/framework-bundle/tests/php_config_reference_dump_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/PhpConfigReferenceDumpPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/profiler_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/ProfilerPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/router_cache_warmer_test.rs	symfony/framework-bundle	Tests/CacheWarmer/RouterCacheWarmerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/sodium_vault_test.rs	symfony/framework-bundle	Tests/Secrets/SodiumVaultTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/test_service_container_ref_passes.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/TestServiceContainerRefPassesTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/unused_tags_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/UnusedTagsPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/ExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
@@ -1284,6 +1289,9 @@ crates/http-kernel/src/bundle/abstract_bundle.rs	symfony/http-kernel	Bundle/Abst
 crates/http-kernel/src/bundle/bundle.rs	symfony/http-kernel	Bundle/Bundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_adapter.rs	symfony/http-kernel	Bundle/BundleAdapter.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_interface.rs	symfony/http-kernel	Bundle/BundleInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_clearer/chain_cache_clearer.rs	symfony/http-kernel	CacheClearer/ChainCacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_clearer/mod.rs	symfony/http-kernel	CacheClearer/CacheClearerInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_clearer/psr6_cache_clearer.rs	symfony/http-kernel	CacheClearer/Psr6CacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_warmer/cache_warmer_aggregate.rs	symfony/http-kernel	CacheWarmer/CacheWarmerAggregate.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_warmer/mod.rs	symfony/http-kernel	CacheWarmer/CacheWarmerAggregate.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_warmer/mod.rs	symfony/http-kernel	CacheWarmer/CacheWarmerInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -1381,6 +1389,7 @@ crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Bundle/BundleT
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/cache_warmer_aggregate_test.rs	symfony/http-kernel	Tests/CacheWarmer/CacheWarmerAggregateTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/chain_cache_clearer_test.rs	symfony/http-kernel	Tests/CacheClearer/ChainCacheClearerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/common/controller_resolver_test_class.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/container_controller_resolver_test.rs	symfony/http-kernel	Tests/Controller/ContainerControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/controller_argument_value_resolver_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/ControllerArgumentValueResolverPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -1417,6 +1426,7 @@ crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http
 crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/AcmeFooBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/Resources/config/definition.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/merge_extension_configuration_pass_test.rs	symfony/http-kernel	Tests/Fixtures/AcmeFooBundle/Resources/config/services.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/psr6_cache_clearer_test.rs	symfony/http-kernel	Tests/CacheClearer/Psr6CacheClearerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/register_locale_aware_services_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/RegisterLocaleAwareServicesPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/remove_empty_controller_argument_locators_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/RemoveEmptyControllerArgumentLocatorsPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

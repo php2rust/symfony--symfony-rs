@@ -7,8 +7,12 @@
 //! the service objects ([`call_method`]), by name, with positional
 //! arguments: a method call's named arguments are passed in their order.
 //!
+//! A `Closure::fromCallable()` service is made from a closure or an
+//! `[$object, $method]` callable.
+//!
 //! Not created here (an error says so): lazy services (proxies),
-//! `Closure::fromCallable()` services, expression factories (`@=`), and a
+//! `Closure::fromCallable()` of a function name or a static method,
+//! expression factories (`@=`), and a
 //! service tagged `container.tracked_for_reset`. `setFile()`'s file is not
 //! loaded: there is no PHP to load.
 //!
@@ -71,14 +75,9 @@ impl ContainerBuilder {
             .parameter_bag
             .resolve_value(&definition.class().map_or(Value::Null, Value::from), &[])?;
         let factory = definition.factory();
-        if let Value::Array(callable) = &factory
-            && callable.get(&Key::Int(0)).map(text).as_deref() == Some("Closure")
-            && callable.get(&Key::Int(1)).map(text).as_deref() == Some("fromCallable")
-        {
-            return Err(object_creation_error(&format!(
-                "Creating the closure service \"{shown}\" (Closure::fromCallable())"
-            )));
-        }
+        let from_callable = matches!(&factory, Value::Array(callable)
+            if callable.get(&Key::Int(0)).map(text).as_deref() == Some("Closure")
+                && callable.get(&Key::Int(1)).map(text).as_deref() == Some("fromCallable"));
         if definition.is_lazy() {
             return Err(object_creation_error(&format!(
                 "Creating the lazy service \"{shown}\" (a proxy)"
@@ -86,6 +85,7 @@ impl ContainerBuilder {
         }
 
         let factory = match &factory {
+            _ if from_callable => None,
             Value::Null => None,
             Value::Array(callable) => {
                 let target = self.parameter_bag.resolve_value(
@@ -131,6 +131,7 @@ impl ContainerBuilder {
 
         let creator = self.creator();
         let service = match &factory {
+            None if from_callable => closure_from_callable(shown, &arguments)?,
             Some(factory) => creator.create_with_factory(
                 shown,
                 factory,
@@ -322,4 +323,27 @@ impl ContainerBuilder {
             }
         }
     }
+}
+
+/// `Closure::fromCallable($callable)`: a closure as it is, or an
+/// `[$object, $method]` array as a closure calling the method.
+fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
+    let callable = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
+    if crate::closure::Closure::from_value(&callable).is_some() {
+        return Ok(callable);
+    }
+    if let Value::Array(pair) = &callable
+        && pair.len() == 2
+        && let (Some(object @ Value::Object(_)), Some(Value::String(method))) =
+            (pair.get(&Key::Int(0)), pair.get(&Key::Int(1)))
+    {
+        let object = object.clone();
+        let method = method.to_string_lossy().into_owned();
+        return Ok(crate::closure::Closure::object(move |arguments| {
+            call_method(&object, &method, arguments)
+        }));
+    }
+    Err(object_creation_error(&format!(
+        "Creating the closure service \"{shown}\" (Closure::fromCallable() of a function or a static method)"
+    )))
 }

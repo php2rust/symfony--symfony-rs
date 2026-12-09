@@ -21,6 +21,7 @@ pub mod dependency_injection;
 pub mod framework_bundle;
 pub mod kernel;
 pub mod resources;
+pub mod secrets;
 pub mod test;
 
 pub use framework_bundle::FrameworkBundle;
@@ -46,4 +47,19 @@ fn is_visible_id(id: &str) -> bool {
 /// PHP's `Error` (a call on `null`, for example).
 fn php_error(message: String) -> Error {
     Error::new(ErrorKind::Other("Error".to_string()), message)
+}
+
+/// The Rust constructors of the run-time classes a FrameworkBundle
+/// kernel's services use: the cache warmers and clearers, the secrets
+/// vault, `LazyString::fromCallable()` and the test container.
+/// `FrameworkBundle::build()` gives them to the classes its container's
+/// registry declares.
+pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
+    let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
+    symfony_http_kernel::cache_warmer::register_classes(&mut registry);
+    symfony_http_kernel::cache_clearer::register_classes(&mut registry);
+    cache_warmer::register_classes(&mut registry);
+    secrets::register_classes(&mut registry);
+    test::register_classes(&mut registry);
+    registry
 }

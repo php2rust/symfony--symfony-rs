@@ -84,6 +84,8 @@ pub use crate::env_var_processor_interface::EnvVarProcessorInterface as EnvProce
 pub struct EnvProcessorObject {
     class: String,
     processor: Arc<dyn EnvProcessor>,
+    interfaces: Vec<String>,
+    reset: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 impl EnvProcessorObject {
@@ -91,7 +93,23 @@ impl EnvProcessorObject {
         Self {
             class: class.into(),
             processor,
+            interfaces: Vec::new(),
+            reset: None,
         }
+    }
+
+    /// The same object, an instance of `interfaces` too.
+    #[must_use]
+    pub fn with_interfaces(mut self, interfaces: &[&str]) -> Self {
+        self.interfaces = interfaces.iter().map(|i| (*i).to_owned()).collect();
+        self
+    }
+
+    /// The same object, whose `reset()` method runs `reset`.
+    #[must_use]
+    pub fn with_reset(mut self, reset: impl Fn() + Send + Sync + 'static) -> Self {
+        self.reset = Some(Arc::new(reset));
+        self
     }
 
     /// The processor as an object value.
@@ -117,6 +135,32 @@ impl php_value::value::PhpObject for EnvProcessorObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || self
+                .interfaces
+                .iter()
+                .any(|i| i.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.reset.iter().map(|_| "reset".to_owned()).collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        let reset = self
+            .reset
+            .as_ref()
+            .filter(|_| name.eq_ignore_ascii_case("reset"))?;
+        reset();
+        Some(Ok(Value::Null))
     }
 }
 

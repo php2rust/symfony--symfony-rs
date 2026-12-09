@@ -469,6 +469,46 @@ impl ClassRegistry {
         self
     }
 
+    /// Gives the classes of this registry the Rust code `from` has for
+    /// them: the constructor and static method implementations they lack.
+    /// A class `from` has and this registry has not stays undeclared.
+    pub fn adopt_implementations(&mut self, from: &Self) {
+        for (name, source) in &from.classes {
+            let Some(target) = self.classes.get(name) else {
+                continue;
+            };
+            let mut adopted = (**target).clone();
+            let mut changed = false;
+            if adopted.constructor.is_none() && source.constructor.is_some() {
+                adopted.constructor.clone_from(&source.constructor);
+                changed = true;
+            }
+            for method in &source.methods {
+                let Some(implementation) = &method.implementation else {
+                    continue;
+                };
+                match adopted
+                    .methods
+                    .iter_mut()
+                    .find(|m| m.name.eq_ignore_ascii_case(&method.name))
+                {
+                    Some(m) if m.implementation.is_none() => {
+                        m.implementation = Some(implementation.clone());
+                        changed = true;
+                    }
+                    Some(_) => {}
+                    None => {
+                        adopted.methods.push(method.clone());
+                        changed = true;
+                    }
+                }
+            }
+            if changed {
+                self.classes.insert(name.clone(), Arc::new(adopted));
+            }
+        }
+    }
+
     /// Declares a function.
     pub fn add_function(&mut self, function: FunctionMetadata) -> &mut Self {
         self.functions

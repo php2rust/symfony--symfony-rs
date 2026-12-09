@@ -314,7 +314,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
     pub fn get_container_builder(&self) -> Result<ContainerBuilder> {
         let mut container = ContainerBuilder::new();
         if let Some(classes) = self.subclass().class_registry() {
-            container.set_class_registry(classes);
+            container.set_class_registry(crate::env_var_classes::with_run_time_classes(classes));
         }
         container.set_bundle_classes(self.subclass().bundle_classes().clone());
         let parameters = self.subclass().get_kernel_parameters(self)?;
