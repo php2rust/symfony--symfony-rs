@@ -1618,6 +1618,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
+name = "symfony-asset"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "php2rust-value",
+ "symfony-config",
+ "symfony-finder",
+ "symfony-http-client",
+ "symfony-http-client-contracts",
+ "symfony-http-foundation",
+]
+
+[[package]]
 name = "symfony-asset-mapper"
 version = "0.1.0"
 dependencies = [

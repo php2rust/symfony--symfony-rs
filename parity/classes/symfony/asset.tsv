@@ -1,18 +1,18 @@
 # symfony/asset at 4bd4d143b7e53f40d45877df52eb2b18282bdac4: upstream file	classes	code lines	status	rust files
-Context/ContextInterface.php	ContextInterface	6	pending	
-Context/NullContext.php	NullContext	12	pending	
-Context/RequestStackContext.php	RequestStackContext	25	pending	
-Exception/AssetNotFoundException.php	AssetNotFoundException	16	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
-Package.php	Package	37	pending	
-PackageInterface.php	PackageInterface	6	pending	
-Packages.php	Packages	44	pending	
-PathPackage.php	PathPackage	31	pending	
-UrlPackage.php	UrlPackage	67	pending	
-VersionStrategy/EmptyVersionStrategy.php	EmptyVersionStrategy	12	pending	
-VersionStrategy/JsonManifestVersionStrategy.php	JsonManifestVersionStrategy	89	pending	
-VersionStrategy/StaticVersionStrategy.php	StaticVersionStrategy	23	pending	
-VersionStrategy/VersionStrategyInterface.php	VersionStrategyInterface	6	pending	
+Context/ContextInterface.php	ContextInterface	6	ported	crates/asset/src/context/context_interface.rs
+Context/NullContext.php	NullContext	12	ported	crates/asset/src/context/null_context.rs
+Context/RequestStackContext.php	RequestStackContext	25	ported	crates/asset/src/context/request_stack_context.rs
+Exception/AssetNotFoundException.php	AssetNotFoundException	16	ported	crates/asset/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/asset/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/asset/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/asset/src/exception.rs
+Package.php	Package	37	ported	crates/asset/src/package.rs
+PackageInterface.php	PackageInterface	6	ported	crates/asset/src/package.rs
+Packages.php	Packages	44	ported	crates/asset/src/packages.rs
+PathPackage.php	PathPackage	31	ported	crates/asset/src/path_package.rs
+UrlPackage.php	UrlPackage	67	ported	crates/asset/src/url_package.rs
+VersionStrategy/EmptyVersionStrategy.php	EmptyVersionStrategy	12	ported	crates/asset/src/version_strategy/empty_version_strategy.rs
+VersionStrategy/JsonManifestVersionStrategy.php	JsonManifestVersionStrategy	89	ported	crates/asset/src/version_strategy/json_manifest_version_strategy.rs
+VersionStrategy/StaticVersionStrategy.php	StaticVersionStrategy	23	ported	crates/asset/src/version_strategy/static_version_strategy.rs
+VersionStrategy/VersionStrategyInterface.php	VersionStrategyInterface	6	ported	crates/asset/src/version_strategy/version_strategy_interface.rs
