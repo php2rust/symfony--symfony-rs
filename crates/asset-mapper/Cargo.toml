@@ -18,6 +18,16 @@ path = "tests/main.rs"
 # works in-process (the extension's stream wrapper) instead of running the
 # command.
 brotli = ["dep:brotli"]
+# AssetMapperDevServerSubscriber, on symfony/http-kernel's events and a
+# symfony/cache pool.
+http-kernel = [
+    "dep:psr-cache",
+    "dep:symfony-cache",
+    "dep:symfony-event-dispatcher",
+    "dep:symfony-http-kernel",
+]
+# The commands (Symfony\Component\AssetMapper\Command), on symfony/console.
+console = ["dep:symfony-console", "dep:symfony-event-dispatcher-contracts"]
 zstd = ["dep:zstd"]
 
 [dependencies]
@@ -29,14 +39,27 @@ flate2 = "1.1.11"
 php-value = { workspace = true }
 # The CSS and JavaScript compilers' patterns (preg_*).
 php-pcre = { workspace = true }
+# The dev-server subscriber's CacheItemPoolInterface (`http-kernel`).
+psr-cache = { workspace = true, optional = true }
 # The compilers' "missing import" warnings.
 psr-log = { workspace = true }
 # The importmap renderer's asset packages (Packages::getUrl()).
 symfony-asset = { path = "../asset" }
+# The commands' input, output and styles (the `console` feature).
+symfony-console = { workspace = true, optional = true }
+# PreAssetsCompileEvent and asset-map:compile's dispatcher (`console`).
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts", optional = true }
+# The dev-server subscriber's cache pool items (`http-kernel`).
+symfony-cache = { path = "../cache", optional = true }
+# The dev-server subscriber (`http-kernel`).
+symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
 # hash('xxh128') (symfony-config's), the cached asset factory's ConfigCache.
 symfony-config = { path = "../config" }
 # The package resolver's responses (ResponseInterface).
 symfony-http-client = { path = "../http-client" }
+# HttpExceptionInterface, which the resolver's errors are checked for.
+symfony-http-client-contracts = { path = "../http-client-contracts" }
 # The main request's base URL (MapperAwareAssetPackage's front controller).
 symfony-http-foundation = { path = "../http-foundation" }
 # Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().
@@ -49,10 +72,19 @@ symfony-var-exporter = { path = "../var-exporter" }
 zstd = { version = "0.14.5", optional = true }
 
 [dev-dependencies]
+# The command tests.
+symfony-asset-mapper = { path = ".", features = ["console", "http-kernel"] }
 # The recorded data providers (tests/data/providers.json).
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
+# The command tests (CommandTester).
+symfony-console = { workspace = true }
+# The dev-server subscriber's tests.
+psr-cache = { workspace = true }
+symfony-cache = { path = "../cache" }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-http-kernel = { path = "../http-kernel" }
 
 [lints]
 workspace = true

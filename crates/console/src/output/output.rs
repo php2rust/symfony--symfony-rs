@@ -16,6 +16,7 @@ use crate::env::{getenv, server};
 use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::php::strip_tags;
+use crate::style::symfony_style::StyleInterface;
 
 pub const VERBOSITY_SILENT: i64 = 8;
 pub const VERBOSITY_QUIET: i64 = 16;
@@ -62,6 +63,12 @@ pub trait OutputInterface {
     }
     fn is_debug(&self) -> bool {
         VERBOSITY_DEBUG <= self.get_verbosity()
+    }
+
+    /// `$output instanceof SymfonyStyle`: the output as a style, for
+    /// what only a style can write.
+    fn as_symfony_style(&mut self) -> Option<&mut dyn StyleInterface> {
+        None
     }
 }
 

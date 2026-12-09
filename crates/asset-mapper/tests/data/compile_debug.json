@@ -1,0 +1,93 @@
+{
+    "compile": {
+        "no debug": {
+            "status": 0,
+            "display": "\n // Compiling and writing asset files to public                                 \n\n // Compiled 4 assets                                                           \n\n // Manifest written to public/assets/manifest.json                             \n\n // Import map data written to public/assets/importmap.json.                    \n\n // Entrypoint metadata written for 1 entrypoints (app).                        \n\n",
+            "files": {
+                "assets/app-abc123.js": "console.log('app');\n",
+                "assets/entrypoint.app.json": "[]",
+                "assets/importmap.json": "{\n    \"app\": {\n        \"path\": \"\\/assets\\/app-abc123.js\",\n        \"type\": \"js\"\n    },\n    \"lodash\": {\n        \"path\": \"\\/assets\\/vendor\\/lodash\\/lodash.index-789.js\",\n        \"type\": \"js\"\n    }\n}",
+                "assets/lib/a-very-long-directory-name/for-the-shortening-check/module-0a1.js": "export {};\n",
+                "assets/manifest.json": "{\n    \"app.js\": \"\\/assets\\/app-abc123.js\",\n    \"lib\\/a-very-long-directory-name\\/for-the-shortening-check\\/module.js\": \"\\/assets\\/lib\\/a-very-long-directory-name\\/for-the-shortening-check\\/module-0a1.js\",\n    \"styles\\/app.css\": \"\\/assets\\/styles\\/app-def456.css\",\n    \"vendor\\/lodash\\/lodash.index.js\": \"\\/assets\\/vendor\\/lodash\\/lodash.index-789.js\"\n}",
+                "assets/styles/app-def456.css": "body {}\n",
+                "assets/vendor/lodash/lodash.index-789.js": "export default {};\n"
+            }
+        },
+        "debug and a listener": {
+            "status": 0,
+            "display": "The listener ran.\n\n // Compiling and writing asset files to public                                 \n\n // Compiled 4 assets                                                           \n\n // Manifest written to public/assets/manifest.json                             \n\n // Import map data written to public/assets/importmap.json.                    \n\n // Entrypoint metadata written for 1 entrypoints (app).                        \n\n [WARNING] Debug mode is enabled in your project: Symfony will not serve any    \n           changed assets until you delete the files in the \"public/assets\"     \n           directory again.                                                     \n\n",
+            "files": {
+                "assets/app-abc123.js": "console.log('app');\n",
+                "assets/entrypoint.app.json": "[]",
+                "assets/importmap.json": "{\n    \"app\": {\n        \"path\": \"\\/assets\\/app-abc123.js\",\n        \"type\": \"js\"\n    },\n    \"lodash\": {\n        \"path\": \"\\/assets\\/vendor\\/lodash\\/lodash.index-789.js\",\n        \"type\": \"js\"\n    }\n}",
+                "assets/lib/a-very-long-directory-name/for-the-shortening-check/module-0a1.js": "export {};\n",
+                "assets/manifest.json": "{\n    \"app.js\": \"\\/assets\\/app-abc123.js\",\n    \"lib\\/a-very-long-directory-name\\/for-the-shortening-check\\/module.js\": \"\\/assets\\/lib\\/a-very-long-directory-name\\/for-the-shortening-check\\/module-0a1.js\",\n    \"styles\\/app.css\": \"\\/assets\\/styles\\/app-def456.css\",\n    \"vendor\\/lodash\\/lodash.index.js\": \"\\/assets\\/vendor\\/lodash\\/lodash.index-789.js\"\n}",
+                "assets/styles/app-def456.css": "body {}\n",
+                "assets/vendor/lodash/lodash.index-789.js": "export default {};\n"
+            }
+        }
+    },
+    "debug": {
+        "default": {
+            "input": [],
+            "status": 0,
+            "display": "\nAsset Mapper Paths\n------------------\n\n -------- ------------------ \n  Path     Namespace prefix  \n -------- ------------------ \n  assets                     \n  lib      lib               \n -------- ------------------ \n\nMapped Assets\n-------------\n\n --------------------------------------------------- --------------------------------------------------- \n  Logical Path                                        Filesystem Path                                    \n --------------------------------------------------- --------------------------------------------------- \n  app.js                                              assets/app.js                                      \n  lib/a-very-long-directo...rtening-check/module.js   lib/a-very-long-directo...rtening-check/module.js  \n  styles/app.css                                      assets/styles/app.css                              \n  vendor/lodash/lodash.index.js                       assets/vendor/lodash/lodash.index.js               \n --------------------------------------------------- --------------------------------------------------- \n\n ! [NOTE] To see the full paths, re-run with the --full option.                 \n\n"
+        },
+        "full": {
+            "input": {
+                "--full": true
+            },
+            "status": 0,
+            "display": "\nAsset Mapper Paths\n------------------\n\n -------- ------------------ \n  Path     Namespace prefix  \n -------- ------------------ \n  assets                     \n  lib      lib               \n -------- ------------------ \n\nMapped Assets\n-------------\n\n ------------------------------------------------------------------- ------------------------------------------------------------------- \n  Logical Path                                                        Filesystem Path                                                    \n ------------------------------------------------------------------- ------------------------------------------------------------------- \n  app.js                                                              assets/app.js                                                      \n  lib/a-very-long-directory-name/for-the-shortening-check/module.js   lib/a-very-long-directory-name/for-the-shortening-check/module.js  \n  styles/app.css                                                      assets/styles/app.css                                              \n  vendor/lodash/lodash.index.js                                       assets/vendor/lodash/lodash.index.js                               \n ------------------------------------------------------------------- ------------------------------------------------------------------- \n\n"
+        },
+        "name app": {
+            "input": {
+                "name": "app"
+            },
+            "status": 0,
+            "display": "\nMatched Paths\n-------------\n\n [WARNING] No paths found.                                                      \n\nMatched Assets\n--------------\n\n ---------------- ----------------------- \n  Logical Path     Filesystem Path        \n ---------------- ----------------------- \n  app.js           assets/app.js          \n  styles/app.css   assets/styles/app.css  \n ---------------- ----------------------- \n\n"
+        },
+        "name lib": {
+            "input": {
+                "name": "lib"
+            },
+            "status": 0,
+            "display": "\nMatched Paths\n-------------\n\n ------ ------------------ \n  Path   Namespace prefix  \n ------ ------------------ \n  lib    lib               \n ------ ------------------ \n\nMatched Assets\n--------------\n\n --------------------------------------------------- --------------------------------------------------- \n  Logical Path                                        Filesystem Path                                    \n --------------------------------------------------- --------------------------------------------------- \n  lib/a-very-long-directo...rtening-check/module.js   lib/a-very-long-directo...rtening-check/module.js  \n --------------------------------------------------- --------------------------------------------------- \n\n ! [NOTE] To see the full paths, re-run with the --full option.                 \n\n"
+        },
+        "name none": {
+            "input": {
+                "name": "zzz"
+            },
+            "status": 0,
+            "display": "\nMatched Paths\n-------------\n\n [WARNING] No paths found.                                                      \n\nMatched Assets\n--------------\n\n [WARNING] No assets found.                                                     \n\n"
+        },
+        "ext css": {
+            "input": {
+                "--ext": "css"
+            },
+            "status": 0,
+            "display": "\nMapped Assets\n-------------\n\n ---------------- ----------------------- \n  Logical Path     Filesystem Path        \n ---------------- ----------------------- \n  styles/app.css   assets/styles/app.css  \n ---------------- ----------------------- \n\n"
+        },
+        "ext none": {
+            "input": {
+                "--ext": "json"
+            },
+            "status": 0,
+            "display": "\nMapped Assets\n-------------\n\n [WARNING] No assets found.                                                     \n\n"
+        },
+        "vendor": {
+            "input": {
+                "--vendor": true
+            },
+            "status": 0,
+            "display": "\nAsset Mapper Paths\n------------------\n\n -------- ------------------ \n  Path     Namespace prefix  \n -------- ------------------ \n  assets                     \n  lib      lib               \n -------- ------------------ \n\nMapped Assets\n-------------\n\n ------------------------------- -------------------------------------- \n  Logical Path                    Filesystem Path                       \n ------------------------------- -------------------------------------- \n  vendor/lodash/lodash.index.js   assets/vendor/lodash/lodash.index.js  \n ------------------------------- -------------------------------------- \n\n"
+        },
+        "no vendor": {
+            "input": {
+                "--no-vendor": true
+            },
+            "status": 0,
+            "display": "\nAsset Mapper Paths\n------------------\n\n -------- ------------------ \n  Path     Namespace prefix  \n -------- ------------------ \n  assets                     \n  lib      lib               \n -------- ------------------ \n\nMapped Assets\n-------------\n\n --------------------------------------------------- --------------------------------------------------- \n  Logical Path                                        Filesystem Path                                    \n --------------------------------------------------- --------------------------------------------------- \n  app.js                                              assets/app.js                                      \n  lib/a-very-long-directo...rtening-check/module.js   lib/a-very-long-directo...rtening-check/module.js  \n  styles/app.css                                      assets/styles/app.css                              \n --------------------------------------------------- --------------------------------------------------- \n\n ! [NOTE] To see the full paths, re-run with the --full option.                 \n\n"
+        }
+    }
+}

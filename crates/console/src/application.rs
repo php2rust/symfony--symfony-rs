@@ -36,6 +36,7 @@ use crate::exception::{ConsoleError, Result};
 use crate::helper::formatter_helper::FormatterHelper;
 use crate::helper::helper::Helper;
 use crate::helper::helper_set::HelperSet;
+use crate::helper::question_helper::QuestionHelper;
 use crate::input::SuggestedValues;
 use crate::input::input_argument::{self, InputArgument};
 use crate::input::input_definition::{InputDefinition, Item};
@@ -754,10 +755,13 @@ fn default_input_definition(default_command: &str) -> Result<InputDefinition> {
     ])
 }
 
-/// `getDefaultHelperSet()`: the formatter helper. PHP's set also has
-/// `DebugFormatterHelper`, `ProcessHelper` and `QuestionHelper` (M7).
+/// `getDefaultHelperSet()`: the formatter and question helpers. PHP's
+/// set also has `DebugFormatterHelper` and `ProcessHelper` (not ported).
 fn default_helper_set() -> Arc<HelperSet> {
-    Arc::new(HelperSet::new(vec![(None, Arc::new(FormatterHelper))]))
+    Arc::new(HelperSet::new(vec![
+        (None, Arc::new(FormatterHelper)),
+        (None, Arc::new(QuestionHelper::new())),
+    ]))
 }
 
 /// `getAbbreviationSuggestions($abbrevs)`.

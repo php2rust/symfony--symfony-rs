@@ -1,0 +1,17 @@
+//! `FrameworkBundle`'s `Test` namespace: the base test case that boots a
+//! kernel ([`KernelTestCase`]) and the container it gives tests
+//! ([`TestContainer`]).
+//!
+//! Upstream: none
+
+pub mod kernel_test_case;
+pub mod test_container;
+
+pub use kernel_test_case::{KernelTestCase, KernelTestCaseHooks, TestKernel};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+pub use test_container::TestContainer;
+
+/// Registers the run-time classes of this namespace in `registry`.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    test_container::register_classes(registry);
+}

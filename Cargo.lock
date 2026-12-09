@@ -1276,6 +1276,7 @@ name = "php2rust-symfony-console"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
@@ -1813,16 +1814,24 @@ dependencies = [
  "brotli",
  "flate2",
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
+ "psr-cache",
  "psr-log",
  "serde_json",
  "symfony-asset",
+ "symfony-asset-mapper",
+ "symfony-cache",
  "symfony-config",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-client",
+ "symfony-http-client-contracts",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-var-exporter",
  "zstd",
 ]
@@ -2088,6 +2097,7 @@ dependencies = [
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-routing",
+ "symfony-var-dumper",
  "tokio",
 ]
 
@@ -2152,7 +2162,13 @@ name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
  "php2rust-value",
+ "psr-cache",
+ "serde_json",
+ "symfony-cache",
+ "symfony-dependency-injection",
+ "symfony-property-info",
  "symfony-string",
+ "symfony-type-info",
 ]
 
 [[package]]
@@ -2240,6 +2256,21 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-finder",
  "symfony-http-kernel",
+]
+
+[[package]]
+name = "symfony-type-info"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
+name = "symfony-var-dumper"
+version = "0.1.0"
+dependencies = [
+ "php2rust-test-support",
+ "php2rust-value",
 ]
 
 [[package]]

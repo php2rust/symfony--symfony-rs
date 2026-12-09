@@ -245,14 +245,14 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/asset-mapper | 160 | 129 | 4 | 27 |
+| symfony/asset-mapper | 160 | 140 | 4 | 16 |
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 0 | 0 | 206 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 59 | 6 | 1,015 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 309 | 2 | 23 |
-| symfony/console | 1,152 | 349 | 11 | 792 |
+| symfony/console | 1,152 | 455 | 12 | 685 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
 | symfony/dependency-injection | 1,436 | 1,070 | 1 | 365 |
@@ -272,7 +272,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 0 | 0 | 941 |
 | symfony/http-foundation | 959 | 760 | 16 | 183 |
-| symfony/http-kernel | 1,045 | 320 | 9 | 716 |
+| symfony/http-kernel | 1,045 | 362 | 12 | 671 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
@@ -281,7 +281,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
-| symfony/property-info | 143 | 0 | 0 | 143 |
+| symfony/property-info | 143 | 80 | 0 | 63 |
 | symfony/routing | 896 | 377 | 1 | 518 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
@@ -295,13 +295,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation | 319 | 81 | 2 | 236 |
 | symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
-| symfony/type-info | 175 | 0 | 0 | 175 |
+| symfony/type-info | 175 | 131 | 0 | 44 |
 | symfony/validator | 1,399 | 0 | 0 | 1,399 |
-| symfony/var-dumper | 237 | 0 | 0 | 237 |
+| symfony/var-dumper | 237 | 10 | 3 | 224 |
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **5,363** | **103** | **15,940** |
+| **Total** | **21,406** | **5,905** | **114** | **15,387** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 9, 2026 (each

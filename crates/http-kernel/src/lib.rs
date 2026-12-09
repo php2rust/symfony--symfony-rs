@@ -19,6 +19,7 @@ pub mod controller;
 pub mod controller_metadata;
 pub mod controller_reference;
 pub mod controller_resolver;
+pub mod data_collector;
 pub mod dependency_injection;
 pub mod event;
 pub mod exception;

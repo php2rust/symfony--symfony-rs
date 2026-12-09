@@ -1,0 +1,73 @@
+{
+    "outdated: no packages": {
+        "status": 0,
+        "display": "No updates found.\n"
+    },
+    "outdated: no packages, json": {
+        "status": 0,
+        "display": "[]\n"
+    },
+    "outdated: up to date": {
+        "status": 0,
+        "display": "No updates found.\n"
+    },
+    "outdated: updates": {
+        "status": 1,
+        "display": " -------------------------------------- --------- -------- \n  Package                                Current   Latest  \n -------------------------------------- --------- -------- \n  @hotwired/stimulus                     3.2.1     4.0.1   \n  json5                                  1.0.0     1.2.0   \n  bootstrap                              5.3.1     5.3.2   \n  bootstrap/dist/css/bootstrap.min.css   5.3.1     5.3.2   \n -------------------------------------- --------- -------- \n"
+    },
+    "outdated: updates, json": {
+        "status": 1,
+        "display": "[\n    {\n        \"name\": \"@hotwired/stimulus\",\n        \"current\": \"3.2.1\",\n        \"latest\": \"4.0.1\",\n        \"latest-status\": \"update-possible\"\n    },\n    {\n        \"name\": \"json5\",\n        \"current\": \"1.0.0\",\n        \"latest\": \"1.2.0\",\n        \"latest-status\": \"semver-safe-update\"\n    },\n    {\n        \"name\": \"bootstrap\",\n        \"current\": \"5.3.1\",\n        \"latest\": \"5.3.2\",\n        \"latest-status\": \"semver-safe-update\"\n    },\n    {\n        \"name\": \"bootstrap/dist/css/bootstrap.min.css\",\n        \"current\": \"5.3.1\",\n        \"latest\": \"5.3.2\",\n        \"latest-status\": \"semver-safe-update\"\n    }\n]\n"
+    },
+    "outdated: one package": {
+        "status": 1,
+        "display": " --------- --------- -------- \n  Package   Current   Latest  \n --------- --------- -------- \n  json5     1.0.0     1.2.0   \n --------- --------- -------- \n"
+    },
+    "audit: no vulnerabilities": {
+        "status": 0,
+        "display": "\n [INFO] No vulnerabilities found.                                               \n\n"
+    },
+    "audit: no vulnerabilities, json": {
+        "status": 0,
+        "display": "{\"packages\":[{\"package\":\"json5\",\"version\":\"1.0.0\",\"vulnerabilities\":[]},{\"package\":\"lodash\",\"version\":\"4.17.21\",\"vulnerabilities\":[]},{\"package\":\"bootstrap\",\"version\":\"5.3.1\",\"vulnerabilities\":[]}],\"summary\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"unknown\":0}}"
+    },
+    "audit: vulnerabilities": {
+        "status": 1,
+        "display": " ---------- ----------------------------- ----------- --------- ------------ --------------------------------------------- \n  Severity   Title                         Package     Version   Patched in   More info                                    \n ---------- ----------------------------- ----------- --------- ------------ --------------------------------------------- \n  High       A high issue in json5.        json5       1.0.0     9.0.0        https://github.com/advisories/GHSA-high      \n  Critical   A critical issue in lodash.   lodash      4.17.21   n/a          https://github.com/advisories/GHSA-critical  \n  High       A high issue in lodash.       lodash      4.17.21   9.0.0        https://github.com/advisories/GHSA-high      \n  Low        A low issue in bootstrap.     bootstrap   5.3.1     9.0.1        https://github.com/advisories/GHSA-low       \n ---------- ----------------------------- ----------- --------- ------------ --------------------------------------------- \n\n 3 packages found: 3 audited / 0 skipped\n 4 vulnerabilities found: 1 Critical / 2 High / 1 Low\n"
+    },
+    "audit: vulnerabilities, json": {
+        "status": 1,
+        "display": "{\"packages\":[{\"package\":\"json5\",\"version\":\"1.0.0\",\"vulnerabilities\":[{\"ghsa_id\":\"GHSA-high\",\"cve_id\":\"CVE-2050-1\",\"url\":\"https:\\/\\/github.com\\/advisories\\/GHSA-high\",\"summary\":\"A high issue in json5.\",\"severity\":\"high\",\"vulnerable_version_range\":\"< 9.0.0\",\"first_patched_version\":\"9.0.0\"}]},{\"package\":\"lodash\",\"version\":\"4.17.21\",\"vulnerabilities\":[{\"ghsa_id\":\"GHSA-critical\",\"cve_id\":null,\"url\":\"https:\\/\\/github.com\\/advisories\\/GHSA-critical\",\"summary\":\"A critical issue in lodash.\",\"severity\":\"critical\",\"vulnerable_version_range\":\"< 9.0.0\",\"first_patched_version\":null},{\"ghsa_id\":\"GHSA-high\",\"cve_id\":\"CVE-2050-2\",\"url\":\"https:\\/\\/github.com\\/advisories\\/GHSA-high\",\"summary\":\"A high issue in lodash.\",\"severity\":\"high\",\"vulnerable_version_range\":\"< 9.0.0\",\"first_patched_version\":\"9.0.0\"}]},{\"package\":\"bootstrap\",\"version\":\"5.3.1\",\"vulnerabilities\":[{\"ghsa_id\":\"GHSA-low\",\"cve_id\":null,\"url\":\"https:\\/\\/github.com\\/advisories\\/GHSA-low\",\"summary\":\"A low issue in bootstrap.\",\"severity\":\"low\",\"vulnerable_version_range\":\"< 9.0.0\",\"first_patched_version\":\"9.0.1\"}]}],\"summary\":{\"critical\":1,\"high\":2,\"medium\":0,\"low\":1,\"unknown\":0}}"
+    },
+    "audit: one vulnerability": {
+        "status": 1,
+        "display": " ---------- ------------------------ --------- --------- ------------ ----------------------------------------- \n  Severity   Title                    Package   Version   Patched in   More info                                \n ---------- ------------------------ --------- --------- ------------ ----------------------------------------- \n  High       A high issue in json5.   json5     1.0.0     9.0.0        https://github.com/advisories/GHSA-high  \n ---------- ------------------------ --------- --------- ------------ ----------------------------------------- \n\n 1 package found: 1 audited / 0 skipped\n 1 vulnerability found: 1 High\n"
+    },
+    "audit: unknown format": {
+        "class": "InvalidArgumentException",
+        "message": "Supported formats are \"txt\", \"json\"."
+    },
+    "remove: one package": {
+        "status": 0,
+        "display": "\n [OK] Removed \"lodash\" from importmap.php.                                      \n\n",
+        "importmap.php": "<?php\n\n/**\n * Returns the importmap for this application.\n *\n * - \"path\" is a path inside the asset mapper system. Use the\n *     \"debug:asset-map\" command to see the full list of paths.\n *\n * - \"entrypoint\" (JavaScript only) set to true for any module that will\n *     be used as an \"entrypoint\" (and passed to the importmap() Twig function).\n *\n * The \"importmap:require\" command can be used to add new entries to this file.\n *\n * @return array<string, array{    // Import name as key, description of the imported file as value\n *     path: string,               // Logical, relative or absolute path to the file\n *     type?: 'js'|'css'|'json',   // Type of the file, defaults to 'js'\n *     entrypoint?: bool,          // Whether the file is an entrypoint, for 'js' only\n * }|array{\n *     version: string,            // Version of the remote package\n *     package_specifier?: string, // Remote \"package-name/path\" specifier, defaults to the import name\n *     type?: 'js'|'css'|'json',\n *     entrypoint?: bool,\n * }>\n */\nreturn [\n    'app' => ['path' => './assets/app.js'],\n    'json5' => ['version' => '1.0.0'],\n];\n"
+    },
+    "remove: two packages": {
+        "status": 0,
+        "display": "\n [OK] Removed 2 items from importmap.php.                                       \n\n",
+        "importmap.php": "<?php\n\n/**\n * Returns the importmap for this application.\n *\n * - \"path\" is a path inside the asset mapper system. Use the\n *     \"debug:asset-map\" command to see the full list of paths.\n *\n * - \"entrypoint\" (JavaScript only) set to true for any module that will\n *     be used as an \"entrypoint\" (and passed to the importmap() Twig function).\n *\n * The \"importmap:require\" command can be used to add new entries to this file.\n *\n * @return array<string, array{    // Import name as key, description of the imported file as value\n *     path: string,               // Logical, relative or absolute path to the file\n *     type?: 'js'|'css'|'json',   // Type of the file, defaults to 'js'\n *     entrypoint?: bool,          // Whether the file is an entrypoint, for 'js' only\n * }|array{\n *     version: string,            // Version of the remote package\n *     package_specifier?: string, // Remote \"package-name/path\" specifier, defaults to the import name\n *     type?: 'js'|'css'|'json',\n *     entrypoint?: bool,\n * }>\n */\nreturn [\n    'app' => ['path' => './assets/app.js'],\n];\n"
+    },
+    "compress: one file": {
+        "status": 0,
+        "display": "\n [OK] File compressed successfully.                                             \n\n"
+    },
+    "compress: two files": {
+        "status": 0,
+        "display": "\n [OK] Files compressed successfully.                                            \n\n",
+        "compressed": [
+            "a.css",
+            "a.css",
+            "b.js"
+        ]
+    }
+}

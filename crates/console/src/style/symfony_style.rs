@@ -6,8 +6,7 @@
 //! how many blank lines to put before a block or text. Tables are written
 //! to the decorated output directly, as upstream's are.
 //!
-//! Not ported (M7): the questions (`ask()`, `askHidden()`, `confirm()`,
-//! `choice()`, `askFile()`, `askQuestion()`), progress bars, trees, and
+//! Not ported: `askFile()` (`FileQuestion`), progress bars, trees, and
 //! sections of a `ConsoleOutput`. `getErrorStyle()` returns a style on the
 //! same output, since no output here has a separate error output.
 //!
@@ -17,16 +16,20 @@
 
 use std::fmt::Write as _;
 
+use php_value::{Key, PhpArray, Value};
+
 use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::helper::helper::Helper;
 use crate::helper::output_wrapper::OutputWrapper;
+use crate::helper::symfony_question_helper::SymfonyQuestionHelper;
 use crate::helper::table::{Row, Table};
 use crate::helper::table_cell::{Cell, CellOption, TableCell};
 use crate::input::input::Input;
 use crate::output::output::{OUTPUT_NORMAL, OutputInterface};
 use crate::output::trimmed_buffer_output::TrimmedBufferOutput;
 use crate::php::sprintf_s;
+use crate::question::question::{Callback, Question};
 use crate::terminal::Terminal;
 
 pub const MAX_LINE_LENGTH: i64 = 120;
@@ -40,6 +43,16 @@ pub enum DefinitionItem {
     Pair(Cell, Cell),
     /// `new TableSeparator()`.
     Separator,
+}
+
+/// `StyleInterface`: the part of it a question helper writes with.
+pub trait StyleInterface: OutputInterface {
+    /// `newLine($count)`.
+    fn new_line(&mut self, count: usize) -> Result<()>;
+    /// `error($message)`.
+    fn error(&mut self, messages: &[&str]) -> Result<()>;
+    /// `warning($message)`.
+    fn warning(&mut self, messages: &[&str]) -> Result<()>;
 }
 
 /// `SymfonyStyle`.
@@ -348,6 +361,93 @@ impl<'a> SymfonyStyle<'a> {
         Ok(())
     }
 
+    /// `ask($question, $default, $validator)`.
+    pub fn ask(
+        &mut self,
+        question: &str,
+        default: Option<&str>,
+        validator: Option<Callback>,
+    ) -> Result<Value> {
+        let mut question = Question::new(question, default.map_or(Value::Null, Value::from));
+        question.set_validator(validator);
+
+        self.ask_question(&question)
+    }
+
+    /// `askHidden($question, $validator)`.
+    pub fn ask_hidden(&mut self, question: &str, validator: Option<Callback>) -> Result<Value> {
+        let mut question = Question::new(question, Value::Null);
+
+        question.set_hidden(true)?;
+        question.set_validator(validator);
+
+        self.ask_question(&question)
+    }
+
+    /// `confirm($question, $default)`.
+    pub fn confirm(&mut self, question: &str, default: bool) -> Result<bool> {
+        Ok(self
+            .ask_question(&Question::confirmation(question, default, None))?
+            .is_truthy())
+    }
+
+    /// `choice($question, $choices, $default, $multiSelect)`.
+    pub fn choice(
+        &mut self,
+        question: &str,
+        choices: PhpArray,
+        default: Value,
+        multi_select: bool,
+    ) -> Result<Value> {
+        let mut default = default;
+        if !default.is_null() {
+            // array_flip($choices)
+            let mut values = PhpArray::new();
+            for (key, value) in choices.iter() {
+                if let Some(value) = Key::from_value(value)
+                    .filter(|_| matches!(value, Value::Int(_) | Value::String(_)))
+                {
+                    values.insert(
+                        value,
+                        match key {
+                            Key::Int(i) => Value::Int(*i),
+                            Key::Str(s) => Value::String(s.clone()),
+                        },
+                    );
+                }
+            }
+            if let Some(flipped) = Key::from_value(&default).and_then(|k| values.get(&k)) {
+                default = flipped.clone();
+            }
+        }
+
+        let mut question_choice = Question::choice(question, choices, default)?;
+        question_choice.set_multiselect(multi_select);
+
+        self.ask_question(&question_choice)
+    }
+
+    /// `askQuestion($question)`.
+    pub fn ask_question(&mut self, question: &Question) -> Result<Value> {
+        if self.input.is_interactive() {
+            self.auto_prepend_block()?;
+        }
+
+        // $this->questionHelper ??= new SymfonyQuestionHelper(): it keeps
+        // no state between questions
+        let question_helper = SymfonyQuestionHelper::new();
+
+        let input = self.input;
+        let answer = question_helper.ask(input, self, question)?;
+
+        if self.input.is_interactive() {
+            self.new_line(1)?;
+            self.buffered_output.write("\n")?;
+        }
+
+        Ok(answer)
+    }
+
     /// `newLine($count)`.
     pub fn new_line(&mut self, count: usize) -> Result<()> {
         // OutputStyle::newLine()
@@ -628,5 +728,23 @@ impl OutputInterface for SymfonyStyle<'_> {
 
     fn is_debug(&self) -> bool {
         self.output.is_debug()
+    }
+
+    fn as_symfony_style(&mut self) -> Option<&mut dyn StyleInterface> {
+        Some(self)
+    }
+}
+
+impl StyleInterface for SymfonyStyle<'_> {
+    fn new_line(&mut self, count: usize) -> Result<()> {
+        SymfonyStyle::new_line(self, count)
+    }
+
+    fn error(&mut self, messages: &[&str]) -> Result<()> {
+        SymfonyStyle::error(self, messages)
+    }
+
+    fn warning(&mut self, messages: &[&str]) -> Result<()> {
+        SymfonyStyle::warning(self, messages)
     }
 }
