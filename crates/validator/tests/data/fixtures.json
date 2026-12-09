@@ -1,5 +1,123 @@
 [
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicComparisonTestClass",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/BicValidatorTest.php",
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicComparisonTestClass",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__toString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicComparisonTestClass",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicComparisonTestClass",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicComparisonTestClass",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/BicValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "bic1",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "bic2",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "iban",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "string",
+                    "RlIxNCAyMDA0IDEwMTAgMDUwNSAwMDAxIDNNMDIgNjA2"
+                ]
+            }
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
         "kind": "class",
         "abstract": false,
