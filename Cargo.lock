@@ -1818,7 +1818,11 @@ dependencies = [
 name = "symfony-http-client-contracts"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "flate2",
  "php2rust-value",
+ "serde_json",
+ "symfony-http-foundation",
 ]
 
 [[package]]

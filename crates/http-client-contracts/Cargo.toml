@@ -8,6 +8,19 @@ description = "Port of symfony/http-client-contracts: the options defaults and t
 
 [dependencies]
 php-value = { workspace = true }
+# The test server (feature `test-server`): `ob_gzhandler` and the
+# multipart `$_POST` of PHP's CLI web server.
+flate2 = { version = "1.1.11", optional = true }
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+
+[features]
+# `Symfony\Contracts\HttpClient\Test`: the test server for client tests.
+test-server = ["dep:flate2", "dep:symfony-http-foundation"]
+
+[dev-dependencies]
+base64 = "0.23.1"
+flate2 = "1.1.11"
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
 
 [lints]
 workspace = true
