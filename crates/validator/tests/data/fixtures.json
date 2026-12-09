@@ -1,0 +1,5189 @@
+[
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
+        "kind": "class",
+        "abstract": true,
+        "file": "AbstractPropertyGetter.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getProperty",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "property",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+        "kind": "class",
+        "abstract": false,
+        "file": "Attribute/GroupProviderDto.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            },
+            {
+                "name": "lastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CallbackClass",
+        "kind": "class",
+        "abstract": false,
+        "file": "CallbackClass.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "callback",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CallbackClass",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+        "kind": "class",
+        "abstract": false,
+        "file": "CascadedChild.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "CascadingEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "scalar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "requiredChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": null
+            },
+            {
+                "name": "optionalChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": null
+            },
+            {
+                "name": "staticChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+                "visibility": "public",
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": null
+            },
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "array",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityIntersection",
+        "kind": "class",
+        "abstract": false,
+        "file": "CascadingEntityIntersection.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "classes",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityIntersection",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild&stdClass",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+        "kind": "class",
+        "abstract": false,
+        "file": "CascadingEntityUnion.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "classes",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild|stdClass",
+                "default": null
+            },
+            {
+                "name": "classAndArray",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild|array",
+                "default": null
+            },
+            {
+                "name": "classAndNull",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": null
+            },
+            {
+                "name": "arrayAndNull",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": null
+            },
+            {
+                "name": "classAndArrayAndNull",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild|array|null",
+                "default": null
+            },
+            {
+                "name": "scalars",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string|int",
+                "default": null
+            },
+            {
+                "name": "scalarAndNull",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?int",
+                "default": null
+            },
+            {
+                "name": "classAndScalar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild|int",
+                "default": null
+            },
+            {
+                "name": "arrayAndScalar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "array|int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ChildGetterInterface",
+        "kind": "interface",
+        "abstract": false,
+        "file": "ChildGetterInterface.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getProperty",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ClassConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "ClassConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ClassConstraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstraintA.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "property1",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "property2",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "property1",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "property2",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintB",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstraintB.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintB",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredArgument",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstraintWithRequiredArgument.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredArgument",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "requiredArg",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "requiredArg",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredArgument",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstraintWithRequiredOptionAndConstructor.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getRequiredOptions",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "option1",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Countable",
+        "kind": "class",
+        "abstract": false,
+        "file": "Countable.php",
+        "parent": null,
+        "interfaces": [
+            "Countable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Countable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "content",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "count",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Countable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "int",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "content",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Countable",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+        "kind": "class",
+        "abstract": false,
+        "file": "CustomArrayObject.php",
+        "parent": null,
+        "interfaces": [
+            "ArrayAccess",
+            "IteratorAggregate",
+            "Countable",
+            "Traversable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "array",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "offsetExists",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "offset",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "offsetGet",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "offset",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "offsetSet",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "offset",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "offsetUnset",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "offset",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getIterator",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Traversable",
+                "parameters": []
+            },
+            {
+                "name": "count",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "int",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            },
+            {
+                "name": "__unserialize",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "data",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "array",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomRegex",
+        "kind": "class",
+        "abstract": false,
+        "file": "CustomRegex.php",
+        "parent": "Symfony\\Component\\Validator\\Constraints\\Regex",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomRegex",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getHtmlPattern",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "?string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "message",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "VGhpcyB2YWx1ZSBpcyBub3QgdmFsaWQu"
+                ]
+            },
+            {
+                "name": "pattern",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "htmlPattern",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "match",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    true
+                ]
+            },
+            {
+                "name": "normalizer",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyCompoundConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraints\\Compound",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getConstraints",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraint",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getCompositeOption",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getNestedConstraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            },
+            {
+                "name": "initializeNestedConstraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "constraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraintWithGroups",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyCompoundConstraintWithGroups.php",
+        "parent": "Symfony\\Component\\Validator\\Constraints\\Compound",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getConstraints",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraintWithGroups",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getCompositeOption",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getNestedConstraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            },
+            {
+                "name": "initializeNestedConstraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Composite",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "constraints",
+                "class": "Symfony\\Component\\Validator\\Constraints\\Compound",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraintValidator",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyConstraintValidator.php",
+        "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\ConstraintValidatorInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "validate",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "constraint",
+                        "type": "Symfony\\Component\\Validator\\Constraint",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validateInContext",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "constraint",
+                        "type": "Symfony\\Component\\Validator\\Constraint",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "initialize",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "formatTypeOf",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "formatValue",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "format",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "formatValues",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "values",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "format",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "context",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceA",
+        "kind": "interface",
+        "abstract": false,
+        "file": "EntityInterfaceA.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceB",
+        "kind": "interface",
+        "abstract": false,
+        "file": "EntityInterfaceB.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface"
+        ],
+        "backing": null,
+        "methods": [],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface",
+        "kind": "interface",
+        "abstract": false,
+        "file": "EntityParentInterface.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCar",
+        "kind": "class",
+        "abstract": false,
+        "file": "EntityStaticCar.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "loadValidatorMetadata",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCar",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\ClassMetadata",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "wheels",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCarTurbo",
+        "kind": "class",
+        "abstract": false,
+        "file": "EntityStaticCarTurbo.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCar",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "loadValidatorMetadata",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCarTurbo",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\ClassMetadata",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "wheels",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+        "kind": "class",
+        "abstract": false,
+        "file": "EntityStaticVehicle.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "loadValidatorMetadata",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\ClassMetadata",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "wheels",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithGroupedConstraintOnMethods",
+        "kind": "class",
+        "abstract": false,
+        "file": "EntityWithGroupedConstraintOnMethods.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "isValidInFoo",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithGroupedConstraintOnMethods",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getBar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithGroupedConstraintOnMethods",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "bar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithGroupedConstraintOnMethods",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
+        "kind": "class",
+        "abstract": false,
+        "file": "EntityWithHook.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ]
+            },
+            {
+                "name": "withHook",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": true,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "withHookOnSelf",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": true,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
+        "kind": "class",
+        "abstract": false,
+        "file": "Entity_74.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "uninitialized",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74_Proxy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Entity_74_Proxy.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74_Proxy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74_Proxy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "notUnset",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74_Proxy",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "uninitialized",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_81",
+        "kind": "class",
+        "abstract": false,
+        "file": "Entity_81.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "title",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_81",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "FailingConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "message",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "string",
+                    "RmFpbGVk"
+                ]
+            },
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraintValidator",
+        "kind": "class",
+        "abstract": false,
+        "file": "FailingConstraintValidator.php",
+        "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\ConstraintValidatorInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "validate",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "constraint",
+                        "type": "Symfony\\Component\\Validator\\Constraint",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validateInContext",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "constraint",
+                        "type": "Symfony\\Component\\Validator\\Constraint",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "initialize",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "formatTypeOf",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "formatValue",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "format",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "formatValues",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "values",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "format",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "context",
+                "class": "Symfony\\Component\\Validator\\ConstraintValidator",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+        "kind": "class",
+        "abstract": false,
+        "file": "FakeMetadataFactory.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getMetadataFor",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Mapping\\MetadataInterface",
+                "parameters": [
+                    {
+                        "name": "class",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "hasMetadataFor",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "class",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addMetadata",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addMetadataForValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "metadata",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\MetadataInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "metadatas",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "array",
+                    []
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+        "kind": "class",
+        "abstract": true,
+        "file": "FilesLoader.php",
+        "parent": "Symfony\\Component\\Validator\\Mapping\\Loader\\FilesLoader",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "paths",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "loader",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getFileLoaderInstance",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderInterface",
+                "parameters": [
+                    {
+                        "name": "file",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getTimesCalled",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getFileLoaders",
+                "class": "Symfony\\Component\\Validator\\Mapping\\Loader\\FilesLoader",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": [
+                    {
+                        "name": "paths",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "loadClassMetadata",
+                "class": "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderChain",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "type": "Symfony\\Component\\Validator\\Mapping\\ClassMetadata",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getLoaders",
+                "class": "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderChain",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "timesCalled",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ]
+            },
+            {
+                "name": "loader",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "loaders",
+                "class": "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderChain",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "array",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\GroupSequenceProviderChildEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "GroupSequenceProviderChildEntity.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\GroupSequenceProviderInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "sequence",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getGroupSequence",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "lastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "sequence",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "array",
+                    []
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\InvalidConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "InvalidConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+        "kind": "class",
+        "abstract": false,
+        "file": "NestedAttribute/Entity.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceA",
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceB",
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "internal",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getFirstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getInternal",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "setLastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "lastName",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getLastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getValid",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "isValid",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "hasPermissions",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getData",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "validateMe",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validateMeStatic",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getChildA",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "setChildA",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "childA",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getChildB",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "setChildB",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "childB",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getReference",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "childA",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "childB",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "lastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "reference",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "reference2",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "internal",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "string",
+                    "T3ZlcnJpZGRlbiBkYXRh"
+                ]
+            },
+            {
+                "name": "initialized",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "bool",
+                    false
+                ]
+            },
+            {
+                "name": "other",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+        "kind": "class",
+        "abstract": false,
+        "file": "NestedAttribute/EntityParent.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceA"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getData",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "getChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "internal",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "string",
+                    "RGF0YQ=="
+                ]
+            },
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "other",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?int",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "NestedAttribute/GroupSequenceProviderEntity.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\GroupSequenceProviderInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "sequence",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getGroupSequence",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "lastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "sequence",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "array",
+                    []
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyConstraint.php",
+        "parent": "Symfony\\Component\\Validator\\Constraint",
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getTargets",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyConstraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array|string",
+                "parameters": []
+            },
+            {
+                "name": "getErrorName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "string",
+                "parameters": [
+                    {
+                        "name": "errorCode",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "options",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "groups",
+                        "type": "?array",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "payload",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "mixed",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "__isset",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "bool",
+                "parameters": [
+                    {
+                        "name": "option",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "addImplicitGroupName",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "group",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "validatedBy",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            },
+            {
+                "name": "__serialize",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "payload",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "mixed",
+                "default": null
+            },
+            {
+                "name": "groups",
+                "class": "Symfony\\Component\\Validator\\Constraint",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetter",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyGetter.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
+        "interfaces": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface",
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\ChildGetterInterface"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getProperty",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface",
+        "kind": "interface",
+        "abstract": false,
+        "file": "PropertyGetterInterface.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getProperty",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": []
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderChildEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyInfoLoaderChildEntity.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "string",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderChildEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "parentNoAutoMapping",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyInfoLoaderEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "setNonExistentField",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "nullableString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "string",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "scalar",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "object",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "collection",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "collectionOfUnknown",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "alreadyMappedType",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "alreadyMappedNotNull",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "alreadyMappedNotBlank",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "alreadyPartiallyMappedCollection",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "readOnly",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "noAutoMapping",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderNoAutoMappingEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyInfoLoaderNoAutoMappingEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "string",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderNoAutoMappingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "autoMappingExplicitlyEnabled",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderNoAutoMappingEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "PropertyInfoLoaderParentEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "parentNoAutoMapping",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
+                "visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
+        "kind": "class",
+        "abstract": false,
+        "file": "Reference.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "setPrivateValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "privateValue",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            },
+            {
+                "name": "getPrivateValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "privateValue",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TestEnum",
+        "kind": "enum",
+        "abstract": false,
+        "file": "TestEnum.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TestEnum",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "return": "array",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TestEnum",
+                "visibility": "public",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ToString",
+        "kind": "class",
+        "abstract": false,
+        "file": "ToString.php",
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ],
+        "backing": null,
+        "methods": [
+            {
+                "name": "__toString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ToString",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "string",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "data",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ToString",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TraitWithPrivateProperty",
+        "kind": "trait",
+        "abstract": false,
+        "file": "TraitWithPrivateProperty.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TraitWithPrivateProperty",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ]
+    }
+]
