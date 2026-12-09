@@ -1862,6 +1862,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-property-access"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "psr-cache",
+ "symfony-cache",
+ "symfony-property-info",
+]
+
+[[package]]
+name = "symfony-property-info"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "symfony-string",
+]
+
+[[package]]
 name = "symfony-routing"
 version = "0.1.0"
 dependencies = [
