@@ -59,7 +59,7 @@ Tests/FilesystemTest.php	FilesystemTest::testFilesExistsFails	pending
 Tests/FilesystemTest.php	FilesystemTest::testFilesExistsTraversableObjectOfFilesAndDirectories	pending	
 Tests/FilesystemTest.php	FilesystemTest::testFilesNotExistsTraversableObjectOfFilesAndDirectories	pending	
 Tests/FilesystemTest.php	FilesystemTest::testInvalidFileNotExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testIsAbsolutePath	pending	
+Tests/FilesystemTest.php	FilesystemTest::testIsAbsolutePath	ported	crates/filesystem/tests/filesystem_test.rs::testIsAbsolutePath
 Tests/FilesystemTest.php	FilesystemTest::testLink	pending	
 Tests/FilesystemTest.php	FilesystemTest::testLinkIsNotOverwrittenIfAlreadyCreated	pending	
 Tests/FilesystemTest.php	FilesystemTest::testLinkIsOverwrittenIfPointsToDifferentTarget	pending	

@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\Filesystem\Filesystem.php: `dumpFile()`
 //! with what it calls (`mkdir()`, `tempnam()`, `rename()`, `readlink()`),
-//! `readFile()`, `chmod()`, `copy()` and `remove()`, on local paths and
+//! `readFile()`, `chmod()`, `copy()`, `remove()` and `isAbsolutePath()`,
+//! on local paths and
 //! `file://` URLs.
 //!
 //! `dumpFile()` is upstream's atomic write: a temporary file in the
@@ -301,6 +302,16 @@ impl Filesystem {
 }
 
 impl Filesystem {
+    /// `isAbsolutePath($file)`: `Path::isAbsolute()`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn is_absolute_path(&self, file: &[u8]) -> bool {
+        Path::is_absolute(file)
+    }
+
     /// `copy($originFile, $targetFile, $overwriteNewerFiles)`: copies a
     /// local file unless the target exists and is as new (whole seconds),
     /// keeping the source's mode (masked by the umask) and modification

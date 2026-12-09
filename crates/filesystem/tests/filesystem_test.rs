@@ -565,3 +565,22 @@ fn testRemoveThrowsExceptionOnPermissionDenied() -> TestResult {
     assert!(message.contains("Permission denied"), "{message}");
     Ok(())
 }
+
+/// `providePathsForIsAbsolutePath()` (the rows for `/`).
+const IS_ABSOLUTE_PATH: &[(&str, bool)] = &[
+    ("/var/lib", true),
+    ("var/lib", false),
+    ("../var/lib", false),
+    ("", false),
+];
+
+#[test]
+fn testIsAbsolutePath() {
+    for (path, expected) in IS_ABSOLUTE_PATH {
+        assert_eq!(
+            Filesystem::new().is_absolute_path(path.as_bytes()),
+            *expected,
+            "{path}"
+        );
+    }
+}
