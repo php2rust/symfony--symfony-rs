@@ -927,27 +927,27 @@ Tests/Test/Constraint/SessionHasFlashMessageTest.php	SessionHasFlashMessageTest:
 Tests/Test/Constraint/SessionHasFlashMessageTest.php	SessionHasFlashMessageTest::testNoMessage	pending	
 Tests/Test/Constraint/SessionHasFlashMessageTest.php	SessionHasFlashMessageTest::testNoSession	pending	
 Tests/Test/Constraint/SessionHasFlashMessageTest.php	SessionHasFlashMessageTest::testSuccessfulCase	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheck	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckDoesNotWarnAboutKeysNestedBeyondMaxInputNestingLevel	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckRequestWithNonStringHash	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentArgSeparator	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentParameter	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithExpirationAtTheUnixEpoch	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithNonStringHash	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithRequest	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpiration	pending	
-Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpirationWithClock	pending	
-Tests/UriSignerTest.php	UriSignerTest::testNonUrlSafeBase64	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSign	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedHashParameter	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedParameter	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignWithUriExpiration	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedHashParameter	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedParameter	pending	
-Tests/UriSignerTest.php	UriSignerTest::testSignerWorksWithFragments	pending	
-Tests/UriSignerTest.php	UriSignerTest::testVerifyExpiredUri	pending	
-Tests/UriSignerTest.php	UriSignerTest::testVerifyUnSignedUri	pending	
-Tests/UriSignerTest.php	UriSignerTest::testVerifyUnverifiedUri	pending	
+Tests/UriSignerTest.php	UriSignerTest::testCheck	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheck
+Tests/UriSignerTest.php	UriSignerTest::testCheckDoesNotWarnAboutKeysNestedBeyondMaxInputNestingLevel	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckDoesNotWarnAboutKeysNestedBeyondMaxInputNestingLevel
+Tests/UriSignerTest.php	UriSignerTest::testCheckRequestWithNonStringHash	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckRequestWithNonStringHash
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentArgSeparator	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentArgSeparator
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentParameter
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithExpirationAtTheUnixEpoch	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithExpirationAtTheUnixEpoch
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithNonStringHash	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithNonStringHash
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithRequest	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithRequest
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithUriExpiration
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpirationWithClock	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithUriExpirationWithClock
+Tests/UriSignerTest.php	UriSignerTest::testNonUrlSafeBase64	ported	crates/http-foundation/tests/uri_signer_test.rs::testNonUrlSafeBase64
+Tests/UriSignerTest.php	UriSignerTest::testSign	ported	crates/http-foundation/tests/uri_signer_test.rs::testSign
+Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedHashParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithExpirationAndWithReservedHashParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithExpirationAndWithReservedParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignWithUriExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithUriExpiration
+Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedHashParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpirationAndWithReservedHashParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpirationAndWithReservedParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignerWorksWithFragments	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignerWorksWithFragments
+Tests/UriSignerTest.php	UriSignerTest::testVerifyExpiredUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyExpiredUri
+Tests/UriSignerTest.php	UriSignerTest::testVerifyUnSignedUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyUnSignedUri
+Tests/UriSignerTest.php	UriSignerTest::testVerifyUnverifiedUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyUnverifiedUri
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrl	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrl
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrlWhenRequestingTheScriptName	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrlWhenRequestingTheScriptName
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrlWithQueryAndScriptFileName	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrlWithQueryAndScriptFileName

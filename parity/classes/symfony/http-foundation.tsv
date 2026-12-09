@@ -8,16 +8,16 @@ EventStreamResponse.php	EventStreamResponse	59	ported	crates/http-foundation/src
 Exception/BadRequestException.php	BadRequestException	4	ported	crates/http-foundation/src/exception.rs
 Exception/ConflictingHeadersException.php	ConflictingHeadersException	4	ported	crates/http-foundation/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/ExpiredSignedUriException.php	ExpiredSignedUriException	10	pending	
+Exception/ExpiredSignedUriException.php	ExpiredSignedUriException	10	ported	crates/http-foundation/src/exception.rs
 Exception/JsonException.php	JsonException	4	ported	crates/http-foundation/src/exception.rs
-Exception/LogicException.php	LogicException	4	pending	
+Exception/LogicException.php	LogicException	4	ported	crates/http-foundation/src/exception.rs
 Exception/RequestExceptionInterface.php	RequestExceptionInterface	4	ported	crates/http-foundation/src/exception.rs
 Exception/SessionNotFoundException.php	SessionNotFoundException	8	ported	crates/http-foundation/src/exception.rs
-Exception/SignedUriException.php	SignedUriException	6	pending	
+Exception/SignedUriException.php	SignedUriException	6	ported	crates/http-foundation/src/exception.rs
 Exception/SuspiciousOperationException.php	SuspiciousOperationException	4	ported	crates/http-foundation/src/exception.rs
 Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/http-foundation/src/exception.rs
-Exception/UnsignedUriException.php	UnsignedUriException	8	pending	
-Exception/UnverifiedSignedUriException.php	UnverifiedSignedUriException	8	pending	
+Exception/UnsignedUriException.php	UnsignedUriException	8	ported	crates/http-foundation/src/exception.rs
+Exception/UnverifiedSignedUriException.php	UnverifiedSignedUriException	8	ported	crates/http-foundation/src/exception.rs
 File/Exception/AccessDeniedException.php	AccessDeniedException	8	ported	crates/http-foundation/src/exception.rs
 File/Exception/CannotWriteFileException.php	CannotWriteFileException	4	ported	crates/http-foundation/src/exception.rs
 File/Exception/ExtensionFileException.php	ExtensionFileException	4	ported	crates/http-foundation/src/exception.rs
@@ -113,5 +113,5 @@ Test/Constraint/ResponseIsSuccessful.php	ResponseIsSuccessful	25	pending
 Test/Constraint/ResponseIsUnprocessable.php	ResponseIsUnprocessable	25	pending	
 Test/Constraint/ResponseStatusCodeSame.php	ResponseStatusCodeSame	27	pending	
 Test/Constraint/SessionHasFlashMessage.php	SessionHasFlashMessage	52	pending	
-UriSigner.php	UriSigner	126	pending	
+UriSigner.php	UriSigner	126	ported	crates/http-foundation/src/uri_signer.rs
 UrlHelper.php	UrlHelper	82	ported	crates/http-foundation/src/url_helper.rs
