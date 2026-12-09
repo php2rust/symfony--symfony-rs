@@ -1,0 +1,32 @@
+//! Port of the symfony/asset-mapper component. See README.md for the
+//! contract.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+#![forbid(unsafe_code)]
+
+mod asset_mapper;
+mod asset_mapper_compiler;
+mod asset_mapper_interface;
+mod asset_mapper_repository;
+mod compiled_asset_mapper_config_reader;
+pub mod compiler;
+pub mod compressor;
+pub mod exception;
+pub mod factory;
+pub mod import_map;
+mod mapped_asset;
+pub mod path;
+mod php;
+
+pub use asset_mapper::AssetMapper;
+pub use asset_mapper_compiler::{AssetMapperCompiler, AssetMapperFactory};
+pub use asset_mapper_interface::{AssetMapperInterface, Assets};
+pub use asset_mapper_repository::{AssetMapperRepository, RepositoryOptions};
+pub use compiled_asset_mapper_config_reader::{
+    CompiledAssetMapperConfig, CompiledAssetMapperConfigReader,
+};
+pub use exception::{Class, Error, Result};
+pub use mapped_asset::{MappedAsset, MappedAssetArgs};

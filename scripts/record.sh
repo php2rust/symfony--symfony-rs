@@ -15,6 +15,8 @@
 #   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
 #   scripts/record.sh event-dispatcher-di crates/event-dispatcher/tests/data/di_passes.json (RegisterListenersPass, AddEventAliasesPass)
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
+#   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
+#   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
@@ -234,6 +236,26 @@ event_dispatcher_di() {
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
     mv "$tmp" "$out"
     echo "RegisterListenersPass vectors written to $out"
+}
+
+var_exporter() {
+    local out=crates/var-exporter/tests/data/export.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/var_exporter.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "VarExporter vectors written to $out"
+}
+
+asset_mapper() {
+    local out=crates/asset-mapper/tests/data/providers.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_providers.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "AssetMapper providers written to $out"
 }
 
 stopwatch() {
@@ -1122,6 +1144,8 @@ case "${1:-}" in
     event-dispatcher) event_dispatcher ;;
     event-dispatcher-di) event_dispatcher_di ;;
     stopwatch) stopwatch ;;
+    var-exporter) var_exporter ;;
+    asset-mapper) asset_mapper ;;
     clock) clock ;;
     cache) cache ;;
     intl-data) intl_data ;;

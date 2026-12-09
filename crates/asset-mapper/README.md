@@ -1,0 +1,54 @@
+# Symfony AssetMapper
+
+Private workspace crate: a port of the core of `symfony/asset-mapper`
+v8.1.9 (`0842b428`), as installed by symfony/demo: the repository of
+mapped directories, the asset factory with digests, the CSS, JavaScript
+and source-map compilers, the compiled-config reader and the
+`importmap.php` reader and writer. MIT; Symfony source and tests
+copyright Fabien Potencier. Unofficial, not affiliated with or endorsed
+by Symfony or PHP.
+
+```rust
+use symfony_asset_mapper::AssetMapperRepository;
+
+let repository = AssetMapperRepository::new(
+    vec![(b"assets".to_vec(), Vec::new())],
+    "/path/to/project",
+);
+let _ = repository;
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `AssetMapperRepository`: `find()`, `findLogicalPath()`, `all()` over relative, absolute and namespaced directories; excluded path patterns (`Glob::toRegex()`); dot files excluded or not | `AssetMapperRepository.php` | AssetMapperRepositoryTest (10) |
+| `AssetMapper`: `getAsset()`, `allAssets()`, `getAssetFromSourcePath()`, `getPublicPath()` through the compiled `manifest.json` | `AssetMapper.php`, `AssetMapperInterface.php` | AssetMapperTest (4) |
+| `MappedAsset` (logical and public paths, public extension, dependencies, file dependencies, JavaScript imports) and `JavaScriptImport` | `MappedAsset.php`, `ImportMap/JavaScriptImport.php` | MappedAssetTest (4), JavaScriptImportTest (1) |
+| `MappedAssetFactory`: public paths with digest (md5 of the compiled content), pre-digested names, vendor assets, content kept only when compilers change it, `CircularAssetsException` messages (also on retry), retry after a compiler failure, `reset()` | `Factory/MappedAssetFactory.php`, `Factory/MappedAssetFactoryInterface.php`, `Exception/*.php` | MappedAssetFactoryTest (12) |
+| `AssetMapperCompiler` (compilers in order, asset mapper made once) | `AssetMapperCompiler.php`, `Compiler/AssetCompilerInterface.php` | AssetMapperCompilerTest (1) |
+| `CssAssetUrlCompiler`: `url()` and `@import` paths (with and without `url()`, media queries, `./` and `../`), comments left alone, absolute paths, URLs and data URIs ignored, missing-import modes | `Compiler/CssAssetUrlCompiler.php` | CssAssetUrlCompilerTest (3, with 31 recorded rows) |
+| `SourceMappingUrlsCompiler` | `Compiler/SourceMappingUrlsCompiler.php` | SourceMappingUrlsCompilerTest (1, 7 recorded rows) |
+| `JavaScriptImportPathCompiler`: static and dynamic imports found outside comments and strings (`JavascriptSequenceParser`), relative paths updated for the public path, bare imports through the importmap, circular assets, missing-import modes and their messages | `Compiler/JavaScriptImportPathCompiler.php`, `Compiler/Parser/JavascriptSequenceParser.php` | JavaScriptImportPathCompilerTest (9 of 11, 70 recorded rows), JavascriptSequenceParserTest (7) |
+| `PublicAssetsPathResolver`, `LocalPublicAssetsFilesystem` (`write()`, `copy()`) | `Path/*.php` | PublicAssetsPathResolverTest (1), LocalPublicAssetsFilesystemTest (2 of 3) |
+| `CompiledAssetMapperConfigReader` (JSON files in the compiled directory) | `CompiledAssetMapperConfigReader.php` | CompiledAssetMapperConfigReaderTest (4) |
+| `importmap.php`: entries read (local, remote, type, entrypoint, upstream's messages for invalid keys, types and option pairs) and written (the header comment, `VarExporter::export()`); path conversions; `ImportMapEntry`, `ImportMapEntries`, `ImportMapType`; `RemotePackageStorage` (download paths, `save()`, extra files) | `ImportMap/ImportMapConfigReader.php`, `ImportMap/ImportMapEntry.php`, `ImportMap/ImportMapEntries.php`, `ImportMap/ImportMapType.php`, `ImportMap/RemotePackageStorage.php` | ImportMapConfigReaderTest (6 of 7), ImportMapEntryTest (4), ImportMapEntriesTest (4), RemotePackageStorageTest (7) |
+
+The tests' data providers are recorded from PHP
+(`scripts/record.sh asset-mapper`).
+
+## Rust shape
+
+- Paths and contents are bytes. Mapped directories are `(path,
+  namespace)` pairs in configuration order.
+- `importmap.php` is read as data: `<?php return [...];` with array,
+  string, number, boolean and null literals. Any other PHP code is
+  refused with its line and column (an `Unsupported` error), not run.
+- Interfaces that the tests mock are traits: `AssetMapperInterface`,
+  `MappedAssetFactoryInterface`, `AssetCompilerInterface`,
+  `CompiledAssetMapperConfig`, `ImportMapConfig`, `RemotePackageStore`,
+  `PublicAssetsPathResolverInterface`, `PublicAssetsFilesystemInterface`.
+- The asset mapper that compilers receive is made by a factory closure
+  (upstream's `Closure $assetMapperFactory`), once.
+- The pcre backtrack limit is php-pcre's fixed 1,000,000 (no `ini_set()`).
+- Not ported yet: `CachedMappedAssetFactory`, the importmap generator,
+  renderer and manager, the dev-server subscriber, compressors, commands,
+  the remote package downloader, resolver and audit.
