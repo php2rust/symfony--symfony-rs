@@ -17,7 +17,9 @@ pub mod collection;
 pub mod comparisons;
 pub mod composite;
 pub mod count;
+pub mod country;
 pub mod css_color;
+pub mod currency;
 pub mod date;
 pub mod divisible_by;
 pub mod email;
@@ -25,6 +27,7 @@ pub mod existence;
 pub mod group_sequence;
 pub mod hostname;
 pub mod iban;
+pub mod intl_code;
 pub mod ip;
 pub mod is_false;
 pub mod is_null;
@@ -33,6 +36,7 @@ pub mod isbn;
 pub mod isin;
 pub mod issn;
 pub mod json;
+pub mod language;
 pub mod length;
 pub mod luhn;
 pub mod mac_address;
@@ -40,6 +44,7 @@ pub mod not_blank;
 pub mod not_null;
 pub mod range;
 pub mod regex;
+pub mod sequentially;
 pub mod time;
 pub mod traverse;
 pub mod type_constraint;
@@ -77,7 +82,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
         "CountValidator" => Arc::new(count::CountValidator),
+        "CountryValidator" => Arc::new(country::CountryValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),
+        "CurrencyValidator" => Arc::new(currency::CurrencyValidator),
         "DateValidator" => Arc::new(date::DateValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
@@ -97,6 +104,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "IsinValidator" => Arc::new(isin::IsinValidator),
         "IssnValidator" => Arc::new(issn::IssnValidator),
         "JsonValidator" => Arc::new(json::JsonValidator),
+        "LanguageValidator" => Arc::new(language::LanguageValidator),
         "LengthValidator" => Arc::new(length::LengthValidator),
         "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
         "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
@@ -108,6 +116,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "RegexValidator" => Arc::new(regex::RegexValidator),
+        "SequentiallyValidator" => Arc::new(sequentially::SequentiallyValidator),
         "TimeValidator" => Arc::new(time::TimeValidator),
         "TypeValidator" => Arc::new(type_constraint::TypeValidator),
         "UlidValidator" => Arc::new(ulid::UlidValidator),
