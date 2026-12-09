@@ -18,6 +18,7 @@ pub mod contracts;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod dns_resolving_http_client;
+pub mod event_source_http_client;
 pub mod exception;
 pub mod http_client;
 pub mod http_client_trait;
@@ -36,6 +37,7 @@ pub use contracts::{
     Chunk, ChunkInterface, HttpClientInterface, Response, ResponseInterface, ResponseStream,
 };
 pub use dns_resolving_http_client::{DnsResolver, DnsResolvingHttpClient};
+pub use event_source_http_client::EventSourceHttpClient;
 pub use exception::{Exception, Kind, Result};
 pub use http_client::HttpClient;
 pub use http_client_trait::{HttpClientTrait, UrlParts};

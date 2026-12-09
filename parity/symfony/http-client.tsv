@@ -327,14 +327,14 @@ Tests/CachingHttpClientTest.php	CachingHttpClientTest::testStartTimeInfoDoesNotA
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testUnknownMethodInvalidationInBypassFlow	pending	
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testUnsafeInvalidationInBypassFlow	pending	
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testVaryAsteriskPreventsCaching	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayData	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithInvalidJson	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithNoContent	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithNonArrayJson	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParse	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseNewLine	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseRetry	pending	
-Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseValid	pending	
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayData	ported	crates/http-client/tests/server_sent_event_test.rs::testGetArrayData
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithInvalidJson	ported	crates/http-client/tests/server_sent_event_test.rs::testGetArrayDataWithInvalidJson
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithNoContent	ported	crates/http-client/tests/server_sent_event_test.rs::testGetArrayDataWithNoContent
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testGetArrayDataWithNonArrayJson	ported	crates/http-client/tests/server_sent_event_test.rs::testGetArrayDataWithNonArrayJson
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParse	ported	crates/http-client/tests/server_sent_event_test.rs::testParse
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseNewLine	ported	crates/http-client/tests/server_sent_event_test.rs::testParseNewLine
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseRetry	ported	crates/http-client/tests/server_sent_event_test.rs::testParseRetry
+Tests/Chunk/ServerSentEventTest.php	ServerSentEventTest::testParseValid	ported	crates/http-client/tests/server_sent_event_test.rs::testParseValid
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::test304	pending	
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testAcceptHeader	pending	
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testAddToStream	pending	
@@ -488,11 +488,11 @@ Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsC
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRequest	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverIsCalledOnRequest
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverReturningNullFallsBackToTransport	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverReturningNullFallsBackToTransport
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testWithOptions	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testWithOptions
-Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testContentType	pending	
-Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsNotYieldedAgainAfterReconnect	pending	
-Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsYieldedAfterTimeout	pending	
-Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testGetServerSentEvents	pending	
-Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testPostServerSentEvents	pending	
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testContentType	ported	crates/http-client/tests/event_source_http_client_test.rs::testContentType
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsNotYieldedAgainAfterReconnect	ported	crates/http-client/tests/event_source_http_client_test.rs::testFirstChunkIsNotYieldedAgainAfterReconnect
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsYieldedAfterTimeout	ported	crates/http-client/tests/event_source_http_client_test.rs::testFirstChunkIsYieldedAfterTimeout
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testGetServerSentEvents	ported	crates/http-client/tests/event_source_http_client_test.rs::testGetServerSentEvents
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testPostServerSentEvents	ported	crates/http-client/tests/event_source_http_client_test.rs::testPostServerSentEvents
 Tests/Exception/HttpExceptionTraitTest.php	HttpExceptionTraitTest::testBufferedResponseStaysReadable	ported	crates/http-client/tests/http_exception_trait_test.rs::testBufferedResponseStaysReadable
 Tests/Exception/HttpExceptionTraitTest.php	HttpExceptionTraitTest::testNonJsonResponseIsNotRead	ported	crates/http-client/tests/http_exception_trait_test.rs::testNonJsonResponseIsNotRead
 Tests/Exception/HttpExceptionTraitTest.php	HttpExceptionTraitTest::testParseError	ported	crates/http-client/tests/http_exception_trait_test.rs::testParseError
