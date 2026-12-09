@@ -68,7 +68,7 @@ Retry/GenericRetryStrategy.php	GenericRetryStrategy	72	ported	crates/http-client
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	8	ported	crates/http-client/src/retry/retry_strategy_interface.rs
 RetryableHttpClient.php	RetryableHttpClient	150	ported	crates/http-client/src/retryable_http_client.rs
 ScopingHttpClient.php	ScopingHttpClient	77	ported	crates/http-client/src/scoping_http_client.rs
-Test/HarFileResponseFactory.php	HarFileResponseFactory	57	pending	
+Test/HarFileResponseFactory.php	HarFileResponseFactory	57	ported	crates/http-client/src/test/har_file_response_factory.rs
 ThrottlingHttpClient.php	ThrottlingHttpClient	34	pending	
 TraceableHttpClient.php	TraceableHttpClient	72	ported	crates/http-client/src/traceable_http_client.rs
-UriTemplateHttpClient.php	UriTemplateHttpClient	51	pending	
+UriTemplateHttpClient.php	UriTemplateHttpClient	51	ported	crates/http-client/src/uri_template_http_client.rs
