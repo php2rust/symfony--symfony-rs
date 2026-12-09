@@ -254,43 +254,43 @@ Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testRecursiveGet	pending
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearPrefix	pending	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDeleteItemsOnUninitializedAdapter	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDeleteItemsValidatesEveryKeyBeforeMutation	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testExpiration	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGet	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: PhpArrayAdapter does not validate the prefix	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDefaultLifeTime	n/a: upstream skips it: PhpArrayAdapter does not allow configuring a default lifetime	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDeleteItemsOnUninitializedAdapter	ported	crates/cache/tests/php_array_adapter_test.rs::testDeleteItemsOnUninitializedAdapter
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDeleteItemsValidatesEveryKeyBeforeMutation	n/a: upstream skips it: PhpArrayAdapter does not throw exceptions on invalid key	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testDontSaveWhenAskedNotTo	n/a: upstream skips it: PhpArrayAdapter is read-only	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testErrorsDontInvalidate	n/a: upstream skips it: PhpArrayAdapter is read-only	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testExpiration	n/a: upstream skips it: PhpArrayAdapter does not support expiration	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGet	n/a: upstream skips it: PhpArrayAdapter is read-only	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNamespaces	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNamespaces	n/a: upstream skips it: PhpArrayAdapter does not support namespaces	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testPrune	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testRecursiveGet	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/php_array_adapter_test.rs::testNullByteInKey
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/php_array_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testPrune	n/a: upstream skips it: PhpArrayAdapter just proxies	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testRecursiveGet	n/a: upstream skips it: PhpArrayAdapter is read-only	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStore	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStoredFile	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWarmUpWhenTheDirectoryIsCreatedConcurrently	pending	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStoredFile	ported	crates/cache/tests/php_array_adapter_test.rs::testStoredFile
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWarmUpWhenTheDirectoryIsCreatedConcurrently	n/a: set_error_handler() runs code inside the warning of PHP's mkdir(); Rust has no such hook	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/php_array_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearPrefix	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearWithSubNamespaceContainingSql	pending	
+Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testDefaultLifeTime	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testExpiration	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testGet	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testGetMetadata	pending	
-Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNamespaces	pending	
+Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNamespaces	n/a: upstream skips it: PhpArrayAdapter does not support namespaces	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNotUnserializable	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNullByteInKey	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testPrune	pending	
+Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testPrune	n/a: upstream skips it: PhpArrayAdapter just proxies	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testRecursiveGet	pending	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testWeirdDataMatchingMetadataWrappedValues	pending	
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testClearPrefix	pending	
