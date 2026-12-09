@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use std::sync::Once;
+use std::sync::{Arc, Once};
 
 use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
@@ -13,9 +13,14 @@ use php_value::reflection::{
 };
 use php_value::vectors;
 use serde_json::Value as Json;
-use symfony_type_info::TypeIdentifier;
+use symfony_property_info::{
+    ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
+    PropertyDescriptionExtractor, PropertyInfoExtractor, PropertyInitializableExtractor,
+    PropertyListExtractor, PropertyTypeExtractor,
+};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_type_info::type_context_factory::collect_uses;
+use symfony_type_info::{Exception, Type, TypeIdentifier};
 
 /// The namespace of the fixtures.
 pub const FIXTURES: &str = "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\";
@@ -224,4 +229,108 @@ fn declare() {
         };
         class_table::declare_with_source(info, kind, source);
     }
+}
+
+/// `Tests/Fixtures/DummyExtractor.php`: answers every question.
+#[derive(Debug, Default)]
+pub struct DummyExtractor;
+
+impl PropertyDescriptionExtractor for DummyExtractor {
+    fn get_short_description(&self, _: &str, _: &str, _: &Context) -> Option<String> {
+        Some("short".to_owned())
+    }
+
+    fn get_long_description(&self, _: &str, _: &str, _: &Context) -> Option<String> {
+        Some("long".to_owned())
+    }
+}
+
+impl PropertyTypeExtractor for DummyExtractor {
+    fn get_type(&self, _: &str, _: &str, _: &Context) -> Result<Option<Type>, Exception> {
+        Ok(Some(Type::int()))
+    }
+}
+
+impl ConstructorArgumentTypeExtractor for DummyExtractor {
+    fn get_type_from_constructor(&self, _: &str, _: &str) -> Result<Option<Type>, Exception> {
+        Ok(Some(Type::string()))
+    }
+}
+
+impl PropertyAccessExtractor for DummyExtractor {
+    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        Some(true)
+    }
+
+    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        Some(true)
+    }
+}
+
+impl PropertyListExtractor for DummyExtractor {
+    fn get_properties(&self, _: &str, _: &Context) -> Option<Vec<String>> {
+        Some(vec!["a".to_owned(), "b".to_owned()])
+    }
+}
+
+impl PropertyInitializableExtractor for DummyExtractor {
+    fn is_initializable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        Some(true)
+    }
+}
+
+/// `Tests/Fixtures/NullExtractor.php`: answers nothing.
+#[derive(Debug, Default)]
+pub struct NullExtractor;
+
+impl PropertyDescriptionExtractor for NullExtractor {
+    fn get_short_description(&self, _: &str, _: &str, _: &Context) -> Option<String> {
+        None
+    }
+
+    fn get_long_description(&self, _: &str, _: &str, _: &Context) -> Option<String> {
+        None
+    }
+}
+
+impl PropertyTypeExtractor for NullExtractor {
+    fn get_type(&self, _: &str, _: &str, _: &Context) -> Result<Option<Type>, Exception> {
+        Ok(None)
+    }
+}
+
+impl PropertyAccessExtractor for NullExtractor {
+    fn is_readable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        None
+    }
+
+    fn is_writable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        None
+    }
+}
+
+impl PropertyListExtractor for NullExtractor {
+    fn get_properties(&self, _: &str, _: &Context) -> Option<Vec<String>> {
+        None
+    }
+}
+
+impl PropertyInitializableExtractor for NullExtractor {
+    fn is_initializable(&self, _: &str, _: &str, _: &Context) -> Option<bool> {
+        None
+    }
+}
+
+/// `new PropertyInfoExtractor($extractors, ...)` with
+/// `[new NullExtractor(), new DummyExtractor()]` for every kind.
+pub fn property_info_extractor() -> PropertyInfoExtractor {
+    let null = Arc::new(NullExtractor);
+    let dummy = Arc::new(DummyExtractor);
+    PropertyInfoExtractor::new(
+        vec![null.clone(), dummy.clone()],
+        vec![null.clone(), dummy.clone()],
+        vec![null.clone(), dummy.clone()],
+        vec![null.clone(), dummy.clone()],
+        vec![null, dummy],
+    )
 }
