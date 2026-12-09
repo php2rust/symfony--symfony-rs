@@ -439,3 +439,49 @@ pub fn entity_with_hook() -> ClassDef {
             ))
         })
 }
+
+/// `Fixtures/Reference.php`.
+pub fn reference() -> ClassDef {
+    ClassDef::of(&fixture("Reference"))
+        .body("setPrivateValue", |this, args| {
+            this.set("privateValue", first(args));
+            Ok(Value::Null)
+        })
+        .body("getPrivateValue", getter("privateValue"))
+}
+
+/// `Fixtures/CascadedChild.php`.
+pub fn cascaded_child() -> ClassDef {
+    ClassDef::of(&fixture("CascadedChild"))
+}
+
+/// `Fixtures/CascadingEntity.php`.
+pub fn cascading_entity() -> ClassDef {
+    ClassDef::of(&fixture("CascadingEntity"))
+}
+
+/// `Fixtures/NestedAttribute/EntityParent.php`.
+pub fn entity_parent() -> ClassDef {
+    ClassDef::of(&fixture("NestedAttribute\\EntityParent"))
+        .body("getData", returns("Data"))
+        .body("getChild", getter("child"))
+}
+
+/// `Fixtures/NestedAttribute/GroupSequenceProviderEntity.php`.
+pub fn group_sequence_provider_entity() -> ClassDef {
+    ClassDef::of(&fixture("NestedAttribute\\GroupSequenceProviderEntity"))
+        .body("__construct", |this, args| {
+            this.set("sequence", first(args));
+            Ok(Value::Null)
+        })
+        .body("getGroupSequence", getter("sequence"))
+}
+
+/// `Fixtures/EntityWithGroupedConstraintOnMethods.php`.
+pub fn entity_with_grouped_constraint_on_methods() -> ClassDef {
+    ClassDef::of(&fixture("EntityWithGroupedConstraintOnMethods"))
+        .body("isValidInFoo", |_, _| Ok(Value::Bool(false)))
+        .body("getBar", |_, _| {
+            Err(Thrown::new("Exception", "Should not be called", 0))
+        })
+}

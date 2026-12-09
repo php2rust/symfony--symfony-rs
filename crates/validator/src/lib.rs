@@ -15,6 +15,7 @@ pub mod context;
 pub mod exception;
 pub mod groups;
 pub mod mapping;
+pub mod object_initializer_interface;
 pub mod test;
 pub mod util;
 pub mod validator;
