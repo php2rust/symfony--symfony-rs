@@ -362,7 +362,78 @@ impl php_value::PhpObject for SharedCommand {
         class.eq_ignore_ascii_case(&self.0.class)
             || class.eq_ignore_ascii_case(crate::command::command::COMMAND_CLASS)
     }
+
+    /// The setters `AddConsoleCommandPass` calls on a command service.
+    fn methods(&self) -> Vec<String> {
+        COMMAND_SETTERS.iter().map(|&m| m.to_owned()).collect()
+    }
+
+    /// `setName()`, `setAliases()`, `setHidden()`, `setHelp()`,
+    /// `addUsage()` and `setDescription()`, as a container calls them;
+    /// each returns the command (`$this`).
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        let method = COMMAND_SETTERS
+            .iter()
+            .find(|m| m.eq_ignore_ascii_case(name))?;
+        let text = |i: usize| {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        };
+        let mut command = self.lock();
+        let result = match *method {
+            "setName" => command.set_name(&text(0)).map(|_| ()),
+            "setAliases" => {
+                let aliases: Vec<String> = match arguments.first() {
+                    Some(Value::Array(a)) => a
+                        .values()
+                        .filter_map(Value::to_php_string)
+                        .map(|s| s.to_string_lossy().into_owned())
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                command.set_aliases(aliases).map(|_| ())
+            }
+            "setHidden" => {
+                command.set_hidden(arguments.first().is_none_or(Value::is_truthy));
+                Ok(())
+            }
+            "setHelp" => {
+                command.set_help(&text(0));
+                Ok(())
+            }
+            "addUsage" => {
+                command.add_usage(&text(0));
+                Ok(())
+            }
+            _ => {
+                command.set_description(&text(0));
+                Ok(())
+            }
+        };
+        drop(command);
+        Some(
+            result
+                .map(|()| self.to_value())
+                .map_err(ConsoleError::into_thrown),
+        )
+    }
 }
+
+/// The `Command` setters a container calls on a command service.
+const COMMAND_SETTERS: [&str; 6] = [
+    "setName",
+    "setAliases",
+    "setHidden",
+    "setHelp",
+    "addUsage",
+    "setDescription",
+];
 
 impl From<Command> for SharedCommand {
     fn from(command: Command) -> Self {

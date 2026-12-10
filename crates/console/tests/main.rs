@@ -34,6 +34,7 @@ mod output;
 mod output_wrapper;
 mod question;
 mod question_helper;
+mod shared_command;
 mod string_input;
 mod strip_tags;
 mod symfony_question_helper;
