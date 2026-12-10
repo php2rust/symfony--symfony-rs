@@ -53,7 +53,7 @@ const ADD_COMMAND: &str = "Symfony\\Component\\Console\\Application::addCommand(
 
 /// A dependency-injection exception as the console's (class, message,
 /// code and previous exceptions).
-fn console_error(error: &symfony_dependency_injection::Error) -> ConsoleError {
+pub(crate) fn console_error(error: &symfony_dependency_injection::Error) -> ConsoleError {
     ConsoleError::thrown_at(
         &error.class(),
         &error.message(),
@@ -75,6 +75,16 @@ fn type_error(message: &str, value: &Value) -> ConsoleError {
 pub struct Application {
     base: BaseApplication,
     subclass: Arc<FrameworkApplication>,
+}
+
+/// `$application->getKernel()` for an application that is this class's
+/// instance; `None` for another application.
+pub fn kernel_of(application: &BaseApplication) -> Option<Arc<dyn KernelInterface>> {
+    let subclass = application.subclass()?;
+    subclass
+        .as_any()
+        .downcast_ref::<FrameworkApplication>()
+        .map(|framework| Arc::clone(&framework.kernel))
 }
 
 /// The overrides and the state of the subclass.

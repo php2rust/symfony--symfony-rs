@@ -1,0 +1,14 @@
+[
+    {
+        "options": [],
+        "code": 0,
+        "output": "\n // Warming up the cache for the test environment with debug false              \n\n [OK] Cache for the \"test\" environment (debug=false) was successfully warmed.   \n\n"
+    },
+    {
+        "options": [
+            "--no-optional-warmers"
+        ],
+        "code": 0,
+        "output": "\n // Warming up the cache for the test environment with debug false              \n\n [OK] Cache for the \"test\" environment (debug=false) was successfully warmed.   \n\n"
+    }
+]
