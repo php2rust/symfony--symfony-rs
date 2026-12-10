@@ -26,6 +26,8 @@ pub mod date;
 pub mod divisible_by;
 pub mod email;
 pub mod existence;
+pub mod expression;
+pub mod expression_syntax;
 pub mod group_sequence;
 pub mod hostname;
 pub mod iban;
@@ -58,6 +60,7 @@ pub mod url;
 pub mod uuid;
 pub mod valid;
 pub mod week;
+pub mod when;
 
 use std::sync::Arc;
 
@@ -95,6 +98,10 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
         "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
+        "ExpressionValidator" => Arc::new(expression::ExpressionValidator::default()),
+        "ExpressionSyntaxValidator" => {
+            Arc::new(expression_syntax::ExpressionSyntaxValidator::default())
+        }
         "GreaterThanOrEqualValidator" => {
             Arc::new(comparisons::GreaterThanOrEqualValidator::default())
         }
@@ -133,6 +140,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
         "WeekValidator" => Arc::new(week::WeekValidator),
+        "WhenValidator" => Arc::new(when::WhenValidator::default()),
         _ => return None,
     };
     Some(validator)

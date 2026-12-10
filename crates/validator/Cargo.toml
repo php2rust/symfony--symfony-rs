@@ -36,6 +36,8 @@ symfony-intl = { path = "../intl" }
 # DateTimeZone::listIdentifiers() is in php-date; IntlTimeZone and
 # Locale::canonicalize() for Timezone and Locale.
 php-intl = { workspace = true }
+# The Expression, ExpressionSyntax and When constraints.
+symfony-expression-language = { path = "../expression-language" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

@@ -11,7 +11,7 @@ pub mod recursive_validator;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, Value};
+use php_value::{Object, PhpArray, PhpObject, Value};
 
 use crate::constraint::ConstraintRef;
 use crate::constraint_violation_list::ConstraintViolationList;
@@ -35,6 +35,70 @@ impl Constraints {
             Self::One(one) => vec![one.clone()],
             Self::List(list) => list.clone(),
         }
+    }
+}
+
+impl Constraints {
+    /// The `$constraints` argument from a PHP value: a constraint (a
+    /// [`ConstraintObject`]) or an array of them; `None` for `null`.
+    ///
+    /// # Errors
+    ///
+    /// An `UnexpectedTypeException` for any other value, or an array entry
+    /// that is not a constraint.
+    pub fn from_value(constraints: &Value) -> Result<Option<Self>, Error> {
+        let one = |value: &Value| match value {
+            Value::Object(object) => object
+                .downcast_ref::<ConstraintObject>()
+                .map(|constraint| constraint.0.clone()),
+            _ => None,
+        };
+        match constraints {
+            Value::Null => Ok(None),
+            Value::Array(array) => array
+                .values()
+                .map(|value| {
+                    one(value).ok_or_else(|| {
+                        Error::unexpected_type(value, "Symfony\\Component\\Validator\\Constraint")
+                    })
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map(|list| Some(Self::List(list))),
+            other => one(other).map(|one| Some(Self::One(one))).ok_or_else(|| {
+                Error::unexpected_type(other, "Symfony\\Component\\Validator\\Constraint|array")
+            }),
+        }
+    }
+}
+
+/// A constraint as a PHP value, for an expression's `values` (such as the
+/// constraints `is_valid()` is given): it is the constraint's object.
+#[derive(Debug, Clone)]
+pub struct ConstraintObject(pub ConstraintRef);
+
+impl ConstraintObject {
+    /// The constraint as a [`Value`].
+    pub fn value(constraint: ConstraintRef) -> Value {
+        Value::new_object(Self(constraint))
+    }
+
+    /// A PHP array (a list) of constraints.
+    pub fn list(constraints: &[ConstraintRef]) -> Value {
+        Value::Array(PhpArray::list(constraints.iter().cloned().map(Self::value)))
+    }
+}
+
+impl PhpObject for ConstraintObject {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.0.properties()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0.instance_of(class)
     }
 }
 
