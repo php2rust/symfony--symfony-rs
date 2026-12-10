@@ -594,3 +594,46 @@ impl ResettableInterface for ArrayAdapter {
         self.clear();
     }
 }
+
+/// The classes and interfaces an `ArrayAdapter` is an instance of.
+const ARRAY_ADAPTER_TYPES: &[&str] = &[
+    ArrayAdapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// An `ArrayAdapter` as a PHP object (a container service). Rust code
+/// gets the pool with [`ArrayAdapterObject::adapter`].
+#[derive(Debug, Clone)]
+pub struct ArrayAdapterObject(pub ArrayAdapter);
+
+impl ArrayAdapterObject {
+    /// The pool of a value that holds an `ArrayAdapterObject`.
+    #[must_use]
+    pub fn adapter(value: &Value) -> Option<ArrayAdapter> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(object.0.clone())
+    }
+}
+
+impl php_value::PhpObject for ArrayAdapterObject {
+    fn class(&self) -> &str {
+        ArrayAdapter::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        ARRAY_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}

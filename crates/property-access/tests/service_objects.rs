@@ -1,0 +1,115 @@
+//! The constructor of the `property_accessor` service
+//! ([`symfony_property_access::dependency_injection`]), with the
+//! `cache.property_access` (`ArrayAdapter`) and
+//! `property_info.reflection_extractor` services `FrameworkBundle` passes
+//! it.
+//!
+//! Upstream: none
+
+use php_value::{PhpArray, Value, php_array};
+use symfony_cache::array_adapter::ArrayAdapterObject;
+use symfony_cache::{ArrayAdapter, dependency_injection as cache_dependency_injection};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_property_access::dependency_injection::{self, PropertyAccessorObject};
+use symfony_property_access::{PathArg, PropertyAccessorInterface};
+use symfony_property_info::dependency_injection as property_info_dependency_injection;
+
+fn registry() -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    cache_dependency_injection::register_classes(&mut registry);
+    property_info_dependency_injection::register_classes(&mut registry);
+    dependency_injection::register_classes(&mut registry);
+    registry
+}
+
+fn construct(registry: &ClassRegistry, class: &str, arguments: &PhpArray) -> Result<Value, String> {
+    registry
+        .class(class)
+        .unwrap()
+        .constructor
+        .as_ref()
+        .unwrap()
+        .call(arguments)
+        .map_err(|e| e.to_string())
+}
+
+/// `FrameworkBundle`'s `property_accessor` service, as the ux-icons test
+/// kernel defines it: `new PropertyAccessor(3, 2, $arrayAdapter,
+/// $reflectionExtractor, $reflectionExtractor)`.
+#[test]
+fn the_service_reads_and_writes_arrays() {
+    let registry = registry();
+    let pool = construct(
+        &registry,
+        ArrayAdapter::CLASS,
+        &php_array![0 => 0, 1 => false],
+    )
+    .unwrap();
+    let extractor = construct(
+        &registry,
+        "Symfony\\Component\\PropertyInfo\\Extractor\\ReflectionExtractor",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let accessor = construct(
+        &registry,
+        dependency_injection::CLASS,
+        &php_array![0 => 3, 1 => 2, 2 => pool.clone(), 3 => extractor.clone(), 4 => extractor],
+    )
+    .unwrap();
+    let accessor = PropertyAccessorObject::of(&accessor).unwrap();
+
+    let mut array = Value::Array(php_array!["name" => "user"]);
+    accessor
+        .set_value(&mut array, PathArg::String("[size]"), Value::Int(24))
+        .unwrap();
+    let read = accessor
+        .get_value(&array, PathArg::String("[name]"))
+        .unwrap();
+    // `throw` 2 is THROW_ON_INVALID_PROPERTY_PATH only: a missing index is null
+    let missing = accessor
+        .get_value(&array, PathArg::String("[color]"))
+        .unwrap();
+    assert_eq!(
+        (
+            Value::Array(php_array!["name" => "user", "size" => 24]),
+            Value::from("user"),
+            Value::Null,
+            true,
+        ),
+        (
+            array,
+            read,
+            missing,
+            ArrayAdapterObject::adapter(&pool).is_some()
+        )
+    );
+}
+
+#[test]
+fn the_service_refuses_what_is_not_ported() {
+    let registry = registry();
+    let refused = [
+        construct(
+            &registry,
+            dependency_injection::CLASS,
+            &php_array![2 => "pool"],
+        )
+        .err(),
+        construct(&registry, ArrayAdapter::CLASS, &php_array![4 => "clock"]).err(),
+        construct(
+            &registry,
+            "Symfony\\Component\\PropertyInfo\\Extractor\\ReflectionExtractor",
+            &php_array![5 => "inflector"],
+        )
+        .err(),
+    ];
+    assert_eq!(
+        [
+            Some("Symfony\\Component\\DependencyInjection\\Exception\\LogicException: PropertyAccessor takes no string as $cacheItemPool in this port.".to_owned()),
+            Some("Symfony\\Component\\DependencyInjection\\Exception\\LogicException: A clock service is not ported: ArrayAdapter takes only null.".to_owned()),
+            Some("Symfony\\Component\\DependencyInjection\\Exception\\LogicException: An inflector service is not ported: ReflectionExtractor takes only null.".to_owned()),
+        ],
+        refused
+    );
+}

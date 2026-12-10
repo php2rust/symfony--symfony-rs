@@ -67,10 +67,15 @@ impl ConfigCacheFactoryInterface for ConfigCacheFactory {
     }
 }
 
+/// The `iterable $resourceCheckers` of a factory: read again for each
+/// cache, as PHP iterates a generator again.
+pub type ResourceCheckers =
+    Arc<dyn Fn() -> Result<Vec<Arc<dyn ResourceCheckerInterface>>, Error> + Send + Sync>;
+
 /// `new ResourceCheckerConfigCacheFactory($resourceCheckers)`.
 #[derive(Clone)]
 pub struct ResourceCheckerConfigCacheFactory {
-    resource_checkers: Vec<Arc<dyn ResourceCheckerInterface>>,
+    resource_checkers: ResourceCheckers,
     classes: ResourceClasses,
 }
 
@@ -78,8 +83,17 @@ impl ResourceCheckerConfigCacheFactory {
     pub fn new(
         resource_checkers: impl IntoIterator<Item = Arc<dyn ResourceCheckerInterface>>,
     ) -> Self {
+        let resource_checkers: Vec<_> = resource_checkers.into_iter().collect();
+        Self::lazy(Arc::new(move || Ok(resource_checkers.clone())))
+    }
+
+    /// A factory whose checkers `resource_checkers` gives when a cache is
+    /// made (a container's tagged iterator, which cannot be read while
+    /// the container creates the factory).
+    #[must_use]
+    pub fn lazy(resource_checkers: ResourceCheckers) -> Self {
         Self {
-            resource_checkers: resource_checkers.into_iter().collect(),
+            resource_checkers,
             classes: ResourceClasses::default(),
         }
     }
@@ -98,7 +112,7 @@ impl ConfigCacheFactoryInterface for ResourceCheckerConfigCacheFactory {
         file: &[u8],
         callable: Fill<'_>,
     ) -> Result<Box<dyn ConfigCacheInterface>, Error> {
-        let mut cache = ResourceCheckerConfigCache::new(file, self.resource_checkers.clone(), None)
+        let mut cache = ResourceCheckerConfigCache::new(file, (self.resource_checkers)()?, None)
             .with_classes(self.classes.clone());
         if !cache.is_fresh()? {
             callable(&mut cache)?;
