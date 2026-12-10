@@ -1832,6 +1832,8 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
  "symfony-string",
 ]
 

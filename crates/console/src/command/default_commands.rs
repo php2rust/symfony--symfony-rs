@@ -27,7 +27,7 @@ use crate::output::output::OutputInterface;
 /// `getDefaultCommands()`.
 pub fn all() -> Result<Vec<Command>> {
     Ok(vec![
-        Command::with_handler(HelpCommand, None)?,
+        Command::with_handler(HelpCommand::default(), None)?,
         Command::with_handler(ListCommand, None)?,
         Command::with_handler(CompleteCommand, None)?,
         Command::with_handler(DumpCompletionCommand, None)?,
@@ -53,7 +53,22 @@ fn option(name: &str, mode: i64, description: &str, default: Value) -> Result<In
 }
 
 /// `HelpCommand`.
-pub struct HelpCommand;
+#[derive(Default)]
+pub struct HelpCommand {
+    command: Option<crate::application::SharedCommand>,
+}
+
+impl HelpCommand {
+    /// `setCommand($command)`: the command to describe.
+    pub fn set_command(&mut self, command: crate::application::SharedCommand) {
+        self.command = Some(command);
+    }
+
+    /// The command `setCommand()` gave.
+    pub fn command(&self) -> Option<&crate::application::SharedCommand> {
+        self.command.as_ref()
+    }
+}
 
 impl CommandHandler for HelpCommand {
     fn class(&self) -> &'static str {

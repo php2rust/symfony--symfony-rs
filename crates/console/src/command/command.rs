@@ -338,6 +338,12 @@ impl Command {
         (handler as &dyn std::any::Any).downcast_ref()
     }
 
+    /// The handler as its concrete type, to change a subclass's own state.
+    pub fn handler_mut<T: CommandHandler + 'static>(&mut self) -> Option<&mut T> {
+        let handler: &mut dyn CommandHandler = self.handler.as_deref_mut()?;
+        (handler as &mut dyn std::any::Any).downcast_mut()
+    }
+
     /// `ignoreValidationErrors()`.
     pub fn ignore_validation_errors(&mut self) {
         self.ignore_validation_errors = true;
