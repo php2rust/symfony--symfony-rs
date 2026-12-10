@@ -1,15 +1,24 @@
 //! Port of Symfony\Component\VarExporter\Internal\Exporter.php: `export()`
-//! of scalars and arrays (its `exportSingleLine()` and `exportWrapped()`
-//! included). The object-graph part (`prepare()`, hydrators) is not
-//! ported: objects, enums and resources are refused.
+//! of scalars, enum cases and arrays (its `exportSingleLine()` and
+//! `exportWrapped()` included). Other objects and resources are refused
+//! with upstream's `UnexpectedValueException` message:
+//! `VarExporter::export()` gives it only the payload of
+//! `deepclone_to_array()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/var-exporter Internal/Exporter.php
 
+use php_value::object::EnumCase;
+use php_value::value::Object;
 use php_value::{Key, PhpArray, Value};
 
 use crate::var_exporter::Error;
+
+/// The case name of an enum case.
+fn enum_name(object: &Object) -> &str {
+    object.downcast_ref::<EnumCase>().map_or("", EnumCase::name)
+}
 
 /// `class Exporter`: static methods only.
 #[derive(Debug, Clone, Copy)]
@@ -52,8 +61,15 @@ impl Exporter {
             Value::Null => Ok(b"null".to_vec()),
             Value::String(s) => Ok(Self::export_string(s.as_bytes(), indent)),
             Value::Array(a) => Self::export_array(a, indent),
+            // '\\'.ltrim(var_export($value, true), '\\')
+            Value::Object(o) if o.downcast_ref::<EnumCase>().is_some() => {
+                Ok(
+                    format!("\\{}::{}", o.class().trim_start_matches('\\'), enum_name(o))
+                        .into_bytes(),
+                )
+            }
             Value::Object(_) | Value::Resource(_) => Err(Error(format!(
-                "Cannot export value of type \"{}\": objects, enums and resources are not ported.",
+                "Cannot export value of type \"{}\".",
                 value.debug_type()
             ))),
         }

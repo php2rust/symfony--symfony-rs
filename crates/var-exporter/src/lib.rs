@@ -14,6 +14,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod deep_clone;
 pub mod internal;
 pub mod php_file;
 mod var_exporter;

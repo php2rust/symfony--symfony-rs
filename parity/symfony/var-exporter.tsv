@@ -110,11 +110,11 @@ Tests/ProxyHelperTest.php	ProxyHelperTest::testPropertyHooks	pending
 Tests/VarExporterTest.php	TestClass::testMethod	pending	
 Tests/VarExporterTest.php	TestClass::testStaticMethod	pending	
 Tests/VarExporterTest.php	VarExporterTest::testBcMathNumber	pending	
-Tests/VarExporterTest.php	VarExporterTest::testExport	pending	
+Tests/VarExporterTest.php	VarExporterTest::testExport	pending	15 of its cases in var_exporter_test.rs export_matches_the_upstream_fixtures; the others need dates, ArrayObject, SplObjectStorage, Serializable, exceptions, hard references or closures
 Tests/VarExporterTest.php	VarExporterTest::testFailingSerialization	pending	
-Tests/VarExporterTest.php	VarExporterTest::testFlatArrayIndent	pending	
+Tests/VarExporterTest.php	VarExporterTest::testFlatArrayIndent	ported	crates/var-exporter/tests/var_exporter_test.rs::testFlatArrayIndent
 Tests/VarExporterTest.php	VarExporterTest::testHashContext	pending	
 Tests/VarExporterTest.php	VarExporterTest::testLoadingLegacyExportedCodeThrows	pending	
 Tests/VarExporterTest.php	VarExporterTest::testPhpIncompleteClassesAreForbidden	pending	
 Tests/VarExporterTest.php	VarExporterTest::testSleepListingUninitializedTypedPropertyEmitsNoNotice	pending	
-Tests/VarExporterTest.php	VarExporterTest::testUnicodeDirectionality	pending	
+Tests/VarExporterTest.php	VarExporterTest::testUnicodeDirectionality	ported	crates/var-exporter/tests/var_exporter_test.rs::testUnicodeDirectionality
