@@ -23,7 +23,7 @@ ChoiceList/Factory/Cache/PreferredChoice.php	PreferredChoice	6	pending
 ChoiceList/Factory/CachingFactoryDecorator.php	CachingFactoryDecorator	149	pending	
 ChoiceList/Factory/ChoiceListFactoryInterface.php	ChoiceListFactoryInterface	10	ported	crates/form/src/choice_list/factory/choice_list_factory_interface.rs
 ChoiceList/Factory/DefaultChoiceListFactory.php	DefaultChoiceListFactory	226	ported	crates/form/src/choice_list/factory/default_choice_list_factory.rs
-ChoiceList/Factory/PropertyAccessDecorator.php	PropertyAccessDecorator	121	pending	
+ChoiceList/Factory/PropertyAccessDecorator.php	PropertyAccessDecorator	121	ported	crates/form/src/choice_list/factory/property_access_decorator.rs
 ChoiceList/LazyChoiceList.php	LazyChoiceList	36	ported	crates/form/src/choice_list/lazy_choice_list.rs
 ChoiceList/Loader/AbstractChoiceLoader.php	AbstractChoiceLoader	37	ported	crates/form/src/choice_list/loader/abstract_choice_loader.rs
 ChoiceList/Loader/CallbackChoiceLoader.php	CallbackChoiceLoader	13	ported	crates/form/src/choice_list/loader/callback_choice_loader.rs

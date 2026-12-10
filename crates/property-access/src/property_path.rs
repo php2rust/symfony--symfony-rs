@@ -8,6 +8,8 @@
 
 use std::fmt;
 
+use php_value::{PhpArray, PhpObject, PhpString, Value};
+
 use crate::exception::{Class, Error};
 
 /// `PropertyPathInterface`: a sequence of property names and array
@@ -260,6 +262,69 @@ impl PropertyPath {
 impl fmt::Display for PropertyPath {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.path_as_string)
+    }
+}
+
+impl PropertyPath {
+    /// The class name.
+    pub const CLASS: &'static str = "Symfony\\Component\\PropertyAccess\\PropertyPath";
+
+    /// The path as a PHP object value (`new PropertyPath(...)`).
+    pub fn object(self) -> Value {
+        Value::new_object(self)
+    }
+}
+
+/// A `PropertyPath` is a PHP object, so option arrays can hold one.
+impl PhpObject for PropertyPath {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            Self::CLASS,
+            "Symfony\\Component\\PropertyAccess\\PropertyPathInterface",
+            "IteratorAggregate",
+            "Traversable",
+            "Stringable",
+        ]
+        .iter()
+        .any(|name| class.eq_ignore_ascii_case(name))
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert(
+            "elements",
+            Value::from(PhpArray::list(
+                self.elements.iter().map(|e| Value::from(e.as_str())),
+            )),
+        );
+        properties.insert(
+            "length",
+            Value::Int(i64::try_from(self.length).unwrap_or(i64::MAX)),
+        );
+        properties.insert(
+            "isIndex",
+            Value::from(PhpArray::list(
+                self.is_index.iter().map(|b| Value::Bool(*b)),
+            )),
+        );
+        properties.insert(
+            "isNullSafe",
+            Value::from(PhpArray::list(
+                self.is_null_safe.iter().map(|b| Value::Bool(*b)),
+            )),
+        );
+        properties.insert("pathAsString", Value::from(self.path_as_string.as_str()));
+        properties
+    }
+
+    /// `__toString()`.
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.path_as_string.as_str()))
     }
 }
 

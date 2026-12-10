@@ -177,11 +177,11 @@ enum Order {
 }
 
 /// `$isPreferred`.
-enum IsPreferred<'a> {
+enum IsPreferred {
     /// `array_search($choice, $preferredChoices, true)` over
     /// `array_values()`.
     Array(PhpArray),
-    Callable(&'a Callable),
+    Callable(Callable),
 }
 
 /// The arguments `createView()` passes down unchanged, and `$index`.
@@ -193,7 +193,7 @@ struct Context<'a> {
     index: Option<&'a Callable>,
     attr: Option<&'a MapOption>,
     label_translation_parameters: &'a MapOption,
-    is_preferred: Option<IsPreferred<'a>>,
+    is_preferred: Option<IsPreferred>,
     duplicate_preferred_choices: bool,
 }
 
@@ -510,6 +510,69 @@ fn uksort(nodes: &mut Keyed<Node>, compare: impl Fn(&Key, &Key) -> Ordering) {
     nodes.0 = sorted;
 }
 
+/// The `createView()` arguments, checked.
+struct Arguments {
+    is_preferred: Option<IsPreferred>,
+    label: Option<LabelOption>,
+    index: Option<Callable>,
+    group_by: Option<Callable>,
+    attr: Option<MapOption>,
+    label_translation_parameters: MapOption,
+}
+
+impl Arguments {
+    /// The arguments' PHP type checks, and `$preferredChoices` as a test.
+    fn parse(options: &ViewOptions) -> Result<Self, Error> {
+        let preferred_callable = Callable::from_value(&options.preferred_choices);
+        let is_preferred = match (&preferred_callable, &options.preferred_choices) {
+            (Some(callable), _) => Some(IsPreferred::Callable(callable.clone())),
+            (None, Value::Null) => None,
+            (None, Value::Array(preferred)) if preferred.is_empty() => None,
+            // make sure we have keys that reflect order
+            (None, Value::Array(preferred)) => Some(IsPreferred::Array(PhpArray::list(
+                preferred.values().cloned(),
+            ))),
+            (None, other) => {
+                return Err(argument_error(
+                    "createView",
+                    2,
+                    "preferredChoices",
+                    "callable|array|null",
+                    other,
+                ));
+            }
+        };
+        let label = match &options.label {
+            Value::Null => None,
+            Value::Bool(false) => Some(LabelOption::False),
+            other => Some(LabelOption::Callable(
+                Callable::from_value(other).ok_or_else(|| {
+                    argument_error("createView", 3, "label", "callable|false|null", other)
+                })?,
+            )),
+        };
+        let index = optional_callable(&options.index, "createView", 4, "index")?;
+        let group_by = optional_callable(&options.group_by, "createView", 5, "groupBy")?;
+        let attr = map_argument(&options.attr, 6, "attr", true)?;
+        let label_translation_parameters = map_argument(
+            &options.label_translation_parameters,
+            7,
+            "labelTranslationParameters",
+            false,
+        )?
+        .unwrap_or(MapOption::Array(PhpArray::new()));
+
+        Ok(Self {
+            is_preferred,
+            label,
+            index,
+            group_by,
+            attr,
+            label_translation_parameters,
+        })
+    }
+}
+
 impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
     fn create_list_from_choices(
         &self,
@@ -562,44 +625,14 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
         let choices = list.get_choices()?;
         let keys = list.get_original_keys()?;
 
-        let preferred_callable = Callable::from_value(&options.preferred_choices);
-        let is_preferred = match (&preferred_callable, &options.preferred_choices) {
-            (Some(callable), _) => Some(IsPreferred::Callable(callable)),
-            (None, Value::Null) => None,
-            (None, Value::Array(preferred)) if preferred.is_empty() => None,
-            // make sure we have keys that reflect order
-            (None, Value::Array(preferred)) => Some(IsPreferred::Array(PhpArray::list(
-                preferred.values().cloned(),
-            ))),
-            (None, other) => {
-                return Err(argument_error(
-                    "createView",
-                    2,
-                    "preferredChoices",
-                    "callable|array|null",
-                    other,
-                ));
-            }
-        };
-        let label = match &options.label {
-            Value::Null => None,
-            Value::Bool(false) => Some(LabelOption::False),
-            other => Some(LabelOption::Callable(
-                Callable::from_value(other).ok_or_else(|| {
-                    argument_error("createView", 3, "label", "callable|false|null", other)
-                })?,
-            )),
-        };
-        let index = optional_callable(&options.index, "createView", 4, "index")?;
-        let group_by = optional_callable(&options.group_by, "createView", 5, "groupBy")?;
-        let attr = map_argument(&options.attr, 6, "attr", true)?;
-        let label_translation_parameters = map_argument(
-            &options.label_translation_parameters,
-            7,
-            "labelTranslationParameters",
-            false,
-        )?
-        .unwrap_or(MapOption::Array(PhpArray::new()));
+        let Arguments {
+            is_preferred,
+            label,
+            index,
+            group_by,
+            attr,
+            label_translation_parameters,
+        } = Arguments::parse(options)?;
 
         // The names are generated from an incrementing integer by default
         let mut context = Context {
