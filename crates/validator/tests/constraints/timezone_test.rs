@@ -1,5 +1,4 @@
-//! Port of TimezoneTest.php. `testAttributes` waits for the
-//! `AttributeLoader`.
+//! Port of TimezoneTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/TimezoneTest.php
 
@@ -63,4 +62,26 @@ fn testExceptionForInvalidGroupedTimezones() {
             ..TimezoneOptions::default()
         });
     }
+}
+
+#[test]
+fn testAttributes() {
+    use crate::common::{
+        attached_data, default_groups, load_attributes, my_group, property_constraint,
+    };
+
+    let metadata = load_attributes("TimezoneDummy");
+
+    let a: Timezone = property_constraint(&metadata, "a");
+    assert_eq!(a.zone, DateTimeZone::ALL);
+
+    let b: Timezone = property_constraint(&metadata, "b");
+    assert_eq!(b.zone, DateTimeZone::PER_COUNTRY);
+    assert_eq!(b.country_code.as_deref(), Some("DE"));
+    assert_eq!(b.message, "myMessage");
+    assert_eq!(b.base.groups(), default_groups("TimezoneDummy"));
+
+    let c: Timezone = property_constraint(&metadata, "c");
+    assert_eq!(c.base.groups(), my_group());
+    assert_eq!(c.base.payload, attached_data());
 }
