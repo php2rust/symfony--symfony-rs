@@ -60,6 +60,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     cache_warmer::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
+    symfony_cache::dependency_injection::register_classes(&mut registry);
     test::register_classes(&mut registry);
     registry
 }

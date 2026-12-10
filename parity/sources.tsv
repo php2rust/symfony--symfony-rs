@@ -135,6 +135,9 @@ crates/cache-contracts/src/lib.rs	symfony/cache-contracts	CallbackInterface.php	
 crates/cache-contracts/src/lib.rs	symfony/cache-contracts	TagAwareCacheInterface.php	9789738bc19af1106dc54d6afba9a0b467516cf2
 crates/cache-contracts/src/lib.rs	symfony/cache-contracts	NamespacedPoolInterface.php	9789738bc19af1106dc54d6afba9a0b467516cf2
 crates/cache-contracts/src/lib.rs	symfony/cache-contracts	CacheTrait.php	9789738bc19af1106dc54d6afba9a0b467516cf2
+crates/cache/src/abstract_adapter.rs	symfony/cache	Adapter/AbstractAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/abstract_adapter.rs	symfony/cache	Traits/AbstractAdapterTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/abstract_adapter.rs	symfony/cache	Traits/ContractsTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/AdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/TagAwareAdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -151,6 +154,10 @@ crates/cache/src/lib.rs	symfony/cache	ResettableInterface.php	385f37a95296a9d4bc
 crates/cache/src/lib.rs	symfony/cache	PruneableInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/null_adapter.rs	symfony/cache	Adapter/NullAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_array_adapter.rs	symfony/cache	Adapter/PhpArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/php_files_adapter.rs	symfony/cache	Adapter/PhpFilesAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/FilesystemCommonTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/CachedValueInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/value_wrapper.rs	symfony/cache	Traits/ValueWrapper.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/ArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_collector_pass_test.rs	symfony/cache	Tests/DependencyInjection/CacheCollectorPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -160,6 +167,12 @@ crates/cache/tests/cache_pool_pass_test.rs	symfony/cache	Tests/DependencyInjecti
 crates/cache/tests/cache_pool_pruner_pass_test.rs	symfony/cache	Tests/DependencyInjection/CachePoolPrunerPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/null_adapter.rs	symfony/cache	Tests/Adapter/NullAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_array_adapter_test.rs	symfony/cache	Tests/Adapter/PhpArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_cases.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/php_files_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/clock/src/clock.rs	symfony/clock	Clock.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_aware_trait.rs	symfony/clock	ClockAwareTrait.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_interface.rs	symfony/clock	ClockInterface.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442

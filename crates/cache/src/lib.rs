@@ -12,6 +12,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod abstract_adapter;
 pub mod adapter;
 pub mod array_adapter;
 pub mod cache_item;
@@ -20,13 +21,17 @@ pub mod dependency_injection;
 pub mod exception;
 pub mod null_adapter;
 pub mod php_array_adapter;
+pub mod php_files_adapter;
+pub mod value_wrapper;
 
+pub use abstract_adapter::AbstractAdapter;
 pub use adapter::{AdapterInterface, TagAwareAdapterInterface};
 pub use array_adapter::ArrayAdapter;
 pub use cache_item::CacheItem;
 pub use exception::Exception;
 pub use null_adapter::NullAdapter;
 pub use php_array_adapter::PhpArrayAdapter;
+pub use php_files_adapter::PhpFilesAdapter;
 
 /// `ResettableInterface` (symfony/service-contracts' `ResetInterface`):
 /// a pool that can be reset to its initial state.

@@ -19,3 +19,7 @@ mod cache_pool_pruner_pass_test;
 mod null_adapter;
 mod php;
 mod php_array_adapter_test;
+mod php_files_adapter_append_only_test;
+mod php_files_adapter_cases;
+mod php_files_adapter_recorded;
+mod php_files_adapter_test;
