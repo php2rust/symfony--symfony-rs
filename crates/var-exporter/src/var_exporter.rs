@@ -33,8 +33,15 @@ pub struct VarExporter;
 
 impl VarExporter {
     /// `VarExporter::export($value)`: PHP code that evaluates to the
-    /// value.
+    /// value. A string that is not UTF-8 is written lossily: use
+    /// [`VarExporter::export_bytes`] for the exact code.
     pub fn export(value: &Value) -> Result<String, Error> {
+        Self::export_bytes(value).map(|code| String::from_utf8_lossy(&code).into_owned())
+    }
+
+    /// `VarExporter::export($value)` as bytes: strings keep their bytes,
+    /// as PHP writes them.
+    pub fn export_bytes(value: &Value) -> Result<Vec<u8>, Error> {
         Exporter::export(value, "")
     }
 }

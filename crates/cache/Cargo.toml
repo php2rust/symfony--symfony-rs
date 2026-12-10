@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT"
 publish = false
 autotests = false
-description = "Port of symfony/cache: CacheItem, the exceptions, the adapter interfaces, ArrayAdapter, NullAdapter and PhpArrayAdapter"
+description = "Port of symfony/cache: CacheItem, the exceptions, the adapter interfaces, AbstractAdapter, ArrayAdapter, NullAdapter, PhpArrayAdapter and PhpFilesAdapter"
 
 [features]
 # The DependencyInjection namespace (CachePoolPass, CachePoolClearerPass,
@@ -15,6 +15,7 @@ description = "Port of symfony/cache: CacheItem, the exceptions, the adapter int
 dependency-injection = ["dep:symfony-dependency-injection"]
 
 [dependencies]
+getrandom = "0.4.3"
 indexmap = "2"
 php-date = { workspace = true }
 php-value = { workspace = true }

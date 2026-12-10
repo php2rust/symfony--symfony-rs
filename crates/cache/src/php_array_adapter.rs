@@ -355,9 +355,9 @@ fn dump_value(key_text: &[u8], value: &Value) -> Result<(Vec<u8>, bool), Throwab
     let mut is_static_value = true;
     let code = match value {
         Value::Null => b"'N;'".to_vec(),
-        Value::Object(_) | Value::Array(_) => VarExporter::export(value)
-            .map_err(|_| non_serializable())?
-            .into_bytes(),
+        Value::Object(_) | Value::Array(_) => {
+            VarExporter::export_bytes(value).map_err(|_| non_serializable())?
+        }
         Value::String(s) => {
             // Wrap "N;" in a closure to not confuse it with an encoded `null`
             if s.as_bytes() == b"N;" {

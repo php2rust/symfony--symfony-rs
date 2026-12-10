@@ -39,20 +39,17 @@ fn special_at(code: &[u8], at: usize) -> Option<(usize, &'static str)> {
         .map(|(bytes, escape)| (bytes.len(), *escape))
 }
 
-fn bytes_to_string(bytes: Vec<u8>) -> String {
-    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
-}
-
 impl Exporter {
-    /// `Exporter::export($value, $indent)`.
-    pub fn export(value: &Value, indent: &str) -> Result<String, Error> {
+    /// `Exporter::export($value, $indent)`: the code, as bytes (a string
+    /// is written as its bytes, which need not be UTF-8).
+    pub fn export(value: &Value, indent: &str) -> Result<Vec<u8>, Error> {
         match value {
-            Value::Int(i) => Ok(i.to_string()),
-            Value::Float(f) => Ok(php_value::numeric::var_export_float(*f)),
-            Value::Array(a) if a.is_empty() => Ok("[]".into()),
-            Value::Bool(false) => Ok("false".into()),
-            Value::Bool(true) => Ok("true".into()),
-            Value::Null => Ok("null".into()),
+            Value::Int(i) => Ok(i.to_string().into_bytes()),
+            Value::Float(f) => Ok(php_value::numeric::var_export_float(*f).into_bytes()),
+            Value::Array(a) if a.is_empty() => Ok(b"[]".to_vec()),
+            Value::Bool(false) => Ok(b"false".to_vec()),
+            Value::Bool(true) => Ok(b"true".to_vec()),
+            Value::Null => Ok(b"null".to_vec()),
             Value::String(s) => Ok(Self::export_string(s.as_bytes(), indent)),
             Value::Array(a) => Self::export_array(a, indent),
             Value::Object(_) | Value::Resource(_) => Err(Error(format!(
@@ -63,9 +60,9 @@ impl Exporter {
     }
 
     /// `export()` of an array key.
-    fn export_key(key: &Key, indent: &str) -> String {
+    fn export_key(key: &Key, indent: &str) -> Vec<u8> {
         match key {
-            Key::Int(i) => i.to_string(),
+            Key::Int(i) => i.to_string().into_bytes(),
             Key::Str(s) => Self::export_string(s.as_bytes(), indent),
         }
     }
@@ -74,9 +71,9 @@ impl Exporter {
     /// `\n` and bidirectional controls written as double-quoted escapes,
     /// a new line after each `\n` that ends a run or comes before another
     /// escape.
-    fn export_string(value: &[u8], indent: &str) -> String {
+    fn export_string(value: &[u8], indent: &str) -> Vec<u8> {
         if value.is_empty() {
-            return "''".into();
+            return b"''".to_vec();
         }
         let sub_indent = format!("{indent}    ");
         // sprintf("'%s'", addcslashes($value, "'\\"))
@@ -128,20 +125,20 @@ impl Exporter {
         if count > 0 && out.starts_with(b"''.") {
             out.drain(..3);
         }
-        bytes_to_string(out)
+        out
     }
 
-    fn export_array(value: &PhpArray, indent: &str) -> Result<String, Error> {
+    fn export_array(value: &PhpArray, indent: &str) -> Result<Vec<u8>, Error> {
         let sub_indent = format!("{indent}    ");
         let mut j: i64 = -1;
-        let mut code = String::new();
+        let mut code: Vec<u8> = Vec::new();
         let mut is_flat = !indent.is_empty();
         let mut size = 0usize;
         for (k, v) in value.iter() {
-            code.push_str(&sub_indent);
+            code.extend_from_slice(sub_indent.as_bytes());
             if !is_next_index(k, j) {
-                code.push_str(&Self::export_key(k, &sub_indent));
-                code.push_str(" => ");
+                code.extend_from_slice(&Self::export_key(k, &sub_indent));
+                code.extend_from_slice(b" => ");
                 size += 1;
             }
             if let Key::Int(i) = k
@@ -152,12 +149,12 @@ impl Exporter {
             if matches!(v, Value::Array(_)) {
                 is_flat = false;
             }
-            code.push_str(&Self::export(v, &sub_indent)?);
-            code.push_str(",\n");
+            code.extend_from_slice(&Self::export(v, &sub_indent)?);
+            code.extend_from_slice(b",\n");
             size += 1;
         }
         if !is_flat {
-            return Ok(format!("[\n{code}{indent}]"));
+            return Ok(bracketed(&code, indent));
         }
         // single line: the content fits within the 20-items budget
         if size <= 20 {
@@ -166,42 +163,42 @@ impl Exporter {
         Self::export_wrapped(value, indent)
     }
 
-    fn export_single_line(value: &PhpArray, indent: &str) -> Result<String, Error> {
+    fn export_single_line(value: &PhpArray, indent: &str) -> Result<Vec<u8>, Error> {
         let mut j: i64 = -1;
-        let mut code = String::from("[");
+        let mut code: Vec<u8> = b"[".to_vec();
         for (k, v) in value.iter() {
-            if code != "[" {
-                code.push_str(", ");
+            if code != b"[" {
+                code.extend_from_slice(b", ");
             }
             if !is_next_index(k, j) {
-                code.push_str(&Self::export_key(k, indent));
-                code.push_str(" => ");
+                code.extend_from_slice(&Self::export_key(k, indent));
+                code.extend_from_slice(b" => ");
             }
             if let Key::Int(i) = k
                 && *i > j
             {
                 j = *i;
             }
-            code.push_str(&Self::export(v, indent)?);
+            code.extend_from_slice(&Self::export(v, indent)?);
         }
-        code.push(']');
+        code.push(b']');
         Ok(code)
     }
 
-    fn export_wrapped(value: &PhpArray, indent: &str) -> Result<String, Error> {
+    fn export_wrapped(value: &PhpArray, indent: &str) -> Result<Vec<u8>, Error> {
         // pack values onto each line; before appending the next value,
         // check that the line would still hold <= 20 items
         let sub_indent = format!("{indent}    ");
         let mut j: i64 = -1;
-        let mut code = String::new();
-        let mut line = String::new();
+        let mut code: Vec<u8> = Vec::new();
+        let mut line: Vec<u8> = Vec::new();
         let mut line_size = 0usize;
         for (k, v) in value.iter() {
-            let mut part = String::new();
+            let mut part: Vec<u8> = Vec::new();
             let mut part_size = 1usize;
             if !is_next_index(k, j) {
-                part.push_str(&Self::export_key(k, &sub_indent));
-                part.push_str(" => ");
+                part.extend_from_slice(&Self::export_key(k, &sub_indent));
+                part.extend_from_slice(b" => ");
                 part_size += 1;
             }
             if let Key::Int(i) = k
@@ -209,29 +206,38 @@ impl Exporter {
             {
                 j = *i;
             }
-            part.push_str(&Self::export(v, &sub_indent)?);
-            part.push(',');
+            part.extend_from_slice(&Self::export(v, &sub_indent)?);
+            part.push(b',');
             if !line.is_empty() && line_size + part_size > 20 {
-                code.push_str(&sub_indent);
-                code.push_str(&line);
-                code.push('\n');
+                code.extend_from_slice(sub_indent.as_bytes());
+                code.extend_from_slice(&line);
+                code.push(b'\n');
                 line = part;
                 line_size = part_size;
             } else {
                 if !line.is_empty() {
-                    line.push(' ');
+                    line.push(b' ');
                 }
-                line.push_str(&part);
+                line.extend_from_slice(&part);
                 line_size += part_size;
             }
         }
         if !line.is_empty() {
-            code.push_str(&sub_indent);
-            code.push_str(&line);
-            code.push('\n');
+            code.extend_from_slice(sub_indent.as_bytes());
+            code.extend_from_slice(&line);
+            code.push(b'\n');
         }
-        Ok(format!("[\n{code}{indent}]"))
+        Ok(bracketed(&code, indent))
     }
+}
+
+/// `"[\n$code$indent]"`.
+fn bracketed(code: &[u8], indent: &str) -> Vec<u8> {
+    let mut out = b"[\n".to_vec();
+    out.extend_from_slice(code);
+    out.extend_from_slice(indent.as_bytes());
+    out.push(b']');
+    out
 }
 
 /// `\is_int($k) && 1 === $k - $j`: the key a list would give next.

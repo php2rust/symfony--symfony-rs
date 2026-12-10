@@ -1,5 +1,5 @@
 # symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream file	classes	code lines	status	rust files
-Adapter/AbstractAdapter.php	AbstractAdapter	157	pending	
+Adapter/AbstractAdapter.php	AbstractAdapter	157	ported	crates/cache/src/abstract_adapter.rs
 Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	pending	
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	pending	
@@ -14,7 +14,7 @@ Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
 Adapter/PdoAdapter.php	PdoAdapter	310	pending	
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
-Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	pending	
+Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
 Adapter/ProxyAdapter.php	ProxyAdapter	172	pending	
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
 Adapter/RedisAdapter.php	RedisAdapter	11	pending	
@@ -45,10 +45,10 @@ Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	pending
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	pending	
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
-Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	pending	
-Traits/CachedValueInterface.php	CachedValueInterface	5	pending	
-Traits/ContractsTrait.php	ContractsTrait	72	pending	
-Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	pending	
+Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	ported	crates/cache/src/abstract_adapter.rs
+Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/php_files_adapter.rs
+Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs
+Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	pending	
 Traits/ProxyTrait.php	ProxyTrait	17	pending	
 Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	pending	
@@ -75,4 +75,4 @@ Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait	
 Traits/Relay/RelayCluster50Trait.php	RelayCluster50Trait RelayCluster50Trait	26	pending	
 Traits/RelayClusterProxy.php	RelayClusterProxy	1027	pending	
 Traits/RelayProxy.php	RelayProxy	1289	pending	
-Traits/ValueWrapper.php	\xA9	50	pending	
+Traits/ValueWrapper.php	\xA9	50	ported	crates/cache/src/value_wrapper.rs

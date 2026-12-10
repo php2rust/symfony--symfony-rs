@@ -1,5 +1,6 @@
 //! The cache component's container integration (`DependencyInjection/`):
-//! the compiler passes that configure the `cache.pool` services.
+//! the compiler passes that configure the `cache.pool` services, and the
+//! class metadata of the system cache pools ([`register_classes`]).
 //!
 //! Upstream: none
 
@@ -7,12 +8,14 @@ mod cache_collector_pass;
 mod cache_pool_clearer_pass;
 mod cache_pool_pass;
 mod cache_pool_pruner_pass;
+mod system_cache;
 
 pub use cache_collector_pass::CacheCollectorPass;
 pub use cache_pool_clearer_pass::CachePoolClearerPass;
 pub use cache_pool_pass::CachePoolPass;
 pub use cache_pool_pruner_pass::CachePoolPrunerPass;
 use php_value::{Key, PhpArray, Value};
+pub use system_cache::register_classes;
 
 /// `PruneableInterface::class`.
 pub(crate) const PRUNEABLE_INTERFACE: &str = "Symfony\\Component\\Cache\\PruneableInterface";

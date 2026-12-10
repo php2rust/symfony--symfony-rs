@@ -5,7 +5,9 @@
 //! the install of asset-mapper's own repository. The kernel here builds
 //! and compiles its container on the class registry PHP's autoloader gave
 //! (every class PHP declared), and the compiled container must dump to
-//! the same XML.
+//! the same XML. Booted, it must hold the services PHP's booted
+//! container holds. (`asset_url`, the URL `public.assets.packages` gives,
+//! waits for the asset and asset-mapper classes to be registered.)
 //!
 //! Upstream: none
 
@@ -17,10 +19,11 @@ use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::alias::Alias;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::dumper::XmlDumper;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
-    BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
+    BundleClasses, BundleInterface, KernelInterface as _, SERVICES_BUNDLE, ServicesBundle,
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::recorded_classes;
@@ -62,6 +65,7 @@ fn classes() -> ClassRegistry {
     symfony_framework_bundle::cache_warmer::register_classes(&mut registry);
     symfony_framework_bundle::test::register_classes(&mut registry);
     symfony_framework_bundle::secrets::register_classes(&mut registry);
+    symfony_cache::dependency_injection::register_classes(&mut registry);
     registry
 }
 
@@ -201,6 +205,77 @@ fn the_compiled_container_is_the_one_php_compiles() {
         let diff = diff_lines(expected, &xml);
         panic!("{} lines differ:\n{}", diff.len(), diff.join("\n"));
     }
+}
+
+/// The ids of the services the booted container holds, public then
+/// private.
+fn booted(container: &dyn ContainerInterface, ids: &[String]) -> (Vec<String>, Vec<String>) {
+    let protected = container.as_container().expect("a Container");
+    let mut services: Vec<String> = ids
+        .iter()
+        .filter(|id| container.initialized(id))
+        .cloned()
+        .collect();
+    services.sort();
+    let mut privates: Vec<String> = ids
+        .iter()
+        .filter(|id| protected.has_private(id))
+        .cloned()
+        .collect();
+    privates.sort();
+    (services, privates)
+}
+
+/// The kernel boots as PHP's does: its container then holds the services
+/// PHP's holds (`cache.system` a `PhpFilesAdapter` made by
+/// `AbstractAdapter::createSystemCache()`, the cache clearers and warmers,
+/// the secrets vault and the env var processors). The ids are compared
+/// as sets, over the services the compiled container defines; PHP's
+/// order of creation is not.
+#[test]
+fn the_booted_container_holds_the_services_php_holds() {
+    install();
+
+    let kernel = Kernel::create("test", true, RecordedTestKernel::new()).unwrap();
+    kernel.boot().unwrap();
+    let container = kernel.get_container().unwrap();
+
+    let xml = DATA["container"].as_str().expect("container");
+    let mut ids: Vec<String> = xml
+        .split("<service id=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next())
+        .map(|id| id.replace("&amp;", "&"))
+        .collect();
+    ids.push("kernel".to_owned());
+    ids.sort();
+    ids.dedup();
+
+    let ids_of = |name: &str| -> Vec<String> {
+        let mut list: Vec<String> = DATA["booted"][name]
+            .as_array()
+            .expect("booted")
+            .iter()
+            .map(|id| id.as_str().expect("an id").to_owned())
+            .collect();
+        list.sort();
+        list
+    };
+    let (services, privates) = booted(container.as_ref(), &ids);
+    assert_eq!(services, ids_of("services"));
+    assert_eq!(privates, ids_of("privates"));
+
+    let system = container
+        .get("cache.system", InvalidBehavior::Exception)
+        .unwrap()
+        .expect("cache.system");
+    let php_value::Value::Object(system) = system else {
+        panic!("cache.system is an object");
+    };
+    assert_eq!(
+        system.class(),
+        "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter"
+    );
 }
 
 /// The lines only one side has, `-` for PHP's and `+` for ours (first 80).
