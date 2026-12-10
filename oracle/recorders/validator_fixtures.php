@@ -109,6 +109,7 @@ $testFileClasses = [
     'Constraints/UrlTest.php' => ['UrlDummy'],
     'Constraints/UuidTest.php' => ['UuidDummy'],
     'Constraints/ValidTest.php' => ['ValidDummy'],
+    'Constraints/ValidValidatorTest.php' => ['Foo', 'FooBar', 'FooBarBaz'],
     'Constraints/WeekTest.php' => ['WeekDummy'],
     'Mapping/Loader/AttributeLoaderTest.php' => ['_AttrMap_Target', '_AttrMap_Source', '_AttrMap_TargetWithOwnConstraints', '_AttrMap_ExtensionForTargetWithOwnConstraints', '_AttrMap_ClassLevelSource'],
 ];
