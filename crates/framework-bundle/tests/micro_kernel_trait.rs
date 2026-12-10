@@ -1,15 +1,17 @@
-//! Port of Symfony\Bundle\FrameworkBundle\Tests\Kernel\MicroKernelTraitTest.php:
-//! the tests that do not handle requests or run commands.
+//! Port of Symfony\Bundle\FrameworkBundle\Tests\Kernel\MicroKernelTraitTest.php.
 //! A kernel boots on the compiled `ContainerBuilder`, with the classes of
 //! the recorded install (`kernel_recorded.rs`) and the run-time classes
-//! this port has; the tests that boot a debug kernel or handle requests
+//! this port has, and handles requests with the controllers of the
+//! declared program (`symfony_http_kernel::program`). The tests that boot
+//! a debug kernel, or that need the kernel as its own event subscriber,
 //! are pending.
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::constants::Registry;
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
@@ -25,7 +27,18 @@ use symfony_dependency_injection::loader::{ClosureLoader, SharedContainer};
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{Controller, ControllerResult};
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry as HttpClassRegistry, Method};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::Kernel;
+use symfony_http_kernel::program::{self, Program};
+use symfony_routing::loader::configurator::RoutingConfigurator;
+use symfony_routing::loader::configurator::traits::{AddTrait as _, RouteTrait as _};
 
 /// A directory under the system's temporary one, removed when dropped.
 struct TempDir(String);
@@ -84,6 +97,9 @@ struct ConcreteMicroKernel {
     /// The classes of the recorded install and this kernel's, for the
     /// tests that boot it.
     classes: Option<Arc<ClassRegistry>>,
+    /// Whether `configureRoutes()` is the trait's (upstream's kernel
+    /// overrides it).
+    trait_routes: bool,
 }
 
 impl ConcreteMicroKernel {
@@ -92,6 +108,7 @@ impl ConcreteMicroKernel {
             cache_dir: dir.0.clone(),
             bundles_file: None,
             classes: None,
+            trait_routes: false,
         }
     }
 
@@ -123,6 +140,11 @@ fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_dependency_injection::parameter_bag::container_bag_object::register_classes(
         &mut classes,
     );
+    symfony_dependency_injection::logger_object::register_classes(&mut classes);
+    symfony_dependency_injection::services_resetter::register_classes(&mut classes);
+    symfony_http_kernel::debug_handlers_listener::register_classes(&mut classes);
+    symfony_framework_bundle::http_services::register_classes(&mut classes);
+    symfony_framework_bundle::request_services::register_classes(&mut classes);
     for fixture in fixtures {
         classes.add_class(fixture.clone());
     }
@@ -271,6 +293,82 @@ impl MicroKernelSubclass for ConcreteMicroKernel {
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         self.classes.clone()
     }
+
+    fn configure_routes(
+        &self,
+        kernel: &MicroAppKernel<Self>,
+        routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        if self.trait_routes {
+            return symfony_framework_bundle::kernel::micro::configure_routes(self, kernel, routes);
+        }
+        routes
+            .add("halloween", "/")?
+            .controller("kernel::halloweenAction")?;
+        routes
+            .add("danger", "/danger")?
+            .controller("kernel::dangerousAction")?;
+        Ok(())
+    }
+}
+
+/// The program the kernel's controllers are: `ConcreteMicroKernel` with
+/// `halloweenAction()` (`new Response('halloween')`).
+fn concrete_micro_kernel_program() -> Program {
+    let mut classes = HttpClassRegistry::new();
+    let unbound = Controller::new(|_| {
+        Err(PhpException::new(
+            PhpClass::Error,
+            format!("Non-static method {CONCRETE_MICRO_KERNEL}::halloweenAction() cannot be called statically"),
+        )
+        .throwable())
+    })
+    .with_name(format!("{CONCRETE_MICRO_KERNEL}::halloweenAction"));
+    classes
+        .declare_class(Class::new(CONCRETE_MICRO_KERNEL).with_method(
+            Method::new("halloweenAction", unbound).with_this(|_, _| {
+                let response = Response::new(
+                    Some(PhpString::from("halloween")),
+                    200,
+                    ResponseHeaderBag::empty(),
+                )
+                .map_err(|e| Arc::new(e) as Throwable)?;
+                Ok(ControllerResult::Response(Handle::new(response)))
+            }),
+        ))
+        .unwrap();
+    Program::new(classes, Registry::default())
+}
+
+#[test]
+fn test() {
+    let dir = TempDir::new("sf_micro_kernel_test");
+    program::declare(concrete_micro_kernel_program());
+    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    kernel.boot().unwrap();
+
+    let request: RequestHandle = Handle::new(Request::create("/").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("halloween")),
+        response.with(|r| r.get_content().cloned())
+    );
+    let container = kernel.get_container().unwrap();
+    assert_eq!(
+        Value::from("Have a great day!"),
+        container.get_parameter("halloween").unwrap()
+    );
+    let halloween = container
+        .get(
+            "halloween",
+            symfony_dependency_injection::container_interface::InvalidBehavior::Exception,
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!("stdClass", halloween.as_object().unwrap().class());
 }
 
 #[test]
@@ -834,7 +932,11 @@ fn booted_kernel_router_loads_config_routes() {
         "hello:\n    path: /hello/{name}\n    defaults: { env: '%kernel.environment%' }\n    requirements: { name: '\\w+' }\n",
     )
     .unwrap();
-    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    let subclass = ConcreteMicroKernel {
+        trait_routes: true,
+        ..ConcreteMicroKernel::bootable(&dir)
+    };
+    let kernel = kernel("test", subclass, &[]);
     kernel.boot().unwrap();
 
     let router = kernel
@@ -885,5 +987,41 @@ fn booted_kernel_router_loads_config_routes() {
     assert_eq!(
         "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException",
         missing.class
+    );
+}
+
+/// Not upstream's: in web mode (`APP_RUNTIME_MODE=web=1`, as a
+/// `WebTestCase` client runs), a request no route matches gives
+/// `ErrorListener`'s 404 page, made by `error_controller` with
+/// `HtmlErrorRenderer` (not debug). The kernel here is not an event
+/// subscriber: a kernel's own listeners are not ported.
+#[test]
+fn booted_kernel_renders_the_error_page_of_a_missing_route() {
+    let dir = TempDir::new("sf_micro_kernel_not_found");
+    program::declare(concrete_micro_kernel_program());
+    let mut class = concrete_micro_kernel_class();
+    class.interfaces.clear();
+    let subclass = ConcreteMicroKernel {
+        classes: Some(Arc::new(bootable_classes(&[class]))),
+        ..ConcreteMicroKernel::new(&dir)
+    };
+    let kernel = kernel("test", subclass, &[("APP_RUNTIME_MODE", "web=1")]);
+    kernel.boot().unwrap();
+
+    let request: RequestHandle = Handle::new(Request::create("/nope").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(404, response.with(Response::get_status_code));
+    let content = response.with(|r| r.get_content().cloned()).unwrap();
+    let content = String::from_utf8_lossy(content.as_bytes());
+    assert!(
+        content.contains("<title>An Error Occurred: Not Found</title>"),
+        "{content}"
+    );
+    assert!(
+        content.contains("The server returned a \"404 Not Found\"."),
+        "{content}"
     );
 }
