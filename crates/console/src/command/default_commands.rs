@@ -4,20 +4,30 @@
 //! CompleteCommand.php and DumpCompletionCommand.php, so that `find()`,
 //! `all()` and the namespaces see what PHP's do.
 //!
-//! Running one is refused: they need the descriptors, the completion
-//! outputs and Process, which are M7 work. Their arguments' and options'
-//! suggestion closures (which read the application) are not ported either.
+//! `help` and `list` run, through `DescriptorHelper`; a command describing
+//! itself or its application is running, so it hands itself to the
+//! descriptor (`descriptor::descriptor::with_command`). Running `_complete`
+//! or `completion` is refused: they need the completion outputs and
+//! Process, which are M7 work, and so are their suggestion closures.
+//! `help`'s and `list`'s closures read the application that
+//! `setApplication()` gave (`CommandHandler::set_application`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Command/HelpCommand.php Command/ListCommand.php Command/CompleteCommand.php Command/DumpCompletionCommand.php
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use php_value::Value;
 
 use super::command::{Command, CommandHandler};
+use crate::application::{Application, ApplicationHandle};
 use crate::attribute::as_command::AsCommand;
+use crate::descriptor::application_description::ApplicationDescription;
+use crate::descriptor::descriptor::{Describable, DescribeOptions, with_command};
 use crate::env::server;
 use crate::exception::{ConsoleError, Result};
+use crate::helper::descriptor_helper::DescriptorHelper;
 use crate::input::SuggestedValues;
 use crate::input::input::Input;
 use crate::input::input_argument::{self, InputArgument};
@@ -28,7 +38,7 @@ use crate::output::output::OutputInterface;
 pub fn all() -> Result<Vec<Command>> {
     Ok(vec![
         Command::with_handler(HelpCommand::default(), None)?,
-        Command::with_handler(ListCommand, None)?,
+        Command::with_handler(ListCommand::default(), None)?,
         Command::with_handler(CompleteCommand, None)?,
         Command::with_handler(DumpCompletionCommand, None)?,
     ])
@@ -42,13 +52,23 @@ fn not_ported(command: &Command) -> ConsoleError {
 }
 
 fn option(name: &str, mode: i64, description: &str, default: Value) -> Result<InputOption> {
+    format_option(name, mode, description, default, SuggestedValues::None)
+}
+
+fn format_option(
+    name: &str,
+    mode: i64,
+    description: &str,
+    default: Value,
+    suggested_values: SuggestedValues,
+) -> Result<InputOption> {
     InputOption::new(
         name,
         Shortcut::None,
         Some(mode),
         description,
         default,
-        SuggestedValues::None,
+        suggested_values,
     )
 }
 
@@ -56,6 +76,54 @@ fn option(name: &str, mode: i64, description: &str, default: Value) -> Result<In
 #[derive(Default)]
 pub struct HelpCommand {
     command: Option<crate::application::SharedCommand>,
+    application: SharedApplication,
+}
+
+/// `$this->getApplication()` as the suggestion closures read it.
+type SharedApplication = Arc<Mutex<Option<ApplicationHandle>>>;
+
+fn keep_application(shared: &SharedApplication, application: Option<&ApplicationHandle>) {
+    *shared.lock().unwrap_or_else(PoisonError::into_inner) = application.cloned();
+}
+
+/// `(new ApplicationDescription($this->getApplication()))`'s names, as
+/// suggestions: `getCommands()`'s or `getNamespaces()`'s keys.
+fn description_suggestions(shared: &SharedApplication, namespaces: bool) -> Value {
+    let handle = shared
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    let Some(handle) = handle else {
+        return Value::Array(php_value::PhpArray::new());
+    };
+    let mut application = handle.application();
+    let mut description = ApplicationDescription::new(None, false);
+    let names: Vec<String> = if namespaces {
+        description.get_namespaces(&mut application).map_or_else(
+            |_| Vec::new(),
+            |list| list.iter().map(|n| n.id.clone()).collect(),
+        )
+    } else {
+        description.get_commands(&mut application).map_or_else(
+            |_| Vec::new(),
+            |list| list.iter().map(|(name, _)| name.clone()).collect(),
+        )
+    };
+    Value::Array(php_value::PhpArray::list(
+        names.into_iter().map(Value::from),
+    ))
+}
+
+/// `static fn () => (new DescriptorHelper())->getFormats()`.
+fn format_suggestions() -> SuggestedValues {
+    SuggestedValues::Closure(Arc::new(|_| {
+        Value::Array(php_value::PhpArray::list(
+            DescriptorHelper::new()
+                .get_formats()
+                .into_iter()
+                .map(Value::from),
+        ))
+    }))
 }
 
 impl HelpCommand {
@@ -75,6 +143,10 @@ impl CommandHandler for HelpCommand {
         "Symfony\\Component\\Console\\Command\\HelpCommand"
     }
 
+    fn set_application(&mut self, application: Option<&ApplicationHandle>) {
+        keep_application(&self.application, application);
+    }
+
     fn configure(&mut self, command: &mut Command) -> Result<()> {
         command.ignore_validation_errors();
         command.set_name("help")?;
@@ -84,14 +156,18 @@ impl CommandHandler for HelpCommand {
                 Some(input_argument::OPTIONAL),
                 "The command name",
                 "help".into(),
-                SuggestedValues::None,
+                SuggestedValues::Closure({
+                    let application = self.application.clone();
+                    Arc::new(move |_| description_suggestions(&application, false))
+                }),
             )?
             .into(),
-            option(
+            format_option(
                 "format",
                 input_option::VALUE_REQUIRED,
                 "The output format (txt, xml, json, or md)",
                 "txt".into(),
+                format_suggestions(),
             )?
             .into(),
             option(
@@ -120,19 +196,63 @@ impl CommandHandler for HelpCommand {
     fn execute(
         &mut self,
         command: &mut Command,
-        _: &mut Input,
-        _: &mut dyn OutputInterface,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        Err(not_ported(command))
+        let target = if let Some(target) = self.command.clone() {
+            target
+        } else {
+            let name = string_value(&input.get_argument("command_name")?);
+            application_of(command, "Error", "Call to a member function find() on null")?
+                .find(&name)?
+        };
+        self.command = Some(target.clone());
+
+        let helper = DescriptorHelper::new();
+        let options = DescribeOptions {
+            format: Some(string_value(&input.get_option("format")?)),
+            raw_text: input.get_option("raw")?.is_truthy(),
+            ..DescribeOptions::default()
+        };
+        with_command(&target, &mut Some(command), |target, current| {
+            helper.describe(output, Describable::Command(target), &options, current)
+        })?;
+
+        self.command = None;
+
+        Ok(0)
     }
 }
 
+/// `$this->getApplication()`, or the error PHP throws where it is used
+/// as `null`.
+fn application_of(command: &Command, class: &str, message: &str) -> Result<Application> {
+    command
+        .get_application()
+        .map(ApplicationHandle::application)
+        .ok_or_else(|| ConsoleError::thrown_at(class, message, 0, None, None))
+}
+
+/// `(string) $value` for an input argument or option; `null` is `""`.
+fn string_value(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
 /// `ListCommand`.
-pub struct ListCommand;
+#[derive(Default)]
+pub struct ListCommand {
+    application: SharedApplication,
+}
 
 impl CommandHandler for ListCommand {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Console\\Command\\ListCommand"
+    }
+
+    fn set_application(&mut self, application: Option<&ApplicationHandle>) {
+        keep_application(&self.application, application);
     }
 
     fn configure(&mut self, command: &mut Command) -> Result<()> {
@@ -143,7 +263,10 @@ impl CommandHandler for ListCommand {
                 Some(input_argument::OPTIONAL),
                 "The namespace name",
                 Value::Null,
-                SuggestedValues::None,
+                SuggestedValues::Closure({
+                    let application = self.application.clone();
+                    Arc::new(move |_| description_suggestions(&application, true))
+                }),
             )?
             .into(),
             option(
@@ -153,11 +276,12 @@ impl CommandHandler for ListCommand {
                 Value::Null,
             )?
             .into(),
-            option(
+            format_option(
                 "format",
                 input_option::VALUE_REQUIRED,
                 "The output format (txt, xml, json, or md)",
                 "txt".into(),
+                format_suggestions(),
             )?
             .into(),
             option(
@@ -192,10 +316,30 @@ impl CommandHandler for ListCommand {
     fn execute(
         &mut self,
         command: &mut Command,
-        _: &mut Input,
-        _: &mut dyn OutputInterface,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        Err(not_ported(command))
+        let mut application = application_of(
+            command,
+            "TypeError",
+            "Symfony\\Component\\Console\\Descriptor\\Descriptor::describe(): Argument #2 ($object) must be of type object, null given",
+        )?;
+        let namespace = input.get_argument("namespace")?;
+        let helper = DescriptorHelper::new();
+        helper.describe(
+            output,
+            Describable::Application(&mut application),
+            &DescribeOptions {
+                format: Some(string_value(&input.get_option("format")?)),
+                raw_text: input.get_option("raw")?.is_truthy(),
+                namespace: (!namespace.is_null()).then(|| string_value(&namespace)),
+                short: input.get_option("short")?.is_truthy(),
+                ..DescribeOptions::default()
+            },
+            &mut Some(command),
+        )?;
+
+        Ok(0)
     }
 }
 

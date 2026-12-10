@@ -21,8 +21,8 @@
 //! `InputAwareInterface` helpers (none is ported). An anonymous class in
 //! an exception message is not rewritten (Rust has none). The trace that
 //! `renderThrowable()` prints at verbose level holds only the place the
-//! exception was thrown. The default commands are registered with their
-//! names and definitions; running one is refused
+//! exception was thrown. Of the default commands, `help` and `list` run;
+//! running `_complete` or `completion` is refused
 //! (`command::default_commands`).
 //!
 //! A command keeps a shared handle (`ApplicationHandle`) to the parts of
@@ -38,7 +38,7 @@
 //! Upstream: symfony/console Application.php
 
 use std::fmt::Write as _;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 
 use php_value::Value;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -50,6 +50,7 @@ use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
 };
 use crate::completion::suggestion::{CompletionSuggestions, Suggestion};
+use crate::descriptor::descriptor::{Describable, DescribeOptions};
 use crate::event::console_command_event::{self, ConsoleCommandEvent};
 use crate::event::console_error_event::ConsoleErrorEvent;
 use crate::event::console_event::ConsoleEvent;
@@ -57,6 +58,7 @@ use crate::event::console_terminate_event::ConsoleTerminateEvent;
 use crate::event::event_output::EventOutput;
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
+use crate::helper::descriptor_helper::DescriptorHelper;
 use crate::helper::formatter_helper::FormatterHelper;
 use crate::helper::helper::Helper;
 use crate::helper::helper_set::HelperSet;
@@ -82,16 +84,112 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 /// A command as the application holds it: `find()` and `get()` return
 /// this same object.
+///
+/// The name, aliases, hidden flag and description are also kept beside
+/// the lock, refreshed each time a [`CommandGuard`] is dropped: the
+/// registry reads them while a command runs (and holds its own lock), as
+/// `list` and `help` do through the application.
 #[derive(Clone)]
-pub struct SharedCommand(Arc<Mutex<Command>>);
+pub struct SharedCommand(Arc<SharedInner>);
+
+struct SharedInner {
+    command: Mutex<Command>,
+    meta: Mutex<Meta>,
+}
+
+/// What the registry reads of a command without locking it.
+#[derive(Clone)]
+struct Meta {
+    name: Option<String>,
+    aliases: Vec<String>,
+    hidden: bool,
+    description: String,
+}
+
+impl Meta {
+    fn of(command: &Command) -> Self {
+        Self {
+            name: command.get_name().map(str::to_owned),
+            aliases: command.get_aliases().to_vec(),
+            hidden: command.is_hidden(),
+            description: command.get_description().to_owned(),
+        }
+    }
+}
+
+/// The locked command; dropping it refreshes what the registry reads.
+pub struct CommandGuard<'a> {
+    guard: MutexGuard<'a, Command>,
+    meta: &'a Mutex<Meta>,
+}
+
+impl std::ops::Deref for CommandGuard<'_> {
+    type Target = Command;
+
+    fn deref(&self) -> &Command {
+        &self.guard
+    }
+}
+
+impl std::ops::DerefMut for CommandGuard<'_> {
+    fn deref_mut(&mut self) -> &mut Command {
+        &mut self.guard
+    }
+}
+
+impl Drop for CommandGuard<'_> {
+    fn drop(&mut self) {
+        *lock(self.meta) = Meta::of(&self.guard);
+    }
+}
 
 impl SharedCommand {
     pub fn new(command: Command) -> Self {
-        Self(Arc::new(Mutex::new(command)))
+        let meta = Mutex::new(Meta::of(&command));
+        Self(Arc::new(SharedInner {
+            command: Mutex::new(command),
+            meta,
+        }))
     }
 
-    pub fn lock(&self) -> MutexGuard<'_, Command> {
-        lock(&self.0)
+    pub fn lock(&self) -> CommandGuard<'_> {
+        CommandGuard {
+            guard: lock(&self.0.command),
+            meta: &self.0.meta,
+        }
+    }
+
+    /// The command, or `None` while it is locked (it runs).
+    pub fn try_lock(&self) -> Option<CommandGuard<'_>> {
+        let guard = match self.0.command.try_lock() {
+            Ok(guard) => guard,
+            Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(TryLockError::WouldBlock) => return None,
+        };
+        Some(CommandGuard {
+            guard,
+            meta: &self.0.meta,
+        })
+    }
+
+    /// `getName()`, as the command had it when last unlocked.
+    pub fn name(&self) -> Option<String> {
+        lock(&self.0.meta).name.clone()
+    }
+
+    /// `getAliases()`, as the command had them when last unlocked.
+    pub fn aliases(&self) -> Vec<String> {
+        lock(&self.0.meta).aliases.clone()
+    }
+
+    /// `isHidden()`, as the command had it when last unlocked.
+    pub fn is_hidden(&self) -> bool {
+        lock(&self.0.meta).hidden
+    }
+
+    /// `getDescription()`, as the command had it when last unlocked.
+    pub fn description(&self) -> String {
+        lock(&self.0.meta).description.clone()
     }
 
     /// `===`.
@@ -108,10 +206,25 @@ impl From<Command> for SharedCommand {
 
 impl std::fmt::Debug for SharedCommand {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.lock().fmt(f)
+        match self.try_lock() {
+            Some(command) => command.fmt(f),
+            None => f
+                .debug_struct("SharedCommand")
+                .field("name", &self.name())
+                .finish_non_exhaustive(),
+        }
     }
 }
 
+/// The application's state. PHP's `Application` is one object that its
+/// commands share (`getApplication()`); here the state is shared behind
+/// a lock, and an `Application` is a handle to it. The lock is held only
+/// for a read or a write, never while a command, a loader or a listener
+/// runs.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's flags, as its properties"
+)]
 struct Core {
     name: String,
     version: String,
@@ -119,6 +232,16 @@ struct Core {
     helper_set: Option<Arc<HelperSet>>,
     default_command: String,
     single_command: bool,
+    commands: Vec<(String, SharedCommand)>,
+    want_helps: bool,
+    running_command: Option<SharedCommand>,
+    command_loader: Option<Arc<dyn CommandLoaderInterface>>,
+    catch_exceptions: bool,
+    catch_errors: bool,
+    auto_exit: bool,
+    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    initialized: bool,
+    default_commands: Option<Vec<SharedCommand>>,
 }
 
 /// The parts of an Application a command reads.
@@ -160,6 +283,14 @@ impl ApplicationHandle {
         lock(&self.0).single_command
     }
 
+    /// The application itself, as `getApplication()` returns it.
+    pub fn application(&self) -> Application {
+        Application {
+            handle: self.clone(),
+            terminal: Terminal,
+        }
+    }
+
     /// `===`.
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
@@ -187,22 +318,10 @@ impl PartialEq for ApplicationHandle {
 pub type DoRun<'a> =
     dyn FnOnce(&mut Application, &mut Input, &mut dyn OutputInterface) -> Result<i64> + 'a;
 
-/// `Application`.
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "upstream's flags, as its properties"
-)]
+/// `Application`: a handle to the application's state, which its
+/// commands share (see `Core`).
 pub struct Application {
     handle: ApplicationHandle,
-    commands: Vec<(String, SharedCommand)>,
-    want_helps: bool,
-    running_command: Option<SharedCommand>,
-    command_loader: Option<Arc<dyn CommandLoaderInterface>>,
-    catch_exceptions: bool,
-    catch_errors: bool,
-    auto_exit: bool,
-    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
-    initialized: bool,
     terminal: Terminal,
 }
 
@@ -223,33 +342,38 @@ impl Application {
                 helper_set: None,
                 default_command: "list".to_owned(),
                 single_command: false,
+                commands: Vec::new(),
+                want_helps: false,
+                running_command: None,
+                command_loader: None,
+                catch_exceptions: true,
+                catch_errors: false,
+                auto_exit: true,
+                dispatcher: None,
+                initialized: false,
+                default_commands: None,
             }))),
-            commands: Vec::new(),
-            want_helps: false,
-            running_command: None,
-            command_loader: None,
-            catch_exceptions: true,
-            catch_errors: false,
-            auto_exit: true,
-            dispatcher: None,
-            initialized: false,
             terminal: Terminal,
         }
     }
 
+    fn core(&self) -> MutexGuard<'_, Core> {
+        lock(&self.handle.0)
+    }
+
     /// `setDispatcher($dispatcher)`.
     pub fn set_dispatcher(&mut self, dispatcher: Arc<dyn EventDispatcherInterface>) {
-        self.dispatcher = Some(dispatcher);
+        self.core().dispatcher = Some(dispatcher);
     }
 
     /// `getDispatcher()`.
-    pub fn get_dispatcher(&self) -> Option<&Arc<dyn EventDispatcherInterface>> {
-        self.dispatcher.as_ref()
+    pub fn get_dispatcher(&self) -> Option<Arc<dyn EventDispatcherInterface>> {
+        self.core().dispatcher.clone()
     }
 
     /// `setCommandLoader($commandLoader)`.
     pub fn set_command_loader(&mut self, command_loader: Arc<dyn CommandLoaderInterface>) {
-        self.command_loader = Some(command_loader);
+        self.core().command_loader = Some(command_loader);
     }
 
     /// `run()` with no input and output: an `ArgvInput` over
@@ -290,7 +414,11 @@ impl Application {
         let exit_code = match result {
             Ok(exit_code) => Ok(exit_code),
             Err(e) => {
-                if !e.is_error() && !self.catch_exceptions || e.is_error() && !self.catch_errors {
+                let (catch_exceptions, catch_errors) = {
+                    let core = self.core();
+                    (core.catch_exceptions, core.catch_errors)
+                };
+                if !e.is_error() && !catch_exceptions || e.is_error() && !catch_errors {
                     Err(e)
                 } else {
                     let rendered = match output.get_error_output() {
@@ -312,7 +440,7 @@ impl Application {
         env::putenv("SHELL_VERBOSITY", prev_shell_verbosity.2.as_deref());
 
         let exit_code = exit_code?;
-        if self.auto_exit {
+        if self.is_auto_exit_enabled() {
             let code = i32::try_from(exit_code.min(255)).unwrap_or(255);
             std::process::exit(code);
         }
@@ -347,7 +475,7 @@ impl Application {
                 help_input = Input::array(parameters, None)?;
                 input = &mut help_input;
             } else {
-                self.want_helps = true;
+                self.core().want_helps = true;
             }
         }
 
@@ -378,7 +506,7 @@ impl Application {
             }
         };
 
-        self.running_command = None;
+        self.core().running_command = None;
         // the command name MUST be the first element of the input
         let command = match self.find(&name) {
             Ok(command) => command,
@@ -399,7 +527,7 @@ impl Application {
                         false,
                     )?;
                     if !confirmed {
-                        if self.dispatcher.is_some() {
+                        if self.core().dispatcher.is_some() {
                             let (event, _) = self.dispatch_error(e, None, input, output)?;
                             return Ok(event);
                         }
@@ -412,7 +540,7 @@ impl Application {
                 _ => {
                     let mut e = e;
                     let mut exit_code = None;
-                    if self.dispatcher.is_some() {
+                    if self.core().dispatcher.is_some() {
                         let (code, error) = self.dispatch_error(e, None, input, output)?;
                         if code == 0 {
                             return Ok(0);
@@ -440,20 +568,33 @@ impl Application {
             },
         };
 
-        self.running_command = Some(command.clone());
+        self.core().running_command = Some(command.clone());
         let exit_code = self.do_run_command(&command, input, output)?;
-        self.running_command = None;
+        self.core().running_command = None;
 
         Ok(exit_code)
     }
 
-    /// The list of a namespace's commands that `doRun()` writes when the
-    /// name given is a namespace (`DescriptorHelper`, not ported yet).
-    #[expect(clippy::unused_self, reason = "the descriptor reads the application")]
-    fn describe_namespace(&self, namespace: &str, _: &mut dyn OutputInterface) -> Result<()> {
-        Err(ConsoleError::Logic(format!(
-            "The commands of the \"{namespace}\" namespace cannot be described: DescriptorHelper is not available in this port of symfony/console yet."
-        )))
+    /// The list of a namespace's commands that `doRun()` writes, to the
+    /// error output when there is one, when the name given is a namespace.
+    fn describe_namespace(
+        &mut self,
+        namespace: &str,
+        output: &mut dyn OutputInterface,
+    ) -> Result<()> {
+        let helper = DescriptorHelper::new();
+        let options = DescribeOptions {
+            format: Some("txt".to_owned()),
+            raw_text: false,
+            namespace: Some(namespace.to_owned()),
+            short: false,
+            ..DescribeOptions::default()
+        };
+        let output = match output.get_error_output() {
+            Some(error_output) => error_output,
+            None => output,
+        };
+        helper.describe(output, Describable::Application(self), &options, &mut None)
     }
 
     /// Dispatches `ConsoleEvents::ERROR`: the exit code and the error
@@ -465,7 +606,8 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<(i64, ConsoleError)> {
-        let Some(dispatcher) = self.dispatcher.clone() else {
+        let dispatcher = self.core().dispatcher.clone();
+        let Some(dispatcher) = dispatcher else {
             return Ok((1, error));
         };
         let base = ConsoleEvent::new(command, input.take(), EventOutput::of(output));
@@ -489,27 +631,27 @@ impl Application {
 
     /// `areExceptionsCaught()`.
     pub fn are_exceptions_caught(&self) -> bool {
-        self.catch_exceptions
+        self.core().catch_exceptions
     }
 
     /// `setCatchExceptions($boolean)`.
     pub fn set_catch_exceptions(&mut self, boolean: bool) {
-        self.catch_exceptions = boolean;
+        self.core().catch_exceptions = boolean;
     }
 
     /// `setCatchErrors($catchErrors)`.
     pub fn set_catch_errors(&mut self, catch_errors: bool) {
-        self.catch_errors = catch_errors;
+        self.core().catch_errors = catch_errors;
     }
 
     /// `isAutoExitEnabled()`.
     pub fn is_auto_exit_enabled(&self) -> bool {
-        self.auto_exit
+        self.core().auto_exit
     }
 
     /// `setAutoExit($boolean)`.
     pub fn set_auto_exit(&mut self, boolean: bool) {
-        self.auto_exit = boolean;
+        self.core().auto_exit = boolean;
     }
 
     /// `renderThrowable($e, $output)`.
@@ -522,7 +664,8 @@ impl Application {
 
         self.do_render_throwable(e, output)?;
 
-        if let Some(command) = &self.running_command {
+        let running_command = self.core().running_command.clone();
+        if let Some(command) = &running_command {
             let synopsis = command.lock().get_synopsis(false);
             let synopsis = sprintf_s(&synopsis, &[&self.get_name()])?;
             output.write_messages(
@@ -716,7 +859,8 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        let Some(dispatcher) = self.dispatcher.clone() else {
+        let dispatcher = self.core().dispatcher.clone();
+        let Some(dispatcher) = dispatcher else {
             return command.lock().run(input, output);
         };
 
@@ -834,7 +978,9 @@ impl Application {
             && input.get_completion_name() == Some("command")
         {
             for (name, command) in self.all(None)? {
-                let command = command.lock();
+                let Some(command) = command.try_lock() else {
+                    continue;
+                };
                 // skip hidden commands and aliased commands as they already get added below
                 if command.is_hidden() || command.get_name() != Some(name.as_str()) {
                     continue;
@@ -964,17 +1110,19 @@ impl Application {
 
     /// `$this->commands[$name] = $command`: an existing key keeps its place.
     fn set(&mut self, name: String, command: SharedCommand) {
-        match self.commands.iter_mut().find(|(n, _)| *n == name) {
+        let mut core = self.core();
+        match core.commands.iter_mut().find(|(n, _)| *n == name) {
             Some(entry) => entry.1 = command,
-            None => self.commands.push((name, command)),
+            None => core.commands.push((name, command)),
         }
     }
 
-    fn lookup(&self, name: &str) -> Option<&SharedCommand> {
-        self.commands
+    fn lookup(&self, name: &str) -> Option<SharedCommand> {
+        self.core()
+            .commands
             .iter()
             .find(|(n, _)| n == name)
-            .map(|(_, c)| c)
+            .map(|(_, c)| c.clone())
     }
 
     /// `get($name)`.
@@ -989,7 +1137,7 @@ impl Application {
         }
 
         // When the command has a different name than the one used at the command loader level
-        let Some(command) = self.lookup(name).cloned() else {
+        let Some(command) = self.lookup(name) else {
             return Err(ConsoleError::CommandNotFound(
                 format!(
                     "The \"{name}\" command cannot be found because it is registered under multiple names. Make sure you don't set a different name via constructor or \"setName()\"."
@@ -998,9 +1146,8 @@ impl Application {
             ));
         };
 
-        if self.want_helps {
-            self.want_helps = false;
-
+        let want_helps = std::mem::take(&mut self.core().want_helps);
+        if want_helps {
             let help_command = self.get("help")?;
             if let Some(help) = help_command.lock().handler_mut::<HelpCommand>() {
                 help.set_command(command);
@@ -1018,7 +1165,8 @@ impl Application {
         if self.lookup(name).is_some() {
             return Ok(true);
         }
-        let Some(loader) = self.command_loader.clone() else {
+        let loader = self.core().command_loader.clone();
+        let Some(loader) = loader else {
             return Ok(false);
         };
         Ok(loader.has(name)? && self.add_command(loader.get(name)?)?.is_some())
@@ -1028,12 +1176,11 @@ impl Application {
     pub fn get_namespaces(&mut self) -> Result<Vec<String>> {
         let mut namespaces: Vec<String> = Vec::new();
         for (_, command) in self.all(None)? {
-            let command = command.lock();
             if command.is_hidden() {
                 continue;
             }
-            let names = std::iter::once(command.get_name().unwrap_or_default().to_owned())
-                .chain(command.get_aliases().iter().cloned());
+            let names =
+                std::iter::once(command.name().unwrap_or_default()).chain(command.aliases());
             for name in names {
                 for namespace in extract_all_namespaces(&name) {
                     // array_unique(array_filter(...)): "" and "0" dropped
@@ -1099,9 +1246,14 @@ impl Application {
     pub fn find(&mut self, name: &str) -> Result<SharedCommand> {
         self.init()?;
 
-        let registered: Vec<SharedCommand> = self.commands.iter().map(|(_, c)| c.clone()).collect();
+        let registered: Vec<SharedCommand> = self
+            .core()
+            .commands
+            .iter()
+            .map(|(_, c)| c.clone())
+            .collect();
         for command in registered {
-            let aliases = command.lock().get_aliases().to_vec();
+            let aliases = command.aliases();
             for alias in aliases {
                 if !self.has(&alias)? {
                     self.set(alias, command.clone());
@@ -1113,11 +1265,12 @@ impl Application {
             return self.get(name);
         }
 
-        let mut all_commands: Vec<String> = match &self.command_loader {
+        let loader = self.core().command_loader.clone();
+        let mut all_commands: Vec<String> = match &loader {
             Some(loader) => loader.get_names()?,
             None => Vec::new(),
         };
-        all_commands.extend(self.commands.iter().map(|(n, _)| n.clone()));
+        all_commands.extend(self.core().commands.iter().map(|(n, _)| n.clone()));
         let mut commands: Vec<String> = all_commands
             .iter()
             .filter(|c| abbreviation_matches(name, c, false, false))
@@ -1148,13 +1301,12 @@ impl Application {
 
             let mut alternatives = find_alternatives(name, &all_commands);
             if !alternatives.is_empty() {
-                let want_helps = self.want_helps;
-                self.want_helps = false;
+                let want_helps = std::mem::take(&mut self.core().want_helps);
 
                 // remove hidden commands
                 let mut visible = Vec::with_capacity(alternatives.len());
                 for alternative in alternatives {
-                    if !self.get(&alternative)?.lock().is_hidden() {
+                    if !self.get(&alternative)?.is_hidden() {
                         visible.push(alternative);
                     }
                 }
@@ -1171,7 +1323,7 @@ impl Application {
                         alternatives.join("\n    ")
                     );
                 }
-                self.want_helps = want_helps;
+                self.core().want_helps = want_helps;
             }
 
             return Err(ConsoleError::CommandNotFound(message, alternatives));
@@ -1179,8 +1331,7 @@ impl Application {
 
         // $commandList: the registered commands, and those the loader
         // gives when they are first needed
-        let mut command_list: Vec<(String, SharedCommand)> = self.commands.clone();
-        let loader = self.command_loader.clone();
+        let mut command_list: Vec<(String, SharedCommand)> = self.core().commands.clone();
         let mut entry = |name_or_alias: &str| -> Result<SharedCommand> {
             if let Some((_, command)) = command_list.iter().find(|(n, _)| n == name_or_alias) {
                 return Ok(command.clone());
@@ -1198,11 +1349,7 @@ impl Application {
             Ok(command)
         };
         let mut command_name = |name_or_alias: &str| -> Result<String> {
-            Ok(entry(name_or_alias)?
-                .lock()
-                .get_name()
-                .unwrap_or_default()
-                .to_owned())
+            Ok(entry(name_or_alias)?.name().unwrap_or_default())
         };
 
         // filter out aliases for commands which are already on the list
@@ -1241,14 +1388,13 @@ impl Application {
             let mut visible: Vec<String> = Vec::new();
             for cmd in &commands {
                 let command = entry(cmd)?;
-                let command = command.lock();
                 if command.is_hidden() {
                     continue;
                 }
                 visible.push(cmd.clone());
                 // str_pad() pads to a length in bytes
                 let pad = max_len.saturating_sub(cmd.len());
-                let abbrev = format!("{cmd}{} {}", " ".repeat(pad), command.get_description());
+                let abbrev = format!("{cmd}{} {}", " ".repeat(pad), command.description());
                 abbrevs.push(if Helper::width(&abbrev) as i64 > usable_width {
                     format!("{}...", Helper::substr(&abbrev, 0, Some(usable_width - 3)))
                 } else {
@@ -1273,7 +1419,7 @@ impl Application {
             None => None,
         };
         match command {
-            Some(command) if !command.lock().is_hidden() => Ok(command),
+            Some(command) if !command.is_hidden() => Ok(command),
             _ => Err(ConsoleError::CommandNotFound(
                 format!("The command \"{name}\" does not exist."),
                 Vec::new(),
@@ -1284,17 +1430,18 @@ impl Application {
     /// `all($namespace)`: names (and aliases) with their commands.
     pub fn all(&mut self, namespace: Option<&str>) -> Result<Vec<(String, SharedCommand)>> {
         self.init()?;
-        let loader_names = match &self.command_loader {
+        let loader = self.core().command_loader.clone();
+        let loader_names = match &loader {
             Some(loader) => Some(loader.get_names()?),
             None => None,
         };
 
         let Some(namespace) = namespace else {
             let Some(loader_names) = loader_names else {
-                return Ok(self.commands.clone());
+                return Ok(self.core().commands.clone());
             };
 
-            let mut commands = self.commands.clone();
+            let mut commands = self.core().commands.clone();
             for name in loader_names {
                 if !commands.iter().any(|(n, _)| *n == name) && self.has(&name)? {
                     let command = self.get(&name)?;
@@ -1307,6 +1454,7 @@ impl Application {
 
         let limit = namespace.matches(':').count() + 1;
         let mut commands: Vec<(String, SharedCommand)> = self
+            .core()
             .commands
             .iter()
             .filter(|(name, _)| extract_namespace(name, Some(limit)) == namespace)
@@ -1351,6 +1499,20 @@ impl Application {
         extract_namespace(name, limit)
     }
 
+    /// The private `$wantHelps` that `doRun()` sets for `--help` (upstream's
+    /// tests set it by reflection): the next `get()` returns `help`, set
+    /// to describe the command asked for.
+    pub fn set_want_helps(&mut self, want_helps: bool) {
+        self.core().want_helps = want_helps;
+    }
+
+    /// A subclass's `getDefaultCommands()`: the commands registered in
+    /// place of `help`, `list`, `_complete` and `completion`, before the
+    /// first lookup.
+    pub fn set_default_commands(&mut self, commands: Vec<SharedCommand>) {
+        self.core().default_commands = Some(commands);
+    }
+
     /// `setDefaultCommand($commandName, $isSingleCommand)`.
     pub fn set_default_command(
         &mut self,
@@ -1384,12 +1546,19 @@ impl Application {
     }
 
     fn init(&mut self) -> Result<()> {
-        if self.initialized {
+        if std::mem::replace(&mut self.core().initialized, true) {
             return Ok(());
         }
-        self.initialized = true;
-        for command in default_commands::all()? {
-            self.add_command_initialized(command.into())?;
+        let default_commands = self.core().default_commands.take();
+        let commands = match default_commands {
+            Some(commands) => commands,
+            None => default_commands::all()?
+                .into_iter()
+                .map(SharedCommand::from)
+                .collect(),
+        };
+        for command in commands {
+            self.add_command_initialized(command)?;
         }
         Ok(())
     }

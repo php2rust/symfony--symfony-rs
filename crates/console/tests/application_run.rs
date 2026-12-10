@@ -1930,3 +1930,404 @@ fn testDoesNotFindHiddenCommandAsAlternativeIfHelpOptionIsPresent() -> R {
     assert_eq!(FAILURE, tester.get_status_code()?);
     Ok(())
 }
+
+/// `new \Foo2Command()`.
+fn foo2() -> Command {
+    new_fixture(Fixture {
+        class: "Foo2Command",
+        name: "foo1:bar",
+        aliases: &["afoobar2"],
+        description: "The foo1:bar command",
+        hidden: false,
+        option: false,
+        execute: |_, _| Ok(0),
+    })
+}
+
+/// `new \FoobarCommand()`.
+fn foobar() -> Command {
+    new_fixture(Fixture {
+        class: "FoobarCommand",
+        name: "foobar:foo",
+        aliases: &[],
+        description: "The foobar:foo command",
+        hidden: false,
+        option: false,
+        execute: |_, _| Ok(0),
+    })
+}
+
+/// `ensureStaticCommandHelp($application)`.
+fn ensure_static_command_help(application: &mut Application) -> R {
+    for (_, command) in application.all(None)? {
+        let mut command = command.lock();
+        let help = command
+            .get_help()
+            .replace("%command.full_name%", "app/console %command.name%");
+        command.set_help(&help);
+    }
+    Ok(())
+}
+
+fn undecorated() -> RunOptions {
+    RunOptions {
+        decorated: Some(false),
+        ..RunOptions::default()
+    }
+}
+
+#[test]
+fn testDontRunAlternativeNamespaceName() -> R {
+    let mut application = Application::default();
+    application.add_command(SharedCommand::new(foo1()))?;
+    application.set_auto_exit(false);
+    let mut tester = ApplicationTester::new(application);
+    tester.run(command("foos:bar1"), undecorated())?;
+    assert_eq!(
+        fixture("application.dont_run_alternative_namespace_name.txt"),
+        tester.get_display(true)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testHasGet() -> R {
+    let mut application = Application::default();
+    assert!(
+        application.has("list")?,
+        "->has() returns true if a named command is registered"
+    );
+    assert!(
+        !application.has("afoobar")?,
+        "->has() returns false if a named command is not registered"
+    );
+
+    let foo = SharedCommand::new(foo());
+    application.add_command(foo.clone())?;
+    assert!(
+        application.has("afoobar")?,
+        "->has() returns true if an alias is registered"
+    );
+    assert!(
+        foo.ptr_eq(&application.get("foo:bar")?),
+        "->get() returns a command by name"
+    );
+    assert!(
+        foo.ptr_eq(&application.get("afoobar")?),
+        "->get() returns a command by alias"
+    );
+
+    let mut application = Application::default();
+    application.add_command(SharedCommand::new(self::foo()))?;
+    // simulate --help
+    application.set_want_helps(true);
+    let command = application.get("foo:bar")?;
+    assert!(
+        command.lock().handler::<HelpCommand>().is_some(),
+        "->get() returns the help command if --help is provided as the input"
+    );
+    Ok(())
+}
+
+#[test]
+#[expect(clippy::too_many_lines, reason = "one test, as upstream's")]
+fn testRun() -> R {
+    use symfony_console::env::set_server_argv;
+    use symfony_console::output::output::{VERBOSITY_DEBUG, VERBOSITY_VERY_VERBOSE};
+
+    // what Foo1Command keeps: whether its input is an ArgvInput and its
+    // output a ConsoleOutput
+    static SEEN: Mutex<Option<(bool, bool)>> = Mutex::new(None);
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+    let command = SharedCommand::new(new_fixture(Fixture {
+        class: "Foo1Command",
+        name: "foo:bar1",
+        aliases: &["afoobar1"],
+        description: "The foo:bar1 command",
+        hidden: false,
+        option: false,
+        execute: |input, output| {
+            let argv = !input.get_raw_tokens(false)?.is_empty();
+            let console_output = output.get_error_output().is_some();
+            *SEEN.lock().unwrap() = Some((argv, console_output));
+            Ok(0)
+        },
+    }));
+    application.add_command(command)?;
+    set_server_argv(Some(vec!["cli.php".to_owned(), "foo:bar1".to_owned()]));
+
+    application.run_default()?;
+    set_server_argv(None);
+
+    let seen = SEEN.lock().unwrap().take();
+    assert!(
+        seen.is_some_and(|(argv, _)| argv),
+        "->run() creates an ArgvInput by default if none is given"
+    );
+    assert!(
+        seen.is_some_and(|(_, console_output)| console_output),
+        "->run() creates a ConsoleOutput by default if none is given"
+    );
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+
+    ensure_static_command_help(&mut application)?;
+    let mut tester = ApplicationTester::new(application);
+
+    tester.run(PhpArray::new(), undecorated())?;
+    assert_eq!(
+        fixture("application_run1.txt"),
+        tester.get_display(true)?,
+        "->run() runs the list command if no argument is passed"
+    );
+
+    tester.run(input(&[("--help", true.into())]), undecorated())?;
+    assert_eq!(
+        fixture("application_run2.txt"),
+        tester.get_display(true)?,
+        "->run() runs the help command if --help is passed"
+    );
+
+    tester.run(input(&[("-h", true.into())]), undecorated())?;
+    assert_eq!(
+        fixture("application_run2.txt"),
+        tester.get_display(true)?,
+        "->run() runs the help command if -h is passed"
+    );
+
+    tester.run(
+        input(&[("command", "list".into()), ("--help", true.into())]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        fixture("application_run3.txt"),
+        tester.get_display(true)?,
+        "->run() displays the help if --help is passed"
+    );
+
+    tester.run(
+        input(&[("command", "list".into()), ("-h", true.into())]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        fixture("application_run3.txt"),
+        tester.get_display(true)?,
+        "->run() displays the help if -h is passed"
+    );
+
+    tester.run(input(&[("--ansi", true.into())]), RunOptions::default())?;
+    assert!(
+        tester.get_output().unwrap().is_decorated(),
+        "->run() forces color output if --ansi is passed"
+    );
+
+    tester.run(input(&[("--no-ansi", true.into())]), RunOptions::default())?;
+    assert!(
+        !tester.get_output().unwrap().is_decorated(),
+        "->run() forces color output to be disabled if --no-ansi is passed"
+    );
+
+    tester.run(input(&[("--version", true.into())]), undecorated())?;
+    assert_eq!(
+        fixture("application_run4.txt"),
+        tester.get_display(true)?,
+        "->run() displays the program version if --version is passed"
+    );
+
+    tester.run(input(&[("-V", true.into())]), undecorated())?;
+    assert_eq!(
+        fixture("application_run4.txt"),
+        tester.get_display(true)?,
+        "->run() displays the program version if -v is passed"
+    );
+
+    for quiet in ["--quiet", "-q"] {
+        tester.run(
+            input(&[("command", "list".into()), (quiet, true.into())]),
+            RunOptions::default(),
+        )?;
+        assert_eq!(
+            "",
+            tester.get_display(false)?,
+            "->run() removes all output if {quiet} is passed"
+        );
+        assert!(
+            !tester.get_input().unwrap().is_interactive(),
+            "->run() sets off the interactive mode if {quiet} is passed"
+        );
+    }
+
+    let verbosities: [(&str, Value, i64); 8] = [
+        ("--verbose", true.into(), VERBOSITY_VERBOSE),
+        ("--verbose", 1.into(), VERBOSITY_VERBOSE),
+        ("--verbose", 2.into(), VERBOSITY_VERY_VERBOSE),
+        ("--verbose", 3.into(), VERBOSITY_DEBUG),
+        ("--verbose", 4.into(), VERBOSITY_VERBOSE),
+        ("-v", true.into(), VERBOSITY_VERBOSE),
+        ("-vv", true.into(), VERBOSITY_VERY_VERBOSE),
+        ("-vvv", true.into(), VERBOSITY_DEBUG),
+    ];
+    for (option, value, verbosity) in verbosities {
+        tester.run(
+            input(&[("command", "list".into()), (option, value.clone())]),
+            RunOptions::default(),
+        )?;
+        assert_eq!(
+            verbosity,
+            tester.get_output().unwrap().get_verbosity(),
+            "->run() sets the output verbosity if {option}={value:?} is passed"
+        );
+    }
+
+    tester.run(
+        input(&[("command", "help".into()), ("--help", true.into())]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        fixture("application_run5.txt"),
+        tester.get_display(true)?,
+        "->run() displays the help if --help is passed"
+    );
+
+    tester.run(
+        input(&[("command", "help".into()), ("-h", true.into())]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        fixture("application_run5.txt"),
+        tester.get_display(true)?,
+        "->run() displays the help if -h is passed"
+    );
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+    application.add_command(SharedCommand::new(foo()))?;
+    let mut tester = ApplicationTester::new(application);
+
+    tester.run(
+        input(&[
+            ("command", "foo:bar".into()),
+            ("--no-interaction", true.into()),
+        ]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        "called\n",
+        tester.get_display(false)?,
+        "->run() does not call interact() if --no-interaction is passed"
+    );
+
+    tester.run(
+        input(&[("command", "foo:bar".into()), ("-n", true.into())]),
+        undecorated(),
+    )?;
+    assert_eq!(
+        "called\n",
+        tester.get_display(false)?,
+        "->run() does not call interact() if -n is passed"
+    );
+    Ok(())
+}
+
+#[test]
+fn testRunNamespace() -> R {
+    putenv("COLUMNS", Some("120"));
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.add_command(SharedCommand::new(foo()))?;
+    application.add_command(SharedCommand::new(foo1()))?;
+    application.add_command(SharedCommand::new(foo2()))?;
+    let mut tester = ApplicationTester::new(application);
+    tester.run(command("foo"), undecorated())?;
+    let display = tester.get_display(true)?;
+    let display = display.trim();
+    assert!(display.contains("Available commands for the \"foo\" namespace:"));
+    assert!(display.contains("The foo:bar command"));
+    assert!(display.contains("The foo:bar1 command"));
+    Ok(())
+}
+
+#[test]
+fn testRunWithGlobalOptionAndNoCommand() -> R {
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+    application.with_definition(|definition| {
+        definition.add_option(InputOption::new(
+            "foo",
+            Shortcut::One("f"),
+            Some(input_option::VALUE_OPTIONAL),
+            "",
+            Value::Null,
+            SuggestedValues::None,
+        )?)
+    })?;
+
+    let mut output = StreamOutput::new(Vec::new(), false, VERBOSITY_NORMAL, None, None);
+    let mut input = Input::argv(&["cli.php", "--foo", "bar"], None)?;
+
+    assert_eq!(0, application.run(&mut input, &mut output)?);
+    Ok(())
+}
+
+#[test]
+fn testSetRunCustomSingleCommand() -> R {
+    let command = SharedCommand::new(foo());
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.add_command(command.clone())?;
+    application.set_default_command(&command.name().unwrap_or_default(), true)?;
+
+    let mut tester = ApplicationTester::new(application);
+
+    tester.run(PhpArray::new(), RunOptions::default())?;
+    assert!(tester.get_display(false)?.contains("called"));
+
+    tester.run(input(&[("--help", true.into())]), RunOptions::default())?;
+    assert!(tester.get_display(false)?.contains("The foo:bar command"));
+    Ok(())
+}
+
+#[test]
+fn testSilentHelp() -> R {
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+
+    let mut tester = ApplicationTester::new(application);
+    tester.run(
+        input(&[("-h", true.into()), ("-q", true.into())]),
+        undecorated(),
+    )?;
+
+    assert_eq!("", tester.get_display(true)?);
+    Ok(())
+}
+
+#[test]
+fn testsPreservedHelpOptionWhenItsAnAlternative() -> R {
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.add_command(SharedCommand::new(foobar()))?;
+
+    let mut tester = ApplicationTester::new(application);
+    tester.set_inputs(["yes"]);
+    tester.run(
+        input(&[("command", "foobarfoo".into()), ("--help", true.into())]),
+        RunOptions::default(),
+    )?;
+
+    let display = tester.get_display(true)?;
+    assert!(display.contains("Command \"foobarfoo\" is not defined."));
+    assert!(display.contains("Do you want to run \"foobar:foo\" instead?"));
+    assert!(display.contains("The foobar:foo command"));
+    assert_eq!(0, tester.get_status_code()?);
+    Ok(())
+}

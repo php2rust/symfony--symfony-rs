@@ -284,3 +284,68 @@ pub fn http_build_query(pairs: &[(&str, &str)], separator: &str) -> String {
         .collect::<Vec<_>>()
         .join(separator)
 }
+
+/// `var_export($value, true)` for the scalars and arrays an input
+/// argument's or option's default holds, as symfony-expression-language
+/// writes it (PHP manual; checked against the descriptor fixtures).
+pub fn var_export(value: &php_value::Value) -> String {
+    let mut out = String::new();
+    var_export_at(value, 0, &mut out);
+    out
+}
+
+fn var_export_string(s: &str, out: &mut String) {
+    // NUL bytes leave the quotes: 'a' . "\0" . 'b'
+    out.push('\'');
+    for c in s.chars() {
+        match c {
+            '\0' => out.push_str("' . \"\\0\" . '"),
+            '\'' | '\\' => {
+                out.push('\\');
+                out.push(c);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('\'');
+}
+
+fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
+    use php_value::{Key, Value};
+    match value {
+        // PHP exports a resource as NULL (with a warning).
+        Value::Null | Value::Resource(_) => out.push_str("NULL"),
+        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        // -PHP_INT_MAX - 1 has no literal
+        Value::Int(i64::MIN) => out.push_str("-9223372036854775807-1"),
+        Value::Int(i) => out.push_str(&i.to_string()),
+        Value::Float(f) => out.push_str(&php_value::numeric::var_export_float(*f)),
+        Value::String(s) => var_export_string(&s.to_string_lossy(), out),
+        Value::Array(a) => {
+            out.push_str("array (\n");
+            for (k, v) in a {
+                out.push_str(&" ".repeat(indent + 2));
+                match k {
+                    Key::Int(i) => out.push_str(&i.to_string()),
+                    Key::Str(s) => var_export_string(&s.to_string_lossy(), out),
+                }
+                out.push_str(" => ");
+                if matches!(v, Value::Array(_) | Value::Object(_)) {
+                    out.push('\n');
+                    out.push_str(&" ".repeat(indent + 2));
+                }
+                var_export_at(v, indent + 2, out);
+                out.push_str(",\n");
+            }
+            out.push_str(&" ".repeat(indent));
+            out.push(')');
+        }
+        Value::Object(o) => {
+            out.push('\\');
+            out.push_str(o.class());
+            out.push_str("::__set_state(");
+            var_export_at(&Value::Array(o.properties()), indent, out);
+            out.push(')');
+        }
+    }
+}
