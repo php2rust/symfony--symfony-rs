@@ -25,8 +25,12 @@ assert_eq!(Value::from("1"), transformer.transform(&Value::Bool(true)).unwrap())
 | `ServerParams` (`post_max_size` as PHP's default `8M` unless the program gives one; the request's or `$_SERVER`'s `CONTENT_LENGTH`), `StringUtil`, `FormUtil` | `Util/ServerParams.php`, `Util/StringUtil.php`, `Util/FormUtil.php` | ServerParamsTest (3), StringUtilTest (4) |
 | `ArrayChoiceList` (values from a callable, from the choices' string forms when they are distinct scalars, or incrementing integers; groups as nested arrays), `LazyChoiceList`, `ChoiceListInterface` | `ChoiceList/ArrayChoiceList.php`, `ChoiceList/LazyChoiceList.php`, `ChoiceList/ChoiceListInterface.php` | ArrayChoiceListTest (26), LazyChoiceListTest (7) |
 | Choice loaders: `AbstractChoiceLoader` (as a trait), `CallbackChoiceLoader`, `FilterChoiceLoaderDecorator`, `IntlCallbackChoiceLoader`, `LazyChoiceLoader` | `ChoiceList/Loader/*.php` | CallbackChoiceLoaderTest (5), FilterChoiceLoaderDecoratorTest (5), IntlCallbackChoiceLoaderTest (5), LazyChoiceLoaderTest (4) |
+| `PropertyAccessDecorator`: options given as property paths (strings or `PropertyPath` objects) read with symfony-property-access; unreadable preferred-choice and group paths are not preferred and not grouped | `ChoiceList/Factory/PropertyAccessDecorator.php` | PropertyAccessDecoratorTest (21) |
 | `DefaultChoiceListFactory` (lists from choices or a loader, with a filter; views with preferred choices in their order, labels (strings, `false` or translatables), indices, groups from the structure or a callable, attributes and label translation parameters); `ChoiceView`, `ChoiceGroupView`, `ChoiceListView` as PHP objects | `ChoiceList/Factory/DefaultChoiceListFactory.php`, `ChoiceList/Factory/ChoiceListFactoryInterface.php`, `ChoiceList/View/*.php` | DefaultChoiceListFactoryTest (54) |
 
-A PHP `callable` is a `Callable` (a closure that returns a value or
-throws). The `createView()` sort of the preferred views is a stable
+A PHP `callable` is a `Callable`: a closure object (a PHP value) that
+returns a value or throws. The factories take their `callable` and `mixed`
+arguments as PHP values, as the choice type passes its options; only
+closures and `__invoke()` objects are callable (not function names or
+`[$object, 'method']` arrays). The `createView()` sort of the preferred views is a stable
 insertion sort: the same as PHP's when the preferred keys are ordered.

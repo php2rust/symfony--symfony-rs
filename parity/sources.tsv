@@ -1070,6 +1070,7 @@ crates/form/src/choice_list/array_choice_list.rs	symfony/form	ChoiceList/ArrayCh
 crates/form/src/choice_list/choice_list_interface.rs	symfony/form	ChoiceList/ChoiceListInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/factory/choice_list_factory_interface.rs	symfony/form	ChoiceList/Factory/ChoiceListFactoryInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/factory/default_choice_list_factory.rs	symfony/form	ChoiceList/Factory/DefaultChoiceListFactory.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/choice_list/factory/property_access_decorator.rs	symfony/form	ChoiceList/Factory/PropertyAccessDecorator.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/lazy_choice_list.rs	symfony/form	ChoiceList/LazyChoiceList.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/loader/abstract_choice_loader.rs	symfony/form	ChoiceList/Loader/AbstractChoiceLoader.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/loader/callback_choice_loader.rs	symfony/form	ChoiceList/Loader/CallbackChoiceLoader.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1110,6 +1111,7 @@ crates/form/tests/choice_list/array_choice_list_test.rs	symfony/form	Tests/Choic
 crates/form/tests/choice_list/array_choice_list_test.rs	symfony/form	Tests/ChoiceList/AbstractChoiceListTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/assertion.rs	symfony/form	Tests/ChoiceList/ChoiceListAssertionTrait.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/factory/default_choice_list_factory_test.rs	symfony/form	Tests/ChoiceList/Factory/DefaultChoiceListFactoryTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/choice_list/factory/property_access_decorator_test.rs	symfony/form	Tests/ChoiceList/Factory/PropertyAccessDecoratorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/lazy_choice_list_test.rs	symfony/form	Tests/ChoiceList/LazyChoiceListTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/loader/callback_choice_loader_test.rs	symfony/form	Tests/ChoiceList/Loader/CallbackChoiceLoaderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/loader/filter_choice_loader_decorator_test.rs	symfony/form	Tests/ChoiceList/Loader/FilterChoiceLoaderDecoratorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e

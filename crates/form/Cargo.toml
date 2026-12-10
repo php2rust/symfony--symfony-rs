@@ -20,6 +20,8 @@ php-value = { workspace = true }
 php-pcre = { workspace = true }
 # ServerParams reads the request's server parameters, or $_SERVER.
 symfony-http-foundation = { path = "../http-foundation" }
+# Property paths in the choice options (PropertyAccessDecorator).
+symfony-property-access = { path = "../property-access" }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
