@@ -9,29 +9,27 @@ use std::sync::{Arc, Mutex};
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_event_dispatcher::{EventDispatcher, Listener};
 use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::{Class, Error};
+use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface, FormBuilderRef};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_event::{FormEvent, listener};
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::{Child, FormRef, form_of};
-use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
-use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::request_handler_interface::{RequestHandlerInterface, RequestHandlerRef};
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
-use symfony_form::resolved_form_type_interface::{ResolvedFormTypeInterface, ResolvedFormTypeRef};
+use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
 use symfony_form::{
     Callable, Form, FormBuilder, FormConfigBuilder, FormError, FormFactory, FormRegistry, FormView,
     FormViewRef, form_events, php,
 };
-use symfony_options_resolver::OptionsResolver;
 use symfony_property_access::PropertyPath;
 
 use crate::common::assert_exception;
 use crate::fixtures::fixed_data_transformer::FixedDataTransformer;
 use crate::fixtures::fixed_filter_listener::FixedFilterListener;
 use crate::fixtures::map::Map;
+use crate::mocks::MockType;
 
 /// `SimpleFormTest_Countable`.
 #[derive(Debug)]
@@ -830,116 +828,6 @@ fn testSubmitResetsErrors() -> Result<(), Error> {
 
     assert_eq!(0, form.get_errors(false, true)?.count());
     Ok(())
-}
-
-/// The inner type of [`MockType`].
-#[derive(Debug)]
-struct MockInnerType;
-
-impl FormTypeInterface for MockInnerType {
-    fn class(&self) -> &'static str {
-        "Mock_FormTypeInterface"
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
-/// A `createMock(ResolvedFormTypeInterface::class)` whose `createView()`
-/// returns a fixed view and records its arguments.
-struct MockType {
-    view: FormViewRef,
-    calls: Mutex<Vec<(FormRef, Option<FormViewRef>)>>,
-}
-
-impl MockType {
-    fn new(view: &FormViewRef) -> Arc<Self> {
-        Arc::new(Self {
-            view: Arc::clone(view),
-            calls: Mutex::new(Vec::new()),
-        })
-    }
-
-    /// The arguments of the calls to `createView()`.
-    fn calls(&self) -> Vec<(FormRef, Option<FormViewRef>)> {
-        self.calls.lock().map_or_default(|calls| calls.clone())
-    }
-}
-
-impl ResolvedFormTypeInterface for MockType {
-    fn get_block_prefix(&self) -> String {
-        String::new()
-    }
-
-    fn get_parent(&self) -> Option<ResolvedFormTypeRef> {
-        None
-    }
-
-    fn get_inner_type(&self) -> FormTypeRef {
-        Arc::new(MockInnerType)
-    }
-
-    fn get_type_extensions(&self) -> Vec<FormTypeExtensionRef> {
-        Vec::new()
-    }
-
-    fn create_builder(
-        &self,
-        _factory: &FormFactoryRef,
-        _name: &str,
-        _options: &PhpArray,
-    ) -> Result<FormBuilderRef, Error> {
-        Err(Error::new(
-            Class::BadMethodCall,
-            "createBuilder() is not mocked.",
-        ))
-    }
-
-    fn create_view(
-        &self,
-        form: &FormRef,
-        parent: Option<&FormViewRef>,
-    ) -> Result<FormViewRef, Error> {
-        if let Ok(mut calls) = self.calls.lock() {
-            calls.push((Arc::clone(form), parent.cloned()));
-        }
-        Ok(Arc::clone(&self.view))
-    }
-
-    fn build_form(
-        &self,
-        _builder: &dyn FormBuilderInterface,
-        _options: &PhpArray,
-    ) -> Result<(), Error> {
-        Ok(())
-    }
-
-    fn build_view(
-        &self,
-        _view: &FormViewRef,
-        _form: &FormRef,
-        _options: &PhpArray,
-    ) -> Result<(), Error> {
-        Ok(())
-    }
-
-    fn finish_view(
-        &self,
-        _view: &FormViewRef,
-        _form: &FormRef,
-        _options: &PhpArray,
-    ) -> Result<(), Error> {
-        Ok(())
-    }
-
-    fn get_options_resolver(&self) -> Result<OptionsResolver, Error> {
-        Ok(OptionsResolver::new())
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
 }
 
 /// `getBuilder()->setType($type)->getForm()`.

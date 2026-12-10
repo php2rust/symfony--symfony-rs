@@ -38,6 +38,7 @@ const TRANSFORMATION_FAILED: &str =
     clippy::struct_excessive_bools,
     reason = "mirrors the upstream PHP class's bool properties"
 )]
+#[derive(Clone)]
 struct State {
     parent: Option<Weak<dyn FormInterface>>,
     children: Vec<(String, FormRef)>,
@@ -152,6 +153,15 @@ impl Form {
     }
 
     /// The children, in order.
+    /// The first child, in order, that is not in `visited`.
+    fn next_child(&self, visited: &[FormRef]) -> Option<(String, FormRef)> {
+        self.state()
+            .children
+            .iter()
+            .find(|(_, child)| !visited.iter().any(|v| Arc::ptr_eq(v, child)))
+            .cloned()
+    }
+
     fn children(&self) -> Vec<(String, FormRef)> {
         self.state().children.clone()
     }
@@ -314,7 +324,12 @@ impl Form {
                     "Compound forms expect an array or NULL on submission.",
                 ));
             };
-            for (name, child) in self.children() {
+            // The children are iterated live, as an `OrderedHashMap`: a
+            // child that a listener removes is skipped, and a child that it
+            // adds is submitted too.
+            let mut visited: Vec<FormRef> = Vec::new();
+            while let Some((name, child)) = self.next_child(&visited) {
+                visited.push(Arc::clone(&child));
                 let child_data = submitted_array.get(&key(&name)).cloned();
                 if child_data.is_none() && !clear_missing {
                     continue;
@@ -982,6 +997,21 @@ impl FormInterface for Form {
 
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Form\\Form"
+    }
+
+    fn php_clone(&self) -> FormRef {
+        // `__clone()`: the children are cloned too.
+        let mut state = self.state().clone();
+        state.children = state
+            .children
+            .into_iter()
+            .map(|(name, child)| (name, child.php_clone()))
+            .collect();
+        Arc::new_cyclic(|this: &Weak<Self>| Self {
+            this: this.clone(),
+            config: Arc::clone(&self.config),
+            state: Mutex::new(state),
+        })
     }
 
     fn as_any(&self) -> &dyn Any {

@@ -102,6 +102,42 @@ pub trait FormInterface: Any + Send + Sync {
         self.all().len()
     }
 
+    /// `offsetExists($name)` (`isset($form[$name])`).
+    fn offset_exists(&self, name: &str) -> bool {
+        self.has(name)
+    }
+
+    /// `offsetGet($name)` (`$form[$name]`).
+    ///
+    /// # Errors
+    ///
+    /// `OutOfBoundsException` for a name without a child.
+    fn offset_get(&self, name: &str) -> Result<FormRef, Error> {
+        self.get(name)
+    }
+
+    /// `offsetSet($name, $child)` (`$form[] = $child`): the name is
+    /// ignored.
+    ///
+    /// # Errors
+    ///
+    /// What `add()` throws.
+    fn offset_set(&self, _name: Option<&str>, child: FormRef) -> Result<(), Error> {
+        self.add(Child::Form(child), None, &PhpArray::new())
+    }
+
+    /// `offsetUnset($name)` (`unset($form[$name])`).
+    ///
+    /// # Errors
+    ///
+    /// What `remove()` throws.
+    fn offset_unset(&self, name: &str) -> Result<(), Error> {
+        self.remove(name)
+    }
+
+    /// `clone $form`.
+    fn php_clone(&self) -> FormRef;
+
     /// `getErrors($deep, $flatten)`.
     ///
     /// # Errors

@@ -34,43 +34,38 @@ impl PhpObject for Map {
             .eq_ignore_ascii_case("ArrayAccess")
     }
 
-    fn methods(&self) -> Vec<String> {
-        ["offsetExists", "offsetGet", "offsetSet", "offsetUnset"]
-            .map(str::to_owned)
-            .to_vec()
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        let data = self.data.lock().ok()?;
+        Some(Ok(Key::from_value(offset)
+            .and_then(|key| data.get(&key))
+            .is_some_and(|value| !matches!(value, Value::Null))))
     }
 
-    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let key = arguments.first().and_then(Key::from_value);
+    fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
+        let data = self.data.lock().ok()?;
+        Some(Ok(Key::from_value(offset)
+            .and_then(|key| data.get(&key).cloned())
+            .unwrap_or(Value::Null)))
+    }
+
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Option<Result<(), Thrown>> {
         let mut data = self.data.lock().ok()?;
-        let result = match name.to_ascii_lowercase().as_str() {
-            "offsetexists" => Value::Bool(
-                key.and_then(|key| data.get(&key))
-                    .is_some_and(|value| !matches!(value, Value::Null)),
-            ),
-            "offsetget" => key
-                .and_then(|key| data.get(&key).cloned())
-                .unwrap_or(Value::Null),
-            "offsetset" => {
-                let value = arguments.get(1).cloned().unwrap_or(Value::Null);
-                match key {
-                    Some(key) => {
-                        data.insert(key, value);
-                    }
-                    None => {
-                        let _ = data.push(value);
-                    }
-                }
-                Value::Null
+        match offset.and_then(Key::from_value) {
+            Some(key) => {
+                data.insert(key, value);
             }
-            "offsetunset" => {
-                if let Some(key) = key {
-                    data.remove(&key);
-                }
-                Value::Null
+            None => {
+                let _ = data.push(value);
             }
-            _ => return None,
-        };
-        Some(Ok(result))
+        }
+        Some(Ok(()))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        let mut data = self.data.lock().ok()?;
+        if let Some(key) = Key::from_value(offset) {
+            data.remove(&key);
+        }
+        Some(Ok(()))
     }
 }
