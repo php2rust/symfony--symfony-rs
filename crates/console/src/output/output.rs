@@ -70,6 +70,12 @@ pub trait OutputInterface {
     fn as_symfony_style(&mut self) -> Option<&mut dyn StyleInterface> {
         None
     }
+
+    /// `$output instanceof ConsoleOutputInterface ? $output->getErrorOutput()`:
+    /// the output for errors, when this output has one.
+    fn get_error_output(&mut self) -> Option<&mut dyn OutputInterface> {
+        None
+    }
 }
 
 /// `doWrite($message, $newline)`.
