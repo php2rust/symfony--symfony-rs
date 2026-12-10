@@ -13,6 +13,14 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# Mapping/Loader/YamlFileLoader.php and YamlFilesLoader.php (symfony/yaml
+# is in upstream's require-dev only).
+yaml = ["dep:symfony-yaml"]
+# Mapping/Loader/XmlFileLoader.php and XmlFilesLoader.php, which read the
+# file with symfony/config's XmlUtils (upstream's require-dev).
+xml = ["dep:symfony-config", "dep:php-dom"]
+
 [dependencies]
 # Values under validation, objects and their reflection.
 php-value = { workspace = true }
@@ -38,8 +46,14 @@ symfony-intl = { path = "../intl" }
 php-intl = { workspace = true }
 # The Expression, ExpressionSyntax and When constraints.
 symfony-expression-language = { path = "../expression-language" }
+symfony-yaml = { path = "../yaml", optional = true }
+symfony-config = { path = "../config", optional = true }
+# The DOM of an XML mapping file, as XmlUtils::loadFile() returns it.
+php-dom = { workspace = true, optional = true }
 
 [dev-dependencies]
+# The tests cover the YAML and XML loaders too.
+symfony-validator = { path = ".", features = ["yaml", "xml"] }
 php2rust-test-support = { workspace = true }
 # Decodes the recorded property defaults.
 php-value = { workspace = true, features = ["vectors"] }

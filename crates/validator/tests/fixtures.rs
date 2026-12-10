@@ -1,6 +1,6 @@
 //! Upstream's test fixtures as Rust constraints and objects.
 //!
-//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php
+//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php Tests/Fixtures/ConstraintWithRequiredArgument.php Tests/Mapping/Loader/Fixtures/ConstraintWithNamedArguments.php Tests/Mapping/Loader/Fixtures/ConstraintWithoutValueWithNamedArguments.php
 
 use php_value::{PhpArray, Value};
 use symfony_validator::ConstraintRef;
@@ -26,7 +26,154 @@ pub fn register_constraints() {
             )))
         },
     );
+    arguments::register(
+        Signature {
+            class: ConstraintB::CLASS,
+            parameters: &["options", "groups", "payload"],
+            required: 0,
+        },
+        |bound| {
+            // Constraint::__construct() ignores $options.
+            bound.take("options");
+            let groups = bound.groups()?;
+            let payload = bound.take("payload");
+            Ok(std::sync::Arc::new(ConstraintB {
+                base: ConstraintBase::new(groups, payload),
+            }))
+        },
+    );
+    arguments::register(
+        Signature {
+            class: ConstraintWithRequiredArgument::CLASS,
+            parameters: &["requiredArg", "groups", "payload"],
+            required: 1,
+        },
+        |bound| {
+            let required_arg = bound.string("requiredArg")?.unwrap_or_default();
+            let groups = bound.groups()?;
+            let payload = bound.take("payload");
+            Ok(std::sync::Arc::new(ConstraintWithRequiredArgument {
+                base: ConstraintBase::new(groups, payload),
+                required_arg,
+            }))
+        },
+    );
+    arguments::register(
+        Signature {
+            class: ConstraintWithNamedArguments::CLASS,
+            parameters: &["choices", "groups"],
+            required: 0,
+        },
+        |bound| {
+            let choices = bound
+                .take_given("choices")
+                .unwrap_or_else(|| Value::Array(PhpArray::new()));
+            let groups = bound.groups()?;
+            Ok(std::sync::Arc::new(ConstraintWithNamedArguments::new(
+                choices, groups,
+            )))
+        },
+    );
+    arguments::register(
+        Signature {
+            class: ConstraintWithoutValueWithNamedArguments::CLASS,
+            parameters: &["groups"],
+            required: 0,
+        },
+        |bound| {
+            Ok(std::sync::Arc::new(
+                ConstraintWithoutValueWithNamedArguments::new(bound.groups()?),
+            ))
+        },
+    );
 }
+
+/// `ConstraintWithRequiredArgument`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstraintWithRequiredArgument {
+    pub base: ConstraintBase,
+    pub required_arg: String,
+}
+
+impl ConstraintWithRequiredArgument {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredArgument";
+
+    pub fn new(required_arg: &str) -> Self {
+        Self {
+            base: ConstraintBase::new(None, Value::Null),
+            required_arg: required_arg.to_owned(),
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties.insert("requiredArg", Value::string(self.required_arg.as_str()));
+        properties
+    }
+}
+
+symfony_validator::constraint!(ConstraintWithRequiredArgument {});
+
+/// `Tests\Mapping\Loader\Fixtures\ConstraintWithNamedArguments`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstraintWithNamedArguments {
+    pub base: ConstraintBase,
+    pub choices: Value,
+}
+
+impl ConstraintWithNamedArguments {
+    pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\Fixtures\\ConstraintWithNamedArguments";
+
+    pub fn new(choices: Value, groups: Option<Vec<String>>) -> Self {
+        Self {
+            base: ConstraintBase::new(groups, Value::Null),
+            choices,
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties.insert("choices", self.choices.clone());
+        properties
+    }
+}
+
+symfony_validator::constraint!(ConstraintWithNamedArguments {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Class)
+    }
+});
+
+/// `Tests\Mapping\Loader\Fixtures\ConstraintWithoutValueWithNamedArguments`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstraintWithoutValueWithNamedArguments {
+    pub base: ConstraintBase,
+}
+
+impl ConstraintWithoutValueWithNamedArguments {
+    pub const CLASS: &'static str = "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\Fixtures\\ConstraintWithoutValueWithNamedArguments";
+
+    pub fn new(groups: Option<Vec<String>>) -> Self {
+        Self {
+            base: ConstraintBase::new(groups, Value::Null),
+        }
+    }
+
+    pub fn php_properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        self.base.properties(&mut properties);
+        properties
+    }
+}
+
+symfony_validator::constraint!(ConstraintWithoutValueWithNamedArguments {
+    fn get_targets(&self) -> Targets {
+        Targets::One(Target::Class)
+    }
+});
 
 /// `ConstraintA`.
 #[derive(Debug, Clone, PartialEq)]
