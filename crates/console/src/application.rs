@@ -93,6 +93,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 pub struct SharedCommand(Arc<SharedInner>);
 
 struct SharedInner {
+    class: String,
     command: Mutex<Command>,
     meta: Mutex<Meta>,
 }
@@ -147,6 +148,7 @@ impl SharedCommand {
     pub fn new(command: Command) -> Self {
         let meta = Mutex::new(Meta::of(&command));
         Self(Arc::new(SharedInner {
+            class: command.class().to_owned(),
             command: Mutex::new(command),
             meta,
         }))
@@ -195,6 +197,32 @@ impl SharedCommand {
     /// `===`.
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// The command as a PHP value, as a container holds it.
+    pub fn to_value(&self) -> Value {
+        Value::new_object(self.clone())
+    }
+
+    /// The command a PHP value holds, if it is one.
+    pub fn from_value(value: &Value) -> Option<Self> {
+        value.as_object()?.downcast_ref::<Self>().cloned()
+    }
+}
+
+/// A command as a PHP object: its class, and an instance of `Command`.
+impl php_value::PhpObject for SharedCommand {
+    fn class(&self) -> &str {
+        &self.0.class
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case(&self.0.class)
+            || class.eq_ignore_ascii_case(crate::command::command::COMMAND_CLASS)
     }
 }
 

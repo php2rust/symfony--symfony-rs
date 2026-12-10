@@ -16,6 +16,7 @@ path = "tests/main.rs"
 [dependencies]
 php-value = { workspace = true }
 php-pcre = { workspace = true }
+psr-container = { workspace = true }
 symfony-string = { path = "../string" }
 symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
