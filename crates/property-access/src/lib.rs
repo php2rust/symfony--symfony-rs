@@ -12,6 +12,8 @@
 //! Upstream: symfony/property-access PropertyAccess.php
 
 pub mod cache;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 mod php;
 pub mod property_accessor;

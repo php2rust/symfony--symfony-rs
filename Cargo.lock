@@ -2982,6 +2982,7 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "symfony-cache",
+ "symfony-dependency-injection",
  "symfony-property-info",
 ]
 
@@ -3083,6 +3084,7 @@ dependencies = [
  "php2rust-value",
  "regex",
  "serde_json",
+ "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",

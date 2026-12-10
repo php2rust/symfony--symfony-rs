@@ -12,7 +12,7 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use twig::runtime_loader::{Runtime, RuntimeLoaderInterface};
 
 /// What makes a runtime.
@@ -29,6 +29,9 @@ pub const CONTAINER_RUNTIME_LOADER: &str = "Twig\\RuntimeLoader\\ContainerRuntim
 pub struct RuntimeObject {
     class: String,
     make: Box<MakeRuntime>,
+    /// The PHP object whose methods the service has, for the services
+    /// that call the runtime outside templates.
+    object: Option<Object>,
 }
 
 impl fmt::Debug for RuntimeObject {
@@ -48,6 +51,22 @@ impl RuntimeObject {
         Value::Object(Arc::new(Self {
             class: class.into(),
             make: Box::new(make),
+            object: None,
+        }))
+    }
+
+    /// [`Self::value`], with the methods of `object`: the service is
+    /// also the PHP object other services call (a runtime that
+    /// `ComponentRuntime` renders components with, for one).
+    pub fn with_object(
+        class: impl Into<String>,
+        make: impl Fn() -> Result<Runtime, twig::Error> + Send + Sync + 'static,
+        object: Object,
+    ) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            make: Box::new(make),
+            object: Some(object),
         }))
     }
 
@@ -74,6 +93,27 @@ impl PhpObject for RuntimeObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.object.as_ref().map_or_else(
+            || {
+                class
+                    .trim_start_matches('\\')
+                    .eq_ignore_ascii_case(&self.class)
+            },
+            |object| object.instance_of(class),
+        )
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.object
+            .as_ref()
+            .map_or_else(Vec::new, |object| object.methods())
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.object.as_ref()?.call_method(name, arguments)
     }
 }
 
