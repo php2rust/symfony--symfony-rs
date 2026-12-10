@@ -5,7 +5,9 @@
 //! Upstream: none
 
 pub mod kernel_test_case;
+pub mod phpunit;
 pub mod test_container;
+pub mod web_test_assertions;
 
 pub use kernel_test_case::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_dependency_injection::class_metadata::ClassRegistry;

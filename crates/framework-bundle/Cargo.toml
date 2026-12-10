@@ -28,6 +28,8 @@ symfony-finder = { path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation" }
 # KernelBrowser.
 symfony-browser-kit = { path = "../browser-kit" }
+# WebTestCase's DomCrawler assertions.
+symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing", features = ["dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }

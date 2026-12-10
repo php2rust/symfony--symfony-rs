@@ -1034,49 +1034,49 @@ Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testRotateWithoutPlaintextDoe
 Tests/Test/KernelTestCaseHttpCacheTest.php	KernelTestCaseHttpCacheTest::testHttpCacheIsClearedBetweenKernelShutdowns	pending	
 Tests/Test/KernelTestCaseTest.php	KernelTestCaseTest::testEnsureKernelShutdownDestroysServicesThatAreInAReferenceCycle	ported	crates/framework-bundle/tests/kernel_test_case_test.rs::testEnsureKernelShutdownDestroysServicesThatAreInAReferenceCycle
 Tests/Test/TestBrowserTokenTest.php	TestBrowserTokenTest::testCanBeSerializedAndUnserialized	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextContains	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextNotContains	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserCookieValueSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHasCookie	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsNotOnFirstPage	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsNotOnLastPage	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsOnFirstPage	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsOnLastPage	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserNotHasCookie	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertCheckboxChecked	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertCheckboxNotChecked	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertFormValue	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertInputValueNotSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertInputValueSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertNoFormValue	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertPageTitleContains	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertPageTitleSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertRequestAttributeValueSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseCookieValueSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseFormat	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHasCookie	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHasHeader	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHeaderNotSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHeaderSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseIsSuccessful	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseNotHasCookie	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseNotHasHeader	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirects	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocation	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationAndStatusCode	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationOmitsBodyWhenNotVerbose	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationWithoutHost	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationWithoutScheme	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithStatusCode	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithStatusCodeOmitsBodyWhenNotVerbose	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseStatusCodeSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertRouteSame	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorCount	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorExists	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorNotExists	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorTextNotContains	pending	
-Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testExceptionOnServerError	pending	
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextContains	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertAnySelectorTextContains
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextNotContains	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertAnySelectorTextNotContains
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertAnySelectorTextSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertAnySelectorTextSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserCookieValueSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserCookieValueSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHasCookie	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserHasCookie
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsNotOnFirstPage	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserHistoryIsNotOnFirstPage
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsNotOnLastPage	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserHistoryIsNotOnLastPage
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsOnFirstPage	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserHistoryIsOnFirstPage
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserHistoryIsOnLastPage	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserHistoryIsOnLastPage
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertBrowserNotHasCookie	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertBrowserNotHasCookie
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertCheckboxChecked	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertCheckboxChecked
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertCheckboxNotChecked	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertCheckboxNotChecked
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertFormValue	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertFormValue
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertInputValueNotSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertInputValueNotSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertInputValueSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertInputValueSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertNoFormValue	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertNoFormValue
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertPageTitleContains	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertPageTitleContains
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertPageTitleSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertPageTitleSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertRequestAttributeValueSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertRequestAttributeValueSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseCookieValueSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseCookieValueSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseFormat	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseFormat
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHasCookie	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseHasCookie
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHasHeader	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseHasHeader
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHeaderNotSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseHeaderNotSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseHeaderSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseHeaderSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseIsSuccessful	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseIsSuccessful
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseNotHasCookie	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseNotHasCookie
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseNotHasHeader	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseNotHasHeader
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirects	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirects
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocation	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithLocation
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationAndStatusCode	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithLocationAndStatusCode
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationOmitsBodyWhenNotVerbose	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithLocationOmitsBodyWhenNotVerbose
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationWithoutHost	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithLocationWithoutHost
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithLocationWithoutScheme	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithLocationWithoutScheme
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithStatusCode	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithStatusCode
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseRedirectsWithStatusCodeOmitsBodyWhenNotVerbose	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseRedirectsWithStatusCodeOmitsBodyWhenNotVerbose
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertResponseStatusCodeSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertResponseStatusCodeSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertRouteSame	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertRouteSame
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorCount	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorCount
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorExists	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorExists
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorNotExists	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorNotExists
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorTextNotContains	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorTextNotContains
+Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testExceptionOnServerError	ported	crates/framework-bundle/tests/web_test_case_test.rs::testExceptionOnServerError
 Tests/Translation/TranslatorTest.php	TranslatorTest::testCachedCatalogueIsReDumpedWhenScannedDirectoriesChange	pending	
 Tests/Translation/TranslatorTest.php	TranslatorTest::testCatalogResourcesAreAddedForScannedDirectories	pending	
 Tests/Translation/TranslatorTest.php	TranslatorTest::testEnabledLocales	pending	
