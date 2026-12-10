@@ -72,6 +72,12 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
+    routing::register_classes(&mut registry);
+    symfony_dependency_injection::kernel::file_locator::register_classes(&mut registry);
+    symfony_dependency_injection::config::run_time::register_classes(&mut registry);
+    symfony_dependency_injection::parameter_bag::container_bag_object::register_classes(
+        &mut registry,
+    );
     test::register_classes(&mut registry);
     registry
 }
