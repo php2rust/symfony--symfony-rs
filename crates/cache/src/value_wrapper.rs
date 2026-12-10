@@ -7,17 +7,21 @@
 //! string, so the wrapper is not a `PhpObject`: [`Packed`] is what the
 //! pools store, a value or a wrapper. `VarExporter::export()` writes a
 //! wrapper as `\deepclone_from_array([...], null, true)` with its
-//! `__serialize()` array as the state; [`ValueWrapper::export`] writes
-//! that code and [`ValueWrapper::from_deepclone_array`] reads it back
-//! (`__unserialize()`).
+//! `__serialize()` array as the state (symfony-var-exporter's
+//! `deep_clone`, so the value can hold objects); [`ValueWrapper::export`]
+//! writes that code and [`ValueWrapper::from_deepclone_array`] reads it
+//! back (`__unserialize()`), or reads a value with objects.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/cache Traits/ValueWrapper.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::value::new_object;
+use php_value::{Key, PhpArray, PhpObject, Value};
 use symfony_cache_contracts::{METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS};
 use symfony_var_exporter::VarExporter;
+use symfony_var_exporter::deep_clone::{self, Restored, State};
+use symfony_var_exporter::php_file::Parser;
 
 /// The class name, `"\xA9"`.
 pub const CLASS: &[u8] = b"\xA9";
@@ -160,61 +164,69 @@ impl ValueWrapper {
         Some(Self { value, metadata })
     }
 
-    /// The `deepclone_to_array()` of the wrapper: its class, one object,
-    /// and its `__serialize()` array as the state.
-    fn deepclone_array(&self) -> PhpArray {
-        let object_meta = list([Value::Array(list([Value::Int(0), Value::Int(-1)]))]);
-        let mut states = PhpArray::new();
-        states.insert(
-            1,
-            Value::Array(list([Value::Int(0), Value::Array(self.serialize())])),
-        );
-        let mut array = PhpArray::new();
-        array.insert("classes", Value::String(PhpString::from(CLASS)));
-        array.insert("objectMeta", Value::Array(object_meta));
-        array.insert("prepared", Value::Int(0));
-        array.insert("states", Value::Array(states));
-        array
-    }
-
     /// `VarExporter::export($wrapper)`: `\deepclone_from_array([...], null,
-    /// true)`. Errs as `export()` does when the value holds an object.
+    /// true)`, its `__serialize()` array as the state. Errs as `export()`
+    /// does when the value holds an object it cannot export.
     pub fn export(&self) -> Result<Vec<u8>, symfony_var_exporter::Error> {
-        let mut code = b"\\deepclone_from_array(".to_vec();
-        code.extend(VarExporter::export_bytes(&Value::Array(
-            self.deepclone_array(),
-        ))?);
-        code.extend_from_slice(b", null, true)");
-        Ok(code)
+        let data = deep_clone::to_array_of(CLASS, State::Unserialize(self.serialize()))?;
+        VarExporter::export_payload(&data)
     }
 
-    /// The wrapper `deepclone_from_array($array)` makes, for the array
-    /// [`export`](Self::export) writes; `None` for any other array.
-    pub fn from_deepclone_array(array: &PhpArray) -> Option<Self> {
-        let classes = array.get(&Key::from("classes"))?.as_string()?;
-        if classes.as_bytes() != CLASS {
-            return None;
+    /// What `deepclone_from_array($array)` gives for a payload
+    /// `VarExporter::export()` wrote: a wrapper, or a value with objects;
+    /// `None` when it cannot be built.
+    pub fn from_deepclone_array(array: &PhpArray) -> Option<Packed> {
+        let build = |class: &[u8], restored: Restored| {
+            (class == CLASS).then(|| match restored {
+                Restored::Unserialize(data) => Self::unserialize(&data)
+                    .map(|wrapper| new_object(WrapperObject(wrapper)))
+                    .ok_or_else(|| symfony_var_exporter::Error("a malformed wrapper".to_owned())),
+                Restored::Properties(_) => Err(symfony_var_exporter::Error(
+                    "a wrapper is restored with __unserialize()".to_owned(),
+                )),
+            })
+        };
+        let value = deep_clone::from_array_with(array, &build).ok()?;
+        if let Value::Object(object) = &value
+            && let Some(WrapperObject(wrapper)) = object.downcast_ref::<WrapperObject>()
+        {
+            return Some(Packed::Wrapped(wrapper.clone()));
         }
-        let Value::Array(states) = array.get(&Key::from("states"))? else {
-            return None;
-        };
-        let Value::Array(state) = states.get(&Key::Int(1))? else {
-            return None;
-        };
-        let Value::Array(data) = state.get(&Key::Int(1))? else {
-            return None;
-        };
-        Self::unserialize(data)
+        Some(Packed::Value(value))
+    }
+
+    /// The value of a file's `\deepclone_from_array([...], null, true)`
+    /// call: `None` when there is no such call, an error when it cannot
+    /// be read.
+    pub(crate) fn read_call(parser: &mut Parser<'_>) -> Option<Result<Packed, Unreadable>> {
+        let payload = parser.deepclone_payload()?;
+        Some(
+            payload
+                .ok()
+                .and_then(|array| Self::from_deepclone_array(&array))
+                .ok_or(Unreadable),
+        )
     }
 }
 
-/// A list of the values.
-fn list<const N: usize>(values: [Value; N]) -> PhpArray {
-    values
-        .into_iter()
-        .enumerate()
-        .map(|(i, v)| (i64::try_from(i).unwrap_or(i64::MAX), v))
-        .collect()
+/// A `\deepclone_from_array()` call that cannot be read: the file is a
+/// miss.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Unreadable;
+
+/// A wrapper as `deepclone_from_array()` builds it, before it is taken
+/// out of the value; never a PHP value otherwise.
+#[derive(Debug)]
+struct WrapperObject(ValueWrapper);
+
+impl PhpObject for WrapperObject {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Cache\\Traits\\ValueWrapper"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
 }
 
 /// The bytes of an array key (`(string) $key`).

@@ -5,13 +5,14 @@
 //!
 //! PHP `include`s the file. Here the file is read as data with
 //! symfony-var-exporter's `php_file`: the shape `warmUp()` writes
-//! (`return [[keys], [values]];`, with `'N;'` strings in a
-//! `CachedValueInterface` class), else any file that returns literals and
-//! arrays. Other PHP code is refused with a `CacheException` that gives
-//! its line and column. `VarExporter::export()` is ported for values
-//! without objects, so `warmUp()` refuses objects as upstream refuses
-//! values it cannot export ("non-serializable"); the list of classes to
-//! preload it returns is always empty.
+//! (`return [[keys], [values]];`, with `'N;'` strings and values with
+//! objects, `\deepclone_from_array(...)`, in a `CachedValueInterface`
+//! class), else any file that returns literals and arrays. Other PHP code
+//! is refused with a `CacheException` that gives its line and column. An
+//! object of a class symfony-var-exporter cannot describe is refused as
+//! upstream refuses values it cannot export ("non-serializable"); the
+//! list of classes to preload it returns is always empty
+//! (`$foundClasses` is not ported).
 //!
 //! `create()` takes an [`AdapterInterface`]: the `ProxyAdapter` that
 //! upstream wraps other PSR-6 pools in is not ported. The file is a PHP
@@ -280,7 +281,8 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
     }
 
     /// `warmUp($values)`: writes the values to the file, then reads it.
-    /// Returns the classes to preload: none, as no object is exported.
+    /// Returns the classes to preload: none (`$foundClasses` is not
+    /// ported).
     pub fn warm_up(&self, values: &PhpArray) -> Result<Vec<String>, Throwable> {
         self.check_writable()?;
 
@@ -356,7 +358,10 @@ fn dump_value(key_text: &[u8], value: &Value) -> Result<(Vec<u8>, bool), Throwab
     let code = match value {
         Value::Null => b"'N;'".to_vec(),
         Value::Object(_) | Value::Array(_) => {
-            VarExporter::export_bytes(value).map_err(|_| non_serializable())?
+            let (code, is_static) =
+                VarExporter::export_static(value).map_err(|_| non_serializable())?;
+            is_static_value = is_static;
+            code
         }
         Value::String(s) => {
             // Wrap "N;" in a closure to not confuse it with an encoded `null`
@@ -498,7 +503,11 @@ fn cached_value(parser: &mut Parser<'_>) -> Option<Value> {
     if !parser.keyword(b"return") {
         return None;
     }
-    let value = parser.expression().ok()?;
+    let value = match crate::value_wrapper::ValueWrapper::read_call(parser) {
+        Some(Ok(crate::value_wrapper::Packed::Value(value))) => value,
+        Some(_) => return None,
+        None => parser.expression().ok()?,
+    };
     for word in [b";", b"}", b"}"] {
         parser.skip_trivia();
         if !parser.eat_bytes(word) {

@@ -21,5 +21,6 @@ mod php;
 mod php_array_adapter_test;
 mod php_files_adapter_append_only_test;
 mod php_files_adapter_cases;
+mod php_files_adapter_objects;
 mod php_files_adapter_recorded;
 mod php_files_adapter_test;
