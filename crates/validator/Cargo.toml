@@ -30,8 +30,12 @@ symfony-clock = { path = "../clock" }
 symfony-property-access = { path = "../property-access" }
 # preg_match() for Regex.
 php-pcre = { workspace = true }
-# Countries, Languages and Currencies for Country, Language and Currency.
+# Countries, Languages, Currencies, Locales and Timezones for the intl
+# constraints.
 symfony-intl = { path = "../intl" }
+# DateTimeZone::listIdentifiers() is in php-date; IntlTimeZone and
+# Locale::canonicalize() for Timezone and Locale.
+php-intl = { workspace = true }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

@@ -40,6 +40,7 @@ pub mod issn;
 pub mod json;
 pub mod language;
 pub mod length;
+pub mod locale;
 pub mod luhn;
 pub mod mac_address;
 pub mod not_blank;
@@ -48,6 +49,7 @@ pub mod range;
 pub mod regex;
 pub mod sequentially;
 pub mod time;
+pub mod timezone;
 pub mod traverse;
 pub mod type_constraint;
 pub mod ulid;
@@ -112,6 +114,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LengthValidator" => Arc::new(length::LengthValidator),
         "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
         "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
+        "LocaleValidator" => Arc::new(locale::LocaleValidator),
         "LuhnValidator" => Arc::new(luhn::LuhnValidator),
         "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
@@ -122,6 +125,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "RegexValidator" => Arc::new(regex::RegexValidator),
         "SequentiallyValidator" => Arc::new(sequentially::SequentiallyValidator),
         "TimeValidator" => Arc::new(time::TimeValidator),
+        "TimezoneValidator" => Arc::new(timezone::TimezoneValidator),
         "TypeValidator" => Arc::new(type_constraint::TypeValidator),
         "UlidValidator" => Arc::new(ulid::UlidValidator),
         "UniqueValidator" => Arc::new(unique::UniqueValidator),
