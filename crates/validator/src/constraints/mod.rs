@@ -6,6 +6,7 @@
 
 pub mod abstract_comparison;
 pub mod all;
+pub mod arguments;
 pub mod at_least_one_of;
 pub mod auto_mapping;
 pub mod bic;
@@ -28,7 +29,9 @@ pub mod email;
 pub mod existence;
 pub mod expression;
 pub mod expression_syntax;
+pub mod factories;
 pub mod group_sequence;
+pub mod group_sequence_provider;
 pub mod hostname;
 pub mod iban;
 pub mod intl_code;

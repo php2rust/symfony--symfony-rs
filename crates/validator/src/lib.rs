@@ -5,6 +5,7 @@
 //!
 //! Upstream: none
 
+pub mod attribute;
 pub mod constraint;
 pub mod constraint_validator;
 pub mod constraint_validator_factory;

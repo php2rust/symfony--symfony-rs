@@ -47,6 +47,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
 | `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
+| `AttributeLoader` (class, property and method attributes; `GroupSequence`, `GroupSequenceProvider`, constraints; `Callback` on a method; getters `get*`/`is*`/`has*`; `mappedClasses` from `#[ExtendsValidationFor]`, the target's own attributes first). Attributes are data (`php::attribute`) that the program declares; `constraints::arguments` builds `new $class(...$arguments)` as PHP binds arguments, for the built-in constraints that have a factory (`constraints::factories`) and the ones the program registers | `Mapping/Loader/AttributeLoader.php`, `Attribute/ExtendsValidationFor.php`, `Constraints/GroupSequenceProvider.php` | AttributeLoaderTest (14) |
 | `RecursiveValidator`, `RecursiveContextualValidator`: values, objects, arrays and traversables; property and getter nodes; `Valid` cascading with groups; `Traverse` and `Cascade`; group sequences (also from a class, a provider or a group provider service); `validateProperty()`, `validatePropertyValue()` (with the existence check); `inContext()`, `atPath()`, object initializers; `normalizeGroups()` (`Groups::from_value`) | `Validator/*.php`, `ObjectInitializerInterface.php` | RecursiveValidatorTest (81 of 87, 2 n/a) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
@@ -65,6 +66,19 @@ Known differences:
   fixtures as PHP reflects them (`scripts/record.sh validator-fixtures`).
 - `StaticMethodLoader` calls a body that the program registered for the
   static method; a method without one is abstract.
+- Rust has no attributes to reflect, so the program declares each class's
+  attributes (`php::attribute::declare`) with the constructor arguments
+  as written; a `new X(...)` in them is built when the attribute is. The
+  tests declare the fixtures' attributes as PHP recorded them
+  (`oracle/recorders/lib/attributes.php`, checked against
+  `ReflectionAttribute`). `new $class(...)` knows only the constraint
+  classes with a factory: All, AtLeastOneOf, Callback, Choice,
+  Collection, Email, Expression, IsTrue, Length, NotBlank, NotNull,
+  Optional, Range, Regex, Required, Sequentially, Type and Valid so far,
+  and the program's own (`constraints::arguments::register`). A callable
+  argument is a name or a `[class, method]` array (a normalizer only
+  `'trim'`). PHP's binding errors are kept, without the file and line PHP
+  adds to some of them.
 - `getPropertyValue()` cannot tell an `unset()` typed property from one
   never initialized, so a `__get()` fallback is not called for it
   (`testGetPropertyValueFromUninitializedPropertyShouldNotReturnNullIfMagicGetIsPresent`
@@ -104,6 +118,6 @@ Known differences:
 - `DateTime` waits for php-date: its `createFromFormat()` does not keep
   the warnings of a parse that succeeds ("The parsed date was invalid")
   and does not read the `e`, `F` and `+` format characters yet.
-- Not yet ported: the metadata cache and serialization, the attribute,
-  YAML and XML loaders, the builder, `TraceableValidator`, and the other
+- Not yet ported: the metadata cache and serialization, the YAML and XML
+  loaders, the builder, `TraceableValidator`, and the other
   constraints (see the parity manifest).
