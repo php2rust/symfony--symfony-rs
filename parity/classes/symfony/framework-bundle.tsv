@@ -143,11 +143,11 @@ Resources/config/workflow.php	-	33	ported	crates/framework-bundle/src/resources/
 Resources/config/workflow_debug.php	-	16	ported	crates/framework-bundle/src/resources/config/workflow_debug.rs
 Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	pending	
 Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	pending	
-Routing/DelegatingLoader.php	DelegatingLoader	44	pending	
-Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	fixtures/converter-app/src/runtime/framework_bundle.rs
+Routing/DelegatingLoader.php	DelegatingLoader	44	ported	crates/framework-bundle/src/routing/delegating_loader.rs crates/framework-bundle/src/routing/mod.rs
+Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Routing/RequestContextResetter.php	RequestContextResetter	25	pending	
 Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	pending	
-Routing/Router.php	Router	139	pending	
+Routing/Router.php	Router	139	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
 Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/secrets/mod.rs
 Secrets/DotenvVault.php	DotenvVault	68	pending	
 Secrets/SodiumVault.php	SodiumVault	244	ported	crates/framework-bundle/src/secrets/sodium_vault.rs

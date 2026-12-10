@@ -984,37 +984,37 @@ Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootKernelBetweenRequests	p
 Tests/KernelBrowserTest.php	KernelBrowserTest::testRequestAfterKernelShutdownAndPerformedRequest	pending	
 Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForInvokable	pending	
 Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForMethod	pending	
-Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testConstructorApi	pending	
-Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testLoadDefaultOptions	pending	
-Tests/Routing/RedirectableCompiledUrlMatcherTest.php	RedirectableCompiledUrlMatcherTest::testRedirectWhenNoSlash	pending	
-Tests/Routing/RedirectableCompiledUrlMatcherTest.php	RedirectableCompiledUrlMatcherTest::testSchemeRedirect	pending	
-Tests/Routing/RouterTest.php	RouterTest::testBooleanContainerParametersWithinRouteCondition	pending	
-Tests/Routing/RouterTest.php	RouterTest::testCacheValidityWithContainerParameters	pending	
-Tests/Routing/RouterTest.php	RouterTest::testConstructThrowsOnNonSymfonyNorPsr11Container	pending	
-Tests/Routing/RouterTest.php	RouterTest::testDefaultValuesAsNonStrings	pending	
-Tests/Routing/RouterTest.php	RouterTest::testDefaultValuesAsNonStringsWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testDefaultsPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testDefaultsPlaceholdersWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholderInResolvedValue	pending	
-Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholdersWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonExistentParameterWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonStringParameter	pending	
-Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonStringParameterWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testGenerateWithDefaultLocale	pending	
-Tests/Routing/RouterTest.php	RouterTest::testGenerateWithServiceParam	pending	
-Tests/Routing/RouterTest.php	RouterTest::testGenerateWithServiceParamWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testGetRouteCollectionAddsContainerParametersResource	pending	
-Tests/Routing/RouterTest.php	RouterTest::testGetRouteCollectionAddsContainerParametersResourceWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testHostPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testHostPlaceholdersWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testIndirectEnvPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testPatternPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testPatternPlaceholdersWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testRequirementsPlaceholders	pending	
-Tests/Routing/RouterTest.php	RouterTest::testRequirementsPlaceholdersWithSfContainer	pending	
-Tests/Routing/RouterTest.php	RouterTest::testResolvingMethods	pending	
-Tests/Routing/RouterTest.php	RouterTest::testResolvingSchemes	pending	
+Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testConstructorApi	ported	crates/framework-bundle/tests/routing_delegating_loader_test.rs::testConstructorApi
+Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testLoadDefaultOptions	ported	crates/framework-bundle/tests/routing_delegating_loader_test.rs::testLoadDefaultOptions
+Tests/Routing/RedirectableCompiledUrlMatcherTest.php	RedirectableCompiledUrlMatcherTest::testRedirectWhenNoSlash	ported	crates/framework-bundle/tests/routing_redirectable_compiled_url_matcher_test.rs::testRedirectWhenNoSlash
+Tests/Routing/RedirectableCompiledUrlMatcherTest.php	RedirectableCompiledUrlMatcherTest::testSchemeRedirect	ported	crates/framework-bundle/tests/routing_redirectable_compiled_url_matcher_test.rs::testSchemeRedirect
+Tests/Routing/RouterTest.php	RouterTest::testBooleanContainerParametersWithinRouteCondition	ported	crates/framework-bundle/tests/routing_router_test.rs::testBooleanContainerParametersWithinRouteCondition
+Tests/Routing/RouterTest.php	RouterTest::testCacheValidityWithContainerParameters	n/a: reads the url_matching_routes.php cache file and its meta file; the routing port builds compiled routes in memory and writes no PHP files	
+Tests/Routing/RouterTest.php	RouterTest::testConstructThrowsOnNonSymfonyNorPsr11Container	ported	crates/framework-bundle/tests/routing_router_test.rs::testConstructThrowsOnNonSymfonyNorPsr11Container
+Tests/Routing/RouterTest.php	RouterTest::testDefaultValuesAsNonStrings	ported	crates/framework-bundle/tests/routing_router_test.rs::testDefaultValuesAsNonStrings
+Tests/Routing/RouterTest.php	RouterTest::testDefaultValuesAsNonStringsWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testDefaultValuesAsNonStringsWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testDefaultsPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testDefaultsPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testDefaultsPlaceholdersWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testDefaultsPlaceholdersWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholderInResolvedValue	ported	crates/framework-bundle/tests/routing_router_test.rs::testEnvPlaceholderInResolvedValue
+Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testEnvPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testEnvPlaceholdersWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testEnvPlaceholdersWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonExistentParameterWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testExceptionOnNonExistentParameterWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonStringParameter	ported	crates/framework-bundle/tests/routing_router_test.rs::testExceptionOnNonStringParameter
+Tests/Routing/RouterTest.php	RouterTest::testExceptionOnNonStringParameterWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testExceptionOnNonStringParameterWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testGenerateWithDefaultLocale	ported	crates/framework-bundle/tests/routing_router_test.rs::testGenerateWithDefaultLocale
+Tests/Routing/RouterTest.php	RouterTest::testGenerateWithServiceParam	ported	crates/framework-bundle/tests/routing_router_test.rs::testGenerateWithServiceParam
+Tests/Routing/RouterTest.php	RouterTest::testGenerateWithServiceParamWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testGenerateWithServiceParamWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testGetRouteCollectionAddsContainerParametersResource	ported	crates/framework-bundle/tests/routing_router_test.rs::testGetRouteCollectionAddsContainerParametersResource
+Tests/Routing/RouterTest.php	RouterTest::testGetRouteCollectionAddsContainerParametersResourceWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testGetRouteCollectionAddsContainerParametersResourceWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testHostPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testHostPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testHostPlaceholdersWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testHostPlaceholdersWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testIndirectEnvPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testIndirectEnvPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testPatternPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testPatternPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testPatternPlaceholdersWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testPatternPlaceholdersWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testRequirementsPlaceholders	ported	crates/framework-bundle/tests/routing_router_test.rs::testRequirementsPlaceholders
+Tests/Routing/RouterTest.php	RouterTest::testRequirementsPlaceholdersWithSfContainer	ported	crates/framework-bundle/tests/routing_router_test.rs::testRequirementsPlaceholdersWithSfContainer
+Tests/Routing/RouterTest.php	RouterTest::testResolvingMethods	ported	crates/framework-bundle/tests/routing_router_test.rs::testResolvingMethods
+Tests/Routing/RouterTest.php	RouterTest::testResolvingSchemes	ported	crates/framework-bundle/tests/routing_router_test.rs::testResolvingSchemes
 Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testEncryptAndDecrypt	pending	
 Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testGenerateKeys	pending	
 Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testSealOverwritesValueContainingBackReference	pending	
