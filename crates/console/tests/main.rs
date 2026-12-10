@@ -9,11 +9,15 @@
 mod common;
 
 mod application;
+mod application_run;
+mod application_tester;
 mod builtins;
 mod command;
 mod command_tester;
 mod completion_input;
+mod console_output;
 mod cursor;
+mod factory_command_loader;
 mod formatter;
 mod github_action_reporter;
 mod helper_set;

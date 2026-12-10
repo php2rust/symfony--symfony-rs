@@ -84,7 +84,7 @@ impl CommandTester {
 
     /// `createStream($inputs)`: each input followed by `PHP_EOL`, unless
     /// it ends with `"\x4"`.
-    fn create_stream(inputs: &[String]) -> Result<InputStream> {
+    pub(crate) fn create_stream(inputs: &[String]) -> Result<InputStream> {
         let error = |e: php_value::dateparse::Unsupported| ConsoleError::Runtime(e.to_string());
         let stream = stream::fopen(b"php://memory", b"r+")
             .map_err(error)?

@@ -69,6 +69,21 @@ impl PartialEq for Interactive {
 }
 
 impl Input {
+    /// Moves the input out, leaving an empty `ArrayInput` in its place:
+    /// for an event that holds the input while it is dispatched.
+    #[must_use]
+    pub fn take(&mut self) -> Self {
+        let empty = Self {
+            definition: InputDefinition::default(),
+            options: PhpArray::new(),
+            arguments: PhpArray::new(),
+            interactive: Interactive::new(true),
+            source: Source::Array(PhpArray::new()),
+            stream: None,
+        };
+        std::mem::replace(self, empty)
+    }
+
     /// `new ArrayInput($parameters, $definition)`.
     pub fn array(parameters: PhpArray, definition: Option<InputDefinition>) -> Result<Self> {
         Self::construct(Source::Array(parameters), definition)

@@ -2,5 +2,6 @@
 //!
 //! Upstream: none
 
+pub mod application_tester;
 pub mod command_completion_tester;
 pub mod command_tester;

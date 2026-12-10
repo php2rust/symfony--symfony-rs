@@ -1,5 +1,5 @@
-//! What Console reads from PHP's environment: `getenv()`, `putenv()` and
-//! `$_SERVER` entries, for the current thread.
+//! What Console reads from PHP's environment: `getenv()`, `putenv()`,
+//! `$_ENV` and `$_SERVER` entries, for the current thread.
 //!
 //! PHP reads the process environment. Changing it is `unsafe` in Rust, so
 //! `putenv()` writes an overlay that `getenv()` reads first, as the Dotenv
@@ -17,6 +17,8 @@ struct Overlay {
     /// `putenv('NAME=value')` is `Some(value)`, `putenv('NAME')` is `None`.
     env: HashMap<String, Option<String>>,
     server: HashMap<String, Option<String>>,
+    /// `$_ENV` entries a caller set.
+    superglobal_env: HashMap<String, Option<String>>,
     /// `$_SERVER['argv']` when a caller set it.
     argv: Option<Vec<String>>,
 }
@@ -53,6 +55,24 @@ pub fn set_server(name: &str, value: Option<&str>) {
     OVERLAY.with(|o| {
         o.borrow_mut()
             .server
+            .insert(name.to_owned(), value.map(str::to_owned));
+    });
+}
+
+/// `$_ENV[$name] ?? null` for a string entry. PHP's CLI without a
+/// php.ini fills `$_ENV` from the process environment
+/// (`variables_order` "EGPCS").
+pub fn env(name: &str) -> Option<String> {
+    OVERLAY
+        .with(|o| o.borrow().superglobal_env.get(name).cloned())
+        .unwrap_or_else(|| std::env::var(name).ok())
+}
+
+/// `$_ENV[$name] = $value`, or `unset($_ENV[$name])` with `None`.
+pub fn set_env(name: &str, value: Option<&str>) {
+    OVERLAY.with(|o| {
+        o.borrow_mut()
+            .superglobal_env
             .insert(name.to_owned(), value.map(str::to_owned));
     });
 }

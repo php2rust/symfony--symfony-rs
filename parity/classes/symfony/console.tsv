@@ -40,9 +40,9 @@ Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default
 Command/LockableTrait.php	LockableTrait	51	pending	
 Command/SignalableCommandInterface.php	SignalableCommandInterface	6	pending	
 Command/TraceableCommand.php	TraceableCommand	251	pending	
-CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	pending	
+CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	ported	crates/console/src/command_loader/command_loader_interface.rs
 CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	pending	
-CommandLoader/FactoryCommandLoader.php	FactoryCommandLoader	26	pending	
+CommandLoader/FactoryCommandLoader.php	FactoryCommandLoader	26	ported	crates/console/src/command_loader/factory_command_loader.rs
 Completion/CompletionInput.php	CompletionInput	147	ported	crates/console/src/completion/completion_input.rs
 Completion/CompletionSuggestions.php	CompletionSuggestions	39	ported	crates/console/src/completion/suggestion.rs
 Completion/Output/BashCompletionOutput.php	BashCompletionOutput	17	pending	
@@ -68,11 +68,11 @@ Descriptor/ReStructuredTextDescriptor.php	ReStructuredTextDescriptor	218	pending
 Descriptor/TextDescriptor.php	TextDescriptor	235	pending	
 Descriptor/XmlDescriptor.php	XmlDescriptor	165	pending	
 Event/ConsoleAlarmEvent.php	ConsoleAlarmEvent	30	pending	
-Event/ConsoleCommandEvent.php	ConsoleCommandEvent	18	pending	
-Event/ConsoleErrorEvent.php	ConsoleErrorEvent	34	pending	
-Event/ConsoleEvent.php	ConsoleEvent	26	pending	
+Event/ConsoleCommandEvent.php	ConsoleCommandEvent	18	ported	crates/console/src/event/console_command_event.rs
+Event/ConsoleErrorEvent.php	ConsoleErrorEvent	34	ported	crates/console/src/event/console_error_event.rs
+Event/ConsoleEvent.php	ConsoleEvent	26	ported	crates/console/src/event/console_event.rs
 Event/ConsoleSignalEvent.php	ConsoleSignalEvent	35	pending	
-Event/ConsoleTerminateEvent.php	ConsoleTerminateEvent	28	pending	
+Event/ConsoleTerminateEvent.php	ConsoleTerminateEvent	28	ported	crates/console/src/event/console_terminate_event.rs
 Event/QuestionAnsweredEvent.php	QuestionAnsweredEvent	23	pending	
 EventListener/ErrorListener.php	ErrorListener	57	pending	
 EventListener/ValidateQuestionInputListener.php	ValidateQuestionInputListener	23	pending	
@@ -140,8 +140,8 @@ Messenger/RunCommandMessageHandler.php	RunCommandMessageHandler	35	pending
 Output/AnsiColorMode.php	AnsiColorMode	55	ported	crates/console/src/output/ansi_color_mode.rs
 Output/BufferedOutput.php	BufferedOutput	18	ported	crates/console/src/output/output.rs
 Output/CombinedOutput.php	CombinedOutput	93	pending	
-Output/ConsoleOutput.php	ConsoleOutput	90	pending	
-Output/ConsoleOutputInterface.php	ConsoleOutputInterface	7	pending	
+Output/ConsoleOutput.php	ConsoleOutput	90	ported	crates/console/src/output/console_output.rs
+Output/ConsoleOutputInterface.php	ConsoleOutputInterface	7	ported	crates/console/src/output/console_output.rs
 Output/ConsoleSectionOutput.php	ConsoleSectionOutput	153	pending	
 Output/NullOutput.php	NullOutput	54	ported	crates/console/src/output/null_output.rs
 Output/Output.php	Output	89	ported	crates/console/src/output/output.rs
@@ -164,7 +164,7 @@ Terminal.php	Terminal	180	ported	crates/console/src/terminal.rs
 Terminal/Image/ITerm2Protocol.php	ITerm2Protocol	59	pending	
 Terminal/Image/ImageProtocolInterface.php	ImageProtocolInterface	8	pending	
 Terminal/Image/KittyGraphicsProtocol.php	KittyGraphicsProtocol	100	pending	
-Tester/ApplicationTester.php	ApplicationTester	42	pending	
+Tester/ApplicationTester.php	ApplicationTester	42	ported	crates/console/src/tester/application_tester.rs
 Tester/CommandCompletionTester.php	CommandCompletionTester	28	ported	crates/console/src/tester/command_completion_tester.rs
 Tester/CommandTester.php	CommandTester	68	ported	crates/console/src/tester/command_tester.rs
 Tester/ConsoleAssertionsTrait.php	ConsoleAssertionsTrait	41	pending	
@@ -172,4 +172,4 @@ Tester/Constraint/CommandFailed.php	CommandFailed	26	pending
 Tester/Constraint/CommandIsInvalid.php	CommandIsInvalid	26	pending	
 Tester/Constraint/CommandIsSuccessful.php	CommandIsSuccessful	26	pending	
 Tester/ExecutionResult.php	ExecutionResult	55	pending	
-Tester/TesterTrait.php	TesterTrait	110	ported	crates/console/src/tester/command_tester.rs
+Tester/TesterTrait.php	TesterTrait	110	ported	crates/console/src/tester/application_tester.rs crates/console/src/tester/command_tester.rs
