@@ -2753,6 +2753,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-error-handler"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-symfony-console",
+ "php2rust-value",
+ "serde_json",
+ "symfony-http-foundation",
+]
+
+[[package]]
 name = "symfony-event-dispatcher"
 version = "0.1.0"
 dependencies = [

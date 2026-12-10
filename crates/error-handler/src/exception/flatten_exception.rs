@@ -1,0 +1,400 @@
+//! Port of Symfony\Component\ErrorHandler\Exception\FlattenException.php.
+//!
+//! A [`FlattenException`] keeps what an error page shows of a throwable:
+//! its message, code, class, file, line, status code, status text, headers,
+//! trace and the chain of previous throwables.
+//!
+//! Not ported:
+//! - `createWithDataRepresentation()`, `setDataRepresentation()` and
+//!   `getDataRepresentation()`: they clone the throwable with a
+//!   `VarCloner` caster. There is no data, so `toArray()` gives
+//!   `'data' => null`.
+//! - The `@anonymous` class names that `setClass()` and `setMessage()`
+//!   rewrite: Rust has no anonymous PHP classes.
+//!
+//! A Rust error has no file, line or trace (PLAN.md decision 23); a
+//! [`Throwable`] gives them only when it has them.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/error-handler Exception/FlattenException.php
+
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, PhpString, Value};
+
+use crate::throwable::Throwable;
+
+/// `Symfony\Component\ErrorHandler\Exception\FlattenException`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlattenException {
+    message: PhpString,
+    code: Value,
+    previous: Option<Arc<Self>>,
+    trace: Vec<PhpArray>,
+    trace_as_string: PhpString,
+    class: String,
+    status_code: i64,
+    status_text: PhpString,
+    headers: PhpArray,
+    file: PhpString,
+    line: i64,
+    as_string: Option<PhpString>,
+}
+
+impl FlattenException {
+    /// `createFromThrowable($exception, $statusCode, $headers)`.
+    pub fn create_from_throwable(
+        exception: &dyn Throwable,
+        status_code: Option<i64>,
+        headers: PhpArray,
+    ) -> Self {
+        let mut headers = headers;
+        let mut status_code = status_code;
+        if let Some((code, http_headers)) = exception.http_status() {
+            status_code = Some(code);
+            headers = array_merge(&headers, &http_headers);
+        } else if exception.is_request_exception() {
+            status_code = Some(400);
+        }
+        let status_code = status_code.unwrap_or(500);
+        let status_text = symfony_http_foundation::response::status_text(status_code)
+            .unwrap_or("Whoops, looks like something went wrong.");
+
+        let mut e = Self {
+            message: exception.message(),
+            code: exception.code(),
+            previous: None,
+            trace: Vec::new(),
+            trace_as_string: PhpString::default(),
+            class: exception.class(),
+            status_code,
+            status_text: PhpString::from(status_text),
+            headers,
+            file: exception.file(),
+            line: exception.line(),
+            as_string: None,
+        };
+        e.set_trace_from_throwable(exception);
+        if let Some(previous) = exception.previous() {
+            e.previous = Some(Arc::new(Self::create_from_throwable(
+                previous,
+                None,
+                PhpArray::new(),
+            )));
+        }
+        e
+    }
+
+    /// `toArray()`: this exception and its previous ones, each with its
+    /// `message`, `class`, `trace` and `data` (always `null`).
+    pub fn to_array(&self) -> PhpArray {
+        let mut exceptions = vec![self];
+        let all_previous = self.get_all_previous();
+        exceptions.extend(all_previous.iter().map(AsRef::as_ref));
+        PhpArray::list(exceptions.into_iter().map(|exception| {
+            let mut entry = PhpArray::new();
+            entry.insert("message", Value::String(exception.message.clone()));
+            entry.insert(
+                "class",
+                Value::String(PhpString::from(exception.class.as_str())),
+            );
+            entry.insert("trace", Value::Array(exception.trace_array()));
+            entry.insert("data", Value::Null);
+            Value::Array(entry)
+        }))
+    }
+
+    /// `getStatusCode()`.
+    pub fn get_status_code(&self) -> i64 {
+        self.status_code
+    }
+
+    /// `setStatusCode()`.
+    pub fn set_status_code(&mut self, code: i64) -> &mut Self {
+        self.status_code = code;
+        self
+    }
+
+    /// `getHeaders()`.
+    pub fn get_headers(&self) -> &PhpArray {
+        &self.headers
+    }
+
+    /// `setHeaders()`.
+    pub fn set_headers(&mut self, headers: PhpArray) -> &mut Self {
+        self.headers = headers;
+        self
+    }
+
+    /// `getClass()`.
+    pub fn get_class(&self) -> &str {
+        &self.class
+    }
+
+    /// `setClass()`.
+    pub fn set_class(&mut self, class: impl Into<String>) -> &mut Self {
+        self.class = class.into();
+        self
+    }
+
+    /// `getFile()`.
+    pub fn get_file(&self) -> &PhpString {
+        &self.file
+    }
+
+    /// `setFile()`.
+    pub fn set_file(&mut self, file: impl Into<PhpString>) -> &mut Self {
+        self.file = file.into();
+        self
+    }
+
+    /// `getLine()`.
+    pub fn get_line(&self) -> i64 {
+        self.line
+    }
+
+    /// `setLine()`.
+    pub fn set_line(&mut self, line: i64) -> &mut Self {
+        self.line = line;
+        self
+    }
+
+    /// `getStatusText()`.
+    pub fn get_status_text(&self) -> &PhpString {
+        &self.status_text
+    }
+
+    /// `setStatusText()`.
+    pub fn set_status_text(&mut self, status_text: impl Into<PhpString>) -> &mut Self {
+        self.status_text = status_text.into();
+        self
+    }
+
+    /// `getMessage()`.
+    pub fn get_message(&self) -> &PhpString {
+        &self.message
+    }
+
+    /// `setMessage()`.
+    pub fn set_message(&mut self, message: impl Into<PhpString>) -> &mut Self {
+        self.message = message.into();
+        self
+    }
+
+    /// `getCode()`: an int, or a string (`PDOException`).
+    pub fn get_code(&self) -> &Value {
+        &self.code
+    }
+
+    /// `setCode()`.
+    pub fn set_code(&mut self, code: Value) -> &mut Self {
+        self.code = code;
+        self
+    }
+
+    /// `getPrevious()`: shared, as a PHP object is.
+    pub fn get_previous(&self) -> Option<&Arc<Self>> {
+        self.previous.as_ref()
+    }
+
+    /// `setPrevious()`.
+    pub fn set_previous(&mut self, previous: Option<Arc<Self>>) -> &mut Self {
+        self.previous = previous;
+        self
+    }
+
+    /// `getAllPrevious()`.
+    pub fn get_all_previous(&self) -> Vec<Arc<Self>> {
+        let mut exceptions = Vec::new();
+        let mut e = self.previous.as_ref();
+        while let Some(previous) = e {
+            exceptions.push(Arc::clone(previous));
+            e = previous.previous.as_ref();
+        }
+        exceptions
+    }
+
+    /// `getTrace()`: the frames, the throw site first.
+    pub fn get_trace(&self) -> &[PhpArray] {
+        &self.trace
+    }
+
+    fn trace_array(&self) -> PhpArray {
+        PhpArray::list(self.trace.iter().cloned().map(Value::Array))
+    }
+
+    /// `setTraceFromThrowable()`.
+    pub fn set_trace_from_throwable(&mut self, throwable: &dyn Throwable) -> &mut Self {
+        self.trace_as_string = throwable.trace_as_string();
+        self.set_trace(
+            &throwable.trace(),
+            Some(throwable.file()),
+            Some(throwable.line()),
+        )
+    }
+
+    /// `setTrace($trace, $file, $line)`.
+    pub fn set_trace(
+        &mut self,
+        trace: &[PhpArray],
+        file: Option<PhpString>,
+        line: Option<i64>,
+    ) -> &mut Self {
+        let empty = || Value::String(PhpString::default());
+        let mut first = PhpArray::new();
+        first.insert("namespace", empty());
+        first.insert("short_class", empty());
+        first.insert("class", empty());
+        first.insert("type", empty());
+        first.insert("function", empty());
+        first.insert("file", file.map_or(Value::Null, Value::String));
+        first.insert("line", line.map_or(Value::Null, Value::Int));
+        first.insert("args", Value::Array(PhpArray::new()));
+        self.trace = vec![first];
+
+        for entry in trace {
+            let field = |name: &str| {
+                entry
+                    .get(&Key::from(name))
+                    .filter(|value| !value.is_null())
+                    .cloned()
+            };
+            let (namespace, class) = if let Some(Value::String(full)) = field("class") {
+                let mut parts: Vec<&[u8]> = full.as_bytes().split(|b| *b == b'\\').collect();
+                let class = PhpString::from(parts.pop().unwrap_or_default());
+                (PhpString::from(parts.join(&b'\\').as_slice()), class)
+            } else {
+                (PhpString::default(), PhpString::default())
+            };
+            let mut frame = PhpArray::new();
+            frame.insert("namespace", Value::String(namespace));
+            frame.insert("short_class", Value::String(class));
+            frame.insert("class", field("class").unwrap_or_else(empty));
+            frame.insert("type", field("type").unwrap_or_else(empty));
+            frame.insert("function", field("function").unwrap_or(Value::Null));
+            frame.insert("file", field("file").unwrap_or(Value::Null));
+            frame.insert("line", field("line").unwrap_or(Value::Null));
+            let args = match field("args") {
+                Some(Value::Array(args)) => flatten_args(&args, 0, &mut 0),
+                _ => PhpArray::new(),
+            };
+            frame.insert("args", Value::Array(args));
+            self.trace.push(frame);
+        }
+        self
+    }
+
+    /// `getTraceAsString()`.
+    pub fn get_trace_as_string(&self) -> &PhpString {
+        &self.trace_as_string
+    }
+
+    /// `setAsString()`.
+    pub fn set_as_string(&mut self, as_string: Option<PhpString>) -> &mut Self {
+        self.as_string = as_string;
+        self
+    }
+
+    /// `getAsString()`: `__toString()` of the throwable, oldest previous
+    /// first.
+    pub fn get_as_string(&self) -> PhpString {
+        if let Some(as_string) = &self.as_string {
+            return as_string.clone();
+        }
+        let all_previous = self.get_all_previous();
+        let mut chain: Vec<&Self> = vec![self];
+        chain.extend(all_previous.iter().map(AsRef::as_ref));
+
+        let mut message: Vec<u8> = Vec::new();
+        for (index, exception) in chain.into_iter().rev().enumerate() {
+            if index > 0 {
+                message.extend_from_slice(b"Next ");
+            }
+            message.extend_from_slice(exception.class.as_bytes());
+            if !exception.message.as_bytes().is_empty() {
+                message.extend_from_slice(b": ");
+                message.extend_from_slice(exception.message.as_bytes());
+            }
+            message.extend_from_slice(b" in ");
+            message.extend_from_slice(exception.file.as_bytes());
+            message.push(b':');
+            message.extend_from_slice(exception.line.to_string().as_bytes());
+            message.extend_from_slice(b"\nStack trace:\n");
+            message.extend_from_slice(exception.trace_as_string.as_bytes());
+            message.extend_from_slice(b"\n\n");
+        }
+        // rtrim(): " \n\r\t\v\0".
+        while message
+            .last()
+            .is_some_and(|b| matches!(b, b' ' | b'\n' | b'\r' | b'\t' | 0x0b | 0))
+        {
+            message.pop();
+        }
+        PhpString::from(message.as_slice())
+    }
+}
+
+/// `array_merge($a, $b)`: string keys of `$b` overwrite, int keys are
+/// renumbered.
+fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
+    let mut result = PhpArray::new();
+    let mut next = 0_i64;
+    for (key, value) in a.iter().chain(b.iter()) {
+        match key {
+            Key::Int(_) => {
+                result.insert(next, value.clone());
+                next += 1;
+            }
+            Key::Str(_) => result.insert(key.clone(), value.clone()),
+        }
+    }
+    result
+}
+
+/// `flattenArgs()`: each argument as `[type, value]`; objects by class.
+fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> PhpArray {
+    let pair =
+        |kind: &str, value: Value| PhpArray::list([Value::String(PhpString::from(kind)), value]);
+    let mut result = PhpArray::new();
+    for (key, value) in args.iter() {
+        *count += 1;
+        if *count > 10_000 {
+            return pair(
+                "array",
+                Value::String(PhpString::from("*SKIPPED over 10000 entries*")),
+            );
+        }
+        let flat = match value {
+            Value::Object(object) if object.class() == "__PHP_Incomplete_Class" => {
+                let name = object
+                    .properties()
+                    .get(&Key::from("__PHP_Incomplete_Class_Name"))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                pair("incomplete-object", name)
+            }
+            Value::Object(object) => pair("object", Value::String(PhpString::from(object.class()))),
+            Value::Array(_) if level > 10 => pair(
+                "array",
+                Value::String(PhpString::from("*DEEP NESTED ARRAY*")),
+            ),
+            Value::Array(array) => {
+                pair("array", Value::Array(flatten_args(array, level + 1, count)))
+            }
+            Value::Null => pair("null", Value::Null),
+            Value::Bool(_) => pair("boolean", value.clone()),
+            Value::Int(_) => pair("integer", value.clone()),
+            Value::Float(_) => pair("float", value.clone()),
+            Value::Resource(resource) => pair(
+                "resource",
+                Value::String(PhpString::from(php_value::stream::get_resource_type(
+                    resource,
+                ))),
+            ),
+            Value::String(_) => pair("string", value.clone()),
+        };
+        result.insert(key.clone(), Value::Array(flat));
+    }
+    result
+}

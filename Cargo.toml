@@ -34,6 +34,7 @@ members = [
     "crates/css-selector",
     "crates/dom-xpath",
     "crates/dom-crawler",
+    "crates/error-handler",
     "crates/browser-kit",
     "crates/options-resolver",
     "crates/password-hasher",
