@@ -975,6 +975,16 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     without `spawn_blocking`, and holds a thread per query. One connection
     serves one task at a time either way, as PHP's does.
     **Accepted by the owner, November 26**: the DBAL stays async.
+23. **Error pages without PHP stack traces (ErrorHandler, December 10).**
+    PHP's `FlattenException` copies the exception's file, line and stack
+    trace, and the debug error page (`HtmlErrorRenderer`) prints them. A
+    Rust error has no PHP file, line or trace. Recommended: port
+    error-handler without traces: a flattened exception's file and line
+    come from the error's own properties when it has them (empty and 0
+    otherwise), its trace is the one frame PHP adds for the throw site,
+    and the debug page shows the message, class and status with that
+    frame only. Status codes, headers and the non-debug page are PHP's.
+    **Accepted by the owner, December 10** (decision card).
 
 ## M0 progress
 

@@ -1,0 +1,31 @@
+[package]
+name = "symfony-error-handler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/error-handler component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Values, arrays and exceptions (`Thrown`).
+php-value = { workspace = true }
+# `Response::$statusTexts`, `RequestStack` (`FileLinkFormatter`, `isDebug()`).
+symfony-http-foundation = { path = "../http-foundation" }
+# `$_ENV` and `$_SERVER` (`SYMFONY_IDE`).
+symfony-console = { package = "php2rust-symfony-console", path = "../console" }
+# `formatFileFromText()`'s pattern (a back reference).
+php-pcre = { workspace = true }
+# `date('m-d')` for the ghost.
+php-date = { workspace = true }
+
+[dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[lints]
+workspace = true

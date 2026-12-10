@@ -86,30 +86,30 @@ Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithMaxExecution
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithOutOfMemoryError	pending	
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSettingLoggerWhenExceptionIsBuffered	pending	
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSuccessCall	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testAfterUnserialize	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormat	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormatWithPathMappingParameters	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testSerialize	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenFileLinkFormatAndNoRequest	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenNoFileLinkFormatAndNoRequest	pending	
-Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenNoFileLinkFormatAndRequest	pending	
-Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testFileLinkFormat	pending	
-Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRender	pending	
-Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRendersStackWithoutBinaryStrings	pending	
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testAfterUnserialize	n/a: PHP serialize()/unserialize() of the object is not ported	
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormat	ported	crates/error-handler/tests/file_link_formatter_test.rs::testIdeFileLinkFormat
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormatWithPathMappingParameters	ported	crates/error-handler/tests/file_link_formatter_test.rs::testIdeFileLinkFormatWithPathMappingParameters
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testSerialize	n/a: PHP serialize()/unserialize() of the object is not ported	
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenFileLinkFormatAndNoRequest	ported	crates/error-handler/tests/file_link_formatter_test.rs::testWhenFileLinkFormatAndNoRequest
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenNoFileLinkFormatAndNoRequest	ported	crates/error-handler/tests/file_link_formatter_test.rs::testWhenNoFileLinkFormatAndNoRequest
+Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenNoFileLinkFormatAndRequest	ported	crates/error-handler/tests/file_link_formatter_test.rs::testWhenNoFileLinkFormatAndRequest
+Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testFileLinkFormat	ported	crates/error-handler/tests/html_error_renderer_test.rs::testFileLinkFormat
+Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRender	ported	crates/error-handler/tests/html_error_renderer_test.rs::testRender
+Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRendersStackWithoutBinaryStrings	ported	crates/error-handler/tests/html_error_renderer_test.rs::testRendersStackWithoutBinaryStrings
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testDefaultContent	pending	
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	n/a: anonymous PHP classes (@anonymous names); Rust has none	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	ported	crates/error-handler/tests/flatten_exception_test.rs::testCode
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFile	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFlattenHttpException	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFile	ported	crates/error-handler/tests/flatten_exception_test.rs::testFile
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFlattenHttpException	ported	crates/error-handler/tests/flatten_exception_test.rs::testFlattenHttpException
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testHeadersForHttpException	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testLine	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPrevious	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPreviousError	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testLine	ported	crates/error-handler/tests/flatten_exception_test.rs::testLine
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPrevious	ported	crates/error-handler/tests/flatten_exception_test.rs::testPrevious
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPreviousError	ported	crates/error-handler/tests/flatten_exception_test.rs::testPreviousError
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testStatusCode	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testThrowable	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToArray	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToString	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToStringEmptyMessage	pending	
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToStringParent	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testThrowable	ported	crates/error-handler/tests/flatten_exception_test.rs::testThrowable
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToArray	ported	crates/error-handler/tests/flatten_exception_test.rs::testToArray
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToString	n/a: compares with PHP's own __toString() and getTraceAsString() of a PHP stack trace; Rust errors have none (PLAN.md decision 23)	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToStringEmptyMessage	n/a: compares with PHP's own __toString() and getTraceAsString() of a PHP stack trace; Rust errors have none (PLAN.md decision 23)	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToStringParent	n/a: compares with PHP's own __toString() and getTraceAsString() of a PHP stack trace; Rust errors have none (PLAN.md decision 23)	

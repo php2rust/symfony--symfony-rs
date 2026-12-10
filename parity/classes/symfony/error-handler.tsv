@@ -15,20 +15,20 @@ ErrorEnhancer/UndefinedFunctionErrorEnhancer.php	UndefinedFunctionErrorEnhancer	
 ErrorEnhancer/UndefinedMethodErrorEnhancer.php	UndefinedMethodErrorEnhancer	41	pending	
 ErrorHandler.php	ErrorHandler	537	pending	
 ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	26	pending	
-ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	pending	
-ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	pending	
-ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	pending	
+ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	ported	crates/error-handler/src/error_renderer/mod.rs
+ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-handler/src/error_renderer/file_link_formatter.rs
+ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
 ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	pending	
-Exception/FlattenException.php	FlattenException	307	pending	
+Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
 Exception/SilencedErrorContext.php	SilencedErrorContext	40	pending	
 Internal/TentativeTypes.php	TentativeTypes	1626	pending	
-Resources/assets/images/symfony-ghost.svg.php	-	1	pending	
+Resources/assets/images/symfony-ghost.svg.php	-	1	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/bin/extract-tentative-return-types.php	-	55	pending	
-Resources/views/error.html.php	-	4	pending	
-Resources/views/exception.html.php	-	71	pending	
-Resources/views/exception_full.html.php	-	18	pending	
+Resources/views/error.html.php	-	4	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/exception.html.php	-	71	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/exception_full.html.php	-	18	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/logs.html.php	-	32	pending	
-Resources/views/trace.html.php	-	41	pending	
-Resources/views/traces.html.php	-	47	pending	
-Resources/views/traces_text.html.php	-	27	pending	
+Resources/views/trace.html.php	-	41	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/traces.html.php	-	47	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/traces_text.html.php	-	27	ported	crates/error-handler/src/error_renderer/views.rs
 ThrowableUtils.php	ThrowableUtils	18	pending	
