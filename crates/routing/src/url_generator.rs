@@ -296,6 +296,11 @@ impl UrlGenerator {
         }
     }
 
+    /// `$this->defaultLocale`.
+    pub fn default_locale(&self) -> Option<&PhpString> {
+        self.default_locale.as_ref()
+    }
+
     /// The routes (upstream's protected `$routes`).
     pub fn routes(&self) -> &RouteCollection {
         &self.routes

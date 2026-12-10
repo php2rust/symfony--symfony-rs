@@ -130,6 +130,11 @@ impl CompiledUrlGenerator {
         }
     }
 
+    /// `$this->defaultLocale`.
+    pub fn default_locale(&self) -> Option<&PhpString> {
+        self.default_locale.as_ref()
+    }
+
     /// `getContext()` for changing the context in place.
     pub fn context_mut(&mut self) -> &mut RequestContext {
         self.generator.context_mut()
