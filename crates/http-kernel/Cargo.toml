@@ -21,12 +21,14 @@ symfony-deprecation-contracts = { workspace = true }
 symfony-config = { path = "../config" }
 symfony-console = { package = "php2rust-symfony-console", path = "../console" }
 symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 symfony-http-foundation = { path = "../http-foundation" }
 # DataCollector::cloneVar().
 symfony-var-dumper = { path = "../var-dumper" }
 psr-container = { workspace = true }
 psr-log = { workspace = true }
+# date() in Log\Logger.
+php-date = { workspace = true }
 # realpath() for the welcome page.
 symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
