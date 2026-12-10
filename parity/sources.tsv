@@ -2040,6 +2040,7 @@ crates/type-info/tests/type_factory_test.rs	symfony/type-info	Tests/TypeFactoryT
 crates/type-info/tests/type_resolver_test.rs	symfony/type-info	Tests/TypeResolver/TypeResolverTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/type_test.rs	symfony/type-info	Tests/TypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/union_type_test.rs	symfony/type-info	Tests/Type/UnionTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
+crates/validator/src/attribute/extends_validation_for.rs	symfony/validator	Attribute/ExtendsValidationFor.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint.rs	symfony/validator	Constraint.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidatorInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2117,6 +2118,7 @@ crates/validator/src/constraints/expression.rs	symfony/validator	Constraints/Exp
 crates/validator/src/constraints/expression_syntax.rs	symfony/validator	Constraints/ExpressionSyntax.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/expression_syntax.rs	symfony/validator	Constraints/ExpressionSyntaxValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/group_sequence.rs	symfony/validator	Constraints/GroupSequence.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/group_sequence_provider.rs	symfony/validator	Constraints/GroupSequenceProvider.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/Hostname.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/HostnameValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/iban.rs	symfony/validator	Constraints/Iban.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2212,6 +2214,7 @@ crates/validator/src/mapping/factory/lazy_loading_metadata_factory.rs	symfony/va
 crates/validator/src/mapping/factory/mod.rs	symfony/validator	Mapping/Factory/MetadataFactoryInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/generic_metadata.rs	symfony/validator	Mapping/GenericMetadata.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/generic_metadata.rs	symfony/validator	Mapping/AutoMappingStrategy.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/mapping/loader/attribute_loader.rs	symfony/validator	Mapping/Loader/AttributeLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/loader_chain.rs	symfony/validator	Mapping/Loader/LoaderChain.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/mod.rs	symfony/validator	Mapping/Loader/LoaderInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/static_method_loader.rs	symfony/validator	Mapping/Loader/StaticMethodLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2338,6 +2341,7 @@ crates/validator/tests/mapping/class_metadata_test.rs	symfony/validator	Tests/Ma
 crates/validator/tests/mapping/factory/black_hole_metadata_factory_test.rs	symfony/validator	Tests/Mapping/Factory/BlackHoleMetadataFactoryTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/factory/lazy_loading_metadata_factory_test.rs	symfony/validator	Tests/Mapping/Factory/LazyLoadingMetadataFactoryTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/getter_metadata_test.rs	symfony/validator	Tests/Mapping/GetterMetadataTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/mapping/loader/attribute_loader_test.rs	symfony/validator	Tests/Mapping/Loader/AttributeLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/loader_chain_test.rs	symfony/validator	Tests/Mapping/Loader/LoaderChainTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/static_method_loader_test.rs	symfony/validator	Tests/Mapping/Loader/StaticMethodLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/static_method_loader_test.rs	symfony/validator	Tests/Mapping/Loader/AbstractStaticMethodLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b

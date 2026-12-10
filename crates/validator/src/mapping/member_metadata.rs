@@ -382,3 +382,15 @@ impl MetadataInterface for MemberMetadata {
         Some(&self.property)
     }
 }
+
+/// `$a == $b`: the same member of the same class with the same
+/// constraints and strategies.
+impl PartialEq for MemberMetadata {
+    fn eq(&self, other: &Self) -> bool {
+        self.generic == other.generic
+            && self.class == other.class
+            && self.name == other.name
+            && self.property == other.property
+            && self.kind == other.kind
+    }
+}

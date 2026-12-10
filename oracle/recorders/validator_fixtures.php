@@ -2,11 +2,13 @@
 // Records how PHP reflects symfony/validator's test fixtures
 // (Tests/Fixtures), for crates/validator/tests/common: classes, parents,
 // interfaces, methods, properties (types, defaults in lib/typed.php's
-// format, hooks).
+// format, hooks) and attributes (lib/attributes.php: their classes and
+// constructor arguments, in reflection order).
 //
 //   php oracle/recorders/validator_fixtures.php > crates/validator/tests/data/fixtures.json
 
 require __DIR__.'/lib/typed.php';
+require __DIR__.'/lib/attributes.php';
 
 $root = dirname(__DIR__, 2).'/upstream/symfony';
 spl_autoload_register(static function (string $class) use ($root): void {
@@ -32,8 +34,10 @@ foreach ($files as $file) {
     }
 }
 sort($paths);
+$attributes = [];
 foreach ($paths as $path) {
     require_once $path;
+    $attributes += record_file_attributes(file_get_contents($path));
 }
 
 // Tests/Constraints/Fixtures: the fixtures of the constraint tests.
@@ -44,6 +48,7 @@ $paths = array_filter(glob($constraintFixtures.'/*.php'), static fn ($p) => 'Whe
 sort($paths);
 foreach ($paths as $path) {
     require_once $path;
+    $attributes += record_file_attributes(file_get_contents($path));
 }
 
 // Classes that a test file declares next to its test case: the class
@@ -54,18 +59,31 @@ $testFileClasses = [
     'Constraints/AtLeastOneOfValidatorTest.php' => ['ExpressionConstraintNested', 'Data'],
     'Constraints/BicValidatorTest.php' => ['BicComparisonTestClass', 'BicDummy'],
     'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
+    'Mapping/Loader/AttributeLoaderTest.php' => ['_AttrMap_Target', '_AttrMap_Source', '_AttrMap_TargetWithOwnConstraints', '_AttrMap_ExtensionForTargetWithOwnConstraints', '_AttrMap_ClassLevelSource'],
 ];
 $declaredIn = [];
 foreach ($testFileClasses as $file => $classes) {
     $code = file_get_contents($root.'/validator/Tests/'.$file);
     $tokens = token_get_all($code);
+    $attributes += record_file_attributes($code);
     $namespace = '';
+    $uses = '';
+    $depth = 0;
     foreach ($tokens as $i => $token) {
         if (is_array($token) && T_NAMESPACE === $token[0]) {
             for ($j = $i + 1; ';' !== $tokens[$j]; ++$j) {
                 $namespace .= is_array($tokens[$j]) ? trim($tokens[$j][1]) : '';
             }
-            break;
+        } elseif (is_array($token) && T_USE === $token[0] && 0 === $depth) {
+            // the file's imports: attributes name classes through them
+            for ($j = $i; ';' !== $tokens[$j]; ++$j) {
+                $uses .= is_array($tokens[$j]) ? $tokens[$j][1] : $tokens[$j];
+            }
+            $uses .= '; ';
+        } elseif ('{' === $token) {
+            ++$depth;
+        } elseif ('}' === $token) {
+            --$depth;
         }
     }
     foreach ($classes as $class) {
@@ -73,9 +91,26 @@ foreach ($testFileClasses as $file => $classes) {
         foreach ($tokens as $i => $token) {
             if (is_array($token) && T_CLASS === $token[0] && is_array($tokens[$i + 2]) && $class === $tokens[$i + 2][1]) {
                 $start = $i;
-                // keep "final" in front of "class"
-                for ($k = $i - 1; $k >= 0 && (is_array($tokens[$k]) && in_array($tokens[$k][0], [T_FINAL, T_WHITESPACE], true)); --$k) {
-                    $start = $k;
+                // keep "final" and the attributes in front of "class"
+                for ($k = $i - 1; $k >= 0; --$k) {
+                    if (is_array($tokens[$k]) && in_array($tokens[$k][0], [T_FINAL, T_WHITESPACE], true)) {
+                        $start = $k;
+                    } elseif (']' === $tokens[$k]) {
+                        for ($depth = 0; $k >= 0; --$k) {
+                            $piece = is_array($tokens[$k]) ? $tokens[$k][1] : $tokens[$k];
+                            if (']' === $piece || ')' === $piece) {
+                                ++$depth;
+                            } elseif ('[' === $piece || '(' === $piece || '#[' === $piece) {
+                                --$depth;
+                            }
+                            if (0 === $depth) {
+                                break;
+                            }
+                        }
+                        $start = $k;
+                    } else {
+                        break;
+                    }
                 }
                 break;
             }
@@ -97,7 +132,7 @@ foreach ($testFileClasses as $file => $classes) {
                 }
             }
         }
-        eval('namespace '.$namespace.'; '.$text);
+        eval('namespace '.$namespace.'; '.$uses.$text);
         $declaredIn[$namespace.'\\'.$class] = $file;
     }
 }
@@ -105,6 +140,7 @@ foreach ($testFileClasses as $file => $classes) {
 $prefixes = [
     'Symfony\\Component\\Validator\\Tests\\Fixtures\\',
     'Symfony\\Component\\Validator\\Tests\\Constraints\\',
+    'Symfony\\Component\\Validator\\Tests\\Mapping\\',
 ];
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
 $names = array_values(array_filter($names, static function ($n) use ($prefixes) {
@@ -173,6 +209,7 @@ foreach ($names as $name) {
         'backing' => $c->isEnum() ? type((new ReflectionEnum($name))->getBackingType()) : null,
         'methods' => [],
         'properties' => [],
+        'attributes' => class_attributes($c, $attributes),
     ];
     foreach ($c->getMethods() as $m) {
         $class['methods'][] = [
