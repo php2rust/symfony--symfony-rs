@@ -267,7 +267,14 @@ pub struct Router {
     expression_language_providers: Vec<Value>,
     matcher_classes: Vec<Registered<MatcherFactory>>,
     generator_classes: Vec<Registered<GeneratorFactory>>,
+    collection_loaded: Option<CollectionLoaded>,
 }
+
+/// What a subclass's `getRouteCollection()` override does with the
+/// collection the parent loaded, before it is kept (`FrameworkBundle`'s
+/// router resolves container parameters in it).
+pub type CollectionLoaded =
+    Arc<dyn Fn(&Arc<RouteCollectionObject>) -> Result<(), RouterError> + Send + Sync>;
 
 impl fmt::Debug for Router {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -304,6 +311,7 @@ impl Router {
             expression_language_providers: Vec::new(),
             matcher_classes: Vec::new(),
             generator_classes: Vec::new(),
+            collection_loaded: None,
         };
         this.register_matcher_class(
             URL_MATCHER,
@@ -478,8 +486,19 @@ impl Router {
                 ),
             )
         })?;
+        if let Some(collection_loaded) = &self.collection_loaded {
+            collection_loaded(&collection)?;
+        }
         self.collection = Some(collection.clone());
         Ok(collection)
+    }
+
+    /// Sets what is done with the loaded collection before
+    /// `getRouteCollection()` keeps it: a subclass's override of
+    /// `getRouteCollection()`, which every caller (`getMatcher()`,
+    /// `getGenerator()`) goes through.
+    pub fn set_collection_loaded(&mut self, collection_loaded: CollectionLoaded) {
+        self.collection_loaded = Some(collection_loaded);
     }
 
     /// `setContext($context)`.
