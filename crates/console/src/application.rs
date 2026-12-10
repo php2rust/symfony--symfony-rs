@@ -25,6 +25,11 @@
 //! running `_complete` or `completion` is refused
 //! (`command::default_commands`).
 //!
+//! A subclass (`FrameworkBundle`'s `Application`) is an
+//! `ApplicationSubclass` set on the application: the methods it
+//! overrides go through it, also when the application calls them on
+//! itself, as PHP's late binding does; `parent_*()` are this class's own.
+//!
 //! A command keeps a shared handle (`ApplicationHandle`) to the parts of
 //! its application it reads: the definition, the helper set and whether
 //! the application runs a single command. Commands are shared
@@ -269,6 +274,7 @@ struct Core {
     auto_exit: bool,
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     initialized: bool,
+    subclass: Option<Arc<dyn ApplicationSubclass>>,
     default_commands: Option<Vec<SharedCommand>>,
 }
 
@@ -341,6 +347,70 @@ impl PartialEq for ApplicationHandle {
     }
 }
 
+/// A subclass of `Application`: the methods it overrides. Each one
+/// defaults to `Application`'s own (`parent_*()`), which an override
+/// calls for `parent::`. A subclass's own state lives in the value that
+/// implements it (methods take `&self`).
+pub trait ApplicationSubclass: Send + Sync {
+    /// `doRun($input, $output)`.
+    fn do_run(
+        &self,
+        application: &mut Application,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        application.parent_do_run(input, output)
+    }
+
+    /// `doRunCommand($command, $input, $output)`.
+    fn do_run_command(
+        &self,
+        application: &mut Application,
+        command: &SharedCommand,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        application.parent_do_run_command(command, input, output)
+    }
+
+    /// `find($name)`.
+    fn find(&self, application: &mut Application, name: &str) -> Result<SharedCommand> {
+        application.parent_find(name)
+    }
+
+    /// `get($name)`.
+    fn get(&self, application: &mut Application, name: &str) -> Result<SharedCommand> {
+        application.parent_get(name)
+    }
+
+    /// `all($namespace)`.
+    fn all(
+        &self,
+        application: &mut Application,
+        namespace: Option<&str>,
+    ) -> Result<Vec<(String, SharedCommand)>> {
+        application.parent_all(namespace)
+    }
+
+    /// `addCommand($command)`.
+    fn add_command(
+        &self,
+        application: &mut Application,
+        command: SharedCommand,
+    ) -> Result<Option<SharedCommand>> {
+        application.parent_add_command(command)
+    }
+
+    /// `getLongVersion()`.
+    fn get_long_version(&self, application: &Application) -> String {
+        application.parent_get_long_version()
+    }
+
+    /// The subclass as `Any`, for a caller that knows its type
+    /// (`$application instanceof`).
+    fn as_any(&self) -> &dyn std::any::Any;
+}
+
 /// `doRun()` as `run()` calls it: the application's own, or a
 /// subclass's.
 pub type DoRun<'a> =
@@ -380,6 +450,7 @@ impl Application {
                 dispatcher: None,
                 initialized: false,
                 default_commands: None,
+                subclass: None,
             }))),
             terminal: Terminal,
         }
@@ -387,6 +458,17 @@ impl Application {
 
     fn core(&self) -> MutexGuard<'_, Core> {
         lock(&self.handle.0)
+    }
+
+    /// Makes this application an instance of a subclass: `subclass`'s
+    /// methods replace this class's (see [`ApplicationSubclass`]).
+    pub fn set_subclass(&mut self, subclass: Arc<dyn ApplicationSubclass>) {
+        self.core().subclass = Some(subclass);
+    }
+
+    /// The subclass this application is an instance of, if any.
+    pub fn subclass(&self) -> Option<Arc<dyn ApplicationSubclass>> {
+        self.core().subclass.clone()
     }
 
     /// `setDispatcher($dispatcher)`.
@@ -476,9 +558,23 @@ impl Application {
         Ok(exit_code)
     }
 
-    /// `doRun($input, $output)`: runs the current application.
-    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    /// `doRun($input, $output)`: runs the current application (a
+    /// subclass's override when there is one).
     pub fn do_run(&mut self, input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        match self.subclass() {
+            Some(subclass) => subclass.do_run(self, input, output),
+            None => self.parent_do_run(input, output),
+        }
+    }
+
+    /// `Application::doRun()` itself, as a subclass's `parent::doRun()`
+    /// calls it.
+    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    pub fn parent_do_run(
+        &mut self,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
         if input.has_parameter_option(&["--version", "-V"], true) {
             output.writeln(&self.get_long_version())?;
 
@@ -887,6 +983,20 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        match self.subclass() {
+            Some(subclass) => subclass.do_run_command(self, command, input, output),
+            None => self.parent_do_run_command(command, input, output),
+        }
+    }
+
+    /// `Application::doRunCommand()` itself, as a subclass's
+    /// `parent::doRunCommand()` calls it.
+    pub fn parent_do_run_command(
+        &mut self,
+        command: &SharedCommand,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
         let dispatcher = self.core().dispatcher.clone();
         let Some(dispatcher) = dispatcher else {
             return command.lock().run(input, output);
@@ -1065,8 +1175,17 @@ impl Application {
         version.clone_into(&mut lock(&self.handle.0).version);
     }
 
-    /// `getLongVersion()` (no container, so no environment part).
+    /// `getLongVersion()` (a subclass's override when there is one).
     pub fn get_long_version(&self) -> String {
+        match self.subclass() {
+            Some(subclass) => subclass.get_long_version(self),
+            None => self.parent_get_long_version(),
+        }
+    }
+
+    /// `Application::getLongVersion()` itself, as a subclass's
+    /// `parent::getLongVersion()` calls it.
+    pub fn parent_get_long_version(&self) -> String {
         let (name, version) = (self.get_name(), self.get_version());
         if name == "UNKNOWN" {
             "Console Tool".to_owned()
@@ -1097,6 +1216,19 @@ impl Application {
 
     /// `addCommand($command)`.
     pub fn add_command(
+        &mut self,
+        command: impl Into<SharedCommand>,
+    ) -> Result<Option<SharedCommand>> {
+        let command = command.into();
+        match self.subclass() {
+            Some(subclass) => subclass.add_command(self, command),
+            None => self.parent_add_command(command),
+        }
+    }
+
+    /// `Application::addCommand()` itself, as a subclass's
+    /// `parent::addCommand()` calls it.
+    pub fn parent_add_command(
         &mut self,
         command: impl Into<SharedCommand>,
     ) -> Result<Option<SharedCommand>> {
@@ -1153,8 +1285,17 @@ impl Application {
             .map(|(_, c)| c.clone())
     }
 
-    /// `get($name)`.
+    /// `get($name)` (a subclass's override when there is one).
     pub fn get(&mut self, name: &str) -> Result<SharedCommand> {
+        match self.subclass() {
+            Some(subclass) => subclass.get(self, name),
+            None => self.parent_get(name),
+        }
+    }
+
+    /// `Application::get()` itself, as a subclass's `parent::get()`
+    /// calls it.
+    pub fn parent_get(&mut self, name: &str) -> Result<SharedCommand> {
         self.init()?;
 
         if !self.has(name)? {
@@ -1265,13 +1406,22 @@ impl Application {
         })
     }
 
-    /// `find($name)`.
+    /// `find($name)` (a subclass's override when there is one).
+    pub fn find(&mut self, name: &str) -> Result<SharedCommand> {
+        match self.subclass() {
+            Some(subclass) => subclass.find(self, name),
+            None => self.parent_find(name),
+        }
+    }
+
+    /// `Application::find()` itself, as a subclass's `parent::find()`
+    /// calls it.
     #[expect(
         clippy::cast_possible_wrap,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
     #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
-    pub fn find(&mut self, name: &str) -> Result<SharedCommand> {
+    pub fn parent_find(&mut self, name: &str) -> Result<SharedCommand> {
         self.init()?;
 
         let registered: Vec<SharedCommand> = self
@@ -1455,8 +1605,18 @@ impl Application {
         }
     }
 
-    /// `all($namespace)`: names (and aliases) with their commands.
+    /// `all($namespace)`: names (and aliases) with their commands (a
+    /// subclass's override when there is one).
     pub fn all(&mut self, namespace: Option<&str>) -> Result<Vec<(String, SharedCommand)>> {
+        match self.subclass() {
+            Some(subclass) => subclass.all(self, namespace),
+            None => self.parent_all(namespace),
+        }
+    }
+
+    /// `Application::all()` itself, as a subclass's `parent::all()`
+    /// calls it.
+    pub fn parent_all(&mut self, namespace: Option<&str>) -> Result<Vec<(String, SharedCommand)>> {
         self.init()?;
         let loader = self.core().command_loader.clone();
         let loader_names = match &loader {
@@ -1586,7 +1746,7 @@ impl Application {
                 .collect(),
         };
         for command in commands {
-            self.add_command_initialized(command)?;
+            self.add_command(command)?;
         }
         Ok(())
     }

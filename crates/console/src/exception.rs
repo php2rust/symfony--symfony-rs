@@ -198,9 +198,6 @@ impl ConsoleError {
         }
     }
 
-    /// An exception from another component: a `ConsoleError` or a
-    /// `Thrown` comes back as it is; any other error is an `\Exception`
-    /// with its message.
     /// [`Self::from_throwable`] for a shared error (a PSR-11 container's).
     pub fn from_shared_throwable(
         error: &std::sync::Arc<dyn std::error::Error + Send + Sync>,
@@ -215,6 +212,9 @@ impl ConsoleError {
         }
     }
 
+    /// An exception from another component: a `ConsoleError` or a
+    /// `Thrown` comes back as it is; any other error is an `\Exception`
+    /// with its message.
     pub fn from_throwable(error: Box<dyn std::error::Error + Send + Sync>) -> Self {
         let error = match error.downcast::<Self>() {
             Ok(error) => return *error,
