@@ -848,6 +848,14 @@ impl ClassRegistry {
         })
     }
 
+    /// The controller a PHP callable is (`[$object, 'method']`,
+    /// `'Class::method'`, a function name, an invokable object or a
+    /// closure), as `ControllerEvent::setController()` takes it; `None`
+    /// when it is not callable from outside any class.
+    pub fn controller(&self, callable: &Value) -> Option<Controller> {
+        self.callable(callable).map(|target| controller_of(&target))
+    }
+
     /// `is_callable($value)`, from outside any class.
     fn callable(&self, value: &Value) -> Option<Target> {
         match value {

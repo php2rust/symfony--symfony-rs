@@ -1,0 +1,1299 @@
+//! The constructors of the `HttpKernel` services of `FrameworkBundle`
+//! (`Resources/config/services.php`, `web.php`, `error_renderer.php`):
+//! what a container needs so that a booted kernel handles a request. Not
+//! upstream's: PHP's container runs `new $class(...$arguments)`; a Rust
+//! container calls these.
+//!
+//! Each service is a PHP object that holds the Rust one:
+//! [`ControllerResolverObject`], [`ArgumentResolverObject`],
+//! [`ValueResolverObject`], [`ArgumentMetadataFactoryObject`],
+//! [`ErrorControllerObject`], [`ErrorRendererObject`], an
+//! [`HttpKernelObject`] for `http_kernel`, and a `CallableObject` for
+//! each event subscriber.
+//!
+//! The controller resolvers and `BackedEnumValueResolver` know the
+//! classes and enums of the thread's declared [`program`]. Its classes
+//! always hold `ErrorController`, the `error_controller` service's class
+//! (`__invoke()` and `preview()`).
+//!
+//! Not ported, and refused only where they would act:
+//! `DateTimeValueResolver` (a `\LogicException` for an argument typed
+//! `\DateTimeInterface`, `\DateTime` or `\DateTimeImmutable`), the
+//! targeted resolvers (`RequestPayloadValueResolver`,
+//! `QueryParameterValueResolver`, `RequestHeaderValueResolver`: the
+//! locator fails when an argument names one), and output buffering
+//! (`HtmlErrorRenderer::getAndCleanOutputBuffer()` gives a closure that
+//! returns `''`, as PHP does when no buffer was started after the
+//! request's).
+//!
+//! Upstream: none
+
+use std::sync::{Arc, PoisonError, RwLock};
+
+use php_value::value::{PhpObject, Thrown};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use psr_log::LoggerInterface;
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::container_builder::container_of;
+use symfony_dependency_injection::container_interface::{ContainerProtected, InvalidBehavior};
+use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::logger_object::logger_of;
+use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_error_handler::error_renderer::html_error_renderer::{
+    Debug, HtmlErrorRenderer, OutputBuffer,
+};
+use symfony_error_handler::{ErrorRendererInterface, FileLinkFormatter};
+use symfony_event_dispatcher::EventSubscriber;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::request_context_object::RequestContextObject;
+
+use crate::argument_resolver::{
+    ArgumentResolver, NamedResolvers, ResolverFactory, Resolvers, ValueResolverInterface,
+};
+use crate::backed_enum_value_resolver::BackedEnumValueResolver;
+use crate::container_controller_resolver::{
+    ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
+};
+use crate::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, REQUEST_CLASS, as_request,
+};
+use crate::controller_attributes_listener::ControllerAttributesListener;
+use crate::controller_metadata::{
+    ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
+};
+use crate::controller_resolver::{Class, ClassRegistry as Program, ControllerResolver, Method};
+use crate::disallow_robots_indexing_listener::{self, DisallowRobotsIndexingListener};
+use crate::error_controller::{self, ErrorController};
+use crate::error_listener::{self, ErrorListener, ExceptionMapping};
+use crate::exception::{PhpClass, PhpException, Throwable, class_of};
+use crate::http_kernel::{HttpKernel, Options};
+use crate::kernel::HttpKernelObject;
+use crate::locale_listener::{self, LocaleListener};
+use crate::response_listener::{self, ResponseListener};
+use crate::router_listener::RequestContextAwareInterface;
+use crate::service_value_resolver::ServiceValueResolver;
+use crate::throwable_object::throwable_of;
+use crate::validate_request_listener::{self, ValidateRequestListener};
+use crate::value_resolver::{
+    DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
+    SessionValueResolver, VariadicValueResolver,
+};
+use crate::{attribute, controller_attributes_listener, program};
+
+/// `Symfony\Component\HttpKernel\HttpKernel`.
+pub const HTTP_KERNEL: &str = "Symfony\\Component\\HttpKernel\\HttpKernel";
+/// `Symfony\Component\HttpKernel\Controller\ContainerControllerResolver`.
+pub const CONTAINER_CONTROLLER_RESOLVER: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ContainerControllerResolver";
+/// `Symfony\Component\HttpKernel\Controller\ArgumentResolver`.
+pub const ARGUMENT_RESOLVER: &str = "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver";
+/// `Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadataFactory`.
+pub const ARGUMENT_METADATA_FACTORY: &str =
+    "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadataFactory";
+/// `Symfony\Component\HttpKernel\Controller\ArgumentResolver\DateTimeValueResolver`.
+pub const DATE_TIME_VALUE_RESOLVER: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver";
+/// `Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer`.
+pub const HTML_ERROR_RENDERER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer";
+/// `Symfony\Component\ErrorHandler\ErrorRenderer\ErrorRendererInterface`.
+pub const ERROR_RENDERER_INTERFACE: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface";
+/// `Symfony\Component\ErrorHandler\ErrorRenderer\FileLinkFormatter`.
+pub const FILE_LINK_FORMATTER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter";
+
+/// The constructor's argument at `position` or named `name`; `null` when
+/// it is not given.
+pub fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
+    arguments
+        .get(&Key::Int(position))
+        .or_else(|| arguments.get(&Key::from(name)))
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// The object a PHP value holds, as the `Arc` that shares it.
+pub fn arc_of<T: PhpObject>(value: &Value) -> Option<Arc<T>> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+    any.downcast::<T>().ok()
+}
+
+/// A throwable as the container's error: its class and message.
+pub fn container_error(e: &Throwable) -> Error {
+    Error::new(
+        ErrorKind::Other(class_of(e.as_ref()).to_owned()),
+        e.to_string(),
+    )
+}
+
+/// A container's error as a throwable.
+fn throwable(e: Error) -> Throwable {
+    Arc::new(e)
+}
+
+/// `TypeError`: the argument is not of the type the constructor
+/// declares.
+fn type_error(class: &str, position: i64, name: &str, type_name: &str, given: &Value) -> Error {
+    Error::new(
+        ErrorKind::Other("TypeError".to_owned()),
+        format!(
+            "{class}::__construct(): Argument #{} (${name}) must be of type {type_name}, {} given",
+            position + 1,
+            given.debug_type()
+        ),
+    )
+}
+
+fn string(value: &Value) -> PhpString {
+    value.to_php_string().unwrap_or_default()
+}
+
+fn string_keys(value: &Value) -> Vec<String> {
+    value.as_array().map_or_else(Vec::new, |array| {
+        array
+            .iter()
+            .map(|(key, _)| String::from_utf8_lossy(&key.bytes()).into_owned())
+            .collect()
+    })
+}
+
+/// The class's metadata in `registry` (recorded from PHP) or a new one,
+/// with `constructor`.
+fn add(
+    registry: &mut ClassRegistry,
+    class: &str,
+    constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(constructor);
+    registry.add_class(metadata);
+}
+
+/// The class's metadata with the static method `name` implemented by
+/// `f`.
+fn add_static(
+    registry: &mut ClassRegistry,
+    class: &str,
+    name: &str,
+    f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
+) {
+    let mut metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());
+    let implementation = MethodMetadata::default()
+        .with_implementation(f)
+        .implementation;
+    match metadata
+        .methods
+        .iter_mut()
+        .find(|m| m.name.eq_ignore_ascii_case(name))
+    {
+        Some(method) => method.implementation = implementation,
+        None => metadata.methods.push(MethodMetadata {
+            implementation,
+            ..MethodMetadata::public(name).with_static(true)
+        }),
+    }
+    registry.add_class(metadata);
+}
+
+fn subscriber(listener: impl EventSubscriber + 'static) -> Value {
+    CallableObject::subscriber(Arc::new(listener)).into_value()
+}
+
+fn logger(value: &Value) -> Option<Arc<dyn LoggerInterface>> {
+    logger_of(value)
+}
+
+fn request_stack(value: &Value) -> RequestStack {
+    RequestStackObject::stack(value).unwrap_or_default()
+}
+
+// ---------------------------------------------------------------------
+// The container as the controller resolver reads it.
+
+/// The service container as a `Symfony\Component\DependencyInjection\Container`.
+struct ServiceContainer(Arc<dyn ContainerProtected>);
+
+impl psr_container::ContainerInterface for ServiceContainer {
+    fn get(&self, id: &[u8]) -> std::result::Result<Value, psr_container::Throwable> {
+        let id = String::from_utf8_lossy(id);
+        match self.0.get(&id, InvalidBehavior::Exception) {
+            Ok(value) => Ok(value.unwrap_or_default()),
+            Err(e) => Err(Arc::new(e)),
+        }
+    }
+
+    fn has(&self, id: &[u8]) -> bool {
+        std::str::from_utf8(id).is_ok_and(|id| self.0.has(id))
+    }
+}
+
+impl DependencyInjectionContainer for ServiceContainer {
+    fn get_removed_ids(&self) -> PhpArray {
+        let mut ids = PhpArray::new();
+        for id in self.0.get_removed_ids() {
+            ids.insert(id.as_str(), Value::Bool(true));
+        }
+        ids
+    }
+}
+
+// ---------------------------------------------------------------------
+// Controller resolver.
+
+/// A controller resolver service: `controller_resolver`.
+pub struct ControllerResolverObject {
+    class: String,
+    resolver: RwLock<ControllerResolver>,
+}
+
+impl std::fmt::Debug for ControllerResolverObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ControllerResolverObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl ControllerResolverObject {
+    /// The resolver as an object of `class`.
+    pub fn value(class: impl Into<String>, resolver: ControllerResolver) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            resolver: RwLock::new(resolver),
+        })
+    }
+
+    /// `allowControllers($types, $attributes)`.
+    pub fn allow_controllers(&self, types: &[PhpString], attributes: &[PhpString]) {
+        self.resolver
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .allow_controllers(types.iter().cloned(), attributes.iter().cloned());
+    }
+}
+
+impl PhpObject for ControllerResolverObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            self.class.as_str(),
+            CONTAINER_CONTROLLER_RESOLVER,
+            "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolver",
+            "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolverInterface",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["getController".to_owned(), "allowControllers".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("allowControllers") {
+            return None;
+        }
+        let list = |i: usize| -> Vec<PhpString> {
+            arguments
+                .get(i)
+                .and_then(Value::as_array)
+                .map_or_else(Vec::new, |a| a.iter().map(|(_, v)| string(v)).collect())
+        };
+        self.allow_controllers(&list(0), &list(1));
+        Some(Ok(Value::Null))
+    }
+}
+
+impl ControllerResolverInterface for ControllerResolverObject {
+    fn get_controller(
+        &self,
+        request: &RequestHandle,
+    ) -> std::result::Result<Option<Controller>, Throwable> {
+        self.resolver
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_controller(request)
+    }
+}
+
+/// `new ContainerControllerResolver($container, $logger)` as an object of
+/// `class` (`FrameworkBundle`'s `ControllerResolver` is one), over the
+/// thread's declared program.
+///
+/// # Errors
+///
+/// The first argument is not a container.
+pub fn controller_resolver(class: &str, arguments: &PhpArray) -> Result<Value> {
+    let container = argument(arguments, 0, "container");
+    let Some(protected) = container_of(&container) else {
+        return Err(type_error(
+            class,
+            0,
+            "container",
+            "Psr\\Container\\ContainerInterface",
+            &container,
+        ));
+    };
+    let resolver = ContainerControllerResolver::new(
+        ControllerContainer::DependencyInjection(Arc::new(ServiceContainer(protected))),
+        program::current().classes,
+        logger(&argument(arguments, 1, "logger")),
+    );
+    Ok(ControllerResolverObject::value(
+        class,
+        resolver.into_inner(),
+    ))
+}
+
+// ---------------------------------------------------------------------
+// Argument resolvers.
+
+/// A value resolver service.
+pub struct ValueResolverObject(pub Arc<dyn ValueResolverInterface>);
+
+impl std::fmt::Debug for ValueResolverObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("ValueResolverObject")
+            .field(&self.0.class())
+            .finish()
+    }
+}
+
+impl ValueResolverObject {
+    /// The resolver as a PHP value.
+    pub fn value(resolver: impl ValueResolverInterface + 'static) -> Value {
+        Value::new_object(Self(Arc::new(resolver)))
+    }
+
+    /// The resolver a PHP value holds, if it is one.
+    pub fn of(value: &Value) -> Option<Arc<dyn ValueResolverInterface>> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.0))
+    }
+}
+
+impl PhpObject for ValueResolverObject {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        self.0.class().eq_ignore_ascii_case(class)
+            || class.eq_ignore_ascii_case(
+                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+            )
+    }
+}
+
+/// `DateTimeValueResolver`, not ported: it refuses the arguments it
+/// would resolve, and leaves the others to the next resolvers.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct UnportedDateTimeValueResolver;
+
+impl ValueResolverInterface for UnportedDateTimeValueResolver {
+    fn class(&self) -> &str {
+        DATE_TIME_VALUE_RESOLVER
+    }
+
+    fn resolve(
+        &self,
+        _request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> std::result::Result<Vec<Value>, Throwable> {
+        let is_date = argument.get_type().is_some_and(|t| {
+            ["DateTimeInterface", "DateTime", "DateTimeImmutable"]
+                .iter()
+                .any(|d| d.eq_ignore_ascii_case(t.trim_start_matches('\\')))
+        });
+        if !is_date {
+            return Ok(Vec::new());
+        }
+        Err(PhpException::new(
+            PhpClass::LogicException,
+            format!(
+                "{DATE_TIME_VALUE_RESOLVER} is not ported: the argument \"${}\" cannot be resolved.",
+                argument.get_name()
+            ),
+        )
+        .throwable())
+    }
+}
+
+/// An argument metadata factory service.
+pub struct ArgumentMetadataFactoryObject(pub Arc<dyn ArgumentMetadataFactoryInterface>);
+
+impl std::fmt::Debug for ArgumentMetadataFactoryObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ArgumentMetadataFactoryObject")
+    }
+}
+
+impl PhpObject for ArgumentMetadataFactoryObject {
+    fn class(&self) -> &str {
+        ARGUMENT_METADATA_FACTORY
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(ARGUMENT_METADATA_FACTORY)
+            || class.eq_ignore_ascii_case(
+                "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadataFactoryInterface",
+            )
+    }
+}
+
+/// An argument resolver service: `argument_resolver`.
+#[derive(Clone)]
+pub struct ArgumentResolverObject(pub Arc<dyn ArgumentResolverInterface>);
+
+impl std::fmt::Debug for ArgumentResolverObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ArgumentResolverObject")
+    }
+}
+
+impl PhpObject for ArgumentResolverObject {
+    fn class(&self) -> &str {
+        ARGUMENT_RESOLVER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(ARGUMENT_RESOLVER)
+            || class.eq_ignore_ascii_case(
+                "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface",
+            )
+    }
+}
+
+/// The value resolvers of an iterable argument (a `RewindableGenerator`
+/// or an array), with their keys: a string key names the resolver.
+fn value_resolvers(value: &Value) -> Result<Resolvers> {
+    let mut pairs = Vec::new();
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
+    {
+        for pair in generator.get_iterator() {
+            pairs.push(pair?);
+        }
+    } else if let Some(array) = value.as_array() {
+        for (key, resolver) in array.iter() {
+            let key = match key {
+                Key::Int(i) => Value::Int(*i),
+                Key::Str(s) => Value::String(s.clone()),
+            };
+            pairs.push((key, resolver.clone()));
+        }
+    }
+    let mut resolvers = Vec::new();
+    for (key, resolver) in pairs {
+        let Some(resolver) = ValueResolverObject::of(&resolver) else {
+            return Err(Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{ARGUMENT_RESOLVER}::getArguments(): a value resolver must implement ValueResolverInterface, {} given",
+                    resolver.debug_type()
+                ),
+            ));
+        };
+        let name = match key {
+            Value::String(name) => Some(String::from_utf8_lossy(name.as_bytes()).into_owned()),
+            _ => None,
+        };
+        resolvers.push((name, resolver));
+    }
+    Ok(resolvers)
+}
+
+/// The named resolvers of a `ServiceLocator` argument, made when asked
+/// for.
+fn named_resolvers(value: &Value) -> Option<NamedResolvers> {
+    let locator = arc_of::<ServiceLocator>(value)?;
+    let factories = locator
+        .get_provided_services()
+        .into_iter()
+        .map(|(name, _)| {
+            let locator = Arc::clone(&locator);
+            let id = name.clone();
+            let factory: ResolverFactory = Arc::new(move || {
+                let value = locator.get(&id).map_err(throwable)?;
+                ValueResolverObject::of(&value).ok_or_else(|| {
+                    PhpException::new(
+                        PhpClass::Error,
+                        format!(
+                            "The value resolver \"{id}\" is not a ValueResolverInterface: {} given.",
+                            value.debug_type()
+                        ),
+                    )
+                    .throwable()
+                })
+            });
+            (name, factory)
+        });
+    Some(NamedResolvers::lazy_locator(factories))
+}
+
+/// `new ArgumentResolver($argumentMetadataFactory,
+/// $argumentValueResolvers, $namedResolvers)` from the container's
+/// arguments, made on first use: the container gives the value resolvers
+/// as an iterator, which it cannot run while it creates a service.
+struct LazyArgumentResolver {
+    factory: Option<Arc<dyn ArgumentMetadataFactoryInterface>>,
+    resolvers: Value,
+    named: Option<NamedResolvers>,
+    resolver: std::sync::OnceLock<ArgumentResolver>,
+}
+
+impl LazyArgumentResolver {
+    fn resolver(&self) -> std::result::Result<&ArgumentResolver, Throwable> {
+        if let Some(resolver) = self.resolver.get() {
+            return Ok(resolver);
+        }
+        let resolvers = value_resolvers(&self.resolvers).map_err(throwable)?;
+        Ok(self.resolver.get_or_init(|| {
+            ArgumentResolver::new(self.factory.clone(), resolvers, self.named.clone())
+        }))
+    }
+}
+
+impl ArgumentResolverInterface for LazyArgumentResolver {
+    fn get_arguments(
+        &self,
+        request: &RequestHandle,
+        controller: &Controller,
+        reflector: &[Parameter],
+    ) -> std::result::Result<Vec<Value>, Throwable> {
+        self.resolver()?
+            .get_arguments(request, controller, Some(reflector))
+    }
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the container calls constructors and factories as fallible"
+)]
+fn argument_resolver(arguments: &PhpArray) -> Result<Value> {
+    let factory = argument(arguments, 0, "argumentMetadataFactory");
+    let factory = factory
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ArgumentMetadataFactoryObject>())
+        .map(|f| Arc::clone(&f.0));
+    let resolver = LazyArgumentResolver {
+        factory,
+        resolvers: argument(arguments, 1, "argumentValueResolvers"),
+        named: named_resolvers(&argument(arguments, 2, "namedResolvers")),
+        resolver: std::sync::OnceLock::new(),
+    };
+    Ok(Value::new_object(ArgumentResolverObject(Arc::new(
+        resolver,
+    ))))
+}
+
+// ---------------------------------------------------------------------
+// The router as the locale listener reads it.
+
+/// A `RequestContextAwareInterface` service: its `getContext()` at each
+/// use; a new context when it gives none.
+struct ContextAware(Value);
+
+impl RequestContextAwareInterface for ContextAware {
+    fn get_context(&self) -> Handle<RequestContext> {
+        let context = self.0.as_object().and_then(|object| {
+            object
+                .call_method("getContext", &[])
+                .and_then(std::result::Result::ok)
+        });
+        context
+            .as_ref()
+            .and_then(RequestContextObject::of)
+            .map_or_else(|| Handle::new(RequestContext::default()), |c| c.handle())
+    }
+}
+
+// ---------------------------------------------------------------------
+// Error controller and renderer.
+
+/// An error renderer service.
+pub struct ErrorRendererObject {
+    class: String,
+    renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
+}
+
+impl std::fmt::Debug for ErrorRendererObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("ErrorRendererObject")
+            .field(&self.class)
+            .finish()
+    }
+}
+
+impl ErrorRendererObject {
+    /// The renderer as an object of `class`.
+    pub fn value(
+        class: impl Into<String>,
+        renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
+    ) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            renderer,
+        })
+    }
+
+    /// The renderer a PHP value holds, if it is one.
+    pub fn of(value: &Value) -> Option<Arc<dyn ErrorRendererInterface + Send + Sync>> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.renderer))
+    }
+}
+
+impl PhpObject for ErrorRendererObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        self.class.eq_ignore_ascii_case(class)
+            || class.eq_ignore_ascii_case(ERROR_RENDERER_INTERFACE)
+    }
+}
+
+/// The `debug.file_link_formatter` service.
+#[derive(Debug, Clone)]
+pub struct FileLinkFormatterObject(pub FileLinkFormatter);
+
+impl PhpObject for FileLinkFormatterObject {
+    fn class(&self) -> &str {
+        FILE_LINK_FORMATTER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// `new FileLinkFormatter($fileLinkFormat, $requestStack, $baseDir)`:
+/// `$urlFormat` (a router's URL) is not ported.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the container calls constructors and factories as fallible"
+)]
+fn file_link_formatter(arguments: &PhpArray) -> Result<Value> {
+    let format = argument(arguments, 0, "fileLinkFormat");
+    let format = match &format {
+        Value::Null | Value::Bool(false) => None,
+        Value::Array(parts) => Some(
+            parts
+                .iter()
+                .map(|(_, p)| string(p).as_bytes().to_vec())
+                .collect::<Vec<_>>()
+                .join(&b'&'),
+        ),
+        other => Some(string(other).as_bytes().to_vec()),
+    };
+    let stack = argument(arguments, 1, "requestStack");
+    let base_dir = argument(arguments, 2, "baseDir");
+    let formatter = FileLinkFormatter::new(format.as_deref()).with_request(
+        RequestStackObject::stack(&stack),
+        (!base_dir.is_null()).then(|| string(&base_dir)),
+        None,
+    );
+    Ok(Value::new_object(FileLinkFormatterObject(formatter)))
+}
+
+/// What gives an error renderer: a container's service closure.
+pub type ErrorRendererFactory = Arc<
+    dyn Fn() -> std::result::Result<Arc<dyn ErrorRendererInterface + Send + Sync>, Throwable>
+        + Send
+        + Sync,
+>;
+
+/// An error renderer made on first use: the container cannot call a
+/// service closure while it creates a service, as
+/// `RuntimeModeErrorRendererSelector::select()` does.
+struct LazyErrorRenderer {
+    factory: ErrorRendererFactory,
+    renderer: std::sync::OnceLock<Arc<dyn ErrorRendererInterface + Send + Sync>>,
+}
+
+impl ErrorRendererInterface for LazyErrorRenderer {
+    fn render(
+        &self,
+        exception: &dyn symfony_error_handler::Throwable,
+    ) -> std::result::Result<symfony_error_handler::FlattenException, symfony_error_handler::Error>
+    {
+        let renderer = if let Some(renderer) = self.renderer.get() {
+            renderer
+        } else {
+            let renderer = (self.factory)()
+                .map_err(|e| -> symfony_error_handler::Error { Box::new(ThrowableError(e)) })?;
+            self.renderer.get_or_init(|| renderer)
+        };
+        renderer.render(exception)
+    }
+}
+
+/// A shared throwable as the error-handler's boxed error.
+#[derive(Debug)]
+struct ThrowableError(Throwable);
+
+impl std::fmt::Display for ThrowableError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl std::error::Error for ThrowableError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.0.as_ref())
+    }
+}
+
+/// An `ErrorRendererInterface` service that `factory` makes on first use.
+pub fn lazy_error_renderer(factory: ErrorRendererFactory) -> Value {
+    ErrorRendererObject::value(
+        ERROR_RENDERER_INTERFACE,
+        Arc::new(LazyErrorRenderer {
+            factory,
+            renderer: std::sync::OnceLock::new(),
+        }),
+    )
+}
+
+/// A closure that `HtmlErrorRenderer` reads: `isDebug()`'s or
+/// `getAndCleanOutputBuffer()`'s.
+#[derive(Clone)]
+enum RendererClosure {
+    Debug(Debug),
+    OutputBuffer(OutputBuffer),
+}
+
+/// A `\Closure` the renderer's factories give.
+#[derive(Clone)]
+struct RendererClosureObject(RendererClosure);
+
+impl std::fmt::Debug for RendererClosureObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Closure")
+    }
+}
+
+impl PhpObject for RendererClosureObject {
+    fn class(&self) -> &'static str {
+        "Closure"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+fn renderer_closure(value: &Value) -> Option<RendererClosure> {
+    value
+        .as_object()?
+        .downcast_ref::<RendererClosureObject>()
+        .map(|c| c.0.clone())
+}
+
+fn html_error_renderer(arguments: &PhpArray) -> Result<Value> {
+    let debug = match argument(arguments, 0, "debug") {
+        value @ Value::Object(_) => match renderer_closure(&value) {
+            Some(RendererClosure::Debug(debug)) => debug,
+            _ => {
+                return Err(type_error(
+                    HTML_ERROR_RENDERER,
+                    0,
+                    "debug",
+                    "Closure|bool",
+                    &value,
+                ));
+            }
+        },
+        value => Debug::Bool(value.is_truthy()),
+    };
+    let charset = argument(arguments, 1, "charset");
+    let charset = (!charset.is_null())
+        .then(|| String::from_utf8_lossy(string(&charset).as_bytes()).into_owned());
+    let project_dir = argument(arguments, 3, "projectDir");
+    let project_dir = (!project_dir.is_null()).then(|| string(&project_dir));
+    let output_buffer = match argument(arguments, 4, "outputBuffer") {
+        value @ Value::Object(_) => match renderer_closure(&value) {
+            Some(RendererClosure::OutputBuffer(buffer)) => buffer,
+            _ => {
+                return Err(type_error(
+                    HTML_ERROR_RENDERER,
+                    4,
+                    "outputBuffer",
+                    "Closure|string",
+                    &value,
+                ));
+            }
+        },
+        value => OutputBuffer::String(string(&value)),
+    };
+    let file_link_format = argument(arguments, 2, "fileLinkFormat");
+    let file_link_format = match &file_link_format {
+        Value::Null => None,
+        Value::Object(_) => match file_link_format
+            .as_object()
+            .and_then(|o| o.downcast_ref::<FileLinkFormatterObject>())
+        {
+            Some(formatter) => Some(formatter.0.clone()),
+            None => {
+                return Err(type_error(
+                    HTML_ERROR_RENDERER,
+                    2,
+                    "fileLinkFormat",
+                    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter|string|null",
+                    &file_link_format,
+                ));
+            }
+        },
+        other => Some(FileLinkFormatter::new(Some(string(other).as_bytes()))),
+    };
+    let mut renderer = HtmlErrorRenderer::new(debug);
+    if let Some(formatter) = file_link_format {
+        renderer = renderer.with_file_link_format(formatter);
+    }
+    let renderer = renderer
+        .with_charset(charset.as_deref())
+        .with_project_dir(project_dir)
+        .with_output_buffer(output_buffer);
+    Ok(ErrorRendererObject::value(
+        HTML_ERROR_RENDERER,
+        Arc::new(renderer),
+    ))
+}
+
+/// `HtmlErrorRenderer::isDebug($requestStack, $debug)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the container calls constructors and factories as fallible"
+)]
+fn html_error_renderer_is_debug(arguments: &PhpArray) -> Result<Value> {
+    let stack = request_stack(&argument(arguments, 0, "requestStack"));
+    let debug = argument(arguments, 1, "debug").is_truthy();
+    Ok(Value::new_object(RendererClosureObject(
+        RendererClosure::Debug(HtmlErrorRenderer::is_debug_for(stack, debug)),
+    )))
+}
+
+/// `HtmlErrorRenderer::getAndCleanOutputBuffer($requestStack)`: no output
+/// is buffered in this port, so the closure gives `''`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the container calls constructors and factories as fallible"
+)]
+fn html_error_renderer_output_buffer(_arguments: &PhpArray) -> Result<Value> {
+    Ok(Value::new_object(RendererClosureObject(
+        RendererClosure::OutputBuffer(OutputBuffer::Callable(Arc::new(PhpString::default))),
+    )))
+}
+
+/// The `error_controller` service.
+#[derive(Debug)]
+pub struct ErrorControllerObject(pub ErrorController);
+
+impl PhpObject for ErrorControllerObject {
+    fn class(&self) -> &str {
+        error_controller::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["__invoke".to_owned(), "preview".to_owned()]
+    }
+}
+
+fn error_controller_of(this: &Value) -> std::result::Result<&ErrorController, Throwable> {
+    this.as_object()
+        .and_then(|o| o.downcast_ref::<ErrorControllerObject>())
+        .map(|o| &o.0)
+        .ok_or_else(|| {
+            PhpException::new(
+                PhpClass::Error,
+                format!(
+                    "{}::__invoke() needs an ErrorController object",
+                    error_controller::CLASS
+                ),
+            )
+            .throwable()
+        })
+}
+
+/// Declares `ErrorController` (`__invoke(\Throwable $exception)`,
+/// `preview(Request $request, int $code)`) in `classes`, for the
+/// `error_controller` service; nothing when it is declared.
+pub fn declare_classes(classes: &mut Program) {
+    if classes.class(error_controller::CLASS.as_bytes()).is_some() {
+        return;
+    }
+    let unbound = |name: &str| {
+        let name = format!("{}::{name}", error_controller::CLASS);
+        let message = format!("Non-static method {name}() cannot be called statically");
+        Controller::new(move |_| {
+            Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+        })
+        .with_name(name)
+    };
+    let class = Class::new(error_controller::CLASS)
+        .with_method(
+            Method::new(
+                "__invoke",
+                unbound("__invoke")
+                    .with_parameters([Parameter::new("exception").typed("Throwable")]),
+            )
+            .with_this(|this, arguments| {
+                let controller = error_controller_of(this)?;
+                let exception = arguments.first().and_then(throwable_of).ok_or_else(|| {
+                    PhpException::new(
+                        PhpClass::Error,
+                        format!(
+                            "{}::__invoke(): Argument #1 ($exception) must be of type Throwable",
+                            error_controller::CLASS
+                        ),
+                    )
+                    .throwable()
+                })?;
+                let response = controller.invoke(&exception)?;
+                Ok(ControllerResult::Response(Handle::new(response)))
+            }),
+        )
+        .with_method(
+            Method::new(
+                "preview",
+                unbound("preview").with_parameters([
+                    Parameter::new("request").typed(REQUEST_CLASS),
+                    Parameter::new("code").typed("int"),
+                ]),
+            )
+            .with_this(|this, arguments| {
+                let controller = error_controller_of(this)?;
+                let request = arguments.first().and_then(as_request).ok_or_else(|| {
+                    PhpException::new(
+                        PhpClass::Error,
+                        format!(
+                            "{}::preview(): Argument #1 ($request) must be of type {REQUEST_CLASS}",
+                            error_controller::CLASS
+                        ),
+                    )
+                    .throwable()
+                })?;
+                let code = arguments.get(1).map_or(0, php_value::ops::to_int);
+                controller
+                    .preview(&request, code)
+                    .map(ControllerResult::Response)
+            }),
+        );
+    // The class is new and has no parent: declaring it cannot fail.
+    let _ = classes.declare_class(class);
+}
+
+// ---------------------------------------------------------------------
+// Listeners.
+
+fn exceptions_mapping(value: &Value) -> Vec<(String, ExceptionMapping)> {
+    let Some(array) = value.as_array() else {
+        return Vec::new();
+    };
+    array
+        .iter()
+        .map(|(class, config)| {
+            let get = |key: &str| {
+                config
+                    .as_array()
+                    .and_then(|c| c.get(&Key::from(key)))
+                    .filter(|v| !v.is_null())
+                    .cloned()
+            };
+            let mapping = ExceptionMapping {
+                log_level: get("log_level").and_then(|l| {
+                    attribute::log_level(&String::from_utf8_lossy(string(&l).as_bytes()))
+                }),
+                status_code: get("status_code").map(|c| php_value::ops::to_int(&c)),
+                log_channel: get("log_channel")
+                    .map(|c| String::from_utf8_lossy(string(&c).as_bytes()).into_owned()),
+            };
+            (
+                String::from_utf8_lossy(&class.bytes()).into_owned(),
+                mapping,
+            )
+        })
+        .collect()
+}
+
+fn loggers(value: &Value) -> Vec<(String, Arc<dyn LoggerInterface>)> {
+    let Some(array) = value.as_array() else {
+        return Vec::new();
+    };
+    array
+        .iter()
+        .filter_map(|(channel, logger)| {
+            logger_of(logger).map(|l| (String::from_utf8_lossy(&channel.bytes()).into_owned(), l))
+        })
+        .collect()
+}
+
+fn attributes_by_event(value: &Value) -> controller_attributes_listener::AttributesByEvent {
+    let Some(array) = value.as_array() else {
+        return Vec::new();
+    };
+    array
+        .iter()
+        .map(|(event, classes)| {
+            (
+                String::from_utf8_lossy(&event.bytes()).into_owned(),
+                string_keys(classes),
+            )
+        })
+        .collect()
+}
+
+/// Declares to `registry` the constructors of the `HttpKernel` services:
+/// `HttpKernel`, `ContainerControllerResolver`, `ArgumentResolver` with
+/// `ArgumentMetadataFactory` and the value resolvers, the kernel's event
+/// subscribers (`ResponseListener`, `LocaleListener`,
+/// `ValidateRequestListener`, `DisallowRobotsIndexingListener`,
+/// `ErrorListener`, `ControllerAttributesListener`), `ErrorController`,
+/// and `HtmlErrorRenderer` with its two factories.
+#[expect(clippy::too_many_lines, reason = "one registration per class")]
+pub fn register_classes(registry: &mut ClassRegistry) {
+    add(registry, HTTP_KERNEL, |arguments| {
+        let dispatcher_value = argument(arguments, 0, "dispatcher");
+        let dispatcher = dispatcher_of(&dispatcher_value).ok_or_else(|| {
+            type_error(
+                HTTP_KERNEL,
+                0,
+                "dispatcher",
+                "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                &dispatcher_value,
+            )
+        })?;
+        let resolver_value = argument(arguments, 1, "resolver");
+        let resolver = arc_of::<ControllerResolverObject>(&resolver_value).ok_or_else(|| {
+            type_error(
+                HTTP_KERNEL,
+                1,
+                "resolver",
+                "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolverInterface",
+                &resolver_value,
+            )
+        })?;
+        let stack = argument(arguments, 2, "requestStack");
+        let argument_resolver_value = argument(arguments, 3, "argumentResolver");
+        let argument_resolver: Arc<dyn ArgumentResolverInterface> = match argument_resolver_value
+            .as_object()
+            .and_then(|o| o.downcast_ref::<ArgumentResolverObject>())
+        {
+            Some(object) => Arc::clone(&object.0),
+            None if argument_resolver_value.is_null() => Arc::new(ArgumentResolver::default()),
+            None => {
+                return Err(type_error(
+                    HTTP_KERNEL,
+                    3,
+                    "argumentResolver",
+                    "?Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface",
+                    &argument_resolver_value,
+                ));
+            }
+        };
+        let kernel = HttpKernel::new(
+            dispatcher,
+            resolver,
+            Options {
+                request_stack: RequestStackObject::stack(&stack),
+                argument_resolver,
+                handle_all_throwables: argument(arguments, 4, "handleAllThrowables").is_truthy(),
+            },
+        );
+        Ok(HttpKernelObject::terminable(HTTP_KERNEL, kernel).into_value())
+    });
+    add(registry, CONTAINER_CONTROLLER_RESOLVER, |arguments| {
+        controller_resolver(CONTAINER_CONTROLLER_RESOLVER, arguments)
+    });
+    add(registry, ARGUMENT_METADATA_FACTORY, |_| {
+        Ok(Value::new_object(ArgumentMetadataFactoryObject(Arc::new(
+            ArgumentMetadataFactory,
+        ))))
+    });
+    add(registry, ARGUMENT_RESOLVER, argument_resolver);
+    add(registry, RequestAttributeValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(RequestAttributeValueResolver))
+    });
+    add(registry, RequestValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(RequestValueResolver))
+    });
+    add(registry, SessionValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(SessionValueResolver))
+    });
+    add(registry, DefaultValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(DefaultValueResolver))
+    });
+    add(registry, VariadicValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(VariadicValueResolver))
+    });
+    add(registry, BackedEnumValueResolver::CLASS, |_| {
+        Ok(ValueResolverObject::value(BackedEnumValueResolver::new(
+            program::current().enums,
+        )))
+    });
+    add(registry, DATE_TIME_VALUE_RESOLVER, |_| {
+        Ok(ValueResolverObject::value(UnportedDateTimeValueResolver))
+    });
+    add(registry, ServiceValueResolver::CLASS, |arguments| {
+        let container = argument(arguments, 0, "container");
+        let locator = arc_of::<ServiceLocator>(&container).ok_or_else(|| {
+            type_error(
+                ServiceValueResolver::CLASS,
+                0,
+                "container",
+                "Psr\\Container\\ContainerInterface",
+                &container,
+            )
+        })?;
+        Ok(ValueResolverObject::value(ServiceValueResolver::new(
+            locator,
+        )))
+    });
+
+    add(registry, response_listener::CLASS, |arguments| {
+        Ok(subscriber(ResponseListener::new(
+            string(&argument(arguments, 0, "charset")),
+            argument(arguments, 1, "addContentLanguageHeader").is_truthy(),
+        )))
+    });
+    add(registry, locale_listener::CLASS, |arguments| {
+        let router = argument(arguments, 2, "router");
+        let router: Option<Arc<dyn RequestContextAwareInterface>> = if router.is_null() {
+            None
+        } else {
+            Some(Arc::new(ContextAware(router)))
+        };
+        let enabled = argument(arguments, 4, "enabledLocales");
+        let enabled = enabled.as_array().cloned().unwrap_or_default();
+        Ok(subscriber(LocaleListener::new(
+            request_stack(&argument(arguments, 0, "requestStack")),
+            string(&argument(arguments, 1, "defaultLocale")),
+            router,
+            argument(arguments, 3, "useAcceptLanguageHeader").is_truthy(),
+            &enabled,
+        )))
+    });
+    add(registry, validate_request_listener::CLASS, |_| {
+        Ok(subscriber(ValidateRequestListener))
+    });
+    add(registry, disallow_robots_indexing_listener::CLASS, |_| {
+        Ok(subscriber(DisallowRobotsIndexingListener))
+    });
+    add(registry, error_listener::CLASS, |arguments| {
+        Ok(subscriber(ErrorListener::new(
+            argument(arguments, 0, "controller"),
+            logger(&argument(arguments, 1, "logger")),
+            argument(arguments, 2, "debug").is_truthy(),
+            exceptions_mapping(&argument(arguments, 3, "exceptionsMapping")),
+            loggers(&argument(arguments, 4, "loggers")),
+        )))
+    });
+    add(
+        registry,
+        controller_attributes_listener::CLASS,
+        |arguments| {
+            Ok(subscriber(ControllerAttributesListener::new(
+                attributes_by_event(&argument(arguments, 0, "attributesWithListenersByEvent")),
+            )))
+        },
+    );
+
+    add(registry, error_controller::CLASS, |arguments| {
+        let kernel_value = argument(arguments, 0, "kernel");
+        let kernel = HttpKernelObject::from_value(&kernel_value).ok_or_else(|| {
+            type_error(
+                error_controller::CLASS,
+                0,
+                "kernel",
+                "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+                &kernel_value,
+            )
+        })?;
+        let renderer_value = argument(arguments, 2, "errorRenderer");
+        let renderer = ErrorRendererObject::of(&renderer_value).ok_or_else(|| {
+            type_error(
+                error_controller::CLASS,
+                2,
+                "errorRenderer",
+                ERROR_RENDERER_INTERFACE,
+                &renderer_value,
+            )
+        })?;
+        Ok(Value::new_object(ErrorControllerObject(
+            ErrorController::new(
+                Arc::clone(kernel.http_kernel()),
+                argument(arguments, 1, "controller"),
+                renderer,
+            ),
+        )))
+    });
+    add(registry, FILE_LINK_FORMATTER, file_link_formatter);
+    add(registry, HTML_ERROR_RENDERER, html_error_renderer);
+    add_static(
+        registry,
+        HTML_ERROR_RENDERER,
+        "isDebug",
+        html_error_renderer_is_debug,
+    );
+    add_static(
+        registry,
+        HTML_ERROR_RENDERER,
+        "getAndCleanOutputBuffer",
+        html_error_renderer_output_buffer,
+    );
+}

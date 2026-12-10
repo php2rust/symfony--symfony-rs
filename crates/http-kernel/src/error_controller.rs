@@ -25,7 +25,7 @@ pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Controller\\ErrorContro
 pub struct ErrorController {
     kernel: Arc<dyn HttpKernelInterface>,
     controller: Value,
-    error_renderer: Arc<dyn ErrorRendererInterface>,
+    error_renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
 }
 
 impl std::fmt::Debug for ErrorController {
@@ -41,7 +41,7 @@ impl ErrorController {
     pub fn new(
         kernel: Arc<dyn HttpKernelInterface>,
         controller: Value,
-        error_renderer: Arc<dyn ErrorRendererInterface>,
+        error_renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
     ) -> Self {
         Self {
             kernel,
