@@ -299,7 +299,7 @@ fn testGetSize() -> TestResult {
         false,
     )?;
     let size = std::fs::metadata(format!("{}/test.gif", fixtures()))?.len();
-    assert_eq!(i64::try_from(size)?, file.get_size()?);
+    assert_eq!(Some(i64::try_from(size)?), file.get_size()?);
 
     let file = UploadedFile::new(
         fixture("test"),
@@ -309,7 +309,7 @@ fn testGetSize() -> TestResult {
         false,
     )?;
     let size = std::fs::metadata(format!("{}/test", fixtures()))?.len();
-    assert_eq!(i64::try_from(size)?, file.get_size()?);
+    assert_eq!(Some(i64::try_from(size)?), file.get_size()?);
     Ok(())
 }
 

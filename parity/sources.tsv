@@ -1557,6 +1557,7 @@ crates/http-kernel/src/http_kernel.rs	symfony/http-kernel	HttpKernel.php	4606585
 crates/http-kernel/src/http_kernel.rs	symfony/http-kernel	HttpKernelInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/http_kernel.rs	symfony/http-kernel	TerminableInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/http_kernel.rs	symfony/http-kernel	KernelEvents.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/http_kernel_browser.rs	symfony/http-kernel	HttpKernelBrowser.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/kernel.rs	symfony/http-kernel	Kernel.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/kernel.rs	symfony/http-kernel	KernelInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/kernel.rs	symfony/http-kernel	RebootableInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -1611,6 +1612,7 @@ crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Except
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/UnauthorizedHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/UnprocessableEntityHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/UnsupportedMediaTypeHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/http_kernel_browser_test.rs	symfony/http-kernel	Tests/HttpKernelBrowserTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_kernel_test.rs	symfony/http-kernel	Tests/HttpKernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/inline_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/InlineFragmentRendererTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/kernel_test.rs	symfony/http-kernel	Tests/KernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
