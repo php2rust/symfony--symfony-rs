@@ -6,10 +6,10 @@
 //!
 //! Upstream: none
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::sync::{Arc, Weak};
 
 use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
 use crate::request_context::RequestContext;
@@ -20,7 +20,7 @@ pub const CLASS: &str = "Symfony\\Component\\Routing\\RequestContext";
 /// A shared `RequestContext`.
 #[derive(Debug)]
 pub struct RequestContextObject {
-    context: Mutex<RequestContext>,
+    context: Handle<RequestContext>,
     this: Weak<Self>,
 }
 
@@ -38,10 +38,21 @@ fn int(arguments: &[Value], i: usize) -> i64 {
 impl RequestContextObject {
     /// The context as a shared object.
     pub fn new(context: RequestContext) -> Arc<Self> {
+        Self::from_handle(Handle::new(context))
+    }
+
+    /// The shared context as an object: changes through either are seen
+    /// by both.
+    pub fn from_handle(context: Handle<RequestContext>) -> Arc<Self> {
         Arc::new_cyclic(|this| Self {
-            context: Mutex::new(context),
+            context,
             this: this.clone(),
         })
+    }
+
+    /// The shared context.
+    pub fn handle(&self) -> Handle<RequestContext> {
+        self.context.clone()
     }
 
     /// The context as a PHP value.
@@ -58,9 +69,19 @@ impl RequestContextObject {
         any.downcast::<Self>().ok()
     }
 
-    /// The context, locked.
-    pub fn lock(&self) -> MutexGuard<'_, RequestContext> {
-        self.context.lock().unwrap_or_else(PoisonError::into_inner)
+    /// A copy of the context as it is now.
+    pub fn get(&self) -> RequestContext {
+        self.context.with(Clone::clone)
+    }
+
+    /// Runs `f` on the context.
+    pub fn with<R>(&self, f: impl FnOnce(&RequestContext) -> R) -> R {
+        self.context.with(f)
+    }
+
+    /// Runs `f` on the context, to change it.
+    pub fn with_mut<R>(&self, f: impl FnOnce(&mut RequestContext) -> R) -> R {
+        self.context.with_mut(f)
     }
 
     /// `$this`.
@@ -117,7 +138,20 @@ impl PhpObject for RequestContextObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let mut context = self.lock();
+        // `Ok(None)`: a setter, which returns `$this`.
+        let result = self
+            .context
+            .with_mut(|context| Self::call(context, name, arguments))?;
+        Some(result.map(|value| value.unwrap_or_else(|| self.this())))
+    }
+}
+
+impl RequestContextObject {
+    fn call(
+        context: &mut RequestContext,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Option<Value>, Thrown>> {
         let got = |s: &PhpString| Value::String(s.clone());
         let value = match name.to_ascii_lowercase().as_str() {
             "getbaseurl" => got(context.base_url()),
@@ -189,11 +223,10 @@ impl PhpObject for RequestContextObject {
                     }
                     _ => return None,
                 }
-                drop(context);
-                return Some(Ok(self.this()));
+                return Some(Ok(None));
             }
         };
-        Some(Ok(value))
+        Some(Ok(Some(value)))
     }
 }
 
@@ -201,6 +234,6 @@ impl UrlContextProvider for RequestContextObject {
     /// What `UrlHelper` reads of the context, as it is now (the
     /// `router.request_context` service the router changes).
     fn url_context(&self) -> UrlContext {
-        self.lock().url_context()
+        self.with(RequestContext::url_context)
     }
 }

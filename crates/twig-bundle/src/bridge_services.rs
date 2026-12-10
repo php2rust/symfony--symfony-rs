@@ -146,7 +146,7 @@ impl UrlGeneratorInterface for ServiceUrlGenerator {
             self.call("getContext", &[])
                 .ok()
                 .and_then(|context| RequestContextObject::of(&context))
-                .map_or_default(|context| context.lock().clone())
+                .map_or_default(|context| context.get())
         })
     }
 }

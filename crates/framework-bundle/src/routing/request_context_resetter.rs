@@ -25,7 +25,7 @@ pub struct RequestContextResetter {
 impl RequestContextResetter {
     /// `__invoke($context)`: keeps the context and a clone of it.
     pub fn invoke(&self, context: Arc<RequestContextObject>) {
-        let initial_context = context.lock().clone();
+        let initial_context = context.get();
         *self.state.lock().unwrap_or_else(PoisonError::into_inner) =
             Some((context, initial_context));
     }
@@ -43,17 +43,18 @@ impl RequestContextResetter {
                 0,
             ));
         };
-        context
-            .lock()
-            .set_base_url(initial_context.base_url())
-            .set_path_info(initial_context.path_info())
-            .set_method(initial_context.method())
-            .set_host(initial_context.host())
-            .set_scheme(initial_context.scheme())
-            .set_http_port(initial_context.http_port())
-            .set_https_port(initial_context.https_port())
-            .set_query_string(Some(initial_context.query_string()))
-            .set_parameters(initial_context.parameters().clone());
+        context.with_mut(|context| {
+            context
+                .set_base_url(initial_context.base_url())
+                .set_path_info(initial_context.path_info())
+                .set_method(initial_context.method())
+                .set_host(initial_context.host())
+                .set_scheme(initial_context.scheme())
+                .set_http_port(initial_context.http_port())
+                .set_https_port(initial_context.https_port())
+                .set_query_string(Some(initial_context.query_string()))
+                .set_parameters(initial_context.parameters().clone());
+        });
         Ok(())
     }
 }
