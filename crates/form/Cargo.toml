@@ -30,6 +30,8 @@ sha2 = { version = "0.11.2", default-features = false }
 symfony-property-access = { path = "../property-access" }
 
 [dev-dependencies]
+# DateTime and DateTimeImmutable data in the data mapper tests.
+php-date = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 # TranslatableMessage, for the labels of choice views.
 symfony-translation = { path = "../translation" }

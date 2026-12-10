@@ -14,6 +14,7 @@ mod choice_list;
 mod compound_form_test;
 mod extension;
 mod fixtures;
+mod form_builder_test;
 mod form_config_test;
 mod mocks;
 mod simple_form_test;
