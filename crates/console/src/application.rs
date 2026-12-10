@@ -1,12 +1,28 @@
 //! Port of Symfony\Component\Console\Application.php: the command
 //! registry (`addCommand()`, `get()`, `has()`, `find()`, `all()`,
-//! namespaces and alternatives), the default definition and helper set,
-//! `setDefaultCommand()`, the name and version, and `complete()`.
+//! namespaces and alternatives, a command loader), the default definition
+//! and helper set, `setDefaultCommand()`, the name and version,
+//! `complete()`, and running a command: `run()`, `doRun()`,
+//! `doRunCommand()` with the console events, `configureIO()` and
+//! `renderThrowable()`.
 //!
-//! Not ported yet (M7): `run()` / `doRun()`, `renderThrowable()`,
-//! `configureIO()`, command loaders, the event dispatcher, the container,
-//! signals and the argument resolver. The default commands are
-//! registered with their names and definitions; running one is refused
+//! `run()` cannot catch a Rust panic: "exceptions" are the `Err` of a
+//! `Result`, and an `\Error` is a `ConsoleError` whose class extends
+//! `\Error` (`ConsoleError::is_error()`). PHP's exception handler
+//! (`set_exception_handler()`) has no counterpart. `$_ENV`, `$_SERVER`
+//! and `putenv()` are `crate::env`'s. With auto exit on (the default),
+//! `run()` ends the process, as PHP's `exit()` does.
+//!
+//! `doRunCommand()` dispatches the events with the input moved into the
+//! event and an `EventOutput` for the output (`crate::event`).
+//!
+//! Not ported yet (M7): the container, signals and alarms (no
+//! `SignalRegistry`), the argument resolver, `LazyCommand`, and
+//! `InputAwareInterface` helpers (none is ported). An anonymous class in
+//! an exception message is not rewritten (Rust has none). The trace that
+//! `renderThrowable()` prints at verbose level holds only the place the
+//! exception was thrown. The default commands are registered with their
+//! names and definitions; running one is refused
 //! (`command::default_commands`).
 //!
 //! A command keeps a shared handle (`ApplicationHandle`) to the parts of
@@ -25,24 +41,40 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::Value;
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use crate::command::command::{Code, Command};
-use crate::command::default_commands;
+use crate::command::default_commands::{self, HelpCommand};
+use crate::command_loader::command_loader_interface::CommandLoaderInterface;
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
 };
 use crate::completion::suggestion::{CompletionSuggestions, Suggestion};
+use crate::event::console_command_event::{self, ConsoleCommandEvent};
+use crate::event::console_error_event::ConsoleErrorEvent;
+use crate::event::console_event::ConsoleEvent;
+use crate::event::console_terminate_event::ConsoleTerminateEvent;
+use crate::event::event_output::EventOutput;
 use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
 use crate::helper::formatter_helper::FormatterHelper;
 use crate::helper::helper::Helper;
 use crate::helper::helper_set::HelperSet;
 use crate::helper::question_helper::QuestionHelper;
 use crate::input::SuggestedValues;
+use crate::input::input::Input;
 use crate::input::input_argument::{self, InputArgument};
 use crate::input::input_definition::{InputDefinition, Item};
 use crate::input::input_option::{self, InputOption, Shortcut};
-use crate::php::{levenshtein, sort_strings, strnatcasecmp};
+use crate::output::console_output::ConsoleOutput;
+use crate::output::output::{
+    OutputInterface, VERBOSITY_DEBUG, VERBOSITY_QUIET, VERBOSITY_SILENT, VERBOSITY_VERBOSE,
+    VERBOSITY_VERY_VERBOSE,
+};
+use crate::php::{levenshtein, sort_strings, sprintf_s, strnatcasecmp};
+use crate::style::symfony_style::SymfonyStyle;
 use crate::terminal::Terminal;
+use crate::{console_events, env};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -150,10 +182,26 @@ impl PartialEq for ApplicationHandle {
     }
 }
 
+/// `doRun()` as `run()` calls it: the application's own, or a
+/// subclass's.
+pub type DoRun<'a> =
+    dyn FnOnce(&mut Application, &mut Input, &mut dyn OutputInterface) -> Result<i64> + 'a;
+
 /// `Application`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's flags, as its properties"
+)]
 pub struct Application {
     handle: ApplicationHandle,
     commands: Vec<(String, SharedCommand)>,
+    want_helps: bool,
+    running_command: Option<SharedCommand>,
+    command_loader: Option<Arc<dyn CommandLoaderInterface>>,
+    catch_exceptions: bool,
+    catch_errors: bool,
+    auto_exit: bool,
+    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     initialized: bool,
     terminal: Terminal,
 }
@@ -177,9 +225,570 @@ impl Application {
                 single_command: false,
             }))),
             commands: Vec::new(),
+            want_helps: false,
+            running_command: None,
+            command_loader: None,
+            catch_exceptions: true,
+            catch_errors: false,
+            auto_exit: true,
+            dispatcher: None,
             initialized: false,
             terminal: Terminal,
         }
+    }
+
+    /// `setDispatcher($dispatcher)`.
+    pub fn set_dispatcher(&mut self, dispatcher: Arc<dyn EventDispatcherInterface>) {
+        self.dispatcher = Some(dispatcher);
+    }
+
+    /// `getDispatcher()`.
+    pub fn get_dispatcher(&self) -> Option<&Arc<dyn EventDispatcherInterface>> {
+        self.dispatcher.as_ref()
+    }
+
+    /// `setCommandLoader($commandLoader)`.
+    pub fn set_command_loader(&mut self, command_loader: Arc<dyn CommandLoaderInterface>) {
+        self.command_loader = Some(command_loader);
+    }
+
+    /// `run()` with no input and output: an `ArgvInput` over
+    /// `$_SERVER['argv']` and a `ConsoleOutput`.
+    pub fn run_default(&mut self) -> Result<i64> {
+        let mut input = Input::argv_from_server(None)?;
+        let mut output = ConsoleOutput::default();
+        self.run(&mut input, &mut output)
+    }
+
+    /// `run($input, $output)`: runs the current application.
+    ///
+    /// Returns 0 if everything went fine, or an error code. An exception
+    /// comes back as the `Err` when it is not caught.
+    pub fn run(&mut self, input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        self.run_using(input, output, Box::new(Self::do_run))
+    }
+
+    /// `run()`, calling `do_run` for `$this->doRun()`: a subclass's
+    /// `doRun()` override.
+    pub fn run_using(
+        &mut self,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+        do_run: Box<DoRun<'_>>,
+    ) -> Result<i64> {
+        env::putenv("LINES", Some(&self.terminal.get_height().to_string()));
+        env::putenv("COLUMNS", Some(&self.terminal.get_width().to_string()));
+
+        let prev_shell_verbosity = (
+            env::env("SHELL_VERBOSITY"),
+            env::server("SHELL_VERBOSITY"),
+            env::getenv("SHELL_VERBOSITY"),
+        );
+
+        self.configure_io(input, output);
+        let result = do_run(self, input, output);
+        let exit_code = match result {
+            Ok(exit_code) => Ok(exit_code),
+            Err(e) => {
+                if !e.is_error() && !self.catch_exceptions || e.is_error() && !self.catch_errors {
+                    Err(e)
+                } else {
+                    let rendered = match output.get_error_output() {
+                        Some(error_output) => self.render_throwable(&e, error_output),
+                        None => self.render_throwable(&e, output),
+                    };
+                    rendered.map(|()| match e.code() {
+                        code if code <= 0 => 1,
+                        code => code,
+                    })
+                }
+            }
+        };
+
+        // SHELL_VERBOSITY is set by Application::configureIO so we need to unset/reset it
+        // to its previous value to avoid one command verbosity to spread to other commands
+        env::set_env("SHELL_VERBOSITY", prev_shell_verbosity.0.as_deref());
+        env::set_server("SHELL_VERBOSITY", prev_shell_verbosity.1.as_deref());
+        env::putenv("SHELL_VERBOSITY", prev_shell_verbosity.2.as_deref());
+
+        let exit_code = exit_code?;
+        if self.auto_exit {
+            let code = i32::try_from(exit_code.min(255)).unwrap_or(255);
+            std::process::exit(code);
+        }
+
+        Ok(exit_code)
+    }
+
+    /// `doRun($input, $output)`: runs the current application.
+    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    pub fn do_run(&mut self, input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        if input.has_parameter_option(&["--version", "-V"], true) {
+            output.writeln(&self.get_long_version())?;
+
+            return Ok(0);
+        }
+
+        // Makes ArgvInput::getFirstArgument() able to distinguish an option from an argument.
+        match input.bind(self.get_definition()?) {
+            // Errors must be ignored, full binding/validation happens later when the command is known.
+            Err(e) if !e.is_console_exception() => return Err(e),
+            _ => {}
+        }
+
+        let mut name = self.get_command_name(input)?;
+        let mut help_input;
+        let mut input = input;
+        if input.has_parameter_option(&["--help", "-h"], true) {
+            if is_falsy(name.as_deref()) {
+                name = Some("help".to_owned());
+                let mut parameters = php_value::PhpArray::new();
+                parameters.insert("command_name", self.default_command().into());
+                help_input = Input::array(parameters, None)?;
+                input = &mut help_input;
+            } else {
+                self.want_helps = true;
+            }
+        }
+
+        let name = match name {
+            Some(name) if !is_falsy(Some(&name)) => name,
+            _ => {
+                let name = self.default_command();
+                self.with_definition(|definition| {
+                    let description = definition
+                        .get_argument("command")?
+                        .get_description()
+                        .to_owned();
+                    let command = InputArgument::new(
+                        "command",
+                        Some(input_argument::OPTIONAL),
+                        &description,
+                        name.as_str().into(),
+                        SuggestedValues::None,
+                    )?;
+                    let mut arguments = definition.get_arguments().to_vec();
+                    match arguments.iter_mut().find(|a| a.get_name() == "command") {
+                        Some(slot) => *slot = command,
+                        None => arguments.push(command),
+                    }
+                    definition.set_arguments(arguments)
+                })?;
+                name
+            }
+        };
+
+        self.running_command = None;
+        // the command name MUST be the first element of the input
+        let command = match self.find(&name) {
+            Ok(command) => command,
+            Err(e) => match e.alternatives() {
+                Some([alternative])
+                    if matches!(e, ConsoleError::CommandNotFound(..)) && input.is_interactive() =>
+                {
+                    let alternative = alternative.clone();
+                    output.writeln("")?;
+                    let formatted_block = FormatterHelper.format_block(
+                        &[&format!("Command \"{name}\" is not defined.")],
+                        "error",
+                        true,
+                    );
+                    output.writeln(&formatted_block)?;
+                    let confirmed = SymfonyStyle::new(input, output)?.confirm(
+                        &format!("Do you want to run \"{alternative}\" instead? "),
+                        false,
+                    )?;
+                    if !confirmed {
+                        if self.dispatcher.is_some() {
+                            let (event, _) = self.dispatch_error(e, None, input, output)?;
+                            return Ok(event);
+                        }
+
+                        return Ok(1);
+                    }
+
+                    self.find(&alternative)?
+                }
+                _ => {
+                    let mut e = e;
+                    let mut exit_code = None;
+                    if self.dispatcher.is_some() {
+                        let (code, error) = self.dispatch_error(e, None, input, output)?;
+                        if code == 0 {
+                            return Ok(0);
+                        }
+                        exit_code = Some(code);
+                        e = error;
+                    }
+
+                    if matches!(
+                        e,
+                        ConsoleError::CommandNotFound(..) | ConsoleError::NamespaceNotFound(..)
+                    ) {
+                        match self.find_namespace(&name) {
+                            Ok(namespace) if !namespace.is_empty() && namespace != "0" => {
+                                self.describe_namespace(&namespace, output)?;
+                                return Ok(exit_code.unwrap_or(1));
+                            }
+                            Ok(_) | Err(ConsoleError::NamespaceNotFound(..)) => {}
+                            Err(other) => return Err(other),
+                        }
+                    }
+
+                    return Err(e);
+                }
+            },
+        };
+
+        self.running_command = Some(command.clone());
+        let exit_code = self.do_run_command(&command, input, output)?;
+        self.running_command = None;
+
+        Ok(exit_code)
+    }
+
+    /// The list of a namespace's commands that `doRun()` writes when the
+    /// name given is a namespace (`DescriptorHelper`, not ported yet).
+    #[expect(clippy::unused_self, reason = "the descriptor reads the application")]
+    fn describe_namespace(&self, namespace: &str, _: &mut dyn OutputInterface) -> Result<()> {
+        Err(ConsoleError::Logic(format!(
+            "The commands of the \"{namespace}\" namespace cannot be described: DescriptorHelper is not available in this port of symfony/console yet."
+        )))
+    }
+
+    /// Dispatches `ConsoleEvents::ERROR`: the exit code and the error
+    /// the listeners left.
+    fn dispatch_error(
+        &self,
+        error: ConsoleError,
+        command: Option<SharedCommand>,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<(i64, ConsoleError)> {
+        let Some(dispatcher) = self.dispatcher.clone() else {
+            return Ok((1, error));
+        };
+        let base = ConsoleEvent::new(command, input.take(), EventOutput::of(output));
+        let mut event = ConsoleErrorEvent::new(base, error);
+        let listeners = dispatcher.dispatch(&mut event, Some(console_events::ERROR));
+        let exit_code = event.get_exit_code();
+        let (base, error) = event.into_parts();
+        let (event_input, event_output) = base.into_parts();
+        *input = event_input;
+        event_output.replay(output)?;
+        listeners.map_err(ConsoleError::from_throwable)?;
+        Ok((exit_code, error))
+    }
+
+    /// `reset()`: the container's `services_resetter` (no container yet).
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn reset(&mut self) {}
+
+    /// `areExceptionsCaught()`.
+    pub fn are_exceptions_caught(&self) -> bool {
+        self.catch_exceptions
+    }
+
+    /// `setCatchExceptions($boolean)`.
+    pub fn set_catch_exceptions(&mut self, boolean: bool) {
+        self.catch_exceptions = boolean;
+    }
+
+    /// `setCatchErrors($catchErrors)`.
+    pub fn set_catch_errors(&mut self, catch_errors: bool) {
+        self.catch_errors = catch_errors;
+    }
+
+    /// `isAutoExitEnabled()`.
+    pub fn is_auto_exit_enabled(&self) -> bool {
+        self.auto_exit
+    }
+
+    /// `setAutoExit($boolean)`.
+    pub fn set_auto_exit(&mut self, boolean: bool) {
+        self.auto_exit = boolean;
+    }
+
+    /// `renderThrowable($e, $output)`.
+    pub fn render_throwable(
+        &self,
+        e: &ConsoleError,
+        output: &mut dyn OutputInterface,
+    ) -> Result<()> {
+        output.write_messages(&[""], true, VERBOSITY_QUIET)?;
+
+        self.do_render_throwable(e, output)?;
+
+        if let Some(command) = &self.running_command {
+            let synopsis = command.lock().get_synopsis(false);
+            let synopsis = sprintf_s(&synopsis, &[&self.get_name()])?;
+            output.write_messages(
+                &[&format!(
+                    "<info>{}</info>",
+                    OutputFormatter::escape(&synopsis)
+                )],
+                true,
+                VERBOSITY_QUIET,
+            )?;
+            output.write_messages(&[""], true, VERBOSITY_QUIET)?;
+        }
+        Ok(())
+    }
+
+    /// `doRenderThrowable($e, $output)`.
+    pub fn do_render_throwable(
+        &self,
+        e: &ConsoleError,
+        output: &mut dyn OutputInterface,
+    ) -> Result<()> {
+        let mut current = Some(e.clone());
+        while let Some(e) = current {
+            let message = e
+                .message()
+                .trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B']);
+            let verbose = VERBOSITY_VERBOSE <= output.get_verbosity();
+            let title = if message.is_empty() || verbose {
+                let code = e.code();
+                let code = if code == 0 {
+                    String::new()
+                } else {
+                    format!(" ({code})")
+                };
+                format!("  [{}{code}]  ", e.class())
+            } else {
+                String::new()
+            };
+            let mut len = Helper::width(&title);
+
+            let width = match self.terminal.get_width() {
+                0 => i64::MAX,
+                width => width - 1,
+            };
+            let mut lines: Vec<(String, usize)> = Vec::new();
+            if !message.is_empty() {
+                for line in split_lines(message) {
+                    for line in split_string_by_width(line, width - 4) {
+                        // pre-format lines to get the right string length
+                        let line_length = Helper::width(&line) + 4;
+                        len = len.max(line_length);
+                        lines.push((line, line_length));
+                    }
+                }
+            }
+
+            let mut messages: Vec<String> = Vec::new();
+            let file = e.file();
+            let line = e.line();
+            if !e.is_console_exception() || verbose {
+                let file = file
+                    .as_deref()
+                    .map(|f| f.rsplit('/').next().unwrap_or(f))
+                    .filter(|f| !f.is_empty())
+                    .unwrap_or("n/a");
+                let line = line
+                    .filter(|l| *l != 0)
+                    .map_or_else(|| "n/a".to_owned(), |l| l.to_string());
+                messages.push(format!(
+                    "<comment>{}</comment>",
+                    OutputFormatter::escape(&format!("In {file} line {line}:"))
+                ));
+            }
+            let empty_line = format!("<error>{}</error>", " ".repeat(len));
+            messages.push(empty_line.clone());
+            if message.is_empty() || verbose {
+                messages.push(format!(
+                    "<error>{title}{}</error>",
+                    " ".repeat(len.saturating_sub(Helper::width(&title)))
+                ));
+            }
+            for (text, line_length) in &lines {
+                messages.push(format!(
+                    "<error>  {}  {}</error>",
+                    OutputFormatter::escape(text),
+                    " ".repeat(len - line_length)
+                ));
+            }
+            messages.push(empty_line);
+            messages.push(String::new());
+
+            let messages: Vec<&str> = messages.iter().map(String::as_str).collect();
+            output.write_messages(&messages, true, VERBOSITY_QUIET)?;
+
+            if VERBOSITY_VERBOSE <= output.get_verbosity() {
+                output.write_messages(
+                    &["<comment>Exception trace:</comment>"],
+                    true,
+                    VERBOSITY_QUIET,
+                )?;
+
+                // the place the exception was thrown; Rust keeps no trace
+                let file = file.unwrap_or_else(|| "n/a".to_owned());
+                let line = line
+                    .filter(|l| *l != 0)
+                    .map_or_else(|| "n/a".to_owned(), |l| l.to_string());
+                output.write_messages(
+                    &[&format!("  at <info>{file}:{line}</info>")],
+                    true,
+                    VERBOSITY_QUIET,
+                )?;
+
+                output.write_messages(&[""], true, VERBOSITY_QUIET)?;
+            }
+            current = e.previous();
+        }
+        Ok(())
+    }
+
+    /// `configureIO($input, $output)`: configures the input and output
+    /// instances based on the user arguments and options.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn configure_io(&self, input: &mut Input, output: &mut dyn OutputInterface) {
+        if input.has_parameter_option(&["--ansi"], true) {
+            output.set_decorated(true);
+        } else if input.has_parameter_option(&["--no-ansi"], true) {
+            output.set_decorated(false);
+        }
+
+        let verbose_value = input.get_parameter_option(&["--verbose"], Value::Bool(false), true);
+        let verbose_is = |level: i64| matches!(verbose_value, Value::Int(v) if v == level);
+        let mut shell_verbosity = if input.has_parameter_option(&["--silent"], true) {
+            -2
+        } else if input.has_parameter_option(&["--quiet", "-q"], true) {
+            -1
+        } else if input.has_parameter_option(&["-vvv"], true)
+            || input.has_parameter_option(&["--verbose=3"], true)
+            || verbose_is(3)
+        {
+            3
+        } else if input.has_parameter_option(&["-vv"], true)
+            || input.has_parameter_option(&["--verbose=2"], true)
+            || verbose_is(2)
+        {
+            2
+        } else if input.has_parameter_option(&["-v"], true)
+            || input.has_parameter_option(&["--verbose=1"], true)
+            || input.has_parameter_option(&["--verbose"], true)
+            || verbose_value.is_truthy()
+        {
+            1
+        } else {
+            let value = env::env("SHELL_VERBOSITY")
+                .or_else(|| env::server("SHELL_VERBOSITY"))
+                .or_else(|| env::getenv("SHELL_VERBOSITY"))
+                .unwrap_or_default();
+            php_value::ops::to_int(&Value::from(value.as_str()))
+        };
+
+        let verbosity = match shell_verbosity {
+            -2 => VERBOSITY_SILENT,
+            -1 => VERBOSITY_QUIET,
+            1 => VERBOSITY_VERBOSE,
+            2 => VERBOSITY_VERY_VERBOSE,
+            3 => VERBOSITY_DEBUG,
+            _ => {
+                shell_verbosity = 0;
+                output.get_verbosity()
+            }
+        };
+        output.set_verbosity(verbosity);
+
+        if 0 > shell_verbosity || input.has_parameter_option(&["--no-interaction", "-n"], true) {
+            input.set_interactive(false);
+        }
+
+        let shell_verbosity = shell_verbosity.to_string();
+        env::putenv("SHELL_VERBOSITY", Some(&shell_verbosity));
+        env::set_env("SHELL_VERBOSITY", Some(&shell_verbosity));
+        env::set_server("SHELL_VERBOSITY", Some(&shell_verbosity));
+    }
+
+    /// `doRunCommand($command, $input, $output)`: runs the current
+    /// command, with the events when a dispatcher is set.
+    pub fn do_run_command(
+        &mut self,
+        command: &SharedCommand,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        let Some(dispatcher) = self.dispatcher.clone() else {
+            return command.lock().run(input, output);
+        };
+
+        // bind before the console.command event, so the listeners have access to input options/arguments
+        let bound = {
+            let mut command = command.lock();
+            command
+                .merge_application_definition(true)
+                .and_then(|()| input.bind(command.get_definition().clone()))
+        };
+        match bound {
+            // ignore invalid options/arguments for now, to allow the event listeners to customize the InputDefinition
+            Err(e) if !e.is_console_exception() => return Err(e),
+            _ => {}
+        }
+
+        let base = ConsoleEvent::new(Some(command.clone()), input.take(), EventOutput::of(output));
+        let mut event = ConsoleCommandEvent::new(base);
+        let listeners = dispatcher.dispatch(&mut event, Some(console_events::COMMAND));
+        let should_run = event.command_should_run();
+        let (event_input, event_output) = event.into_inner().into_parts();
+        *input = event_input;
+        let written = event_output.replay(output);
+
+        let result = listeners
+            .map_err(ConsoleError::from_throwable)
+            .and(written)
+            .and_then(|()| {
+                if should_run {
+                    command.lock().run(input, output)
+                } else {
+                    Ok(console_command_event::RETURN_CODE_DISABLED)
+                }
+            });
+        let (exit_code, error) = match result {
+            Ok(exit_code) => (exit_code, None),
+            Err(e) => {
+                let (exit_code, e) =
+                    self.dispatch_error(e, Some(command.clone()), input, output)?;
+                (exit_code, (exit_code != 0).then_some(e))
+            }
+        };
+
+        let base = ConsoleEvent::new(Some(command.clone()), input.take(), EventOutput::of(output));
+        let mut event = ConsoleTerminateEvent::new(base, exit_code, None);
+        let terminate_listeners = dispatcher.dispatch(&mut event, Some(console_events::TERMINATE));
+        let exit_code = event.get_exit_code();
+        let (event_input, event_output) = event.into_inner().into_parts();
+        *input = event_input;
+        event_output.replay(output)?;
+        terminate_listeners.map_err(ConsoleError::from_throwable)?;
+
+        if let Some(e) = error {
+            return Err(e);
+        }
+
+        Ok(exit_code)
+    }
+
+    /// `getCommandName($input)`: the name of the command based on input.
+    pub fn get_command_name(&self, input: &Input) -> Result<Option<String>> {
+        if self.is_single_command() {
+            return Ok(Some(self.default_command()));
+        }
+        input
+            .get_first_argument()?
+            .map(|v| {
+                php_value::ops::to_string(&v)
+                    .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned())
+            })
+            .transpose()
+            .map_err(ConsoleError::Thrown)
     }
 
     /// What a command's `getApplication()` returns.
@@ -371,19 +980,48 @@ impl Application {
     /// `get($name)`.
     pub fn get(&mut self, name: &str) -> Result<SharedCommand> {
         self.init()?;
-        match self.lookup(name) {
-            Some(command) => Ok(command.clone()),
-            None => Err(ConsoleError::CommandNotFound(
+
+        if !self.has(name)? {
+            return Err(ConsoleError::CommandNotFound(
                 format!("The command \"{name}\" does not exist."),
                 Vec::new(),
-            )),
+            ));
         }
+
+        // When the command has a different name than the one used at the command loader level
+        let Some(command) = self.lookup(name).cloned() else {
+            return Err(ConsoleError::CommandNotFound(
+                format!(
+                    "The \"{name}\" command cannot be found because it is registered under multiple names. Make sure you don't set a different name via constructor or \"setName()\"."
+                ),
+                Vec::new(),
+            ));
+        };
+
+        if self.want_helps {
+            self.want_helps = false;
+
+            let help_command = self.get("help")?;
+            if let Some(help) = help_command.lock().handler_mut::<HelpCommand>() {
+                help.set_command(command);
+            }
+
+            return Ok(help_command);
+        }
+
+        Ok(command)
     }
 
     /// `has($name)`.
     pub fn has(&mut self, name: &str) -> Result<bool> {
         self.init()?;
-        Ok(self.lookup(name).is_some())
+        if self.lookup(name).is_some() {
+            return Ok(true);
+        }
+        let Some(loader) = self.command_loader.clone() else {
+            return Ok(false);
+        };
+        Ok(loader.has(name)? && self.add_command(loader.get(name)?)?.is_some())
     }
 
     /// `getNamespaces()`.
@@ -465,17 +1103,21 @@ impl Application {
         for command in registered {
             let aliases = command.lock().get_aliases().to_vec();
             for alias in aliases {
-                if self.lookup(&alias).is_none() {
+                if !self.has(&alias)? {
                     self.set(alias, command.clone());
                 }
             }
         }
 
-        if let Some(command) = self.lookup(name) {
-            return Ok(command.clone());
+        if self.has(name)? {
+            return self.get(name);
         }
 
-        let all_commands: Vec<String> = self.commands.iter().map(|(n, _)| n.clone()).collect();
+        let mut all_commands: Vec<String> = match &self.command_loader {
+            Some(loader) => loader.get_names()?,
+            None => Vec::new(),
+        };
+        all_commands.extend(self.commands.iter().map(|(n, _)| n.clone()));
         let mut commands: Vec<String> = all_commands
             .iter()
             .filter(|c| abbreviation_matches(name, c, false, false))
@@ -506,8 +1148,17 @@ impl Application {
 
             let mut alternatives = find_alternatives(name, &all_commands);
             if !alternatives.is_empty() {
+                let want_helps = self.want_helps;
+                self.want_helps = false;
+
                 // remove hidden commands
-                alternatives.retain(|n| self.lookup(n).is_some_and(|c| !c.lock().is_hidden()));
+                let mut visible = Vec::with_capacity(alternatives.len());
+                for alternative in alternatives {
+                    if !self.get(&alternative)?.lock().is_hidden() {
+                        visible.push(alternative);
+                    }
+                }
+                alternatives = visible;
                 if !alternatives.is_empty() {
                     let _ = write!(
                         message,
@@ -520,15 +1171,38 @@ impl Application {
                         alternatives.join("\n    ")
                     );
                 }
+                self.want_helps = want_helps;
             }
 
             return Err(ConsoleError::CommandNotFound(message, alternatives));
         }
 
-        let command_name = |app: &Self, name_or_alias: &str| {
-            app.lookup(name_or_alias)
-                .and_then(|c| c.lock().get_name().map(str::to_owned))
+        // $commandList: the registered commands, and those the loader
+        // gives when they are first needed
+        let mut command_list: Vec<(String, SharedCommand)> = self.commands.clone();
+        let loader = self.command_loader.clone();
+        let mut entry = |name_or_alias: &str| -> Result<SharedCommand> {
+            if let Some((_, command)) = command_list.iter().find(|(n, _)| n == name_or_alias) {
+                return Ok(command.clone());
+            }
+            let command = match &loader {
+                Some(loader) => loader.get(name_or_alias)?,
+                None => {
+                    return Err(ConsoleError::CommandNotFound(
+                        format!("The command \"{name_or_alias}\" does not exist."),
+                        Vec::new(),
+                    ));
+                }
+            };
+            command_list.push((name_or_alias.to_owned(), command.clone()));
+            Ok(command)
+        };
+        let mut command_name = |name_or_alias: &str| -> Result<String> {
+            Ok(entry(name_or_alias)?
+                .lock()
+                .get_name()
                 .unwrap_or_default()
+                .to_owned())
         };
 
         // filter out aliases for commands which are already on the list
@@ -536,7 +1210,7 @@ impl Application {
             let snapshot = commands.clone();
             let mut kept: Vec<String> = Vec::new();
             for name_or_alias in &snapshot {
-                let name = command_name(self, name_or_alias);
+                let name = command_name(name_or_alias)?;
                 let keep = name == *name_or_alias || !snapshot.contains(&name);
                 if keep && !kept.contains(name_or_alias) {
                     kept.push(name_or_alias.clone());
@@ -549,7 +1223,7 @@ impl Application {
         if commands.len() > 1 {
             let mut unique: Vec<String> = Vec::new();
             for name_or_alias in &commands {
-                let name = command_name(self, name_or_alias);
+                let name = command_name(name_or_alias)?;
                 if !unique.contains(&name) {
                     unique.push(name);
                 }
@@ -566,9 +1240,7 @@ impl Application {
             let mut abbrevs: Vec<String> = Vec::new();
             let mut visible: Vec<String> = Vec::new();
             for cmd in &commands {
-                let Some(command) = self.lookup(cmd) else {
-                    continue;
-                };
+                let command = entry(cmd)?;
                 let command = command.lock();
                 if command.is_hidden() {
                     continue;
@@ -612,16 +1284,46 @@ impl Application {
     /// `all($namespace)`: names (and aliases) with their commands.
     pub fn all(&mut self, namespace: Option<&str>) -> Result<Vec<(String, SharedCommand)>> {
         self.init()?;
-        let Some(namespace) = namespace else {
-            return Ok(self.commands.clone());
+        let loader_names = match &self.command_loader {
+            Some(loader) => Some(loader.get_names()?),
+            None => None,
         };
+
+        let Some(namespace) = namespace else {
+            let Some(loader_names) = loader_names else {
+                return Ok(self.commands.clone());
+            };
+
+            let mut commands = self.commands.clone();
+            for name in loader_names {
+                if !commands.iter().any(|(n, _)| *n == name) && self.has(&name)? {
+                    let command = self.get(&name)?;
+                    commands.push((name, command));
+                }
+            }
+
+            return Ok(commands);
+        };
+
         let limit = namespace.matches(':').count() + 1;
-        Ok(self
+        let mut commands: Vec<(String, SharedCommand)> = self
             .commands
             .iter()
             .filter(|(name, _)| extract_namespace(name, Some(limit)) == namespace)
             .cloned()
-            .collect())
+            .collect();
+
+        for name in loader_names.unwrap_or_default() {
+            if !commands.iter().any(|(n, _)| *n == name)
+                && extract_namespace(&name, Some(limit)) == namespace
+                && self.has(&name)?
+            {
+                let command = self.get(&name)?;
+                commands.push((name, command));
+            }
+        }
+
+        Ok(commands)
     }
 
     /// `getAbbreviations($names)`.
@@ -762,6 +1464,54 @@ fn default_helper_set() -> Arc<HelperSet> {
         (None, Arc::new(FormatterHelper)),
         (None, Arc::new(QuestionHelper::new())),
     ]))
+}
+
+/// `!$name`: null, "" and "0" are false.
+fn is_falsy(name: Option<&str>) -> bool {
+    matches!(name, None | Some("" | "0"))
+}
+
+/// `preg_split('/\r?\n/', $message)`.
+fn split_lines(message: &str) -> Vec<&str> {
+    message
+        .split('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect()
+}
+
+/// `splitStringByWidth($string, $width)`: the lines of at most `$width`
+/// columns, each but the last padded to `$width` bytes (`str_pad()`). A
+/// Rust string is always valid UTF-8, so the `str_split()` branch for
+/// other encodings is never taken.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+)]
+fn split_string_by_width(string: &str, width: i64) -> Vec<String> {
+    let width = width.max(0) as usize;
+    // str_split is not suitable for multi-byte characters, we should use preg_split to get char array properly.
+    // additionally, array_slice() is not enough as some character has doubled width.
+    // we need a function to split string not by character count but by string width
+    let pad = |line: &str| format!("{line}{}", " ".repeat(width.saturating_sub(line.len())));
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for char in string.chars() {
+        // test if $char could be appended to current line
+        let mut candidate = line.clone();
+        candidate.push(char);
+        if Helper::width(&candidate) <= width {
+            line = candidate;
+            continue;
+        }
+        // if not, push current line to array and make new line
+        lines.push(pad(&line));
+        line = char.to_string();
+    }
+
+    let last = if lines.is_empty() { line } else { pad(&line) };
+    lines.push(last);
+    lines
 }
 
 /// `getAbbreviationSuggestions($abbrevs)`.
