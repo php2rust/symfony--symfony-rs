@@ -32,7 +32,7 @@ impl UrlContextProvider for ContextAware {
         };
         context.map_or_else(
             || RequestContext::default().url_context(),
-            |context| context.lock().url_context(),
+            |context| context.with(symfony_routing::request_context::RequestContext::url_context),
         )
     }
 }

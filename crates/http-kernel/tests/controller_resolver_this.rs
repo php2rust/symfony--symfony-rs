@@ -116,3 +116,21 @@ fn a_static_method_has_no_this() {
     let value = run(&resolver(), Value::string(format!("{CLASS}::make")));
     assert_eq!(Value::string("unbound"), value);
 }
+
+#[test]
+fn a_callable_gives_its_controller() {
+    let resolver = resolver();
+    let callable = Value::Array(PhpArray::list([counter(4), Value::string("show")]));
+    let controller = resolver.classes().controller(&callable).unwrap();
+    assert_eq!(1, controller.parameters().len());
+    match controller.call(&[Value::Int(1)]).unwrap() {
+        ControllerResult::Value(value) => assert_eq!(Value::Int(4), value),
+        ControllerResult::Response(_) => panic!("a response"),
+    }
+    assert!(
+        resolver
+            .classes()
+            .controller(&Value::string("nope"))
+            .is_none()
+    );
+}

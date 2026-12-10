@@ -28,9 +28,15 @@ const INTERFACES: [&str; 8] = [
     "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
 ];
 
-/// A [`Router`] as a PHP object.
+/// A [`Router`] as a PHP object, with its context: the
+/// `RequestContext` object it shares with the container's
+/// `router.request_context` service (PHP passes it by handle). The
+/// router reads the shared context each time it is locked.
 #[derive(Debug)]
-pub struct RouterObject(Mutex<Router>);
+pub struct RouterObject {
+    router: Mutex<Router>,
+    context: Mutex<Arc<RequestContextObject>>,
+}
 
 fn thrown(error: &RouterError) -> Thrown {
     Thrown::new(
@@ -50,7 +56,21 @@ fn string(arguments: &[Value], i: usize) -> Vec<u8> {
 impl RouterObject {
     /// The router as a PHP value.
     pub fn value(router: Router) -> Value {
-        Value::new_object(Self(Mutex::new(router)))
+        let context = RequestContextObject::new(router.base().context().clone());
+        Self::with_context(router, context)
+    }
+
+    /// The router as a PHP value, sharing `context`.
+    pub fn with_context(router: Router, context: Arc<RequestContextObject>) -> Value {
+        Value::new_object(Self {
+            router: Mutex::new(router),
+            context: Mutex::new(context),
+        })
+    }
+
+    /// `getContext()`: the shared context object.
+    pub fn context(&self) -> Arc<RequestContextObject> {
+        Arc::clone(&self.context.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
     /// `$value instanceof Router`: the object.
@@ -62,9 +82,12 @@ impl RouterObject {
         any.downcast::<Self>().ok()
     }
 
-    /// The router, locked.
+    /// The router, locked, with the shared context as it is now.
     pub fn lock(&self) -> MutexGuard<'_, Router> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        let context = self.context().get();
+        let mut router = self.router.lock().unwrap_or_else(PoisonError::into_inner);
+        router.base_mut().set_context(context);
+        router
     }
 }
 
@@ -138,11 +161,11 @@ impl PhpObject for RouterObject {
                     .map(Value::String)
                     .map_err(|e| thrown(&e))
             }
-            "getcontext" => Ok(RequestContextObject::value(router.base().context().clone())),
+            "getcontext" => Ok(Value::Object(self.context())),
             "setcontext" => match arguments.first().and_then(RequestContextObject::of) {
                 Some(context) => {
-                    let context = context.lock().clone();
-                    router.base_mut().set_context(context);
+                    router.base_mut().set_context(context.get());
+                    *self.context.lock().unwrap_or_else(PoisonError::into_inner) = context;
                     Ok(Value::Null)
                 }
                 None => Err(Thrown::new(

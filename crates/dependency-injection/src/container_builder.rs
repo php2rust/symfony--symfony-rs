@@ -258,6 +258,9 @@ pub struct ContainerBuilder {
     track_resources: bool,
     used_tags: Vec<String>,
     env_placeholders: EnvPlaceholderMap,
+    /// Whether service arguments read their env vars when the service is
+    /// created, as the dumped container does.
+    run_time_envs: bool,
     env_counters: IdMap<i64>,
     autoconfigured_instanceof: IdMap<Definition>,
     autoconfigured_attributes: IdMap<Vec<AttributeConfigurator>>,
@@ -325,6 +328,7 @@ impl ContainerBuilder {
             track_resources: true,
             used_tags: Vec::new(),
             env_placeholders: EnvPlaceholderMap::new(),
+            run_time_envs: false,
             env_counters: IdMap::new(),
             autoconfigured_instanceof: IdMap::new(),
             autoconfigured_attributes: IdMap::new(),
@@ -399,6 +403,43 @@ impl ContainerBuilder {
     /// `isCompiled()`.
     pub fn is_compiled(&self) -> bool {
         self.compiled
+    }
+
+    /// Makes the compiled builder create services as the container
+    /// `PhpDumper` writes from it does: each env placeholder in a
+    /// service's arguments, properties and method calls is the env
+    /// var's value (`$container->getEnv()`), read when the service is
+    /// created. A kernel boots on the builder itself, so it needs this.
+    pub fn resolve_envs_at_run_time(&mut self) {
+        self.run_time_envs = true;
+    }
+
+    /// `value` with its env placeholders read, when
+    /// [`Self::resolve_envs_at_run_time`] was called.
+    pub(crate) fn run_time_envs(&mut self, value: Value) -> Result<Value> {
+        if !self.run_time_envs || self.env_placeholders.is_empty() {
+            return Ok(value);
+        }
+        match value {
+            // Objects (references, inline definitions, arguments) are
+            // resolved when they are themselves.
+            Value::String(_) => self.resolve_env_placeholders(value, &EnvFormat::Resolve, None),
+            Value::Array(array) => {
+                let mut result = PhpArray::new();
+                for (key, v) in array.iter() {
+                    let key = match key {
+                        Key::Str(_) => {
+                            let resolved = self.run_time_envs(Value::from(key.clone()))?;
+                            Key::from_value(&resolved).unwrap_or_else(|| key.clone())
+                        }
+                        Key::Int(_) => key.clone(),
+                    };
+                    result.insert(key, self.run_time_envs(v.clone())?);
+                }
+                Ok(Value::Array(result))
+            }
+            other => Ok(other),
+        }
     }
 
     /// `getParameterBag()`.
@@ -1883,11 +1924,17 @@ impl ContainerBuilder {
         let Value::String(text) = &value else {
             return Ok(value);
         };
-        if !self.parameter_bag.is_env_placeholder() {
+        // A compiled builder that creates services at run time reads the
+        // placeholders it kept, as the dumped container's parameters
+        // are resolved.
+        let env_placeholders = if self.parameter_bag.is_env_placeholder() {
+            self.parameter_bag.get_env_placeholders()
+        } else if self.run_time_envs {
+            self.env_placeholders.clone()
+        } else {
             return Ok(value);
-        }
+        };
         let text = text.to_string_lossy().into_owned();
-        let env_placeholders = self.parameter_bag.get_env_placeholders();
         if env_placeholders
             .get(name)
             .is_some_and(|ps| ps.contains(&text))
@@ -1932,6 +1979,36 @@ impl EnvVarResolver for DefaultEnvVarResolver {
 
         let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
         let processor = crate::env_var_processor::EnvVarProcessor::new(container, None);
+        let get_env = std::cell::RefCell::new(get_env);
+        // A name without a prefix is a `string:` one.
+        let prefix = if prefix.is_empty() { "string" } else { prefix };
+        processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+    }
+}
+
+/// A kernel's `Container::getEnv()` without an env var processor for the
+/// prefix: [`DefaultEnvVarResolver`] reading the kernel's `$_ENV`,
+/// `$_SERVER` and `getenv()` as they are at each read.
+pub struct GlobalsEnvVarResolver(pub Arc<std::sync::Mutex<symfony_dotenv::Globals>>);
+
+impl EnvVarResolver for GlobalsEnvVarResolver {
+    fn get_env(
+        &self,
+        prefix: &str,
+        name: &str,
+        parameters: &ParameterBag,
+        get_env: &mut dyn FnMut(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        use crate::env_var_processor_interface::EnvVarProcessorInterface;
+
+        let globals = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .snapshot();
+        let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
+        let processor = crate::env_var_processor::EnvVarProcessor::new(container, None)
+            .with_globals(Arc::new(std::sync::RwLock::new(globals)));
         let get_env = std::cell::RefCell::new(get_env);
         // A name without a prefix is a `string:` one.
         let prefix = if prefix.is_empty() { "string" } else { prefix };

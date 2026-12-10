@@ -100,10 +100,22 @@ impl php_value::PhpObject for ValueResolver {
 /// by.
 pub type Resolvers = Vec<(Option<String>, Arc<dyn ValueResolverInterface>)>;
 
+/// What gives a named resolver when it is asked for: a container's
+/// service closure.
+pub type ResolverFactory =
+    Arc<dyn Fn() -> Result<Arc<dyn ValueResolverInterface>, Throwable> + Send + Sync>;
+
+/// A named resolver, or what gives it.
+#[derive(Clone)]
+enum NamedResolver {
+    Resolver(Arc<dyn ValueResolverInterface>),
+    Lazy(ResolverFactory),
+}
+
 /// The named resolvers: PHP's `ContainerInterface $namedResolvers`.
 #[derive(Clone, Default)]
 pub struct NamedResolvers {
-    resolvers: Vec<(String, Arc<dyn ValueResolverInterface>)>,
+    resolvers: Vec<(String, NamedResolver)>,
     /// Whether the container is a `ServiceProviderInterface` (a
     /// `ServiceLocator`), whose names the error lists.
     service_provider: bool,
@@ -115,7 +127,22 @@ impl NamedResolvers {
         resolvers: impl IntoIterator<Item = (String, Arc<dyn ValueResolverInterface>)>,
     ) -> Self {
         Self {
-            resolvers: resolvers.into_iter().collect(),
+            resolvers: resolvers
+                .into_iter()
+                .map(|(n, r)| (n, NamedResolver::Resolver(r)))
+                .collect(),
+            service_provider: true,
+        }
+    }
+
+    /// A service locator whose resolvers are made when first asked for,
+    /// as a container's `ServiceLocator` of service closures.
+    pub fn lazy_locator(factories: impl IntoIterator<Item = (String, ResolverFactory)>) -> Self {
+        Self {
+            resolvers: factories
+                .into_iter()
+                .map(|(n, f)| (n, NamedResolver::Lazy(f)))
+                .collect(),
             service_provider: true,
         }
     }
@@ -125,16 +152,22 @@ impl NamedResolvers {
         resolvers: impl IntoIterator<Item = (String, Arc<dyn ValueResolverInterface>)>,
     ) -> Self {
         Self {
-            resolvers: resolvers.into_iter().collect(),
+            resolvers: resolvers
+                .into_iter()
+                .map(|(n, r)| (n, NamedResolver::Resolver(r)))
+                .collect(),
             service_provider: false,
         }
     }
 
-    fn get(&self, name: &str) -> Option<Arc<dyn ValueResolverInterface>> {
-        self.resolvers
-            .iter()
-            .find(|(n, _)| n == name)
-            .map(|(_, r)| r.clone())
+    /// `$this->namedResolvers->has($name) ? ->get($name)`: `None` when it
+    /// has none; what making it threw.
+    fn get(&self, name: &str) -> Result<Option<Arc<dyn ValueResolverInterface>>, Throwable> {
+        match self.resolvers.iter().find(|(n, _)| n == name) {
+            None => Ok(None),
+            Some((_, NamedResolver::Resolver(r))) => Ok(Some(r.clone())),
+            Some((_, NamedResolver::Lazy(f))) => f().map(Some),
+        }
     }
 
     fn names(&self) -> Vec<String> {
@@ -288,7 +321,7 @@ impl ArgumentResolver {
             }
 
             if let Some(resolver_name) = resolver_name.filter(|n| truthy(n)) {
-                let Some(resolver) = named.get(&resolver_name) else {
+                let Some(resolver) = named.get(&resolver_name)? else {
                     return Err(resolver_not_found(&resolver_name, &named.names()));
                 };
                 argument_value_resolvers = vec![

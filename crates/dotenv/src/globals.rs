@@ -96,6 +96,19 @@ impl Globals {
         }
     }
 
+    /// A copy of the variables (`$_ENV`, `$_SERVER`, `getenv()`) as they
+    /// are now, for a reader; `$(...)` commands run in the shell.
+    #[must_use]
+    pub fn snapshot(&self) -> Self {
+        Self {
+            env: self.env.clone(),
+            server: self.server.clone(),
+            overlay: self.overlay.clone(),
+            process: self.process,
+            commands: Box::new(Shell),
+        }
+    }
+
     /// The globals of PHP's CLI with PHP's built-in `variables_order`
     /// (`EGPCS`, when no php.ini sets it): the process environment in
     /// `$_ENV` and `$_SERVER`, and `getenv()` reading it. Pass

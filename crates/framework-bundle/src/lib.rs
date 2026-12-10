@@ -20,11 +20,13 @@ pub mod command;
 pub mod console;
 pub mod data_collector;
 pub mod dependency_injection;
+pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
 pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
+pub mod request_services;
 pub mod resources;
 pub mod routing;
 pub mod secrets;
@@ -73,9 +75,11 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut registry);
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
+    symfony_dependency_injection::services_resetter::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
+    request_services::register_classes(&mut registry);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut registry);
     symfony_dependency_injection::config::run_time::register_classes(&mut registry);
     symfony_dependency_injection::parameter_bag::container_bag_object::register_classes(

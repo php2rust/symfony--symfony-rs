@@ -595,6 +595,14 @@ impl Router {
         self.base.match_path(pathinfo)
     }
 
+    /// `matchRequest($request)`.
+    pub fn match_request(
+        &mut self,
+        request: &mut symfony_http_foundation::request::Request,
+    ) -> Result<PhpArray, RouterError> {
+        self.base.match_request(request)
+    }
+
     /// `warmUp($cacheDir, $buildDir)`: builds the matcher and the
     /// generator with `cache_dir` set to the build directory, and returns
     /// their classes.

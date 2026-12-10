@@ -379,10 +379,10 @@ fn new_router(arguments: &PhpArray) -> symfony_dependency_injection::Result<Valu
         Some(Value::Array(options)) => options,
         _ => PhpArray::new(),
     };
-    let context = argument(arguments, 3, "context")
+    let context_object = argument(arguments, 3, "context")
         .as_ref()
-        .and_then(RequestContextObject::of)
-        .map(|context| context.lock().clone());
+        .and_then(RequestContextObject::of);
+    let context = context_object.as_ref().map(|context| context.get());
     let parameters = argument(arguments, 4, "parameters")
         .filter(|v| !v.is_null())
         .as_ref()
@@ -406,7 +406,10 @@ fn new_router(arguments: &PhpArray) -> symfony_dependency_injection::Result<Valu
             String::from_utf8_lossy(e.message()).into_owned(),
         )
     })?;
-    Ok(RouterObject::value(router))
+    Ok(match context_object {
+        Some(context) => RouterObject::with_context(router, context),
+        None => RouterObject::value(router),
+    })
 }
 
 /// Registers the constructors of the routing services' classes.
