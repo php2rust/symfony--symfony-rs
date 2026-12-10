@@ -18,6 +18,8 @@ pub mod cache_clearer;
 pub mod cache_warmer;
 pub mod container_controller_resolver;
 pub mod controller;
+pub mod controller_attribute_event;
+pub mod controller_attributes_listener;
 pub mod controller_metadata;
 pub mod controller_reference;
 pub mod controller_resolver;
