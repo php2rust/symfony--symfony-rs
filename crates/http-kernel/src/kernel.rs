@@ -135,6 +135,20 @@ impl HttpKernelObject {
         }
     }
 
+    /// A kernel as an object of `class`: `TerminableInterface` when the
+    /// kernel is one.
+    pub fn from_kernel(class: impl Into<String>, kernel: Arc<dyn KernelInterface>) -> Self {
+        let terminable: Option<Arc<dyn TerminableInterface + Send + Sync>> = kernel
+            .as_terminable()
+            .is_some()
+            .then(|| Arc::new(KernelTerminable(kernel.clone())) as _);
+        Self {
+            class: class.into(),
+            kernel,
+            terminable,
+        }
+    }
+
     /// The object as a PHP value (a service).
     pub fn into_value(self) -> Value {
         Value::Object(Arc::new(self))
@@ -156,6 +170,22 @@ impl HttpKernelObject {
     /// The object's `TerminableInterface` side, if it is one.
     pub fn as_terminable(&self) -> Option<&Arc<dyn TerminableInterface + Send + Sync>> {
         self.terminable.as_ref()
+    }
+}
+
+/// A kernel's `TerminableInterface` side, shared with the kernel.
+struct KernelTerminable(Arc<dyn KernelInterface>);
+
+impl TerminableInterface for KernelTerminable {
+    fn terminate(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> std::result::Result<(), Throwable> {
+        match self.0.as_terminable() {
+            Some(kernel) => kernel.terminate(request, response),
+            None => Ok(()),
+        }
     }
 }
 
@@ -1234,9 +1264,18 @@ pub trait KernelInterface: HttpKernelInterface + BaseKernelInterface {
     fn warm_up(&self, _cache_dir: &str, _build_dir: Option<&str>) -> Option<Result<Vec<String>>> {
         None
     }
+
+    /// `$kernel instanceof TerminableInterface ? $kernel : null`.
+    fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
+        None
+    }
 }
 
 impl<K: KernelSubclass> KernelInterface for AppKernel<K> {
+    fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
+    }
+
     fn warm_up(&self, cache_dir: &str, build_dir: Option<&str>) -> Option<Result<Vec<String>>> {
         self.subclass()
             .subclass()
