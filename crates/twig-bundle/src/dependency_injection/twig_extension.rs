@@ -20,6 +20,7 @@ use symfony_config::definition::ConfigurationInterface;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::resource::FileExistenceResource;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::container_builder::will_be_available;
 use symfony_dependency_injection::extension::extension_trait::with_shared;
 use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
 use symfony_dependency_injection::loader::{
@@ -97,23 +98,26 @@ impl TwigExtension {
     fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
         let ctx = Ctx::new(shared);
         let classes = ctx.classes.clone();
-        let available = |class: &str| classes.class(class).is_some();
+        // $container::willBeAvailable($package, $class, ['symfony/twig-bundle'])
+        let available = |package: &str, class: &str| {
+            will_be_available(&classes, package, class, &["symfony/twig-bundle"])
+        };
 
         ctx.load("twig.php")?;
 
-        if available(FORM) {
+        if available("symfony/form", FORM) {
             ctx.load("form.php")?;
         }
 
-        if available(APPLICATION) {
+        if available("symfony/console", APPLICATION) {
             ctx.load("console.php")?;
         }
 
-        if !available(TRANSLATOR) {
+        if !available("symfony/translation", TRANSLATOR) {
             ctx.c().remove_definition("twig.translation.extractor");
         }
 
-        if available(CONSTRAINT) {
+        if available("symfony/validator", CONSTRAINT) {
             ctx.load("validator.php")?;
         }
 
@@ -133,7 +137,7 @@ impl TwigExtension {
 
         let mut config = self.base.process_configuration(&*configuration, &configs)?;
 
-        if available(MAILER) {
+        if available("symfony/mailer", MAILER) {
             ctx.load("mailer.php")?;
 
             let c = ctx.c();
@@ -145,7 +149,12 @@ impl TwigExtension {
                     .set_argument("$converter", Reference::new(string(&converter)));
             }
 
-            if available(LOCALE_SWITCHER) {
+            if will_be_available(
+                &classes,
+                "symfony/translation",
+                LOCALE_SWITCHER,
+                &["symfony/framework-bundle"],
+            ) {
                 c.get_definition("twig.mime_body_renderer")?.set_argument(
                     "$localeSwitcher",
                     Reference::with_behavior(
@@ -156,7 +165,7 @@ impl TwigExtension {
             }
         }
 
-        if available(ASSET_MAPPER) {
+        if available("symfony/asset-mapper", ASSET_MAPPER) {
             ctx.load("importmap.php")?;
         }
 

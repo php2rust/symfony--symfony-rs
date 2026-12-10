@@ -70,14 +70,22 @@ impl FrameworkExtension {
                 Value::from(0),
             ]));
 
-        let has_psr18 = ctx.classes.will_be_available(CLIENT_INTERFACE);
+        let has_psr18 = ctx.classes.will_be_available(
+            "psr/http-client",
+            CLIENT_INTERFACE,
+            &["symfony/framework-bundle", "symfony/http-client"],
+        );
         if !has_psr18 {
             let mut c = ctx.c();
             c.remove_definition("psr18.http_client");
             c.remove_alias(CLIENT_INTERFACE);
         }
 
-        let has_httplug = ctx.classes.will_be_available(HTTP_ASYNC_CLIENT);
+        let has_httplug = ctx.classes.will_be_available(
+            "php-http/httplug",
+            HTTP_ASYNC_CLIENT,
+            &["symfony/framework-bundle", "symfony/http-client"],
+        );
         if !has_httplug {
             let mut c = ctx.c();
             c.remove_definition("httplug.http_client");
@@ -98,12 +106,18 @@ impl FrameworkExtension {
         }
 
         let mut c = ctx.c();
-        if ctx.classes.will_be_available(GUZZLE_URI_TEMPLATE) {
+        if ctx
+            .classes
+            .will_be_available("guzzlehttp/uri-template", GUZZLE_URI_TEMPLATE, &[])
+        {
             c.set_alias(
                 "http_client.uri_template_expander",
                 "http_client.uri_template_expander.guzzle",
             )?;
-        } else if ctx.classes.will_be_available(RIZE_URI_TEMPLATE) {
+        } else if ctx
+            .classes
+            .will_be_available("rize/uri-template", RIZE_URI_TEMPLATE, &[])
+        {
             c.set_alias(
                 "http_client.uri_template_expander",
                 "http_client.uri_template_expander.rize",

@@ -127,7 +127,10 @@ pub(super) fn add_messenger_section(root: &Root, env: &Env) -> Result<(), Error>
     node.info("Messenger configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Messenger\\MessageBusInterface"),
+        env.enable_if_standalone(
+            "symfony/messenger",
+            "Symfony\\Component\\Messenger\\MessageBusInterface",
+        ),
     )?;
     let signals_env = env.clone();
     node.validate()

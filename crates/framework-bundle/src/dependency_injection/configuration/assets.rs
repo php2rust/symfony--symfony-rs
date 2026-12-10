@@ -32,7 +32,7 @@ pub(super) fn add_assets_section(root: &Root, env: &Env) -> Result<(), Error> {
     assets.info("Assets configuration");
     toggle(
         &assets,
-        env.enable_if_standalone("Symfony\\Component\\Asset\\Package"),
+        env.enable_if_standalone("symfony/asset", "Symfony\\Component\\Asset\\Package"),
     )?;
     assets
         .children()
@@ -148,7 +148,10 @@ pub(super) fn add_asset_mapper_section(root: &Root, env: &Env) -> Result<(), Err
     node.info("Asset Mapper configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\AssetMapper\\AssetMapper"),
+        env.enable_if_standalone(
+            "symfony/asset-mapper",
+            "Symfony\\Component\\AssetMapper\\AssetMapper",
+        ),
     )?;
     let compressor = "Symfony\\Component\\AssetMapper\\Compressor\\CompressorInterface";
     let default_extensions = if env.exists(compressor) {

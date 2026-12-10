@@ -1625,6 +1625,7 @@ crates/intl/tests/resource_bundle_test_case.rs	symfony/intl	Tests/ResourceBundle
 crates/intl/tests/ring_buffer_test.rs	symfony/intl	Tests/Data/Util/RingBufferTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/tests/scripts_test.rs	symfony/intl	Tests/ScriptsTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/tests/timezones_test.rs	symfony/intl	Tests/TimezonesTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
+crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs	symfony/mime	DependencyInjection/AddMimeTypeGuesserPass.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/exception.rs	symfony/mime	Exception/ExceptionInterface.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/exception.rs	symfony/mime	Exception/LogicException.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/exception.rs	symfony/mime	Exception/InvalidArgumentException.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
@@ -1635,6 +1636,7 @@ crates/mime/src/map.rs	symfony/mime	MimeTypes.php	8d1232052c9cdef170ed9608b3147b
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypes.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypesInterface.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypeGuesserInterface.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/add_mime_type_guesser_pass_test.rs	symfony/mime	Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/common/mod.rs	symfony/mime	Tests/AbstractMimeTypeGuesserTestCase.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/file_binary_mime_type_guesser_test.rs	symfony/mime	Tests/FileBinaryMimeTypeGuesserTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/fileinfo_mime_type_guesser_test.rs	symfony/mime	Tests/FileinfoMimeTypeGuesserTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69

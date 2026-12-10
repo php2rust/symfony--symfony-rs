@@ -51,7 +51,10 @@ pub(super) fn add_validation_section(root: &Root, env: &Env) -> Result<(), Error
     node.info("Validation configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Validator\\Validation"),
+        env.enable_if_standalone(
+            "symfony/validator",
+            "Symfony\\Component\\Validator\\Validation",
+        ),
     )?;
     let enable_attributes = node.children().boolean_node("enable_attributes")?;
     if env.class_exists(FULL_STACK) {

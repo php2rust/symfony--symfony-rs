@@ -93,6 +93,10 @@ and other Unix only; stage log
   `composer::set_installed_versions()`, which the application calls at
   start-up (process-wide, as Composer's data is). An unknown package is
   Composer's OutOfBoundsException.
+- `composer::set_dev_requirements()` and `composer::set_root_package()`
+  register what `InstalledVersions::isInstalled($package, false)` and
+  `getRootPackage()` answer, for `ContainerBuilder::willBeAvailable()`;
+  without them every package is installed for production.
 - A [`CustomNode`] whose `extends_base_node()` is false stands for a
   class that implements NodeInterface without extending BaseNode:
   `is_base_node()` (`instanceof BaseNode`) is false, `getNode()` does not

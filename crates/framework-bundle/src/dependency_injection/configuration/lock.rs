@@ -67,7 +67,7 @@ pub(super) fn add_lock_section(root: &Root, env: &Env) -> Result<(), Error> {
         .accept_and_wrap(&[ExprType::String], Some(b"resources"))?;
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Lock\\Lock"),
+        env.enable_if_standalone("symfony/lock", "Symfony\\Component\\Lock\\Lock"),
     )?;
     node.before_normalization()
         .if_array()
@@ -121,7 +121,10 @@ pub(super) fn add_semaphore_section(root: &Root, env: &Env) -> Result<(), Error>
         .accept_and_wrap(&[ExprType::String], Some(b"resources"))?;
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Semaphore\\Semaphore"),
+        env.enable_if_standalone(
+            "symfony/semaphore",
+            "Symfony\\Component\\Semaphore\\Semaphore",
+        ),
     )?;
     node.before_normalization()
         .if_array()
@@ -151,7 +154,10 @@ pub(super) fn add_rate_limiter_section(root: &Root, env: &Env) -> Result<(), Err
     node.info("Rate limiter configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\RateLimiter\\Policy\\TokenBucketLimiter"),
+        env.enable_if_standalone(
+            "symfony/rate-limiter",
+            "Symfony\\Component\\RateLimiter\\Policy\\TokenBucketLimiter",
+        ),
     )?;
     let months = php_pcre::Pcre::new(br"/\b(months?|years?)\b/i")
         .map_err(|e| Error::new(symfony_config::Class::Error, e.to_string()))?;

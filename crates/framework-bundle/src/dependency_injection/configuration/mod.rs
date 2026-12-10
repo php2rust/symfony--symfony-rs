@@ -36,6 +36,7 @@ use php_value::{PhpArray, Value};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{ConfigurationInterface, Error};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
+use symfony_dependency_injection::container_builder::will_be_available;
 use symfony_http_foundation::cookie::SameSite;
 
 /// The root node, `framework`.
@@ -80,16 +81,17 @@ impl Env {
             .is_some_and(|c| matches!(c.kind, ClassKind::Class | ClassKind::Enum))
     }
 
-    /// `ContainerBuilder::willBeAvailable($package, $class, [...,
-    /// 'symfony/framework-bundle'])`.
-    fn will_be_available(&self, class: &str) -> bool {
-        self.classes.class(class).is_some()
+    /// `$willBeAvailable($package, $class)`:
+    /// `ContainerBuilder::willBeAvailable($package, $class,
+    /// ['symfony/framework-bundle'])`.
+    fn will_be_available(&self, package: &str, class: &str) -> bool {
+        will_be_available(&self.classes, package, class, &["symfony/framework-bundle"])
     }
 
     /// `$enableIfStandalone($package, $class)`: whether the section
     /// `canBeDisabled()` (else `canBeEnabled()`).
-    fn enable_if_standalone(&self, class: &str) -> bool {
-        !self.class_exists(FULL_STACK) && self.will_be_available(class)
+    fn enable_if_standalone(&self, package: &str, class: &str) -> bool {
+        !self.class_exists(FULL_STACK) && self.will_be_available(package, class)
     }
 
     /// `$class::$constant` of a class the registry knows.
@@ -384,7 +386,7 @@ fn add_form_section(root: &Root, env: &Env) -> Result<(), Error> {
     form.info("Form configuration");
     toggle(
         &form,
-        env.enable_if_standalone("Symfony\\Component\\Form\\Form"),
+        env.enable_if_standalone("symfony/form", "Symfony\\Component\\Form\\Form"),
     )?;
     form.children()
         .array_node("csrf_protection", None)?
@@ -712,7 +714,10 @@ fn add_property_access_section(root: &Root, env: &Env) -> Result<(), Error> {
         .info("Property access configuration");
     toggle(
         &node,
-        env.will_be_available("Symfony\\Component\\PropertyAccess\\PropertyAccessor"),
+        env.will_be_available(
+            "symfony/property-access",
+            "Symfony\\Component\\PropertyAccess\\PropertyAccessor",
+        ),
     )?;
     node.children()
         .boolean_node("magic_call")?
@@ -740,6 +745,7 @@ fn add_property_info_section(root: &Root, env: &Env) -> Result<(), Error> {
     toggle(
         &node,
         env.enable_if_standalone(
+            "symfony/property-info",
             "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
         ),
     )?;
@@ -757,7 +763,7 @@ fn add_type_info_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("Type info configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\TypeInfo\\Type"),
+        env.enable_if_standalone("symfony/type-info", "Symfony\\Component\\TypeInfo\\Type"),
     )?;
     node.add_defaults_if_not_set()
         .children()
@@ -785,7 +791,10 @@ fn add_web_link_section(root: &Root, env: &Env) -> Result<(), Error> {
         root,
         "web_link",
         "Web links configuration",
-        env.enable_if_standalone("Symfony\\Component\\WebLink\\HttpHeaderSerializer"),
+        env.enable_if_standalone(
+            "symfony/weblink",
+            "Symfony\\Component\\WebLink\\HttpHeaderSerializer",
+        ),
     )
 }
 
@@ -794,7 +803,10 @@ fn add_scheduler_section(root: &Root, env: &Env) -> Result<(), Error> {
         root,
         "scheduler",
         "Scheduler configuration",
-        env.enable_if_standalone("Symfony\\Component\\Scheduler\\Schedule"),
+        env.enable_if_standalone(
+            "symfony/scheduler",
+            "Symfony\\Component\\Scheduler\\Schedule",
+        ),
     )
 }
 
@@ -803,7 +815,10 @@ fn add_remote_event_section(root: &Root, env: &Env) -> Result<(), Error> {
         root,
         "remote_event",
         "RemoteEvent configuration",
-        env.enable_if_standalone("Symfony\\Component\\RemoteEvent\\RemoteEvent"),
+        env.enable_if_standalone(
+            "symfony/remote-event",
+            "Symfony\\Component\\RemoteEvent\\RemoteEvent",
+        ),
     )
 }
 
@@ -823,7 +838,7 @@ fn add_notifier_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("Notifier configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Notifier\\Notifier"),
+        env.enable_if_standalone("symfony/notifier", "Symfony\\Component\\Notifier\\Notifier"),
     )?;
     node.children()
         .scalar_node("message_bus")?
@@ -872,7 +887,10 @@ fn add_webhook_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("Webhook configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Webhook\\Controller\\WebhookController"),
+        env.enable_if_standalone(
+            "symfony/webhook",
+            "Symfony\\Component\\Webhook\\Controller\\WebhookController",
+        ),
     )?;
     node.children()
         .scalar_node("message_bus")?
@@ -917,7 +935,10 @@ fn add_uid_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("Uid configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Uid\\Factory\\UuidFactory"),
+        env.enable_if_standalone(
+            "symfony/uid",
+            "Symfony\\Component\\Uid\\Factory\\UuidFactory",
+        ),
     )?;
     node.add_defaults_if_not_set()
         .children()
@@ -963,7 +984,10 @@ fn add_html_sanitizer_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("HtmlSanitizer configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerInterface"),
+        env.enable_if_standalone(
+            "symfony/html-sanitizer",
+            "Symfony\\Component\\HtmlSanitizer\\HtmlSanitizerInterface",
+        ),
     )?;
     let sanitizer = node
         .children()
@@ -1132,7 +1156,10 @@ fn add_json_streamer_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("JSON streamer configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\JsonStreamer\\StreamWriterInterface"),
+        env.enable_if_standalone(
+            "symfony/json-streamer",
+            "Symfony\\Component\\JsonStreamer\\StreamWriterInterface",
+        ),
     )?;
     node.children()
         .array_node("default_options", None)?

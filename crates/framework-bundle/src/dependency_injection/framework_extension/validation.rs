@@ -222,7 +222,11 @@ fn register_validator_mapping(
     config: &PhpArray,
     files: &mut MappingFiles,
 ) -> Result<()> {
-    if !ctx.classes.will_be_available(FORM) {
+    if !ctx.classes.will_be_available(
+        "symfony/form",
+        FORM,
+        &["symfony/framework-bundle", "symfony/validator"],
+    ) {
         c.remove_definition("validator.form.attribute_metadata");
     }
 
