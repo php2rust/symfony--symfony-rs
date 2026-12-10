@@ -1,6 +1,9 @@
 //! Port of Symfony\Component\AssetMapper\ImportMap\ImportMapManager.php:
 //! adds, removes and updates the packages of `importmap.php`.
 //!
+//! [`ImportMapPackageManager`] is what the commands call, as a type, so
+//! that their tests can give a stub, as upstream's tests mock the class.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/asset-mapper ImportMap/ImportMapManager.php
@@ -32,6 +35,41 @@ pub struct ParsedPackageName {
     pub package: Vec<u8>,
     pub version: Option<Vec<u8>>,
     pub alias: Option<Vec<u8>>,
+}
+
+/// What `importmap:require` and `importmap:update` call on an
+/// `ImportMapManager`.
+pub trait ImportMapPackageManager: Send + Sync {
+    /// `require($packages)`.
+    fn require(&self, packages: Vec<PackageRequireOptions>) -> Result<Vec<ImportMapEntry>>;
+
+    /// `requirePackages($packagesToRequire, $importMapEntries)`.
+    fn require_packages(
+        &self,
+        packages_to_require: Vec<PackageRequireOptions>,
+        import_map_entries: &mut ImportMapEntries,
+    ) -> Result<Vec<ImportMapEntry>>;
+
+    /// `update($packages)`.
+    fn update(&self, packages: &[&[u8]]) -> Result<Vec<ImportMapEntry>>;
+}
+
+impl ImportMapPackageManager for ImportMapManager {
+    fn require(&self, packages: Vec<PackageRequireOptions>) -> Result<Vec<ImportMapEntry>> {
+        Self::require(self, packages)
+    }
+
+    fn require_packages(
+        &self,
+        packages_to_require: Vec<PackageRequireOptions>,
+        import_map_entries: &mut ImportMapEntries,
+    ) -> Result<Vec<ImportMapEntry>> {
+        Self::require_packages(self, packages_to_require, import_map_entries)
+    }
+
+    fn update(&self, packages: &[&[u8]]) -> Result<Vec<ImportMapEntry>> {
+        Self::update(self, packages)
+    }
 }
 
 /// `class ImportMapManager`.

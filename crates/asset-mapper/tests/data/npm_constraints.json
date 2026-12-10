@@ -1,0 +1,195 @@
+[
+    {
+        "constraint": "",
+        "result": "",
+        "warnings": []
+    },
+    {
+        "constraint": " ",
+        "result": " ",
+        "warnings": []
+    },
+    {
+        "constraint": "latest",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "Latest",
+        "result": "Latest",
+        "warnings": []
+    },
+    {
+        "constraint": "next",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "git:x",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "http:x",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "https:x",
+        "result": "https:x",
+        "warnings": []
+    },
+    {
+        "constraint": "file:x",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "a/b",
+        "result": null,
+        "warnings": []
+    },
+    {
+        "constraint": "~1.2",
+        "result": ">=1.2.0 <1.3.0",
+        "warnings": []
+    },
+    {
+        "constraint": "~1.23",
+        "result": ">=1.23.0 <1.3.0",
+        "warnings": []
+    },
+    {
+        "constraint": "~9.9",
+        "result": ">=9.9.0 <9.10.0",
+        "warnings": []
+    },
+    {
+        "constraint": "~10.2",
+        "error": [
+            "TypeError",
+            "Unsupported operand types: string + int"
+        ],
+        "warnings": []
+    },
+    {
+        "constraint": "~1.2.3",
+        "result": "~1.2.3",
+        "warnings": []
+    },
+    {
+        "constraint": "~1",
+        "result": "~1",
+        "warnings": []
+    },
+    {
+        "constraint": "~1.2\n",
+        "result": ">=1.2.0 <1.3.0",
+        "warnings": []
+    },
+    {
+        "constraint": "~v1.2",
+        "result": "~1.2",
+        "warnings": []
+    },
+    {
+        "constraint": "1-2",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "1-2-3",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "-",
+        "result": " - ",
+        "warnings": []
+    },
+    {
+        "constraint": " - ",
+        "result": " - ",
+        "warnings": []
+    },
+    {
+        "constraint": "1 -2",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "1- 2",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "1\t-\t2",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "1\n-\n2",
+        "result": "1 - 2",
+        "warnings": []
+    },
+    {
+        "constraint": "1  -  2",
+        "result": "1  -  2",
+        "warnings": []
+    },
+    {
+        "constraint": "1.0  2.0",
+        "result": "1.0  2.0",
+        "warnings": []
+    },
+    {
+        "constraint": "1.2.3-rc.1",
+        "result": "1.2.3-rc.1",
+        "warnings": []
+    },
+    {
+        "constraint": "1.2.3-RC.1",
+        "result": "1.2.3 - RC.1",
+        "warnings": []
+    },
+    {
+        "constraint": "1.2.3-rc.1-2",
+        "result": "1.2.3-rc.1-2",
+        "warnings": []
+    },
+    {
+        "constraint": "1.2.3-beta.0 - 2",
+        "result": "1.2.3-beta.0-2",
+        "warnings": []
+    },
+    {
+        "constraint": "1.2.3-alpha",
+        "result": "1.2.3 - alpha",
+        "warnings": []
+    },
+    {
+        "constraint": "1.x - 2.x",
+        "result": "1.* - 2.*",
+        "warnings": []
+    },
+    {
+        "constraint": "v1.x",
+        "result": "1.*",
+        "warnings": []
+    },
+    {
+        "constraint": "vv1",
+        "result": "1",
+        "warnings": []
+    },
+    {
+        "constraint": "^1.0",
+        "result": "^1.0",
+        "warnings": []
+    },
+    {
+        "constraint": ">=1.0 <2.0 || 3.x",
+        "result": ">=1.0 <2.0 || 3.*",
+        "warnings": []
+    }
+]

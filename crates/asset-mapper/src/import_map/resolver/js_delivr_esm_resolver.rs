@@ -15,14 +15,13 @@ use php_value::{Key, PhpArray, Value};
 use symfony_filesystem::Path;
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
-use symfony_http_client_contracts::exception::ExceptionInterface;
 
 use super::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
 use crate::compiler::ASSET_URL_PATTERN;
 use crate::exception::{Class, Error, Result};
-use crate::import_map::batch_http_client::BatchHttpClient;
+use crate::import_map::batch_http_client::{BatchHttpClient, throw_first_error};
 use crate::import_map::{ImportMapEntry, ImportMapType, PackageRequireOptions};
 use crate::php::{compile, group, preg_match_all, preg_replace_callback};
 
@@ -76,47 +75,6 @@ fn text(value: &Value) -> Vec<u8> {
 
 fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
     array.get(&Key::from_bytes(key.as_bytes()))
-}
-
-/// An HTTP exception (`HttpExceptionInterface`): a 3xx, 4xx or 5xx.
-fn is_http_exception(e: &symfony_http_client::Exception) -> bool {
-    matches!(
-        e.interface(),
-        Some(
-            ExceptionInterface::Client
-                | ExceptionInterface::Redirection
-                | ExceptionInterface::Server
-        )
-    )
-}
-
-/// `($errors[0][1] ?? null)?->getHeaders()`, and the `RuntimeException`
-/// with the response's body for an HTTP exception; `message` gets the
-/// status code and the names, joined by `", "`.
-fn throw_first_error(
-    errors: &[(Vec<u8>, Response)],
-    message: impl Fn(i64, &str) -> String,
-) -> Result<()> {
-    let Some((_, first)) = errors.first() else {
-        return Ok(());
-    };
-    match first.get_headers(true) {
-        Ok(_) => Ok(()),
-        Err(e) if is_http_exception(&e) => {
-            let response = e.response().cloned().unwrap_or_else(|| Arc::clone(first));
-            let packages: Vec<_> = errors
-                .iter()
-                .map(|(name, _)| s(name).into_owned())
-                .collect();
-            let head = message(response.get_status_code()?, &packages.join("\", \""));
-            let body = response.get_content(false)?;
-            Err(
-                Error::new(Class::Runtime, [head.as_bytes(), body.as_bytes()].concat())
-                    .with_previous(Some(e.into())),
-            )
-        }
-        Err(e) => Err(e.into()),
-    }
 }
 
 /// A package being resolved: its options, the current response, its

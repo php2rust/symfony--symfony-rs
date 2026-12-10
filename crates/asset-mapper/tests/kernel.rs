@@ -17,6 +17,12 @@
 //! `asset-map:compile` writes into: [`lock`] keeps the kernel tests from
 //! running at the same time.
 //!
+//! [`ImportMapTestAppKernel`] is `Tests/Fixtures/ImportMapTestAppKernel.php`
+//! in the same way: its importmap services and the `importmap:require`
+//! command. Its `ImportMapManager` is set by the test (upstream's test
+//! replaces the service with a mock), so the asset mapper the real one
+//! needs is not wired.
+//!
 //! Upstream: symfony/asset-mapper Tests/Fixtures/AssetMapperTestAppKernel.php
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
@@ -26,13 +32,17 @@ use symfony_asset::context::RequestStackContext;
 use symfony_asset::version_strategy::EmptyVersionStrategy;
 use symfony_asset::{PackageInterface, Packages, PathPackage};
 use symfony_asset_mapper::asset_mapper_dev_server_subscriber::AssetMapperDevServerSubscriber;
-use symfony_asset_mapper::command::{AssetMapperCompileCommand, DebugAssetMapperCommand};
+use symfony_asset_mapper::command::{
+    AssetMapperCompileCommand, DebugAssetMapperCommand, ImportMapRequireCommand,
+};
 use symfony_asset_mapper::compiler::{
     CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode, SourceMappingUrlsCompiler,
 };
 use symfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactory};
+use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
 use symfony_asset_mapper::import_map::{
-    ImportMapConfigReader, ImportMapGenerator, RemotePackageStorage,
+    ImportMapConfigReader, ImportMapGenerator, ImportMapPackageManager, ImportMapVersionChecker,
+    RemotePackageDownloader, RemotePackageStorage, VersionChecker,
 };
 use symfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsPathResolver};
 use symfony_asset_mapper::{
@@ -337,5 +347,69 @@ impl Client {
                     .get_content()
                     .map_or_default(|content| content.as_bytes().to_vec()),
             })
+    }
+}
+
+/// The booted `ImportMapTestAppKernel`'s services (`asset_mapper.paths:
+/// [assets]`, `http_client: true`).
+pub struct ImportMapTestAppKernel {
+    /// `asset_mapper.importmap.version_checker`.
+    pub version_checker: Arc<dyn VersionChecker>,
+    /// `asset_mapper.importmap.manager`, as the test sets it.
+    import_map_manager: Option<Arc<dyn ImportMapPackageManager>>,
+}
+
+impl ImportMapTestAppKernel {
+    /// `self::bootKernel()`.
+    #[expect(
+        clippy::expect_used,
+        reason = "HttpClient::create() and the resolver build without options"
+    )]
+    pub fn boot() -> Self {
+        let storage = Arc::new(RemotePackageStorage::new(project_path("/assets/vendor")));
+        let config_reader = Arc::new(ImportMapConfigReader::new(
+            project_path("/importmap.php"),
+            storage.clone(),
+        ));
+        let resolver = Arc::new(JsDelivrEsmResolver::new(None).expect("the resolver"));
+        let downloader = Arc::new(RemotePackageDownloader::new(
+            storage,
+            config_reader.clone(),
+            resolver,
+        ));
+        let version_checker = Arc::new(
+            ImportMapVersionChecker::new(config_reader, downloader, None)
+                .expect("the version checker"),
+        );
+        Self {
+            version_checker,
+            import_map_manager: None,
+        }
+    }
+
+    /// `self::getContainer()->set(ImportMapManager::class, $manager)`.
+    pub fn set_import_map_manager(&mut self, manager: Arc<dyn ImportMapPackageManager>) {
+        self.import_map_manager = Some(manager);
+    }
+
+    /// `new Application($kernel)`: the kernel's `importmap:require`.
+    #[expect(
+        clippy::expect_used,
+        reason = "the test sets the manager and the command builds"
+    )]
+    pub fn application(&self) -> Application {
+        let mut application = Application::default();
+        let require = ImportMapRequireCommand::command(
+            self.import_map_manager
+                .clone()
+                .expect("the test sets the ImportMapManager"),
+            self.version_checker.clone(),
+            &project_dir(),
+        )
+        .expect("importmap:require");
+        application
+            .add_command(symfony_console::application::SharedCommand::from(require))
+            .expect("add command");
+        application
     }
 }

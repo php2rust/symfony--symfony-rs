@@ -11,9 +11,9 @@ Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	ported	crates/asset-
 Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	pending	
 Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
 Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	ported	crates/asset-mapper/src/command/import_map_remove_command.rs
-Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	pending	
-Command/ImportMapUpdateCommand.php	ImportMapUpdateCommand	55	pending	
-Command/VersionProblemCommandTrait.php	VersionProblemCommandTrait	17	pending	
+Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	ported	crates/asset-mapper/src/command/import_map_require_command.rs
+Command/ImportMapUpdateCommand.php	ImportMapUpdateCommand	55	ported	crates/asset-mapper/src/command/import_map_update_command.rs
+Command/VersionProblemCommandTrait.php	VersionProblemCommandTrait	17	ported	crates/asset-mapper/src/command/version_problem_command_trait.rs
 CompiledAssetMapperConfigReader.php	CompiledAssetMapperConfigReader	33	ported	crates/asset-mapper/src/compiled_asset_mapper_config_reader.rs
 Compiler/AssetCompilerInterface.php	AssetCompilerInterface	11	ported	crates/asset-mapper/src/compiler/asset_compiler_interface.rs
 Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	ported	crates/asset-mapper/src/compiler/css_asset_url_compiler.rs
@@ -49,11 +49,11 @@ ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerabil
 ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	ported	crates/asset-mapper/src/import_map/import_map_renderer.rs
 ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
 ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	ported	crates/asset-mapper/src/import_map/import_map_update_checker.rs
-ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	pending	
+ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	ported	crates/asset-mapper/src/import_map/import_map_version_checker.rs
 ImportMap/JavaScriptImport.php	JavaScriptImport	12	ported	crates/asset-mapper/src/import_map/java_script_import.rs
 ImportMap/PackageRequireOptions.php	PackageRequireOptions	14	ported	crates/asset-mapper/src/import_map/package_require_options.rs
 ImportMap/PackageUpdateInfo.php	PackageUpdateInfo	20	ported	crates/asset-mapper/src/import_map/package_update_info.rs
-ImportMap/PackageVersionProblem.php	PackageVersionProblem	11	pending	
+ImportMap/PackageVersionProblem.php	PackageVersionProblem	11	ported	crates/asset-mapper/src/import_map/package_version_problem.rs
 ImportMap/RemotePackageDownloader.php	RemotePackageDownloader	119	ported	crates/asset-mapper/src/import_map/remote_package_downloader.rs
 ImportMap/RemotePackageStorage.php	RemotePackageStorage	72	ported	crates/asset-mapper/src/import_map/remote_package_storage.rs
 ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	ported	crates/asset-mapper/src/import_map/resolver/js_delivr_esm_resolver.rs

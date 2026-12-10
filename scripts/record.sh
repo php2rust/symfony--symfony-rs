@@ -31,6 +31,8 @@
 #   scripts/record.sh asset-mapper-serialized crates/asset-mapper/tests/data/serialized_assets.json (serialize() of MappedAsset)
 #   scripts/record.sh asset-mapper-downloader crates/asset-mapper/tests/data/downloader.json (installed.php, var_export())
 #   scripts/record.sh asset-mapper-versions crates/asset-mapper/tests/data/versions.json (version_compare())
+#   scripts/record.sh asset-mapper-npm-constraints crates/asset-mapper/tests/data/npm_constraints.json (ImportMapVersionChecker::convertNpmConstraint())
+#   scripts/record.sh asset-mapper-version-problems crates/asset-mapper/tests/data/version_problems.json (importmap:require/update with ImportMapVersionChecker)
 #   scripts/record.sh asset-mapper-commands crates/asset-mapper/tests/data/commands.json (the commands' output)
 #   scripts/record.sh asset-mapper-dev-server crates/asset-mapper/tests/data/dev_server.json (AssetMapperDevServerSubscriber)
 #   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
@@ -461,6 +463,26 @@ asset_mapper_versions() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "version_compare() results written to $out"
+}
+
+asset_mapper_npm_constraints() {
+    local out=crates/asset-mapper/tests/data/npm_constraints.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_npm_constraints.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "convertNpmConstraint() results written to $out"
+}
+
+asset_mapper_version_problems() {
+    local out=crates/asset-mapper/tests/data/version_problems.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_version_problems.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "importmap:require/update version problems written to $out"
 }
 
 asset_mapper_commands() {
@@ -1415,6 +1437,8 @@ case "${1:-}" in
     asset-mapper-serialized) asset_mapper_serialized ;;
     asset-mapper-downloader) asset_mapper_downloader ;;
     asset-mapper-versions) asset_mapper_versions ;;
+    asset-mapper-npm-constraints) asset_mapper_npm_constraints ;;
+    asset-mapper-version-problems) asset_mapper_version_problems ;;
     asset-mapper-commands) asset_mapper_commands ;;
     asset-mapper-dev-server) asset_mapper_dev_server ;;
     asset-mapper-compile-debug) asset_mapper_compile_debug ;;
