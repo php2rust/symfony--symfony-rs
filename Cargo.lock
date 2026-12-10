@@ -3104,18 +3104,22 @@ name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
  "php2rust-date",
+ "php2rust-dom",
  "php2rust-intl",
  "php2rust-regex",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
  "symfony-clock",
+ "symfony-config",
  "symfony-expression-language",
  "symfony-intl",
  "symfony-property-access",
  "symfony-string",
  "symfony-translation-contracts",
  "symfony-type-info",
+ "symfony-validator",
+ "symfony-yaml",
 ]
 
 [[package]]
