@@ -18,7 +18,7 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `FlattenException`: `createFromThrowable()` (message, code, class, file, line, status code from `HttpExceptionInterface` or 400 for `RequestExceptionInterface`, else 500, status text, merged headers, previous chain), `toArray()`, `getAllPrevious()`, `setTrace()` with `flattenArgs()`, `getAsString()`, the getters and setters | `Exception/FlattenException.php` | FlattenExceptionTest; own test of `flattenArgs()` |
+| `FlattenException`: `createFromThrowable()` (message, code, class, file, line, status code from `HttpExceptionInterface` or 400 for `RequestExceptionInterface`, else 500, status text, merged headers, previous chain), `toArray()`, `getAllPrevious()`, `setTrace()` with `flattenArgs()`, `getAsString()`, the getters and setters | `Exception/FlattenException.php` | FlattenExceptionTest (3 tests in symfony-http-kernel); own test of `flattenArgs()`; a PHP object (`getMessage()` and the other getters) for controllers |
 | `FileLinkFormatter`: IDE names, raw formats, `&guest>host` path mappings, `SYMFONY_IDE`, the request-based format | `ErrorRenderer/FileLinkFormatter.php` | FileLinkFormatterTest; recorded links (`tests/data/html_renderer.json`) |
 | `HtmlErrorRenderer`: `render()` (page, `Content-Type`, `X-Debug-Exception` headers), the short page with debug off and the full page with debug on (exception chain, traces as HTML and text, arguments, file paths relative to the project, links, output content), `getBody()`, `getStylesheet()`, `isDebug()` | `ErrorRenderer/HtmlErrorRenderer.php`, `ErrorRenderer/ErrorRendererInterface.php`, `Resources/views/*.html.php`, `Resources/assets/` | HtmlErrorRendererTest; pages compared byte for byte with PHP's (`tests/data/html_renderer.json`, `scripts/record.sh error-handler-html-renderer`) |
 
@@ -39,4 +39,5 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 - Not ported yet: `ErrorHandler`, `DebugClassLoader`, the error
   enhancers, `CliErrorRenderer`, `SerializerErrorRenderer`,
   `ErrorDumpCommand`. The FlattenException tests that throw http-kernel
-  exceptions wait for http-kernel's ErrorListener port.
+  exceptions are in symfony-http-kernel's tests
+  (`crates/http-kernel/tests/flatten_exception_test.rs`).

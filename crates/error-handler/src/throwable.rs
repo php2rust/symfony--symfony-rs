@@ -44,7 +44,7 @@ pub trait Throwable {
     }
 
     /// `getPrevious()`.
-    fn previous(&self) -> Option<&dyn Throwable> {
+    fn previous(&self) -> Option<Box<dyn Throwable + '_>> {
         None
     }
 
@@ -90,7 +90,51 @@ impl Throwable for Thrown {
         }
     }
 
-    fn previous(&self) -> Option<&dyn Throwable> {
-        self.previous.as_deref().map(|p| p as &dyn Throwable)
+    fn previous(&self) -> Option<Box<dyn Throwable + '_>> {
+        self.previous
+            .as_deref()
+            .map(|p| Box::new(p) as Box<dyn Throwable + '_>)
+    }
+}
+
+impl<T: Throwable + ?Sized> Throwable for &T {
+    fn class(&self) -> String {
+        (**self).class()
+    }
+
+    fn message(&self) -> PhpString {
+        (**self).message()
+    }
+
+    fn code(&self) -> Value {
+        (**self).code()
+    }
+
+    fn file(&self) -> PhpString {
+        (**self).file()
+    }
+
+    fn line(&self) -> i64 {
+        (**self).line()
+    }
+
+    fn trace(&self) -> Vec<PhpArray> {
+        (**self).trace()
+    }
+
+    fn trace_as_string(&self) -> PhpString {
+        (**self).trace_as_string()
+    }
+
+    fn previous(&self) -> Option<Box<dyn Throwable + '_>> {
+        (**self).previous()
+    }
+
+    fn http_status(&self) -> Option<(i64, PhpArray)> {
+        (**self).http_status()
+    }
+
+    fn is_request_exception(&self) -> bool {
+        (**self).is_request_exception()
     }
 }

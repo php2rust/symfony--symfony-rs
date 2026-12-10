@@ -21,7 +21,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::throwable::Throwable;
 
@@ -43,6 +43,9 @@ pub struct FlattenException {
 }
 
 impl FlattenException {
+    /// `FlattenException::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException";
+
     /// `createFromThrowable($exception, $statusCode, $headers)`.
     pub fn create_from_throwable(
         exception: &dyn Throwable,
@@ -78,7 +81,7 @@ impl FlattenException {
         e.set_trace_from_throwable(exception);
         if let Some(previous) = exception.previous() {
             e.previous = Some(Arc::new(Self::create_from_throwable(
-                previous,
+                &*previous,
                 None,
                 PhpArray::new(),
             )));
@@ -332,6 +335,67 @@ impl FlattenException {
             message.pop();
         }
         PhpString::from(message.as_slice())
+    }
+}
+
+/// The getters a controller or a template calls on the object.
+const METHODS: [&str; 13] = [
+    "getStatusCode",
+    "getHeaders",
+    "getClass",
+    "getFile",
+    "getLine",
+    "getStatusText",
+    "getMessage",
+    "getCode",
+    "getPrevious",
+    "getAllPrevious",
+    "getTrace",
+    "getTraceAsString",
+    "getAsString",
+];
+
+/// A `FlattenException` as a PHP object (a controller's `$exception`
+/// argument): its getters.
+impl PhpObject for FlattenException {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(Self::CLASS)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.iter().map(|m| (*m).to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let method = METHODS.iter().find(|m| m.eq_ignore_ascii_case(name))?;
+        let object = |e: &Arc<Self>| Value::new_object(Self::clone(e));
+        Some(Ok(match *method {
+            "getStatusCode" => Value::Int(self.status_code),
+            "getHeaders" => Value::Array(self.headers.clone()),
+            "getClass" => Value::String(PhpString::from(self.class.as_str())),
+            "getFile" => Value::String(self.file.clone()),
+            "getLine" => Value::Int(self.line),
+            "getStatusText" => Value::String(self.status_text.clone()),
+            "getMessage" => Value::String(self.message.clone()),
+            "getCode" => self.code.clone(),
+            "getPrevious" => self.previous.as_ref().map_or(Value::Null, object),
+            "getAllPrevious" => {
+                Value::Array(PhpArray::list(self.get_all_previous().iter().map(object)))
+            }
+            "getTrace" => Value::Array(self.trace_array()),
+            "getTraceAsString" => Value::String(self.trace_as_string.clone()),
+            _ => Value::String(self.get_as_string()),
+        }))
     }
 }
 

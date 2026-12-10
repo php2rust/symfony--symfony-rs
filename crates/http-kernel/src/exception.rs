@@ -54,6 +54,9 @@ pub fn ancestry(e: &(dyn std::error::Error + 'static)) -> Vec<&'static str> {
     if let Some(e) = e.downcast_ref::<PhpException>() {
         return e.class.ancestry().to_vec();
     }
+    if let Some(e) = e.downcast_ref::<crate::user_exception::UserException>() {
+        return e.class.ancestry();
+    }
     if e.downcast_ref::<ControllerDoesNotReturnResponseException>()
         .is_some()
     {
@@ -164,12 +167,14 @@ impl PhpClass {
 }
 
 /// A PHP built-in throwable (`new \RuntimeException($message)`).
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PhpException {
     class: PhpClass,
     message: PhpString,
     code: i64,
     previous: Option<Throwable>,
+    file: PhpString,
+    line: i64,
 }
 
 impl PhpException {
@@ -179,7 +184,28 @@ impl PhpException {
             message: message.into(),
             code: 0,
             previous: None,
+            file: PhpString::default(),
+            line: 0,
         }
+    }
+
+    /// Where it was thrown (`getFile()`, `getLine()`); a Rust error has
+    /// no PHP location unless one is given (PLAN.md decision 23).
+    #[must_use]
+    pub fn with_location(mut self, file: impl Into<PhpString>, line: i64) -> Self {
+        self.file = file.into();
+        self.line = line;
+        self
+    }
+
+    /// `getFile()`.
+    pub fn get_file(&self) -> &PhpString {
+        &self.file
+    }
+
+    /// `getLine()`.
+    pub fn get_line(&self) -> i64 {
+        self.line
     }
 
     /// With `$previous`.
@@ -533,6 +559,11 @@ impl HttpException {
         self.headers = headers;
     }
 
+    /// Sets `$previous`, as `ErrorListener` does by reflection.
+    pub fn set_previous(&mut self, previous: Option<Throwable>) {
+        self.previous = previous;
+    }
+
     /// `getMessage()`.
     pub fn get_message(&self) -> &PhpString {
         &self.message
@@ -601,6 +632,9 @@ pub fn message_of(e: &(dyn std::error::Error + 'static)) -> PhpString {
         return e.message.clone();
     }
     if let Some(e) = e.downcast_ref::<PhpException>() {
+        return e.message.clone();
+    }
+    if let Some(e) = e.downcast_ref::<crate::user_exception::UserException>() {
         return e.message.clone();
     }
     if let Some(e) = e.downcast_ref::<ControllerDoesNotReturnResponseException>() {

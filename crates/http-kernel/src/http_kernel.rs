@@ -28,7 +28,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::numeric::float_to_string;
-use php_value::{Handle, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface, EventObject};
 use symfony_http_foundation::exception::{Class, Error as FoundationError};
 use symfony_http_foundation::header_bag::HeaderValues;
@@ -561,6 +561,14 @@ impl TerminableInterface for HttpKernel {
 /// `$response->headers->add($e->getHeaders())`'s values: strings, scalars
 /// as PHP's string conversion gives them, lists of those.
 fn header_values(http: &HttpException) -> Result<Vec<(Vec<u8>, HeaderValues)>, Throwable> {
+    header_values_of(http.get_headers())
+}
+
+/// The response header values of a PHP headers array (see
+/// [`header_values`]).
+pub(crate) fn header_values_of(
+    headers: &PhpArray,
+) -> Result<Vec<(Vec<u8>, HeaderValues)>, Throwable> {
     let refuse = || {
         foundation(FoundationError::new(
             Class::NotPorted,
@@ -572,8 +580,8 @@ fn header_values(http: &HttpException) -> Result<Vec<(Vec<u8>, HeaderValues)>, T
         Value::Array(_) | Value::Object(_) => Err(refuse()),
         scalar => Ok(scalar.to_php_string()),
     };
-    let mut headers = Vec::new();
-    for (key, value) in http.get_headers().iter() {
+    let mut values_of = Vec::new();
+    for (key, value) in headers.iter() {
         let name = key
             .to_value()
             .to_php_string()
@@ -588,9 +596,9 @@ fn header_values(http: &HttpException) -> Result<Vec<(Vec<u8>, HeaderValues)>, T
             ),
             other => HeaderValues::One(text(other)?),
         };
-        headers.push((name, values));
+        values_of.push((name, values));
     }
-    Ok(headers)
+    Ok(values_of)
 }
 
 /// `varToString($var)`: a human-readable form of what a controller

@@ -100,14 +100,14 @@ Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest:
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	pending	
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	n/a: anonymous PHP classes (@anonymous names); Rust has none	
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	ported	crates/error-handler/tests/flatten_exception_test.rs::testCode
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	ported	crates/http-kernel/tests/flatten_exception_test.rs::testCreate
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFile	ported	crates/error-handler/tests/flatten_exception_test.rs::testFile
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFlattenHttpException	ported	crates/error-handler/tests/flatten_exception_test.rs::testFlattenHttpException
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testHeadersForHttpException	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testHeadersForHttpException	ported	crates/http-kernel/tests/flatten_exception_test.rs::testHeadersForHttpException
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testLine	ported	crates/error-handler/tests/flatten_exception_test.rs::testLine
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPrevious	ported	crates/error-handler/tests/flatten_exception_test.rs::testPrevious
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testPreviousError	ported	crates/error-handler/tests/flatten_exception_test.rs::testPreviousError
-Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testStatusCode	pending	
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testStatusCode	ported	crates/http-kernel/tests/flatten_exception_test.rs::testStatusCode
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testThrowable	ported	crates/error-handler/tests/flatten_exception_test.rs::testThrowable
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToArray	ported	crates/error-handler/tests/flatten_exception_test.rs::testToArray
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testToString	n/a: compares with PHP's own __toString() and getTraceAsString() of a PHP stack trace; Rust errors have none (PLAN.md decision 23)	

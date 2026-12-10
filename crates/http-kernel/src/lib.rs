@@ -13,6 +13,7 @@
 
 pub mod add_request_formats_listener;
 pub mod argument_resolver;
+pub mod attribute;
 pub mod bundle;
 pub mod cache_clearer;
 pub mod cache_warmer;
@@ -27,6 +28,8 @@ pub mod data_collector;
 pub mod debug_handlers_listener;
 pub mod dependency_injection;
 pub mod disallow_robots_indexing_listener;
+pub mod error_controller;
+pub mod error_listener;
 pub mod event;
 pub mod exception;
 pub mod fragment;
@@ -39,6 +42,8 @@ pub mod locale_listener;
 pub mod log;
 pub mod response_listener;
 pub mod router_listener;
+pub mod throwable_object;
+pub mod user_exception;
 pub mod validate_request_listener;
 pub mod value_resolver;
 
