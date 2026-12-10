@@ -2904,6 +2904,7 @@ dependencies = [
  "psr-log",
  "regex",
  "serde_json",
+ "symfony-browser-kit",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
