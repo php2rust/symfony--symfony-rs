@@ -358,6 +358,13 @@ pub fn set_flush_hook(hook: Option<FlushHook>) {
     FLUSH.with(|f| *f.borrow_mut() = hook);
 }
 
+/// Takes this thread's `flush()` hook out, for code that captures the
+/// output (an `ob_start()` buffer keeps `flush()` from sending it); put it
+/// back with [`set_flush_hook`].
+pub fn take_flush_hook() -> Option<FlushHook> {
+    FLUSH.with(|f| f.borrow_mut().take())
+}
+
 /// `flush()`: the call is recorded, then the SAPI's hook runs (no output
 /// is borrowed while it runs).
 pub fn flush() {

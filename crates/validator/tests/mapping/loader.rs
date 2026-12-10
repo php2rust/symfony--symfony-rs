@@ -3,5 +3,9 @@
 //! Upstream: none
 
 mod attribute_loader_test;
+mod file_loader_common;
+mod files_loader_test;
 mod loader_chain_test;
 mod static_method_loader_test;
+mod xml_file_loader_test;
+mod yaml_file_loader_test;
