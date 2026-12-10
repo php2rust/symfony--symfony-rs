@@ -226,11 +226,15 @@ fn method_tag(
 )]
 pub(super) fn register(ctx: &Ctx) -> Result<()> {
     let classes = ctx.classes.clone();
-    if classes.will_be_available(MIME_TYPES) {
+    if classes.will_be_available("symfony/mime", MIME_TYPES, &["symfony/framework-bundle"]) {
         ctx.load("mime_type.php")?;
     }
 
-    if classes.will_be_available(OBJECT_MAPPER_INTERFACE) {
+    if classes.will_be_available(
+        "symfony/object-mapper",
+        OBJECT_MAPPER_INTERFACE,
+        &["symfony/framework-bundle"],
+    ) {
         ctx.load("object_mapper.php")?;
         let mut c = ctx.c();
         c.register_for_autoconfiguration(TRANSFORM_CALLABLE_INTERFACE)
@@ -260,7 +264,11 @@ pub(super) fn register(ctx: &Ctx) -> Result<()> {
         }
     }
 
-    if classes.will_be_available(JSON_PATH_CRAWLER) {
+    if classes.will_be_available(
+        "symfony/json-path",
+        JSON_PATH_CRAWLER,
+        &["symfony/framework-bundle"],
+    ) {
         ctx.load("json_path.php")?;
         let registry = classes.clone();
         ctx.c().register_attribute_for_autoconfiguration_with_reflector(

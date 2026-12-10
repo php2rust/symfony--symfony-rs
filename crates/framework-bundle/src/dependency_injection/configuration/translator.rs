@@ -17,7 +17,10 @@ pub(super) fn add_translator_section(root: &Root, env: &Env) -> Result<(), Error
     node.info("Translator configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Translation\\Translator"),
+        env.enable_if_standalone(
+            "symfony/translation",
+            "Symfony\\Component\\Translation\\Translator",
+        ),
     )?;
     let empty = || Value::Array(PhpArray::new());
     node.children()

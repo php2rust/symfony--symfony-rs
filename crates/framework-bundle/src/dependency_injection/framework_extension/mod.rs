@@ -154,7 +154,11 @@ impl FrameworkExtension {
         let ctx = Ctx::new(shared);
         let classes = ctx.classes.clone();
 
-        if !classes.will_be_available(VALIDATION) {
+        if !classes.will_be_available(
+            "symfony/validator",
+            VALIDATION,
+            &["symfony/framework-bundle", "symfony/form"],
+        ) {
             ctx.c()
                 .set_parameter("validator.translation_domain", "validators")?;
         }
@@ -178,7 +182,11 @@ impl FrameworkExtension {
             c.remove_definition("serialize_controller_result_listener");
         }
 
-        if !classes.will_be_available(EXPRESSION_LANGUAGE) {
+        if !classes.will_be_available(
+            "symfony/expression-language",
+            EXPRESSION_LANGUAGE,
+            &["symfony/framework-bundle"],
+        ) {
             ctx.c().remove_definition("controller.expression_language");
         }
 
@@ -273,8 +281,16 @@ impl FrameworkExtension {
         }
 
         // If the slugger is used but the String component is not available, we should throw an error
-        if classes.will_be_available("Symfony\\Component\\String\\Slugger\\SluggerInterface") {
-            if !classes.will_be_available("Symfony\\Contracts\\Translation\\LocaleAwareInterface") {
+        if classes.will_be_available(
+            "symfony/string",
+            "Symfony\\Component\\String\\Slugger\\SluggerInterface",
+            &["symfony/framework-bundle"],
+        ) {
+            if !classes.will_be_available(
+                "symfony/translation",
+                "Symfony\\Contracts\\Translation\\LocaleAwareInterface",
+                &["symfony/framework-bundle"],
+            ) {
                 ctx.c()
                     .register(
                         "slugger",
@@ -609,7 +625,9 @@ impl FrameworkExtension {
                 || self.read_config_enabled("session", &ctx, at(config, "session"))?)
                 && !classes.class_exists(FULL_STACK)
                 && classes.will_be_available(
+                    "symfony/security-csrf",
                     "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+                    &["symfony/framework-bundle"],
                 );
             if let Some(csrf_protection) = entry(config, "csrf_protection") {
                 self.write_config_enabled("csrf_protection", enabled, csrf_protection)?;
@@ -627,7 +645,11 @@ impl FrameworkExtension {
 
             self.register_form_configuration(config, &ctx)?;
 
-            if classes.will_be_available(VALIDATION) {
+            if classes.will_be_available(
+                "symfony/validator",
+                VALIDATION,
+                &["symfony/framework-bundle", "symfony/form"],
+            ) {
                 if let Some(validation) = entry(config, "validation") {
                     self.write_config_enabled("validation", true, validation)?;
                 }

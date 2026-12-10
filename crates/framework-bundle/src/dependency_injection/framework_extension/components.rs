@@ -15,6 +15,8 @@ use super::{Ctx, FrameworkExtension};
 
 const PROPERTY_INFO_EXTRACTOR_INTERFACE: &str =
     "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface";
+/// The parent packages of property-info's optional extractors.
+const PROPERTY_INFO_PARENTS: &[&str] = &["symfony/framework-bundle", "symfony/property-info"];
 const PHP_DOC_PARSER: &str = "PHPStan\\PhpDocParser\\Parser\\PhpDocParser";
 const CONTEXT_FACTORY: &str = "phpDocumentor\\Reflection\\Types\\ContextFactory";
 const DOC_BLOCK_FACTORY_INTERFACE: &str = "phpDocumentor\\Reflection\\DocBlockFactoryInterface";
@@ -90,7 +92,15 @@ impl FrameworkExtension {
             c.remove_definition("property_info.constructor_extractor");
         }
 
-        if classes.will_be_available(PHP_DOC_PARSER) && classes.will_be_available(CONTEXT_FACTORY) {
+        if classes.will_be_available(
+            "phpstan/phpdoc-parser",
+            PHP_DOC_PARSER,
+            PROPERTY_INFO_PARENTS,
+        ) && classes.will_be_available(
+            "phpdocumentor/type-resolver",
+            CONTEXT_FACTORY,
+            PROPERTY_INFO_PARENTS,
+        ) {
             let definition =
                 c.register("property_info.phpstan_extractor", Some(PHP_STAN_EXTRACTOR))?;
             definition.add_tag(
@@ -103,7 +113,11 @@ impl FrameworkExtension {
             );
         }
 
-        if classes.will_be_available(DOC_BLOCK_FACTORY_INTERFACE) {
+        if classes.will_be_available(
+            "phpdocumentor/reflection-docblock",
+            DOC_BLOCK_FACTORY_INTERFACE,
+            PROPERTY_INFO_PARENTS,
+        ) {
             let definition =
                 c.register("property_info.php_doc_extractor", Some(PHP_DOC_EXTRACTOR))?;
             definition.add_tag(
@@ -136,7 +150,11 @@ impl FrameworkExtension {
 
         ctx.load("type_info.php")?;
 
-        if ctx.classes.will_be_available(PHP_DOC_PARSER) {
+        if ctx.classes.will_be_available(
+            "phpstan/phpdoc-parser",
+            PHP_DOC_PARSER,
+            &["symfony/framework-bundle", "symfony/type-info"],
+        ) {
             let mut c = ctx.c();
             c.register("type_info.resolver.string", Some(STRING_TYPE_RESOLVER))?
                 .set_arguments(PhpArray::list([

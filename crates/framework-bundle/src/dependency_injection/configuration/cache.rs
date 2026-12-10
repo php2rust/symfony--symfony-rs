@@ -57,7 +57,7 @@ fn normalize_adapters(values: Value) -> Result<Value, Error> {
 
 #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
 pub(super) fn add_cache_section(root: &Root, env: &Env) -> Result<(), Error> {
-    let pdo_provider = if env.will_be_available("Doctrine\\DBAL\\Connection")
+    let pdo_provider = if env.will_be_available("doctrine/dbal", "Doctrine\\DBAL\\Connection")
         && env.class_exists("Symfony\\Component\\Cache\\Adapter\\DoctrineAdapter")
     {
         Value::from("database_connection")

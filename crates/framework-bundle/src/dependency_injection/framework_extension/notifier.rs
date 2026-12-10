@@ -11,6 +11,8 @@ use super::http::key_string;
 use super::php::{array, get, isset, string, truthy};
 use super::{Ctx, FrameworkExtension};
 
+/// `$parentPackages` of the notifier bridges.
+const PARENT_PACKAGES: &[&str] = &["symfony/framework-bundle", "symfony/notifier"];
 const NOTIFIER: &str = "Symfony\\Component\\Notifier\\Notifier";
 const CHATTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\ChatterInterface";
 const TEXTER_INTERFACE: &str = "Symfony\\Component\\Notifier\\TexterInterface";
@@ -575,19 +577,26 @@ impl FrameworkExtension {
         c.register_for_autoconfiguration(NOTIFIER_TRANSPORT_FACTORY_INTERFACE)
             .add_tag("texter.transport_factory", PhpArray::new());
 
-        for (class, _package, service) in TRANSPORT_FACTORIES {
-            if !classes.will_be_available(class) {
+        for (class, package, service) in TRANSPORT_FACTORIES {
+            if !classes.will_be_available(package, class, PARENT_PACKAGES) {
                 c.remove_definition(service);
             }
         }
 
-        let mercure = classes.will_be_available(MERCURE_TRANSPORT_FACTORY);
+        let mercure = classes.will_be_available(
+            "symfony/mercure-notifier",
+            MERCURE_TRANSPORT_FACTORY,
+            PARENT_PACKAGES,
+        );
         let bundles = c.get_parameter("kernel.bundles")?;
         let mercure_bundle = bundles.as_array().is_some_and(|b| {
             b.values()
                 .any(|v| matches!(v, Value::String(s) if s.as_bytes() == MERCURE_BUNDLE.as_bytes()))
         });
-        if mercure && classes.will_be_available(MERCURE_BUNDLE) && mercure_bundle {
+        if mercure
+            && classes.will_be_available("symfony/mercure-bundle", MERCURE_BUNDLE, PARENT_PACKAGES)
+            && mercure_bundle
+        {
             c.get_definition("notifier.transport_factory.mercure")?
                 .replace_argument(0, Reference::new(HUB_REGISTRY))?
                 .replace_argument(1, optional("event_dispatcher"))?
@@ -618,7 +627,11 @@ impl FrameworkExtension {
             }
         }
 
-        if classes.will_be_available(BLUESKY_TRANSPORT_FACTORY) {
+        if classes.will_be_available(
+            "symfony/bluesky-notifier",
+            BLUESKY_TRANSPORT_FACTORY,
+            PARENT_PACKAGES,
+        ) {
             c.get_definition("notifier.transport_factory.bluesky")?
                 .add_argument(Reference::new("logger"))
                 .add_argument(optional("clock"));
@@ -652,8 +665,8 @@ impl FrameworkExtension {
             ctx.load("notifier_webhook.php")?;
 
             let mut c = ctx.c();
-            for (class, _package, service) in WEBHOOK_REQUEST_PARSERS {
-                if !classes.will_be_available(class) {
+            for (class, package, service) in WEBHOOK_REQUEST_PARSERS {
+                if !classes.will_be_available(package, class, PARENT_PACKAGES) {
                     c.remove_definition(service);
                 }
             }

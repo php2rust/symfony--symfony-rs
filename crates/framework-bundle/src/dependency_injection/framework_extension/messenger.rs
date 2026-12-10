@@ -30,22 +30,26 @@ const LIMITER_INTERFACE: &str = "Symfony\\Component\\RateLimiter\\LimiterInterfa
 
 /// The transport bridges whose factories are tagged when installed:
 /// `[service id, factory class]`.
-const TRANSPORT_FACTORIES: &[(&str, &str)] = &[
+const TRANSPORT_FACTORIES: &[(&str, &str, &str)] = &[
     (
         "messenger.transport.amqp.factory",
         "Symfony\\Component\\Messenger\\Bridge\\Amqp\\Transport\\AmqpTransportFactory",
+        "symfony/amqp-messenger",
     ),
     (
         "messenger.transport.redis.factory",
         "Symfony\\Component\\Messenger\\Bridge\\Redis\\Transport\\RedisTransportFactory",
+        "symfony/redis-messenger",
     ),
     (
         "messenger.transport.sqs.factory",
         "Symfony\\Component\\Messenger\\Bridge\\AmazonSqs\\Transport\\AmazonSqsTransportFactory",
+        "symfony/amazon-sqs-messenger",
     ),
     (
         "messenger.transport.beanstalkd.factory",
         "Symfony\\Component\\Messenger\\Bridge\\Beanstalkd\\Transport\\BeanstalkdTransportFactory",
+        "symfony/beanstalkd-messenger",
     ),
 ];
 
@@ -125,8 +129,12 @@ impl FrameworkExtension {
             c.remove_definition("serializer.normalizer.flatten_exception");
         }
 
-        for (id, factory) in TRANSPORT_FACTORIES {
-            if classes.will_be_available(factory) {
+        for (id, factory, package) in TRANSPORT_FACTORIES {
+            if classes.will_be_available(
+                package,
+                factory,
+                &["symfony/framework-bundle", "symfony/messenger"],
+            ) {
                 c.get_definition(id)?
                     .add_tag("messenger.transport_factory", PhpArray::new());
             }

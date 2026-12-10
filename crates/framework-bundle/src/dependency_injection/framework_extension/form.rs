@@ -67,7 +67,11 @@ impl FrameworkExtension {
                 .set_parameter("form.type_extension.csrf.enabled", false)?;
         }
 
-        if !ctx.classes.will_be_available(TRANSLATOR) {
+        if !ctx.classes.will_be_available(
+            "symfony/translation",
+            TRANSLATOR,
+            &["symfony/framework-bundle", "symfony/form"],
+        ) {
             ctx.c()
                 .remove_definition("form.type_extension.upload.validator");
         }

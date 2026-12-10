@@ -7,7 +7,7 @@ Crypto/DkimSigner.php	DkimSigner	173	pending
 Crypto/SMime.php	SMime	69	pending	
 Crypto/SMimeEncrypter.php	SMimeEncrypter	35	pending	
 Crypto/SMimeSigner.php	SMimeSigner	34	pending	
-DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	pending	
+DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
 DraftEmail.php	DraftEmail	20	pending	
 Email.php	Email	335	pending	
 Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	pending	
