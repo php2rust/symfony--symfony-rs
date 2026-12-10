@@ -969,7 +969,7 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParamet
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirCustomPathFromEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirCustomPathFromEnv
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirDisabledByEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirDisabledByEnv
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	Console\Application is ported; needs the container-built event_dispatcher service (its addListener() calls) and the kernel as a command
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	a booted kernel runs commands; needs the kernel itself as a #[AsCommand] command
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testOverriddenConfigDirIsUsedToRegisterBundles	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testOverriddenConfigDirIsUsedToRegisterBundles
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebugContainerInWarmupDir	pending	boots a debug kernel, whose cache_pool_clearer.cache_warmer creates cache.system: AbstractAdapter::createSystemCache() (symfony/cache's PhpFilesAdapter, ApcuAdapter and ChainAdapter) is not ported
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRelativeEnvDirsAreResolvedFromProjectDir

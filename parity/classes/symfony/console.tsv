@@ -74,7 +74,7 @@ Event/ConsoleEvent.php	ConsoleEvent	26	ported	crates/console/src/event/console_e
 Event/ConsoleSignalEvent.php	ConsoleSignalEvent	35	pending	
 Event/ConsoleTerminateEvent.php	ConsoleTerminateEvent	28	ported	crates/console/src/event/console_terminate_event.rs
 Event/QuestionAnsweredEvent.php	QuestionAnsweredEvent	23	pending	
-EventListener/ErrorListener.php	ErrorListener	57	pending	
+EventListener/ErrorListener.php	ErrorListener	57	ported	crates/console/src/event_listener/error_listener.rs
 EventListener/ValidateQuestionInputListener.php	ValidateQuestionInputListener	23	pending	
 Exception/CommandNotFoundException.php	CommandNotFoundException	16	ported	crates/console/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/console/src/exception.rs
