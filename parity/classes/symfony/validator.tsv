@@ -58,11 +58,11 @@ Constraints/EnableAutoMapping.php	EnableAutoMapping	18	ported	crates/validator/s
 Constraints/EqualTo.php	EqualTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/EqualToValidator.php	EqualToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Existence.php	Existence	15	ported	crates/validator/src/constraints/existence.rs
-Constraints/Expression.php	Expression	51	pending	
-Constraints/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	pending	
-Constraints/ExpressionSyntax.php	ExpressionSyntax	28	pending	
-Constraints/ExpressionSyntaxValidator.php	ExpressionSyntaxValidator	41	pending	
-Constraints/ExpressionValidator.php	ExpressionValidator	39	pending	
+Constraints/Expression.php	Expression	51	ported	crates/validator/src/constraints/expression.rs
+Constraints/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	ported	crates/validator/src/constraints/expression.rs
+Constraints/ExpressionSyntax.php	ExpressionSyntax	28	ported	crates/validator/src/constraints/expression_syntax.rs
+Constraints/ExpressionSyntaxValidator.php	ExpressionSyntaxValidator	41	ported	crates/validator/src/constraints/expression_syntax.rs
+Constraints/ExpressionValidator.php	ExpressionValidator	39	ported	crates/validator/src/constraints/expression.rs
 Constraints/File.php	File	162	pending	
 Constraints/FileValidator.php	FileValidator	252	pending	
 Constraints/GreaterThan.php	GreaterThan	10	ported	crates/validator/src/constraints/comparisons.rs
@@ -156,8 +156,8 @@ Constraints/Video.php	Video	205	pending
 Constraints/VideoValidator.php	VideoValidator	208	pending	
 Constraints/Week.php	Week	42	ported	crates/validator/src/constraints/week.rs
 Constraints/WeekValidator.php	WeekValidator	56	ported	crates/validator/src/constraints/week.rs
-Constraints/When.php	When	40	pending	
-Constraints/WhenValidator.php	WhenValidator	42	pending	
+Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
+Constraints/WhenValidator.php	WhenValidator	42	ported	crates/validator/src/constraints/when.rs
 Constraints/WordCount.php	WordCount	40	pending	
 Constraints/WordCountValidator.php	WordCountValidator	42	pending	
 Constraints/Xml.php	Xml	48	pending	
@@ -166,10 +166,10 @@ Constraints/Yaml.php	Yaml	23	pending
 Constraints/YamlValidator.php	YamlValidator	41	pending	
 Constraints/ZeroComparisonConstraintTrait.php	ZeroComparisonConstraintTrait	16	ported	crates/validator/src/constraints/abstract_comparison.rs
 ContainerConstraintValidatorFactory.php	ContainerConstraintValidatorFactory	31	pending	
-Context/ExecutionContext.php	ExecutionContext	168	ported	crates/validator/src/context/execution_context.rs
+Context/ExecutionContext.php	ExecutionContext	168	ported	crates/validator/src/context/context_object.rs crates/validator/src/context/execution_context.rs
 Context/ExecutionContextFactory.php	ExecutionContextFactory	20	ported	crates/validator/src/context/execution_context_factory.rs
 Context/ExecutionContextFactoryInterface.php	ExecutionContextFactoryInterface	6	ported	crates/validator/src/context/execution_context_factory.rs
-Context/ExecutionContextInterface.php	ExecutionContextInterface	31	ported	crates/validator/src/context/execution_context.rs
+Context/ExecutionContextInterface.php	ExecutionContextInterface	31	ported	crates/validator/src/context/context_object.rs crates/validator/src/context/execution_context.rs
 DataCollector/ValidatorDataCollector.php	ValidatorDataCollector	66	pending	
 DependencyInjection/AddAutoMappingConfigurationPass.php	AddAutoMappingConfigurationPass	48	pending	
 DependencyInjection/AddConstraintValidatorsPass.php	AddConstraintValidatorsPass	26	pending	

@@ -3086,6 +3086,7 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "symfony-clock",
+ "symfony-expression-language",
  "symfony-intl",
  "symfony-property-access",
  "symfony-string",

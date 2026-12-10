@@ -2,8 +2,10 @@
 //!
 //! Objects are php-value objects: a property is read from
 //! `PhpObject::properties()`; a method is called when the object is a
-//! [`crate::object::MethodObject`] that has it (or `__invoke` of a
-//! `Closure`); `ArrayAccess` is php-value's `ArrayObject`.
+//! [`crate::object::MethodObject`] that has it, `__invoke` of a
+//! `Closure`, or a method that `PhpObject::methods()` lists (called with
+//! `PhpObject::call_method()`); `ArrayAccess` is php-value's
+//! `ArrayObject`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -226,13 +228,18 @@ impl GetAttrNode {
                     {
                         return Some(Ok(closure.call(arguments)));
                     }
-                    None
+                    let name = std::str::from_utf8(name).ok()?;
+                    o.call_method(name, arguments)
+                        .map(|result| result.map_err(Error::from))
                 };
                 let callable = o
                     .downcast_ref::<MethodObject>()
                     .is_some_and(|m| m.has_method(name))
                     || (o.downcast_ref::<Closure>().is_some()
-                        && name.eq_ignore_ascii_case(b"__invoke"));
+                        && name.eq_ignore_ascii_case(b"__invoke"))
+                    || o.methods()
+                        .iter()
+                        .any(|method| method.as_bytes().eq_ignore_ascii_case(name));
                 if !callable {
                     let mut text = b"Unable to call method \"".to_vec();
                     text.extend_from_slice(name);

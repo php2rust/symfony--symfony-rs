@@ -53,9 +53,10 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
   fails with `Class::Unsupported`.
 - `TypeError` and `ArgumentCountError` messages stop where PHP adds
   ", called in FILE on line N" or "in FILE on line N".
-- Objects: methods can be called on `MethodObject`s (and closures'
-  `__invoke`). Array access on objects is `ArrayObject`'s. Other
-  objects have properties only.
+- Objects: methods can be called on `MethodObject`s, closures'
+  `__invoke` and the methods a php-value object lists in
+  `PhpObject::methods()`. Array access on objects is `ArrayObject`'s.
+  Other objects have properties only.
 - `constant()` and `enum()` read a `php_value::constants::Registry`.
   `ExpressionLanguage::new()` has PHP's core constants. `PHP_VERSION` is
   not one of them; `with_constants()` takes a registry with the
