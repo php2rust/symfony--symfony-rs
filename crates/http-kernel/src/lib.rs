@@ -11,6 +11,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod add_request_formats_listener;
 pub mod argument_resolver;
 pub mod bundle;
 pub mod cache_clearer;
@@ -23,6 +24,7 @@ pub mod controller_resolver;
 pub mod data_collector;
 pub mod debug_handlers_listener;
 pub mod dependency_injection;
+pub mod disallow_robots_indexing_listener;
 pub mod event;
 pub mod exception;
 pub mod fragment;
@@ -30,9 +32,12 @@ pub mod http_cache;
 pub mod http_kernel;
 pub mod http_kernel_browser;
 pub mod kernel;
+pub mod locale_aware_listener;
+pub mod locale_listener;
 pub mod log;
 pub mod response_listener;
 pub mod router_listener;
+pub mod validate_request_listener;
 pub mod value_resolver;
 
 use std::cmp::Reverse;
