@@ -134,6 +134,7 @@ macro_rules! kernel_event {
 
 /// `RequestEvent`: a response set here stops propagation and is sent
 /// without calling the controller.
+#[derive(Clone)]
 pub struct RequestEvent {
     base: KernelEvent,
     response: Option<ResponseHandle>,
@@ -596,6 +597,7 @@ impl ControllerMetadata {
 
 /// `ViewEvent`: the controller returned something other than a response;
 /// a listener sets one.
+#[derive(Clone)]
 pub struct ViewEvent {
     request_event: RequestEvent,
     controller_result: Value,
@@ -647,6 +649,7 @@ impl ViewEvent {
 kernel_event!(ViewEvent, "ViewEvent", request_event.base);
 
 /// `ResponseEvent`: listeners may change or replace the response.
+#[derive(Clone)]
 pub struct ResponseEvent {
     base: KernelEvent,
     response: ResponseHandle,
@@ -683,6 +686,7 @@ impl ResponseEvent {
 kernel_event!(ResponseEvent, "ResponseEvent", base);
 
 /// `FinishRequestEvent`: the request is done (a response or an exception).
+#[derive(Clone)]
 pub struct FinishRequestEvent {
     base: KernelEvent,
     /// `$event->controllerMetadata`.
@@ -737,6 +741,7 @@ kernel_event!(TerminateEvent, "TerminateEvent", base);
     clippy::struct_excessive_bools,
     reason = "mirrors the upstream PHP class's bool properties"
 )]
+#[derive(Clone)]
 pub struct ExceptionEvent {
     request_event: RequestEvent,
     throwable: Throwable,
