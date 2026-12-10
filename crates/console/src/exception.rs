@@ -1,9 +1,17 @@
 //! Port of Symfony\Component\Console\Exception\*.php: the exception classes
 //! a console error can be, each with its message.
 //!
+//! An exception from elsewhere (a command's own `throw`, a listener)
+//! is `ConsoleError::Thrown`: PHP's exception object with its class,
+//! message, code and previous exception. Its `file` and `line`
+//! properties, when set, are where it was thrown, as
+//! `Application::renderThrowable()` prints them.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php
+
+use php_value::Thrown;
 
 /// A console exception: its class and message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,7 +34,24 @@ pub enum ConsoleError {
     /// An error from the command's own code, already formatted by its
     /// class name.
     Other { class: String, message: String },
+    /// Any other exception or error, as PHP's object: class, message,
+    /// code, previous exception and properties (`file`, `line`).
+    Thrown(Thrown),
 }
+
+/// The classes that extend `\Error` and not `\Exception`.
+const ERROR_CLASSES: [&str; 10] = [
+    "Error",
+    "TypeError",
+    "ValueError",
+    "ArithmeticError",
+    "DivisionByZeroError",
+    "ArgumentCountError",
+    "AssertionError",
+    "CompileError",
+    "ParseError",
+    "UnhandledMatchError",
+];
 
 impl ConsoleError {
     /// The PHP class, as `$e::class` gives it.
@@ -49,12 +74,13 @@ impl ConsoleError {
             Self::NamespaceNotFound(..) => {
                 "Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException"
             }
-            Self::Other { class, .. } => class,
+            Self::Other { class, .. } | Self::Thrown(Thrown { class, .. }) => class,
         }
     }
 
     pub fn message(&self) -> &str {
         match self {
+            Self::Thrown(thrown) => std::str::from_utf8(thrown.message.as_bytes()).unwrap_or(""),
             Self::InvalidArgument(m)
             | Self::InvalidOption(m)
             | Self::Runtime(m)
@@ -92,7 +118,98 @@ impl ConsoleError {
 
     /// `instanceof ExceptionInterface`: one of Console's own exceptions.
     pub fn is_console_exception(&self) -> bool {
-        !matches!(self, Self::Other { .. })
+        !matches!(self, Self::Other { .. } | Self::Thrown(_))
+    }
+
+    /// `instanceof \Error` (and not `\Exception`).
+    pub fn is_error(&self) -> bool {
+        match self {
+            Self::Other { class, .. } | Self::Thrown(Thrown { class, .. }) => {
+                ERROR_CLASSES.contains(&class.trim_start_matches('\\'))
+            }
+            _ => false,
+        }
+    }
+
+    /// `getCode()`.
+    pub fn code(&self) -> i64 {
+        match self {
+            Self::Thrown(thrown) => thrown.code,
+            _ => 0,
+        }
+    }
+
+    /// `getPrevious()`.
+    pub fn previous(&self) -> Option<Self> {
+        match self {
+            Self::Thrown(Thrown {
+                previous: Some(previous),
+                ..
+            }) => Some(Self::Thrown((**previous).clone())),
+            _ => None,
+        }
+    }
+
+    /// `getFile()`: where it was thrown, when known.
+    pub fn file(&self) -> Option<String> {
+        match self {
+            Self::Thrown(thrown) => thrown
+                .property("file")
+                .and_then(|v| php_value::ops::to_string(v).ok())
+                .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned()),
+            _ => None,
+        }
+    }
+
+    /// `getLine()`: where it was thrown, when known.
+    pub fn line(&self) -> Option<i64> {
+        match self {
+            Self::Thrown(thrown) => match thrown.property("line") {
+                Some(php_value::Value::Int(line)) => Some(*line),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// `new $class($message, $code, $previous)` thrown at `$file:$line`.
+    pub fn thrown_at(
+        class: &str,
+        message: &str,
+        code: i64,
+        previous: Option<Self>,
+        at: Option<(&str, i64)>,
+    ) -> Self {
+        let mut thrown = Thrown::new(class, message, code);
+        if let Some((file, line)) = at {
+            thrown = thrown
+                .with_property("file", file.into())
+                .with_property("line", line.into());
+        }
+        thrown.previous = previous.map(|p| Box::new(p.into_thrown()));
+        Self::Thrown(thrown)
+    }
+
+    /// The exception as PHP's object.
+    pub fn into_thrown(self) -> Thrown {
+        match self {
+            Self::Thrown(thrown) => thrown,
+            other => Thrown::new(other.class(), other.message(), 0),
+        }
+    }
+
+    /// An exception from another component: a `ConsoleError` or a
+    /// `Thrown` comes back as it is; any other error is an `\Exception`
+    /// with its message.
+    pub fn from_throwable(error: Box<dyn std::error::Error + Send + Sync>) -> Self {
+        let error = match error.downcast::<Self>() {
+            Ok(error) => return *error,
+            Err(error) => error,
+        };
+        match error.downcast::<Thrown>() {
+            Ok(thrown) => Self::Thrown(*thrown),
+            Err(error) => Self::Thrown(Thrown::new("Exception", error.to_string(), 0)),
+        }
     }
 }
 
