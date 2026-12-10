@@ -27,7 +27,7 @@ CacheWarmer/CacheWarmerInterface.php	CacheWarmerInterface	5	ported	crates/http-k
 CacheWarmer/WarmableInterface.php	WarmableInterface	5	ported	crates/http-kernel/src/cache_warmer/mod.rs
 Config/FileLocator.php	FileLocator	6	pending	
 Controller/ArgumentResolver.php	ArgumentResolver	101	ported	crates/http-kernel/src/argument_resolver.rs
-Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	36	pending	
+Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	36	ported	crates/http-kernel/src/backed_enum_value_resolver.rs
 Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	83	pending	
 Controller/ArgumentResolver/DefaultValueResolver.php	DefaultValueResolver	17	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	pending	
@@ -36,7 +36,7 @@ Controller/ArgumentResolver/RequestAttributeValueResolver.php	RequestAttributeVa
 Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	44	pending	
 Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	285	pending	
 Controller/ArgumentResolver/RequestValueResolver.php	RequestValueResolver	21	ported	crates/http-kernel/src/value_resolver.rs
-Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	pending	
+Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	ported	crates/http-kernel/src/service_value_resolver.rs
 Controller/ArgumentResolver/SessionValueResolver.php	SessionValueResolver	22	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/TraceableValueResolver.php	TraceableValueResolver	20	pending	
 Controller/ArgumentResolver/UidValueResolver.php	UidValueResolver	24	pending	
