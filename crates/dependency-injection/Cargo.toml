@@ -23,6 +23,8 @@ symfony-config = { path = "../config" }
 symfony-finder = { path = "../finder" }
 # PSR-11 for ServiceLocator, ContainerBag and ReverseContainer.
 psr-container = { workspace = true }
+# A PSR-3 logger as a PHP value (logger_object.rs).
+psr-log = { workspace = true }
 # Globals: $_ENV, $_SERVER and getenv() for EnvVarProcessor.
 symfony-dotenv = { path = "../dotenv" }
 # YamlDumper writes through symfony/yaml's Dumper and reads inline

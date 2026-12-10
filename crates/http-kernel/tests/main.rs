@@ -43,6 +43,7 @@ mod kernel_test;
 mod lifecycle;
 mod lifecycle_recorded;
 mod logger_pass_test;
+mod logger_test;
 mod merge_extension_configuration_pass_test;
 mod psr6_cache_clearer_test;
 mod register_controller_argument_locators_pass_test;

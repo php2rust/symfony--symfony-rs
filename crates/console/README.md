@@ -72,13 +72,20 @@ refer to the symfony-rs plan, where this crate came from.
   on itself; `parent_*()` are `Application`'s own.
 - A command is a PHP object (`SharedCommand::to_value()`), so a
   container can hold it.
+- `LazyCommand` is `SharedCommand::lazy()`: the name, aliases,
+  description and hidden flag are known; the command is made on first
+  use (its definition, help, run), with the application and helper set
+  copied to it.
+- `EventListener\ErrorListener` logs `console.error` and a non-zero
+  `console.terminate` (ErrorListenerTest, 6 of 6); the event dispatcher
+  glue is in console-dependency-injection.
 - Like symfony-demo-rs's console, this behaves as Symfony does on Linux on
   every system (`stty -a` for the terminal size).
 
 ## Differences
 
 - Not ported yet (M7): signals and alarms, the container and the
-  argument resolver in Application, `LazyCommand`,
+  argument resolver in Application,
   `SingleCommandApplication`, invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
   `#[Interact]`), an invokable subclass of Command,

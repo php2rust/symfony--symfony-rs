@@ -997,18 +997,18 @@ Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
 Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	pending	
 Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testContextReplacement	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testFormatter	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testImplements	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testInvalidOutput	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testLogLevelDisabled	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testLogsAtAllLevels	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testLogsWithoutOutput	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testObjectCastToString	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidLevel	pending	
-Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidMinLevel	pending	
+Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	ported	crates/http-kernel/tests/logger_test.rs::testContextCanContainAnything
+Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/http-kernel/tests/logger_test.rs::testContextExceptionKeyCanBeExceptionOrOtherValues
+Tests/Log/LoggerTest.php	LoggerTest::testContextReplacement	ported	crates/http-kernel/tests/logger_test.rs::testContextReplacement
+Tests/Log/LoggerTest.php	LoggerTest::testFormatter	ported	crates/http-kernel/tests/logger_test.rs::testFormatter
+Tests/Log/LoggerTest.php	LoggerTest::testImplements	ported	crates/http-kernel/tests/logger_test.rs::testImplements
+Tests/Log/LoggerTest.php	LoggerTest::testInvalidOutput	ported	crates/http-kernel/tests/logger_test.rs::testInvalidOutput
+Tests/Log/LoggerTest.php	LoggerTest::testLogLevelDisabled	ported	crates/http-kernel/tests/logger_test.rs::testLogLevelDisabled
+Tests/Log/LoggerTest.php	LoggerTest::testLogsAtAllLevels	ported	crates/http-kernel/tests/logger_test.rs::testLogsAtAllLevels
+Tests/Log/LoggerTest.php	LoggerTest::testLogsWithoutOutput	n/a: sets PHP's error_log ini setting; there is no ini (error_log() output goes to the standard error)	
+Tests/Log/LoggerTest.php	LoggerTest::testObjectCastToString	ported	crates/http-kernel/tests/logger_test.rs::testObjectCastToString
+Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidLevel	ported	crates/http-kernel/tests/logger_test.rs::testThrowsOnInvalidLevel
+Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidMinLevel	ported	crates/http-kernel/tests/logger_test.rs::testThrowsOnInvalidMinLevel
 Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testChildren	pending	
 Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testDuplicates	pending	
 Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testFindIgnoresOffsetPastTheEndOfTheIndex	pending	

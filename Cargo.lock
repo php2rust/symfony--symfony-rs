@@ -1832,6 +1832,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
+ "psr-log",
  "serde_json",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
@@ -2690,6 +2691,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
+ "psr-log",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
@@ -2881,6 +2883,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64",
+ "php2rust-date",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",

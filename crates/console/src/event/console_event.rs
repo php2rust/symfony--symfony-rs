@@ -45,6 +45,11 @@ impl ConsoleEvent {
         &mut self.input
     }
 
+    /// `getInput()`, read only.
+    pub fn input(&self) -> &Input {
+        &self.input
+    }
+
     /// `getOutput()`.
     pub fn get_output(&mut self) -> &mut dyn OutputInterface {
         &mut self.output

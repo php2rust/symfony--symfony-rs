@@ -33,6 +33,7 @@ pub mod extension;
 pub mod id_map;
 pub mod kernel;
 pub mod loader;
+pub mod logger_object;
 pub mod object;
 pub mod parameter_bag;
 #[cfg(feature = "vectors")]

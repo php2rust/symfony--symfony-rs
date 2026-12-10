@@ -22,6 +22,8 @@ pub mod command_loader;
 pub mod console_bundle;
 pub mod console_config;
 pub mod dependency_injection;
+pub mod event_listener;
+pub mod lazy_command;
 
 pub use console_bundle::{CONSOLE_BUNDLE, ConsoleBundle};
 pub use dependency_injection::{
@@ -38,6 +40,10 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+
+/// `Symfony\Component\EventDispatcher\EventSubscriberInterface`.
+const EVENT_SUBSCRIBER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 
 /// `Command::class`.
 pub const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
@@ -70,6 +76,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             command_loader::COMMAND_LOADER_INTERFACE,
         ));
     }
+    registry.add_implementation(
+        ClassMetadata::class(symfony_console::application::LAZY_COMMAND)
+            .with_parent(COMMAND)
+            .with_constructor(lazy_command::construct),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(console_config::ERROR_LISTENER)
+            .with_interfaces(&[EVENT_SUBSCRIBER_INTERFACE])
+            .with_constructor(event_listener::construct),
+    );
     registry.add_class(
         ClassMetadata::class(command_loader::CONTAINER_COMMAND_LOADER)
             .with_interfaces(&[command_loader::COMMAND_LOADER_INTERFACE])

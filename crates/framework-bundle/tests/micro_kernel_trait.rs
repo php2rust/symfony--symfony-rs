@@ -747,3 +747,34 @@ fn register_container_configuration_configures_the_router_and_kernel() {
         container.get_extension_config("framework")
     );
 }
+
+/// Not upstream's: `FrameworkBundle`'s `Console\Application` runs `list`
+/// on a booted kernel: the kernel's command loader (lazy commands), its
+/// `event_dispatcher` service with its listeners (`DebugHandlersListener`,
+/// `ErrorListener` and `SuggestMissingPackageSubscriber` on the console
+/// events) and the base application's descriptor.
+#[test]
+fn console_application_runs_list_on_a_booted_kernel() {
+    let dir = TempDir::new("sf_micro_kernel_console_list");
+    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    let mut application = symfony_framework_bundle::console::Application::new(kernel).unwrap();
+    let mut input = symfony_console::input::input::Input::array(php_array!["list"], None).unwrap();
+    let mut output = symfony_console::output::output::BufferedOutput::new(None, false, None);
+
+    assert_eq!(0, application.do_run(&mut input, &mut output).unwrap());
+
+    let display = output.fetch();
+    assert!(
+        display.starts_with("Symfony 8.1 (env: test, debug: false)\n"),
+        "{display}"
+    );
+    for line in [
+        "  -e, --env=ENV         The Environment name. [default: \"test\"]",
+        "      --no-debug        Switch off debug mode.",
+        "  cache:clear                 Clear the cache",
+        "  debug:container             Display current services for an application",
+        "  secrets:set                 Set a secret in the vault",
+    ] {
+        assert!(display.contains(&format!("{line}\n")), "{line}\n{display}");
+    }
+}

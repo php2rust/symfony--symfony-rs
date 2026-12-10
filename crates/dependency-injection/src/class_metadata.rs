@@ -469,6 +469,20 @@ impl ClassRegistry {
         self
     }
 
+    /// Declares `class` when this registry lacks it; otherwise gives the
+    /// declared class the Rust code `class` has (as
+    /// [`Self::adopt_implementations`]), keeping its other metadata (the
+    /// recorded static method values, for example).
+    pub fn add_implementation(&mut self, class: ClassMetadata) -> &mut Self {
+        if self.class(&class.name).is_none() {
+            return self.add_class(class);
+        }
+        let mut from = Self::new();
+        from.add_class(class);
+        self.adopt_implementations(&from);
+        self
+    }
+
     /// Gives the classes of this registry the Rust code `from` has for
     /// them: the constructor and static method implementations they lack.
     /// A class `from` has and this registry has not stays undeclared.

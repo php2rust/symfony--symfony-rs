@@ -169,6 +169,7 @@ through the kernel's `getContainer()` and its `$privates` and
 | `TestContainer`: `has()`/`get()` through the private services locator, then the kernel's container; `set()` of a private service into `$privates` (upstream's error once it is initialized), of a non-shared one as a closure into `$factories` (upstream's error for anything else), of a public one into the container; renamed ids (aliases, decorated services); `initialized()` of a private shared service in `$privates`; `reset()` ignored; parameters, `compile()`, `isCompiled()`, service and removed ids from the kernel's container | `Test/TestContainer.php` | TestServiceContainerTest's assertions on a kernel that loads its `services.yml` with `test.php`'s services and the two test passes (tests/test_container.rs, 12 tests); TestServiceContainerTest itself pending (below) |
 | `Console\Application`: the `--env`, `--no-debug` and `--profile` options, `registerCommands()` once (kernel booted, `console.command_loader`, the eager commands of `console.command.ids` without the lazy ones, upstream's `RuntimeException` when one fails), `doRun()` with the kernel's `event_dispatcher`, the `--profile` warnings, `getLongVersion()` with the environment and debug mode, `find()`/`get()`/`all()`/`addCommand()` after registration, `getContainer()`, `reset()` | `Console/Application.php` | ApplicationTest (3 of 13; 7 pending, below; the 3 others are SuggestMissingPackageSubscriber's) |
 | `SuggestMissingPackageSubscriber`: the package suggestion added to a `CommandNotFoundException` | `EventListener/SuggestMissingPackageSubscriber.php` | ApplicationTest (3 tests) |
+| A booted kernel runs commands: `run_time_classes()` gives the container the classes its console and kernel services need (`EventDispatcher` with its listeners and subscribers, `LazyCommand`, console `ErrorListener`, `DebugHandlersListener`, `Logger`, `NullLogger`, `SuggestMissingPackageSubscriber`) | `Console/Application.php`, `Resources/config/*.php` | tests/micro_kernel_trait.rs `console_application_runs_list_on_a_booted_kernel` (not upstream's: `list` exits 0 and lists the kernel's commands) |
 
 ## Not ported yet
 
@@ -190,9 +191,8 @@ through the kernel's `getContainer()` and its `$privates` and
 - `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
   symfony/routing's loaders and `RoutingConfigurator`.
 - The MicroKernelTraitTest tests that boot a kernel, then handle requests
-  (6, through `loadRoutes()`) or run a command (1: `Console\Application`
-  needs the kernel's `event_dispatcher` service, whose `addListener()`
-  calls the container cannot make yet, and the kernel as a command), and the one that boots a debug kernel (its
+  (6, through `loadRoutes()`) or run a command (1: the kernel itself
+  as a `#[AsCommand]` command), and the one that boots a debug kernel (its
   `cache.system` needs symfony/cache's `AbstractAdapter::createSystemCache()`
   adapters).
 - TestServiceContainerTest and KernelTestCaseFreshCacheTest: their
