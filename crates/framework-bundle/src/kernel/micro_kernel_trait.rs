@@ -12,10 +12,14 @@
 //! ([`micro`]'s functions, and `AbstractKernel`'s `do_*()`).
 //!
 //! `registerContainerConfiguration()`'s closure is called directly on the
-//! container. `loadRoutes()` and `configureRoutes()` are not ported: they
-//! need symfony/routing's loaders and `RoutingConfigurator`, which are
-//! not ported; the `framework.router` configuration still names
-//! `kernel::loadRoutes`, as upstream's does.
+//! container. `loadRoutes()` is the `kernel` service's method that the
+//! `routing.loader.container` loader calls (`kernel::loadRoutes`); it
+//! gives [`MicroKernelSubclass::configure_routes`] a `RoutingConfigurator`
+//! over the resolver's PHP-file loader. A kernel without a file
+//! ([`MicroKernelSubclass::file_name`] is `None`) skips the `attribute`
+//! import of its own file, and `loadRoutes()` does not rewrite the
+//! controllers that point to the kernel object (closures and
+//! `[$this, 'method']` arrays are not ported).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,8 +28,10 @@
 use std::sync::{Arc, PoisonError};
 
 use php_value::array::Key;
+use php_value::value::Thrown;
 use php_value::{PhpArray, Value, php_array};
-use symfony_config::loader::LoaderInterface;
+use symfony_config::Error as ConfigError;
+use symfony_config::loader::{LoaderInterface, LoaderObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
@@ -37,6 +43,7 @@ use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer};
 use symfony_http_kernel::kernel::{
     AppKernel, HttpKernelObject, KernelMethods, KernelSubclass, bundle_namespace,
 };
+use symfony_routing::loader::configurator::RoutingConfigurator;
 
 use crate::FrameworkBundle;
 use crate::dependency_injection::Platform;
@@ -199,6 +206,17 @@ pub trait MicroKernelSubclass: Send + Sync + Sized + 'static {
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         None
     }
+
+    /// `configureRoutes($routes)`: by default, the trait's imports of
+    /// `config/routes`, `config/routes.yaml` or `config/routes.php`,
+    /// and the kernel file's `attribute` routes.
+    fn configure_routes(
+        &self,
+        kernel: &MicroAppKernel<Self>,
+        routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), ConfigError> {
+        micro::configure_routes(self, kernel, routes)
+    }
 }
 
 /// `use MicroKernelTrait;`: the [`KernelSubclass`] of a
@@ -241,6 +259,135 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
 
 /// What `MicroKernelTrait` gives a kernel, for an override to call.
 pub mod micro {
+    use std::sync::Arc as RcArc;
+
+    use symfony_config::Error as ConfigError;
+    use symfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
+    use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+
+    /// `configureRoutes($routes)` of the trait.
+    ///
+    /// # Errors
+    ///
+    /// An import fails.
+    pub fn configure_routes<K: MicroKernelSubclass>(
+        subclass: &K,
+        kernel: &MicroAppKernel<K>,
+        routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), ConfigError> {
+        let config_dir = symfony_dependency_injection::kernel::KernelSubclass::get_config_dir(
+            kernel.subclass(),
+            kernel,
+        )
+        .map_err(|e| config_error(&e))?;
+        let pattern_dir = config_dir
+            .strip_suffix("/config")
+            .map_or_else(|| config_dir.clone(), |base| format!("{base}/{{config}}"));
+        let environment = kernel.environment();
+
+        drop(routes.import(
+            format!("{pattern_dir}/{{routes}}/{environment}/*.{{php,yaml}}"),
+            None,
+            false,
+            &Value::Null,
+        )?);
+        drop(routes.import(
+            format!("{pattern_dir}/{{routes}}/*.{{php,yaml}}"),
+            None,
+            false,
+            &Value::Null,
+        )?);
+
+        if symfony_finder::fs::is_file(format!("{config_dir}/routes.yaml").as_bytes()) {
+            drop(routes.import(
+                format!("{pattern_dir}/routes.yaml"),
+                None,
+                false,
+                &Value::Null,
+            )?);
+        } else {
+            drop(routes.import(
+                format!("{pattern_dir}/{{routes}}.php"),
+                None,
+                false,
+                &Value::Null,
+            )?);
+        }
+
+        if let Some(file_name) = subclass.file_name().filter(|f| !f.is_empty()) {
+            drop(routes.import(file_name, Some("attribute"), false, &Value::Null)?);
+        }
+        Ok(())
+    }
+
+    fn config_error(error: &symfony_dependency_injection::Error) -> ConfigError {
+        ConfigError::new(
+            symfony_config::Class::Other {
+                class: error.class(),
+                exception: true,
+            },
+            error.message(),
+        )
+    }
+
+    /// `loadRoutes($loader)`: the collection `configureRoutes()` fills
+    /// through the PHP-file loader the resolver gives for the kernel
+    /// file. A kernel without a file stands for
+    /// `<project dir>/<short class name>.php`, as a class at the project
+    /// root would be.
+    ///
+    /// # Errors
+    ///
+    /// No loader resolves the kernel file, or `configureRoutes()` fails.
+    pub fn load_routes<K: MicroKernelSubclass>(
+        subclass: &K,
+        kernel: &MicroAppKernel<K>,
+        loader: &RcArc<dyn LoaderInterface>,
+    ) -> std::result::Result<RcArc<RouteCollectionObject>, ConfigError> {
+        let file = if let Some(file) = subclass.file_name().filter(|f| !f.is_empty()) {
+            file
+        } else {
+            let class = subclass.class();
+            let short = class.rsplit('\\').next().unwrap_or(class);
+            format!(
+                "{}/{short}.php",
+                kernel.project_dir().map_err(|e| config_error(&e))?
+            )
+        };
+        let kernel_loader = loader
+            .get_resolver()?
+            .resolve(&Value::from(file.as_str()), Some(b"php"))
+            .ok_or_else(|| {
+                ConfigError::new(
+                    symfony_config::Class::Error,
+                    "Call to a member function setCurrentDir() on false",
+                )
+            })?;
+        let current_dir = php_value::path::dirname_str(&file);
+        if let Some(file_loader) = kernel_loader.as_file_loader() {
+            file_loader.set_current_dir(current_dir.as_bytes());
+        }
+        let collection = RouteCollectionObject::new(RouteCollection::new());
+
+        let errors = ErrorSlot::default();
+        {
+            let routes = RoutingConfigurator::new(
+                RcArc::clone(&collection),
+                kernel_loader,
+                file.as_bytes(),
+                file.as_bytes(),
+                Some(kernel.environment()),
+                errors.clone(),
+            );
+            subclass.configure_routes(kernel, &routes)?;
+        }
+        if let Some(error) = errors.take() {
+            return Err(error);
+        }
+
+        Ok(collection)
+    }
+
     use super::{
         Arc, BundleInterface, FrameworkBundle, KernelMethods, Key, LoaderInterface, MicroAppKernel,
         MicroKernelSubclass, PhpArray, PoisonError, Result, SharedContainer, Value,
@@ -358,6 +505,44 @@ pub mod micro {
 impl<K: MicroKernelSubclass> KernelSubclass for MicroKernel<K> {
     fn class(&self) -> &str {
         self.inner.class()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["loadRoutes".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        kernel: &AppKernel<Self>,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("loadRoutes") {
+            return None;
+        }
+        let argument = arguments.first().cloned().unwrap_or_default();
+        let Some(loader) = LoaderObject::of(&argument) else {
+            return Some(Err(Thrown::new(
+                "TypeError",
+                format!(
+                    "{}::loadRoutes(): Argument #1 ($loader) must be of type Symfony\\Component\\Config\\Loader\\LoaderInterface, {} given",
+                    self.inner.class(),
+                    argument.debug_type()
+                ),
+                0,
+            )));
+        };
+        Some(
+            micro::load_routes(&self.inner, kernel, &loader)
+                .map(|collection| collection.to_value())
+                .map_err(|e| {
+                    Thrown::new(
+                        e.class().name(),
+                        String::from_utf8_lossy(e.get_message()).into_owned(),
+                        e.get_code(),
+                    )
+                }),
+        )
     }
 
     fn file_name(&self) -> Option<String> {

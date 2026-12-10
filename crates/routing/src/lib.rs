@@ -32,6 +32,7 @@ mod ordered;
 mod php;
 pub mod redirectable_url_matcher;
 pub mod request_context;
+pub mod request_context_object;
 pub mod route;
 pub mod route_collection;
 pub mod route_compiler;

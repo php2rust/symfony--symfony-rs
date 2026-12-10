@@ -30,6 +30,7 @@ pub mod glob_file_loader;
 pub mod loader;
 pub mod loader_object;
 pub mod loader_resolver;
+pub mod loader_resolver_object;
 
 pub use delegating_loader::DelegatingLoader;
 pub use file_loader::{FileLoader, GlobResult};
@@ -37,6 +38,7 @@ pub use glob_file_loader::GlobFileLoader;
 pub use loader::Loader;
 pub use loader_object::LoaderObject;
 pub use loader_resolver::LoaderResolver;
+pub use loader_resolver_object::LoaderResolverObject;
 
 /// `LoaderInterface`.
 pub trait LoaderInterface: Send + Sync {

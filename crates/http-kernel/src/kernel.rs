@@ -361,6 +361,23 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         false
     }
 
+    /// The application kernel's own public methods, beyond the kernel's,
+    /// for run-time code handed the `kernel` service.
+    fn methods(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    /// `$kernel->$name(...$arguments)` for one of [`Self::methods`];
+    /// `None` for another name.
+    fn call_method(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        None
+    }
+
     /// `boot()`.
     fn boot(&self, kernel: &AppKernel<Self>) -> Result<()> {
         kernel.parent_kernel_boot()
@@ -542,6 +559,19 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
             .iter()
             .any(|c| c.eq_ignore_ascii_case(trimmed))
             || self.subclass.instance_of(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.subclass.methods()
+    }
+
+    fn call_method(
+        &self,
+        kernel: &AppKernel<K>,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        self.subclass.call_method(kernel, name, arguments)
     }
 
     fn boot(&self, kernel: &AppKernel<K>) -> Result<()> {

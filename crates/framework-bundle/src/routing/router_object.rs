@@ -1,0 +1,182 @@
+//! The `router.default` service as a PHP object: a [`Router`] behind a
+//! lock, with the methods the run-time code calls on it (`warmUp()` from
+//! `RouterCacheWarmer`, `getRouteCollection()`, `match()`, `generate()`,
+//! the context and options). Not upstream's: PHP objects are their own
+//! handles.
+//!
+//! Upstream: none
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use php_value::value::{PhpObject, Thrown};
+use php_value::{PhpArray, Value};
+use symfony_routing::request_context_object::RequestContextObject;
+use symfony_routing::router::RouterError;
+use symfony_routing::url_generator::ReferenceType;
+
+use super::Router;
+use super::router::CLASS;
+
+const INTERFACES: [&str; 8] = [
+    "Symfony\\Component\\Routing\\Router",
+    "Symfony\\Component\\Routing\\RouterInterface",
+    "Symfony\\Component\\Routing\\Matcher\\UrlMatcherInterface",
+    "Symfony\\Component\\Routing\\Matcher\\RequestMatcherInterface",
+    "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface",
+    "Symfony\\Component\\Routing\\RequestContextAwareInterface",
+    "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+    "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
+];
+
+/// A [`Router`] as a PHP object.
+#[derive(Debug)]
+pub struct RouterObject(Mutex<Router>);
+
+fn thrown(error: &RouterError) -> Thrown {
+    Thrown::new(
+        error.class(),
+        String::from_utf8_lossy(error.message()).into_owned(),
+        0,
+    )
+}
+
+fn string(arguments: &[Value], i: usize) -> Vec<u8> {
+    arguments
+        .get(i)
+        .and_then(Value::to_php_string)
+        .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+}
+
+impl RouterObject {
+    /// The router as a PHP value.
+    pub fn value(router: Router) -> Value {
+        Value::new_object(Self(Mutex::new(router)))
+    }
+
+    /// `$value instanceof Router`: the object.
+    pub fn of(value: &Value) -> Option<Arc<Self>> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+        any.downcast::<Self>().ok()
+    }
+
+    /// The router, locked.
+    pub fn lock(&self) -> MutexGuard<'_, Router> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl PhpObject for RouterObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(CLASS)
+            || INTERFACES.iter().any(|i| class.eq_ignore_ascii_case(i))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "warmUp",
+            "getRouteCollection",
+            "match",
+            "generate",
+            "getContext",
+            "setContext",
+            "getOption",
+            "setOption",
+            "setConfigCacheFactory",
+            "getSubscribedServices",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let mut router = self.lock();
+        Some(match name.to_ascii_lowercase().as_str() {
+            "warmup" => {
+                let cache_dir = String::from_utf8_lossy(&string(arguments, 0)).into_owned();
+                let build_dir = arguments
+                    .get(1)
+                    .filter(|v| !v.is_null())
+                    .map(|_| String::from_utf8_lossy(&string(arguments, 1)).into_owned());
+                router
+                    .warm_up(&cache_dir, build_dir.as_deref())
+                    .map(Value::Array)
+                    .map_err(|e| thrown(&e))
+            }
+            "getroutecollection" => router
+                .get_route_collection()
+                .map(|c| c.to_value())
+                .map_err(|e| thrown(&e)),
+            "match" => router
+                .match_path(&string(arguments, 0))
+                .map(Value::Array)
+                .map_err(|e| thrown(&e)),
+            "generate" => {
+                let parameters = match arguments.get(1) {
+                    Some(Value::Array(parameters)) => parameters.clone(),
+                    _ => PhpArray::new(),
+                };
+                let reference_type = match arguments.get(2).map(php_value::ops::to_int) {
+                    Some(0) => ReferenceType::AbsoluteUrl,
+                    Some(2) => ReferenceType::RelativePath,
+                    Some(3) => ReferenceType::NetworkPath,
+                    _ => ReferenceType::AbsolutePath,
+                };
+                router
+                    .generate(&string(arguments, 0), parameters, reference_type)
+                    .map(Value::String)
+                    .map_err(|e| thrown(&e))
+            }
+            "getcontext" => Ok(RequestContextObject::value(router.base().context().clone())),
+            "setcontext" => match arguments.first().and_then(RequestContextObject::of) {
+                Some(context) => {
+                    let context = context.lock().clone();
+                    router.base_mut().set_context(context);
+                    Ok(Value::Null)
+                }
+                None => Err(Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{CLASS}::setContext(): Argument #1 ($context) must be of type Symfony\\Component\\Routing\\RequestContext, {} given",
+                        arguments
+                            .first()
+                            .map_or_else(|| "null".to_owned(), Value::debug_type)
+                    ),
+                    0,
+                )),
+            },
+            "getoption" => router
+                .base()
+                .get_option(&string(arguments, 0))
+                .cloned()
+                .map_err(|e| thrown(&RouterError::Routing(e))),
+            "setoption" => router
+                .base_mut()
+                .set_option(
+                    &string(arguments, 0),
+                    arguments.get(1).cloned().unwrap_or_default(),
+                )
+                .map(|()| Value::Null)
+                .map_err(|e| thrown(&RouterError::Routing(e))),
+            "setconfigcachefactory" => {
+                router
+                    .base_mut()
+                    .set_config_cache_factory(arguments.first().cloned().unwrap_or_default());
+                Ok(Value::Null)
+            }
+            "getsubscribedservices" => Ok(Value::Array(Router::get_subscribed_services())),
+            _ => return None,
+        })
+    }
+}
