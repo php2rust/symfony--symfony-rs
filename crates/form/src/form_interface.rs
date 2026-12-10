@@ -1,0 +1,294 @@
+//! Port of Symfony\Component\Form\FormInterface.php, with
+//! ClearableErrorsInterface.php and ClickableInterface.php as default
+//! methods.
+//!
+//! A form is a PHP object: forms are shared ([`FormRef`]) and change
+//! through `&self`. Callables that take the form get it as a PHP value
+//! ([`form_object`]).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form FormInterface.php
+
+use std::any::Any;
+use std::sync::Arc;
+
+use php_value::{PhpArray, PhpObject, Value};
+use symfony_property_access::PropertyPath;
+
+use crate::exception::Error;
+use crate::form_config_interface::FormConfigRef;
+use crate::form_error::FormErrorRef;
+use crate::form_error_iterator::FormErrorIterator;
+use crate::form_view::FormViewRef;
+
+/// A shared form.
+pub type FormRef = Arc<dyn FormInterface>;
+
+/// The child that `add()` takes: a form, or a name that the form factory
+/// turns into one.
+#[derive(Clone)]
+pub enum Child {
+    /// A form (`FormInterface`).
+    Form(FormRef),
+    /// A name (`string`).
+    Name(String),
+}
+
+impl std::fmt::Debug for Child {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Form(form) => write!(f, "Form({:?})", form.get_name()),
+            Self::Name(name) => write!(f, "Name({name:?})"),
+        }
+    }
+}
+
+impl From<FormRef> for Child {
+    fn from(form: FormRef) -> Self {
+        Self::Form(form)
+    }
+}
+
+impl From<&str> for Child {
+    fn from(name: &str) -> Self {
+        Self::Name(name.to_owned())
+    }
+}
+
+/// `FormInterface`: a form of the form tree.
+pub trait FormInterface: Any + Send + Sync {
+    /// `setParent($parent)`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException` for a submitted form;
+    /// `LogicException` for a form with an empty name.
+    fn set_parent(&self, parent: Option<&FormRef>) -> Result<(), Error>;
+
+    /// `getParent()`.
+    fn get_parent(&self) -> Option<FormRef>;
+
+    /// `add($child, $type, $options)`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException`, `LogicException` for a simple form,
+    /// what creating or mapping the child throws.
+    fn add(&self, child: Child, type_: Option<&str>, options: &PhpArray) -> Result<(), Error>;
+
+    /// `get($name)`.
+    ///
+    /// # Errors
+    ///
+    /// `OutOfBoundsException` for a name without a child.
+    fn get(&self, name: &str) -> Result<FormRef, Error>;
+
+    /// `has($name)`.
+    fn has(&self, name: &str) -> bool;
+
+    /// `remove($name)`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException` for a submitted form.
+    fn remove(&self, name: &str) -> Result<(), Error>;
+
+    /// `all()`: the children by name, in order.
+    fn all(&self) -> Vec<(String, FormRef)>;
+
+    /// `count()`.
+    fn count(&self) -> usize {
+        self.all().len()
+    }
+
+    /// `getErrors($deep, $flatten)`.
+    ///
+    /// # Errors
+    ///
+    /// What checking whether a child is valid throws.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "upstream's getErrors($deep, $flatten)"
+    )]
+    fn get_errors(&self, deep: bool, flatten: bool) -> Result<FormErrorIterator, Error>;
+
+    /// `setData($modelData)`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException`, `RuntimeException`, `LogicException`,
+    /// what a listener or a transformer throws.
+    fn set_data(&self, model_data: Value) -> Result<(), Error>;
+
+    /// `getData()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when the data cannot be read; what setting the
+    /// default data throws.
+    fn get_data(&self) -> Result<Value, Error>;
+
+    /// `getNormData()`.
+    ///
+    /// # Errors
+    ///
+    /// As [`FormInterface::get_data`].
+    fn get_norm_data(&self) -> Result<Value, Error>;
+
+    /// `getViewData()`.
+    ///
+    /// # Errors
+    ///
+    /// As [`FormInterface::get_data`].
+    fn get_view_data(&self) -> Result<Value, Error>;
+
+    /// `getExtraData()`.
+    fn get_extra_data(&self) -> PhpArray;
+
+    /// `getConfig()`.
+    fn get_config(&self) -> FormConfigRef;
+
+    /// `isSubmitted()`.
+    fn is_submitted(&self) -> bool;
+
+    /// `getName()`.
+    fn get_name(&self) -> String;
+
+    /// `getPropertyPath()`.
+    fn get_property_path(&self) -> Option<PropertyPath>;
+
+    /// `addError($error)`.
+    fn add_error(&self, error: FormErrorRef);
+
+    /// `isValid()`.
+    ///
+    /// # Errors
+    ///
+    /// `LogicException` for a form that is not submitted.
+    fn is_valid(&self) -> Result<bool, Error>;
+
+    /// `isRequired()`.
+    fn is_required(&self) -> bool;
+
+    /// `isDisabled()`.
+    fn is_disabled(&self) -> bool;
+
+    /// `isEmpty()`.
+    ///
+    /// # Errors
+    ///
+    /// What the `is_empty_callback` throws.
+    fn is_empty(&self) -> Result<bool, Error>;
+
+    /// `isSynchronized()`.
+    fn is_synchronized(&self) -> bool;
+
+    /// `getTransformationFailure()`.
+    fn get_transformation_failure(&self) -> Option<Error>;
+
+    /// `initialize()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` for a form with a parent; what setting the data
+    /// throws.
+    fn initialize(&self) -> Result<(), Error>;
+
+    /// `handleRequest($request)`.
+    ///
+    /// # Errors
+    ///
+    /// What the request handler throws.
+    fn handle_request(&self, request: &Value) -> Result<(), Error>;
+
+    /// `submit($submittedData, $clearMissing)`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException`; what a listener throws.
+    fn submit(&self, submitted_data: Value, clear_missing: bool) -> Result<(), Error>;
+
+    /// `getRoot()`.
+    fn get_root(&self) -> FormRef;
+
+    /// `isRoot()`.
+    fn is_root(&self) -> bool;
+
+    /// `createView($parent)`.
+    ///
+    /// # Errors
+    ///
+    /// What the form type throws.
+    fn create_view(&self, parent: Option<&FormViewRef>) -> Result<FormViewRef, Error>;
+
+    /// `ClearableErrorsInterface::clearErrors($deep)`: `false` for a form
+    /// that does not implement it.
+    fn clear_errors(&self, deep: bool) -> bool {
+        let _ = deep;
+        false
+    }
+
+    /// `ClickableInterface::isClicked()`: `None` for a form that is not
+    /// clickable.
+    fn is_clicked(&self) -> Option<bool> {
+        None
+    }
+
+    /// `getClickedButton()`, for forms that have the method.
+    fn get_clicked_button(&self) -> Option<FormRef> {
+        None
+    }
+
+    /// `method_exists($form, 'getClickedButton')`.
+    fn has_clicked_button_method(&self) -> bool {
+        false
+    }
+
+    /// The class name.
+    fn class(&self) -> &'static str;
+
+    /// The form as `Any`, for `instanceof`.
+    fn as_any(&self) -> &dyn Any;
+}
+
+/// The form as a PHP object, for callables that take a form.
+#[derive(Clone)]
+pub struct FormObject(pub FormRef);
+
+impl std::fmt::Debug for FormObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}({:?})", self.0.class(), self.0.get_name())
+    }
+}
+
+impl PhpObject for FormObject {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(self.0.class())
+            || class.eq_ignore_ascii_case("Symfony\\Component\\Form\\FormInterface")
+    }
+}
+
+/// `$form` as a PHP value: the same form gives identical (`===`) values
+/// only through one `form_object()` call, so callables compare forms with
+/// [`form_of`] and [`Arc::ptr_eq`].
+pub fn form_object(form: &FormRef) -> Value {
+    Value::new_object(FormObject(Arc::clone(form)))
+}
+
+/// The form a PHP value holds ([`form_object`]).
+pub fn form_of(value: &Value) -> Option<FormRef> {
+    value
+        .as_object()?
+        .downcast_ref::<FormObject>()
+        .map(|object| Arc::clone(&object.0))
+}

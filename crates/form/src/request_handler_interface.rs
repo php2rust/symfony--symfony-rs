@@ -1,0 +1,28 @@
+//! Port of Symfony\Component\Form\RequestHandlerInterface.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form RequestHandlerInterface.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+
+use crate::exception::Error;
+use crate::form_interface::FormRef;
+
+/// A shared request handler.
+pub type RequestHandlerRef = Arc<dyn RequestHandlerInterface>;
+
+/// `RequestHandlerInterface`: submits forms from requests.
+pub trait RequestHandlerInterface: Send + Sync {
+    /// `handleRequest($form, $request)`.
+    ///
+    /// # Errors
+    ///
+    /// What submitting the form throws.
+    fn handle_request(&self, form: &FormRef, request: &Value) -> Result<(), Error>;
+
+    /// `isFileUpload($data)`.
+    fn is_file_upload(&self, data: &Value) -> bool;
+}

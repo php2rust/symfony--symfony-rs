@@ -16,6 +16,10 @@ path = "tests/main.rs"
 [dependencies]
 # Form data, options and the values data transformers convert.
 php-value = { workspace = true }
+# The form events: each form's config holds an event dispatcher.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The options of the form types (ResolvedFormType).
+symfony-options-resolver = { path = "../options-resolver" }
 # StringUtil's patterns.
 php-pcre = { workspace = true }
 # ServerParams reads the request's server parameters, or $_SERVER.

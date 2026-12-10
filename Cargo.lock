@@ -2805,7 +2805,9 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "sha2",
+ "symfony-event-dispatcher",
  "symfony-http-foundation",
+ "symfony-options-resolver",
  "symfony-property-access",
  "symfony-translation",
 ]

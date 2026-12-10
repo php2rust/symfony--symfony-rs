@@ -1,0 +1,182 @@
+//! Port of Symfony\Component\Form\FormRegistry.php.
+//!
+//! `new $name()` for a type that no extension has: the type classes are
+//! registered by name ([`register_type`]). Type guessers are not ported
+//! yet.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form FormRegistry.php
+
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+
+use crate::exception::{Class, Error};
+use crate::form_extension_interface::FormExtensionRef;
+use crate::form_registry_interface::FormRegistryInterface;
+use crate::form_type_interface::FormTypeRef;
+use crate::resolved_form_type_factory::ResolvedFormTypeFactoryRef;
+use crate::resolved_form_type_interface::ResolvedFormTypeRef;
+
+/// `new $class()` of a form type class.
+pub type TypeConstructor = fn() -> FormTypeRef;
+
+/// The form type classes by lower-case name.
+static TYPES: LazyLock<Mutex<HashMap<String, TypeConstructor>>> = LazyLock::new(Mutex::default);
+
+/// Registers a form type class, so that `getType($class)` can create it
+/// with `new $class()`. The class is declared for `class_exists()` too.
+pub fn register_type(class: &str, constructor: TypeConstructor) {
+    let class = class.trim_start_matches('\\');
+    crate::php::declare_class(class);
+    TYPES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), constructor);
+}
+
+/// The constructor of a registered type class.
+fn constructor(class: &str) -> Option<TypeConstructor> {
+    TYPES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.trim_start_matches('\\').to_ascii_lowercase())
+        .copied()
+}
+
+/// `FormRegistry`: resolves the form types of its extensions.
+pub struct FormRegistry {
+    extensions: Vec<FormExtensionRef>,
+    types: Mutex<Vec<(String, ResolvedFormTypeRef)>>,
+    checked_types: Mutex<Vec<String>>,
+    resolved_type_factory: ResolvedFormTypeFactoryRef,
+}
+
+impl std::fmt::Debug for FormRegistry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FormRegistry").finish_non_exhaustive()
+    }
+}
+
+impl FormRegistry {
+    /// `new FormRegistry($extensions, $resolvedTypeFactory)`.
+    pub fn new(
+        extensions: Vec<FormExtensionRef>,
+        resolved_type_factory: ResolvedFormTypeFactoryRef,
+    ) -> Self {
+        Self {
+            extensions,
+            types: Mutex::default(),
+            checked_types: Mutex::default(),
+            resolved_type_factory,
+        }
+    }
+
+    /// `resolveType($type)`.
+    fn resolve_type(&self, type_: FormTypeRef) -> Result<ResolvedFormTypeRef, Error> {
+        let parent_type = type_.get_parent();
+        let fqcn = type_.class().to_owned();
+        {
+            let mut checked = self
+                .checked_types
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if checked.contains(&fqcn) {
+                let mut chain = checked.clone();
+                chain.push(fqcn.clone());
+                return Err(Error::new(
+                    Class::Logic,
+                    format!(
+                        "Circular reference detected for form type \"{fqcn}\" ({}).",
+                        chain.join(" > ")
+                    ),
+                ));
+            }
+            checked.push(fqcn.clone());
+        }
+        let result = (|| {
+            let mut type_extensions = Vec::new();
+            for extension in &self.extensions {
+                type_extensions.extend(extension.get_type_extensions(&fqcn)?);
+            }
+            let parent = match &parent_type {
+                Some(parent) => Some(self.get_type(parent)?),
+                None => None,
+            };
+            self.resolved_type_factory
+                .create_resolved_type(type_, type_extensions, parent)
+        })();
+        self.checked_types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|c| *c != fqcn);
+        result
+    }
+}
+
+impl FormRegistryInterface for FormRegistry {
+    fn get_type(&self, name: &str) -> Result<ResolvedFormTypeRef, Error> {
+        if let Some((_, resolved)) = self
+            .types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .find(|(n, _)| n == name)
+        {
+            return Ok(Arc::clone(resolved));
+        }
+        let mut type_ = None;
+        for extension in &self.extensions {
+            if extension.has_type(name) {
+                type_ = Some(extension.get_type(name)?);
+                break;
+            }
+        }
+        let type_ = match type_ {
+            Some(type_) => type_,
+            None => match constructor(name) {
+                Some(constructor) => constructor(),
+                None if crate::php::class_exists(name) => {
+                    return Err(Error::new(
+                        Class::InvalidArgument,
+                        format!(
+                            "Could not load type \"{name}\": class does not implement \"Symfony\\Component\\Form\\FormTypeInterface\"."
+                        ),
+                    ));
+                }
+                None => {
+                    return Err(Error::new(
+                        Class::InvalidArgument,
+                        format!("Could not load type \"{name}\": class does not exist."),
+                    ));
+                }
+            },
+        };
+        let resolved = self.resolve_type(type_)?;
+        let mut resolved_types = self.types.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((_, existing)) = resolved_types.iter().find(|(n, _)| n == name) {
+            return Ok(Arc::clone(existing));
+        }
+        resolved_types.push((name.to_owned(), Arc::clone(&resolved)));
+        Ok(resolved)
+    }
+
+    fn has_type(&self, name: &str) -> bool {
+        if self
+            .types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .any(|(n, _)| n == name)
+        {
+            return true;
+        }
+        // PHP lets errors that are not the component's exceptions
+        // through; here every error means the type is not there.
+        self.get_type(name).is_ok()
+    }
+
+    fn get_extensions(&self) -> Vec<FormExtensionRef> {
+        self.extensions.clone()
+    }
+}
