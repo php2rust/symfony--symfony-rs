@@ -2810,6 +2810,7 @@ dependencies = [
  "psr-log",
  "serde_json",
  "sha2",
+ "symfony-browser-kit",
  "symfony-cache",
  "symfony-config",
  "symfony-console-dependency-injection",
