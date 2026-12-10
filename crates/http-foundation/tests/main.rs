@@ -64,6 +64,7 @@ mod query_parameter_request_matcher_test;
 mod redirect_response_test;
 mod request_attribute_value_same_test;
 mod request_matchers_recorded;
+mod request_object_test;
 mod request_recorded;
 mod request_session_recorded;
 mod request_stack_test;

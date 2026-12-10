@@ -34,6 +34,7 @@ pub mod redirect_response;
 pub mod request;
 pub mod request_matcher;
 pub mod request_matcher_interface;
+pub mod request_object;
 pub mod request_stack;
 pub mod request_stack_object;
 pub mod response;

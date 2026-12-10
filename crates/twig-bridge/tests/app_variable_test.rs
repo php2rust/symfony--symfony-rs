@@ -11,6 +11,7 @@ use std::sync::Arc;
 use php_value::value::PhpObject;
 use php_value::{Handle, Key, PhpArray, Value, php_array};
 use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::session_interface::SessionInterface;
@@ -117,6 +118,33 @@ fn testGetRequest() {
             .unwrap()
             .expect("a request")
             .same(&request)
+    );
+}
+
+/// Not upstream's: `app.request` in a template calls `getRequest()` on the
+/// PHP object, which gives the request as a PHP object.
+#[test]
+fn get_request_as_php_object() {
+    let app_variable = set_up();
+    let request = request(PhpArray::new());
+    set_request_stack(&app_variable, Some(request.clone()));
+    let value = app_variable
+        .call_method("getRequest", &[])
+        .expect("a method")
+        .unwrap();
+    assert!(
+        RequestObject::handle(&value)
+            .expect("a request object")
+            .same(&request)
+    );
+
+    set_request_stack(&app_variable, None);
+    assert_eq!(
+        app_variable
+            .call_method("getRequest", &[])
+            .expect("a method")
+            .unwrap(),
+        Value::Null
     );
 }
 
@@ -391,5 +419,11 @@ fn template_getters() {
         app_variable.call_method("getdebug", &[]).unwrap().unwrap(),
         Value::Bool(true)
     );
-    assert!(app_variable.call_method("getRequest", &[]).is_none());
+    assert!(
+        app_variable
+            .call_method("getRequest", &[])
+            .unwrap()
+            .is_err_and(|e| e.class == "RuntimeException")
+    );
+    assert!(app_variable.call_method("getSession", &[]).is_none());
 }
