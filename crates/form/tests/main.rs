@@ -11,6 +11,12 @@ mod common;
 
 mod callback_transformer_test;
 mod choice_list;
+mod compound_form_test;
 mod extension;
 mod fixtures;
+mod form_builder_test;
+mod form_config_test;
+mod mocks;
+mod resolved_form_type_test;
+mod simple_form_test;
 mod util;

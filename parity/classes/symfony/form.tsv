@@ -41,16 +41,16 @@ Console/Descriptor/Descriptor.php	Descriptor	150	pending
 Console/Descriptor/JsonDescriptor.php	JsonDescriptor	101	pending	
 Console/Descriptor/TextDescriptor.php	TextDescriptor	174	pending	
 Console/Helper/DescriptorHelper.php	DescriptorHelper	15	pending	
-DataAccessorInterface.php	DataAccessorInterface	8	pending	
-DataMapperInterface.php	DataMapperInterface	6	pending	
+DataAccessorInterface.php	DataAccessorInterface	8	ported	crates/form/src/data_accessor_interface.rs
+DataMapperInterface.php	DataMapperInterface	6	ported	crates/form/src/data_mapper_interface.rs
 DataTransformerInterface.php	DataTransformerInterface	7	ported	crates/form/src/data_transformer_interface.rs
 DependencyInjection/FormPass.php	FormPass	98	pending	
 EnumFormTypeGuesser.php	EnumFormTypeGuesser	56	pending	
-Event/PostSetDataEvent.php	PostSetDataEvent	10	pending	
-Event/PostSubmitEvent.php	PostSubmitEvent	10	pending	
-Event/PreSetDataEvent.php	PreSetDataEvent	5	pending	
-Event/PreSubmitEvent.php	PreSubmitEvent	5	pending	
-Event/SubmitEvent.php	SubmitEvent	5	pending	
+Event/PostSetDataEvent.php	PostSetDataEvent	10	ported	crates/form/src/form_event.rs
+Event/PostSubmitEvent.php	PostSubmitEvent	10	ported	crates/form/src/form_event.rs
+Event/PreSetDataEvent.php	PreSetDataEvent	5	ported	crates/form/src/form_event.rs
+Event/PreSubmitEvent.php	PreSubmitEvent	5	ported	crates/form/src/form_event.rs
+Event/SubmitEvent.php	SubmitEvent	5	ported	crates/form/src/form_event.rs
 Exception/AccessException.php	AccessException	4	ported	crates/form/src/exception.rs
 Exception/AlreadySubmittedException.php	AlreadySubmittedException	4	ported	crates/form/src/exception.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/form/src/exception.rs
@@ -65,11 +65,11 @@ Exception/StringCastException.php	StringCastException	4	ported	crates/form/src/e
 Exception/TransformationFailedException.php	TransformationFailedException	24	ported	crates/form/src/exception.rs
 Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/form/src/exception.rs
 Extension/Core/CoreExtension.php	CoreExtension	76	pending	
-Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	pending	
-Extension/Core/DataAccessor/ChainAccessor.php	ChainAccessor	48	pending	
-Extension/Core/DataAccessor/PropertyPathAccessor.php	PropertyPathAccessor	80	pending	
+Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	ported	crates/form/src/extension/core/data_accessor/callback_accessor.rs
+Extension/Core/DataAccessor/ChainAccessor.php	ChainAccessor	48	ported	crates/form/src/extension/core/data_accessor/chain_accessor.rs
+Extension/Core/DataAccessor/PropertyPathAccessor.php	PropertyPathAccessor	80	ported	crates/form/src/extension/core/data_accessor/property_path_accessor.rs
 Extension/Core/DataMapper/CheckboxListMapper.php	CheckboxListMapper	29	pending	
-Extension/Core/DataMapper/DataMapper.php	DataMapper	52	pending	
+Extension/Core/DataMapper/DataMapper.php	DataMapper	52	ported	crates/form/src/extension/core/data_mapper/data_mapper.rs
 Extension/Core/DataMapper/RadioListMapper.php	RadioListMapper	32	pending	
 Extension/Core/DataTransformer/ArrayToPartsTransformer.php	ArrayToPartsTransformer	51	ported	crates/form/src/extension/core/data_transformer/array_to_parts_transformer.rs
 Extension/Core/DataTransformer/BaseDateTimeTransformer.php	BaseDateTimeTransformer	30	pending	
@@ -212,44 +212,44 @@ Flow/Type/NavigatorFlowType.php	NavigatorFlowType	28	pending
 Flow/Type/NextFlowType.php	NextFlowType	21	pending	
 Flow/Type/PreviousFlowType.php	PreviousFlowType	22	pending	
 Flow/Type/ResetFlowType.php	ResetFlowType	20	pending	
-Form.php	Form	598	pending	
-FormBuilder.php	FormBuilder	127	pending	
-FormBuilderInterface.php	FormBuilderInterface	11	pending	
-FormConfigBuilder.php	FormConfigBuilder	419	pending	
-FormConfigBuilderInterface.php	FormConfigBuilderInterface	34	pending	
-FormConfigInterface.php	FormConfigInterface	36	pending	
-FormError.php	FormError	48	pending	
-FormErrorIterator.php	FormErrorIterator	120	pending	
-FormEvent.php	FormEvent	22	pending	
-FormEvents.php	FormEvents	24	pending	
-FormExtensionInterface.php	FormExtensionInterface	9	pending	
-FormFactory.php	FormFactory	92	pending	
+Form.php	Form	598	ported	crates/form/src/form.rs
+FormBuilder.php	FormBuilder	127	ported	crates/form/src/form_builder.rs
+FormBuilderInterface.php	FormBuilderInterface	11	ported	crates/form/src/form_builder_interface.rs
+FormConfigBuilder.php	FormConfigBuilder	419	ported	crates/form/src/form_config_builder.rs
+FormConfigBuilderInterface.php	FormConfigBuilderInterface	34	ported	crates/form/src/form_config_interface.rs
+FormConfigInterface.php	FormConfigInterface	36	ported	crates/form/src/form_config_interface.rs
+FormError.php	FormError	48	ported	crates/form/src/form_error.rs
+FormErrorIterator.php	FormErrorIterator	120	ported	crates/form/src/form_error_iterator.rs
+FormEvent.php	FormEvent	22	ported	crates/form/src/form_event.rs
+FormEvents.php	FormEvents	24	ported	crates/form/src/form_events.rs
+FormExtensionInterface.php	FormExtensionInterface	9	ported	crates/form/src/form_extension_interface.rs
+FormFactory.php	FormFactory	92	ported	crates/form/src/form_factory.rs
 FormFactoryBuilder.php	FormFactoryBuilder	91	pending	
 FormFactoryBuilderInterface.php	FormFactoryBuilderInterface	14	pending	
-FormFactoryInterface.php	FormFactoryInterface	15	pending	
-FormInterface.php	FormInterface	35	pending	
-FormRegistry.php	FormRegistry	99	pending	
-FormRegistryInterface.php	FormRegistryInterface	8	pending	
+FormFactoryInterface.php	FormFactoryInterface	15	ported	crates/form/src/form_factory_interface.rs
+FormInterface.php	FormInterface	35	ported	crates/form/src/form_interface.rs
+FormRegistry.php	FormRegistry	99	ported	crates/form/src/form_registry.rs
+FormRegistryInterface.php	FormRegistryInterface	8	ported	crates/form/src/form_registry_interface.rs
 FormRenderer.php	FormRenderer	137	pending	
 FormRendererEngineInterface.php	FormRendererEngineInterface	9	pending	
 FormRendererInterface.php	FormRendererInterface	10	pending	
-FormTypeExtensionInterface.php	FormTypeExtensionInterface	10	pending	
+FormTypeExtensionInterface.php	FormTypeExtensionInterface	10	ported	crates/form/src/form_type_extension_interface.rs
 FormTypeGuesserChain.php	FormTypeGuesserChain	50	pending	
 FormTypeGuesserInterface.php	FormTypeGuesserInterface	8	pending	
-FormTypeInterface.php	FormTypeInterface	11	pending	
-FormView.php	FormView	65	pending	
+FormTypeInterface.php	FormTypeInterface	11	ported	crates/form/src/form_type_interface.rs
+FormView.php	FormView	65	ported	crates/form/src/form_view.rs
 Forms.php	Forms	15	pending	
 Guess/Guess.php	Guess	34	pending	
 Guess/TypeGuess.php	TypeGuess	19	pending	
 Guess/ValueGuess.php	ValueGuess	14	pending	
 MissingDataHandler.php	MissingDataHandler	50	pending	
-NativeRequestHandler.php	NativeRequestHandler	161	pending	
+NativeRequestHandler.php	NativeRequestHandler	161	ported	crates/form/src/native_request_handler.rs
 PreloadedExtension.php	PreloadedExtension	39	pending	
-RequestHandlerInterface.php	RequestHandlerInterface	6	pending	
-ResolvedFormType.php	ResolvedFormType	117	pending	
-ResolvedFormTypeFactory.php	ResolvedFormTypeFactory	8	pending	
-ResolvedFormTypeFactoryInterface.php	ResolvedFormTypeFactoryInterface	5	pending	
-ResolvedFormTypeInterface.php	ResolvedFormTypeInterface	15	pending	
+RequestHandlerInterface.php	RequestHandlerInterface	6	ported	crates/form/src/request_handler_interface.rs
+ResolvedFormType.php	ResolvedFormType	117	ported	crates/form/src/resolved_form_type.rs
+ResolvedFormTypeFactory.php	ResolvedFormTypeFactory	8	ported	crates/form/src/resolved_form_type_factory.rs
+ResolvedFormTypeFactoryInterface.php	ResolvedFormTypeFactoryInterface	5	ported	crates/form/src/resolved_form_type_factory.rs
+ResolvedFormTypeInterface.php	ResolvedFormTypeInterface	15	ported	crates/form/src/resolved_form_type_interface.rs
 ReversedTransformer.php	ReversedTransformer	16	ported	crates/form/src/reversed_transformer.rs
 SubmitButton.php	SubmitButton	19	pending	
 SubmitButtonBuilder.php	SubmitButtonBuilder	8	pending	
@@ -261,7 +261,7 @@ Test/FormPerformanceTestCase.php	FormPerformanceTestCase	31	pending
 Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	pending	
 Test/TypeTestCase.php	TypeTestCase	36	pending	
 Util/FormUtil.php	FormUtil	71	ported	crates/form/src/util/form_util.rs
-Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	pending	
+Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	ported	crates/form/src/form.rs
 Util/OptionsResolverWrapper.php	OptionsResolverWrapper	61	pending	
 Util/OrderedHashMap.php	OrderedHashMap	53	ported	crates/form/src/util/ordered_hash_map.rs
 Util/OrderedHashMapIterator.php	OrderedHashMapIterator	62	ported	crates/form/src/util/ordered_hash_map.rs

@@ -16,6 +16,10 @@ path = "tests/main.rs"
 [dependencies]
 # Form data, options and the values data transformers convert.
 php-value = { workspace = true }
+# The form events: each form's config holds an event dispatcher.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The options of the form types (ResolvedFormType).
+symfony-options-resolver = { path = "../options-resolver" }
 # StringUtil's patterns.
 php-pcre = { workspace = true }
 # ServerParams reads the request's server parameters, or $_SERVER.
@@ -26,6 +30,8 @@ sha2 = { version = "0.11.2", default-features = false }
 symfony-property-access = { path = "../property-access" }
 
 [dev-dependencies]
+# DateTime and DateTimeImmutable data in the data mapper tests.
+php-date = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 # TranslatableMessage, for the labels of choice views.
 symfony-translation = { path = "../translation" }

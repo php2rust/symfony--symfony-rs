@@ -21,6 +21,11 @@ impl FixedDataTransformer {
         }
         Self { mapping: array }
     }
+
+    /// `new FixedDataTransformer($mapping)` with any keys and values.
+    pub fn from_array(mapping: PhpArray) -> Self {
+        Self { mapping }
+    }
 }
 
 /// `"%s"` of a scalar.
