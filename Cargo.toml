@@ -67,6 +67,12 @@ composer-semver = { git = "https://github.com/php2rust/composer--semver-rs", rev
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "292d8dde742a39692745186d04c6701511151e15" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2500d62562f51db2ab017a89f4e5fd404abbce73" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }
+# phpdocumentor/reflection-docblock and phpdocumentor/type-resolver
+# (php2rust/phpdocumentor--reflection-docblock-rs; library names
+# `reflection_docblock` and `type_resolver`), for symfony/property-info's
+# PhpDocExtractor.
+phpdocumentor-reflection-docblock = { git = "https://github.com/php2rust/phpdocumentor--reflection-docblock-rs", rev = "1099f0a2209bf55d7463cf5e73a4ef1cb1c28c90" }
+phpdocumentor-type-resolver = { git = "https://github.com/php2rust/phpdocumentor--reflection-docblock-rs", rev = "1099f0a2209bf55d7463cf5e73a4ef1cb1c28c90" }
 # phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "09ef49ce82f0ccc860978029557b527bc5df34c0" }

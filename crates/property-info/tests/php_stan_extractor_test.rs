@@ -1,9 +1,5 @@
 //! Port of PhpStanExtractorTest.php.
 //!
-//! `testDummyNamespaceWithProperty` compares with `PhpDocExtractor`, which
-//! is not ported yet (it needs phpdocumentor/reflection-docblock), so it
-//! is pending.
-//!
 //! Upstream: symfony/property-info Tests/Extractor/PhpStanExtractorTest.php
 
 #![expect(
@@ -13,8 +9,8 @@
 
 use php_value::Key;
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
-use symfony_property_info::extractor::PhpStanExtractor;
 use symfony_property_info::extractor::php_stan_extractor::AccessFilter;
+use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
 use symfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor, PropertyTypeExtractor,
 };
@@ -659,6 +655,23 @@ fn testDummyNamespace() {
     assert_eq!(
         get_type(&extractor, &fixture("DummyNamespace"), "dummy"),
         Some(fobj("Dummy"))
+    );
+}
+
+#[test]
+fn testDummyNamespaceWithProperty() {
+    let extractor = extractor();
+    let php_doc_extractor = PhpDocExtractor::default();
+    let php_stan_type = get_type(&extractor, "B\\Dummy", "property").unwrap();
+    let php_doc_type = php_doc_extractor
+        .get_type("B\\Dummy", "property", &Context::default())
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(php_stan_type.get_class_name(), Some("A\\Property"));
+    assert_eq!(
+        php_doc_type.get_class_name(),
+        php_stan_type.get_class_name()
     );
 }
 

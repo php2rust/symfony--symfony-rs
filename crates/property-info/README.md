@@ -7,9 +7,9 @@ Symfony.
 
 This crate holds the extractor interfaces, `ReflectionExtractor`,
 `PropertyInfoExtractor`, its PSR-6 cache, `ConstructorExtractor`,
-`PhpStanExtractor`, and the DependencyInjection passes (feature
-`dependency-injection`). 110 of the 143 upstream tests are ported; the
-PhpDoc and Serializer extractors are pending.
+`PhpStanExtractor`, `PhpDocExtractor` with `PhpDocTypeHelper`, and the
+DependencyInjection passes (feature `dependency-injection`). 139 of the
+143 upstream tests are ported; the Serializer extractor is pending.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -20,7 +20,8 @@ PhpDoc and Serializer extractors are pending.
 | ConstructorExtractor | `Extractor/ConstructorExtractor.php` | ConstructorExtractorTest (3) |
 | PropertyInfoPass, PropertyInfoConstructorPass: the tagged extractors by priority, as iterator arguments | `DependencyInjection/*.php` | PropertyInfoPassTest (2), PropertyInfoConstructorPassTest (2) |
 | ReflectionExtractor: `getReadInfo()` and `getWriteInfo()` (accessor, mutator, adder and remover prefixes, magic methods, constructor, hooks, asymmetric visibility, error messages), `getProperties()`, `getType()` (mutator, accessor, constructor, `set` hook, declared type, default value), `getTypeFromConstructor()`, `isReadable()`, `isWritable()`, `isInitializable()` | `Extractor/ReflectionExtractor.php` | ReflectionExtractorTest (57) |
-| PhpStanExtractor: `getType()` from the property's `@var`, the constructor's `@param` of a promoted property, the accessor's `@return` or the mutator's `@param` (prefixes, a list for adders and removers, static, `void`/`never` and visibility rules, traits), `getTypeFromConstructor()`, `getShortDescription()` and `getLongDescription()` (template markers, `@var` and `@param` descriptions) | `Extractor/PhpStanExtractor.php` | PhpStanExtractorTest (30; `testDummyNamespaceWithProperty` waits for PhpDocExtractor) |
+| PhpStanExtractor: `getType()` from the property's `@var`, the constructor's `@param` of a promoted property, the accessor's `@return` or the mutator's `@param` (prefixes, a list for adders and removers, static, `void`/`never` and visibility rules, traits), `getTypeFromConstructor()`, `getShortDescription()` and `getLongDescription()` (template markers, `@var` and `@param` descriptions) | `Extractor/PhpStanExtractor.php` | PhpStanExtractorTest (31) |
+| PhpDocExtractor (on phpdocumentor/reflection-docblock and type-resolver, the php2rust port): `getType()`, `getTypeFromConstructor()`, `getShortDescription()`, `getLongDescription()` and `getDocBlock()` from the property, the promoted constructor `@param`, accessors and mutators (prefixes, traits, `self`/`static`/`parent`, nullable generics); `PropertyDocBlockExtractorInterface` | `Extractor/PhpDocExtractor.php`, `Util/PhpDocTypeHelper.php`, `PropertyDocBlockExtractorInterface.php` | PhpDocExtractorTest (28), PhpStanExtractorTest::testDummyNamespaceWithProperty |
 
 How the Rust form differs from PHP's:
 
@@ -46,7 +47,11 @@ How the Rust form differs from PHP's:
   `$allowPrivateAccess`. The descriptions treat a doc comment that the
   parser rejects as no doc comment (PHP would throw).
 
-Not ported yet: the PhpDoc extractor, `PhpDocTypeHelper` and
-`PropertyDocBlockExtractorInterface` (they need phpdocumentor's
-reflection-docblock), and SerializerExtractor (needs symfony/serializer's
-class metadata and attribute loader).
+- `PhpDocTypeHelper` has no branches for phpDocumentor's `Collection`
+  and `LegacyScalar` types: type-resolver 2 does not have them.
+  `PhpDocExtractor::new()` with no factory and no
+  `phpdocumentor/reflection-docblock` cannot happen (the crate is a
+  dependency), so the upstream `LogicException` has no Rust case.
+
+Not ported yet: SerializerExtractor (needs symfony/serializer's class
+metadata and attribute loader).

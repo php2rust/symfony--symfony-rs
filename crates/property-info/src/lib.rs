@@ -5,7 +5,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/property-info PropertyReadInfoExtractorInterface.php PropertyWriteInfoExtractorInterface.php PropertyListExtractorInterface.php PropertyTypeExtractorInterface.php PropertyAccessExtractorInterface.php PropertyInitializableExtractorInterface.php PropertyDescriptionExtractorInterface.php Extractor/ConstructorArgumentTypeExtractorInterface.php
+//! Upstream: symfony/property-info PropertyReadInfoExtractorInterface.php PropertyWriteInfoExtractorInterface.php PropertyListExtractorInterface.php PropertyTypeExtractorInterface.php PropertyAccessExtractorInterface.php PropertyInitializableExtractorInterface.php PropertyDescriptionExtractorInterface.php Extractor/ConstructorArgumentTypeExtractorInterface.php PropertyDocBlockExtractorInterface.php
 
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
@@ -14,6 +14,7 @@ mod property_info_cache_extractor;
 mod property_info_extractor;
 mod property_read_info;
 mod property_write_info;
+pub mod util;
 
 use php_value::reflection::ClassInfo;
 pub use property_info_cache_extractor::PropertyInfoCacheExtractor;
@@ -141,6 +142,25 @@ pub trait PropertyInitializableExtractor: Send + Sync {
     /// Whether `property` is set by the constructor, or `None` when
     /// unknown.
     fn is_initializable(&self, class: &str, property: &str, context: &Context) -> Option<bool>;
+}
+
+/// `PropertyDocBlockExtractorInterface`: extract a property's doc block.
+///
+/// A property's doc block may be located on a constructor promoted
+/// argument, on the property or on a mutator for that property.
+pub trait PropertyDocBlockExtractor: Send + Sync {
+    /// The first available doc block of `property`, by this priority:
+    /// the constructor promoted argument, the class property, a mutator
+    /// method for that property; `None` when there is none.
+    ///
+    /// # Errors
+    ///
+    /// What reading the class's source file throws.
+    fn get_doc_block(
+        &self,
+        class: &str,
+        property: &str,
+    ) -> Result<Option<std::sync::Arc<reflection_docblock::DocBlock>>, Exception>;
 }
 
 /// `ConstructorArgumentTypeExtractorInterface`.
