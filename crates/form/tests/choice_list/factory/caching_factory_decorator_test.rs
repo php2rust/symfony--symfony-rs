@@ -1,7 +1,5 @@
 //! Port of CachingFactoryDecoratorTest.php.
 //!
-//! The `*UseCache` tests create `new FormType()`: they wait for `FormType`.
-//!
 //! Upstream: symfony/form Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php
 
 use std::sync::Arc;
@@ -16,8 +14,9 @@ use symfony_form::choice_list::loader::{
     CallbackChoiceLoader, ChoiceLoaderRef, FilterChoiceLoaderDecorator,
 };
 use symfony_form::choice_list::view::{ChoiceListView, ChoiceListViewRef};
-use symfony_form::choice_list::{ArrayChoiceList, ChoiceListRef, LazyChoiceList};
+use symfony_form::choice_list::{ArrayChoiceList, ChoiceList, ChoiceListRef, LazyChoiceList};
 use symfony_form::exception::Error;
+use symfony_form::extension::core::types::FormType;
 
 use crate::choice_list::assertion::{
     assert_equals_array_choice_list, assert_equals_lazy_choice_list,
@@ -461,4 +460,291 @@ fn testCreateViewSameAttributesClosure() -> Result<(), Error> {
 #[test]
 fn testCreateViewDifferentAttributesClosure() -> Result<(), Error> {
     different_closures(|options, value| options.attr = value)
+}
+
+/// `new FormType()`.
+fn form_type() -> Arc<FormType> {
+    Arc::new(FormType::default())
+}
+
+#[test]
+fn testCreateFromChoicesSameValueClosureUseCache() -> Result<(), Error> {
+    let factory = factory();
+    let choices = list![1];
+    let form_type = form_type();
+    let value_callback = closure();
+
+    let list1 = from_choices(
+        &factory,
+        choices.clone(),
+        &ChoiceList::value(&*form_type, value_callback.to_value(), &Value::Null),
+        &Value::Null,
+    )?;
+    let list2 = from_choices(
+        &factory,
+        choices.clone(),
+        &ChoiceList::value(&*form_type, closure().to_value(), &Value::Null),
+        &Value::Null,
+    )?;
+
+    assert_same_list(&list1, &list2);
+    assert_equals_array_choice_list(&array_list(&choices, Some(value_callback))?, list1.as_ref())?;
+    assert_equals_array_choice_list(&array_list(&choices, Some(closure()))?, list2.as_ref())
+}
+
+#[test]
+fn testCreateFromChoicesSameFilterClosureUseCache() -> Result<(), Error> {
+    let factory = factory();
+    let choices = list![1];
+    let form_type = form_type();
+    let filter_callback = closure();
+    let list1 = from_choices(
+        &factory,
+        choices.clone(),
+        &Value::Null,
+        &ChoiceList::filter(&*form_type, filter_callback.to_value(), &Value::Null),
+    )?;
+    let list2 = from_choices(
+        &factory,
+        choices.clone(),
+        &Value::Null,
+        &ChoiceList::filter(&*form_type, closure().to_value(), &Value::Null),
+    )?;
+    let lazy_choice_list = filtered_lazy_list(&choices, closure());
+
+    assert_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(&lazy_choice_list, list1.as_ref())?;
+    assert_equals_lazy_choice_list(&lazy_choice_list, list2.as_ref())
+}
+
+#[test]
+fn testCreateFromLoaderSameLoaderUseCache() -> Result<(), Error> {
+    let factory = factory();
+    let type_ = form_type();
+    let list1 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &Value::Null,
+    )?;
+    let list2 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &Value::Null,
+    )?;
+
+    assert_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(&LazyChoiceList::new(loader(), None), list1.as_ref())?;
+    assert_equals_lazy_choice_list(&LazyChoiceList::new(loader(), None), list2.as_ref())
+}
+
+#[test]
+fn testCreateFromLoaderSameValueClosureUseCache() -> Result<(), Error> {
+    let factory = factory();
+    let type_ = form_type();
+    let loader1 = loader();
+    let closure1 = closure();
+    let list1 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, Arc::clone(&loader1), &Value::Null),
+        &ChoiceList::value(&*type_, closure1.to_value(), &Value::Null),
+        &Value::Null,
+    )?;
+    let list2 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &ChoiceList::value(&*type_, closure().to_value(), &Value::Null),
+        &Value::Null,
+    )?;
+
+    assert_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(
+        &LazyChoiceList::new(loader1, Some(closure1)),
+        list1.as_ref(),
+    )?;
+    assert_equals_lazy_choice_list(
+        &LazyChoiceList::new(loader(), Some(closure())),
+        list2.as_ref(),
+    )
+}
+
+/// `new LazyChoiceList(new FilterChoiceLoaderDecorator($loader, $filter))`.
+fn filtered_loader_list(loader: ChoiceLoaderRef, filter: Callable) -> LazyChoiceList {
+    LazyChoiceList::new(
+        Arc::new(FilterChoiceLoaderDecorator::new(loader, filter)),
+        None,
+    )
+}
+
+#[test]
+fn testCreateFromLoaderSameFilterClosure() -> Result<(), Error> {
+    let factory = factory();
+    let loader1 = loader();
+    let type_ = form_type();
+    let closure = closure();
+
+    let list1 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, Arc::clone(&loader1), &Value::Null),
+        &Value::Null,
+        &closure.to_value(),
+    )?;
+    let list2 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &closure.to_value(),
+    )?;
+
+    assert_not_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(
+        &filtered_loader_list(loader1, closure.clone()),
+        list1.as_ref(),
+    )?;
+    assert_equals_lazy_choice_list(&filtered_loader_list(loader(), closure), list2.as_ref())
+}
+
+#[test]
+fn testCreateFromLoaderSameFilterClosureUseCache() -> Result<(), Error> {
+    let factory = factory();
+    let type_ = form_type();
+    let choice_filter = ChoiceList::filter(&*type_, closure().to_value(), &Value::Null);
+    let list1 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &choice_filter,
+    )?;
+    let list2 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &choice_filter,
+    )?;
+
+    assert_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(&filtered_loader_list(loader(), closure()), list1.as_ref())?;
+    assert_equals_lazy_choice_list(&filtered_loader_list(loader(), closure()), list2.as_ref())
+}
+
+#[test]
+fn testCreateFromLoaderDifferentFilterClosure() -> Result<(), Error> {
+    let factory = factory();
+    let type_ = form_type();
+    let closure1 = closure();
+    let closure2 = closure();
+    let list1 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &closure1.to_value(),
+    )?;
+    let list2 = factory.create_list_from_loader(
+        ChoiceList::loader(&*type_, loader(), &Value::Null),
+        &Value::Null,
+        &closure2.to_value(),
+    )?;
+
+    assert_not_same_list(&list1, &list2);
+    assert_equals_lazy_choice_list(&filtered_loader_list(loader(), closure1), list1.as_ref())?;
+    assert_equals_lazy_choice_list(&filtered_loader_list(loader(), closure2), list2.as_ref())
+}
+
+/// The `createView*UseCache` tests: the two views are the same view,
+/// equal to `new ChoiceListView()`.
+fn two_same_views(options1: &ViewOptions, options2: &ViewOptions) -> Result<(), Error> {
+    let factory = factory();
+    let list = array_list(&PhpArray::new(), None)?;
+    let view1 = factory.create_view(&list, options1)?;
+    let view2 = factory.create_view(&list, options2)?;
+
+    assert!(Arc::ptr_eq(&view1, &view2), "not the same view");
+    for view in [&view1, &view2] {
+        assert_equals(
+            &Value::new_object(ChoiceListView::default()),
+            &Value::new_object(ChoiceListView::clone(view)),
+        );
+    }
+    Ok(())
+}
+
+/// A `ChoiceList::*($type, $option)` facade.
+type Facade = fn(&FormType, Value, &Value) -> Value;
+
+/// Two views with the option set through `facade` to `first` and
+/// `second`, for one form type.
+fn same_views_use_cache(
+    set: fn(&mut ViewOptions, Value),
+    facade: Facade,
+    first: Value,
+    second: Value,
+) -> Result<(), Error> {
+    let type_ = form_type();
+    let mut options1 = ViewOptions::default();
+    set(&mut options1, facade(&type_, first, &Value::Null));
+    let mut options2 = ViewOptions::default();
+    set(&mut options2, facade(&type_, second, &Value::Null));
+    two_same_views(&options1, &options2)
+}
+
+#[test]
+fn testCreateViewSamePreferredChoicesUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.preferred_choices = v,
+        ChoiceList::preferred,
+        list!["a"].into(),
+        list!["a"].into(),
+    )
+}
+
+#[test]
+fn testCreateViewSamePreferredChoicesClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.preferred_choices = v,
+        ChoiceList::preferred,
+        closure().to_value(),
+        closure().to_value(),
+    )
+}
+
+#[test]
+fn testCreateViewSameLabelClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.label = v,
+        ChoiceList::label,
+        closure().to_value(),
+        closure().to_value(),
+    )
+}
+
+#[test]
+fn testCreateViewSameIndexClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.index = v,
+        ChoiceList::field_name,
+        closure().to_value(),
+        closure().to_value(),
+    )
+}
+
+#[test]
+fn testCreateViewSameGroupByClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.group_by = v,
+        ChoiceList::group_by,
+        closure().to_value(),
+        closure().to_value(),
+    )
+}
+
+#[test]
+fn testCreateViewSameAttributesUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.attr = v,
+        ChoiceList::attr,
+        arr!["class" => "foobar"].into(),
+        arr!["class" => "foobar"].into(),
+    )
+}
+
+#[test]
+fn testCreateViewSameAttributesClosureUseCache() -> Result<(), Error> {
+    same_views_use_cache(
+        |o, v| o.attr = v,
+        ChoiceList::attr,
+        closure().to_value(),
+        closure().to_value(),
+    )
 }

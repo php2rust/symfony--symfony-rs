@@ -1,0 +1,192 @@
+//! Port of Symfony\Component\Form\FormFactory.php.
+//!
+//! Form flow builders are not ported yet.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form FormFactory.php
+
+use std::sync::{Arc, Weak};
+
+use php_value::{Key, PhpArray, Value};
+
+use crate::exception::{Class, Error};
+use crate::form_builder_interface::FormBuilderRef;
+use crate::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
+use crate::form_registry_interface::FormRegistryRef;
+use crate::php;
+
+/// `TextType::class`.
+const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
+
+/// `FormFactory`: creates forms from the registry's types.
+pub struct FormFactory {
+    this: Weak<Self>,
+    registry: FormRegistryRef,
+}
+
+impl std::fmt::Debug for FormFactory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FormFactory").finish_non_exhaustive()
+    }
+}
+
+/// `['attr' => [$name => $value]]`.
+fn attr(name: &str, value: &Value) -> PhpArray {
+    let mut attr = PhpArray::new();
+    attr.insert(Key::from(name), value.clone());
+    let mut options = PhpArray::new();
+    options.insert(Key::from("attr"), Value::Array(attr));
+    options
+}
+
+/// The types that render their own input although they descend from
+/// `TextType`.
+const NOT_TEXT_INPUTS: [&str; 2] = [
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\RangeType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\ColorType",
+];
+
+/// The types that render a text input.
+const TEXT_INPUTS: [&str; 4] = [
+    TEXT_TYPE,
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\NumberType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
+];
+
+impl FormFactory {
+    /// `isTextInput($type)`: whether the type or a parent renders a text
+    /// input.
+    fn is_text_input(&self, type_: &str) -> Result<bool, Error> {
+        let mut resolved_type = Some(self.registry.get_type(type_)?);
+        while let Some(current) = resolved_type {
+            let inner_type = current.get_inner_type();
+            let class = inner_type.class();
+
+            // both descend from TextType but render their own input types
+            if NOT_TEXT_INPUTS
+                .iter()
+                .any(|c| c.eq_ignore_ascii_case(class))
+            {
+                return Ok(false);
+            }
+
+            if TEXT_INPUTS.iter().any(|c| c.eq_ignore_ascii_case(class)) {
+                return Ok(true);
+            }
+            resolved_type = current.get_parent();
+        }
+        Ok(false)
+    }
+
+    /// `new FormFactory($registry)`.
+    pub fn new(registry: FormRegistryRef) -> Arc<Self> {
+        Arc::new_cyclic(|this| Self {
+            this: this.clone(),
+            registry,
+        })
+    }
+
+    /// `$this->registry` (read by reflection in the tests).
+    pub fn registry(&self) -> &FormRegistryRef {
+        &self.registry
+    }
+
+    /// `$this`, as a shared factory.
+    fn this(&self) -> Result<FormFactoryRef, Error> {
+        match self.this.upgrade() {
+            Some(this) => Ok(this),
+            None => Err(Error::new(Class::Logic, "The form factory is gone.")),
+        }
+    }
+}
+
+impl FormFactoryInterface for FormFactory {
+    fn create_builder(
+        &self,
+        type_: &str,
+        data: Value,
+        options: PhpArray,
+    ) -> Result<FormBuilderRef, Error> {
+        let name = self.registry.get_type(type_)?.get_block_prefix();
+        self.create_named_builder(&name, type_, data, options)
+    }
+
+    fn create_named_builder(
+        &self,
+        name: &str,
+        type_: &str,
+        data: Value,
+        mut options: PhpArray,
+    ) -> Result<FormBuilderRef, Error> {
+        let data_key = Key::from_bytes(b"data");
+        if !matches!(data, Value::Null) && !options.contains_key(&data_key) {
+            options.insert(data_key, data);
+        }
+        let type_ = self.registry.get_type(type_)?;
+        let builder = type_.create_builder(&self.this()?, name, &options)?;
+        type_.build_form(builder.as_ref(), &builder.get_options())?;
+        Ok(builder)
+    }
+
+    fn create_builder_for_property(
+        &self,
+        class: &str,
+        property: &str,
+        data: Value,
+        options: PhpArray,
+    ) -> Result<FormBuilderRef, Error> {
+        let Some(guesser) = self.registry.get_type_guesser()? else {
+            return self.create_named_builder(property, TEXT_TYPE, data, options);
+        };
+
+        let type_guess = guesser.guess_type(class, property)?;
+        let max_length_guess = guesser.guess_max_length(class, property)?;
+        let required_guess = guesser.guess_required(class, property)?;
+        let pattern_guess = guesser.guess_pattern(class, property)?;
+
+        let type_ = type_guess
+            .as_ref()
+            .map_or(TEXT_TYPE, |guess| guess.get_type())
+            .to_owned();
+        let mut options = options;
+
+        // the "pattern" and "maxlength" attributes are valid on text inputs only
+        if self.is_text_input(&type_)? {
+            if let Some(pattern) = pattern_guess.as_ref().map(|g| g.get_value())
+                && !matches!(pattern, Value::Null)
+            {
+                options = php::array_replace_recursive(&attr("pattern", pattern), &options);
+            }
+
+            if let Some(max_length) = max_length_guess.as_ref().map(|g| g.get_value())
+                && !matches!(max_length, Value::Null)
+            {
+                options = php::array_replace_recursive(&attr("maxlength", max_length), &options);
+            }
+        }
+
+        if let Some(required_guess) = &required_guess {
+            let mut required = PhpArray::new();
+            required.insert(Key::from("required"), required_guess.get_value().clone());
+            options = php::array_merge(&[&required, &options]);
+        }
+
+        // user options may override guessed options
+        if let Some(type_guess) = &type_guess {
+            let mut attrs = PhpArray::new();
+            let type_guess_options = type_guess.get_options();
+            let attr_key = Key::from("attr");
+            if let (Some(Value::Array(guessed)), Some(Value::Array(given))) =
+                (type_guess_options.get(&attr_key), options.get(&attr_key))
+            {
+                attrs.insert(attr_key, Value::Array(php::array_merge(&[guessed, given])));
+            }
+
+            options = php::array_merge(&[type_guess_options, &options, &attrs]);
+        }
+
+        self.create_named_builder(property, &type_, data, options)
+    }
+}

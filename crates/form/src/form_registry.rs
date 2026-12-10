@@ -1,0 +1,226 @@
+//! Port of Symfony\Component\Form\FormRegistry.php.
+//!
+//! `new $name()` for a type that no extension has: the type classes are
+//! registered by name ([`register_type`]).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form FormRegistry.php
+
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
+
+use crate::exception::{Class, Error};
+use crate::form_extension_interface::FormExtensionRef;
+use crate::form_registry_interface::FormRegistryInterface;
+use crate::form_type_guesser_chain::FormTypeGuesserChain;
+use crate::form_type_guesser_interface::FormTypeGuesserRef;
+use crate::form_type_interface::FormTypeRef;
+use crate::resolved_form_type_factory::ResolvedFormTypeFactoryRef;
+use crate::resolved_form_type_interface::ResolvedFormTypeRef;
+
+/// `new $class()` of a form type class.
+pub type TypeConstructor = fn() -> FormTypeRef;
+
+/// The form type classes by lower-case name.
+static TYPES: LazyLock<Mutex<HashMap<String, TypeConstructor>>> = LazyLock::new(Mutex::default);
+
+/// Registers a form type class, so that `getType($class)` can create it
+/// with `new $class()`. The class is declared for `class_exists()` too.
+pub fn register_type(class: &str, constructor: TypeConstructor) {
+    let class = class.trim_start_matches('\\');
+    crate::php::declare_class(class);
+    TYPES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), constructor);
+}
+
+/// The core types that are ported, which `new $name()` can make.
+const BUILT_IN: [(&str, TypeConstructor); 4] = {
+    use crate::extension::core::types::{
+        FormType, PasswordType, RangeType, TextType, form_type, password_type, range_type,
+        text_type,
+    };
+    [
+        (form_type::CLASS, || Arc::new(FormType::default())),
+        (text_type::CLASS, || Arc::new(TextType)),
+        (password_type::CLASS, || Arc::new(PasswordType)),
+        (range_type::CLASS, || Arc::new(RangeType)),
+    ]
+};
+
+/// The constructor of a core type class.
+fn built_in(class: &str) -> Option<TypeConstructor> {
+    let class = class.trim_start_matches('\\');
+    BUILT_IN
+        .iter()
+        .find_map(|(name, constructor)| name.eq_ignore_ascii_case(class).then_some(*constructor))
+}
+
+/// The constructor of a type class: a core type or a registered one.
+fn constructor(class: &str) -> Option<TypeConstructor> {
+    if let Some(constructor) = built_in(class) {
+        return Some(constructor);
+    }
+    TYPES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.trim_start_matches('\\').to_ascii_lowercase())
+        .copied()
+}
+
+/// `FormRegistry`: resolves the form types of its extensions.
+pub struct FormRegistry {
+    extensions: Vec<FormExtensionRef>,
+    types: Mutex<Vec<(String, ResolvedFormTypeRef)>>,
+    checked_types: Mutex<Vec<String>>,
+    resolved_type_factory: ResolvedFormTypeFactoryRef,
+    /// `$this->guesser`: unset until loaded (PHP's `false`).
+    guesser: OnceLock<Option<FormTypeGuesserRef>>,
+}
+
+impl std::fmt::Debug for FormRegistry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FormRegistry").finish_non_exhaustive()
+    }
+}
+
+impl FormRegistry {
+    /// `new FormRegistry($extensions, $resolvedTypeFactory)`.
+    pub fn new(
+        extensions: Vec<FormExtensionRef>,
+        resolved_type_factory: ResolvedFormTypeFactoryRef,
+    ) -> Self {
+        Self {
+            extensions,
+            types: Mutex::default(),
+            checked_types: Mutex::default(),
+            resolved_type_factory,
+            guesser: OnceLock::new(),
+        }
+    }
+
+    /// `resolveType($type)`.
+    fn resolve_type(&self, type_: FormTypeRef) -> Result<ResolvedFormTypeRef, Error> {
+        let parent_type = type_.get_parent();
+        let fqcn = type_.class().to_owned();
+        {
+            let mut checked = self
+                .checked_types
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if checked.contains(&fqcn) {
+                let mut chain = checked.clone();
+                chain.push(fqcn.clone());
+                return Err(Error::new(
+                    Class::Logic,
+                    format!(
+                        "Circular reference detected for form type \"{fqcn}\" ({}).",
+                        chain.join(" > ")
+                    ),
+                ));
+            }
+            checked.push(fqcn.clone());
+        }
+        let result = (|| {
+            let mut type_extensions = Vec::new();
+            for extension in &self.extensions {
+                type_extensions.extend(extension.get_type_extensions(&fqcn)?);
+            }
+            let parent = match &parent_type {
+                Some(parent) => Some(self.get_type(parent)?),
+                None => None,
+            };
+            self.resolved_type_factory
+                .create_resolved_type(type_, type_extensions, parent)
+        })();
+        self.checked_types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|c| *c != fqcn);
+        result
+    }
+}
+
+impl FormRegistryInterface for FormRegistry {
+    fn get_type(&self, name: &str) -> Result<ResolvedFormTypeRef, Error> {
+        if let Some((_, resolved)) = self
+            .types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .find(|(n, _)| n == name)
+        {
+            return Ok(Arc::clone(resolved));
+        }
+        let mut type_ = None;
+        for extension in &self.extensions {
+            if extension.has_type(name) {
+                type_ = Some(extension.get_type(name)?);
+                break;
+            }
+        }
+        let type_ = match type_ {
+            Some(type_) => type_,
+            None => match constructor(name) {
+                Some(constructor) => constructor(),
+                None if crate::php::class_exists(name) => {
+                    return Err(Error::new(
+                        Class::InvalidArgument,
+                        format!(
+                            "Could not load type \"{name}\": class does not implement \"Symfony\\Component\\Form\\FormTypeInterface\"."
+                        ),
+                    ));
+                }
+                None => {
+                    return Err(Error::new(
+                        Class::InvalidArgument,
+                        format!("Could not load type \"{name}\": class does not exist."),
+                    ));
+                }
+            },
+        };
+        let resolved = self.resolve_type(type_)?;
+        let mut resolved_types = self.types.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((_, existing)) = resolved_types.iter().find(|(n, _)| n == name) {
+            return Ok(Arc::clone(existing));
+        }
+        resolved_types.push((name.to_owned(), Arc::clone(&resolved)));
+        Ok(resolved)
+    }
+
+    fn has_type(&self, name: &str) -> bool {
+        if self
+            .types
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .any(|(n, _)| n == name)
+        {
+            return true;
+        }
+        // PHP lets errors that are not the component's exceptions
+        // through; here every error means the type is not there.
+        self.get_type(name).is_ok()
+    }
+
+    fn get_type_guesser(&self) -> Result<Option<FormTypeGuesserRef>, Error> {
+        if let Some(guesser) = self.guesser.get() {
+            return Ok(guesser.clone());
+        }
+        let mut guessers = Vec::new();
+        for extension in &self.extensions {
+            if let Some(guesser) = extension.get_type_guesser()? {
+                guessers.push(guesser);
+            }
+        }
+        let guesser = (!guessers.is_empty())
+            .then(|| Arc::new(FormTypeGuesserChain::new(guessers)) as FormTypeGuesserRef);
+        Ok(self.guesser.get_or_init(|| guesser).clone())
+    }
+
+    fn get_extensions(&self) -> Vec<FormExtensionRef> {
+        self.extensions.clone()
+    }
+}

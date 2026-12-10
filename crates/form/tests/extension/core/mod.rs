@@ -2,4 +2,6 @@
 //!
 //! Upstream: none
 
+mod data_mapper;
 mod data_transformer;
+mod types;

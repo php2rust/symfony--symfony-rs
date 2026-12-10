@@ -211,3 +211,189 @@ fn not_iterable(value: &Value) -> Error {
         0,
     ))
 }
+
+/// The classes that `class_exists()` knows besides PHP's own.
+static DECLARED_CLASSES: std::sync::LazyLock<std::sync::Mutex<Vec<String>>> =
+    std::sync::LazyLock::new(std::sync::Mutex::default);
+
+/// PHP's own classes and interfaces that forms use as data classes.
+const INTERNAL_CLASSES: &[&str] = &[
+    "stdClass",
+    "ArrayObject",
+    "ArrayAccess",
+    "Countable",
+    "Traversable",
+    "IteratorAggregate",
+    "Iterator",
+    "DateTime",
+    "DateTimeImmutable",
+    "DateTimeInterface",
+    "DateTimeZone",
+    "DateInterval",
+    "Stringable",
+];
+
+/// Declares a class (or interface) for [`class_exists`]: data classes
+/// and form types are classes the program declares.
+pub fn declare_class(class: &str) {
+    let class = class.trim_start_matches('\\').to_owned();
+    let mut classes = DECLARED_CLASSES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !classes.iter().any(|c| c.eq_ignore_ascii_case(&class)) {
+        classes.push(class);
+    }
+}
+
+/// `class_exists($class) || interface_exists($class, false)`.
+pub fn class_exists(class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    INTERNAL_CLASSES
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+        || DECLARED_CLASSES
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+}
+
+/// `$value instanceof $class`.
+pub fn instance_of(value: &Value, class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    value.as_object().is_some_and(|object| {
+        object.class().eq_ignore_ascii_case(class) || object.instance_of(class)
+    })
+}
+
+/// `clone $object`. A `stdClass` gets a shallow copy, as PHP's; other
+/// objects get a deep copy (php-value has no shallow clone), and objects
+/// that cannot be copied stay shared.
+pub fn clone_object(value: &Value) -> Value {
+    let Some(object) = value.as_object() else {
+        return value.clone();
+    };
+    if object.class().eq_ignore_ascii_case("stdClass") {
+        return php_value::object::StdClass::object(object.properties());
+    }
+    php_value::deep_clone::deep_clone(value).unwrap_or_else(|_| value.clone())
+}
+
+/// `is_countable($value) && 0 === \count($value)`, and
+/// `$value instanceof \Traversable && 0 === iterator_count($value)`.
+pub fn is_empty_collection(value: &Value) -> Result<bool, Error> {
+    match value {
+        Value::Array(array) => Ok(array.is_empty()),
+        Value::Object(object) => {
+            if object.instance_of("Countable")
+                && let Some(count) = object.call_method("count", &[])
+            {
+                let count = count.map_err(Error::php)?;
+                return Ok(matches!(count, Value::Int(0)));
+            }
+            match object.traverse() {
+                Some(pairs) => Ok(pairs.map_err(Error::php)?.is_empty()),
+                None => Ok(false),
+            }
+        }
+        _ => Ok(false),
+    }
+}
+
+/// `array_merge(...$arrays)`: integer keys are numbered again, string
+/// keys of later arrays replace earlier ones.
+pub fn array_merge(arrays: &[&PhpArray]) -> PhpArray {
+    let mut result = PhpArray::new();
+    for array in arrays {
+        for (key, value) in array.iter() {
+            match key {
+                Key::Int(_) => {
+                    // An array has fewer than `i64::MAX` elements.
+                    let _ = result.push(value.clone());
+                }
+                Key::Str(_) => result.insert(key.clone(), value.clone()),
+            }
+        }
+    }
+    result
+}
+
+/// `array_replace($array, ...$replacements)`.
+pub fn array_replace(array: &PhpArray, replacements: &[&PhpArray]) -> PhpArray {
+    let mut result = array.clone();
+    for replacement in replacements {
+        for (key, value) in replacement.iter() {
+            result.insert(key.clone(), value.clone());
+        }
+    }
+    result
+}
+
+/// `array_replace_recursive($array, $replacement)`: where both hold an
+/// array under a key, the arrays are replaced recursively.
+pub fn array_replace_recursive(array: &PhpArray, replacement: &PhpArray) -> PhpArray {
+    let mut result = array.clone();
+    for (key, value) in replacement.iter() {
+        let merged = match (result.get(key), value) {
+            (Some(Value::Array(base)), Value::Array(value)) => {
+                Value::Array(array_replace_recursive(base, value))
+            }
+            _ => value.clone(),
+        };
+        result.insert(key.clone(), merged);
+    }
+    result
+}
+
+/// The constructor of a class for [`new_instance`]: `new $class()`.
+pub type ClassConstructor = fn() -> Value;
+
+/// The classes [`new_instance`] can make, by lower-case name.
+static CONSTRUCTORS: std::sync::LazyLock<std::sync::Mutex<Vec<(String, ClassConstructor)>>> =
+    std::sync::LazyLock::new(std::sync::Mutex::default);
+
+/// Declares a class that `new $class()` can make (a data class).
+pub fn register_class(class: &str, constructor: ClassConstructor) {
+    let class = class.trim_start_matches('\\');
+    declare_class(class);
+    let key = class.to_ascii_lowercase();
+    let mut constructors = CONSTRUCTORS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(entry) = constructors.iter_mut().find(|(name, _)| *name == key) {
+        entry.1 = constructor;
+    } else {
+        constructors.push((key, constructor));
+    }
+}
+
+/// `new $class()`: `stdClass`, `ArrayObject` or a class given to
+/// [`register_class`].
+///
+/// # Errors
+///
+/// PHP's `Error` `Class "..." not found` for any other class.
+pub fn new_instance(class: &str) -> Result<Value, Error> {
+    let class = class.trim_start_matches('\\');
+    if class.eq_ignore_ascii_case("stdClass") {
+        return Ok(php_value::object::StdClass::object(PhpArray::new()));
+    }
+    if class.eq_ignore_ascii_case("ArrayObject") {
+        return Ok(Value::new_object(php_value::object::ArrayObject::new(
+            PhpArray::new(),
+        )));
+    }
+    let key = class.to_ascii_lowercase();
+    let constructor = CONSTRUCTORS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find_map(|(name, constructor)| (*name == key).then_some(*constructor));
+    constructor.map(|constructor| constructor()).ok_or_else(|| {
+        Error::php(Thrown::new(
+            "Error",
+            format!("Class \"{class}\" not found"),
+            0,
+        ))
+    })
+}

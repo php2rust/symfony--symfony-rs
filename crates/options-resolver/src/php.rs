@@ -148,7 +148,10 @@ pub fn instance_of(value: &Value, class: &str) -> bool {
         .unwrap_or(class)
         .to_ascii_lowercase();
     let own = object.class();
-    if own.eq_ignore_ascii_case(&wanted) || ancestors(own).contains(&wanted.as_str()) {
+    if own.eq_ignore_ascii_case(&wanted)
+        || ancestors(own).contains(&wanted.as_str())
+        || object.instance_of(&wanted)
+    {
         return true;
     }
     if let Some(case) = object.downcast_ref::<EnumCase>() {
@@ -184,13 +187,18 @@ pub fn is_countable(value: &Value) -> bool {
     matches!(value, Value::Array(_)) || instance_of(value, "Countable")
 }
 
-/// `is_callable()`, for closures only: function names (strings) and
-/// `[object, method]` arrays are not known here and count as not
-/// callable (crate README, "Differences").
+/// `is_callable()`, for closures (`\Closure` objects) and objects with
+/// `__invoke()` only: function names (strings) and `[object, method]`
+/// arrays are not known here and count as not callable (crate README,
+/// "Differences").
 pub fn is_callable(value: &Value) -> bool {
-    value
-        .as_object()
-        .is_some_and(|o| o.downcast_ref::<ClosureValue>().is_some())
+    value.as_object().is_some_and(|o| {
+        o.downcast_ref::<ClosureValue>().is_some()
+            || o.class().eq_ignore_ascii_case(ClosureValue::CLASS)
+            || o.methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case("__invoke"))
+    })
 }
 
 /// `(string) $key`.

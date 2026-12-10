@@ -652,6 +652,14 @@ impl OptionsResolver {
         Self(Arc::clone(&self.0))
     }
 
+    /// `clone $resolver`: a new resolver with a copy of the properties
+    /// (the closures in them are shared, as PHP's shallow clone shares
+    /// them).
+    #[must_use]
+    pub fn php_clone(&self) -> Self {
+        Self::from_state(self.state().clone())
+    }
+
     /// `===`.
     pub fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)

@@ -2814,12 +2814,16 @@ dependencies = [
 name = "symfony-form"
 version = "0.1.0"
 dependencies = [
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
  "sha2",
+ "symfony-event-dispatcher",
  "symfony-http-foundation",
+ "symfony-options-resolver",
  "symfony-property-access",
  "symfony-translation",
+ "symfony-translation-contracts",
 ]
 
 [[package]]
