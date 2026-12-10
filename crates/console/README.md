@@ -19,7 +19,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Commands: name, aliases and hidden flag from the name or `#[AsCommand]` (as a value), description, help and `getProcessedHelp()`, usages, synopsis, definition and its merge with the application's, `run()` (bind, `initialize()`, `interact()` when interactive, validate, code or `execute()`), `complete()`, helpers, code from a closure or an object's method with the method- and class-level attribute rules | `Command/Command.php`, `Command/InvokableCommand.php` (plain callables), `Attribute/AsCommand.php` | CommandTest (40 of 43, 3 `n/a`) |
 | Helper sets and the formatter helper (`formatSection()`, `formatBlock()`, `truncate()`) | `Helper/HelperSet.php`, `Helper/HelperInterface.php`, `Helper/FormatterHelper.php` | HelperSetTest (5 of 5), FormatterHelperTest (9 of 9) |
 | StringInput's tokens; NullOutput | `Input/StringInput.php`, `Output/NullOutput.php` | StringInputTest (3 of 3), NullOutputTest (10 of 11, 1 `n/a`); 3,015 `stripcslashes()` calls and 4,000 tokenized strings recorded from PHP |
-| Application's registry: `addCommand()`, `register()`, `get()`, `has()`, `all()`, `find()` with abbreviations, case fallback, ambiguity and alternatives, `getNamespaces()`, `findNamespace()`, a command loader, the default definition and helper set, the name and version, `setDefaultCommand()`, `complete()` | `Application.php`, `CommandLoader/CommandLoaderInterface.php`, `CommandLoader/FactoryCommandLoader.php` | ApplicationTest (92 of 147, 2 `n/a`), FactoryCommandLoaderTest (4 of 4); 2,790 `find()` / `findNamespace()` calls and 8,000 `levenshtein()`, `strnatcasecmp()` and `<=>` calls recorded from PHP |
+| Application's registry: `addCommand()`, `register()`, `get()`, `has()`, `all()`, `find()` with abbreviations, case fallback, ambiguity and alternatives, `getNamespaces()`, `findNamespace()`, a command loader, the default definition and helper set, the name and version, `setDefaultCommand()`, `complete()` | `Application.php`, `CommandLoader/CommandLoaderInterface.php`, `CommandLoader/FactoryCommandLoader.php` | ApplicationTest (100 of 147, 2 `n/a`), FactoryCommandLoaderTest (4 of 4); 2,790 `find()` / `findNamespace()` calls and 8,000 `levenshtein()`, `strnatcasecmp()` and `<=>` calls recorded from PHP |
 | Running: `run()` (catching exceptions and errors, exit codes, `SHELL_VERBOSITY` set and restored, auto exit), `doRun()` (`--version`, `--help`, the default command, running a single alternative after a question), `doRunCommand()` with the `console.command`, `console.error` and `console.terminate` events, `configureIO()`, `renderThrowable()` (wrapping by width, previous exceptions, the synopsis); ConsoleOutput and its error output; ApplicationTester (`capture_stderr_separately` too) | `Application.php`, `Event/ConsoleEvent.php`, `Event/ConsoleCommandEvent.php`, `Event/ConsoleErrorEvent.php`, `Event/ConsoleTerminateEvent.php`, `Output/ConsoleOutput.php`, `Output/ConsoleOutputInterface.php`, `Tester/ApplicationTester.php` | The ApplicationTest tests above, ApplicationTesterTest (8 of 8), ConsoleOutputTest (5 of 5) |
 | Wrapping text to a width without cutting style tags or (by default) URLs | `Helper/OutputWrapper.php` | OutputWrapperTest (1 of 4, 3 `n/a`); 2,500 `wrap()` calls recorded from PHP |
 | Tables: headers (one or several rows), rows, separators, TableCell colspan and rowspan, multi-line cells, cell styles and alignment, the seven styles and custom ones, column styles, minimum and maximum widths, header and footer titles, horizontal and vertical orientation | `Helper/Table.php`, `Helper/TableStyle.php`, `Helper/TableCell.php`, `Helper/TableCellStyle.php`, `Helper/TableSeparator.php`, `Helper/TableRows.php` | TableTest (32 of 36), TableStyleTest (1 of 1), TableCellStyleTest (1 of 1); 1,500 generated tables recorded from PHP |
@@ -30,6 +30,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Questions: plain, choice (single and multiple, associative, the default validator and its errors) and confirmation questions, defaults, validators and attempts, normalizers, trimming, hidden answers, multi-line answers (up to Ctrl+D), timeouts on a terminal, autocompletion with `stty` (arrows, Tab, backspace, escape sequences, multi-byte characters); the Symfony style's prompts and error blocks; `SymfonyStyle::ask()`, `askHidden()`, `confirm()`, `choice()`, `askQuestion()` | `Helper/QuestionHelper.php`, `Helper/SymfonyQuestionHelper.php`, `Helper/TerminalInputHelper.php`, `Question/Question.php`, `Question/ChoiceQuestion.php`, `Question/ConfirmationQuestion.php`, `Input/StreamableInputInterface.php`, `Exception/MissingInputException.php` | QuestionHelperTest (40 of 46, 1 `n/a`), SymfonyQuestionHelperTest (12 of 12), QuestionTest (26 of 26), ChoiceQuestionTest (4 of 4), ConfirmationQuestionTest (1 of 1); the autocomplete tests need `stty` (a terminal), as upstream's do |
 | Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
 | `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
+| Describing arguments, options, definitions, commands and applications in the `txt`, `xml` (as `DOMDocument::saveXML()` formats it), `json`, `md` and `rst` formats; ApplicationDescription (sorting, namespaces, aliases, hidden commands); DescriptorHelper; the `list` and `help` commands with their completions; `doRun()` listing a namespace's commands | `Descriptor/*.php`, `Helper/DescriptorHelper.php`, `Command/ListCommand.php`, `Command/HelpCommand.php` | TextDescriptorTest (7 of 7), JsonDescriptorTest, MarkdownDescriptorTest, ReStructuredTextDescriptorTest and XmlDescriptorTest (5 of 5 each) with upstream's fixture files, ApplicationDescriptionTest (1 of 1), DescriptorHelperTest (1 of 1), ListCommandTest (7 of 7), HelpCommandTest (6 of 6), and the ApplicationTest tests that run `list` and `help` |
 
 ## Rust shape
 
@@ -42,7 +43,13 @@ refer to the symfony-rs plan, where this crate came from.
 - An application's commands are `SharedCommand`s (`find()` returns the
   object it holds). A command keeps an `ApplicationHandle` to what it reads
   from its application: the definition, the helper set and whether it
-  runs a single command.
+  runs a single command. A `SharedCommand` also keeps the command's name,
+  aliases, hidden flag and description beside its lock, refreshed when
+  the lock is released, so the registry reads them while the command
+  runs (`list` and `help` read the application they run in).
+- A descriptor that describes a running command (`help help`, or `list`
+  among the application's commands) is given that command, which the
+  running code holds (`descriptor::descriptor::with_command`).
 
 - PHP's environment is read through `env`: `getenv()` and `$_SERVER`, with
   `putenv()` and `$_SERVER` writes kept in a per-thread overlay (changing
@@ -68,11 +75,17 @@ refer to the symfony-rs plan, where this crate came from.
   `SingleCommandApplication`, invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
   `#[Interact]`), an invokable subclass of Command,
-  `capture_stderr_separately` in CommandTester, and the help, list,
-  `_complete` and `completion` commands' work: they are registered with
-  their names, definitions and help, but running one is refused (so
-  `run()` with no command, `--help`, and a namespace as the command name
-  fail), and their suggestion closures are not ported.
+  `capture_stderr_separately` in CommandTester, and the `_complete` and
+  `completion` commands' work: they are registered with their names,
+  definitions and help, but running one is refused, and their suggestion
+  closures are not ported.
+- Descriptors: `UnicodeString::ascii()` (rst option descriptions) needs
+  ICU's transliterators, so a non-ASCII option description is refused in
+  the `rst` format. `createElement('usage', $usage)` parses entity
+  references in PHP; here a usage is text, escaped when written. A
+  numeric namespace or command name is an int in PHP's JSON
+  (`"id": 22`), as here, but stays a string in the other formats and in
+  `ApplicationDescription`.
 - `renderThrowable()` at verbose level prints only where the exception
   was thrown (Rust keeps no PHP trace), and does not rewrite the names of
   anonymous classes (Rust has none; two ApplicationTest tests are `n/a`).
