@@ -8,7 +8,7 @@ DependencyInjection/Compiler/SafeClassPass.php	SafeClassPass	41	ported	crates/tw
 DependencyInjection/Compiler/TwigEnvironmentPass.php	TwigEnvironmentPass	30	ported	crates/twig-bundle/src/dependency_injection/compiler/twig_environment_pass.rs
 DependencyInjection/Compiler/TwigLoaderPass.php	TwigLoaderPass	36	ported	crates/twig-bundle/src/dependency_injection/compiler/twig_loader_pass.rs
 DependencyInjection/Configuration.php	Configuration	174	ported	crates/twig-bundle/src/dependency_injection/configuration.rs
-DependencyInjection/Configurator/EnvironmentConfigurator.php	EnvironmentConfigurator	26	pending	
+DependencyInjection/Configurator/EnvironmentConfigurator.php	EnvironmentConfigurator	26	ported	crates/twig-bundle/src/services.rs
 DependencyInjection/TwigExtension.php	TwigExtension	182	ported	crates/twig-bundle/src/dependency_injection/twig_extension.rs
 Resources/config/console.php	-	19	ported	crates/twig-bundle/src/resources/config/console.rs
 Resources/config/form.php	-	16	ported	crates/twig-bundle/src/resources/config/form.rs

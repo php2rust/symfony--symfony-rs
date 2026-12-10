@@ -17,6 +17,9 @@ symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-finder = { path = "../finder" }
 symfony-http-kernel = { path = "../http-kernel" }
+# The `twig` service and its loader, extension and runtime services.
+symfony-twig-bridge = { path = "../twig-bridge" }
+twig = { workspace = true }
 php-value = { workspace = true }
 
 [dev-dependencies]

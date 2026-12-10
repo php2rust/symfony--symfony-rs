@@ -18,6 +18,7 @@
 pub mod cache_warmer;
 pub mod dependency_injection;
 pub mod resources;
+pub mod services;
 mod template_iterator;
 mod twig_bundle;
 
@@ -147,6 +148,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .with_constructor(move |_| Ok(pass().to_value())),
         );
     }
+    services::register_classes(registry);
 }
 
 /// A constructor argument, by position or by name.
