@@ -2795,6 +2795,8 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "psr-container",
+ "psr-log",
  "serde_json",
  "sha2",
  "symfony-cache",

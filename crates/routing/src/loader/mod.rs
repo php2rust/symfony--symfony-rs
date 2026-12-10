@@ -35,6 +35,10 @@ pub use closure_loader::{ClosureLoader, RouteClosure};
 pub use container_loader::ContainerLoader;
 #[cfg(feature = "config")]
 pub use directory_loader::DirectoryLoader;
+/// A routing exception as the `symfony_config::Error` a loader returns:
+/// the same class name and message.
+#[cfg(feature = "config")]
+pub use errors::cfg as config_error;
 #[cfg(feature = "config")]
 pub(crate) use errors::*;
 #[cfg(feature = "config")]
@@ -59,7 +63,7 @@ mod errors {
     /// A routing exception as a `symfony_config::Error`: the same class
     /// name and message.
     #[expect(clippy::needless_pass_by_value, reason = "used as `.map_err(cfg)`")]
-    pub(crate) fn cfg(error: Error) -> ConfigError {
+    pub fn cfg(error: Error) -> ConfigError {
         let name = error.class().name();
         let class = match name {
             "InvalidArgumentException" => ConfigClass::InvalidArgument,
