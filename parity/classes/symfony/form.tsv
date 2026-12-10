@@ -6,7 +6,7 @@ AbstractTypeExtension.php	AbstractTypeExtension	17	pending
 Button.php	Button	177	pending	
 ButtonBuilder.php	ButtonBuilder	300	pending	
 ButtonTypeInterface.php	ButtonTypeInterface	4	pending	
-CallbackTransformer.php	CallbackTransformer	19	pending	
+CallbackTransformer.php	CallbackTransformer	19	ported	crates/form/src/callback_transformer.rs
 ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	pending	
 ChoiceList/ChoiceList.php	ChoiceList	60	pending	
 ChoiceList/ChoiceListInterface.php	ChoiceListInterface	10	pending	
@@ -43,7 +43,7 @@ Console/Descriptor/TextDescriptor.php	TextDescriptor	174	pending
 Console/Helper/DescriptorHelper.php	DescriptorHelper	15	pending	
 DataAccessorInterface.php	DataAccessorInterface	8	pending	
 DataMapperInterface.php	DataMapperInterface	6	pending	
-DataTransformerInterface.php	DataTransformerInterface	7	pending	
+DataTransformerInterface.php	DataTransformerInterface	7	ported	crates/form/src/data_transformer_interface.rs
 DependencyInjection/FormPass.php	FormPass	98	pending	
 EnumFormTypeGuesser.php	EnumFormTypeGuesser	56	pending	
 Event/PostSetDataEvent.php	PostSetDataEvent	10	pending	
@@ -51,19 +51,19 @@ Event/PostSubmitEvent.php	PostSubmitEvent	10	pending
 Event/PreSetDataEvent.php	PreSetDataEvent	5	pending	
 Event/PreSubmitEvent.php	PreSubmitEvent	5	pending	
 Event/SubmitEvent.php	SubmitEvent	5	pending	
-Exception/AccessException.php	AccessException	4	pending	
-Exception/AlreadySubmittedException.php	AlreadySubmittedException	4	pending	
-Exception/BadMethodCallException.php	BadMethodCallException	4	pending	
-Exception/ErrorMappingException.php	ErrorMappingException	4	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-Exception/InvalidConfigurationException.php	InvalidConfigurationException	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/OutOfBoundsException.php	OutOfBoundsException	4	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
-Exception/StringCastException.php	StringCastException	4	pending	
-Exception/TransformationFailedException.php	TransformationFailedException	24	pending	
-Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	pending	
+Exception/AccessException.php	AccessException	4	ported	crates/form/src/exception.rs
+Exception/AlreadySubmittedException.php	AlreadySubmittedException	4	ported	crates/form/src/exception.rs
+Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/form/src/exception.rs
+Exception/ErrorMappingException.php	ErrorMappingException	4	ported	crates/form/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/form/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/form/src/exception.rs
+Exception/InvalidConfigurationException.php	InvalidConfigurationException	4	ported	crates/form/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/form/src/exception.rs
+Exception/OutOfBoundsException.php	OutOfBoundsException	4	ported	crates/form/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/form/src/exception.rs
+Exception/StringCastException.php	StringCastException	4	ported	crates/form/src/exception.rs
+Exception/TransformationFailedException.php	TransformationFailedException	24	ported	crates/form/src/exception.rs
+Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/form/src/exception.rs
 Extension/Core/CoreExtension.php	CoreExtension	76	pending	
 Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	pending	
 Extension/Core/DataAccessor/ChainAccessor.php	ChainAccessor	48	pending	
@@ -71,12 +71,12 @@ Extension/Core/DataAccessor/PropertyPathAccessor.php	PropertyPathAccessor	80	pen
 Extension/Core/DataMapper/CheckboxListMapper.php	CheckboxListMapper	29	pending	
 Extension/Core/DataMapper/DataMapper.php	DataMapper	52	pending	
 Extension/Core/DataMapper/RadioListMapper.php	RadioListMapper	32	pending	
-Extension/Core/DataTransformer/ArrayToPartsTransformer.php	ArrayToPartsTransformer	51	pending	
+Extension/Core/DataTransformer/ArrayToPartsTransformer.php	ArrayToPartsTransformer	51	ported	crates/form/src/extension/core/data_transformer/array_to_parts_transformer.rs
 Extension/Core/DataTransformer/BaseDateTimeTransformer.php	BaseDateTimeTransformer	30	pending	
-Extension/Core/DataTransformer/BooleanToStringTransformer.php	BooleanToStringTransformer	35	pending	
+Extension/Core/DataTransformer/BooleanToStringTransformer.php	BooleanToStringTransformer	35	ported	crates/form/src/extension/core/data_transformer/boolean_to_string_transformer.rs
 Extension/Core/DataTransformer/ChoiceToValueTransformer.php	ChoiceToValueTransformer	29	pending	
 Extension/Core/DataTransformer/ChoicesToValuesTransformer.php	ChoicesToValuesTransformer	35	pending	
-Extension/Core/DataTransformer/DataTransformerChain.php	DataTransformerChain	27	pending	
+Extension/Core/DataTransformer/DataTransformerChain.php	DataTransformerChain	27	ported	crates/form/src/extension/core/data_transformer/data_transformer_chain.rs
 Extension/Core/DataTransformer/DateIntervalToArrayTransformer.php	DateIntervalToArrayTransformer	123	pending	
 Extension/Core/DataTransformer/DateIntervalToStringTransformer.php	DateIntervalToStringTransformer	50	pending	
 Extension/Core/DataTransformer/DatePointToDateTimeTransformer.php	DatePointToDateTimeTransformer	27	pending	
@@ -93,10 +93,10 @@ Extension/Core/DataTransformer/IntlTimeZoneToStringTransformer.php	IntlTimeZoneT
 Extension/Core/DataTransformer/MoneyToLocalizedStringTransformer.php	MoneyToLocalizedStringTransformer	42	pending	
 Extension/Core/DataTransformer/NumberToLocalizedStringTransformer.php	NumberToLocalizedStringTransformer	128	pending	
 Extension/Core/DataTransformer/PercentToLocalizedStringTransformer.php	PercentToLocalizedStringTransformer	127	pending	
-Extension/Core/DataTransformer/StringToFloatTransformer.php	StringToFloatTransformer	33	pending	
+Extension/Core/DataTransformer/StringToFloatTransformer.php	StringToFloatTransformer	33	ported	crates/form/src/extension/core/data_transformer/string_to_float_transformer.rs
 Extension/Core/DataTransformer/UlidToStringTransformer.php	UlidToStringTransformer	32	pending	
 Extension/Core/DataTransformer/UuidToStringTransformer.php	UuidToStringTransformer	34	pending	
-Extension/Core/DataTransformer/ValueToDuplicatesTransformer.php	ValueToDuplicatesTransformer	42	pending	
+Extension/Core/DataTransformer/ValueToDuplicatesTransformer.php	ValueToDuplicatesTransformer	42	ported	crates/form/src/extension/core/data_transformer/value_to_duplicates_transformer.rs
 Extension/Core/DataTransformer/WeekToArrayTransformer.php	WeekToArrayTransformer	53	pending	
 Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	pending	
 Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	pending	
@@ -250,7 +250,7 @@ ResolvedFormType.php	ResolvedFormType	117	pending
 ResolvedFormTypeFactory.php	ResolvedFormTypeFactory	8	pending	
 ResolvedFormTypeFactoryInterface.php	ResolvedFormTypeFactoryInterface	5	pending	
 ResolvedFormTypeInterface.php	ResolvedFormTypeInterface	15	pending	
-ReversedTransformer.php	ReversedTransformer	16	pending	
+ReversedTransformer.php	ReversedTransformer	16	ported	crates/form/src/reversed_transformer.rs
 SubmitButton.php	SubmitButton	19	pending	
 SubmitButtonBuilder.php	SubmitButtonBuilder	8	pending	
 SubmitButtonTypeInterface.php	SubmitButtonTypeInterface	4	pending	
@@ -260,10 +260,10 @@ Test/FormInterface.php	FormInterface	5	pending
 Test/FormPerformanceTestCase.php	FormPerformanceTestCase	31	pending	
 Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	pending	
 Test/TypeTestCase.php	TypeTestCase	36	pending	
-Util/FormUtil.php	FormUtil	71	pending	
+Util/FormUtil.php	FormUtil	71	ported	crates/form/src/util/form_util.rs
 Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	pending	
 Util/OptionsResolverWrapper.php	OptionsResolverWrapper	61	pending	
-Util/OrderedHashMap.php	OrderedHashMap	53	pending	
-Util/OrderedHashMapIterator.php	OrderedHashMapIterator	62	pending	
-Util/ServerParams.php	ServerParams	50	pending	
-Util/StringUtil.php	StringUtil	25	pending	
+Util/OrderedHashMap.php	OrderedHashMap	53	ported	crates/form/src/util/ordered_hash_map.rs
+Util/OrderedHashMapIterator.php	OrderedHashMapIterator	62	ported	crates/form/src/util/ordered_hash_map.rs
+Util/ServerParams.php	ServerParams	50	ported	crates/form/src/util/server_params.rs
+Util/StringUtil.php	StringUtil	25	ported	crates/form/src/util/string_util.rs

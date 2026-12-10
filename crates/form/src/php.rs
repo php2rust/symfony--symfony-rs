@@ -1,0 +1,106 @@
+//! PHP functions the form component calls that php-value does not have,
+//! written from PHP's documented and observed behaviour.
+//!
+//! Upstream: none
+
+use php_value::{Key, PhpString, Value};
+
+/// `round($value, $places)` in PHP's default mode (half away from zero),
+/// for `$places` in `0..=22`: the same algorithm as symfony-stopwatch's
+/// `php::round()`.
+///
+/// The result is `n / 10^places` for the integer `n` whose half-way
+/// points, computed as doubles, bracket the value. Values whose scaled
+/// magnitude reaches 1e16 are returned unchanged, as PHP does.
+pub fn round(value: f64, places: usize) -> f64 {
+    if !value.is_finite() || value == 0.0 {
+        return value;
+    }
+    let Some(&scale) = POWERS_OF_TEN.get(places) else {
+        return value;
+    };
+    let magnitude = value.abs();
+    let mut n = (magnitude * scale).round();
+    if n >= 1e16 {
+        return value;
+    }
+    // The estimate is at most one away from the bracketing integer.
+    if n > 0.0 && magnitude < (n - 0.5) / scale {
+        n -= 1.0;
+    } else if magnitude >= (n + 0.5) / scale {
+        n += 1.0;
+    }
+    (n / scale).copysign(value)
+}
+
+/// Exact powers of ten as doubles.
+const POWERS_OF_TEN: [f64; 23] = [
+    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16,
+    1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
+];
+
+/// `number_format($num, $decimals, $decimalSeparator,
+/// $thousandsSeparator)`: rounded with [`round`], then written with that
+/// many decimals and the separators.
+pub fn number_format(
+    num: f64,
+    decimals: usize,
+    decimal_separator: &str,
+    thousands_separator: &str,
+) -> String {
+    let rounded = round(num, decimals);
+    let text = format!("{:.*}", decimals, rounded.abs());
+    let (int_part, frac_part) = match text.split_once('.') {
+        Some((i, f)) => (i, Some(f)),
+        None => (text.as_str(), None),
+    };
+    let mut out = String::new();
+    if rounded < 0.0 && text.bytes().any(|b| (b'1'..=b'9').contains(&b)) {
+        out.push('-');
+    }
+    for (i, d) in int_part.chars().enumerate() {
+        if i > 0 && (int_part.len() - i) % 3 == 0 {
+            out.push_str(thousands_separator);
+        }
+        out.push(d);
+    }
+    if let Some(frac) = frac_part {
+        out.push_str(decimal_separator);
+        out.push_str(frac);
+    }
+    out
+}
+
+/// `isset($container[$key]) ? $container[$key] : null`, for an array or
+/// a string container; any other container has no offsets.
+///
+/// A string offset is one byte, counted from the end when negative.
+pub fn isset_offset(container: &Value, key: &Key) -> Option<Value> {
+    match container {
+        Value::Array(array) => array
+            .get(key)
+            .filter(|v| !matches!(v, Value::Null))
+            .cloned(),
+        Value::String(string) => {
+            let Key::Int(offset) = key else {
+                return None;
+            };
+            let bytes = string.as_bytes();
+            let len = i64::try_from(bytes.len()).ok()?;
+            let index = if *offset < 0 { offset + len } else { *offset };
+            let index = usize::try_from(index).ok()?;
+            bytes
+                .get(index)
+                .map(|b| Value::String(PhpString::from(vec![*b])))
+        }
+        _ => None,
+    }
+}
+
+/// `implode('", "', $keys)`: the keys as one string.
+pub fn implode_keys(keys: &[Key]) -> String {
+    keys.iter()
+        .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
+        .collect::<Vec<_>>()
+        .join("\", \"")
+}
