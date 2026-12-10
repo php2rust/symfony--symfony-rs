@@ -179,6 +179,10 @@ and other Unix only; stage log
 - `loader::LoaderObject` wraps a loader as a PHP object (`load`, `supports`,
   and `import`/`setCurrentDir` for file loaders), for PHP code that gets
   `$loader` as an argument (routing's ObjectLoader).
+- `loader::LoaderResolverObject` and `file_locator_object::FileLocatorObject`
+  are a resolver (`resolve`, `addLoader`, `getLoaders`) and a locator
+  (`locate`) as PHP objects, the services a container creates.
+  `LoaderObject` also has `getResolver`/`setResolver`.
 - GlobResource refuses `phar://` prefixes (no PHP archive reader).
   `GLOB_BRACE` is taken as defined, as on the oracle's glibc. The
   iterator's values are paths, not `SplFileInfo` objects.

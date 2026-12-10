@@ -86,7 +86,7 @@ impl PhpObject for LoaderObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        let mut methods = vec!["load", "supports"];
+        let mut methods = vec!["load", "supports", "getResolver", "setResolver"];
         if self.0.as_file_loader().is_some() {
             methods.extend(["import", "setCurrentDir"]);
         }
@@ -117,6 +117,26 @@ impl PhpObject for LoaderObject {
                     )
                     .map_err(|e| thrown(&e))
             }
+            "getresolver" => self
+                .0
+                .get_resolver()
+                .map(super::LoaderResolverObject::of_resolver)
+                .map_err(|e| thrown(&e)),
+            "setresolver" => match super::LoaderResolverObject::of(&resource) {
+                Some(resolver) => {
+                    self.0.set_resolver(resolver);
+                    Ok(Value::Null)
+                }
+                None => Err(Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{}::setResolver(): Argument #1 ($resolver) must be of type Symfony\\Component\\Config\\Loader\\LoaderResolverInterface, {} given",
+                        self.0.class(),
+                        resource.debug_type()
+                    ),
+                    0,
+                )),
+            },
             "setcurrentdir" => {
                 let file_loader = self.0.as_file_loader()?;
                 let dir = type_argument(Some(&resource)).unwrap_or_default();
