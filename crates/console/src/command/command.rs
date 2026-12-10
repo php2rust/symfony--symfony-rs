@@ -132,6 +132,11 @@ pub trait CommandHandler: std::any::Any + Send {
         Ok(())
     }
 
+    /// Told of `setApplication($application)`, for what the subclass
+    /// keeps that reads `$this->getApplication()` later (a suggestion
+    /// closure).
+    fn set_application(&mut self, _application: Option<&ApplicationHandle>) {}
+
     /// `isEnabled()`.
     fn is_enabled(&self, _command: &Command) -> bool {
         true
@@ -354,6 +359,9 @@ impl Command {
         match &application {
             Some(app) => self.set_helper_set(app.get_helper_set()),
             None => self.helper_set = None,
+        }
+        if let Some(handler) = self.handler.as_mut() {
+            handler.set_application(application.as_ref());
         }
         self.application = application;
         self.full_definition = None;

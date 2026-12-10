@@ -14,6 +14,7 @@ pub mod command_loader;
 pub mod completion;
 pub mod console_events;
 pub mod cursor;
+pub mod descriptor;
 pub mod env;
 pub mod event;
 pub mod exception;

@@ -59,14 +59,14 @@ DependencyInjection/AddConsoleCommandPass.php	AddConsoleCommandPass	171	ported	c
 DependencyInjection/ConsoleArgumentValueResolverPass.php	ConsoleArgumentValueResolverPass	46	ported	crates/console-dependency-injection/src/dependency_injection/console_argument_value_resolver_pass.rs
 DependencyInjection/RegisterCommandArgumentLocatorsPass.php	RegisterCommandArgumentLocatorsPass	140	ported	crates/console-dependency-injection/src/dependency_injection/register_command_argument_locators_pass.rs
 DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php	RemoveEmptyCommandArgumentLocatorsPass	34	ported	crates/console-dependency-injection/src/dependency_injection/remove_empty_command_argument_locators_pass.rs
-Descriptor/ApplicationDescription.php	ApplicationDescription	85	pending	
-Descriptor/Descriptor.php	Descriptor	33	pending	
-Descriptor/DescriptorInterface.php	DescriptorInterface	6	pending	
-Descriptor/JsonDescriptor.php	JsonDescriptor	122	pending	
-Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	130	pending	
-Descriptor/ReStructuredTextDescriptor.php	ReStructuredTextDescriptor	218	pending	
-Descriptor/TextDescriptor.php	TextDescriptor	235	pending	
-Descriptor/XmlDescriptor.php	XmlDescriptor	165	pending	
+Descriptor/ApplicationDescription.php	ApplicationDescription	85	ported	crates/console/src/descriptor/application_description.rs
+Descriptor/Descriptor.php	Descriptor	33	ported	crates/console/src/descriptor/descriptor.rs
+Descriptor/DescriptorInterface.php	DescriptorInterface	6	ported	crates/console/src/descriptor/descriptor.rs
+Descriptor/JsonDescriptor.php	JsonDescriptor	122	ported	crates/console/src/descriptor/json_descriptor.rs
+Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	130	ported	crates/console/src/descriptor/markdown_descriptor.rs
+Descriptor/ReStructuredTextDescriptor.php	ReStructuredTextDescriptor	218	ported	crates/console/src/descriptor/re_structured_text_descriptor.rs
+Descriptor/TextDescriptor.php	TextDescriptor	235	ported	crates/console/src/descriptor/text_descriptor.rs
+Descriptor/XmlDescriptor.php	XmlDescriptor	165	ported	crates/console/src/descriptor/xml_descriptor.rs
 Event/ConsoleAlarmEvent.php	ConsoleAlarmEvent	30	pending	
 Event/ConsoleCommandEvent.php	ConsoleCommandEvent	18	ported	crates/console/src/event/console_command_event.rs
 Event/ConsoleErrorEvent.php	ConsoleErrorEvent	34	ported	crates/console/src/event/console_error_event.rs
@@ -96,7 +96,7 @@ Formatter/OutputFormatterStyleInterface.php	OutputFormatterStyleInterface	10	por
 Formatter/OutputFormatterStyleStack.php	OutputFormatterStyleStack	53	ported	crates/console/src/formatter/output_formatter_style_stack.rs
 Formatter/WrappableOutputFormatterInterface.php	WrappableOutputFormatterInterface	5	ported	crates/console/src/formatter/output_formatter.rs
 Helper/DebugFormatterHelper.php	DebugFormatterHelper	56	pending	
-Helper/DescriptorHelper.php	DescriptorHelper	48	pending	
+Helper/DescriptorHelper.php	DescriptorHelper	48	ported	crates/console/src/helper/descriptor_helper.rs
 Helper/Dumper.php	Dumper	34	pending	
 Helper/FileInputHelper.php	FileInputHelper	178	pending	
 Helper/FormatterHelper.php	FormatterHelper	45	ported	crates/console/src/helper/formatter_helper.rs

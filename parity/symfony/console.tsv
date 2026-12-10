@@ -30,7 +30,7 @@ Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEagerCommands	pendi
 Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEventDispatcher	pending	
 Tests/ApplicationTest.php	ApplicationTest::testDoesNotFindHiddenCommandAsAlternativeIfHelpOptionIsPresent	ported	crates/console/tests/application_run.rs::testDoesNotFindHiddenCommandAsAlternativeIfHelpOptionIsPresent
 Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeCommandName	ported	crates/console/tests/application_run.rs::testDontRunAlternativeCommandName
-Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeNamespaceName	pending	
+Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeNamespaceName	ported	crates/console/tests/application_run.rs::testDontRunAlternativeNamespaceName
 Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByConsoleErrorEvent	ported	crates/console/tests/application_run.rs::testErrorIsRethrownIfNotHandledByConsoleErrorEvent
 Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByConsoleErrorEventWithCatchingEnabled	ported	crates/console/tests/application_run.rs::testErrorIsRethrownIfNotHandledByConsoleErrorEventWithCatchingEnabled
 Tests/ApplicationTest.php	ApplicationTest::testFind	ported	crates/console/tests/application.rs::testFind
@@ -71,7 +71,7 @@ Tests/ApplicationTest.php	ApplicationTest::testGetInvalidCommand	ported	crates/c
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersion	ported	crates/console/tests/application.rs::testGetLongVersion
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersionWithContainer	pending	
 Tests/ApplicationTest.php	ApplicationTest::testGetNamespaces	ported	crates/console/tests/application.rs::testGetNamespaces
-Tests/ApplicationTest.php	ApplicationTest::testHasGet	pending	
+Tests/ApplicationTest.php	ApplicationTest::testHasGet	ported	crates/console/tests/application_run.rs::testHasGet
 Tests/ApplicationTest.php	ApplicationTest::testHasGetWithCommandLoader	ported	crates/console/tests/application_run.rs::testHasGetWithCommandLoader
 Tests/ApplicationTest.php	ApplicationTest::testHasReturnsFalseForDisabledLazyCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testHelp	ported	crates/console/tests/application.rs::testHelp
@@ -91,7 +91,7 @@ Tests/ApplicationTest.php	ApplicationTest::testRenderExceptionEscapesLinesOfSyno
 Tests/ApplicationTest.php	ApplicationTest::testRenderExceptionLineBreaks	ported	crates/console/tests/application_run.rs::testRenderExceptionLineBreaks
 Tests/ApplicationTest.php	ApplicationTest::testRenderExceptionStackTraceContainsRootException	n/a: throws instances of anonymous classes (class@anonymous); Rust has no anonymous classes	
 Tests/ApplicationTest.php	ApplicationTest::testRenderExceptionWithDoubleWidthCharacters	ported	crates/console/tests/application_run.rs::testRenderExceptionWithDoubleWidthCharacters
-Tests/ApplicationTest.php	ApplicationTest::testRun	pending	
+Tests/ApplicationTest.php	ApplicationTest::testRun	ported	crates/console/tests/application_run.rs::testRun
 Tests/ApplicationTest.php	ApplicationTest::testRunAllowsErrorListenersToSilenceTheException	ported	crates/console/tests/application_run.rs::testRunAllowsErrorListenersToSilenceTheException
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesAllEventsWithError	ported	crates/console/tests/application_run.rs::testRunDispatchesAllEventsWithError
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesAllEventsWithException	ported	crates/console/tests/application_run.rs::testRunDispatchesAllEventsWithException
@@ -99,7 +99,7 @@ Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesAllEventsWithExcepti
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesExitCodeOneForExceptionCodeZero	ported	crates/console/tests/application_run.rs::testRunDispatchesExitCodeOneForExceptionCodeZero
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesIntegerExitCode	ported	crates/console/tests/application_run.rs::testRunDispatchesIntegerExitCode
 Tests/ApplicationTest.php	ApplicationTest::testRunLazyCommandService	pending	
-Tests/ApplicationTest.php	ApplicationTest::testRunNamespace	pending	
+Tests/ApplicationTest.php	ApplicationTest::testRunNamespace	ported	crates/console/tests/application_run.rs::testRunNamespace
 Tests/ApplicationTest.php	ApplicationTest::testRunReturnsExitCodeOneForExceptionCodeZero	ported	crates/console/tests/application_run.rs::testRunReturnsExitCodeOneForExceptionCodeZero
 Tests/ApplicationTest.php	ApplicationTest::testRunReturnsExitCodeOneForNegativeExceptionCode	ported	crates/console/tests/application_run.rs::testRunReturnsExitCodeOneForNegativeExceptionCode
 Tests/ApplicationTest.php	ApplicationTest::testRunReturnsIntegerExitCode	ported	crates/console/tests/application_run.rs::testRunReturnsIntegerExitCode
@@ -112,14 +112,14 @@ Tests/ApplicationTest.php	ApplicationTest::testRunWithErrorAndDispatcher	ported	
 Tests/ApplicationTest.php	ApplicationTest::testRunWithErrorFailingStatusCode	ported	crates/console/tests/application_run.rs::testRunWithErrorFailingStatusCode
 Tests/ApplicationTest.php	ApplicationTest::testRunWithExceptionAndDispatcher	ported	crates/console/tests/application_run.rs::testRunWithExceptionAndDispatcher
 Tests/ApplicationTest.php	ApplicationTest::testRunWithFindError	ported	crates/console/tests/application_run.rs::testRunWithFindError
-Tests/ApplicationTest.php	ApplicationTest::testRunWithGlobalOptionAndNoCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testRunWithGlobalOptionAndNoCommand	ported	crates/console/tests/application_run.rs::testRunWithGlobalOptionAndNoCommand
 Tests/ApplicationTest.php	ApplicationTest::testSetCatchErrors	ported	crates/console/tests/application_run.rs::testSetCatchErrors
 Tests/ApplicationTest.php	ApplicationTest::testSetCatchExceptions	ported	crates/console/tests/application_run.rs::testSetCatchExceptions
 Tests/ApplicationTest.php	ApplicationTest::testSetGetName	ported	crates/console/tests/application.rs::testSetGetName
 Tests/ApplicationTest.php	ApplicationTest::testSetGetVersion	ported	crates/console/tests/application.rs::testSetGetVersion
 Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomDefaultCommand	ported	crates/console/tests/application_run.rs::testSetRunCustomDefaultCommand
 Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomDefaultCommandWithOption	ported	crates/console/tests/application_run.rs::testSetRunCustomDefaultCommandWithOption
-Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomSingleCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testSetRunCustomSingleCommand	ported	crates/console/tests/application_run.rs::testSetRunCustomSingleCommand
 Tests/ApplicationTest.php	ApplicationTest::testSetSignalsToDispatchEvent	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSettingCustomInputDefinitionOverwritesDefaultValues	ported	crates/console/tests/application.rs::testSettingCustomInputDefinitionOverwritesDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testShellVerbosityDoesNotLeakBetweenCommandExecutions	ported	crates/console/tests/application_run.rs::testShellVerbosityDoesNotLeakBetweenCommandExecutions
@@ -141,11 +141,11 @@ Tests/ApplicationTest.php	ApplicationTest::testSignalableInvokableCommand	pendin
 Tests/ApplicationTest.php	ApplicationTest::testSignalableInvokableCommandThatExtendsBaseCommand	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSignalableRestoresStty	pending	
 Tests/ApplicationTest.php	ApplicationTest::testSignalableWithEventCommandDoesNotInterruptedOnTermSignals	pending	
-Tests/ApplicationTest.php	ApplicationTest::testSilentHelp	pending	
+Tests/ApplicationTest.php	ApplicationTest::testSilentHelp	ported	crates/console/tests/application_run.rs::testSilentHelp
 Tests/ApplicationTest.php	ApplicationTest::testTerminalInputHelperRestoresStty	pending	
 Tests/ApplicationTest.php	ApplicationTest::testThrowingErrorListener	ported	crates/console/tests/application_run.rs::testThrowingErrorListener
 Tests/ApplicationTest.php	ApplicationTest::testVerboseValueNotBreakArguments	ported	crates/console/tests/application_run.rs::testVerboseValueNotBreakArguments
-Tests/ApplicationTest.php	ApplicationTest::testsPreservedHelpOptionWhenItsAnAlternative	pending	
+Tests/ApplicationTest.php	ApplicationTest::testsPreservedHelpOptionWhenItsAnAlternative	ported	crates/console/tests/application_run.rs::testsPreservedHelpOptionWhenItsAnAlternative
 Tests/ArgumentResolver/TraceableArgumentResolverTest.php	TraceableArgumentResolverTest::testTimingsAreRecordedOnException	pending	
 Tests/ArgumentResolver/TraceableArgumentResolverTest.php	TraceableArgumentResolverTest::testTimingsInGetArguments	pending	
 Tests/ArgumentResolver/ValueResolver/BackedEnumValueResolverTest.php	BackedEnumValueResolverTest::testBackedEnumArgumentThrowsOnInvalidValue	pending	
@@ -296,12 +296,12 @@ Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testInputAndCurrentOp
 Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testRequiredShellOption	pending	
 Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testUnsupportedShellOption	pending	
 Tests/Command/DumpCompletionCommandTest.php	DumpCompletionCommandTest::testComplete	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testComplete	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommand	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommandWithXmlOption	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommand	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommandAlias	pending	
-Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommandWithXmlOption	pending	
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testComplete	ported	crates/console/tests/help_command.rs::testComplete
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommand	ported	crates/console/tests/help_command.rs::testExecuteForApplicationCommand
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommandWithXmlOption	ported	crates/console/tests/help_command.rs::testExecuteForApplicationCommandWithXmlOption
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommand	ported	crates/console/tests/help_command.rs::testExecuteForCommand
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommandAlias	ported	crates/console/tests/help_command.rs::testExecuteForCommandAlias
+Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForCommandWithXmlOption	ported	crates/console/tests/help_command.rs::testExecuteForCommandWithXmlOption
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAClosureBoundToTheCommandDoesNotHandleItsSignals	pending	
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAskDefaultIsRejectedForArrayArgument	pending	
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAskWithCustomValidatorIsNotOverwritten	pending	
@@ -333,13 +333,13 @@ Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testServiceArgument
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testSignalsOfAnInvokableWrappedInAClosure	pending	
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testVariadicEnumArgument	pending	
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testVariadicEnumOption	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testComplete	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommands	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsOrder	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsOrderRaw	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithNamespaceArgument	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithRawOption	pending	
-Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithXmlOption	pending	
+Tests/Command/ListCommandTest.php	ListCommandTest::testComplete	ported	crates/console/tests/list_command.rs::testComplete
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommands	ported	crates/console/tests/list_command.rs::testExecuteListsCommands
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsOrder	ported	crates/console/tests/list_command.rs::testExecuteListsCommandsOrder
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsOrderRaw	ported	crates/console/tests/list_command.rs::testExecuteListsCommandsOrderRaw
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithNamespaceArgument	ported	crates/console/tests/list_command.rs::testExecuteListsCommandsWithNamespaceArgument
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithRawOption	ported	crates/console/tests/list_command.rs::testExecuteListsCommandsWithRawOption
+Tests/Command/ListCommandTest.php	ListCommandTest::testExecuteListsCommandsWithXmlOption	ported	crates/console/tests/list_command.rs::testExecuteListsCommandsWithXmlOption
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testCustomLockFactoryIsUsed	pending	
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockInvokableCommandReturnsFalseIfAlreadyLockedByAnotherCommand	pending	
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockIsReleased	pending	
@@ -434,34 +434,34 @@ Tests/DependencyInjection/RemoveEmptyCommandArgumentLocatorsPassTest.php	RemoveE
 Tests/DependencyInjection/RemoveEmptyCommandArgumentLocatorsPassTest.php	RemoveEmptyCommandArgumentLocatorsPassTest::testProcessWithFactory	ported	crates/console-dependency-injection/tests/remove_empty_command_argument_locators_pass.rs::testProcessWithFactory
 Tests/DependencyInjection/RemoveEmptyCommandArgumentLocatorsPassTest.php	RemoveEmptyCommandArgumentLocatorsPassTest::testProcessWithNullArgument	ported	crates/console-dependency-injection/tests/remove_empty_command_argument_locators_pass.rs::testProcessWithNullArgument
 Tests/DependencyInjection/RemoveEmptyCommandArgumentLocatorsPassTest.php	RemoveEmptyCommandArgumentLocatorsPassTest::testProcessWithoutServiceResolver	ported	crates/console-dependency-injection/tests/remove_empty_command_argument_locators_pass.rs::testProcessWithoutServiceResolver
-Tests/Descriptor/ApplicationDescriptionTest.php	ApplicationDescriptionTest::testGetNamespaces	pending	
-Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeApplication	pending	
-Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeCommand	pending	
-Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputArgument	pending	
-Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputDefinition	pending	
-Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputOption	pending	
-Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeApplication	pending	
-Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeCommand	pending	
-Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputArgument	pending	
-Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputDefinition	pending	
-Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputOption	pending	
-Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeApplication	pending	
-Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeCommand	pending	
-Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputArgument	pending	
-Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputDefinition	pending	
-Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputOption	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeApplication	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeApplicationWithFilteredNamespace	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeCommand	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputArgument	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputArgumentWithMultibyteName	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputDefinition	pending	
-Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputOption	pending	
-Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeApplication	pending	
-Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeCommand	pending	
-Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputArgument	pending	
-Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputDefinition	pending	
-Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputOption	pending	
+Tests/Descriptor/ApplicationDescriptionTest.php	ApplicationDescriptionTest::testGetNamespaces	ported	crates/console/tests/descriptor/application_description.rs::testGetNamespaces
+Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeApplication	ported	crates/console/tests/descriptor/json_descriptor.rs::testDescribeApplication
+Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeCommand	ported	crates/console/tests/descriptor/json_descriptor.rs::testDescribeCommand
+Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputArgument	ported	crates/console/tests/descriptor/json_descriptor.rs::testDescribeInputArgument
+Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputDefinition	ported	crates/console/tests/descriptor/json_descriptor.rs::testDescribeInputDefinition
+Tests/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeInputOption	ported	crates/console/tests/descriptor/json_descriptor.rs::testDescribeInputOption
+Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeApplication	ported	crates/console/tests/descriptor/markdown_descriptor.rs::testDescribeApplication
+Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeCommand	ported	crates/console/tests/descriptor/markdown_descriptor.rs::testDescribeCommand
+Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputArgument	ported	crates/console/tests/descriptor/markdown_descriptor.rs::testDescribeInputArgument
+Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputDefinition	ported	crates/console/tests/descriptor/markdown_descriptor.rs::testDescribeInputDefinition
+Tests/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeInputOption	ported	crates/console/tests/descriptor/markdown_descriptor.rs::testDescribeInputOption
+Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeApplication	ported	crates/console/tests/descriptor/re_structured_text_descriptor.rs::testDescribeApplication
+Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeCommand	ported	crates/console/tests/descriptor/re_structured_text_descriptor.rs::testDescribeCommand
+Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputArgument	ported	crates/console/tests/descriptor/re_structured_text_descriptor.rs::testDescribeInputArgument
+Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputDefinition	ported	crates/console/tests/descriptor/re_structured_text_descriptor.rs::testDescribeInputDefinition
+Tests/Descriptor/ReStructuredTextDescriptorTest.php	ReStructuredTextDescriptorTest::testDescribeInputOption	ported	crates/console/tests/descriptor/re_structured_text_descriptor.rs::testDescribeInputOption
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeApplication	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeApplication
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeApplicationWithFilteredNamespace	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeApplicationWithFilteredNamespace
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeCommand	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeCommand
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputArgument	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeInputArgument
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputArgumentWithMultibyteName	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeInputArgumentWithMultibyteName
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputDefinition	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeInputDefinition
+Tests/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeInputOption	ported	crates/console/tests/descriptor/text_descriptor.rs::testDescribeInputOption
+Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeApplication	ported	crates/console/tests/descriptor/xml_descriptor.rs::testDescribeApplication
+Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeCommand	ported	crates/console/tests/descriptor/xml_descriptor.rs::testDescribeCommand
+Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputArgument	ported	crates/console/tests/descriptor/xml_descriptor.rs::testDescribeInputArgument
+Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputDefinition	ported	crates/console/tests/descriptor/xml_descriptor.rs::testDescribeInputDefinition
+Tests/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeInputOption	ported	crates/console/tests/descriptor/xml_descriptor.rs::testDescribeInputOption
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testAllKindsOfInputCanBeLogged	pending	
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testGetSubscribedEvents	pending	
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testOnConsoleError	pending	
@@ -512,7 +512,7 @@ Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testNotDecoratedFor
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testRedefineStyle	ported	crates/console/tests/formatter.rs::testRedefineStyle
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleEscaping	ported	crates/console/tests/formatter.rs::testStyleEscaping
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleMatchingNotGreedy	ported	crates/console/tests/formatter.rs::testStyleMatchingNotGreedy
-Tests/Helper/DescriptorHelperTest.php	DescriptorHelperTest::testGetFormats	pending	
+Tests/Helper/DescriptorHelperTest.php	DescriptorHelperTest::testGetFormats	ported	crates/console/tests/descriptor_helper.rs::testGetFormats
 Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	pending	
 Tests/Helper/DumperTest.php	DumperTest::testInvoke	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileEscapesFormatterMetaCharactersInPath	pending	
