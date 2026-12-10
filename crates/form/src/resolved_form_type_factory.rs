@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form ResolvedFormTypeFactory.php, ResolvedFormTypeFactoryInterface.php
+//! Upstream: symfony/form ResolvedFormTypeFactory.php ResolvedFormTypeFactoryInterface.php
 
 use std::sync::Arc;
 

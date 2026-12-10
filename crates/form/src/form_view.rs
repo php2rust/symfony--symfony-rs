@@ -35,8 +35,9 @@ struct State {
 #[derive(Debug)]
 pub struct FormView {
     parent: Option<Weak<Self>>,
-    /// The parent when this view is its only holder.
-    kept_parent: Option<FormViewRef>,
+    /// The parent, kept alive by this view until the parent holds this
+    /// view as a child (no reference cycle).
+    kept_parent: Mutex<Option<FormViewRef>>,
     state: Mutex<State>,
 }
 
@@ -53,7 +54,7 @@ impl FormView {
     pub fn new(parent: Option<&FormViewRef>) -> FormViewRef {
         Arc::new(Self {
             parent: parent.map(Arc::downgrade),
-            kept_parent: parent.cloned(),
+            kept_parent: Mutex::new(parent.cloned()),
             state: Mutex::new(State {
                 vars: default_vars(),
                 children: Vec::new(),
@@ -67,7 +68,7 @@ impl FormView {
     pub fn new_child(parent: &FormViewRef) -> FormViewRef {
         Arc::new(Self {
             parent: Some(Arc::downgrade(parent)),
-            kept_parent: None,
+            kept_parent: Mutex::new(None),
             state: Mutex::new(State {
                 vars: default_vars(),
                 children: Vec::new(),
@@ -83,9 +84,7 @@ impl FormView {
 
     /// `$view->parent`.
     pub fn parent(&self) -> Option<FormViewRef> {
-        self.kept_parent
-            .clone()
-            .or_else(|| self.parent.as_ref().and_then(Weak::upgrade))
+        self.parent.as_ref().and_then(Weak::upgrade)
     }
 
     /// `$view->vars`.
@@ -124,8 +123,24 @@ impl FormView {
         self.state().children.clone()
     }
 
+    /// A child that this view now holds stops keeping this view alive.
+    fn adopt(&self, child: &Self) {
+        if child
+            .parent
+            .as_ref()
+            .is_some_and(|parent| std::ptr::eq(parent.as_ptr(), self))
+        {
+            child
+                .kept_parent
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .take();
+        }
+    }
+
     /// `$view->children[$name] = $child`.
     pub fn set_child(&self, name: &str, child: FormViewRef) {
+        self.adopt(&child);
         let mut state = self.state();
         if let Some(entry) = state.children.iter_mut().find(|(n, _)| n == name) {
             entry.1 = child;
@@ -136,6 +151,9 @@ impl FormView {
 
     /// `$view->children = $children`.
     pub fn set_children(&self, children: Vec<(String, FormViewRef)>) {
+        for (_, child) in &children {
+            self.adopt(child);
+        }
         self.state().children = children;
     }
 

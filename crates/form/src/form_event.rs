@@ -3,9 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormEvent.php, Event/PreSetDataEvent.php,
-//! Event/PostSetDataEvent.php, Event/PreSubmitEvent.php,
-//! Event/SubmitEvent.php, Event/PostSubmitEvent.php
+//! Upstream: symfony/form FormEvent.php Event/PreSetDataEvent.php Event/PostSetDataEvent.php Event/PreSubmitEvent.php Event/SubmitEvent.php Event/PostSubmitEvent.php
 
 use php_value::Value;
 use symfony_event_dispatcher::{EventObject, Listener, Throwable};

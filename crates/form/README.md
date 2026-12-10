@@ -3,8 +3,10 @@
 Private workspace crate: a port of `symfony/form` v8.1.9 (`999df9a8`),
 as installed by symfony/demo. It holds the exception classes, the data
 transformer interface and the transformers that need no intl, the
-`Util` classes, and the choice lists with their loaders, views,
-factories and cacheable options. MIT; Symfony source and tests copyright Fabien Potencier.
+`Util` classes, the choice lists with their loaders, views,
+factories and cacheable options, and the core: `Form`, `FormBuilder`,
+`FormConfigBuilder`, `FormFactory`, `FormRegistry`, `ResolvedFormType`,
+`FormView`, `FormError`, the form events and the data mapper. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
@@ -28,6 +30,9 @@ assert_eq!(Value::from("1"), transformer.transform(&Value::Bool(true)).unwrap())
 | `PropertyAccessDecorator`: options given as property paths (strings or `PropertyPath` objects) read with symfony-property-access; unreadable preferred-choice and group paths are not preferred and not grouped | `ChoiceList/Factory/PropertyAccessDecorator.php` | PropertyAccessDecoratorTest (21) |
 | `DefaultChoiceListFactory` (lists from choices or a loader, with a filter; views with preferred choices in their order, labels (strings, `false` or translatables), indices, groups from the structure or a callable, attributes and label translation parameters); `ChoiceView`, `ChoiceGroupView`, `ChoiceListView` as PHP objects | `ChoiceList/Factory/DefaultChoiceListFactory.php`, `ChoiceList/Factory/ChoiceListFactoryInterface.php`, `ChoiceList/View/*.php` | DefaultChoiceListFactoryTest (54) |
 | `CachingFactoryDecorator` (lists and views cached by `generateHash()`: SHA-256 of `serialize()` with objects as their ids; a view is a shared `ChoiceListViewRef`, so two results can be the same object), the `Cache/*` options (`AbstractStaticOption`'s static store, keyed by the form type's address; `reset()`), the `ChoiceList` facade | `ChoiceList/Factory/CachingFactoryDecorator.php`, `ChoiceList/Factory/Cache/*.php`, `ChoiceList/ChoiceList.php` | CachingFactoryDecoratorTest (27; the 14 tests that create `new FormType()` wait for FormType, as does Cache/ChoiceLoaderTest) |
+| `Form` (data in model, norm and view formats through the transformers; submission with `clear_missing`, empty data, transformation failures, extra data; children added, removed and submitted as an `OrderedHashMap` iterates them; inherited data; errors as a `FormErrorIterator`; `createView()`; `ArrayAccess`, `clone`), `FormConfigBuilder` (locked copies), `FormBuilder` (lazy children), `FormError`, `FormErrorIterator`, `FormView`, `FormEvent`/`FormEvents` on symfony-event-dispatcher | `Form.php`, `FormBuilder.php`, `FormConfigBuilder.php`, `FormError.php`, `FormErrorIterator.php`, `FormView.php`, `FormEvent.php`, `FormEvents.php`, `Event/*.php` | SimpleFormTest (81), CompoundFormTest (38; tests with `TextType`, buttons or `HttpFoundationRequestHandler` wait for them), FormConfigTest (8), FormBuilderTest (7) |
+| `DataMapper` with `ChainAccessor`, `CallbackAccessor` (`getter`/`setter` options) and `PropertyPathAccessor` (symfony-property-access; equal `DateTimeInterface` values kept) | `Extension/Core/DataMapper/DataMapper.php`, `Extension/Core/DataAccessor/*.php` | DataMapperTest (19) |
+| `FormRegistry` (types registered by class name with a constructor, as PHP's `new $name()`), `FormFactory`, `ResolvedFormType` (options resolved by the parent's resolver, the type's and the extensions'), `ResolvedFormTypeFactory`; `NativeRequestHandler` only for `isFileUpload()` | `FormRegistry.php`, `FormFactory.php`, `ResolvedFormType.php`, `ResolvedFormTypeFactory.php`, `NativeRequestHandler.php` | ResolvedFormTypeTest (7; the tests that create a form with `FormType` wait for it) |
 
 A PHP `callable` is a `Callable`: a closure object (a PHP value) that
 returns a value or throws. The factories take their `callable` and `mixed`

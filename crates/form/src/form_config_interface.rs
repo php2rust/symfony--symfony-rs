@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormConfigInterface.php, FormConfigBuilderInterface.php
+//! Upstream: symfony/form FormConfigInterface.php FormConfigBuilderInterface.php
 
 use std::any::Any;
 use std::sync::Arc;

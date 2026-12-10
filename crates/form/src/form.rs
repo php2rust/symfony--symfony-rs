@@ -7,7 +7,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form Form.php, Util/InheritDataAwareIterator.php
+//! Upstream: symfony/form Form.php Util/InheritDataAwareIterator.php
 
 use std::any::Any;
 use std::cmp::Ordering;

@@ -17,5 +17,6 @@ mod fixtures;
 mod form_builder_test;
 mod form_config_test;
 mod mocks;
+mod resolved_form_type_test;
 mod simple_form_test;
 mod util;
