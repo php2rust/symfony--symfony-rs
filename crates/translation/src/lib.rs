@@ -12,6 +12,7 @@ pub mod catalogue;
 pub mod exception;
 pub mod loader;
 pub mod message_catalogue;
+pub mod translatable_message;
 pub mod util;
 
 pub use exception::{Class, Error, Previous};

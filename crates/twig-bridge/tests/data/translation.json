@@ -1,0 +1,98 @@
+{
+    "message": [
+        "returns",
+        "Hello"
+    ],
+    "parameters": [
+        "returns",
+        "Hello Fabien"
+    ],
+    "domain_and_locale": [
+        "returns",
+        "Hello Fabien"
+    ],
+    "count_0": [
+        "returns",
+        "no apples"
+    ],
+    "count_1": [
+        "returns",
+        "one apple"
+    ],
+    "count_5": [
+        "returns",
+        "5 apples"
+    ],
+    "count_parameter_wins": [
+        "returns",
+        "7 apples"
+    ],
+    "plural_without_count": [
+        "returns",
+        "2 apples"
+    ],
+    "russian_plural": [
+        "returns",
+        "22 яблока"
+    ],
+    "empty": [
+        "returns",
+        ""
+    ],
+    "null": [
+        "returns",
+        ""
+    ],
+    "stringable": [
+        "returns",
+        "Hello Rust"
+    ],
+    "string_arguments": [
+        "throws",
+        "TypeError",
+        "Unless the message is a \"Symfony\\Contracts\\Translation\\TranslatableInterface\", argument 2 passed to \"Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::trans()\" must be an array of parameters, \"string\" given."
+    ],
+    "translatable": [
+        "returns",
+        "Hello Fabien"
+    ],
+    "translatable_locale": [
+        "returns",
+        "Hello Fabien"
+    ],
+    "translatable_nested": [
+        "returns",
+        "Hello dear Fabien"
+    ],
+    "translatable_empty": [
+        "returns",
+        ""
+    ],
+    "translatable_array_arguments": [
+        "throws",
+        "TypeError",
+        "Argument 2 passed to \"Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::trans()\" must be a locale passed as a string when the message is a \"Symfony\\Contracts\\Translation\\TranslatableInterface\", \"array\" given."
+    ],
+    "translatable_empty_arguments": [
+        "returns",
+        "Hello"
+    ],
+    "create_translatable": [
+        "returns",
+        {
+            "message": "Hello %name%",
+            "parameters": {
+                "%name%": "Fabien"
+            },
+            "domain": "admin"
+        }
+    ],
+    "create_translatable_defaults": [
+        "returns",
+        {
+            "message": "Hello",
+            "parameters": [],
+            "domain": null
+        }
+    ]
+}
