@@ -1197,9 +1197,22 @@ pub trait KernelInterface: HttpKernelInterface + BaseKernelInterface {
 
     /// `getCharset()`.
     fn get_charset(&self) -> String;
+
+    /// `$kernel instanceof WarmableInterface ? $kernel->warmUp($cacheDir,
+    /// $buildDir) : null`: the files to preload, for a kernel that
+    /// implements `WarmableInterface`.
+    fn warm_up(&self, _cache_dir: &str, _build_dir: Option<&str>) -> Option<Result<Vec<String>>> {
+        None
+    }
 }
 
 impl<K: KernelSubclass> KernelInterface for AppKernel<K> {
+    fn warm_up(&self, cache_dir: &str, build_dir: Option<&str>) -> Option<Result<Vec<String>>> {
+        self.subclass()
+            .subclass()
+            .warm_up(self, cache_dir, build_dir)
+    }
+
     fn register_bundles(&self) -> Result<Vec<Arc<dyn BaseBundleInterface>>> {
         self.subclass().subclass().register_bundles(self)
     }

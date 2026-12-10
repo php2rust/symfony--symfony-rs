@@ -15,7 +15,7 @@ Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	57	pending
 Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	77	pending	
 Command/CachePoolListCommand.php	CachePoolListCommand	30	pending	
 Command/CachePoolPruneCommand.php	CachePoolPruneCommand	43	pending	
-Command/CacheWarmupCommand.php	CacheWarmupCommand	54	pending	
+Command/CacheWarmupCommand.php	CacheWarmupCommand	54	ported	crates/framework-bundle/src/command/cache_warmup_command.rs
 Command/ConfigDebugCommand.php	ConfigDebugCommand	221	pending	
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	pending	
 Command/ContainerDebugCommand.php	ContainerDebugCommand	301	pending	

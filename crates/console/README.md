@@ -71,7 +71,9 @@ refer to the symfony-rs plan, where this crate came from.
   `getLongVersion()` go through it, also when the application calls them
   on itself; `parent_*()` are `Application`'s own.
 - A command is a PHP object (`SharedCommand::to_value()`), so a
-  container can hold it.
+  container can hold it and call the setters `AddConsoleCommandPass`
+  adds (`setName()`, `setAliases()`, `setHidden()`, `setHelp()`,
+  `addUsage()`, `setDescription()`).
 - `LazyCommand` is `SharedCommand::lazy()`: the name, aliases,
   description and hidden flag are known; the command is made on first
   use (its definition, help, run), with the application and helper set

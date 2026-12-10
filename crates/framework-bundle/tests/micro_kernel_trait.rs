@@ -778,3 +778,42 @@ fn console_application_runs_list_on_a_booted_kernel() {
         assert!(display.contains(&format!("{line}\n")), "{line}\n{display}");
     }
 }
+
+/// Not upstream's: `cache:warmup --no-optional-warmers` through
+/// `Console\Application` on a booted kernel gives PHP's output
+/// (`tests/data/cache_warmup.json`,
+/// `oracle/recorders/framework_bundle_cache_warmup.php`). Without the
+/// option, the optional `router.cache_warmer` needs the `router` service,
+/// whose classes (`FrameworkBundle`'s `Routing\Router`, the route loaders)
+/// are not ported: that case is recorded, not run.
+#[test]
+fn cache_warmup_command_warms_a_booted_kernel() {
+    let recorded: serde_json::Value =
+        serde_json::from_str(include_str!("data/cache_warmup.json")).unwrap();
+    let cases = recorded.as_array().unwrap();
+    assert_eq!(cases.len(), 2);
+    for case in cases
+        .iter()
+        .filter(|c| c["options"] != serde_json::json!([]))
+    {
+        let options = case["options"].as_array().unwrap();
+        let dir = TempDir::new(&format!("sf_micro_kernel_cache_warmup_{}", options.len()));
+        let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+        let mut application = symfony_framework_bundle::console::Application::new(kernel).unwrap();
+        let mut arguments = php_array!["command" => "cache:warmup"];
+        for option in options {
+            arguments.insert(option.as_str().unwrap(), Value::Bool(true));
+        }
+        let mut input = symfony_console::input::input::Input::array(arguments, None).unwrap();
+        let mut output = symfony_console::output::output::BufferedOutput::new(None, false, None);
+
+        let code = application.do_run(&mut input, &mut output).unwrap();
+
+        assert_eq!(Some(code), case["code"].as_i64(), "{options:?}");
+        assert_eq!(
+            output.fetch(),
+            case["output"].as_str().unwrap(),
+            "{options:?}"
+        );
+    }
+}

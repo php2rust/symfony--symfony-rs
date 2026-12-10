@@ -16,6 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cache_warmer;
+pub mod command;
 pub mod console;
 pub mod data_collector;
 pub mod dependency_injection;
@@ -59,6 +60,7 @@ fn php_error(message: String) -> Error {
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
     let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
     symfony_http_kernel::cache_warmer::register_classes(&mut registry);
+    command::register_classes(&mut registry);
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     cache_warmer::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
