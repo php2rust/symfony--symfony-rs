@@ -11,9 +11,11 @@
 )]
 
 mod common;
+mod loader_fixtures;
 mod url_matcher;
 
 mod add_expression_language_providers_pass_test;
+mod closure_loader_test;
 mod compiled_redirectable_url_matcher_test;
 mod compiled_route_test;
 mod compiled_url_generator_dumper_test;
@@ -21,7 +23,13 @@ mod compiled_url_generator_recorded;
 mod compiled_url_matcher_dumper_test;
 mod compiled_url_matcher_recorded;
 mod compiled_url_matcher_test;
+mod container_loader_test;
+mod directory_loader_test;
 mod from_request_recorded;
+mod glob_file_loader_test;
+mod object_loader_test;
+mod php_file_loader_test;
+mod prefix_trait_test;
 mod redirect_in;
 mod redirectable_url_matcher_test;
 mod request_context_recorded;
@@ -40,3 +48,4 @@ mod url_generator_test;
 mod url_helper_test;
 mod url_matcher_recorded;
 mod url_matcher_test;
+mod yaml_file_loader_test;

@@ -1,5 +1,130 @@
-//! `Symfony\Component\Routing\Loader`.
+//! `Symfony\Component\Routing\Loader`: the route loaders (feature
+//! `config`; the YAML loader with feature `yaml`) and the PHP routing
+//! configurators.
+//!
+//! A loader returns the `RouteCollection` it loaded as a PHP object
+//! ([`RouteCollectionObject`](crate::route_collection::RouteCollectionObject)),
+//! as `LoaderInterface::load()` returns `mixed`. Its errors are
+//! `symfony_config::Error`s, the type of the Config loaders' errors: a
+//! routing exception keeps its class name in them.
 //!
 //! Upstream: none
 
 pub mod configurator;
+
+#[cfg(feature = "config")]
+pub mod closure_loader;
+#[cfg(feature = "config")]
+pub mod container_loader;
+#[cfg(feature = "config")]
+pub mod content_loader_trait;
+#[cfg(feature = "config")]
+pub mod directory_loader;
+#[cfg(feature = "config")]
+pub mod glob_file_loader;
+#[cfg(feature = "config")]
+pub mod object_loader;
+#[cfg(feature = "config")]
+pub mod php_file_loader;
+#[cfg(feature = "yaml")]
+pub mod yaml_file_loader;
+
+#[cfg(feature = "config")]
+pub use closure_loader::{ClosureLoader, RouteClosure};
+#[cfg(feature = "config")]
+pub use container_loader::ContainerLoader;
+#[cfg(feature = "config")]
+pub use directory_loader::DirectoryLoader;
+#[cfg(feature = "config")]
+pub(crate) use errors::*;
+#[cfg(feature = "config")]
+pub use glob_file_loader::GlobFileLoader;
+#[cfg(feature = "config")]
+pub use object_loader::{ObjectLoader, ObjectLoaderSubclass};
+#[cfg(feature = "config")]
+pub use php_file_loader::{PhpFile, PhpFileLoader, Returned, RouteCallable};
+#[cfg(feature = "yaml")]
+pub use yaml_file_loader::YamlFileLoader;
+
+#[cfg(feature = "config")]
+mod errors {
+    use std::sync::Arc;
+
+    use php_value::Value;
+    use symfony_config::{Class as ConfigClass, Error as ConfigError};
+
+    use crate::exception::Error;
+    use crate::route_collection::RouteCollectionObject;
+
+    /// A routing exception as a `symfony_config::Error`: the same class
+    /// name and message.
+    #[expect(clippy::needless_pass_by_value, reason = "used as `.map_err(cfg)`")]
+    pub(crate) fn cfg(error: Error) -> ConfigError {
+        let name = error.class().name();
+        let class = match name {
+            "InvalidArgumentException" => ConfigClass::InvalidArgument,
+            "RuntimeException" => ConfigClass::Runtime,
+            "TypeError" => ConfigClass::TypeError,
+            "Error" => ConfigClass::Error,
+            _ => ConfigClass::Other {
+                class: name.to_owned(),
+                exception: !matches!(name, "ValueError"),
+            },
+        };
+        ConfigError::new(class, error.message().as_bytes().to_vec())
+    }
+
+    /// `new \InvalidArgumentException($message)`.
+    pub(crate) fn invalid_argument(message: impl Into<Vec<u8>>) -> ConfigError {
+        ConfigError::new(ConfigClass::InvalidArgument, message)
+    }
+
+    /// `new \LogicException($message)`.
+    pub(crate) fn logic(message: impl Into<Vec<u8>>) -> ConfigError {
+        php_exception("LogicException", message)
+    }
+
+    /// An exception of a PHP class the Config error has no variant for.
+    pub(crate) fn php_exception(class: &str, message: impl Into<Vec<u8>>) -> ConfigError {
+        ConfigError::new(
+            ConfigClass::Other {
+                class: class.to_owned(),
+                exception: true,
+            },
+            message,
+        )
+    }
+
+    /// `new \TypeError($message)`.
+    pub(crate) fn type_error(message: impl Into<Vec<u8>>) -> ConfigError {
+        ConfigError::new(ConfigClass::TypeError, message)
+    }
+
+    /// A value passed where a `RouteCollection` parameter is declared:
+    /// the collection, or PHP's `\TypeError`.
+    pub(crate) fn collection_argument(
+        value: &Value,
+        function: &str,
+        position: usize,
+        name: &str,
+    ) -> Result<Arc<RouteCollectionObject>, ConfigError> {
+        RouteCollectionObject::of(value).ok_or_else(|| {
+            type_error(format!(
+                "{function}(): Argument #{position} (${name}) must be of type Symfony\\Component\\Routing\\RouteCollection, {} given",
+                value.debug_type()
+            ))
+        })
+    }
+
+    /// `(string) $value` of a `string` parameter.
+    pub(crate) fn string_of(
+        value: &Value,
+        function: &str,
+        position: usize,
+        name: &str,
+    ) -> Result<Vec<u8>, ConfigError> {
+        crate::php::string_argument(value, function, position, name)
+            .map(|s| s.as_bytes().to_vec())
+            .map_err(cfg)
+    }
+}

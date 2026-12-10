@@ -28,12 +28,14 @@ pub mod file_loader;
 pub mod glob_file_loader;
 #[allow(clippy::module_inception)]
 pub mod loader;
+pub mod loader_object;
 pub mod loader_resolver;
 
 pub use delegating_loader::DelegatingLoader;
 pub use file_loader::{FileLoader, GlobResult};
 pub use glob_file_loader::GlobFileLoader;
 pub use loader::Loader;
+pub use loader_object::LoaderObject;
 pub use loader_resolver::LoaderResolver;
 
 /// `LoaderInterface`.

@@ -176,6 +176,9 @@ and other Unix only; stage log
   (no class by default; PHP asks its autoloader). `glob()` collects the
   paths before `import()` loads them, where PHP's generator interleaves
   the two.
+- `loader::LoaderObject` wraps a loader as a PHP object (`load`, `supports`,
+  and `import`/`setCurrentDir` for file loaders), for PHP code that gets
+  `$loader` as an argument (routing's ObjectLoader).
 - GlobResource refuses `phar://` prefixes (no PHP archive reader).
   `GLOB_BRACE` is taken as defined, as on the oracle's glibc. The
   iterator's values are paths, not `SplFileInfo` objects.
