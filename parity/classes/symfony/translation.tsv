@@ -92,7 +92,7 @@ StaticMessage.php	StaticMessage	18	pending
 Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	pending	
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	pending	
 Test/ProviderTestCase.php	ProviderTestCase	54	pending	
-TranslatableMessage.php	TranslatableMessage	34	pending	
+TranslatableMessage.php	TranslatableMessage	34	ported	crates/translation/src/translatable_message.rs
 Translator.php	Translator	297	pending	
 TranslatorBag.php	TranslatorBag	69	pending	
 TranslatorBagInterface.php	TranslatorBagInterface	7	pending	

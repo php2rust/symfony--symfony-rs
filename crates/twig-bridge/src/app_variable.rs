@@ -23,6 +23,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::request_stack_object::{self, RequestStackObject};
 use symfony_http_foundation::session::session_interface::SessionInterface;
 
 /// What `AppVariable`'s getters throw.
@@ -236,6 +237,7 @@ impl PhpObject for AppVariable {
 
     fn methods(&self) -> Vec<String> {
         [
+            "setRequestStack",
             "setEnvironment",
             "setDebug",
             "setEnabledLocales",
@@ -254,6 +256,24 @@ impl PhpObject for AppVariable {
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let argument = arguments.first().cloned().unwrap_or(Value::Null);
         let result = match name.to_ascii_lowercase().as_str() {
+            "setrequeststack" => match RequestStackObject::stack(&argument) {
+                Some(stack) => {
+                    self.set_request_stack(stack);
+                    Ok(Value::Null)
+                }
+                None => {
+                    return Some(Err(Thrown::new(
+                        "TypeError",
+                        PhpString::from(format!(
+                            "{}::setRequestStack(): Argument #1 ($requestStack) must be of type {}, {} given",
+                            Self::CLASS,
+                            request_stack_object::CLASS,
+                            argument.debug_type()
+                        )),
+                        0,
+                    )));
+                }
+            },
             "setenvironment" => {
                 let environment = argument.to_php_string().unwrap_or_default();
                 self.set_environment(&String::from_utf8_lossy(environment.as_bytes()));

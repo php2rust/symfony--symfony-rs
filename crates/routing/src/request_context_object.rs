@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, PhpString, Value};
+use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
 use crate::request_context::RequestContext;
 
@@ -193,5 +194,13 @@ impl PhpObject for RequestContextObject {
             }
         };
         Some(Ok(value))
+    }
+}
+
+impl UrlContextProvider for RequestContextObject {
+    /// What `UrlHelper` reads of the context, as it is now (the
+    /// `router.request_context` service the router changes).
+    fn url_context(&self) -> UrlContext {
+        self.lock().url_context()
     }
 }

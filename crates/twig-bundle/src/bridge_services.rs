@@ -1,0 +1,247 @@
+//! The constructors of the run-time services `TwigBundle` defines
+//! (`Resources/config/twig.php`) that the Twig bridge gives:
+//! `twig.app_variable` (`AppVariable`), `twig.profile`,
+//! `twig.extension.profiler`, `twig.extension.trans`,
+//! `twig.extension.routing`, `twig.extension.httpkernel` and
+//! `twig.extension.httpfoundation`. Each extension service is an
+//! [`ExtensionObject`] that makes the extension for each thread's
+//! environment.
+//!
+//! Upstream: none
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig shares its extensions (Rc); services are shared (Arc)"
+)]
+
+use std::rc::Rc;
+use std::sync::{Arc, OnceLock};
+
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
+use symfony_routing::exception::{Class, Error as RoutingError};
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::request_context_object::RequestContextObject;
+use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
+use symfony_twig_bridge::AppVariable;
+use symfony_twig_bridge::extension::{
+    HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
+    TranslationExtension,
+};
+use symfony_twig_bridge::service::ExtensionObject;
+use twig::extension::Extension;
+use twig::profiler::profile::Profile;
+
+use crate::services::{add, argument};
+
+/// `Twig\Profiler\Profile`.
+pub const PROFILE: &str = "Twig\\Profiler\\Profile";
+
+/// The `twig.profile` service. A Twig profile is bound to the thread of its
+/// environment, so the service holds none: each environment's
+/// `ProfilerExtension` profiles into a profile of its own.
+#[derive(Debug, Default)]
+pub struct ProfileObject;
+
+impl PhpObject for ProfileObject {
+    fn class(&self) -> &str {
+        PROFILE
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// A constructor argument that this port cannot use.
+fn not_ported(class: &str, message: &str) -> Error {
+    Error::new(ErrorKind::Other(class.to_owned()), message.to_owned())
+}
+
+/// A constructor argument of the wrong type, as PHP's `TypeError`.
+fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -> Error {
+    Error::new(
+        ErrorKind::Other("TypeError".to_owned()),
+        format!(
+            "{class}::__construct(): Argument #{} (${name}) must be of type {ty}, {} given",
+            position + 1,
+            given.debug_type()
+        ),
+    )
+}
+
+/// The `router` service (or any `UrlGeneratorInterface` object) as the
+/// generator of `RoutingExtension`: it calls the object's `generate()`.
+#[derive(Debug)]
+pub struct ServiceUrlGenerator {
+    router: Value,
+    context: OnceLock<RequestContext>,
+}
+
+impl ServiceUrlGenerator {
+    /// The generator that calls `router`.
+    #[must_use]
+    pub const fn new(router: Value) -> Self {
+        Self {
+            router,
+            context: OnceLock::new(),
+        }
+    }
+
+    fn call(&self, method: &str, arguments: &[Value]) -> std::result::Result<Value, RoutingError> {
+        let Value::Object(router) = &self.router else {
+            return Err(RoutingError::new(
+                Class::PhpError,
+                format!("Call to a member function {method}() on null"),
+            ));
+        };
+        router
+            .call_method(method, arguments)
+            .unwrap_or_else(|| {
+                Err(Thrown::new(
+                    "Error",
+                    PhpString::from(format!(
+                        "Call to undefined method {}::{method}()",
+                        router.class()
+                    )),
+                    0,
+                ))
+            })
+            .map_err(|thrown| {
+                let class = Class::from_name(&thrown.class).unwrap_or(Class::PhpError);
+                RoutingError::new(class, thrown.message)
+            })
+    }
+}
+
+impl UrlGeneratorInterface for ServiceUrlGenerator {
+    fn generate(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+        reference_type: ReferenceType,
+    ) -> std::result::Result<PhpString, RoutingError> {
+        let url = self.call(
+            "generate",
+            &[
+                Value::String(PhpString::from(name)),
+                Value::Array(parameters),
+                Value::Int(reference_type.value()),
+            ],
+        )?;
+        Ok(url.to_php_string().unwrap_or_default())
+    }
+
+    fn set_context(&mut self, context: RequestContext) {
+        self.context = OnceLock::from(context.clone());
+        // The router keeps the context; a router that refuses it keeps its own.
+        let _refused = self.call("setContext", &[RequestContextObject::value(context)]);
+    }
+
+    /// The router's context when it is first asked for.
+    fn context(&self) -> &RequestContext {
+        self.context.get_or_init(|| {
+            self.call("getContext", &[])
+                .ok()
+                .and_then(|context| RequestContextObject::of(&context))
+                .map_or_default(|context| context.lock().clone())
+        })
+    }
+}
+
+/// Declares to `registry` the constructors of the bridge's run-time Twig
+/// services.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    add(registry, PROFILE, |_| {
+        Ok(Value::Object(Arc::new(ProfileObject)))
+    });
+    add(registry, ProfilerExtension::CLASS, |arguments| {
+        let profile = argument(arguments, 0, "profile")
+            .cloned()
+            .unwrap_or_default();
+        if !matches!(&profile, Value::Object(object) if object.class() == PROFILE) {
+            return Err(type_error(
+                ProfilerExtension::CLASS,
+                0,
+                "profile",
+                PROFILE,
+                &profile,
+            ));
+        }
+        if argument(arguments, 1, "stopwatch").is_some_and(|s| !s.is_null()) {
+            return Err(not_ported(
+                ProfilerExtension::CLASS,
+                "A stopwatch service is not ported: ProfilerExtension takes only null.",
+            ));
+        }
+        Ok(ExtensionObject::value(ProfilerExtension::CLASS, || {
+            let extension: Rc<dyn Extension> =
+                Rc::new(ProfilerExtension::new(Rc::new(Profile::default()), None));
+            Ok(extension)
+        }))
+    });
+    add(registry, TranslationExtension::CLASS, |arguments| {
+        if argument(arguments, 0, "translator").is_some_and(|t| !t.is_null()) {
+            return Err(not_ported(
+                TranslationExtension::CLASS,
+                "A translator service is not ported: TranslationExtension takes only null.",
+            ));
+        }
+        Ok(ExtensionObject::value(TranslationExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(TranslationExtension::new(None));
+            Ok(extension)
+        }))
+    });
+    add(registry, RoutingExtension::CLASS, |arguments| {
+        let generator = argument(arguments, 0, "generator")
+            .cloned()
+            .unwrap_or_default();
+        if !matches!(generator, Value::Object(_)) {
+            return Err(type_error(
+                RoutingExtension::CLASS,
+                0,
+                "generator",
+                "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface",
+                &generator,
+            ));
+        }
+        Ok(ExtensionObject::value(RoutingExtension::CLASS, move || {
+            let generator = ServiceUrlGenerator::new(generator.clone());
+            let extension: Rc<dyn Extension> = Rc::new(RoutingExtension::new(Box::new(generator)));
+            Ok(extension)
+        }))
+    });
+    add(registry, HttpKernelExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(HttpKernelExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(HttpKernelExtension);
+            Ok(extension)
+        }))
+    });
+    add(registry, HttpFoundationExtension::CLASS, |arguments| {
+        let given = argument(arguments, 0, "urlHelper")
+            .cloned()
+            .unwrap_or_default();
+        let Some(helper) = UrlHelperObject::helper(&given) else {
+            return Err(type_error(
+                HttpFoundationExtension::CLASS,
+                0,
+                "urlHelper",
+                url_helper_object::CLASS,
+                &given,
+            ));
+        };
+        Ok(ExtensionObject::value(
+            HttpFoundationExtension::CLASS,
+            move || {
+                let extension: Rc<dyn Extension> =
+                    Rc::new(HttpFoundationExtension::new(helper.clone()));
+                Ok(extension)
+            },
+        ))
+    });
+    add(registry, AppVariable::CLASS, |_| {
+        Ok(Value::Object(Arc::new(AppVariable::new())))
+    });
+}

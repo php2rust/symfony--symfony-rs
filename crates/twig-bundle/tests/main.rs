@@ -13,6 +13,7 @@
 // The recorders' dump of a container, shared with symfony-framework-bundle's
 // tests: the same recorder makes both crates' vectors.
 mod attribute_extension_pass;
+mod bridge_services_test;
 mod configuration_test;
 #[path = "../../framework-bundle/tests/dump.rs"]
 mod dump;
