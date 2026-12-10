@@ -3,8 +3,8 @@
 Private workspace crate: a port of `symfony/form` v8.1.9 (`999df9a8`),
 as installed by symfony/demo. It holds the exception classes, the data
 transformer interface and the transformers that need no intl, the
-`Util` classes, and the choice lists with their loaders, views and
-default factory. MIT; Symfony source and tests copyright Fabien Potencier.
+`Util` classes, and the choice lists with their loaders, views,
+factories and cacheable options. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
@@ -27,6 +27,7 @@ assert_eq!(Value::from("1"), transformer.transform(&Value::Bool(true)).unwrap())
 | Choice loaders: `AbstractChoiceLoader` (as a trait), `CallbackChoiceLoader`, `FilterChoiceLoaderDecorator`, `IntlCallbackChoiceLoader`, `LazyChoiceLoader` | `ChoiceList/Loader/*.php` | CallbackChoiceLoaderTest (5), FilterChoiceLoaderDecoratorTest (5), IntlCallbackChoiceLoaderTest (5), LazyChoiceLoaderTest (4) |
 | `PropertyAccessDecorator`: options given as property paths (strings or `PropertyPath` objects) read with symfony-property-access; unreadable preferred-choice and group paths are not preferred and not grouped | `ChoiceList/Factory/PropertyAccessDecorator.php` | PropertyAccessDecoratorTest (21) |
 | `DefaultChoiceListFactory` (lists from choices or a loader, with a filter; views with preferred choices in their order, labels (strings, `false` or translatables), indices, groups from the structure or a callable, attributes and label translation parameters); `ChoiceView`, `ChoiceGroupView`, `ChoiceListView` as PHP objects | `ChoiceList/Factory/DefaultChoiceListFactory.php`, `ChoiceList/Factory/ChoiceListFactoryInterface.php`, `ChoiceList/View/*.php` | DefaultChoiceListFactoryTest (54) |
+| `CachingFactoryDecorator` (lists and views cached by `generateHash()`: SHA-256 of `serialize()` with objects as their ids; a view is a shared `ChoiceListViewRef`, so two results can be the same object), the `Cache/*` options (`AbstractStaticOption`'s static store, keyed by the form type's address; `reset()`), the `ChoiceList` facade | `ChoiceList/Factory/CachingFactoryDecorator.php`, `ChoiceList/Factory/Cache/*.php`, `ChoiceList/ChoiceList.php` | CachingFactoryDecoratorTest (27; the 14 tests that create `new FormType()` wait for FormType, as does Cache/ChoiceLoaderTest) |
 
 A PHP `callable` is a `Callable`: a closure object (a PHP value) that
 returns a value or throws. The factories take their `callable` and `mixed`

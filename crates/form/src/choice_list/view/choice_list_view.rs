@@ -4,9 +4,15 @@
 //!
 //! Upstream: symfony/form ChoiceList/View/ChoiceListView.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, PhpObject, Value};
 
 use crate::choice_list::view::ChoiceView;
+
+/// A shared choice list view: PHP returns views as objects, so two
+/// results can be the same view (`assertSame()`).
+pub type ChoiceListViewRef = Arc<ChoiceListView>;
 
 /// `ChoiceListView`: the views of a choice list's choices and preferred
 /// choices.
