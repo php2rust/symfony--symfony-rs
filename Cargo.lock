@@ -2938,6 +2938,7 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-finder",
  "symfony-http-foundation",

@@ -34,6 +34,8 @@ php-date = { workspace = true }
 # realpath() for the welcome page.
 symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
+# FlattenException and the error renderer (ErrorListener, ErrorController).
+symfony-error-handler = { path = "../error-handler" }
 
 [dev-dependencies]
 # The kernel's $_ENV and $_SERVER in the Kernel tests.

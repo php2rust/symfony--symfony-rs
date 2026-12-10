@@ -12,8 +12,8 @@ Attribute/MapUploadedFile.php	MapUploadedFile	18	pending
 Attribute/RateLimit.php	RateLimit	21	pending	
 Attribute/Serialize.php	Serialize	11	pending	
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/http-kernel/src/argument_resolver.rs
-Attribute/WithHttpStatus.php	WithHttpStatus	10	pending	
-Attribute/WithLogLevel.php	WithLogLevel	12	pending	
+Attribute/WithHttpStatus.php	WithHttpStatus	10	ported	crates/http-kernel/src/attribute.rs
+Attribute/WithLogLevel.php	WithLogLevel	12	ported	crates/http-kernel/src/attribute.rs
 Bundle/AbstractBundle.php	AbstractBundle	14	ported	crates/http-kernel/src/bundle/abstract_bundle.rs
 Bundle/Bundle.php	Bundle	50	ported	crates/http-kernel/src/bundle/bundle.rs
 Bundle/BundleAdapter.php	BundleAdapter	49	ported	crates/http-kernel/src/bundle/bundle_adapter.rs
@@ -46,7 +46,7 @@ Controller/ContainerControllerResolver.php	ContainerControllerResolver	35	ported
 Controller/ControllerReference.php	ControllerReference	15	ported	crates/http-kernel/src/controller_reference.rs
 Controller/ControllerResolver.php	ControllerResolver	185	ported	crates/http-kernel/src/controller_resolver.rs
 Controller/ControllerResolverInterface.php	ControllerResolverInterface	6	ported	crates/http-kernel/src/controller.rs
-Controller/ErrorController.php	ErrorController	30	pending	
+Controller/ErrorController.php	ErrorController	30	ported	crates/http-kernel/src/error_controller.rs
 Controller/TraceableArgumentResolver.php	TraceableArgumentResolver	20	pending	
 Controller/TraceableControllerResolver.php	TraceableControllerResolver	20	pending	
 Controller/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/http-kernel/src/argument_resolver.rs
@@ -102,7 +102,7 @@ EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	p
 EventListener/DebugHandlersListener.php	DebugHandlersListener	88	ported	crates/http-kernel/src/debug_handlers_listener.rs
 EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	ported	crates/http-kernel/src/disallow_robots_indexing_listener.rs
 EventListener/DumpListener.php	DumpListener	41	pending	
-EventListener/ErrorListener.php	ErrorListener	193	pending	
+EventListener/ErrorListener.php	ErrorListener	193	ported	crates/http-kernel/src/error_listener.rs
 EventListener/FragmentListener.php	FragmentListener	50	pending	
 EventListener/IsSignatureValidAttributeListener.php	IsSignatureValidAttributeListener	49	pending	
 EventListener/LocaleAwareListener.php	LocaleAwareListener	60	ported	crates/http-kernel/src/locale_aware_listener.rs

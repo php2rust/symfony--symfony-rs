@@ -3,8 +3,8 @@
 //! The PHP throwables are [`Thrown`] values: their file and line are the
 //! `file` and `line` properties. The tests that throw http-kernel
 //! exceptions (`testStatusCode`, `testHeadersForHttpException`,
-//! `testCreate`) are pending: they belong in symfony-http-kernel's tests,
-//! as http-kernel depends on this crate.
+//! `testCreate`) are in symfony-http-kernel's tests, as http-kernel
+//! depends on this crate.
 //!
 //! Upstream: symfony/error-handler Tests/Exception/FlattenExceptionTest.php
 
