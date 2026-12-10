@@ -1,16 +1,20 @@
 //! The constructors of the run-time Twig services
 //! ([`symfony_twig_bundle::services`]): the `twig` service built from
 //! them, and `EnvironmentConfigurator::configure()` (upstream's
-//! `twig.date` and `twig.number_format` settings).
+//! `twig.date` and `twig.number_format` settings), and the
+//! `twig.runtime.escaper` service's safe classes.
 //!
 //! Upstream: none
 
 use std::slice;
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::object::StringableObject;
+use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_twig_bridge::service::EnvironmentObject;
+use symfony_twig_bridge::service::{CONTAINER_RUNTIME_LOADER, EnvironmentObject};
 use symfony_twig_bundle::services::{ENVIRONMENT_CONFIGURATOR, register_classes};
+
+const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 
 const TEMPLATES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
 
@@ -98,4 +102,83 @@ fn the_configurator_keeps_the_timezone_when_none_is_set() {
         .with_environment(|environment| Ok(environment.core_options().timezone.clone()))
         .unwrap();
     assert_eq!(None, core);
+}
+
+/// A PSR-11 container of one service (`twig.runtime_loader`'s locator).
+#[derive(Debug)]
+struct OneService {
+    id: &'static str,
+    service: Value,
+}
+
+impl PhpObject for OneService {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\DependencyInjection\\ServiceLocator"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let known = arguments
+            .first()
+            .and_then(Value::to_php_string)
+            .is_some_and(|id| id.as_bytes() == self.id.as_bytes());
+        match name {
+            "has" => Some(Ok(Value::Bool(known))),
+            "get" if known => Some(Ok(self.service.clone())),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn the_escaper_service_s_safe_classes_reach_the_environment() {
+    let registry = registry();
+    let escaper = construct(&registry, ESCAPER_RUNTIME, &php_array![0 => "UTF-8"]);
+    escaper
+        .as_object()
+        .unwrap()
+        .call_method(
+            "addSafeClass",
+            &[
+                Value::from("App\\SafeHtml"),
+                Value::Array(PhpArray::list([Value::from("html")])),
+            ],
+        )
+        .unwrap()
+        .unwrap();
+    let locator = Value::new_object(OneService {
+        id: ESCAPER_RUNTIME,
+        service: escaper,
+    });
+    let runtime_loader = construct(
+        &registry,
+        CONTAINER_RUNTIME_LOADER,
+        &php_array![0 => locator],
+    );
+    let loader = construct(
+        &registry,
+        "Twig\\Loader\\FilesystemLoader",
+        &PhpArray::new(),
+    );
+    let twig = construct(&registry, "Twig\\Environment", &php_array![0 => loader]);
+    twig.as_object()
+        .unwrap()
+        .call_method("addRuntimeLoader", slice::from_ref(&runtime_loader))
+        .unwrap()
+        .unwrap();
+
+    let escape = |class: &str| {
+        let value = Value::new_object(StringableObject::new(class, "<b>"));
+        EnvironmentObject::of(&twig)
+            .unwrap()
+            .with_environment(|environment| {
+                environment.escaper().escape(&value, b"html", None, true)
+            })
+            .unwrap()
+    };
+    assert_eq!(Value::from("<b>"), escape("App\\SafeHtml"));
+    assert_eq!(Value::from("&lt;b&gt;"), escape("App\\Other"));
 }

@@ -1,7 +1,8 @@
 //! The constructors of the run-time services `TwigBundle` defines
 //! (`Resources/config/twig.php`) that Twig gives: `twig`
 //! (`Twig\Environment`), `twig.loader.native_filesystem`,
-//! `twig.runtime_loader`, `twig.runtime.escaper`, `twig.extension.debug`,
+//! `twig.runtime_loader`, `twig.runtime.escaper` (with its `addSafeClass()`
+//! calls), `twig.extension.debug`,
 //! and `twig.configurator.environment` (`EnvironmentConfigurator`). The
 //! Twig services are the bridge's thread-safe services
 //! ([`symfony_twig_bridge::service`]).
@@ -14,7 +15,7 @@
 )]
 
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::Result;
@@ -34,6 +35,61 @@ pub const ENVIRONMENT_CONFIGURATOR: &str =
     "Symfony\\Bundle\\TwigBundle\\DependencyInjection\\Configurator\\EnvironmentConfigurator";
 const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 const DEBUG_EXTENSION: &str = "Twig\\Extension\\DebugExtension";
+
+/// What the container calls on the `twig.runtime.escaper` service after
+/// its constructor (`addSafeClass()`, from the `twig.safe_class` resource
+/// tags), for the escaper of each environment a thread builds.
+#[derive(Debug, Default)]
+struct EscaperSettings {
+    safe_classes: Mutex<Vec<(String, Vec<Vec<u8>>)>>,
+}
+
+impl EscaperSettings {
+    /// The `addSafeClass($class, $strategies)` calls, in order.
+    fn safe_classes(&self) -> Vec<(String, Vec<Vec<u8>>)> {
+        self.safe_classes
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl PhpObject for EscaperSettings {
+    fn class(&self) -> &str {
+        ESCAPER_RUNTIME
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["addSafeClass".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("addSafeClass") {
+            return None;
+        }
+        let class = arguments
+            .first()
+            .and_then(Value::to_php_string)
+            .map_or_default(|class| class.to_string_lossy().into_owned());
+        let strategies = match arguments.get(1) {
+            Some(Value::Array(strategies)) => strategies
+                .values()
+                .filter_map(Value::to_php_string)
+                .map(|strategy| strategy.as_bytes().to_vec())
+                .collect(),
+            _ => Vec::new(),
+        };
+        self.safe_classes
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((class, strategies));
+        Some(Ok(Value::Null))
+    }
+}
 
 /// A PHP exception as the container's error.
 fn error(thrown: &Thrown) -> Error {
@@ -97,10 +153,21 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
     add(registry, ESCAPER_RUNTIME, |arguments| {
         let charset = string(arguments, 0, "charset").unwrap_or_else(|| "UTF-8".to_owned());
-        Ok(RuntimeObject::value(ESCAPER_RUNTIME, move || {
-            let runtime: Runtime = Rc::new(EscaperRuntime::new(charset.as_bytes()));
-            Ok(runtime)
-        }))
+        let settings = Arc::new(EscaperSettings::default());
+        let calls = Arc::clone(&settings);
+        Ok(RuntimeObject::with_object(
+            ESCAPER_RUNTIME,
+            move || {
+                let mut escaper = EscaperRuntime::new(charset.as_bytes());
+                for (class, strategies) in calls.safe_classes() {
+                    let strategies: Vec<&[u8]> = strategies.iter().map(Vec::as_slice).collect();
+                    escaper.add_safe_class(&class, &strategies);
+                }
+                let runtime: Runtime = Rc::new(escaper);
+                Ok(runtime)
+            },
+            settings,
+        ))
     });
     add(registry, DEBUG_EXTENSION, |_| {
         Ok(ExtensionObject::value(DEBUG_EXTENSION, || {
