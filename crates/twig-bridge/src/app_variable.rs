@@ -4,10 +4,10 @@
 //!
 //! As a PHP object ([`PhpObject`]), `app` gives templates its getters of
 //! values (`app.environment`, `app.debug`, `app.enabled_locales`,
-//! `app.current_route`, `app.current_route_parameters`, `app.flashes`)
-//! and a container its setters of values. `app.request`, `app.session`,
-//! `app.token`, `app.user` and `app.locale` are Rust methods only: the
-//! request and the session are not PHP values yet, and symfony/security-core
+//! `app.current_route`, `app.current_route_parameters`, `app.flashes`),
+//! `app.request` (a [`RequestObject`]) and a container its setters of
+//! values. `app.session`, `app.token`, `app.user` and `app.locale` are
+//! Rust methods only: the session is not a PHP value yet, and symfony/security-core
 //! (`TokenStorage`) and the translation component's `LocaleSwitcher` are
 //! not ported.
 //!
@@ -22,6 +22,7 @@ use php_value::value::{PhpObject, Thrown};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::{self, RequestStackObject};
 use symfony_http_foundation::session::session_interface::SessionInterface;
@@ -241,6 +242,7 @@ impl PhpObject for AppVariable {
             "setEnvironment",
             "setDebug",
             "setEnabledLocales",
+            "getRequest",
             "getEnvironment",
             "getDebug",
             "getEnabled_locales",
@@ -289,6 +291,9 @@ impl PhpObject for AppVariable {
                 }
                 Ok(Value::Null)
             }
+            "getrequest" => self
+                .get_request()
+                .map(|r| r.map_or(Value::Null, RequestObject::value)),
             "getenvironment" => self
                 .get_environment()
                 .map(|e| Value::String(PhpString::from(e))),
