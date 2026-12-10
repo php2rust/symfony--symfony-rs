@@ -16,7 +16,7 @@ use crate::choice_list::factory::choice_list_factory_interface::{
     ChoiceListFactoryInterface, ChoiceListFactoryRef, ViewOptions,
 };
 use crate::choice_list::loader::ChoiceLoaderRef;
-use crate::choice_list::view::ChoiceListView;
+use crate::choice_list::view::ChoiceListViewRef;
 use crate::choice_list::{ChoiceListInterface, ChoiceListRef};
 use crate::exception::Error;
 
@@ -194,7 +194,7 @@ impl ChoiceListFactoryInterface for PropertyAccessDecorator {
         &self,
         list: &dyn ChoiceListInterface,
         options: &ViewOptions,
-    ) -> Result<ChoiceListView, Error> {
+    ) -> Result<ChoiceListViewRef, Error> {
         let options = ViewOptions {
             label: self.view_option(&options.label, None)?,
             // Assume not preferred if not readable

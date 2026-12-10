@@ -162,11 +162,16 @@ fn testCreateViewPreferredChoicesAsPropertyPath() -> Result<(), Error> {
     let expected = Value::from(list![view(&object, "0", "0", arr![])]);
     assert_equals(
         &expected,
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     assert_equals(
         &expected,
-        &Value::from(factory().create_view(&list, &options)?.preferred_choices),
+        &Value::from(
+            factory()
+                .create_view(&list, &options)?
+                .preferred_choices
+                .clone(),
+        ),
     );
     Ok(())
 }
@@ -181,11 +186,16 @@ fn testCreateViewPreferredChoicesAsPropertyPathInstance() -> Result<(), Error> {
     let expected = Value::from(list![view(&object, "0", "0", arr![])]);
     assert_equals(
         &expected,
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     assert_equals(
         &expected,
-        &Value::from(factory().create_view(&list, &options)?.preferred_choices),
+        &Value::from(
+            factory()
+                .create_view(&list, &options)?
+                .preferred_choices
+                .clone(),
+        ),
     );
     Ok(())
 }
@@ -200,11 +210,16 @@ fn testCreateViewAssumeNullIfPreferredChoicesPropertyPathUnreadable() -> Result<
     };
     assert_equals(
         &Value::from(list![view(&object, "0", "0", arr![])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     assert_equals(
         &Value::from(arr![]),
-        &Value::from(factory().create_view(&list, &options)?.preferred_choices),
+        &Value::from(
+            factory()
+                .create_view(&list, &options)?
+                .preferred_choices
+                .clone(),
+        ),
     );
     Ok(())
 }
@@ -218,7 +233,7 @@ fn testCreateViewLabelsAsPropertyPath() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(list![view(&object, "0", "foo", arr![])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -232,7 +247,7 @@ fn testCreateViewLabelsAsPropertyPathInstance() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(list![view(&object, "0", "foo", arr![])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -246,7 +261,7 @@ fn testCreateViewIndicesAsPropertyPath() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(arr!["key" => view(&object, "0", "0", arr![])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -260,7 +275,7 @@ fn testCreateViewIndicesAsPropertyPathInstance() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(arr!["key" => view(&object, "0", "0", arr![])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -275,7 +290,7 @@ fn testCreateViewGroupsAsPropertyPath() -> Result<(), Error> {
     let group = ChoiceGroupView::new("bar", list![view(&object, "0", "0", arr![])]).object();
     assert_equals(
         &Value::from(arr!["bar" => group]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -290,7 +305,7 @@ fn testCreateViewGroupsAsPropertyPathInstance() -> Result<(), Error> {
     let group = ChoiceGroupView::new("bar", list![view(&object, "0", "0", arr![])]).object();
     assert_equals(
         &Value::from(arr!["bar" => group]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -303,7 +318,10 @@ fn testCreateViewAssumeNullIfGroupsPropertyPathUnreadable() -> Result<(), Error>
         group_by: Value::from("group.name"),
         ..ViewOptions::default()
     };
-    assert_same(&arr![], &factory().create_view(&list, &options)?.choices);
+    assert_same(
+        &arr![],
+        &factory().create_view(&list, &options)?.choices.clone(),
+    );
     Ok(())
 }
 
@@ -316,7 +334,7 @@ fn testCreateViewAttrAsPropertyPath() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(list![view(&object, "0", "0", arr!["baz" => "foobar"])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
@@ -330,7 +348,7 @@ fn testCreateViewAttrAsPropertyPathInstance() -> Result<(), Error> {
     };
     assert_equals(
         &Value::from(list![view(&object, "0", "0", arr!["baz" => "foobar"])]),
-        &Value::from(factory().create_view(&list, &options)?.choices),
+        &Value::from(factory().create_view(&list, &options)?.choices.clone()),
     );
     Ok(())
 }
