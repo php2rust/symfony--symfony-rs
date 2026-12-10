@@ -85,7 +85,7 @@ DependencyInjection/ServicesResetter.php	ServicesResetter	6	pending
 DependencyInjection/ServicesResetterInterface.php	ServicesResetterInterface	6	pending	
 Event/ControllerArgumentsEvent.php	ControllerArgumentsEvent	72	ported	crates/http-kernel/src/event.rs
 Event/ControllerArgumentsMetadata.php	ControllerArgumentsMetadata	23	ported	crates/http-kernel/src/event.rs
-Event/ControllerAttributeEvent.php	ControllerAttributeEvent	47	pending	
+Event/ControllerAttributeEvent.php	ControllerAttributeEvent	47	ported	crates/http-kernel/src/controller_attribute_event.rs
 Event/ControllerEvent.php	ControllerEvent	102	ported	crates/http-kernel/src/event.rs crates/http-kernel/src/lib.rs
 Event/ControllerMetadata.php	ControllerMetadata	25	ported	crates/http-kernel/src/event.rs
 Event/ExceptionEvent.php	ExceptionEvent	39	ported	crates/http-kernel/src/event.rs crates/http-kernel/src/lib.rs
@@ -98,7 +98,7 @@ Event/ViewEvent.php	ViewEvent	40	ported	crates/http-kernel/src/event.rs
 EventListener/AbstractSessionListener.php	AbstractSessionListener	188	pending	
 EventListener/AddRequestFormatsListener.php	AddRequestFormatsListener	22	ported	crates/http-kernel/src/add_request_formats_listener.rs
 EventListener/CacheAttributeListener.php	CacheAttributeListener	212	pending	
-EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	pending	
+EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	ported	crates/http-kernel/src/controller_attributes_listener.rs
 EventListener/DebugHandlersListener.php	DebugHandlersListener	88	ported	crates/http-kernel/src/debug_handlers_listener.rs
 EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	ported	crates/http-kernel/src/disallow_robots_indexing_listener.rs
 EventListener/DumpListener.php	DumpListener	41	pending	
