@@ -15,6 +15,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
 use super::{
@@ -24,6 +25,9 @@ use super::{
 
 /// `Twig\Environment`.
 pub const CLASS: &str = "Twig\\Environment";
+
+/// `Twig\Runtime\EscaperRuntime`.
+const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 
 /// What a configurator does to an environment (`EnvironmentConfigurator`
 /// changes `CoreExtension`'s settings).
@@ -257,6 +261,21 @@ impl EnvironmentObject {
                 Setup::Global(name, value) => environment.add_global(name, value.clone())?,
                 Setup::RuntimeLoader(loader) => environment.add_runtime_loader(loader.loader()),
                 Setup::Configure(configure) => configure(&environment),
+            }
+        }
+        // PHP's environment escapes with `getRuntime(EscaperRuntime::class)`:
+        // the escaper of a runtime loader (the container's
+        // `twig.runtime.escaper`, with its `addSafeClass()` calls) when one
+        // has it. twig-rs's environment keeps its own escaper: the loader's
+        // replaces it.
+        for item in setup.iter() {
+            if let Setup::RuntimeLoader(loader) = item
+                && let Some(runtime) = loader.loader().load(ESCAPER_RUNTIME)?
+            {
+                if let Ok(escaper) = runtime.downcast::<EscaperRuntime>() {
+                    *environment.escaper_mut() = EscaperRuntime::clone(&escaper);
+                }
+                break;
             }
         }
         Ok(environment)
