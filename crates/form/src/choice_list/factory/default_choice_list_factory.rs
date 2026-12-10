@@ -21,7 +21,7 @@ use crate::choice_list::loader::callback_choice_loader::returning;
 use crate::choice_list::loader::{
     CallbackChoiceLoader, ChoiceLoaderRef, FilterChoiceLoaderDecorator,
 };
-use crate::choice_list::view::{ChoiceGroupView, ChoiceListView, ChoiceView};
+use crate::choice_list::view::{ChoiceGroupView, ChoiceListView, ChoiceListViewRef, ChoiceView};
 use crate::choice_list::{ArrayChoiceList, ChoiceListInterface, ChoiceListRef, LazyChoiceList};
 use crate::exception::{Class, Error};
 use crate::php::{array_key, array_search_strict, iterable_to_array, string_cast};
@@ -619,7 +619,7 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
         &self,
         list: &dyn ChoiceListInterface,
         options: &ViewOptions,
-    ) -> Result<ChoiceListView, Error> {
+    ) -> Result<ChoiceListViewRef, Error> {
         let mut preferred_views = Keyed::default();
         let mut other_views = Keyed::default();
         let choices = list.get_choices()?;
@@ -721,9 +721,9 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
             }
         });
 
-        Ok(ChoiceListView::new(
+        Ok(Arc::new(ChoiceListView::new(
             into_array(other_views),
             into_array(preferred_views),
-        ))
+        )))
     }
 }

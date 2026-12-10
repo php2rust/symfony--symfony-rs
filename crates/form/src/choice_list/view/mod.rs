@@ -9,5 +9,5 @@ pub mod choice_list_view;
 pub mod choice_view;
 
 pub use choice_group_view::ChoiceGroupView;
-pub use choice_list_view::ChoiceListView;
+pub use choice_list_view::{ChoiceListView, ChoiceListViewRef};
 pub use choice_view::ChoiceView;

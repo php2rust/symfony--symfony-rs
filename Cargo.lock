@@ -2804,6 +2804,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
+ "sha2",
  "symfony-http-foundation",
  "symfony-property-access",
  "symfony-translation",

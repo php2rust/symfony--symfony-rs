@@ -13,7 +13,9 @@ use symfony_form::choice_list::factory::{
     ChoiceListFactoryInterface, DefaultChoiceListFactory, ViewOptions,
 };
 use symfony_form::choice_list::loader::FilterChoiceLoaderDecorator;
-use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceListView, ChoiceView};
+use symfony_form::choice_list::view::{
+    ChoiceGroupView, ChoiceListView, ChoiceListViewRef, ChoiceView,
+};
 use symfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface, LazyChoiceList};
 use symfony_form::exception::Error;
 use symfony_translation::translatable_message::TranslatableMessage;
@@ -172,12 +174,12 @@ impl Test {
         Value::from(list![self.obj2.clone(), self.obj3.clone()])
     }
 
-    fn create_view(&self, options: &ViewOptions) -> Result<ChoiceListView, Error> {
+    fn create_view(&self, options: &ViewOptions) -> Result<ChoiceListViewRef, Error> {
         self.factory.create_view(&self.list, options)
     }
 
     /// `createView($this->list, [$this->obj2, $this->obj3], ...)`.
-    fn create_preferred_view(&self, options: ViewOptions) -> Result<ChoiceListView, Error> {
+    fn create_preferred_view(&self, options: ViewOptions) -> Result<ChoiceListViewRef, Error> {
         self.create_view(&ViewOptions {
             preferred_choices: self.preferred(),
             ..options
@@ -230,7 +232,7 @@ impl Test {
     }
 
     /// `assertFlatView()`.
-    fn assert_flat_view(&self, view: ChoiceListView) {
+    fn assert_flat_view(&self, view: ChoiceListViewRef) {
         assert_list_view(
             ChoiceListView::new(
                 self.flat(["0", "1", "2", "3"]),
@@ -241,7 +243,7 @@ impl Test {
     }
 
     /// `assertFlatViewWithCustomIndices()`.
-    fn assert_flat_view_with_custom_indices(&self, view: ChoiceListView) {
+    fn assert_flat_view_with_custom_indices(&self, view: ChoiceListViewRef) {
         assert_list_view(
             ChoiceListView::new(
                 self.flat(["w", "x", "y", "z"]),
@@ -252,7 +254,7 @@ impl Test {
     }
 
     /// `assertFlatViewWithAttr()`.
-    fn assert_flat_view_with_attr(&self, view: ChoiceListView) {
+    fn assert_flat_view_with_attr(&self, view: ChoiceListViewRef) {
         let b = || {
             ChoiceView::new(
                 self.obj2.clone(),
@@ -288,7 +290,7 @@ impl Test {
     }
 
     /// `assertFlatViewWithlabelTranslationParameters()`.
-    fn assert_flat_view_with_label_translation_parameters(&self, view: ChoiceListView) {
+    fn assert_flat_view_with_label_translation_parameters(&self, view: ChoiceListViewRef) {
         assert_list_view(
             ChoiceListView::new(
                 arr![
@@ -307,7 +309,7 @@ impl Test {
     }
 
     /// `assertGroupedView()`.
-    fn assert_grouped_view(&self, view: ChoiceListView) {
+    fn assert_grouped_view(&self, view: ChoiceListViewRef) {
         assert_list_view(
             ChoiceListView::new(
                 arr![
@@ -330,7 +332,7 @@ impl Test {
     }
 
     /// `assertGroupedViewWithChoiceDuplication()`.
-    fn assert_grouped_view_with_choice_duplication(&self, view: ChoiceListView) {
+    fn assert_grouped_view_with_choice_duplication(&self, view: ChoiceListViewRef) {
         assert_list_view(
             ChoiceListView::new(
                 arr![
@@ -366,8 +368,11 @@ fn group(label: &str, choices: PhpArray) -> Value {
 
 /// `assertEquals()` on choice list views.
 #[track_caller]
-fn assert_list_view(expected: ChoiceListView, actual: ChoiceListView) {
-    assert_equals(&Value::new_object(expected), &Value::new_object(actual));
+fn assert_list_view(expected: ChoiceListView, actual: ChoiceListViewRef) {
+    assert_equals(
+        &Value::new_object(expected),
+        &Value::new_object(std::sync::Arc::unwrap_or_clone(actual)),
+    );
 }
 
 #[test]
