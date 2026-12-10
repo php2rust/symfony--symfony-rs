@@ -96,17 +96,17 @@ Event/ResponseEvent.php	ResponseEvent	24	ported	crates/http-kernel/src/event.rs 
 Event/TerminateEvent.php	TerminateEvent	18	ported	crates/http-kernel/src/event.rs
 Event/ViewEvent.php	ViewEvent	40	ported	crates/http-kernel/src/event.rs
 EventListener/AbstractSessionListener.php	AbstractSessionListener	188	pending	
-EventListener/AddRequestFormatsListener.php	AddRequestFormatsListener	22	pending	
+EventListener/AddRequestFormatsListener.php	AddRequestFormatsListener	22	ported	crates/http-kernel/src/add_request_formats_listener.rs
 EventListener/CacheAttributeListener.php	CacheAttributeListener	212	pending	
 EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	pending	
 EventListener/DebugHandlersListener.php	DebugHandlersListener	88	ported	crates/http-kernel/src/debug_handlers_listener.rs
-EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	pending	
+EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	ported	crates/http-kernel/src/disallow_robots_indexing_listener.rs
 EventListener/DumpListener.php	DumpListener	41	pending	
 EventListener/ErrorListener.php	ErrorListener	193	pending	
 EventListener/FragmentListener.php	FragmentListener	50	pending	
 EventListener/IsSignatureValidAttributeListener.php	IsSignatureValidAttributeListener	49	pending	
-EventListener/LocaleAwareListener.php	LocaleAwareListener	60	pending	
-EventListener/LocaleListener.php	LocaleListener	61	pending	
+EventListener/LocaleAwareListener.php	LocaleAwareListener	60	ported	crates/http-kernel/src/locale_aware_listener.rs
+EventListener/LocaleListener.php	LocaleListener	61	ported	crates/http-kernel/src/locale_listener.rs
 EventListener/ProfilerListener.php	ProfilerListener	98	pending	
 EventListener/RateLimitAttributeListener.php	RateLimitAttributeListener	42	pending	
 EventListener/ResponseListener.php	ResponseListener	35	ported	crates/http-kernel/src/response_listener.rs
@@ -114,7 +114,7 @@ EventListener/RouterListener.php	RouterListener	161	ported	crates/http-kernel/sr
 EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	pending	
 EventListener/SessionListener.php	SessionListener	20	pending	
 EventListener/SurrogateListener.php	SurrogateListener	37	pending	
-EventListener/ValidateRequestListener.php	ValidateRequestListener	26	pending	
+EventListener/ValidateRequestListener.php	ValidateRequestListener	26	ported	crates/http-kernel/src/validate_request_listener.rs
 Exception/AccessDeniedHttpException.php	AccessDeniedHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/BadRequestHttpException.php	BadRequestHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/ConflictHttpException.php	ConflictHttpException	8	ported	crates/http-kernel/src/exception.rs

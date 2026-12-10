@@ -90,6 +90,13 @@ pub trait UrlMatcherInterface: Send + Sync {
     fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Throwable>;
 }
 
+/// `Symfony\Component\Routing\RequestContextAwareInterface`, as the
+/// listeners read it: the shared context.
+pub trait RequestContextAwareInterface: Send + Sync {
+    /// `getContext()`.
+    fn get_context(&self) -> Handle<RequestContext>;
+}
+
 /// `Symfony\Component\Routing\Matcher\RequestMatcherInterface`.
 pub trait RequestMatcherInterface: Send + Sync {
     /// `matchRequest($request)`: the route's attributes.
