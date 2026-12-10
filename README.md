@@ -244,7 +244,7 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 9, 2026 (test methods, not a compatibility
+Manifest snapshot, December 10, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
@@ -268,15 +268,15 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
-| symfony/filesystem | 157 | 27 | 0 | 130 |
+| symfony/filesystem | 157 | 49 | 0 | 108 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 0 | 0 | 2,734 |
-| symfony/framework-bundle | 1,089 | 64 | 1 | 1,024 |
+| symfony/framework-bundle | 1,089 | 66 | 1 | 1,022 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 591 | 145 | 205 |
-| symfony/http-foundation | 959 | 760 | 16 | 183 |
-| symfony/http-kernel | 1,045 | 362 | 12 | 671 |
+| symfony/http-foundation | 959 | 791 | 16 | 152 |
+| symfony/http-kernel | 1,045 | 366 | 12 | 667 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/mailer | 125 | 0 | 0 | 125 |
 | symfony/mime | 395 | 28 | 1 | 366 |
@@ -297,7 +297,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
-| symfony/twig-bridge | 2,021 | 21 | 0 | 2,000 |
+| symfony/twig-bridge | 2,021 | 31 | 0 | 1,990 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/validator | 1,399 | 926 | 27 | 446 |
@@ -305,10 +305,10 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 0 | 0 | 119 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **7,786** | **319** | **13,301** |
+| **Total** | **21,406** | **7,884** | **319** | **13,203** |
 
 The packages that moved to their own php2rust repositories keep their test
-manifests there. Snapshot of those manifests, December 9, 2026 (each
+manifests there. Snapshot of those manifests, December 10, 2026 (each
 repository's `parity/` is authoritative):
 
 | Repository | Package | Upstream tests | Ported | N/A | Pending |
@@ -323,12 +323,14 @@ repository's `parity/` is authoritative):
 | [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 139 | 0 | 0 |
 | [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
 | [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
+| [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | graylog2/gelf-php | 89 | 82 | 0 | 7 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | monolog/monolog | 627 | 596 | 31 | 0 |
+| [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | php-console/php-console | 140 | 54 | 86 | 0 |
 | [symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs) | symfony/monolog-bundle | 108 | 92 | 16 | 0 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 23 | 0 | 13 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 46 | 1 | 62 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 0 | 0 | 258 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 38 | 1 | 173 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 31 | 0 | 5 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 89 | 1 | 19 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 67 | 0 | 191 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 207 | 5 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cache-extra | 7 | 6 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cssinliner-extra | 5 | 4 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 5 | 1 | 1 |
@@ -337,14 +339,16 @@ repository's `parity/` is authoritative):
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/intl-extra | 17 | 15 | 2 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 5 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/string-extra | 2 | 1 | 1 | 0 |
-| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 661 | 115 | 2 |
-| **Total** | | **8,708** | **7,820** | **379** | **509** |
+| [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 663 | 115 | 0 |
+| **Total** | | **8,937** | **8,245** | **469** | **223** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. Nine packages have no pending rows and are listed in `parity/done.txt`:
-Stopwatch, Clock, Yaml, Dotenv, CssSelector, OptionsResolver, Finder,
-ExpressionLanguage and Intl. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. Ten packages have no pending rows and are listed in `parity/done.txt`:
+Stopwatch, Clock, Yaml, Dotenv, CssSelector, DomCrawler, OptionsResolver,
+Finder, ExpressionLanguage and Intl. Asset, AssetMapper, EventDispatcher,
+PropertyAccess and TypeInfo also have no pending rows but are not in
+`parity/done.txt` yet. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML
