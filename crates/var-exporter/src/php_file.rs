@@ -14,7 +14,9 @@
 //! adjacent literals joined with `.`.
 //!
 //! [`Parser`] reads the same syntax piece by piece, for files with a
-//! fixed shape around such values (symfony/cache's `PhpArrayAdapter`).
+//! fixed shape around such values (symfony/cache's `PhpArrayAdapter`),
+//! and the `\deepclone_from_array([...], null, true)` call of a value with
+//! objects.
 //!
 //! Upstream: none
 
@@ -196,6 +198,35 @@ impl<'a> Parser<'a> {
             return true;
         }
         false
+    }
+
+    /// The payload of `\deepclone_from_array([...], null, true)`, the call
+    /// `VarExporter::export()` writes for a value with objects (build it
+    /// with [`crate::deep_clone::from_array`]); `None`, the position kept,
+    /// when the call is not there.
+    pub fn deepclone_payload(&mut self) -> Option<Result<PhpArray, Unsupported>> {
+        self.skip_trivia();
+        if !self.eat_bytes(b"\\deepclone_from_array") {
+            return None;
+        }
+        Some(self.deepclone_arguments())
+    }
+
+    fn deepclone_arguments(&mut self) -> Result<PhpArray, Unsupported> {
+        self.skip_trivia();
+        if !self.eat(b'(') {
+            return Err(self.error("expected `(`"));
+        }
+        let Value::Array(payload) = self.expression()? else {
+            return Err(self.error("deepclone_from_array() takes an array"));
+        };
+        for word in [&b","[..], b"null", b",", b"true", b")"] {
+            self.skip_trivia();
+            if !self.eat_bytes(word) {
+                return Err(self.error(&format!("expected `{}`", String::from_utf8_lossy(word))));
+            }
+        }
+        Ok(payload)
     }
 
     /// An expression: a literal, an array, or string literals joined with

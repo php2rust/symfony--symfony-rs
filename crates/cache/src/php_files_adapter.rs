@@ -10,12 +10,12 @@
 //! and `return $getExpiry ? $expiry : $value;` under the
 //! `Symfony\Component\VarExporter\Internal` namespace), where a value is
 //! data or a metadata wrapper (`\deepclone_from_array(...)` of the
-//! `ValueWrapper`). A file that is missing, or that is not in one of
-//! these shapes, is a miss, as a file that fails to `include` is
-//! upstream. `VarExporter::export()` is ported for values without
-//! objects: an object other than the wrapper is a value it cannot export,
-//! so its save fails ("non-serializable"), as upstream's does for a
-//! closure. `isSupported()` is false (there is no `OPcache`), so
+//! `ValueWrapper`, or of a value with objects). A file that is missing,
+//! or that is not in one of these shapes, is a miss, as a file that fails
+//! to `include` is upstream. An object of a class symfony-var-exporter
+//! cannot describe (`deep_clone::register_class`) is a value it cannot
+//! export, so its save fails ("non-serializable"), as upstream's does for
+//! a closure. `isSupported()` is false (there is no `OPcache`), so
 //! `doSave()` never compiles a file.
 //!
 //! `self::$valuesCache` (append-only mode) and `self::$startTime` are
@@ -390,11 +390,10 @@ impl PhpFiles {
         };
         Ok(match value {
             Value::Null => (b"'N;'".to_vec(), true),
-            Value::Object(_) | Value::Array(_) => (
-                symfony_var_exporter::VarExporter::export_bytes(value)
-                    .map_err(|_| non_serializable())?,
-                true,
-            ),
+            Value::Object(_) | Value::Array(_) => {
+                symfony_var_exporter::VarExporter::export_static(value)
+                    .map_err(|_| non_serializable())?
+            }
             // Wrap "N;" in a closure to not confuse it with an encoded `null`
             Value::String(s) => (var_export_string(s.as_bytes()), s.as_bytes() != b"N;"),
             Value::Resource(_) => return Err(non_serializable()),
@@ -506,24 +505,10 @@ fn expiry(parser: &mut Parser<'_>) -> Option<Expiry> {
 }
 
 /// A value: data, or `\deepclone_from_array([...], null, true)` of a
-/// metadata wrapper.
+/// metadata wrapper or of a value with objects.
 fn value(parser: &mut Parser<'_>) -> Option<Packed> {
-    parser.skip_trivia();
-    if parser.eat_bytes(b"\\deepclone_from_array") {
-        parser.skip_trivia();
-        if !parser.eat(b'(') {
-            return None;
-        }
-        let Value::Array(array) = parser.expression().ok()? else {
-            return None;
-        };
-        for word in [&b","[..], b"null", b",", b"true", b")"] {
-            parser.skip_trivia();
-            if !parser.eat_bytes(word) {
-                return None;
-            }
-        }
-        return ValueWrapper::from_deepclone_array(&array).map(Packed::Wrapped);
+    if let Some(packed) = ValueWrapper::read_call(parser) {
+        return packed.ok();
     }
     parser.expression().ok().map(Packed::Value)
 }

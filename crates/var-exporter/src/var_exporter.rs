@@ -1,8 +1,8 @@
-//! Port of Symfony\Component\VarExporter\VarExporter.php: `export()` for
-//! values without objects, enums or resources, which upstream hands to
-//! `Exporter::export()` directly (an array through
-//! `deepclone_to_array()`, which gives such an array back as its
-//! `value`). Objects, enums and resources are refused.
+//! Port of Symfony\Component\VarExporter\VarExporter.php: `export()`.
+//! A value without objects is `Exporter::export()`'s code; a value with
+//! objects is `\deepclone_from_array(<payload>, null, true)`, the payload
+//! of [`crate::deep_clone::to_array`] (objects of the classes it can
+//! describe). `$foundClasses` is not ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -10,12 +10,14 @@
 
 use std::fmt;
 
-use php_value::Value;
+use php_value::{Key, PhpArray, Value};
 
+use crate::deep_clone;
 use crate::internal::Exporter;
 
-/// A value this port cannot export (an object, an enum or a resource,
-/// which upstream exports as `\deepclone_from_array(...)` code).
+/// A value this port cannot export or build back: upstream's message
+/// (`NotInstantiableTypeException`, `deepclone_from_array()`'s
+/// `ValueError`), or what this port lacks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);
 
@@ -42,6 +44,24 @@ impl VarExporter {
     /// `VarExporter::export($value)` as bytes: strings keep their bytes,
     /// as PHP writes them.
     pub fn export_bytes(value: &Value) -> Result<Vec<u8>, Error> {
-        Exporter::export(value, "")
+        Self::export_static(value).map(|(code, _)| code)
+    }
+
+    /// `VarExporter::export($value, $isStaticValue)`: the code as bytes,
+    /// and whether the value is static (it holds no object).
+    pub fn export_static(value: &Value) -> Result<(Vec<u8>, bool), Error> {
+        let data = deep_clone::to_array(value)?;
+        if let Some(value) = data.get(&Key::from("value")) {
+            return Ok((Exporter::export(value, "")?, true));
+        }
+        Ok((Self::export_payload(&data)?, false))
+    }
+
+    /// `'\deepclone_from_array('.Exporter::export($data).', null, true)'`.
+    pub fn export_payload(data: &PhpArray) -> Result<Vec<u8>, Error> {
+        let mut code = b"\\deepclone_from_array(".to_vec();
+        code.extend(Exporter::export(&Value::Array(data.clone()), "")?);
+        code.extend_from_slice(b", null, true)");
+        Ok(code)
     }
 }

@@ -270,11 +270,15 @@ fn warm_up_refuses_a_directory_and_objects() {
     );
 
     let other = PhpArrayAdapter::new(format!("{}/other.php", dir.0.display()), NullAdapter::new());
-    let object = php_value::object::StdClass::object(PhpArray::new());
+    // an object of a class symfony-var-exporter cannot describe
+    let object = Value::new_object(php_value::object::GenericObject::new(
+        "App\\Unknown",
+        PhpArray::new(),
+    ));
     let error = other.warm_up(&php_array!["foo" => object]).unwrap_err();
     assert_eq!(
         error.to_string(),
-        "Cache key \"foo\" has non-serializable \"stdClass\" value."
+        "Cache key \"foo\" has non-serializable \"App\\Unknown\" value."
     );
 }
 
