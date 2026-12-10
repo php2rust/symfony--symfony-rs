@@ -166,10 +166,18 @@ impl AbstractBundleSubclass for Subject {
 }
 
 /// The recorder's bundle `fqcn`, declared in `{root}/src/<dir>/<Class>.php`.
+///
+/// Like the recorder, it writes the class file, so that a path through
+/// `{root}/src/<dir>/..` resolves on systems that resolve `..` on disk.
 fn bundle(root: &str, fqcn: &str, file: &str) -> AbstractBundle<Subject> {
+    let file = file.replace("{root}", root);
+    let path = PathBuf::from(&file);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    // The PHP file only has to exist: its Rust port is what runs.
+    std::fs::write(&path, "<?php\n").unwrap();
     let subject = Subject {
         root: root.to_owned(),
-        file: file.replace("{root}", root),
+        file,
         acme: fqcn == "Acme\\AcmeBundle\\AcmeBundle",
     };
     let bundle = AbstractBundle::new(fqcn, subject);

@@ -32,6 +32,9 @@ def commands(metadata: dict, bash: str) -> list[tuple[str, ...]]:
         ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"),
         ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--all-features",
          "--", "-D", "warnings"),
+        # Tests read the pinned upstream sources (upstream/). The script
+        # skips checkouts that are already at their pinned ref.
+        (bash, "scripts/fetch-upstream.sh"),
         ("cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"),
         (bash, "scripts/sources.sh", "--check"),
         (bash, "scripts/parity-check.sh"),
