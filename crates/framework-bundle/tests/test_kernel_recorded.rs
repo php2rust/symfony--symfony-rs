@@ -48,12 +48,20 @@ static ROOT: LazyLock<String> = LazyLock::new(|| {
 const PHP_PROJECT_DIR: &str = "/work/upstream/symfony/asset-mapper/Tests/Fixtures";
 
 /// The classes PHP declared, with the Rust constructors of the compiler
-/// passes the bundles create by class.
+/// passes the bundles create by class and of the run-time classes the
+/// kernel's boot creates.
 fn classes() -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
     symfony_http_client::dependency_injection::register_classes(&mut registry);
+    symfony_http_kernel::cache_warmer::register_classes(&mut registry);
+    symfony_http_kernel::cache_clearer::register_classes(&mut registry);
+    symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    symfony_framework_bundle::cache_warmer::register_classes(&mut registry);
+    symfony_framework_bundle::test::register_classes(&mut registry);
+    symfony_framework_bundle::secrets::register_classes(&mut registry);
     registry
 }
 

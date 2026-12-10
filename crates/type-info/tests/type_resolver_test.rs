@@ -104,3 +104,47 @@ fn testUseProperResolver() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn testResolve() -> TestResult {
+    let resolver = TypeResolver::create(None);
+
+    assert_eq!(
+        Type::bool(),
+        resolver.resolve(&Subject::String("bool"), None)?
+    );
+    let dummy = class(DUMMY);
+    let id = dummy.get_property("id").unwrap();
+    assert_eq!(
+        Type::int(),
+        resolver.resolve(&Subject::Type(id.ty.as_ref().unwrap()), None)?
+    );
+    let set_id = dummy.get_method("setId").unwrap();
+    assert_eq!(
+        Type::int(),
+        resolver.resolve(
+            &Subject::Parameter {
+                function: Function::Method(set_id),
+                parameter: &set_id.parameters[0],
+            },
+            None
+        )?
+    );
+    assert_eq!(Type::int(), resolver.resolve(&Subject::Property(id), None)?);
+    assert_eq!(
+        Type::void(),
+        resolver.resolve(&Subject::Function(Function::Method(set_id)), None)?
+    );
+    let strtoupper = php_function("strtoupper");
+    assert_eq!(
+        Type::string(),
+        resolver.resolve(
+            &Subject::Function(Function::Function {
+                function: &strtoupper,
+                scope_class: None,
+            }),
+            None
+        )?
+    );
+    Ok(())
+}

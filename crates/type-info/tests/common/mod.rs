@@ -1,5 +1,8 @@
 //! Fixtures and helpers shared by the tests: the fixture classes of
 //! `Tests/Fixtures/` declared in the class table, and objects of them.
+//! Doc comments, constants and the classes not declared by hand come
+//! from `tests/data/fixtures.json` (`scripts/record.sh
+//! type-info-fixtures`).
 //!
 //! Upstream: none
 
@@ -74,6 +77,7 @@ pub fn fixtures() {
         class_table::declare_class(ClassInfo::new(ARRAY_ACCESS_CLASS).implements("ArrayAccess"));
         class_table::declare_class(ClassInfo::new(COUNTABLE_CLASS).implements("Countable"));
         declare_fixture_classes();
+        declare_recorded_fixtures();
     });
 }
 
@@ -399,4 +403,143 @@ impl PhpObject for Instance {
     fn property_store(&self) -> Option<&PropertyStore> {
         Some(&self.store)
     }
+}
+
+fn json_text(json: &serde_json::Value, key: &str) -> Option<String> {
+    json[key].as_str().map(str::to_owned)
+}
+
+fn json_list<'a>(json: &'a serde_json::Value, key: &str) -> &'a [serde_json::Value] {
+    json[key].as_array().map_or(&[], Vec::as_slice)
+}
+
+fn json_doc_comments(json: &serde_json::Value, key: &str) -> Vec<(String, String)> {
+    json_list(json, key)
+        .iter()
+        .filter_map(|m| Some((json_text(m, "name")?, json_text(m, "doc")?)))
+        .collect()
+}
+
+/// The recorded fixtures: a class not declared above is declared as PHP
+/// reflects it; every one gets its doc comments and constants.
+#[expect(
+    clippy::expect_used,
+    reason = "recorded fixture data; a failure fails the test"
+)]
+fn declare_recorded_fixtures() {
+    let classes: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../data/fixtures.json")).expect("valid JSON");
+    let by_name = |name: &str| classes.iter().find(|c| c["name"] == name);
+    for class in &classes {
+        let name = json_text(class, "name").expect("a class name");
+        let constants = json_list(class, "constants")
+            .iter()
+            .map(|c| {
+                (
+                    c[0].as_str().expect("a constant name").to_owned(),
+                    php_value::vectors::decode(&c[1]).expect("a recorded value"),
+                )
+            })
+            .collect();
+        if let Some(entry) = class_table::get(&name) {
+            let source = ClassSource {
+                doc_comment: json_text(class, "doc"),
+                method_doc_comments: json_doc_comments(class, "methods"),
+                property_doc_comments: json_doc_comments(class, "properties"),
+                constants,
+                ..entry.source.clone()
+            };
+            class_table::declare_with_source(entry.info.clone(), entry.kind, source);
+            continue;
+        }
+        let mut info = ClassInfo::new(&name);
+        let mut parent = class["parent"].as_str();
+        while let Some(parent_name) = parent {
+            info.parents.push(parent_name.to_owned());
+            parent = by_name(parent_name).and_then(|r| r["parent"].as_str());
+        }
+        info.interfaces = json_list(class, "interfaces")
+            .iter()
+            .filter_map(|i| i.as_str().map(str::to_owned))
+            .collect();
+        for m in json_list(class, "methods") {
+            let mut method = MethodInfo::new(m["name"].as_str().expect("a method name"));
+            method.class = json_text(m, "class").expect("a declaring class");
+            if let Some(ty) = m["return"].as_str() {
+                method = method.returns(ty);
+            }
+            for p in json_list(m, "parameters") {
+                let parameter = ParameterInfo::new(p["name"].as_str().expect("a parameter name"));
+                method = method.parameter(match p["type"].as_str() {
+                    Some(ty) => parameter.typed(ty),
+                    None => parameter,
+                });
+            }
+            info.methods.push(method);
+        }
+        for p in json_list(class, "properties") {
+            let mut property = PropertyInfo::new(p["name"].as_str().expect("a property name"));
+            property.class = json_text(p, "class").expect("a declaring class");
+            if let Some(ty) = p["type"].as_str() {
+                property = property.typed(ty);
+            }
+            info.properties.push(property);
+        }
+        let kind = match class["kind"].as_str() {
+            Some("interface") => ClassKind::Interface,
+            Some("trait") => ClassKind::Trait,
+            Some("enum") => ClassKind::Enum {
+                backing: class["backing"]
+                    .as_str()
+                    .map(|b| TypeIdentifier::from_value(b).expect("int or string")),
+            },
+            _ => ClassKind::Class,
+        };
+        let source = ClassSource {
+            file_name: Some(format!(
+                "Tests/Fixtures/{}",
+                json_text(class, "file").expect("a file")
+            )),
+            uses: json_list(class, "uses")
+                .iter()
+                .map(|u| {
+                    (
+                        u[0].as_str().expect("an alias").to_owned(),
+                        u[1].as_str().expect("a class").to_owned(),
+                    )
+                })
+                .collect(),
+            traits: json_list(class, "traits")
+                .iter()
+                .filter_map(|t| t.as_str().map(str::to_owned))
+                .collect(),
+            doc_comment: json_text(class, "doc"),
+            method_doc_comments: json_doc_comments(class, "methods"),
+            property_doc_comments: json_doc_comments(class, "properties"),
+            promoted_properties: json_list(class, "properties")
+                .iter()
+                .filter(|p| p["promoted"].as_bool() == Some(true))
+                .filter_map(|p| json_text(p, "name"))
+                .collect(),
+            constants,
+            ..ClassSource::default()
+        };
+        class_table::declare_with_source(info, kind, source);
+    }
+}
+
+/// Declares an anonymous class of a test (`new class {}`) with its doc
+/// comment, and returns its name.
+pub fn anonymous_class(name: &str, doc_comment: &str) -> String {
+    fixtures();
+    class_table::declare_with_source(
+        ClassInfo::new(name),
+        ClassKind::Class,
+        ClassSource {
+            file_name: Some("Tests/anonymous.php".to_owned()),
+            doc_comment: Some(doc_comment.to_owned()),
+            ..ClassSource::default()
+        },
+    );
+    name.to_owned()
 }

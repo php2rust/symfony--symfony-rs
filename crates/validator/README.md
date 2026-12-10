@@ -30,9 +30,23 @@ assert_eq!(test.context.get_violations().count(), 1);
 | `ConstraintValidatorFactory`: validators by `validatedBy()`, cached | `ConstraintValidatorFactory.php` | used by the test case |
 | `ConstraintValidatorTestCase`, `ConstraintViolationAssertion`, `AssertingContextualValidator` | `Test/ConstraintValidatorTestCase.php` | used by the tests below |
 | `NotNull`, `IsNull`, `Blank`, `NotBlank` (with `allowNull` and a normalizer), `IsTrue`, `IsFalse`, `Valid`, `Callback` (closures, and methods whose bodies the program registers) | `Constraints/*.php` | NotNullValidatorTest (2), IsNullValidatorTest (3), BlankValidatorTest (3), NotBlankValidatorTest (9), IsTrueValidatorTest (3), IsFalseValidatorTest (3), CallbackValidatorTest (15) |
+| `Composite` (nested constraints checked, groups merged or checked, implicit groups forwarded), `All`, `Collection` (fields as `Required` or `Optional`; arrays and `\Traversable&\ArrayAccess` objects), `Required`, `Optional` | `Constraints/Composite.php`, `All*.php`, `Collection*.php`, `Existence.php`, `Required.php`, `Optional.php` | CompositeTest (15), AllTest (4), CollectionTest (12) |
+| `Length` (bytes, code points, graphemes; charset check; normalizer) | `Constraints/Length.php`, `LengthValidator.php` | LengthTest (6 of 7), LengthValidatorTest (20) |
+| `Range` (numbers and dates; `min`/`max` or property paths read with symfony-property-access, an uninitialized property as no limit; string limits converted to the value's date class, relative to a `ClockInterface` when one is given); `formatValue()`'s `PRETTY_DATE` | `Constraints/Range.php`, `RangeValidator.php`, `ConstraintValidator.php` | RangeTest (6 of 7), RangeValidatorTest (48) |
+| `AbstractComparison` and its validator (a `value` or a `propertyPath` read with symfony-property-access; string values converted to the value's date class, relative to a `ClockInterface` when one is given): `LessThan`, `LessThanOrEqual`, `GreaterThan`, `GreaterThanOrEqual`, `EqualTo`, `NotEqualTo`, `IdenticalTo`, `NotIdenticalTo` (PHP's `<`, `<=`, `==`, `===` on php-value), `Positive`, `PositiveOrZero`, `Negative`, `NegativeOrZero` (validated by their parent's validator), `DivisibleBy` | `Constraints/AbstractComparison*.php`, `ZeroComparisonConstraintTrait.php`, `LessThan*.php`, `GreaterThan*.php`, `EqualTo*.php`, `NotEqualTo*.php`, `IdenticalTo*.php`, `NotIdenticalTo*.php`, `Positive*.php`, `Negative*.php`, `DivisibleBy*.php` | LessThanValidatorTest (11), LessThanOrEqualValidatorTest (12), GreaterThanValidatorTest (15), GreaterThanOrEqualValidatorTest (11), EqualToValidatorTest (11), NotEqualToValidatorTest (11), IdenticalToValidatorTest (11), NotIdenticalToValidatorTest (11), NotIdenticalToTest (1 of 2), DivisibleByValidatorTest (10) |
+| `Type` (PHP types, `ctype_*` classes and class names; `callable` only for closures and `__invoke()` objects), `Count` (arrays and `\Countable`; `divisibleBy` through `DivisibleBy` in context), `Choice` (choices or a callback: a closure, or a function or method whose body the program registers with `choice::register_function()` / `register_method()`; `multiple`, `min`, `max`, `match`), `Regex` (`preg_match()` from php-pcre, `getHtmlPattern()`), `Email` (the HTML5 modes) | `Constraints/Type*.php`, `Count.php`, `CountValidator.php`, `Choice*.php`, `Regex*.php`, `Email*.php` | TypeValidatorTest (7), TypeTest (1 of 2), CountValidatorArrayTest (12), CountValidatorCountableTest (12), ChoiceValidatorTest (20), RegexTest (5 of 6), RegexValidatorTest (7), EmailTest (5 of 6), EmailValidatorTest (15 of 17), CollectionTest (12), RecursiveValidatorTest (81 of 87) |
+| `Luhn`, `CardScheme`, `Iban` (the country formats and the mod-97 check), `Isbn`, `Issn`, `Isin` (`Luhn` checked by the context's validator), `Uuid` (strict and loose forms, versions, a normalizer), `Ulid` (base 32, base 58, RFC 4122), `Hostname` (`filter_var()` `FILTER_VALIDATE_DOMAIN` with `FILTER_FLAG_HOSTNAME` in `php::filter_domain`, recorded from PHP), `Url` (the upstream pattern through php-pcre; host from php-value's `parse_url()`) | `Constraints/Luhn*.php`, `CardScheme*.php`, `Iban*.php`, `Isbn*.php`, `Issn*.php`, `Isin*.php`, `Uuid*.php`, `Ulid*.php`, `Hostname*.php`, `Url*.php` | LuhnValidatorTest (5), CardSchemeTest (1 of 2), CardSchemeValidatorTest (7), IbanValidatorTest (9 of 10), IsbnValidatorTest (10), IssnValidatorTest (8), IsinValidatorTest (6), UuidTest (1 of 2), UuidValidatorTest (13), UlidTest (1 of 2), UlidValidatorTest (10), HostnameValidatorTest (12), UrlTest (2 of 3), UrlValidatorTest (18) |
+| `Ip` (`filter_var()` `FILTER_VALIDATE_IP` with family and range flags in `php::filter_ip`, recorded from PHP), `Cidr`, `MacAddress` (`FILTER_VALIDATE_MAC` in `php::filter_mac`, recorded from PHP), `CssColor` (the upstream patterns through php-pcre) | `Constraints/Ip*.php`, `Cidr*.php`, `MacAddress*.php`, `CssColor*.php` | IpTest (1 of 2), IpValidatorTest (26), CidrTest (6 of 7), CidrValidatorTest (11), MacAddressTest (1 of 2), MacAddressValidatorTest (34), CssColorTest (1 of 2), CssColorValidatorTest (25) |
+| `Date`, `Time` (the upstream patterns read without a regex engine; `checkdate()` rules), `Week` (ISO 8601 weeks; `mktime()`'s two-digit year rule for the number of weeks), `Json` (`json_validate()` = php-value's `json_decode()` at depth 512), `Unique` (`===` over the elements or chosen fields; a `ValueNormalizer` for any value; arrays and `\IteratorAggregate`) | `Constraints/Date.php`, `DateValidator.php`, `Time*.php`, `Week*.php`, `Json*.php`, `Unique*.php` | DateValidatorTest (7), TimeValidatorTest (10), WeekTest (7 of 8), WeekValidatorTest (9), JsonValidatorTest (2), UniqueValidatorTest (20) |
+| `Sequentially` (the nested constraints in order, until one raises a violation), `Country`, `Language` (alpha-2 or alpha-3 codes), `Currency`: codes looked up in symfony-intl's data | `Constraints/Sequentially*.php`, `Country*.php`, `Language*.php`, `Currency*.php` | SequentiallyTest (4), SequentiallyValidatorTest (3), CountryValidatorTest (9), LanguageValidatorTest (9), CurrencyValidatorTest (7) |
+| `AtLeastOneOf` (each nested constraint of the context's group validated in a clone of the context; one violation with the translated base message and each failed constraint's last message, or `messageCollection` for `All` and `Collection`) | `Constraints/AtLeastOneOf.php`, `AtLeastOneOfValidator.php` | AtLeastOneOfTest (4), AtLeastOneOfValidatorTest (8 of 9) |
+| `Bic` (8 or 11 alphanumeric characters, a country symfony-intl's `Countries` knows or a territory that uses another country's IBANs, upper case in `strict` mode; the country of an `iban` given or read with symfony-property-access from `ibanPropertyPath`) | `Constraints/Bic.php`, `BicValidator.php` | BicValidatorTest (18 of 20) |
+| `Timezone` (`DateTimeZone::listIdentifiers()` from php-date, for a zone mask or a country, or symfony-intl's `Timezones` IDs filtered by the zone constants' prefixes; `intlCompatible`: `IntlTimeZone::createTimeZone()->getID()` from php-intl, which refuses a `GMT` offset with non-ASCII digits), `Locale` (`Locale::canonicalize()` from php-intl, which refuses BCP 47 extension forms such as `en-u-US`, then symfony-intl's `Locales::exists()`) | `Constraints/Timezone.php`, `TimezoneValidator.php`, `Locale.php`, `LocaleValidator.php` | TimezoneTest (4 of 5), TimezoneValidatorTest (14), LocaleValidatorTest (10) |
+| `AllValidator` and `CollectionValidator` on arrays, `\ArrayObject` and an `\ArrayAccess` class (`offsetExists()` called as a method) | `Constraints/AllValidator.php`, `CollectionValidator.php` | AllValidatorTest (4), CollectionValidatorArrayTest (20), CollectionValidatorArrayObjectTest (20), CollectionValidatorCustomArrayObjectTest (20) |
 | `GenericMetadata`, `ClassMetadata`, `PropertyMetadata`, `GetterMetadata`: constraints by group, targets checked (nested ones too), `Traverse`, `Cascade` (by property type), `Valid`, auto-mapping markers, group sequences and providers, `mergeConstraints()` (private members kept apart) | `Mapping/*.php`, `Constraints/Traverse.php`, `Constraints/Cascade.php`, `Constraints/DisableAutoMapping.php`, `Constraints/EnableAutoMapping.php` | ClassMetadataTest (28 of 29), MemberMetadataTest (3 of 8), PropertyMetadataTest (7 of 9), GetterMetadataTest (6) |
 | `LazyLoadingMetadataFactory` (without a cache): parent and interface constraints merged, parents' auto-mapping strategies seen by loaders; `BlackHoleMetadataFactory` | `Mapping/Factory/*.php` | LazyLoadingMetadataFactoryTest (7 of 11), BlackHoleMetadataFactoryTest (2) |
 | `LoaderChain`, `StaticMethodLoader` (static method bodies registered by the program) | `Mapping/Loader/LoaderInterface.php`, `LoaderChain.php`, `StaticMethodLoader.php` | LoaderChainTest (3), StaticMethodLoaderTest (7) |
+| `RecursiveValidator`, `RecursiveContextualValidator`: values, objects, arrays and traversables; property and getter nodes; `Valid` cascading with groups; `Traverse` and `Cascade`; group sequences (also from a class, a provider or a group provider service); `validateProperty()`, `validatePropertyValue()` (with the existence check); `inContext()`, `atPath()`, object initializers; `normalizeGroups()` (`Groups::from_value`) | `Validator/*.php`, `ObjectInitializerInterface.php` | RecursiveValidatorTest (81 of 87, 2 n/a) |
 | `PropertyPath::append()` | `Util/PropertyPath.php` | PropertyPathTest (1) |
 | The exception classes and their `instanceof` tests | `Exception/*.php` | used by the tests above |
 
@@ -56,6 +70,39 @@ Known differences:
   is pending).
 - The factory shares each class's metadata (`SharedClassMetadata`), as PHP
   shares the object.
+- The validator's `$groups` argument is typed (`Option<Groups>`); a PHP
+  value goes through `Groups::from_value()`, which throws as
+  `normalizeGroups()` does.
+- php-value has no static properties, so the RecursiveValidatorTest
+  cases that set `CascadingEntity::$staticChild` are pending.
+- `Length` knows the charsets UTF-8 (`utf8`), ASCII, ISO-8859-1,
+  ISO-8859-15, Windows-1252 and Windows-1250; another name is treated
+  as an encoding mbstring does not know (the charset violation).
+- A composite constraint takes its nested values as `Nested` (a
+  constraint or another PHP value, which it refuses as upstream does).
+- `PRETTY_DATE` writes a date as ICU 72 and later do for the `en` locale
+  (`Mar 10, 2014, 12:00\u{202F}AM`, MEDIUM date and SHORT time in UTC);
+  this port has no ICU date formatter, so other default locales are not
+  followed.
+- Dates are php-date's `DateTime`/`DateTimeImmutable`; `Range` refuses a
+  date object of another implementation, and a date text php-date does
+  not read is an error, never "not a date".
+- `DivisibleBy` compares `sprintf('%.12e')` forms only with each other,
+  so they are Rust's `{:.12e}`; `round()` is `f64::round`.
+- `Email`'s `strict` mode needs egulias/email-validator, which is not
+  ported: validating in that mode is an error (testModeStrict and
+  testStrictWithInvalidEmails wait). The validator does not write the
+  default mode back into the constraint (`$constraint->mode`).
+- `Type`'s `callable` refuses a string or an array (a function or method
+  name only PHP's function table knows).
+- The `*Test::testAttributes` cases of these constraints (and
+  IbanValidatorTest::testLoadFromAttribute, BicValidatorTest's two
+  `*FromAttribute` cases) wait for the `AttributeLoader`.
+- AtLeastOneOfValidatorTest::testContextIsPropagatedToNestedConstraints
+  waits for the `Expression` constraint.
+- `DateTime` waits for php-date: its `createFromFormat()` does not keep
+  the warnings of a parse that succeeds ("The parsed date was invalid")
+  and does not read the `e`, `F` and `+` format characters yet.
 - Not yet ported: the metadata cache and serialization, the attribute,
-  YAML and XML loaders, the recursive validator, the builder, and the
-  other constraints (see the parity manifest).
+  YAML and XML loaders, the builder, `TraceableValidator`, and the other
+  constraints (see the parity manifest).

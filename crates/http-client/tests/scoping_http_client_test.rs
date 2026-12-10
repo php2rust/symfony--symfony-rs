@@ -1,15 +1,17 @@
 //! The tests of ScopingHttpClientTest.php at symfony/http-client
 //! f892301df77ac25613b19fc2450139c950d1368a.
-//! `testRetryableHttpClientIntegration` waits for `RetryableHttpClient`.
 //!
 //! Upstream: symfony/http-client Tests/ScopingHttpClientTest.php
 
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
+use symfony_http_client::retry::GenericRetryStrategy;
+use symfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
 use symfony_http_client::scoping_http_client::ScopingHttpClient;
 use symfony_http_client::{
-    HttpClientInterface, MockHttpClient, MockResponse, Response, ResponseFactory,
+    FactoryItem, HttpClientInterface, MockHttpClient, MockResponse, Response, ResponseFactory,
+    RetryableHttpClient,
 };
 
 use crate::php::{assoc, at, s};
@@ -195,4 +197,47 @@ fn testForBaseUri() {
         .request("GET", b"http://foo.bar/", PhpArray::new())
         .unwrap();
     assert_eq!("http://foo.bar/", text(&response.get_info(Some("url"))));
+}
+
+#[test]
+fn testRetryableHttpClientIntegration() {
+    let responses = vec![
+        FactoryItem::from(MockResponse::new(
+            "",
+            assoc([("http_code", Value::Int(503))]),
+        )),
+        FactoryItem::from(MockResponse::new(
+            "",
+            assoc([("http_code", Value::Int(503))]),
+        )),
+        FactoryItem::from(MockResponse::new(
+            "",
+            assoc([("http_code", Value::Int(503))]),
+        )),
+        FactoryItem::from(MockResponse::new("", PhpArray::new())),
+    ];
+
+    let client = ScopingHttpClient::for_base_uri(
+        RetryableHttpClient::new(
+            MockHttpClient::with_factory(ResponseFactory::sequence(responses)),
+            Some(Arc::new(
+                GenericRetryStrategy::with_codes(default_retry_status_codes(), 0).unwrap(),
+            )),
+            3,
+            None,
+        ),
+        "https://foo.example.com/app/",
+        PhpArray::new(),
+        None,
+    )
+    .unwrap();
+
+    let response = client
+        .request("GET", b"santysisi", PhpArray::new())
+        .unwrap();
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!(
+        "https://foo.example.com/app/santysisi",
+        text(&response.get_info(Some("url")))
+    );
 }

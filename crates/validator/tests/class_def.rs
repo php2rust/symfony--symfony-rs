@@ -6,6 +6,7 @@
 //!
 //! Upstream: none
 
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Once};
@@ -14,7 +15,7 @@ use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, vectors};
+use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors};
 use serde_json::Value as Json;
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, ClassKind};
@@ -355,6 +356,26 @@ impl PhpObject for Fixture {
         let body = self.def.get_hooks.get(name)?;
         Some(body(&This(self), &[]))
     }
+
+    /// `(string) $object` of a class with a `__toString()` body.
+    fn to_php_string(&self) -> Option<PhpString> {
+        match self.run("__toString", &[])? {
+            Ok(Value::String(text)) => Some(text),
+            _ => None,
+        }
+    }
+
+    /// `$a <=> $b` of two objects of one class: PHP compares all their
+    /// properties, the non-public ones too.
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
+        let store = other.property_store()?;
+        (other.class() == self.class()).then(|| {
+            ops::compare(
+                &Value::Array(self.store.to_array()),
+                &Value::Array(store.to_array()),
+            )
+        })
+    }
 }
 
 /// `return $this->$property;`
@@ -437,5 +458,51 @@ pub fn entity_with_hook() -> ClassDef {
                     .to_php_string()
                     .map_or_else(String::new, |s| s.to_string_lossy().to_ascii_lowercase()),
             ))
+        })
+}
+
+/// `Fixtures/Reference.php`.
+pub fn reference() -> ClassDef {
+    ClassDef::of(&fixture("Reference"))
+        .body("setPrivateValue", |this, args| {
+            this.set("privateValue", first(args));
+            Ok(Value::Null)
+        })
+        .body("getPrivateValue", getter("privateValue"))
+}
+
+/// `Fixtures/CascadedChild.php`.
+pub fn cascaded_child() -> ClassDef {
+    ClassDef::of(&fixture("CascadedChild"))
+}
+
+/// `Fixtures/CascadingEntity.php`.
+pub fn cascading_entity() -> ClassDef {
+    ClassDef::of(&fixture("CascadingEntity"))
+}
+
+/// `Fixtures/NestedAttribute/EntityParent.php`.
+pub fn entity_parent() -> ClassDef {
+    ClassDef::of(&fixture("NestedAttribute\\EntityParent"))
+        .body("getData", returns("Data"))
+        .body("getChild", getter("child"))
+}
+
+/// `Fixtures/NestedAttribute/GroupSequenceProviderEntity.php`.
+pub fn group_sequence_provider_entity() -> ClassDef {
+    ClassDef::of(&fixture("NestedAttribute\\GroupSequenceProviderEntity"))
+        .body("__construct", |this, args| {
+            this.set("sequence", first(args));
+            Ok(Value::Null)
+        })
+        .body("getGroupSequence", getter("sequence"))
+}
+
+/// `Fixtures/EntityWithGroupedConstraintOnMethods.php`.
+pub fn entity_with_grouped_constraint_on_methods() -> ClassDef {
+    ClassDef::of(&fixture("EntityWithGroupedConstraintOnMethods"))
+        .body("isValidInFoo", |_, _| Ok(Value::Bool(false)))
+        .body("getBar", |_, _| {
+            Err(Thrown::new("Exception", "Should not be called", 0))
         })
 }

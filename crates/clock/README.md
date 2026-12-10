@@ -49,7 +49,7 @@ PHP 8.4.27 and writes `tests/data/php.json` (about 9,800 answers);
   the tests, `DatePoint` and the recorded cases use. It refuses other texts
   with `DateError::Unsupported`, and does not give a different answer.
   `tests/php.rs` counts the refused cases in each section: 4 zone names,
-  275 parse cases, 1,100 modify cases and 10 setter cases. All other
+  270 parse cases, 1,080 modify cases and 10 setter cases. All other
   recorded cases agree with PHP.
 - A setter (`setDate()`, `setTime()`, ...) that gives a local time in a
   DST gap is refused with `DateError::Unsupported`. PHP keeps the written

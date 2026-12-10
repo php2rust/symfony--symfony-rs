@@ -221,7 +221,11 @@ impl PartialEq for ConstraintViolation {
     fn eq(&self, other: &Self) -> bool {
         self.message == other.message
             && self.message_template == other.message_template
-            && self.parameters == other.parameters
+            // PHP's `==` on arrays: the same pairs, in any order
+            && php_value::compare::loose_equals(
+                &Value::Array(self.parameters.clone()),
+                &Value::Array(other.parameters.clone()),
+            )
             && self.root == other.root
             && self.property_path == other.property_path
             && self.invalid_value == other.invalid_value

@@ -523,6 +523,54 @@ fn testMisspelledScheme() {
 }
 
 #[test]
+fn testNoPrivateNetwork() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithResolve() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithResolve::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithResolveAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithResolveAndRedirect::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetwork304() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork304::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetwork302() {
+    let _guard = set_up();
+    own::testNoPrivateNetwork302::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkStream() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkStream::<Native>();
+}
+
+#[test]
+fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode() {
+    let _guard = set_up();
+    own::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode::<Native>();
+}
+
+#[test]
+fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode() {
+    let _guard = set_up();
+    own::testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCode::<Native>();
+}
+
+#[test]
 fn testNoRedirectWithInvalidLocation() {
     let _guard = set_up();
     own::testNoRedirectWithInvalidLocation::<Native>();

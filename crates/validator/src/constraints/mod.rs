@@ -4,26 +4,71 @@
 //!
 //! Upstream: none
 
+pub mod abstract_comparison;
+pub mod all;
+pub mod at_least_one_of;
 pub mod auto_mapping;
+pub mod bic;
 pub mod blank;
 pub mod callback;
+pub mod card_scheme;
 pub mod cascade;
+pub mod choice;
+pub mod cidr;
+pub mod collection;
+pub mod comparisons;
+pub mod composite;
+pub mod count;
+pub mod country;
+pub mod css_color;
+pub mod currency;
+pub mod date;
+pub mod divisible_by;
+pub mod email;
+pub mod existence;
 pub mod group_sequence;
+pub mod hostname;
+pub mod iban;
+pub mod intl_code;
+pub mod ip;
 pub mod is_false;
 pub mod is_null;
 pub mod is_true;
+pub mod isbn;
+pub mod isin;
+pub mod issn;
+pub mod json;
+pub mod language;
+pub mod length;
+pub mod locale;
+pub mod luhn;
+pub mod mac_address;
 pub mod not_blank;
 pub mod not_null;
+pub mod range;
+pub mod regex;
+pub mod sequentially;
+pub mod time;
+pub mod timezone;
 pub mod traverse;
+pub mod type_constraint;
+pub mod ulid;
+pub mod unique;
+pub mod url;
+pub mod uuid;
 pub mod valid;
+pub mod week;
 
 use std::sync::Arc;
 
 use php_value::Value;
+use symfony_property_access::exception::Class as AccessClass;
+use symfony_property_access::{PropertyAccess, PropertyAccessorInterface};
 
 use crate::constraint::Constraint;
 use crate::constraint_validator_factory::ConstraintValidatorRef;
-use crate::exception::Error;
+use crate::context::execution_context::ExecutionContext;
+use crate::exception::{Class, Error};
 
 /// The namespace of the built-in constraints.
 pub const NAMESPACE: &str = "Symfony\\Component\\Validator\\Constraints\\";
@@ -33,17 +78,155 @@ pub const NAMESPACE: &str = "Symfony\\Component\\Validator\\Constraints\\";
 pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
     let short = class.trim_start_matches('\\').strip_prefix(NAMESPACE)?;
     let validator: ConstraintValidatorRef = match short {
+        "AllValidator" => Arc::new(all::AllValidator),
+        "AtLeastOneOfValidator" => Arc::new(at_least_one_of::AtLeastOneOfValidator),
+        "BicValidator" => Arc::new(bic::BicValidator),
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
+        "CardSchemeValidator" => Arc::new(card_scheme::CardSchemeValidator),
+        "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
+        "CidrValidator" => Arc::new(cidr::CidrValidator),
+        "CollectionValidator" => Arc::new(collection::CollectionValidator),
+        "CountValidator" => Arc::new(count::CountValidator),
+        "CountryValidator" => Arc::new(country::CountryValidator),
+        "CssColorValidator" => Arc::new(css_color::CssColorValidator),
+        "CurrencyValidator" => Arc::new(currency::CurrencyValidator),
+        "DateValidator" => Arc::new(date::DateValidator),
+        "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
+        "EmailValidator" => Arc::new(email::EmailValidator::default()),
+        "EqualToValidator" => Arc::new(comparisons::EqualToValidator::default()),
+        "GreaterThanOrEqualValidator" => {
+            Arc::new(comparisons::GreaterThanOrEqualValidator::default())
+        }
+        "GreaterThanValidator" => Arc::new(comparisons::GreaterThanValidator::default()),
+        "HostnameValidator" => Arc::new(hostname::HostnameValidator),
+        "IbanValidator" => Arc::new(iban::IbanValidator),
+        "IdenticalToValidator" => Arc::new(comparisons::IdenticalToValidator::default()),
+        "IpValidator" => Arc::new(ip::IpValidator),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),
         "IsTrueValidator" => Arc::new(is_true::IsTrueValidator),
+        "IsbnValidator" => Arc::new(isbn::IsbnValidator),
+        "IsinValidator" => Arc::new(isin::IsinValidator),
+        "IssnValidator" => Arc::new(issn::IssnValidator),
+        "JsonValidator" => Arc::new(json::JsonValidator),
+        "LanguageValidator" => Arc::new(language::LanguageValidator),
+        "LengthValidator" => Arc::new(length::LengthValidator),
+        "LessThanOrEqualValidator" => Arc::new(comparisons::LessThanOrEqualValidator::default()),
+        "LessThanValidator" => Arc::new(comparisons::LessThanValidator::default()),
+        "LocaleValidator" => Arc::new(locale::LocaleValidator),
+        "LuhnValidator" => Arc::new(luhn::LuhnValidator),
+        "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
+        "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
+        "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
+        "RangeValidator" => Arc::new(range::RangeValidator::default()),
+        "RegexValidator" => Arc::new(regex::RegexValidator),
+        "SequentiallyValidator" => Arc::new(sequentially::SequentiallyValidator),
+        "TimeValidator" => Arc::new(time::TimeValidator),
+        "TimezoneValidator" => Arc::new(timezone::TimezoneValidator),
+        "TypeValidator" => Arc::new(type_constraint::TypeValidator),
+        "UlidValidator" => Arc::new(ulid::UlidValidator),
+        "UniqueValidator" => Arc::new(unique::UniqueValidator),
+        "UrlValidator" => Arc::new(url::UrlValidator),
+        "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
+        "WeekValidator" => Arc::new(week::WeekValidator),
         _ => return None,
     };
     Some(validator)
+}
+
+/// `foreach ($value as $key => $element)` for an array or a
+/// `\Traversable`; `None` for any other value.
+pub fn iterate(value: &Value) -> Result<Option<Vec<(Value, Value)>>, Error> {
+    match value {
+        Value::Array(array) => Ok(Some(
+            array
+                .iter()
+                .map(|(key, element)| (Value::from(key.clone()), element.clone()))
+                .collect(),
+        )),
+        Value::Object(object) if object.instance_of("Traversable") => match object.traverse() {
+            Some(result) => result.map(Some).map_err(Error::php),
+            None => Ok(Some(Vec::new())),
+        },
+        _ => Ok(None),
+    }
+}
+
+/// `$this->getPropertyAccessor()->getValue($object, $propertyPath)` on
+/// the validated object, as Range and the comparison constraints read
+/// their limit: `None` when there is no object, `null` for an
+/// uninitialized property, and a `ConstraintDefinitionException` naming
+/// `constraint` for a path that does not exist.
+pub(crate) fn property_path_value(
+    context: &ExecutionContext,
+    property_path: &str,
+    constraint: &str,
+) -> Result<Option<Value>, Error> {
+    let Some(object) = context.get_object() else {
+        return Ok(None);
+    };
+    let accessor = PropertyAccess::create_property_accessor();
+    match accessor.get_value(&Value::Object(object.clone()), property_path.into()) {
+        Ok(value) => Ok(Some(value)),
+        Err(error) => match error.class {
+            AccessClass::NoSuchProperty => Err(Error::new(
+                Class::ConstraintDefinition,
+                format!(
+                    "Invalid property path \"{property_path}\" provided to \"{constraint}\" constraint: {}",
+                    error.message
+                ),
+            )),
+            AccessClass::UninitializedProperty => Ok(Some(Value::Null)),
+            AccessClass::Php(thrown) => Err(Error::php(thrown)),
+            _ => Err(Error::new(Class::Runtime, error.message)),
+        },
+    }
+}
+
+/// A `string|array` option of names: one name or a list of names
+/// (`Type`'s `$type`, `CardScheme`'s `$schemes`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Names {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl Names {
+    /// `(array) $option`.
+    pub fn as_slice(&self) -> &[String] {
+        match self {
+            Self::One(name) => std::slice::from_ref(name),
+            Self::Many(names) => names,
+        }
+    }
+
+    /// The option as PHP has it.
+    pub fn to_value(&self) -> Value {
+        match self {
+            Self::One(name) => Value::from(name.as_str()),
+            Self::Many(names) => Value::Array(
+                (0_i64..)
+                    .zip(names.iter().map(|name| Value::from(name.as_str())))
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl From<&str> for Names {
+    fn from(name: &str) -> Self {
+        Self::One(name.to_owned())
+    }
+}
+
+impl<const N: usize> From<[&str; N]> for Names {
+    fn from(names: [&str; N]) -> Self {
+        Self::Many(names.iter().map(|&name| name.to_owned()).collect())
+    }
 }
 
 /// `if (!$constraint instanceof T) throw new UnexpectedTypeException(...)`.
@@ -131,7 +314,10 @@ pub(crate) use message_constraint;
 /// The `normalizer` option: a callable applied to a string value before it
 /// is checked.
 #[derive(Clone)]
-pub struct Normalizer(Arc<NormalizerFn>);
+pub struct Normalizer {
+    function: Arc<NormalizerFn>,
+    name: Option<&'static str>,
+}
 
 /// The function of a [`Normalizer`].
 pub type NormalizerFn = dyn Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync;
@@ -140,21 +326,33 @@ impl Normalizer {
     pub fn new(
         normalizer: impl Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync + 'static,
     ) -> Self {
-        Self(Arc::new(normalizer))
+        Self {
+            function: Arc::new(normalizer),
+            name: None,
+        }
     }
 
     /// The `'trim'` callable.
     pub fn trim() -> Self {
-        Self::new(|s| {
-            Ok(Value::String(php_value::PhpString::from(
-                php_value::string::trim(s.as_bytes()).to_vec(),
-            )))
-        })
+        Self {
+            name: Some("trim"),
+            ..Self::new(|s| {
+                Ok(Value::String(php_value::PhpString::from(
+                    php_value::string::trim(s.as_bytes()).to_vec(),
+                )))
+            })
+        }
+    }
+
+    /// The function name, for a callable given as a string such as
+    /// `'trim'`.
+    pub fn name(&self) -> Option<&'static str> {
+        self.name
     }
 
     /// `($normalizer)($value)`.
     pub fn call(&self, value: &php_value::PhpString) -> Result<Value, Error> {
-        (self.0)(value)
+        (self.function)(value)
     }
 }
 
@@ -167,6 +365,7 @@ impl std::fmt::Debug for Normalizer {
 /// Callables are equal when they are the same callable.
 impl PartialEq for Normalizer {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
+        Arc::ptr_eq(&self.function, &other.function)
+            || (self.name.is_some() && self.name == other.name)
     }
 }

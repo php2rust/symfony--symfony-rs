@@ -1,21 +1,28 @@
 //! Port of Symfony\Bundle\FrameworkBundle\CacheWarmer\RouterCacheWarmer.php,
-//! with the class metadata a container creates it from.
+//! with `CachePoolClearerCacheWarmer` and the class metadata a container
+//! creates them from.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/framework-bundle CacheWarmer/RouterCacheWarmer.php
 
+mod cache_pool_clearer_cache_warmer;
 mod router_cache_warmer;
 
+pub use cache_pool_clearer_cache_warmer::{
+    CACHE_POOL_CLEARER_CACHE_WARMER, CachePoolClearerCacheWarmer,
+};
 use php_value::Value;
 use php_value::array::Key;
 pub use router_cache_warmer::{ROUTER_CACHE_WARMER, RouterCacheWarmer};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_kernel::cache_warmer::CACHE_WARMER_INTERFACE;
 
 /// The constructors of `FrameworkBundle`'s run-time classes this port has,
-/// for a container's class registry: `new RouterCacheWarmer($container)`,
-/// by position or by name. The metadata the registry already has
+/// for a container's class registry: `new RouterCacheWarmer($container)`
+/// and `new CachePoolClearerCacheWarmer($poolClearer, $pools = [])`, by
+/// position or by name. The metadata the registry already has
 /// (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let class = registry
@@ -45,6 +52,43 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .cloned()
                 .unwrap_or_default();
             Ok(Value::new_object(RouterCacheWarmer::new(container)))
+        });
+    registry.add_class(class);
+
+    let class = registry
+        .class(CACHE_POOL_CLEARER_CACHE_WARMER)
+        .map_or_else(
+            || {
+                let mut class = ClassMetadata::class(CACHE_POOL_CLEARER_CACHE_WARMER)
+                    .with_interfaces(&[CACHE_WARMER_INTERFACE]);
+                class.is_final = true;
+                class
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let argument = |i: i64, name: &str| {
+                arguments
+                    .get(&Key::Int(i))
+                    .or_else(|| arguments.get(&Key::from(name)))
+                    .cloned()
+            };
+            let pools = match argument(1, "pools") {
+                Some(Value::Array(pools)) => pools
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            CachePoolClearerCacheWarmer::new(argument(0, "poolClearer").unwrap_or_default(), pools)
+                .map(Value::new_object)
+                .map_err(|e| {
+                    Error::new(
+                        ErrorKind::Other(e.class.clone()),
+                        e.message.to_string_lossy().into_owned(),
+                    )
+                })
         });
     registry.add_class(class);
 }

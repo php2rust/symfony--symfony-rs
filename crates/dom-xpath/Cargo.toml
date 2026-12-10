@@ -1,0 +1,24 @@
+[package]
+name = "php-dom-xpath"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "DOMXPath::evaluate() as PHP 8.4.27 runs it on libxml 2.9.14: XPath 1.0 over a DOM tree"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The HTML tree that DOMDocument::loadHTML() builds, which the XPath
+# engine reads through `Tree`.
+php2rust-dom-html = { workspace = true }
+
+[dev-dependencies]
+php2rust-test-support = { workspace = true }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

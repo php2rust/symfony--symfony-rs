@@ -1,5 +1,6 @@
 //! Port of symfony/cache: [`CacheItem`], the component's exceptions, the
-//! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], and the `ResettableInterface` and
+//! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], [`PhpArrayAdapter`], and the
+//! `ResettableInterface` and
 //! `PruneableInterface` markers.
 //!
 //! Keys are PHP strings (bytes), values php-value `Value`s, errors psr-cache
@@ -18,12 +19,14 @@ pub mod cache_item;
 pub mod dependency_injection;
 pub mod exception;
 pub mod null_adapter;
+pub mod php_array_adapter;
 
 pub use adapter::{AdapterInterface, TagAwareAdapterInterface};
 pub use array_adapter::ArrayAdapter;
 pub use cache_item::CacheItem;
 pub use exception::Exception;
 pub use null_adapter::NullAdapter;
+pub use php_array_adapter::PhpArrayAdapter;
 
 /// `ResettableInterface` (symfony/service-contracts' `ResetInterface`):
 /// a pool that can be reset to its initial state.

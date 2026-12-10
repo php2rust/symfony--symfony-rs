@@ -10,8 +10,19 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod async_decorator_trait_test;
+mod async_response_test;
 mod component_http_client_test_case;
+mod curl_client_state_test;
+mod curl_http_client_test;
+mod curl_response_test;
 mod dechunker_test;
+mod dns_resolving_http_client_test;
+mod event_source_http_client_test;
+mod filter_ip_test;
+mod generic_retry_strategy_test;
+mod har_file_response_factory_test;
+mod http_client_data_collector_test;
 mod http_client_pass_test;
 mod http_client_test_case;
 mod http_client_trait_test;
@@ -22,7 +33,14 @@ mod mock_http_client_test;
 mod mock_response_test;
 mod native_http_client_test;
 mod native_wrapper_test;
+mod no_private_network_http_client_test;
 mod php;
+mod retryable_http_client_test;
 mod scoping_http_client_test;
+mod server_sent_event_test;
+mod test_logger;
 mod test_redirect_server;
+mod traceable_http_client_test;
+mod transport_response_trait_test;
+mod uri_template_http_client_test;
 mod user_stream_test;

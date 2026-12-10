@@ -8,6 +8,10 @@
 //!
 //! Upstream: symfony/validator ConstraintValidator.php ConstraintValidatorInterface.php
 
+use std::ops;
+
+use php_date::DateTimeImmutable;
+use php_date::object::date_of;
 use php_value::numeric::float_to_string;
 use php_value::object::EnumCase;
 use php_value::{PhpString, Value};
@@ -35,11 +39,23 @@ pub struct Format(pub u8);
 impl Format {
     /// No flag.
     pub const NONE: Self = Self(0);
+    /// `PRETTY_DATE`: a `\DateTimeInterface` as `IntlDateFormatter`
+    /// writes it (see [`pretty_date`]).
+    pub const PRETTY_DATE: Self = Self(1);
     /// `OBJECT_TO_STRING`: a `\Stringable` object as its string.
     pub const OBJECT_TO_STRING: Self = Self(2);
 
     const fn has(self, flag: Self) -> bool {
         self.0 & flag.0 != 0
+    }
+}
+
+impl ops::BitOr for Format {
+    type Output = Self;
+
+    /// `self::OBJECT_TO_STRING | self::PRETTY_DATE`.
+    fn bitor(self, flag: Self) -> Self {
+        Self(self.0 | flag.0)
     }
 }
 
@@ -51,6 +67,11 @@ pub fn format_type_of(value: &Value) -> String {
 /// `formatValue($value, $format)`: the value as PHP would write it for a
 /// technical reader (`"text"`, `true`, `null`, `array`, `object`, ...).
 pub fn format_value(value: &Value, format: Format) -> PhpString {
+    if format.has(Format::PRETTY_DATE)
+        && let Some(date) = date_of(value)
+    {
+        return PhpString::from(pretty_date(&date));
+    }
     let text: Vec<u8> = match value {
         Value::Object(object) => {
             if let Some(case) = object.downcast_ref::<EnumCase>() {
@@ -80,6 +101,21 @@ pub fn format_value(value: &Value, format: Format) -> PhpString {
         Value::Int(i) => i.to_string().into_bytes(),
     };
     PhpString::from(text)
+}
+
+/// The `PRETTY_DATE` form of a date: `new \IntlDateFormatter('en',
+/// MEDIUM, SHORT, 'UTC')` on the date's wall time, as ICU 72 and later
+/// write it (`Mar 20, 2013, 12:00\u{202F}AM`). This port has no ICU date
+/// formatter, so the form is always the `en` one, whatever
+/// `\Locale::getDefault()` is.
+pub fn pretty_date(date: &DateTimeImmutable) -> String {
+    let year: i64 = date.format("Y").parse().unwrap_or_default();
+    format!(
+        "{} {year}, {}\u{202F}{}",
+        date.format("M j,"),
+        date.format("g:i"),
+        date.format("A")
+    )
 }
 
 /// `formatValues($values, $format)`: each value formatted, joined with

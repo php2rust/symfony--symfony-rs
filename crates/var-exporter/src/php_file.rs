@@ -1,6 +1,7 @@
 //! What `include 'importmap.php'` returns, for files that only return
 //! data: `<?php`, comments, and `return` of an array literal (`[...]` or
-//! `array(...)`) of strings, integers, floats, booleans and null, with
+//! `array(...)`) of strings, integers, floats (`NAN` and `INF` too),
+//! booleans and null, with
 //! an optional closing `?>`. That is what `importmap:require` writes
 //! (`VarExporter::export()`) and what people write by hand. PHP code
 //! beyond that (constants, variables, calls, string interpolation,
@@ -11,6 +12,9 @@
 //! double-quoted (`\n`, `\t`, `\r`, `\v`, `\e`, `\f`, `\\`, `\$`, `\"`,
 //! octal, `\x` and `\u{}` escapes) without `$` interpolation, and
 //! adjacent literals joined with `.`.
+//!
+//! [`Parser`] reads the same syntax piece by piece, for files with a
+//! fixed shape around such values (symfony/cache's `PhpArrayAdapter`).
 //!
 //! Upstream: none
 
@@ -35,10 +39,7 @@ pub struct Unsupported {
 
 /// Reads a PHP file that returns data.
 pub fn evaluate(source: &[u8]) -> Result<Returned, Unsupported> {
-    let mut parser = Parser {
-        src: source,
-        pos: 0,
-    };
+    let mut parser = Parser::new(source);
     parser.open_tag()?;
     parser.skip_trivia();
     if parser.at_end() || parser.closing_tag() {
@@ -62,13 +63,31 @@ pub fn evaluate(source: &[u8]) -> Result<Returned, Unsupported> {
     Ok(Returned::Value(value))
 }
 
-struct Parser<'a> {
+/// A reader of PHP data syntax over a file's bytes, at a position.
+#[derive(Debug, Clone)]
+pub struct Parser<'a> {
     src: &'a [u8],
     pos: usize,
 }
 
-impl Parser<'_> {
-    fn error(&self, message: &str) -> Unsupported {
+impl<'a> Parser<'a> {
+    /// A parser at the start of `src`.
+    pub const fn new(src: &'a [u8]) -> Self {
+        Self { src, pos: 0 }
+    }
+
+    /// The bytes after the position starts with `text`: moves past it.
+    pub fn eat_bytes(&mut self, text: &[u8]) -> bool {
+        if self.rest().starts_with(text) {
+            self.pos += text.len();
+            true
+        } else {
+            false
+        }
+    }
+
+    /// An error at the position.
+    pub fn error(&self, message: &str) -> Unsupported {
         let before = &self.src[..self.pos.min(self.src.len())];
         #[expect(
             clippy::naive_bytecount,
@@ -83,11 +102,11 @@ impl Parser<'_> {
         }
     }
 
-    fn at_end(&self) -> bool {
+    pub fn at_end(&self) -> bool {
         self.pos >= self.src.len()
     }
 
-    fn peek(&self) -> Option<u8> {
+    pub fn peek(&self) -> Option<u8> {
         self.src.get(self.pos).copied()
     }
 
@@ -95,7 +114,7 @@ impl Parser<'_> {
         self.src.get(self.pos..).unwrap_or_default()
     }
 
-    fn eat(&mut self, c: u8) -> bool {
+    pub fn eat(&mut self, c: u8) -> bool {
         if self.peek() == Some(c) {
             self.pos += 1;
             true
@@ -104,7 +123,7 @@ impl Parser<'_> {
         }
     }
 
-    fn open_tag(&mut self) -> Result<(), Unsupported> {
+    pub fn open_tag(&mut self) -> Result<(), Unsupported> {
         let rest = self.rest();
         if rest.len() >= 5
             && rest[..5].eq_ignore_ascii_case(b"<?php")
@@ -116,7 +135,7 @@ impl Parser<'_> {
         Err(self.error("the file must start with `<?php`"))
     }
 
-    fn closing_tag(&mut self) -> bool {
+    pub fn closing_tag(&mut self) -> bool {
         if self.rest().starts_with(b"?>") {
             self.pos += 2;
             // a single new line after it is part of the tag; what
@@ -127,7 +146,7 @@ impl Parser<'_> {
     }
 
     /// Whitespace and comments.
-    fn skip_trivia(&mut self) {
+    pub fn skip_trivia(&mut self) {
         loop {
             match self.peek() {
                 Some(c) if c.is_ascii_whitespace() => self.pos += 1,
@@ -156,7 +175,7 @@ impl Parser<'_> {
     }
 
     /// A case-insensitive keyword not followed by a name character.
-    fn keyword(&mut self, word: &[u8]) -> bool {
+    pub fn keyword(&mut self, word: &[u8]) -> bool {
         let rest = self.rest();
         if rest.len() >= word.len()
             && rest[..word.len()].eq_ignore_ascii_case(word)
@@ -168,7 +187,20 @@ impl Parser<'_> {
         false
     }
 
-    fn expression(&mut self) -> Result<Value, Unsupported> {
+    /// A case-sensitive constant name (`NAN`, `INF`, which `var_export()`
+    /// writes for those floats) not followed by a name character.
+    fn constant(&mut self, name: &[u8]) -> bool {
+        let rest = self.rest();
+        if rest.starts_with(name) && !rest.get(name.len()).is_some_and(|&c| is_name_char(c)) {
+            self.pos += name.len();
+            return true;
+        }
+        false
+    }
+
+    /// An expression: a literal, an array, or string literals joined with
+    /// `.`.
+    pub fn expression(&mut self) -> Result<Value, Unsupported> {
         let mut value = self.term()?;
         loop {
             self.skip_trivia();
@@ -206,7 +238,12 @@ impl Parser<'_> {
                 let negative = self.peek() == Some(b'-');
                 self.pos += 1;
                 self.skip_trivia();
-                match self.number()? {
+                let number = if self.constant(b"INF") {
+                    Value::Float(f64::INFINITY)
+                } else {
+                    self.number()?
+                };
+                match number {
                     Value::Int(i) if negative => Ok(i
                         .checked_neg()
                         .map_or(Value::Float(-9_223_372_036_854_775_808.0), Value::Int)),
@@ -222,6 +259,10 @@ impl Parser<'_> {
                     Ok(Value::Bool(false))
                 } else if self.keyword(b"null") {
                     Ok(Value::Null)
+                } else if self.constant(b"NAN") {
+                    Ok(Value::Float(f64::NAN))
+                } else if self.constant(b"INF") {
+                    Ok(Value::Float(f64::INFINITY))
                 } else if self.keyword(b"array") {
                     self.skip_trivia();
                     if !self.eat(b'(') {
@@ -273,10 +314,18 @@ impl Parser<'_> {
     fn number(&mut self) -> Result<Value, Unsupported> {
         let start = self.pos;
         let rest = self.rest();
-        let len = rest
-            .iter()
-            .take_while(|&&c| c.is_ascii_alphanumeric() || c == b'.' || c == b'_')
-            .count();
+        let mut len = 0;
+        while let Some(&c) = rest.get(len) {
+            let exponent_sign = matches!(c, b'+' | b'-')
+                && len > 0
+                && matches!(rest[len - 1], b'e' | b'E')
+                && !rest.starts_with(b"0x")
+                && !rest.starts_with(b"0X");
+            if !(c.is_ascii_alphanumeric() || c == b'.' || c == b'_' || exponent_sign) {
+                break;
+            }
+            len += 1;
+        }
         let text: String = String::from_utf8_lossy(&rest[..len]).replace('_', "");
         self.pos += len;
         let parsed = if let Some(hex) = text.strip_prefix("0x").or_else(|| text.strip_prefix("0X"))

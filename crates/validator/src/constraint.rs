@@ -18,6 +18,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use php_value::{PhpArray, PhpObject, Value};
 
+use crate::constraints::abstract_comparison::ComparisonRef;
 use crate::exception::{Class, Error};
 
 /// A shared constraint.
@@ -177,6 +178,12 @@ pub trait Constraint: PhpObject {
         false
     }
 
+    /// The `AbstractComparison` properties of a comparison constraint
+    /// (`$constraint instanceof AbstractComparison`), none for others.
+    fn abstract_comparison(&self) -> Option<ComparisonRef<'_>> {
+        None
+    }
+
     /// `==` with another constraint: same class and same properties.
     fn constraint_eq(&self, other: &dyn Constraint) -> bool;
 
@@ -248,10 +255,14 @@ pub fn constraints_eq(a: &[ConstraintRef], b: &[ConstraintRef]) -> bool {
 /// Implements [`PhpObject`] and [`Constraint::constraint_eq`] for a
 /// constraint struct with a `CLASS` constant, a `base` field and a
 /// `php_properties()` method; the [`Constraint`] items are given in the
-/// braces.
+/// braces. `extends [...]` names the parent classes between the
+/// constraint and `Constraint` (such as `Composite`).
 #[macro_export]
 macro_rules! constraint {
     ($type:ty { $($items:tt)* }) => {
+        $crate::constraint!($type, extends [] { $($items)* });
+    };
+    ($type:ty, extends [$($parent:expr),* $(,)?] { $($items:tt)* }) => {
         impl ::php_value::PhpObject for $type {
             fn class(&self) -> &str {
                 Self::CLASS
@@ -262,7 +273,11 @@ macro_rules! constraint {
             }
 
             fn instance_of(&self, class: &str) -> bool {
+                let class = class.trim_start_matches('\\');
                 $crate::constraint::is_constraint_class(class)
+                    || [$($parent),*]
+                        .iter()
+                        .any(|parent: &&str| parent.eq_ignore_ascii_case(class))
             }
         }
 

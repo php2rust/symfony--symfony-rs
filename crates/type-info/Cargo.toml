@@ -17,6 +17,13 @@ path = "tests/main.rs"
 # Values for accepts() and fromValue(), and the class model
 # (php_value::reflection) the class table keeps.
 php-value = { workspace = true }
+# The type and PHPDoc parsers of StringTypeResolver,
+# PhpDocAwareReflectionTypeResolver and TypeContextFactory.
+phpstan-phpdoc-parser = { workspace = true }
+
+[dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

@@ -133,6 +133,10 @@ fn base_of(options: &PhpArray, parsed: Option<&UrlParts>) -> Option<UrlParts> {
 }
 
 impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
+    fn reset(&self) {
+        self.client.reset();
+    }
+
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         let mut caught = false;
         let parsed_url = http_client_trait::parse_url(url, &query_of(&options), None)?;

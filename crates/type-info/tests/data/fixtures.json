@@ -1,0 +1,1304 @@
+[
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
+        "kind": "class",
+        "file": "AbstractDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyInDifferentNs",
+        "kind": "class",
+        "file": "AnotherNamespace/DummyInDifferentNs.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "AbstractDummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyWithTemplateAndParentInDifferentNs",
+        "kind": "class",
+        "file": "AnotherNamespace/DummyWithTemplateAndParentInDifferentNs.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
+        "uses": [
+            [
+                "ParentDummyWithTemplate",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+        "kind": "class",
+        "file": "Dummy.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getId",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "return": "int",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setId",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "id",
+                        "type": "int"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+        "kind": "enum",
+        "file": "DummyBackedEnum.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum",
+            "BackedEnum"
+        ],
+        "traits": [],
+        "backing": "string",
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "from",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int"
+                    }
+                ]
+            },
+            {
+                "name": "tryFrom",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "return": "?static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "type": "string",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "type": "string",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnumInterface",
+        "kind": "interface",
+        "file": "DummyBackedEnumInterface.php",
+        "parent": null,
+        "interfaces": [
+            "BackedEnum",
+            "UnitEnum"
+        ],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "from",
+                "class": "BackedEnum",
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int"
+                    }
+                ]
+            },
+            {
+                "name": "tryFrom",
+                "class": "BackedEnum",
+                "return": "?static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int"
+                    }
+                ]
+            },
+            {
+                "name": "cases",
+                "class": "UnitEnum",
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyCollection",
+        "kind": "class",
+        "file": "DummyCollection.php",
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable"
+        ],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template TKey of array-key\n * @template TValue\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getIterator",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyCollection",
+                "return": "Traversable",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+        "kind": "enum",
+        "file": "DummyEnum.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "type": "string",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyExtendingStdClass",
+        "kind": "class",
+        "file": "DummyExtendingStdClass.php",
+        "parent": "stdClass",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithConstants",
+        "kind": "class",
+        "file": "DummyWithConstants.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": [
+            [
+                "DUMMY_STRING_A",
+                [
+                    "string",
+                    "YQ=="
+                ]
+            ],
+            [
+                "DUMMY_INT_A",
+                [
+                    "int",
+                    1
+                ]
+            ],
+            [
+                "DUMMY_FLOAT_A",
+                [
+                    "float",
+                    "3ff3ae147ae147ae"
+                ]
+            ],
+            [
+                "DUMMY_TRUE_A",
+                [
+                    "bool",
+                    true
+                ]
+            ],
+            [
+                "DUMMY_FALSE_A",
+                [
+                    "bool",
+                    false
+                ]
+            ],
+            [
+                "DUMMY_NULL_A",
+                [
+                    "null"
+                ]
+            ],
+            [
+                "DUMMY_ARRAY_A",
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "DUMMY_ENUM_A",
+                [
+                    "enum",
+                    "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                    "ONE",
+                    null
+                ]
+            ],
+            [
+                "DUMMY_MIX_1",
+                [
+                    "string",
+                    "YQ=="
+                ]
+            ],
+            [
+                "DUMMY_MIX_2",
+                [
+                    "int",
+                    1
+                ]
+            ],
+            [
+                "DUMMY_MIX_3",
+                [
+                    "float",
+                    "3ff3ae147ae147ae"
+                ]
+            ],
+            [
+                "DUMMY_MIX_4",
+                [
+                    "bool",
+                    true
+                ]
+            ],
+            [
+                "DUMMY_MIX_5",
+                [
+                    "bool",
+                    false
+                ]
+            ],
+            [
+                "DUMMY_MIX_6",
+                [
+                    "null"
+                ]
+            ],
+            [
+                "DUMMY_MIX_7",
+                [
+                    "array",
+                    []
+                ]
+            ],
+            [
+                "DUMMY_MIX_8",
+                [
+                    "enum",
+                    "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                    "ONE",
+                    null
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithConstantsInterface",
+        "kind": "interface",
+        "file": "DummyWithConstantsInterface.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": [
+            [
+                "DUMMY_STRING_A",
+                [
+                    "string",
+                    "YQ=="
+                ]
+            ],
+            [
+                "DUMMY_INT_A",
+                [
+                    "int",
+                    1
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithImportedOnlyTypeAliases",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "externalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithImportedOnlyTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var CustomInt\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithInvalidTypeAlias",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type Invalid = SomethingInvalid\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithInvalidTypeAliasImport",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type Invalid from DummyWithTypeAliases\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithMutuallyImportedTypeAliasesA",
+        "kind": "class",
+        "file": "DummyWithMutuallyImportedTypeAliasesA.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type Foo = int\n *\n * @phpstan-import-type Bar from DummyWithMutuallyImportedTypeAliasesB\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithMutuallyImportedTypeAliasesB",
+        "kind": "class",
+        "file": "DummyWithMutuallyImportedTypeAliasesB.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type Bar = string\n *\n * @phpstan-import-type Foo from DummyWithMutuallyImportedTypeAliasesA\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+        "kind": "class",
+        "file": "DummyWithPhpDoc.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type CustomInt = int\n * @phpstan-type QuotedKeysArray = array{'it\\'s': int, 'quoted key': int}\n * @psalm-type PsalmCustomInt = int\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "return": null,
+                "doc": "/**\n     * @param bool $promoted\n     * @param bool $promotedVarAndParam\n     */",
+                "parameters": [
+                    {
+                        "name": "promoted",
+                        "type": "mixed"
+                    },
+                    {
+                        "name": "promotedVar",
+                        "type": "mixed"
+                    },
+                    {
+                        "name": "promotedVarAndParam",
+                        "type": "mixed"
+                    }
+                ]
+            },
+            {
+                "name": "getNextDummy",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "return": "mixed",
+                "doc": "/**\n     * @param Dummy $dummy\n     *\n     * @return Dummy\n     */",
+                "parameters": [
+                    {
+                        "name": "dummy",
+                        "type": "mixed"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "arrayOfDummies",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var array<Dummy>\n     */"
+            },
+            {
+                "name": "aliasedInt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var CustomInt\n     */"
+            },
+            {
+                "name": "arrayShapeWithQuotedKeys",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var array{'it\\'s': int, 'quoted key': int}\n     */"
+            },
+            {
+                "name": "aliasedArrayShapeWithQuotedKeys",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var QuotedKeysArray\n     */"
+            },
+            {
+                "name": "literal",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var 'literal'\n     */"
+            },
+            {
+                "name": "promoted",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": true,
+                "doc": null
+            },
+            {
+                "name": "promotedVar",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": true,
+                "doc": "/**\n         * @var string\n         */"
+            },
+            {
+                "name": "promotedVarAndParam",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpDoc",
+                "type": "mixed",
+                "promoted": true,
+                "doc": "/**\n         * @var string\n         */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanTemplates",
+        "kind": "class",
+        "file": "DummyWithPhpstanTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-template T of int|string\n * @phpstan-template U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanTemplates",
+                "return": "int|float",
+                "doc": "/**\n     * @phpstan-template T of int|float\n     * @phpstan-template V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPhpstanTemplates",
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmTemplates",
+        "kind": "class",
+        "file": "DummyWithPsalmTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @psalm-template T of int|string\n * @psalm-template U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmTemplates",
+                "return": "int|float",
+                "doc": "/**\n     * @psalm-template T of int|float\n     * @psalm-template V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithPsalmTemplates",
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithRecursiveTypeAliases",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type Foo = array{0: Bar}\n * @phpstan-type Bar = array{0: Foo}\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplateAndParent",
+        "kind": "class",
+        "file": "DummyWithTemplateAndParent.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
+        "uses": [
+            [
+                "DummyInDifferentNs",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyInDifferentNs"
+            ]
+        ],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplateTypeAlias",
+        "kind": "class",
+        "file": "DummyWithTemplateTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n *\n * @phpstan-type AliasWithTemplate = T\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplateTypeAlias",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var AliasWithTemplate\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplates",
+        "kind": "class",
+        "file": "DummyWithTemplates.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T of int|string\n * @template U\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getPrice",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplates",
+                "return": "int|float",
+                "doc": "/**\n     * @template T of int|float\n     * @template V\n     *\n     * @return T\n     */",
+                "parameters": [
+                    {
+                        "name": "inCents",
+                        "type": "bool"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "price",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTemplates",
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliasImportedFromInvalidClassName",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type Invalid from int\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+        "kind": "class",
+        "file": "DummyWithTypeAliases.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type CustomArray = array{0: CustomInt, 1: CustomString, 2: bool}\n * @phpstan-type CustomString = string\n *\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n * @phpstan-import-type CustomInt from DummyWithPhpDoc as AliasedCustomInt\n *\n * @psalm-type PsalmCustomArray = array{0: PsalmCustomInt, 1: PsalmCustomString, 2: bool}\n * @psalm-type PsalmCustomString = string\n *\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc as PsalmAliasedCustomInt\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "localAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var CustomString\n     */"
+            },
+            {
+                "name": "externalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var CustomInt\n     */"
+            },
+            {
+                "name": "aliasedExternalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var AliasedCustomInt\n     */"
+            },
+            {
+                "name": "psalmLocalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var PsalmCustomString\n     */"
+            },
+            {
+                "name": "psalmExternalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var PsalmCustomInt\n     */"
+            },
+            {
+                "name": "psalmOtherAliasedExternalAlias",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithTypeAliases",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var PsalmAliasedCustomInt\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+        "kind": "class",
+        "file": "DummyWithUses.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Type",
+                "Symfony\\Component\\TypeInfo\\Type"
+            ],
+            [
+                "TI",
+                "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+            ],
+            [
+                "DateTimeInterface",
+                "DateTimeInterface"
+            ],
+            [
+                "DateTime",
+                "DateTimeImmutable"
+            ]
+        ],
+        "methods": [
+            {
+                "name": "setCreatedAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "createdAt",
+                        "type": "DateTimeImmutable"
+                    }
+                ]
+            },
+            {
+                "name": "getType",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "createdAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
+                "type": "DateTimeInterface",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+        "kind": "class",
+        "file": "DummyWithUsesWindowsLineEndings.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Type",
+                "Symfony\\Component\\TypeInfo\\Type"
+            ],
+            [
+                "DateTimeInterface",
+                "DateTimeInterface"
+            ],
+            [
+                "DateTime",
+                "DateTimeImmutable"
+            ]
+        ],
+        "methods": [
+            {
+                "name": "setCreatedAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "createdAt",
+                        "type": "DateTimeImmutable"
+                    }
+                ]
+            },
+            {
+                "name": "getType",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "createdAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesWindowsLineEndings",
+                "type": "DateTimeInterface",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
+        "kind": "class",
+        "file": "ParentDummyWithTemplate.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T of object\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+        "kind": "class",
+        "file": "ReflectionExtractableDummy.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getBuiltin",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "int",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "self",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "static",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getNullableStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "?static",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getNothing",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": null,
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setBuiltin",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "builtin",
+                        "type": "int"
+                    }
+                ]
+            },
+            {
+                "name": "setSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "self",
+                        "type": "self"
+                    }
+                ]
+            },
+            {
+                "name": "setNothing",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "nothing",
+                        "type": null
+                    }
+                ]
+            },
+            {
+                "name": "setOptional",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "optional",
+                        "type": "?int"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "builtin",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "int",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableBuiltin",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?int",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "array",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "array",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableArray",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?array",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "iterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "iterable",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableIterable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?iterable",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "class",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableClass",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "self",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?self",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "parent",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "parent",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableParent",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?parent",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "enum",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableEnum",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "backedEnum",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nullableBackedEnum",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "backedEnumInterface",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnumInterface",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "union",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "string|int",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "intersection",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": "Traversable&Stringable",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "nothing",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "type": null,
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+        "kind": "class",
+        "file": "ReflectionExtractableDummyUsingTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait"
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "return": "self",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "self",
+                        "type": "self"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummyUsingTrait",
+                "type": "self",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+        "kind": "trait",
+        "file": "ReflectionExtractableTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "return": "self",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setSelf",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "self",
+                        "type": "self"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait",
+                "type": "self",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    }
+]

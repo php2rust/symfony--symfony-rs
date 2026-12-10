@@ -1019,7 +1019,7 @@ Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testEncryptAndDecrypt	pending
 Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testGenerateKeys	pending	
 Tests/Secrets/DotenvVaultTest.php	DotenvVaultTest::testSealOverwritesValueContainingBackReference	pending	
 Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testDerivedSecretEnvVar	pending	
-Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testEmptySecretEnvVar	pending	
+Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testEmptySecretEnvVar	ported	crates/framework-bundle/tests/sodium_vault_test.rs::testEmptySecretEnvVar
 Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testEncryptAndDecrypt	pending	
 Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testGenerateKeys	pending	
 Tests/Secrets/SodiumVaultTest.php	SodiumVaultTest::testGenerateKeysLeavesNoPublicKeyWhenThePrivateKeyCannotBeWritten	pending	

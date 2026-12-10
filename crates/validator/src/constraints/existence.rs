@@ -1,0 +1,87 @@
+//! Port of Symfony\Component\Validator\Constraints\Existence.php,
+//! Required.php and Optional.php: the constraints of a `Collection` field,
+//! and whether the field must exist.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/validator Constraints/Existence.php Constraints/Required.php Constraints/Optional.php
+
+use php_value::PhpArray;
+
+use crate::ConstraintRef;
+use crate::constraint::{ConstraintBase, constraints_eq};
+use crate::constraints::composite::{self, Nested};
+use crate::constraints::{ClassName, Common};
+use crate::exception::Error;
+
+/// `Existence`'s class name.
+pub const CLASS: &str = "Symfony\\Component\\Validator\\Constraints\\Existence";
+
+macro_rules! existence {
+    ($(#[$doc:meta])* $name:ident, $class:literal) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone)]
+        pub struct $name {
+            pub base: ConstraintBase,
+            pub constraints: Vec<ConstraintRef>,
+        }
+
+        impl PartialEq for $name {
+            fn eq(&self, other: &Self) -> bool {
+                self.base == other.base && constraints_eq(&self.constraints, &other.constraints)
+            }
+        }
+
+        impl $name {
+            pub const CLASS: &'static str = $class;
+
+            /// `new X(constraints: ..., groups: ..., payload: ...)`.
+            pub fn new(constraints: Vec<Nested>, common: Common) -> Result<Self, Error> {
+                let base = ConstraintBase::new(common.groups, common.payload);
+                let mut options = composite::init(&base, Self::CLASS, vec![constraints])?;
+                Ok(Self {
+                    base,
+                    constraints: options.pop().unwrap_or_default(),
+                })
+            }
+
+            /// `(array) $constraint`.
+            pub fn php_properties(&self) -> PhpArray {
+                let mut properties = PhpArray::new();
+                self.base.properties(&mut properties);
+                properties.insert("constraints", composite::to_value(&self.constraints));
+                properties
+            }
+        }
+
+        impl ClassName for $name {
+            const NAME: &'static str = Self::CLASS;
+        }
+
+        crate::constraint!($name, extends [CLASS, composite::CLASS] {
+            fn add_implicit_group_name(&self, group: &str) {
+                composite::add_implicit_group_name(&self.base, &self.constraints, group);
+            }
+
+            fn nested_constraints(&self) -> Vec<ConstraintRef> {
+                self.constraints.clone()
+            }
+
+            fn is_composite(&self) -> bool {
+                true
+            }
+        });
+    };
+}
+
+existence!(
+    /// `Required`: the field must exist.
+    Required,
+    "Symfony\\Component\\Validator\\Constraints\\Required"
+);
+
+existence!(
+    /// `Optional`: the field may be missing.
+    Optional,
+    "Symfony\\Component\\Validator\\Constraints\\Optional"
+);

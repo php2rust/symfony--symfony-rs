@@ -199,6 +199,30 @@ impl MockResponse {
         Ok(Self::new(body, info))
     }
 
+    /// `__destruct()`, then what freeing the response does in PHP: an
+    /// idle-timeout `ErrorChunk` still in its body that nobody read throws
+    /// from its own destructor.
+    ///
+    /// # Errors
+    ///
+    /// What `doDestruct()` throws, or the unread idle timeout.
+    pub fn destruct(self: &Arc<Self>) -> Result<()> {
+        transport::do_destruct(self)?;
+
+        let body = std::mem::replace(&mut self.fields().body, Body::Queue(VecDeque::new()));
+        if let Body::Queue(queue) = body {
+            for queued in queue {
+                if let Queued::Timeout(chunk) = queued
+                    && !chunk.did_throw(None)
+                {
+                    chunk.did_throw(Some(true));
+                    return Err(chunk.exception());
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn fields(&self) -> MutexGuard<'_, Fields> {
         self.fields.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -669,6 +693,10 @@ impl ResponseInterface for MockResponse {
 
     fn get_info(&self, info_type: Option<&str>) -> Value {
         transport::get_info(&self.lock(), info_type)
+    }
+
+    fn destruct(self: Arc<Self>) -> Result<()> {
+        Self::destruct(&self)
     }
 
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
