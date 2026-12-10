@@ -10,13 +10,12 @@
 //!
 //! Upstream: symfony/validator Mapping/Loader/AbstractLoader.php
 
-use php_value::{Thrown, Value};
+use php_value::Value;
 use symfony_type_info::class_table;
 
 use crate::ConstraintRef;
 use crate::constraints::arguments::{self, Arguments};
 use crate::exception::{Class, Error};
-use crate::validator::ConstraintObject;
 
 /// `AbstractLoader::DEFAULT_NAMESPACE`.
 pub const DEFAULT_NAMESPACE: &str = "\\Symfony\\Component\\Validator\\Constraints\\";
@@ -79,13 +78,14 @@ impl AbstractLoader {
 /// # Errors
 ///
 /// PHP's `TypeError` for a value that is not a constraint.
+#[cfg(any(feature = "yaml", feature = "xml"))]
 pub(crate) fn constraint_argument(value: &Value, method: &str) -> Result<ConstraintRef, Error> {
     if let Value::Object(object) = value
-        && let Some(constraint) = object.downcast_ref::<ConstraintObject>()
+        && let Some(constraint) = object.downcast_ref::<crate::validator::ConstraintObject>()
     {
         return Ok(constraint.0.clone());
     }
-    Err(Error::php(Thrown::new(
+    Err(Error::php(php_value::Thrown::new(
         "TypeError",
         format!(
             "Symfony\\Component\\Validator\\Mapping\\ClassMetadata::{method}(): Argument #{} ($constraint) must be of type Symfony\\Component\\Validator\\Constraint, {} given",

@@ -20,10 +20,13 @@ pub mod object_initializer_interface;
 pub mod php;
 pub mod test;
 pub mod util;
+pub mod validation;
 pub mod validator;
+pub mod validator_builder;
 pub mod violation;
 
 pub use constraint::{Constraint, ConstraintBase, ConstraintRef, DEFAULT_GROUP};
 pub use constraint_violation::{ConstraintViolation, Message};
 pub use constraint_violation_list::{ConstraintViolationList, ViolationRef};
 pub use exception::{Class, Error};
+pub use validator_builder::ValidatorBuilder;

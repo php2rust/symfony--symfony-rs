@@ -15,5 +15,7 @@ mod fixtures;
 mod mapping;
 mod php;
 mod util;
+mod validation_test;
 mod validator;
+mod validator_builder_test;
 mod violation;
