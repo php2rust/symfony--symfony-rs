@@ -5,8 +5,12 @@
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
-mod callback_transformer_test;
+// The macros of `common` are used by the modules after it.
+#[macro_use]
 mod common;
+
+mod callback_transformer_test;
+mod choice_list;
 mod extension;
 mod fixtures;
 mod util;
