@@ -16,8 +16,10 @@
 #![forbid(unsafe_code)]
 
 pub mod cache_warmer;
+pub mod console;
 pub mod data_collector;
 pub mod dependency_injection;
+pub mod event_listener;
 pub mod framework_bundle;
 pub mod kernel;
 pub mod resources;

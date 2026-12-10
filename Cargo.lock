@@ -1831,6 +1831,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "psr-container",
  "serde_json",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
@@ -2664,6 +2665,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-symfony-console",
  "php2rust-value",
+ "psr-container",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
@@ -2788,6 +2790,7 @@ name = "symfony-framework-bundle"
 version = "0.1.0"
 dependencies = [
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",

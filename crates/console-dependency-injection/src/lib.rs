@@ -18,6 +18,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod command_loader;
 pub mod console_bundle;
 pub mod console_config;
 pub mod dependency_injection;
@@ -61,6 +62,19 @@ const AS_COMMAND_TARGETS: i64 = 1 | 4;
 /// `#[AsCommand]` (whose constructor gives the attribute object).
 pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::class(COMMAND));
+    if registry
+        .class(command_loader::COMMAND_LOADER_INTERFACE)
+        .is_none()
+    {
+        registry.add_class(ClassMetadata::interface(
+            command_loader::COMMAND_LOADER_INTERFACE,
+        ));
+    }
+    registry.add_class(
+        ClassMetadata::class(command_loader::CONTAINER_COMMAND_LOADER)
+            .with_interfaces(&[command_loader::COMMAND_LOADER_INTERFACE])
+            .with_constructor(command_loader::construct),
+    );
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
     }

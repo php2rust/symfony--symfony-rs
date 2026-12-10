@@ -1,15 +1,18 @@
 //! The `DependencyInjection` namespace: the compiler passes that register
 //! tagged listeners and subscribers on an event dispatcher's definition,
-//! and the PHP array functions they use; and [`register_classes`], what
+//! and the PHP array functions they use; [`EventDispatcherObject`], a
+//! dispatcher as a PHP value; and [`register_classes`], what
 //! PHP's autoloader knows of this package's classes, for a container's
 //! class registry.
 //!
 //! Upstream: none
 
 mod add_event_aliases_pass;
+mod event_dispatcher_object;
 mod register_listeners_pass;
 
 pub use add_event_aliases_pass::AddEventAliasesPass;
+pub use event_dispatcher_object::{EventDispatcherObject, dispatcher_of};
 use php_value::array::Key;
 use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};

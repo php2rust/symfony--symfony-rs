@@ -19,7 +19,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Commands: name, aliases and hidden flag from the name or `#[AsCommand]` (as a value), description, help and `getProcessedHelp()`, usages, synopsis, definition and its merge with the application's, `run()` (bind, `initialize()`, `interact()` when interactive, validate, code or `execute()`), `complete()`, helpers, code from a closure or an object's method with the method- and class-level attribute rules | `Command/Command.php`, `Command/InvokableCommand.php` (plain callables), `Attribute/AsCommand.php` | CommandTest (40 of 43, 3 `n/a`) |
 | Helper sets and the formatter helper (`formatSection()`, `formatBlock()`, `truncate()`) | `Helper/HelperSet.php`, `Helper/HelperInterface.php`, `Helper/FormatterHelper.php` | HelperSetTest (5 of 5), FormatterHelperTest (9 of 9) |
 | StringInput's tokens; NullOutput | `Input/StringInput.php`, `Output/NullOutput.php` | StringInputTest (3 of 3), NullOutputTest (10 of 11, 1 `n/a`); 3,015 `stripcslashes()` calls and 4,000 tokenized strings recorded from PHP |
-| Application's registry: `addCommand()`, `register()`, `get()`, `has()`, `all()`, `find()` with abbreviations, case fallback, ambiguity and alternatives, `getNamespaces()`, `findNamespace()`, a command loader, the default definition and helper set, the name and version, `setDefaultCommand()`, `complete()` | `Application.php`, `CommandLoader/CommandLoaderInterface.php`, `CommandLoader/FactoryCommandLoader.php` | ApplicationTest (100 of 147, 2 `n/a`), FactoryCommandLoaderTest (4 of 4); 2,790 `find()` / `findNamespace()` calls and 8,000 `levenshtein()`, `strnatcasecmp()` and `<=>` calls recorded from PHP |
+| Application's registry: `addCommand()`, `register()`, `get()`, `has()`, `all()`, `find()` with abbreviations, case fallback, ambiguity and alternatives, `getNamespaces()`, `findNamespace()`, a command loader, the default definition and helper set, the name and version, `setDefaultCommand()`, `complete()`; ContainerCommandLoader over a PSR-11 container | `Application.php`, `CommandLoader/CommandLoaderInterface.php`, `CommandLoader/FactoryCommandLoader.php`, `CommandLoader/ContainerCommandLoader.php` | ApplicationTest (100 of 147, 2 `n/a`), FactoryCommandLoaderTest (4 of 4), ContainerCommandLoaderTest (4 of 4, in symfony-console-dependency-injection: it uses a real `ServiceLocator`); 2,790 `find()` / `findNamespace()` calls and 8,000 `levenshtein()`, `strnatcasecmp()` and `<=>` calls recorded from PHP |
 | Running: `run()` (catching exceptions and errors, exit codes, `SHELL_VERBOSITY` set and restored, auto exit), `doRun()` (`--version`, `--help`, the default command, running a single alternative after a question), `doRunCommand()` with the `console.command`, `console.error` and `console.terminate` events, `configureIO()`, `renderThrowable()` (wrapping by width, previous exceptions, the synopsis); ConsoleOutput and its error output; ApplicationTester (`capture_stderr_separately` too) | `Application.php`, `Event/ConsoleEvent.php`, `Event/ConsoleCommandEvent.php`, `Event/ConsoleErrorEvent.php`, `Event/ConsoleTerminateEvent.php`, `Output/ConsoleOutput.php`, `Output/ConsoleOutputInterface.php`, `Tester/ApplicationTester.php` | The ApplicationTest tests above, ApplicationTesterTest (8 of 8), ConsoleOutputTest (5 of 5) |
 | Wrapping text to a width without cutting style tags or (by default) URLs | `Helper/OutputWrapper.php` | OutputWrapperTest (1 of 4, 3 `n/a`); 2,500 `wrap()` calls recorded from PHP |
 | Tables: headers (one or several rows), rows, separators, TableCell colspan and rowspan, multi-line cells, cell styles and alignment, the seven styles and custom ones, column styles, minimum and maximum widths, header and footer titles, horizontal and vertical orientation | `Helper/Table.php`, `Helper/TableStyle.php`, `Helper/TableCell.php`, `Helper/TableCellStyle.php`, `Helper/TableSeparator.php`, `Helper/TableRows.php` | TableTest (32 of 36), TableStyleTest (1 of 1), TableCellStyleTest (1 of 1); 1,500 generated tables recorded from PHP |
@@ -64,14 +64,21 @@ refer to the symfony-rs plan, where this crate came from.
   EventObject`): an event owns the input while it is dispatched and
   records what listeners write to its output; the application writes
   that to the real output after the dispatch (`event::event_output`).
-- A subclass's `doRun()` is a closure given to `run_using()`.
+- A subclass's `doRun()` is a closure given to `run_using()`. A subclass
+  that overrides more (FrameworkBundle's `Application`) is an
+  `ApplicationSubclass` set on the application: `doRun()`,
+  `doRunCommand()`, `find()`, `get()`, `all()`, `addCommand()` and
+  `getLongVersion()` go through it, also when the application calls them
+  on itself; `parent_*()` are `Application`'s own.
+- A command is a PHP object (`SharedCommand::to_value()`), so a
+  container can hold it.
 - Like symfony-demo-rs's console, this behaves as Symfony does on Linux on
   every system (`stty -a` for the terminal size).
 
 ## Differences
 
 - Not ported yet (M7): signals and alarms, the container and the
-  argument resolver in Application, `LazyCommand`, `ContainerCommandLoader`,
+  argument resolver in Application, `LazyCommand`,
   `SingleCommandApplication`, invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
   `#[Interact]`), an invokable subclass of Command,

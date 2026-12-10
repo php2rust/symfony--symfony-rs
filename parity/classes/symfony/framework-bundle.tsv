@@ -35,7 +35,7 @@ Command/TranslationDebugCommand.php	TranslationDebugCommand	304	pending
 Command/TranslationExtractCommand.php	TranslationExtractCommand	383	pending	
 Command/XliffLintCommand.php	XliffLintCommand	30	pending	
 Command/YamlLintCommand.php	YamlLintCommand	30	pending	
-Console/Application.php	Application	148	pending	
+Console/Application.php	Application	148	ported	crates/framework-bundle/src/console/application.rs
 Console/Descriptor/Descriptor.php	Descriptor	350	pending	
 Console/Descriptor/JsonDescriptor.php	JsonDescriptor	375	pending	
 Console/Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	363	pending	
@@ -69,7 +69,7 @@ DependencyInjection/FrameworkExtension.php	FrameworkExtension	2986	ported	crates
 DependencyInjection/VirtualRequestStackPass.php	VirtualRequestStackPass	19	ported	crates/framework-bundle/src/dependency_injection/virtual_request_stack_pass.rs
 ErrorHandler/ErrorRenderer/RuntimeModeErrorRendererSelector.php	RuntimeModeErrorRendererSelector	9	pending	
 EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	122	pending	
-EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	pending	
+EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	ported	crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs
 FrameworkBundle.php	FrameworkBundle	211	ported	crates/framework-bundle/src/framework_bundle.rs
 HttpCache/HttpCache.php	HttpCache	53	pending	
 Kernel/MicroKernelTrait.php	MicroKernelTrait	110	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs

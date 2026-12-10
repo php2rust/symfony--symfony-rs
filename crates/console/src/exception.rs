@@ -198,6 +198,20 @@ impl ConsoleError {
         }
     }
 
+    /// [`Self::from_throwable`] for a shared error (a PSR-11 container's).
+    pub fn from_shared_throwable(
+        error: &std::sync::Arc<dyn std::error::Error + Send + Sync>,
+    ) -> Self {
+        let error: &(dyn std::error::Error + 'static) = &**error;
+        if let Some(error) = error.downcast_ref::<Self>() {
+            return error.clone();
+        }
+        match error.downcast_ref::<Thrown>() {
+            Some(thrown) => Self::Thrown(thrown.clone()),
+            None => Self::Thrown(Thrown::new("Exception", error.to_string(), 0)),
+        }
+    }
+
     /// An exception from another component: a `ConsoleError` or a
     /// `Thrown` comes back as it is; any other error is an `\Exception`
     /// with its message.
