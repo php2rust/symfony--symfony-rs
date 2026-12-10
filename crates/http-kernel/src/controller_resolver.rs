@@ -853,7 +853,8 @@ impl ClassRegistry {
     /// closure), as `ControllerEvent::setController()` takes it; `None`
     /// when it is not callable from outside any class.
     pub fn controller(&self, callable: &Value) -> Option<Controller> {
-        self.callable(callable).map(|target| controller_of(&target))
+        self.callable(callable)
+            .map(|target| controller_of(&target).with_callable(callable.clone()))
     }
 
     /// `is_callable($value)`, from outside any class.
@@ -1527,7 +1528,7 @@ impl ControllerResolver {
         target: &Target,
     ) -> Result<ResolvedController, Throwable> {
         let resolved = ResolvedController {
-            controller: controller_of(target),
+            controller: controller_of(target).with_callable(callable.clone()),
             callable,
         };
         let check = request.with(|r| {

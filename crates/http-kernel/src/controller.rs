@@ -160,6 +160,7 @@ pub struct Controller {
     parameters: Arc<[Parameter]>,
     attributes: Arc<[Value]>,
     name: Arc<str>,
+    callable: Option<Value>,
 }
 
 impl Controller {
@@ -172,7 +173,22 @@ impl Controller {
             parameters: Arc::from(Vec::new()),
             attributes: Arc::from(Vec::new()),
             name: Arc::from(CLOSURE_NAME),
+            callable: None,
         }
+    }
+
+    /// With the PHP callable it was made from (`[$object, 'method']`,
+    /// `'Class::method'`, a closure...), as `getController()` gives it
+    /// back.
+    #[must_use]
+    pub fn with_callable(mut self, callable: Value) -> Self {
+        self.callable = Some(callable);
+        self
+    }
+
+    /// The PHP callable the controller was made from, if it is known.
+    pub fn callable(&self) -> Option<&Value> {
+        self.callable.as_ref()
     }
 
     /// With the name `ArgumentMetadataFactory` reports in messages:
