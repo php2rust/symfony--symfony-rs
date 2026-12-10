@@ -1,26 +1,66 @@
-//! A PHP `callable` that the form component stores and calls: a closure,
-//! or a method that the program gives as one.
+//! A PHP `callable` that the form component stores and calls: a closure
+//! object. It is a PHP value, so options arrays can hold it, and `===`
+//! on two of them is object identity.
 //!
 //! Upstream: none
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::object::Closure;
+use php_value::{PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 
-/// The function behind a [`Callable`].
+/// The function behind a [`Callable`] made in Rust.
 type CallableFn = dyn Fn(&[Value]) -> Result<Value, Error> + Send + Sync;
 
-/// A PHP `callable`: called with PHP's arguments, it returns a value or
-/// throws. Clones are the same callable (`===` is [`Callable::ptr_eq`]).
-#[derive(Clone)]
-pub struct Callable(Arc<CallableFn>);
+/// A `\Closure` whose body is Rust code that can throw.
+struct FormClosure(Arc<CallableFn>);
+
+impl std::fmt::Debug for FormClosure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Closure")
+    }
+}
+
+impl PhpObject for FormClosure {
+    fn class(&self) -> &'static str {
+        Closure::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// A PHP callable: a closure object. Clones are the same object.
+#[derive(Clone, Debug)]
+pub struct Callable(Value);
 
 impl Callable {
-    /// A callable that runs `f`.
+    /// A closure that runs `f`.
     pub fn new(f: impl Fn(&[Value]) -> Result<Value, Error> + Send + Sync + 'static) -> Self {
-        Self(Arc::new(f))
+        Self(Value::new_object(FormClosure(Arc::new(f))))
+    }
+
+    /// The callable a value holds: a closure, or an object with
+    /// `__invoke()`. `None` for anything else (`is_callable()` is false;
+    /// function names and `[$object, 'method']` arrays are not
+    /// supported).
+    pub fn from_value(value: &Value) -> Option<Self> {
+        let object = value.as_object()?;
+        let callable = object.downcast_ref::<FormClosure>().is_some()
+            || object.downcast_ref::<Closure>().is_some()
+            || object
+                .methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case("__invoke"));
+        callable.then(|| Self(value.clone()))
+    }
+
+    /// The closure as a value.
+    pub fn to_value(&self) -> Value {
+        self.0.clone()
     }
 
     /// `$callable(...$arguments)`.
@@ -29,17 +69,23 @@ impl Callable {
     ///
     /// What the callable throws.
     pub fn call(&self, arguments: &[Value]) -> Result<Value, Error> {
-        (self.0)(arguments)
+        let Some(object) = self.0.as_object() else {
+            return Ok(Value::Null);
+        };
+        if let Some(closure) = object.downcast_ref::<FormClosure>() {
+            return (closure.0)(arguments);
+        }
+        if let Some(closure) = object.downcast_ref::<Closure>() {
+            return Ok(closure.call(arguments));
+        }
+        match object.call_method("__invoke", arguments) {
+            Some(result) => result.map_err(Error::php),
+            None => Ok(Value::Null),
+        }
     }
 
-    /// Whether both are the same callable.
+    /// Whether both are the same callable (`===`).
     pub fn ptr_eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
-    }
-}
-
-impl std::fmt::Debug for Callable {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Callable")
+        self.0.identical(&other.0)
     }
 }
