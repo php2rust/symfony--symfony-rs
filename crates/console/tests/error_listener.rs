@@ -5,7 +5,10 @@
 //! `ArrayInput`.
 //!
 //! Upstream: symfony/console Tests/EventListener/ErrorListenerTest.php
-#![expect(clippy::unwrap_used, reason = "test helpers; a panic is a test failure")]
+#![expect(
+    clippy::unwrap_used,
+    reason = "test helpers; a panic is a test failure"
+)]
 
 use std::sync::{Arc, Mutex};
 
