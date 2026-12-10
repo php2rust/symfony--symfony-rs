@@ -51,7 +51,7 @@ top.
 | Symfony-shaped Rust frameworks | [Serenade](https://github.com/Interchouette-ITC/Serenade) (Apache-2.0; kernel, DI, events, bundles, forms, security; "conceptual" inspiration, no behaviour parity claimed) | Reference for crate split and bundle API only |
 | Laravel-shaped (Larust, Rustlavel, Rustavel, Suprnova) | Own frameworks, no parity tracking | Take Suprnova's per-feature parity map idea |
 | Run real Symfony on a Rust PHP VM | [php-rust](https://github.com/francescotinti/php-rust): Symfony http-kernel tests pass, pinned PHP oracle | Excluded by php2rust's licence policy (PHP License 3.01). Take its pinned differential-testing method |
-| Individual components (ExpressionLanguage, Yaml, DI, Messenger, Serializer, Workflow, Validator, Doctrine/DQL) | No Rust ports. Look-alikes only: evalexpr, saphyr/yaml-rust2, dotenvy, garde/validator, serde, apalis, sqlmodel-session, lref, ferrocat-icu / formatjs ICU parser | Port the behaviour. Adopt Rust crates only below the behaviour layer (transport clients, hashing, ids). See candidates per milestone |
+| Individual components (ExpressionLanguage, Yaml, DI, Messenger, Serializer, Workflow, Validator, Form, Doctrine/DQL) | No Rust ports. Look-alikes only: evalexpr, saphyr/yaml-rust2, dotenvy, garde/validator, serde, apalis, sqlmodel-session, lref, ferrocat-icu / formatjs ICU parser | Port the behaviour. Adopt Rust crates only below the behaviour layer (transport clients, hashing, ids). See candidates per milestone |
 
 **Conclusion:** nothing can be adopted as a Symfony- or Twig-compatible base.
 Each component is ported from its pinned PHP source (MIT; Twig BSD-3-Clause),

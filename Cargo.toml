@@ -26,6 +26,7 @@ members = [
     "crates/translation",
     "crates/translation-contracts",
     "crates/validator",
+    "crates/form",
     "crates/http-foundation",
     "crates/routing",
     "crates/http-kernel",
