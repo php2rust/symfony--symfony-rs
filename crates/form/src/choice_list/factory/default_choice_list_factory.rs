@@ -15,7 +15,7 @@ use php_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
 
 use crate::callable::Callable;
 use crate::choice_list::factory::choice_list_factory_interface::{
-    ChoiceListFactoryInterface, LabelOption, MapOption, PreferredChoices, ViewOptions,
+    ChoiceListFactoryInterface, ViewOptions,
 };
 use crate::choice_list::loader::callback_choice_loader::returning;
 use crate::choice_list::loader::{
@@ -28,6 +28,77 @@ use crate::php::{array_key, array_search_strict, iterable_to_array, string_cast}
 
 /// The interface a translatable label implements.
 const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatableInterface";
+
+/// The class name, for argument errors.
+const CLASS: &str = "Symfony\\Component\\Form\\ChoiceList\\Factory\\DefaultChoiceListFactory";
+
+/// A `TypeError` for an argument of the wrong type.
+fn argument_error(method: &str, position: u8, name: &str, types: &str, value: &Value) -> Error {
+    Error::php(Thrown::new(
+        "TypeError",
+        format!(
+            "{CLASS}::{method}(): Argument #{position} (${name}) must be of type {types}, {} given",
+            value.debug_type()
+        ),
+        0,
+    ))
+}
+
+/// A `?callable` argument.
+fn optional_callable(
+    value: &Value,
+    method: &str,
+    position: u8,
+    name: &str,
+) -> Result<Option<Callable>, Error> {
+    if matches!(value, Value::Null) {
+        return Ok(None);
+    }
+    Callable::from_value(value)
+        .map(Some)
+        .ok_or_else(|| argument_error(method, position, name, "?callable", value))
+}
+
+/// `callable|false` `$label`.
+#[derive(Debug, Clone)]
+enum LabelOption {
+    False,
+    Callable(Callable),
+}
+
+/// `array|callable` `$attr` and `$labelTranslationParameters`.
+#[derive(Debug, Clone)]
+enum MapOption {
+    Array(PhpArray),
+    Callable(Callable),
+}
+
+/// An `array|callable` argument; `null` when `nullable`.
+fn map_argument(
+    value: &Value,
+    position: u8,
+    name: &str,
+    nullable: bool,
+) -> Result<Option<MapOption>, Error> {
+    if let Some(callable) = Callable::from_value(value) {
+        return Ok(Some(MapOption::Callable(callable)));
+    }
+    match value {
+        Value::Array(array) => Ok(Some(MapOption::Array(array.clone()))),
+        Value::Null if nullable => Ok(None),
+        _ => Err(argument_error(
+            "createView",
+            position,
+            name,
+            if nullable {
+                "callable|array|null"
+            } else {
+                "callable|array"
+            },
+            value,
+        )),
+    }
+}
 
 /// `DefaultChoiceListFactory`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -443,18 +514,19 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
     fn create_list_from_choices(
         &self,
         choices: &Value,
-        value: Option<Callable>,
-        filter: Option<Callable>,
+        value: &Value,
+        filter: &Value,
     ) -> Result<ChoiceListRef, Error> {
-        if let Some(filter) = filter {
+        let value = optional_callable(value, "createListFromChoices", 2, "value")?;
+        if let Some(filter) = optional_callable(filter, "createListFromChoices", 3, "filter")? {
             // filter the choice list lazily
             return self.create_list_from_loader(
                 Arc::new(FilterChoiceLoaderDecorator::new(
                     Arc::new(CallbackChoiceLoader::new(returning(choices.clone()))),
                     filter,
                 )),
-                value,
-                None,
+                &value.map_or(Value::Null, |value| value.to_value()),
+                &Value::Null,
             );
         }
 
@@ -467,9 +539,11 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
     fn create_list_from_loader(
         &self,
         loader: ChoiceLoaderRef,
-        value: Option<Callable>,
-        filter: Option<Callable>,
+        value: &Value,
+        filter: &Value,
     ) -> Result<ChoiceListRef, Error> {
+        let value = optional_callable(value, "createListFromLoader", 2, "value")?;
+        let filter = optional_callable(filter, "createListFromLoader", 3, "filter")?;
         let loader: ChoiceLoaderRef = match filter {
             Some(filter) => Arc::new(FilterChoiceLoaderDecorator::new(loader, filter)),
             None => loader,
@@ -488,24 +562,53 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
         let choices = list.get_choices()?;
         let keys = list.get_original_keys()?;
 
-        let is_preferred = match &options.preferred_choices {
-            None => None,
-            Some(PreferredChoices::Array(preferred)) if preferred.is_empty() => None,
+        let preferred_callable = Callable::from_value(&options.preferred_choices);
+        let is_preferred = match (&preferred_callable, &options.preferred_choices) {
+            (Some(callable), _) => Some(IsPreferred::Callable(callable)),
+            (None, Value::Null) => None,
+            (None, Value::Array(preferred)) if preferred.is_empty() => None,
             // make sure we have keys that reflect order
-            Some(PreferredChoices::Array(preferred)) => Some(IsPreferred::Array(PhpArray::list(
+            (None, Value::Array(preferred)) => Some(IsPreferred::Array(PhpArray::list(
                 preferred.values().cloned(),
             ))),
-            Some(PreferredChoices::Callable(callable)) => Some(IsPreferred::Callable(callable)),
+            (None, other) => {
+                return Err(argument_error(
+                    "createView",
+                    2,
+                    "preferredChoices",
+                    "callable|array|null",
+                    other,
+                ));
+            }
         };
+        let label = match &options.label {
+            Value::Null => None,
+            Value::Bool(false) => Some(LabelOption::False),
+            other => Some(LabelOption::Callable(
+                Callable::from_value(other).ok_or_else(|| {
+                    argument_error("createView", 3, "label", "callable|false|null", other)
+                })?,
+            )),
+        };
+        let index = optional_callable(&options.index, "createView", 4, "index")?;
+        let group_by = optional_callable(&options.group_by, "createView", 5, "groupBy")?;
+        let attr = map_argument(&options.attr, 6, "attr", true)?;
+        let label_translation_parameters = map_argument(
+            &options.label_translation_parameters,
+            7,
+            "labelTranslationParameters",
+            false,
+        )?
+        .unwrap_or(MapOption::Array(PhpArray::new()));
 
         // The names are generated from an incrementing integer by default
         let mut context = Context {
-            label: options.label.as_ref(),
+            label: label.as_ref(),
             keys: &keys,
             counter: 0,
-            index: options.index.as_ref(),
-            attr: options.attr.as_ref(),
-            label_translation_parameters: &options.label_translation_parameters,
+            index: index.as_ref(),
+            attr: attr.as_ref(),
+            label_translation_parameters: &label_translation_parameters,
             is_preferred,
             duplicate_preferred_choices: options.duplicate_preferred_choices,
         };
@@ -517,7 +620,7 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
         // If $groupBy is a callable returning an array
         // choices are added to the groups with names returned by the callable
         // If the callable returns null, the choice is not added to any group
-        let order = if let Some(group_by) = &options.group_by {
+        let order = if let Some(group_by) = &group_by {
             let mut preferred_views_order = Keyed::default();
             for (value, choice) in choices.iter() {
                 add_choice_views_grouped_by_callable(
