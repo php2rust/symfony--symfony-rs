@@ -113,6 +113,7 @@ impl ContainerBuilder {
         let arguments = self
             .parameter_bag
             .resolve_value(&Value::Array(definition.arguments()), &[])?;
+        let arguments = self.run_time_envs(arguments)?;
         let arguments = self.parameter_bag.unescape_value(&arguments);
         let arguments =
             self.do_resolve_services(&arguments, inline_services, is_constructor_argument)?;
@@ -188,6 +189,7 @@ impl ContainerBuilder {
         let properties = self
             .parameter_bag
             .resolve_value(&Value::Array(definition.properties()), &[])?;
+        let properties = self.run_time_envs(properties)?;
         let properties = self.parameter_bag.unescape_value(&properties);
         if let Value::Array(properties) =
             self.do_resolve_services(&properties, inline_services, false)?
@@ -284,6 +286,7 @@ impl ContainerBuilder {
         }
 
         let arguments = self.parameter_bag.resolve_value(&arguments, &[])?;
+        let arguments = self.run_time_envs(arguments)?;
         let arguments = self.parameter_bag.unescape_value(&arguments);
         let arguments = match self.do_resolve_services(&arguments, inline_services, false)? {
             Value::Array(arguments) => arguments.values().cloned().collect::<Vec<_>>(),

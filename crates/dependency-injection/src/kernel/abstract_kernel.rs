@@ -398,6 +398,11 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         self.globals.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// The kernel's globals, shared.
+    pub fn globals_handle(&self) -> Arc<Mutex<Globals>> {
+        Arc::clone(&self.globals)
+    }
+
     /// The kernel as a shared handle.
     pub fn arc(&self) -> Result<Arc<Self>> {
         self.this

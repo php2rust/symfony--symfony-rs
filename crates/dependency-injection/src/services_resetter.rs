@@ -195,3 +195,75 @@ fn reset_instance(service: &Value, methods: &[String], throwable: &mut Option<Er
         }
     }
 }
+
+/// The constructor of `ServicesResetter` for a container's class
+/// registry: `new ServicesResetter($resettableServices, $resetMethods,
+/// $resetMap)`, the services an iterator (the container's
+/// `RewindableGenerator`), the methods `id => string|string[]`. A
+/// `$resetMap` service is a new map here: no non-shared service is
+/// tracked across requests. The metadata the registry already has is
+/// kept.
+pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
+    if registry.class(SERVICES_RESETTER_INTERFACE).is_none() {
+        registry.add_class(crate::class_metadata::ClassMetadata::interface(
+            SERVICES_RESETTER_INTERFACE,
+        ));
+    }
+    let class = registry.class(SERVICES_RESETTER_CLASS).map_or_else(
+        || {
+            crate::class_metadata::ClassMetadata::class(SERVICES_RESETTER_CLASS)
+                .with_interfaces(&[SERVICES_RESETTER_INTERFACE])
+        },
+        |c| (*c).clone(),
+    );
+    registry.add_class(class.with_constructor(|arguments| {
+        let argument = |position: i64, name: &str| {
+            arguments
+                .get(&php_value::Key::Int(position))
+                .or_else(|| arguments.get(&php_value::Key::from(name)))
+                .cloned()
+                .unwrap_or_default()
+        };
+        let services = argument(0, "resettableServices");
+        if crate::object::downcast::<RewindableGenerator>(&services).is_none() {
+            return Err(Error::new(
+                crate::exception::ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{SERVICES_RESETTER_CLASS}::__construct(): Argument #1 ($resettableServices) must be of type Traversable, {} given",
+                    services.debug_type()
+                ),
+            ));
+        }
+        let counted = services.clone();
+        let generator = RewindableGenerator::with_count_callback(
+            move || match crate::object::downcast::<RewindableGenerator>(&services) {
+                Some(generator) => generator.get_iterator(),
+                None => Box::new(std::iter::empty()),
+            },
+            move || {
+                crate::object::downcast::<RewindableGenerator>(&counted)
+                    .map_or(Ok(0), RewindableGenerator::count)
+            },
+        );
+        let mut methods = Vec::new();
+        if let Some(array) = argument(1, "resetMethods").as_array() {
+            for (id, value) in array.iter() {
+                let id = String::from_utf8_lossy(&id.bytes()).into_owned();
+                let list = match value {
+                    Value::Array(list) => list
+                        .iter()
+                        .map(|(_, m)| m.to_php_string().unwrap_or_default())
+                        .collect(),
+                    other => vec![other.to_php_string().unwrap_or_default()],
+                };
+                let list = list
+                    .iter()
+                    .map(|m| String::from_utf8_lossy(m.as_bytes()).into_owned())
+                    .collect();
+                methods.push((id, list));
+            }
+        }
+        let reset_map = (!argument(2, "resetMap").is_null()).then(ResetMap::new);
+        Ok(ServicesResetter::new(generator, methods, reset_map).into_value())
+    }));
+}

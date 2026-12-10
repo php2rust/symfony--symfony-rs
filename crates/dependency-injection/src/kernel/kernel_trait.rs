@@ -177,6 +177,12 @@ impl<K: KernelSubclass> AbstractKernel<K> {
 
         let container = self.build_container()?;
         lock(&container).compile(false)?;
+        // The dumped container reads env vars when it creates services,
+        // from the kernel's `$_ENV` and `$_SERVER`.
+        lock(&container).resolve_envs_at_run_time();
+        lock(&container).set_env_var_resolver(Arc::new(
+            crate::container_builder::GlobalsEnvVarResolver(self.globals_handle()),
+        ));
         // `dumpContainer()`: the build time the dumped container is given.
         let build_time = {
             let builder = lock(&container);
