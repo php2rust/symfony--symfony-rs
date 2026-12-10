@@ -3,7 +3,10 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+
+use crate::callable::Callable;
+use crate::exception::Error;
 
 /// `round($value, $places)` in PHP's default mode (half away from zero),
 /// for `$places` in `0..=22`: the same algorithm as symfony-stopwatch's
@@ -103,4 +106,108 @@ pub fn implode_keys(keys: &[Key]) -> String {
         .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
         .collect::<Vec<_>>()
         .join("\", \"")
+}
+
+/// `(string) $value`: an array is `"Array"` (PHP warns); an object
+/// without `__toString()` throws PHP's `Error`.
+///
+/// # Errors
+///
+/// PHP's `Error` for an object that cannot be converted.
+pub fn string_cast(value: &Value) -> Result<PhpString, Error> {
+    if let Some(string) = value.to_php_string_or_stringable() {
+        return Ok(string);
+    }
+    match value {
+        Value::Array(_) => Ok(PhpString::from("Array")),
+        _ => Err(Error::php(Thrown::new(
+            "Error",
+            format!(
+                "Object of class {} could not be converted to string",
+                value.debug_type()
+            ),
+            0,
+        ))),
+    }
+}
+
+/// `$array[$key]` used as a key: PHP's key conversion of a value.
+///
+/// # Errors
+///
+/// PHP's `TypeError` for an array or object key.
+pub fn array_key(value: &Value) -> Result<Key, Error> {
+    Key::from_value(value).ok_or_else(|| {
+        Error::php(Thrown::new(
+            "TypeError",
+            format!(
+                "Cannot access offset of type {} on array",
+                value.debug_type()
+            ),
+            0,
+        ))
+    })
+}
+
+/// `array_search($needle, $haystack, true)`: the first key whose value is
+/// identical, or `None` (`false`).
+pub fn array_search_strict(needle: &Value, haystack: &PhpArray) -> Option<Key> {
+    haystack
+        .iter()
+        .find(|(_, v)| v.identical(needle))
+        .map(|(k, _)| k.clone())
+}
+
+/// `array_filter($array, $callback)`: the elements the callback accepts
+/// (truthy), or the truthy elements without one; keys are kept.
+///
+/// # Errors
+///
+/// What the callback throws.
+pub fn array_filter(array: &PhpArray, callback: Option<&Callable>) -> Result<PhpArray, Error> {
+    let mut filtered = PhpArray::new();
+    for (key, value) in array.iter() {
+        let keep = match callback {
+            Some(callback) => callback.call(std::slice::from_ref(value))?.is_truthy(),
+            None => value.is_truthy(),
+        };
+        if keep {
+            filtered.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(filtered)
+}
+
+/// `iterable $choices` as an array (`iterator_to_array()` for a
+/// `\Traversable`).
+///
+/// # Errors
+///
+/// A `TypeError` for a value that is not iterable; what traversal throws.
+pub fn iterable_to_array(value: &Value) -> Result<PhpArray, Error> {
+    match value {
+        Value::Array(array) => Ok(array.clone()),
+        Value::Object(object) => match object.traverse() {
+            Some(pairs) => {
+                let mut array = PhpArray::new();
+                for (key, value) in pairs.map_err(Error::php)? {
+                    array.insert(array_key(&key)?, value);
+                }
+                Ok(array)
+            }
+            None => Err(not_iterable(value)),
+        },
+        _ => Err(not_iterable(value)),
+    }
+}
+
+fn not_iterable(value: &Value) -> Error {
+    Error::php(Thrown::new(
+        "TypeError",
+        format!(
+            "iterator_to_array(): Argument #1 ($iterator) must be of type Traversable|array, {} given",
+            value.debug_type()
+        ),
+        0,
+    ))
 }

@@ -7,9 +7,9 @@ Button.php	Button	177	pending
 ButtonBuilder.php	ButtonBuilder	300	pending	
 ButtonTypeInterface.php	ButtonTypeInterface	4	pending	
 CallbackTransformer.php	CallbackTransformer	19	ported	crates/form/src/callback_transformer.rs
-ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	pending	
+ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	ported	crates/form/src/choice_list/array_choice_list.rs
 ChoiceList/ChoiceList.php	ChoiceList	60	pending	
-ChoiceList/ChoiceListInterface.php	ChoiceListInterface	10	pending	
+ChoiceList/ChoiceListInterface.php	ChoiceListInterface	10	ported	crates/form/src/choice_list/choice_list_interface.rs
 ChoiceList/Factory/Cache/AbstractStaticOption.php	AbstractStaticOption	24	pending	
 ChoiceList/Factory/Cache/ChoiceAttr.php	ChoiceAttr	6	pending	
 ChoiceList/Factory/Cache/ChoiceFieldName.php	ChoiceFieldName	6	pending	
@@ -21,19 +21,19 @@ ChoiceList/Factory/Cache/ChoiceValue.php	ChoiceValue	6	pending
 ChoiceList/Factory/Cache/GroupBy.php	GroupBy	6	pending	
 ChoiceList/Factory/Cache/PreferredChoice.php	PreferredChoice	6	pending	
 ChoiceList/Factory/CachingFactoryDecorator.php	CachingFactoryDecorator	149	pending	
-ChoiceList/Factory/ChoiceListFactoryInterface.php	ChoiceListFactoryInterface	10	pending	
-ChoiceList/Factory/DefaultChoiceListFactory.php	DefaultChoiceListFactory	226	pending	
+ChoiceList/Factory/ChoiceListFactoryInterface.php	ChoiceListFactoryInterface	10	ported	crates/form/src/choice_list/factory/choice_list_factory_interface.rs
+ChoiceList/Factory/DefaultChoiceListFactory.php	DefaultChoiceListFactory	226	ported	crates/form/src/choice_list/factory/default_choice_list_factory.rs
 ChoiceList/Factory/PropertyAccessDecorator.php	PropertyAccessDecorator	121	pending	
-ChoiceList/LazyChoiceList.php	LazyChoiceList	36	pending	
-ChoiceList/Loader/AbstractChoiceLoader.php	AbstractChoiceLoader	37	pending	
-ChoiceList/Loader/CallbackChoiceLoader.php	CallbackChoiceLoader	13	pending	
-ChoiceList/Loader/ChoiceLoaderInterface.php	ChoiceLoaderInterface	8	pending	
-ChoiceList/Loader/FilterChoiceLoaderDecorator.php	FilterChoiceLoaderDecorator	38	pending	
-ChoiceList/Loader/IntlCallbackChoiceLoader.php	IntlCallbackChoiceLoader	16	pending	
-ChoiceList/Loader/LazyChoiceLoader.php	LazyChoiceLoader	29	pending	
-ChoiceList/View/ChoiceGroupView.php	ChoiceGroupView	13	pending	
-ChoiceList/View/ChoiceListView.php	ChoiceListView	18	pending	
-ChoiceList/View/ChoiceView.php	ChoiceView	13	pending	
+ChoiceList/LazyChoiceList.php	LazyChoiceList	36	ported	crates/form/src/choice_list/lazy_choice_list.rs
+ChoiceList/Loader/AbstractChoiceLoader.php	AbstractChoiceLoader	37	ported	crates/form/src/choice_list/loader/abstract_choice_loader.rs
+ChoiceList/Loader/CallbackChoiceLoader.php	CallbackChoiceLoader	13	ported	crates/form/src/choice_list/loader/callback_choice_loader.rs
+ChoiceList/Loader/ChoiceLoaderInterface.php	ChoiceLoaderInterface	8	ported	crates/form/src/choice_list/loader/choice_loader_interface.rs
+ChoiceList/Loader/FilterChoiceLoaderDecorator.php	FilterChoiceLoaderDecorator	38	ported	crates/form/src/choice_list/loader/filter_choice_loader_decorator.rs
+ChoiceList/Loader/IntlCallbackChoiceLoader.php	IntlCallbackChoiceLoader	16	ported	crates/form/src/choice_list/loader/intl_callback_choice_loader.rs
+ChoiceList/Loader/LazyChoiceLoader.php	LazyChoiceLoader	29	ported	crates/form/src/choice_list/loader/lazy_choice_loader.rs
+ChoiceList/View/ChoiceGroupView.php	ChoiceGroupView	13	ported	crates/form/src/choice_list/view/choice_group_view.rs
+ChoiceList/View/ChoiceListView.php	ChoiceListView	18	ported	crates/form/src/choice_list/view/choice_list_view.rs
+ChoiceList/View/ChoiceView.php	ChoiceView	13	ported	crates/form/src/choice_list/view/choice_view.rs
 ClearableErrorsInterface.php	ClearableErrorsInterface	5	pending	
 ClickableInterface.php	ClickableInterface	5	pending	
 Command/DebugCommand.php	DebugCommand	227	pending	
