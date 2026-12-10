@@ -1800,7 +1800,7 @@ source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=69f64a930d9
 [[package]]
 name = "php2rust-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?rev=cf649a70e9dc0b731e2cfdff732c8ff744811f21#cf649a70e9dc0b731e2cfdff732c8ff744811f21"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623#b86307de6f19a24373076b7e1ba0546651ee3623"
 dependencies = [
  "encoding_rs",
 ]
@@ -1854,7 +1854,7 @@ dependencies = [
 [[package]]
 name = "php2rust-twig"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?rev=cf649a70e9dc0b731e2cfdff732c8ff744811f21#cf649a70e9dc0b731e2cfdff732c8ff744811f21"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623#b86307de6f19a24373076b7e1ba0546651ee3623"
 dependencies = [
  "dunce",
  "php2rust-date",
