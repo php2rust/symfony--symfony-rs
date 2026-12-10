@@ -67,6 +67,7 @@
 #   scripts/record.sh twig-bundle-services crates/twig-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
+#   scripts/record.sh twig-bridge-translation crates/twig-bridge/tests/data/translation.json (TranslationExtension without a translator; twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
 #   scripts/record.sh framework-bundle-cache-warmup crates/framework-bundle/tests/data/cache_warmup.json (cache:warmup on a booted micro kernel)
@@ -1360,6 +1361,19 @@ twig_bridge_handler() {
     echo "TwigBridge UndefinedCallableHandler and ProfilerExtension vectors written to $out"
 }
 
+twig_bridge_translation() {
+    local out=crates/twig-bridge/tests/data/translation.json tmp
+    local twig=${TWIG_RS:-../twigphp--Twig-rs}/upstream/twig/twig
+    mkdir -p oracle/out crates/twig-bridge/tests/data upstream/twig/twig
+    tmp=$(mktemp -p oracle/out)
+    # upstream_install() finds twig/twig under upstream/: mount it there.
+    docker run --rm -v "$PWD":/work:ro -v "$(cd "$twig" && pwd)":/work/upstream/twig/twig:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/twig_bridge_translation.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBridge TranslationExtension vectors written to $out"
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -1536,6 +1550,7 @@ case "${1:-}" in
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bridge-handler) twig_bridge_handler ;;
+    twig-bridge-translation) twig_bridge_translation ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;

@@ -54,3 +54,19 @@ pub fn array(value: &Value, method: &str, position: usize, name: &str) -> Result
         _ => Err(type_error(method, position, name, "array", value)),
     }
 }
+
+/// An `int` parameter: integers, booleans, and numeric strings and
+/// finite floats in range (truncated, as PHP does after its deprecation
+/// notice) become integers; anything else is the `TypeError`.
+pub fn int(value: &Value, method: &str, position: usize, name: &str) -> Result<i64, Error> {
+    let converted = match value {
+        Value::Int(i) => Some(*i),
+        Value::Bool(b) => Some(i64::from(*b)),
+        Value::Float(f) => {
+            php_value::numeric::int_argument(php_value::numeric::float_to_string(*f).as_bytes())
+        }
+        Value::String(s) => php_value::numeric::int_argument(s.as_bytes()),
+        _ => None,
+    };
+    converted.ok_or_else(|| type_error(method, position, name, "int", value))
+}

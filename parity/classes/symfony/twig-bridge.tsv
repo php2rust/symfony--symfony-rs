@@ -26,7 +26,7 @@ Extension/SecurityExtension.php	SecurityExtension	117	pending
 Extension/SerializerExtension.php	SerializerExtension	12	pending	
 Extension/SerializerRuntime.php	SerializerRuntime	14	pending	
 Extension/StopwatchExtension.php	StopwatchExtension	23	pending	
-Extension/TranslationExtension.php	TranslationExtension	90	pending	
+Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs
 Extension/WebLinkExtension.php	WebLinkExtension	57	pending	
 Extension/WorkflowExtension.php	WorkflowExtension	63	pending	
 Extension/YamlExtension.php	YamlExtension	30	pending	

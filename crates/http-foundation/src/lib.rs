@@ -35,6 +35,7 @@ pub mod request;
 pub mod request_matcher;
 pub mod request_matcher_interface;
 pub mod request_stack;
+pub mod request_stack_object;
 pub mod response;
 pub mod sapi;
 pub mod scheme;
@@ -46,6 +47,7 @@ pub mod streamed_response;
 pub mod uploaded_file;
 pub mod uri_signer;
 pub mod url_helper;
+pub mod url_helper_object;
 
 /// PHP's default `post_max_size`. HTTP adapters must bound body reads to
 /// this size and pass an empty body on read failure, as the demo does.

@@ -16,3 +16,4 @@ mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod routing_extension_test;
 mod service_test;
+mod translation_extension_recorded;

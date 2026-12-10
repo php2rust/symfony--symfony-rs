@@ -44,7 +44,11 @@ fn error(thrown: &Thrown) -> Error {
 }
 
 /// A constructor argument, by position or by name.
-fn argument<'a>(arguments: &'a PhpArray, position: i64, name: &str) -> Option<&'a Value> {
+pub(crate) fn argument<'a>(
+    arguments: &'a PhpArray,
+    position: i64,
+    name: &str,
+) -> Option<&'a Value> {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -58,7 +62,7 @@ fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
         .map(|s| s.to_string_lossy().into_owned())
 }
 
-fn add(
+pub(crate) fn add(
     registry: &mut ClassRegistry,
     class: &str,
     constructor: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
