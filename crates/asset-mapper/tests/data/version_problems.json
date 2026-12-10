@@ -1,0 +1,34 @@
+{
+    "require: problems": {
+        "status": 0,
+        "display": "\n[DRY-RUN] No changes will apply to the importmap configuration.\n\n[warning] foo requires bar@^2.0.0 but version 1.5.0 is installed.\n[warning] foo requires qux but it is not in the importmap.php. You may need to run \"php bin/console importmap:require qux\".\n[warning] bar requires missing but it is not in the importmap.php. You may need to run \"php bin/console importmap:require missing\".\n [OK] Package \"lodash\" added to importmap.php.                                  \n                                                                                \n      Use the new package normally by importing \"lodash\".                       \n\n[DRY-RUN] No changes applied to the importmap configuration.\n\n"
+    },
+    "require: verbose": {
+        "status": 0,
+        "display": "\n[DRY-RUN] No changes will apply to the importmap configuration.\n\n[warning] foo requires bar@^2.0.0 but version 1.5.0 is installed.\n[warning] foo requires qux but it is not in the importmap.php. You may need to run \"php bin/console importmap:require qux\".\n[warning] bar requires missing but it is not in the importmap.php. You may need to run \"php bin/console importmap:require missing\".\n --------- --------- -------------------------------------- \n  Package   Version   Path                                  \n --------- --------- -------------------------------------- \n  lodash    4.17.21   assets/vendor/lodash/lodash.index.js  \n  json5     1.0.0     assets/vendor/json5/json5.index.js    \n --------- --------- -------------------------------------- \n\n [OK] 2 new items (lodash, json5) added to the importmap.php!                   \n\n[DRY-RUN] No changes applied to the importmap configuration.\n\n"
+    },
+    "require: path with two packages": {
+        "status": 1,
+        "display": "\n [ERROR] The \"--path\" option can only be used when you require a single package.\n\n"
+    },
+    "require: invalid name": {
+        "status": 1,
+        "display": "\n [ERROR] Package \"@\" is not a valid package name format. Use the format         \n         PACKAGE@VERSION - e.g. \"lodash\" or \"lodash@^4\"                         \n\n"
+    },
+    "update: all": {
+        "status": 0,
+        "display": "[warning] foo requires qux but it is not in the importmap.php. You may need to run \"php bin/console importmap:require qux\".\n[warning] bar requires missing but it is not in the importmap.php. You may need to run \"php bin/console importmap:require missing\".\n\n [OK] Updated all packages in importmap.php.                                    \n\n"
+    },
+    "update: one package": {
+        "status": 0,
+        "display": "[warning] foo requires qux but it is not in the importmap.php. You may need to run \"php bin/console importmap:require qux\".\n[warning] bar requires missing but it is not in the importmap.php. You may need to run \"php bin/console importmap:require missing\".\n\n [OK] Updated foo package in importmap.php.                                     \n\n"
+    },
+    "update: two packages": {
+        "status": 0,
+        "display": "[warning] foo requires bar@1 but version 1.5.0 is installed.\n[warning] foo requires qux but it is not in the importmap.php. You may need to run \"php bin/console importmap:require qux\".\n[warning] bar requires missing but it is not in the importmap.php. You may need to run \"php bin/console importmap:require missing\".\n\n [OK] Updated foo, bar packages in importmap.php.                               \n\n"
+    },
+    "update: metadata error": {
+        "class": "Symfony\\Component\\AssetMapper\\Exception\\RuntimeException",
+        "message": "Error 404 finding metadata for package \"foo\". Response: {\"error\":\"Not found\"}"
+    }
+}

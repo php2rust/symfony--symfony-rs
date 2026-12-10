@@ -297,6 +297,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "composer-semver"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/composer--semver-rs?rev=95468bec35350aa85c266ba566d5403dbaedba06#95468bec35350aa85c266ba566d5403dbaedba06"
+dependencies = [
+ "php2rust-regex",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2056,6 +2064,7 @@ name = "symfony-asset-mapper"
 version = "0.1.0"
 dependencies = [
  "brotli",
+ "composer-semver",
  "flate2",
  "php2rust-regex",
  "php2rust-symfony-console",

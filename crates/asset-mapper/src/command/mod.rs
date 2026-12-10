@@ -5,9 +5,8 @@
 //! `asset-map:compile` dispatches `PreAssetsCompileEvent`
 //! (`crate::event`).
 //!
-//! `importmap:install` needs symfony/console's `ProgressBar`, and
-//! `importmap:require` / `importmap:update` need
-//! `ImportMapVersionChecker`; neither is ported yet.
+//! `importmap:install` needs symfony/console's `ProgressBar`; it is not
+//! ported yet.
 //!
 //! Upstream: none
 
@@ -20,6 +19,9 @@ pub mod debug_asset_mapper_command;
 pub mod import_map_audit_command;
 pub mod import_map_outdated_command;
 pub mod import_map_remove_command;
+pub mod import_map_require_command;
+pub mod import_map_update_command;
+mod version_problem_command_trait;
 
 pub use asset_mapper_compile_command::AssetMapperCompileCommand;
 pub use compress_assets_command::CompressAssetsCommand;
@@ -27,6 +29,8 @@ pub use debug_asset_mapper_command::DebugAssetMapperCommand;
 pub use import_map_audit_command::ImportMapAuditCommand;
 pub use import_map_outdated_command::ImportMapOutdatedCommand;
 pub use import_map_remove_command::ImportMapRemoveCommand;
+pub use import_map_require_command::ImportMapRequireCommand;
+pub use import_map_update_command::ImportMapUpdateCommand;
 
 pub(crate) type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 

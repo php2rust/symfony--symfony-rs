@@ -6,6 +6,9 @@
 //! Only `request()` is ported: `JsDelivrEsmResolver` calls nothing else
 //! (upstream's `DecoratorTrait` forwards `stream()` and `withOptions()`).
 //!
+//! Also the `RuntimeException` that `JsDelivrEsmResolver` and
+//! `ImportMapVersionChecker` make of the first failed response.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/asset-mapper ImportMap/BatchHttpClient.php
@@ -15,6 +18,9 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::{PhpArray, Value};
 use symfony_http_client::contracts::{HttpClientInterface, Response, ResponseInterface};
+use symfony_http_client_contracts::exception::ExceptionInterface;
+
+use crate::exception::{Class, Error, Result};
 
 const BATCH_SIZE: usize = 250;
 
@@ -90,5 +96,46 @@ impl BatchHttpClient {
         pending.push(Arc::downgrade(&response));
 
         Ok(response)
+    }
+}
+
+/// An HTTP exception (`HttpExceptionInterface`): a 3xx, 4xx or 5xx.
+pub(crate) fn is_http_exception(e: &symfony_http_client::Exception) -> bool {
+    matches!(
+        e.interface(),
+        Some(
+            ExceptionInterface::Client
+                | ExceptionInterface::Redirection
+                | ExceptionInterface::Server
+        )
+    )
+}
+
+/// `($errors[0][1] ?? null)?->getHeaders()`, and the `RuntimeException`
+/// with the response's body for an HTTP exception; `message` gets the
+/// status code and the names, joined by `", "`.
+pub(crate) fn throw_first_error(
+    errors: &[(Vec<u8>, Response)],
+    message: impl Fn(i64, &str) -> String,
+) -> Result<()> {
+    let Some((_, first)) = errors.first() else {
+        return Ok(());
+    };
+    match first.get_headers(true) {
+        Ok(_) => Ok(()),
+        Err(e) if is_http_exception(&e) => {
+            let response = e.response().cloned().unwrap_or_else(|| Arc::clone(first));
+            let packages: Vec<_> = errors
+                .iter()
+                .map(|(name, _)| String::from_utf8_lossy(name).into_owned())
+                .collect();
+            let head = message(response.get_status_code()?, &packages.join("\", \""));
+            let body = response.get_content(false)?;
+            Err(
+                Error::new(Class::Runtime, [head.as_bytes(), body.as_bytes()].concat())
+                    .with_previous(Some(e.into())),
+            )
+        }
+        Err(e) => Err(e.into()),
     }
 }
