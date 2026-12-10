@@ -14,6 +14,7 @@
 pub mod add_request_formats_listener;
 pub mod argument_resolver;
 pub mod attribute;
+pub mod backed_enum_value_resolver;
 pub mod bundle;
 pub mod cache_clearer;
 pub mod cache_warmer;
@@ -42,6 +43,7 @@ pub mod locale_listener;
 pub mod log;
 pub mod response_listener;
 pub mod router_listener;
+pub mod service_value_resolver;
 pub mod throwable_object;
 pub mod user_exception;
 pub mod validate_request_listener;
