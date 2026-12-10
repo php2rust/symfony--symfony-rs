@@ -4,9 +4,11 @@
 //!
 //! Upstream: symfony/validator Mapping/Loader/LoaderInterface.php
 
+pub mod attribute_loader;
 pub mod loader_chain;
 pub mod static_method_loader;
 
+pub use attribute_loader::AttributeLoader;
 pub use loader_chain::LoaderChain;
 pub use static_method_loader::StaticMethodLoader;
 

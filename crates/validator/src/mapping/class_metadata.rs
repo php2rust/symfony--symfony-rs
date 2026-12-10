@@ -593,3 +593,41 @@ impl MetadataInterface for SharedClassMetadata {
         Some(&self.name)
     }
 }
+
+/// `$a == $b`, as PHPUnit's `assertEquals()` compares two
+/// `ClassMetadata`: every property, arrays with string keys in any order.
+impl PartialEq for ClassMetadata {
+    fn eq(&self, other: &Self) -> bool {
+        let index_eq = |mine: &[(String, MemberId)], theirs: &[(String, MemberId)]| {
+            mine.len() == theirs.len()
+                && mine.iter().all(|(name, id)| {
+                    index_get(theirs, name)
+                        .is_some_and(|their| *self.member(*id) == *other.member(their))
+                })
+        };
+        self.generic == other.generic
+            && self.name == other.name
+            && self.default_group == other.default_group
+            && self.members.len() == other.members.len()
+            && self.members.iter().all(|(property, ids)| {
+                other
+                    .members
+                    .iter()
+                    .find(|(p, _)| p == property)
+                    .is_some_and(|(_, theirs)| {
+                        ids.len() == theirs.len()
+                            && ids
+                                .iter()
+                                .zip(theirs)
+                                .all(|(a, b)| *self.member(*a) == *other.member(*b))
+                    })
+            })
+            && index_eq(&self.properties, &other.properties)
+            && index_eq(&self.getters, &other.getters)
+            && self.group_sequence == other.group_sequence
+            && self.group_sequence_provider == other.group_sequence_provider
+            && self.group_provider == other.group_provider
+            && self.cascading_strategy == other.cascading_strategy
+            && self.traversal_strategy == other.traversal_strategy
+    }
+}

@@ -1,4 +1,4 @@
-//! Port of CidrTest.php. testAttributes waits for the `AttributeLoader`.
+//! Port of CidrTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/CidrTest.php
 
@@ -117,4 +117,29 @@ fn testWithInvalidMinMaxValues() {
             format!("The netmask range must be between 0 and {expected_max}.")
         );
     }
+}
+
+#[test]
+fn testAttributes() {
+    use crate::common::{
+        attached_data, default_groups, load_attributes, my_group, property_constraint,
+    };
+
+    let metadata = load_attributes("CidrDummy");
+
+    let a: Cidr = property_constraint(&metadata, "a");
+    assert_eq!(a.version, Ip::ALL);
+    assert_eq!(a.netmask_min, 0);
+    assert_eq!(a.netmask_max, 128);
+
+    let b: Cidr = property_constraint(&metadata, "b");
+    assert_eq!(b.version, Ip::V6);
+    assert_eq!(b.message, "myMessage");
+    assert_eq!(b.netmask_min, 10);
+    assert_eq!(b.netmask_max, 126);
+    assert_eq!(b.base.groups(), default_groups("CidrDummy"));
+
+    let c: Cidr = property_constraint(&metadata, "c");
+    assert_eq!(c.base.groups(), my_group());
+    assert_eq!(c.base.payload, attached_data());
 }

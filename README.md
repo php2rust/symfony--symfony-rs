@@ -53,7 +53,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler` and the HttpFoundation, Profiler and Routing extensions, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
-| [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When; class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`; the recursive validator. `TranslatorTrait` (parameters and plural forms) |
+| [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When; class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data); the recursive validator. `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
@@ -63,6 +63,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
+| [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints; not yet HttpBrowser |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `CurlHttpClient` (libcurl through the `curl` crate), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait`, `NoPrivateNetworkHttpClient`, `DnsResolvingHttpClient`, `RetryableHttpClient`, `TraceableHttpClient`, `EventSourceHttpClient`, `UriTemplateHttpClient`, `HarFileResponseFactory`, `HttpClientDataCollector` |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
@@ -251,7 +252,7 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
 | symfony/asset | 34 | 34 | 0 | 0 |
-| symfony/browser-kit | 206 | 0 | 0 | 206 |
+| symfony/browser-kit | 206 | 137 | 1 | 68 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 93 | 30 | 957 |
 | symfony/clock | 36 | 36 | 0 | 0 |
@@ -300,12 +301,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 31 | 0 | 1,990 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
-| symfony/validator | 1,399 | 976 | 29 | 394 |
+| symfony/validator | 1,399 | 1,050 | 29 | 320 |
 | symfony/var-dumper | 237 | 28 | 11 | 198 |
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **8,390** | **327** | **12,689** |
+| **Total** | **21,406** | **8,601** | **328** | **12,477** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

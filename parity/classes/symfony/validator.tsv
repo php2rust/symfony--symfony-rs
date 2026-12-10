@@ -1,5 +1,5 @@
 # symfony/validator at 020b0f92a34367a36ffad5956501f971545a3b9b: upstream file	classes	code lines	status	rust files
-Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	pending	
+Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	ported	crates/validator/src/attribute/extends_validation_for.rs
 Attribute/HasNamedArguments.php	HasNamedArguments	5	pending	
 Command/DebugCommand.php	DebugCommand	189	pending	
 Constraint.php	Constraint	79	ported	crates/validator/src/constraint.rs
@@ -70,7 +70,7 @@ Constraints/GreaterThanOrEqual.php	GreaterThanOrEqual	10	ported	crates/validator
 Constraints/GreaterThanOrEqualValidator.php	GreaterThanOrEqualValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GreaterThanValidator.php	GreaterThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GroupSequence.php	GroupSequence	11	ported	crates/validator/src/constraints/group_sequence.rs
-Constraints/GroupSequenceProvider.php	GroupSequenceProvider	8	pending	
+Constraints/GroupSequenceProvider.php	GroupSequenceProvider	8	ported	crates/validator/src/constraints/group_sequence_provider.rs
 Constraints/Hostname.php	Hostname	27	ported	crates/validator/src/constraints/hostname.rs
 Constraints/HostnameValidator.php	HostnameValidator	44	ported	crates/validator/src/constraints/hostname.rs
 Constraints/Iban.php	Iban	28	ported	crates/validator/src/constraints/iban.rs
@@ -204,7 +204,7 @@ Mapping/Factory/MetadataFactoryInterface.php	MetadataFactoryInterface	8	ported	c
 Mapping/GenericMetadata.php	GenericMetadata	90	ported	crates/validator/src/mapping/generic_metadata.rs
 Mapping/GetterMetadata.php	GetterMetadata	33	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/Loader/AbstractLoader.php	AbstractLoader	33	pending	
-Mapping/Loader/AttributeLoader.php	AttributeLoader	91	pending	
+Mapping/Loader/AttributeLoader.php	AttributeLoader	91	ported	crates/validator/src/mapping/loader/attribute_loader.rs
 Mapping/Loader/AutoMappingTrait.php	AutoMappingTrait	13	pending	
 Mapping/Loader/FileLoader.php	FileLoader	18	pending	
 Mapping/Loader/FilesLoader.php	FilesLoader	17	pending	

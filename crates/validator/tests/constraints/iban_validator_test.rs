@@ -1,5 +1,4 @@
-//! Port of IbanValidatorTest.php. testLoadFromAttribute waits for the
-//! `AttributeLoader`.
+//! Port of IbanValidatorTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/IbanValidatorTest.php
 
@@ -448,6 +447,22 @@ fn assert_violation_raised(iban: &str, code: &str) -> Result<(), Error> {
     test.build_violation("myMessage")
         .set_parameter("{{ value }}", format!("\"{iban}\"").as_str())
         .set_code(code)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testLoadFromAttribute() -> Result<(), Error> {
+    let class_metadata = crate::common::load_attributes("IbanDummy");
+
+    let constraint: Iban = crate::common::property_constraint(&class_metadata, "iban");
+
+    let mut test = test_case();
+    test.validate(&Value::from("DE89 3704 0044 0532 0130 01"), &constraint)?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ value }}", "\"DE89 3704 0044 0532 0130 01\"")
+        .set_code(Iban::CHECKSUM_FAILED_ERROR)
         .assert_raised();
     Ok(())
 }
