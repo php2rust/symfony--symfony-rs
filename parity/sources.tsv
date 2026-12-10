@@ -1165,6 +1165,7 @@ crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/Rout
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/DelegatingLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/routing/request_context_resetter.rs	symfony/framework-bundle	Routing/RequestContextResetter.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/router.rs	symfony/framework-bundle	Routing/Router.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/mod.rs	symfony/framework-bundle	Secrets/AbstractVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/sodium_vault.rs	symfony/framework-bundle	Secrets/SodiumVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3

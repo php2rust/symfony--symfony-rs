@@ -117,6 +117,12 @@ fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_framework_bundle::cache_warmer::register_classes(&mut classes);
     symfony_http_kernel::cache_clearer::register_classes(&mut classes);
     symfony_framework_bundle::secrets::register_classes(&mut classes);
+    symfony_framework_bundle::routing::register_classes(&mut classes);
+    symfony_dependency_injection::kernel::file_locator::register_classes(&mut classes);
+    symfony_dependency_injection::config::run_time::register_classes(&mut classes);
+    symfony_dependency_injection::parameter_bag::container_bag_object::register_classes(
+        &mut classes,
+    );
     for fixture in fixtures {
         classes.add_class(fixture.clone());
     }
@@ -779,23 +785,19 @@ fn console_application_runs_list_on_a_booted_kernel() {
     }
 }
 
-/// Not upstream's: `cache:warmup --no-optional-warmers` through
-/// `Console\Application` on a booted kernel gives PHP's output
-/// (`tests/data/cache_warmup.json`,
+/// Not upstream's: `cache:warmup`, with and without
+/// `--no-optional-warmers`, through `Console\Application` on a booted
+/// kernel gives PHP's output (`tests/data/cache_warmup.json`,
 /// `oracle/recorders/framework_bundle_cache_warmup.php`). Without the
-/// option, the optional `router.cache_warmer` needs the `router` service,
-/// whose classes (`FrameworkBundle`'s `Routing\Router`, the route loaders)
-/// are not ported: that case is recorded, not run.
+/// option, the optional `router.cache_warmer` warms the `router`
+/// service, which loads the kernel's routes.
 #[test]
 fn cache_warmup_command_warms_a_booted_kernel() {
     let recorded: serde_json::Value =
         serde_json::from_str(include_str!("data/cache_warmup.json")).unwrap();
     let cases = recorded.as_array().unwrap();
     assert_eq!(cases.len(), 2);
-    for case in cases
-        .iter()
-        .filter(|c| c["options"] != serde_json::json!([]))
-    {
+    for case in cases {
         let options = case["options"].as_array().unwrap();
         let dir = TempDir::new(&format!("sf_micro_kernel_cache_warmup_{}", options.len()));
         let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
@@ -816,4 +818,72 @@ fn cache_warmup_command_warms_a_booted_kernel() {
             "{options:?}"
         );
     }
+}
+
+/// Not upstream's: a booted kernel's `router` service loads the routes
+/// of `config/routes.yaml` through `kernel::loadRoutes` (the container
+/// loader, the kernel's `configureRoutes()`, the YAML loader), resolves
+/// the container parameters in them, and matches and generates with
+/// them.
+#[test]
+fn booted_kernel_router_loads_config_routes() {
+    let dir = TempDir::new("sf_micro_kernel_router_routes");
+    std::fs::create_dir_all(format!("{}/config", dir.0)).unwrap();
+    std::fs::write(
+        format!("{}/config/routes.yaml", dir.0),
+        "hello:\n    path: /hello/{name}\n    defaults: { env: '%kernel.environment%' }\n    requirements: { name: '\\w+' }\n",
+    )
+    .unwrap();
+    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    kernel.boot().unwrap();
+
+    let router = kernel
+        .get_container()
+        .unwrap()
+        .get(
+            "router",
+            symfony_dependency_injection::container_interface::InvalidBehavior::Exception,
+        )
+        .unwrap()
+        .unwrap();
+    let Value::Object(router) = router else {
+        panic!("router: {router:?}");
+    };
+    assert_eq!(
+        "Symfony\\Bundle\\FrameworkBundle\\Routing\\Router",
+        router.class()
+    );
+
+    let matched = router
+        .call_method("match", &[Value::from("/hello/world")])
+        .unwrap()
+        .unwrap();
+    assert!(
+        php_value::vectors::phpunit_equals(
+            &Value::Array(php_array!["env" => "test", "name" => "world", "_route" => "hello"]),
+            &matched
+        ),
+        "{matched:?}"
+    );
+
+    let url = router
+        .call_method(
+            "generate",
+            &[
+                Value::from("hello"),
+                Value::Array(php_array!["name" => "you"]),
+            ],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(Value::from("/hello/you"), url);
+
+    let missing = router
+        .call_method("match", &[Value::from("/nope")])
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(
+        "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException",
+        missing.class
+    );
 }

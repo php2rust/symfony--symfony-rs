@@ -7,6 +7,7 @@
 
 pub mod container_parameters_resource;
 pub mod container_parameters_resource_checker;
+pub mod run_time;
 
 pub use container_parameters_resource::ContainerParametersResource;
 pub use container_parameters_resource_checker::ContainerParametersResourceChecker;

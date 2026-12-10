@@ -13,6 +13,7 @@ pub mod config_cache_factory;
 pub mod definition;
 pub mod exception;
 pub mod file_locator;
+pub mod file_locator_object;
 pub mod loader;
 pub mod php;
 pub mod resource;

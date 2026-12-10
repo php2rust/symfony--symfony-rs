@@ -310,8 +310,14 @@ pub fn method_exists(value: &Value, name: &str) -> bool {
     if let Some(service) = downcast::<ServiceObject>(value) {
         return service.method_exists(name);
     }
-    name.eq_ignore_ascii_case("reset")
+    if name.eq_ignore_ascii_case("reset")
         && (downcast::<Container>(value).is_some() || downcast::<ServicesResetter>(value).is_some())
+    {
+        return true;
+    }
+    // Any other object: the methods it says it has.
+    matches!(value, Value::Object(object)
+        if object.methods().iter().any(|m| m.eq_ignore_ascii_case(name)))
 }
 
 /// `$value instanceof ResetInterface`.

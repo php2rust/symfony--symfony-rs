@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod container_bag;
+pub mod container_bag_object;
 #[expect(clippy::module_inception, reason = "one module per upstream file")]
 mod parameter_bag;
 
