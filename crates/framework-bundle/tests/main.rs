@@ -13,6 +13,7 @@
 mod cache_pool_clearer_cache_warmer;
 mod configuration_recorded;
 mod configuration_test;
+mod console_application_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
 mod dump;
 mod error_logger_compiler_pass;

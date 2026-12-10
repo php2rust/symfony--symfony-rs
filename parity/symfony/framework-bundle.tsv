@@ -105,19 +105,19 @@ Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintCorrectFile	p
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintFileNotReadable	pending	
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintFilesFromBundleDirectory	pending	
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintIncorrectFile	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFound	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFoundByAlias	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandRegistrationFailureIsRethrown	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRegistered	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRetrievable	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleInterfaceImplementation	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleSingleCommandIsRetrievable	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testEagerCommandRegistrationFailureIsRethrown	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testNotOverridingRegisterCommandsAvoidsDeprecation	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithExactMatch	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithPartialMatchAndAlternatives	pending	
-Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithPartialMatchAndNoAlternatives	pending	
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFound	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFoundByAlias	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandRegistrationFailureIsRethrown	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRegistered	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRetrievable	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleInterfaceImplementation	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleInterfaceImplementation
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleSingleCommandIsRetrievable	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testEagerCommandRegistrationFailureIsRethrown	ported	crates/framework-bundle/tests/console_application_test.rs::testEagerCommandRegistrationFailureIsRethrown
+Tests/Console/ApplicationTest.php	ApplicationTest::testNotOverridingRegisterCommandsAvoidsDeprecation	ported	crates/framework-bundle/tests/console_application_test.rs::testNotOverridingRegisterCommandsAvoidsDeprecation
+Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithExactMatch	ported	crates/framework-bundle/tests/console_application_test.rs::testSuggestingPackagesWithExactMatch
+Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithPartialMatchAndAlternatives	ported	crates/framework-bundle/tests/console_application_test.rs::testSuggestingPackagesWithPartialMatchAndAlternatives
+Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithPartialMatchAndNoAlternatives	ported	crates/framework-bundle/tests/console_application_test.rs::testSuggestingPackagesWithPartialMatchAndNoAlternatives
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeCallable	pending	
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeContainerAlias	pending	
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeContainerBuilder	pending	
@@ -969,7 +969,7 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParamet
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirCustomPathFromEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirCustomPathFromEnv
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetShareDirDisabledByEnv	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetShareDirDisabledByEnv
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	boots a kernel (micro_kernel_trait.rs boots one), then runs FrameworkBundle's Console\Application, not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testKernelCommand	pending	Console\Application is ported; needs the container-built event_dispatcher service (its addListener() calls) and the kernel as a command
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testOverriddenConfigDirIsUsedToRegisterBundles	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testOverriddenConfigDirIsUsedToRegisterBundles
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebugContainerInWarmupDir	pending	boots a debug kernel, whose cache_pool_clearer.cache_warmer creates cache.system: AbstractAdapter::createSystemCache() (symfony/cache's PhpFilesAdapter, ApcuAdapter and ChainAdapter) is not ported
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRelativeEnvDirsAreResolvedFromProjectDir

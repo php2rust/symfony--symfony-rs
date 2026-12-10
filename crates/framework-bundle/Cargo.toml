@@ -14,6 +14,11 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# Console\Application and the console event listeners.
+symfony-console = { package = "php2rust-symfony-console", path = "../console" }
+# The command loader that Console\Application takes from the container;
+# also ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
+symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
@@ -35,8 +40,6 @@ symfony-string = { path = "../string" }
 [dev-dependencies]
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
-# ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
-symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 # $_SERVER for the kernels of MicroKernelTraitTest.
 symfony-dotenv = { path = "../dotenv" }
 # PHPUnit's assertEquals() for the pass tests.

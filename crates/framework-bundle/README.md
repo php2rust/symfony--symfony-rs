@@ -167,6 +167,8 @@ through the kernel's `getContainer()` and its `$privates` and
 |---|---|---|
 | `bootKernel()` (rebooting once when the boot ran `cache_warmer`), `getContainer()` (with upstream's `LogicException` without `test.service_container`), `createKernel()` (`environment` and `debug` options, then `APP_ENV`/`APP_DEBUG` from `$_ENV` or `$_SERVER`, then `test` and `true`), `getKernelClass()` (`KERNEL_CLASS`, with upstream's message), `ensureKernelShutdown()` (the `services_resetter` instantiated, the kernel shut down, the container reset, the HTTP cache directory removed), `tearDown()`. Rust has no cycle collector: a service is destroyed when the reset container forgets it. `Kernel::$freshCache` and `SelfCheckingResourceChecker::$cache` do not exist here; the assertion traits are not ported | `Test/KernelTestCase.php` | KernelTestCaseTest (1 of 1) |
 | `TestContainer`: `has()`/`get()` through the private services locator, then the kernel's container; `set()` of a private service into `$privates` (upstream's error once it is initialized), of a non-shared one as a closure into `$factories` (upstream's error for anything else), of a public one into the container; renamed ids (aliases, decorated services); `initialized()` of a private shared service in `$privates`; `reset()` ignored; parameters, `compile()`, `isCompiled()`, service and removed ids from the kernel's container | `Test/TestContainer.php` | TestServiceContainerTest's assertions on a kernel that loads its `services.yml` with `test.php`'s services and the two test passes (tests/test_container.rs, 12 tests); TestServiceContainerTest itself pending (below) |
+| `Console\Application`: the `--env`, `--no-debug` and `--profile` options, `registerCommands()` once (kernel booted, `console.command_loader`, the eager commands of `console.command.ids` without the lazy ones, upstream's `RuntimeException` when one fails), `doRun()` with the kernel's `event_dispatcher`, the `--profile` warnings, `getLongVersion()` with the environment and debug mode, `find()`/`get()`/`all()`/`addCommand()` after registration, `getContainer()`, `reset()` | `Console/Application.php` | ApplicationTest (3 of 13; 7 pending, below; the 3 others are SuggestMissingPackageSubscriber's) |
+| `SuggestMissingPackageSubscriber`: the package suggestion added to a `CommandNotFoundException` | `EventListener/SuggestMissingPackageSubscriber.php` | ApplicationTest (3 tests) |
 
 ## Not ported yet
 
@@ -188,11 +190,19 @@ through the kernel's `getContainer()` and its `$privates` and
 - `MicroKernelTrait::loadRoutes()` and `configureRoutes()`: they need
   symfony/routing's loaders and `RoutingConfigurator`.
 - The MicroKernelTraitTest tests that boot a kernel, then handle requests
-  (6, through `loadRoutes()`) or run a command (1, FrameworkBundle's
-  `Console\Application`), and the one that boots a debug kernel (its
+  (6, through `loadRoutes()`) or run a command (1: `Console\Application`
+  needs the kernel's `event_dispatcher` service, whose `addListener()`
+  calls the container cannot make yet, and the kernel as a command), and the one that boots a debug kernel (its
   `cache.system` needs symfony/cache's `AbstractAdapter::createSystemCache()`
   adapters).
 - TestServiceContainerTest and KernelTestCaseFreshCacheTest: their
   kernel's `framework.yml` enables validation and forms, whose cache
   warmers create symfony/validator's services when the kernel boots.
+- `Console\Application`: a bundle's deprecated `registerCommands()`
+  override (a bundle here is a `BundleInterface`, which has no such
+  method; ApplicationTest's 7 legacy tests), the console argument
+  resolver, and profiling with `--profile` (no `TraceableCommand` or
+  `CliRequest`: with the profiler, the command runs without a profile).
+  The version is `Kernel::MAJOR_VERSION.'.'.Kernel::MINOR_VERSION`: there
+  is no Composer `InstalledVersions`.
 - Everything else in the package.

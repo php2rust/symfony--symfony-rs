@@ -41,7 +41,7 @@ Command/LockableTrait.php	LockableTrait	51	pending
 Command/SignalableCommandInterface.php	SignalableCommandInterface	6	pending	
 Command/TraceableCommand.php	TraceableCommand	251	pending	
 CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	ported	crates/console/src/command_loader/command_loader_interface.rs
-CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	pending	
+CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	ported	crates/console/src/command_loader/container_command_loader.rs
 CommandLoader/FactoryCommandLoader.php	FactoryCommandLoader	26	ported	crates/console/src/command_loader/factory_command_loader.rs
 Completion/CompletionInput.php	CompletionInput	147	ported	crates/console/src/completion/completion_input.rs
 Completion/CompletionSuggestions.php	CompletionSuggestions	39	ported	crates/console/src/completion/suggestion.rs
