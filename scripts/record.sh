@@ -28,6 +28,7 @@
 #   scripts/record.sh validator-filter-mac crates/validator/tests/data/filter_mac.json (filter_var() FILTER_VALIDATE_MAC)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
+#   scripts/record.sh browser-kit-cookie-dates crates/browser-kit/tests/data/cookie_dates.json (how Cookie reads expires dates)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
 #   scripts/record.sh asset-mapper-serialized crates/asset-mapper/tests/data/serialized_assets.json (serialize() of MappedAsset)
@@ -379,6 +380,17 @@ var_exporter_objects() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "VarExporter object vectors written to $out"
+}
+
+browser_kit_cookie_dates() {
+    local out=crates/browser-kit/tests/data/cookie_dates.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/browser_kit_cookie_dates.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "BrowserKit cookie date vectors written to $out"
 }
 
 property_info_fixtures() {
@@ -1481,6 +1493,7 @@ case "${1:-}" in
     validator-filter-mac) validator_filter_mac ;;
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;
+    browser-kit-cookie-dates) browser_kit_cookie_dates ;;
     asset-mapper) asset_mapper ;;
     asset-mapper-renderer) asset_mapper_renderer ;;
     asset-mapper-serialized) asset_mapper_serialized ;;

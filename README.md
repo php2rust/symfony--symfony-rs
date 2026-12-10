@@ -63,6 +63,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
+| [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints; not yet HttpBrowser |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `CurlHttpClient` (libcurl through the `curl` crate), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait`, `NoPrivateNetworkHttpClient`, `DnsResolvingHttpClient`, `RetryableHttpClient`, `TraceableHttpClient`, `EventSourceHttpClient`, `UriTemplateHttpClient`, `HarFileResponseFactory`, `HttpClientDataCollector` |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
@@ -251,7 +252,7 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
 | symfony/asset | 34 | 34 | 0 | 0 |
-| symfony/browser-kit | 206 | 0 | 0 | 206 |
+| symfony/browser-kit | 206 | 137 | 1 | 68 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 93 | 30 | 957 |
 | symfony/clock | 36 | 36 | 0 | 0 |
@@ -305,7 +306,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **8,404** | **327** | **12,675** |
+| **Total** | **21,406** | **8,541** | **328** | **12,537** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

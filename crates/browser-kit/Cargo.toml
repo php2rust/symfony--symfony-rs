@@ -1,0 +1,31 @@
+[package]
+name = "symfony-browser-kit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/browser-kit component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Dates of cookies (createFromFormat(), date_create_immutable()).
+php-date = { workspace = true }
+# The meta refresh pattern.
+php-pcre = { workspace = true }
+# Arrays, parse_url(), rawurlencode(), json_encode()/json_decode(), time().
+php-value = { workspace = true }
+# The Crawler, links and forms of a response.
+symfony-dom-crawler = { path = "../dom-crawler" }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+php-date = { workspace = true }
+# phpunit_equals() for assertEquals().
+php-value = { workspace = true, features = ["vectors"] }
+
+[lints]
+workspace = true

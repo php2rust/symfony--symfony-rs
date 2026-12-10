@@ -2604,6 +2604,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-browser-kit"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-value",
+ "serde_json",
+ "symfony-dom-crawler",
+]
+
+[[package]]
 name = "symfony-cache"
 version = "0.1.0"
 dependencies = [
