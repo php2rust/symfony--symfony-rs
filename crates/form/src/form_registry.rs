@@ -36,8 +36,33 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
         .insert(class.to_ascii_lowercase(), constructor);
 }
 
-/// The constructor of a registered type class.
+/// The core types that are ported, which `new $name()` can make.
+const BUILT_IN: [(&str, TypeConstructor); 4] = {
+    use crate::extension::core::types::{
+        FormType, PasswordType, RangeType, TextType, form_type, password_type, range_type,
+        text_type,
+    };
+    [
+        (form_type::CLASS, || Arc::new(FormType::default())),
+        (text_type::CLASS, || Arc::new(TextType)),
+        (password_type::CLASS, || Arc::new(PasswordType)),
+        (range_type::CLASS, || Arc::new(RangeType)),
+    ]
+};
+
+/// The constructor of a core type class.
+fn built_in(class: &str) -> Option<TypeConstructor> {
+    let class = class.trim_start_matches('\\');
+    BUILT_IN
+        .iter()
+        .find_map(|(name, constructor)| name.eq_ignore_ascii_case(class).then_some(*constructor))
+}
+
+/// The constructor of a type class: a core type or a registered one.
 fn constructor(class: &str) -> Option<TypeConstructor> {
+    if let Some(constructor) = built_in(class) {
+        return Some(constructor);
+    }
     TYPES
         .lock()
         .unwrap_or_else(PoisonError::into_inner)

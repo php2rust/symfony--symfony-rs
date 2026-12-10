@@ -10,7 +10,6 @@ use crate::abstract_extension::AbstractExtension;
 use crate::extension::core::core_extension::{CoreLoader, core_extension};
 use crate::form_extension_interface::FormExtensionRef;
 use crate::form_factory::FormFactory;
-use crate::form_factory_interface::FormFactoryRef;
 use crate::form_registry::FormRegistry;
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 use crate::form_type_guesser_chain::FormTypeGuesserChain;
@@ -119,7 +118,7 @@ impl FormFactoryBuilder {
     }
 
     /// `getFormFactory()`.
-    pub fn get_form_factory(&self) -> FormFactoryRef {
+    pub fn get_form_factory(&self) -> Arc<FormFactory> {
         let mut extensions = self.extensions.clone();
 
         if self.force_core_extension {

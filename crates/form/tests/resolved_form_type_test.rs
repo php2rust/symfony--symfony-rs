@@ -1,9 +1,5 @@
 //! Port of ResolvedFormTypeTest.php.
 //!
-//! `testCreateView`, `testCreateViewWithParent`, `testBuildView` and
-//! `testFinishView` create a form with `FormType`, which is not ported
-//! yet.
-//!
 //! Upstream: symfony/form Tests/ResolvedFormTypeTest.php
 
 use std::any::Any;
@@ -22,7 +18,7 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_form::resolved_form_type::ResolvedFormType;
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_form::resolved_form_type_interface::{ResolvedFormTypeInterface, ResolvedFormTypeRef};
-use symfony_form::{FormBuilder, FormFactory, FormRegistry, FormViewRef};
+use symfony_form::{FormBuilder, FormFactory, FormRegistry, FormView, FormViewRef};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::exception::Error as ResolverError;
 
@@ -348,6 +344,73 @@ fn testBuildForm() -> Result<(), Error> {
     assert_eq!(
         vec!["parentType", "type", "extension1", "extension2"],
         calls_of(&setup.calls, "buildForm")
+    );
+    Ok(())
+}
+
+impl Setup {
+    /// `$this->formFactory->create()`.
+    fn create_form(&self) -> Result<FormRef, Error> {
+        self.form_factory
+            .create(FORM_TYPE, Value::Null, PhpArray::new())
+    }
+}
+
+#[test]
+fn testCreateView() -> Result<(), Error> {
+    let setup = set_up();
+    let view = setup
+        .resolved_type
+        .create_view(&setup.create_form()?, None)?;
+
+    assert!(view.parent().is_none());
+    Ok(())
+}
+
+#[test]
+fn testCreateViewWithParent() -> Result<(), Error> {
+    let setup = set_up();
+    let parent_view = FormView::new(None);
+
+    let view = setup
+        .resolved_type
+        .create_view(&setup.create_form()?, Some(&parent_view))?;
+
+    assert!(
+        view.parent()
+            .is_some_and(|parent| Arc::ptr_eq(&parent_view, &parent))
+    );
+    Ok(())
+}
+
+#[test]
+fn testBuildView() -> Result<(), Error> {
+    let setup = set_up();
+    setup.resolved_type.build_view(
+        &FormView::new(None),
+        &setup.create_form()?,
+        &PhpArray::new(),
+    )?;
+
+    assert_eq!(
+        vec!["parentType", "type", "extension1", "extension2"],
+        calls_of(&setup.calls, "buildView")
+    );
+    Ok(())
+}
+
+#[test]
+fn testFinishView() -> Result<(), Error> {
+    let setup = set_up();
+    setup.resolved_type.finish_view(
+        &FormView::new(None),
+        &setup.create_form()?,
+        &PhpArray::new(),
+    )?;
+
+    assert_eq!(
+        vec!["parentType", "type", "extension1", "extension2"],
+        calls_of(&setup.calls, "finishView")
     );
     Ok(())
 }

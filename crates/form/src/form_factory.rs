@@ -88,6 +88,11 @@ impl FormFactory {
         })
     }
 
+    /// `$this->registry` (read by reflection in the tests).
+    pub fn registry(&self) -> &FormRegistryRef {
+        &self.registry
+    }
+
     /// `$this`, as a shared factory.
     fn this(&self) -> Result<FormFactoryRef, Error> {
         match self.this.upgrade() {
