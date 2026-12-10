@@ -29,53 +29,56 @@ use crate::fixtures::types::ConfigurableFormType;
 /// `ConfigurableFormTypeGuesser`: returns the guesses it is given.
 #[derive(Default)]
 struct ConfigurableFormTypeGuesser {
-    type_guess: Mutex<Option<Arc<TypeGuess>>>,
-    required_guess: Mutex<Option<Arc<ValueGuess>>>,
-    max_length_guess: Mutex<Option<Arc<ValueGuess>>>,
-    pattern_guess: Mutex<Option<Arc<ValueGuess>>>,
+    type_: Mutex<Option<Arc<TypeGuess>>>,
+    required: Mutex<Option<Arc<ValueGuess>>>,
+    max_length: Mutex<Option<Arc<ValueGuess>>>,
+    pattern: Mutex<Option<Arc<ValueGuess>>>,
 }
 
-fn get<G>(guess: &Mutex<Option<Arc<G>>>) -> Result<Option<Arc<G>>, Error> {
-    Ok(guess.lock().unwrap_or_else(PoisonError::into_inner).clone())
+fn get<G>(guess: &Mutex<Option<Arc<G>>>) -> Option<Arc<G>> {
+    guess.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
-fn set<G>(guess: &Mutex<Option<Arc<G>>>, value: G) {
-    *guess.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(value));
+fn set<G>(guess: &Mutex<Option<Arc<G>>>, value: Result<G, Error>) -> Result<(), Error> {
+    *guess.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(value?));
+    Ok(())
 }
 
 impl ConfigurableFormTypeGuesser {
-    fn configure_type_guess(&self, type_: &str, options: PhpArray, confidence: i64) {
-        set(
-            &self.type_guess,
-            TypeGuess::new(type_, options, confidence).expect("guess"),
-        );
+    fn configure_type_guess(
+        &self,
+        type_: &str,
+        options: PhpArray,
+        confidence: i64,
+    ) -> Result<(), Error> {
+        set(&self.type_, TypeGuess::new(type_, options, confidence))
     }
 
-    fn configure_required_guess(&self, required: bool, confidence: i64) {
+    fn configure_required_guess(&self, required: bool, confidence: i64) -> Result<(), Error> {
         set(
-            &self.required_guess,
-            ValueGuess::new(Value::from(required), confidence).expect("guess"),
-        );
+            &self.required,
+            ValueGuess::new(Value::from(required), confidence),
+        )
     }
 
-    fn configure_max_length_guess(&self, max_length: i64, confidence: i64) {
+    fn configure_max_length_guess(&self, max_length: i64, confidence: i64) -> Result<(), Error> {
         set(
-            &self.max_length_guess,
-            ValueGuess::new(Value::from(max_length), confidence).expect("guess"),
-        );
+            &self.max_length,
+            ValueGuess::new(Value::from(max_length), confidence),
+        )
     }
 
-    fn configure_pattern_guess(&self, pattern: &str, confidence: i64) {
+    fn configure_pattern_guess(&self, pattern: &str, confidence: i64) -> Result<(), Error> {
         set(
-            &self.pattern_guess,
-            ValueGuess::new(Value::from(pattern), confidence).expect("guess"),
-        );
+            &self.pattern,
+            ValueGuess::new(Value::from(pattern), confidence),
+        )
     }
 }
 
 impl FormTypeGuesserInterface for ConfigurableFormTypeGuesser {
     fn guess_type(&self, _class: &str, _property: &str) -> Result<Option<Arc<TypeGuess>>, Error> {
-        get(&self.type_guess)
+        Ok(get(&self.type_))
     }
 
     fn guess_required(
@@ -83,7 +86,7 @@ impl FormTypeGuesserInterface for ConfigurableFormTypeGuesser {
         _class: &str,
         _property: &str,
     ) -> Result<Option<Arc<ValueGuess>>, Error> {
-        get(&self.required_guess)
+        Ok(get(&self.required))
     }
 
     fn guess_max_length(
@@ -91,7 +94,7 @@ impl FormTypeGuesserInterface for ConfigurableFormTypeGuesser {
         _class: &str,
         _property: &str,
     ) -> Result<Option<Arc<ValueGuess>>, Error> {
-        get(&self.max_length_guess)
+        Ok(get(&self.max_length))
     }
 
     fn guess_pattern(
@@ -99,7 +102,7 @@ impl FormTypeGuesserInterface for ConfigurableFormTypeGuesser {
         _class: &str,
         _property: &str,
     ) -> Result<Option<Arc<ValueGuess>>, Error> {
-        get(&self.pattern_guess)
+        Ok(get(&self.pattern))
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -138,10 +141,13 @@ fn set_up() -> Fixture {
 
 impl Fixture {
     /// `createBuilderForProperty('Application\Author', 'firstName', null, $options)`.
-    fn builder_for_first_name(&self, options: PhpArray) -> FormBuilderRef {
-        self.factory
-            .create_builder_for_property("Application\\Author", "firstName", Value::Null, options)
-            .expect("builder")
+    fn builder_for_first_name(&self, options: PhpArray) -> Result<FormBuilderRef, Error> {
+        self.factory.create_builder_for_property(
+            "Application\\Author",
+            "firstName",
+            Value::Null,
+            options,
+        )
     }
 }
 
@@ -154,8 +160,8 @@ fn attr(builder: &FormBuilderRef) -> PhpArray {
 }
 
 /// The class of `$builder->getType()->getInnerType()`.
-fn inner_type(builder: &FormBuilderRef) -> &'static str {
-    builder.get_type().expect("type").get_inner_type().class()
+fn inner_type(builder: &FormBuilderRef) -> Option<&'static str> {
+    Some(builder.get_type().ok()?.get_inner_type().class())
 }
 
 fn options_a_b() -> PhpArray {
@@ -243,7 +249,7 @@ fn testCreateNamed() {
 #[test]
 fn testCreateBuilderForPropertyWithoutTypeGuesser() {
     let f = set_up();
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
 }
@@ -251,133 +257,167 @@ fn testCreateBuilderForPropertyWithoutTypeGuesser() {
 #[test]
 fn testCreateBuilderForPropertyCreatesFormWithHighestConfidence() {
     let f = set_up();
-    f.guesser1.configure_type_guess(
-        text_type::CLASS,
-        arr!["attr" => arr!["maxlength" => 10]],
-        MEDIUM_CONFIDENCE,
-    );
-    f.guesser2.configure_type_guess(
-        password_type::CLASS,
-        arr!["attr" => arr!["maxlength" => 7]],
-        HIGH_CONFIDENCE,
-    );
+    f.guesser1
+        .configure_type_guess(
+            text_type::CLASS,
+            arr!["attr" => arr!["maxlength" => 10]],
+            MEDIUM_CONFIDENCE,
+        )
+        .expect("guess");
+    f.guesser2
+        .configure_type_guess(
+            password_type::CLASS,
+            arr!["attr" => arr!["maxlength" => 7]],
+            HIGH_CONFIDENCE,
+        )
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert_same(&arr!["maxlength" => 7], &attr(&builder));
-    assert_eq!(password_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(password_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderCreatesTextFormIfNoGuess() {
     let f = set_up();
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testOptionsCanBeOverridden() {
     let f = set_up();
-    f.guesser1.configure_type_guess(
-        text_type::CLASS,
-        arr!["attr" => arr!["class" => "foo", "maxlength" => 10]],
-        MEDIUM_CONFIDENCE,
-    );
+    f.guesser1
+        .configure_type_guess(
+            text_type::CLASS,
+            arr!["attr" => arr!["class" => "foo", "maxlength" => 10]],
+            MEDIUM_CONFIDENCE,
+        )
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(arr!["attr" => arr!["maxlength" => 11]]);
+    let builder = f
+        .builder_for_first_name(arr!["attr" => arr!["maxlength" => 11]])
+        .expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert_same(&arr!["class" => "foo", "maxlength" => 11], &attr(&builder));
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderUsesMaxLengthIfFound() {
     let f = set_up();
-    f.guesser1.configure_max_length_guess(15, MEDIUM_CONFIDENCE);
-    f.guesser2.configure_max_length_guess(20, HIGH_CONFIDENCE);
+    f.guesser1
+        .configure_max_length_guess(15, MEDIUM_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert_same(&arr!["maxlength" => 20], &attr(&builder));
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderUsesMaxLengthAndPattern() {
     let f = set_up();
-    f.guesser1.configure_max_length_guess(20, HIGH_CONFIDENCE);
-    f.guesser2.configure_pattern_guess(".{5,}", HIGH_CONFIDENCE);
+    f.guesser1
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_pattern_guess(".{5,}", HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(arr!["attr" => arr!["class" => "tinymce"]]);
+    let builder = f
+        .builder_for_first_name(arr!["attr" => arr!["class" => "tinymce"]])
+        .expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert_same(
         &arr!["maxlength" => 20, "pattern" => ".{5,}", "class" => "tinymce"],
         &attr(&builder),
     );
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType() {
     let f = set_up();
     f.guesser1
-        .configure_type_guess(password_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE);
-    f.guesser1.configure_max_length_guess(20, HIGH_CONFIDENCE);
-    f.guesser2.configure_pattern_guess(".{5,}", HIGH_CONFIDENCE);
+        .configure_type_guess(password_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser1
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_pattern_guess(".{5,}", HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_same(
         &arr!["maxlength" => 20, "pattern" => ".{5,}"],
         &attr(&builder),
     );
-    assert_eq!(password_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(password_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs() {
     let f = set_up();
     f.guesser1
-        .configure_type_guess(range_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE);
-    f.guesser1.configure_max_length_guess(20, HIGH_CONFIDENCE);
-    f.guesser2.configure_pattern_guess(".{5,}", HIGH_CONFIDENCE);
+        .configure_type_guess(range_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser1
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_pattern_guess(".{5,}", HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_same(&PhpArray::new(), &attr(&builder));
-    assert_eq!(range_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(range_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderUsesRequiredSettingWithHighestConfidence() {
     let f = set_up();
-    f.guesser1.configure_required_guess(true, MEDIUM_CONFIDENCE);
-    f.guesser2.configure_required_guess(false, HIGH_CONFIDENCE);
+    f.guesser1
+        .configure_required_guess(true, MEDIUM_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_required_guess(false, HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert!(Value::from(false).identical(&builder.get_option("required", Value::Null)));
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }
 
 #[test]
 fn testCreateBuilderUsesPatternIfFound() {
     let f = set_up();
     f.guesser1
-        .configure_pattern_guess("[a-z]", MEDIUM_CONFIDENCE);
+        .configure_pattern_guess("[a-z]", MEDIUM_CONFIDENCE)
+        .expect("guess");
     f.guesser2
-        .configure_pattern_guess("[a-zA-Z]", HIGH_CONFIDENCE);
+        .configure_pattern_guess("[a-zA-Z]", HIGH_CONFIDENCE)
+        .expect("guess");
 
-    let builder = f.builder_for_first_name(PhpArray::new());
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
 
     assert_eq!("firstName", builder.get_name());
     assert_same(&arr!["pattern" => "[a-zA-Z]"], &attr(&builder));
-    assert_eq!(text_type::CLASS, inner_type(&builder));
+    assert_eq!(Some(text_type::CLASS), inner_type(&builder));
 }

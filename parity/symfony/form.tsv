@@ -1,6 +1,6 @@
 # symfony/form at 999df9a88cb78ee5027f2e2cc7dc2c92aea1348e: upstream test	method	status	rust test
-Tests/AbstractExtensionTest.php	AbstractExtensionTest::testGetType	pending	
-Tests/AbstractExtensionTest.php	AbstractExtensionTest::testHasType	pending	
+Tests/AbstractExtensionTest.php	AbstractExtensionTest::testGetType	ported	crates/form/tests/abstract_extension_test.rs::testGetType
+Tests/AbstractExtensionTest.php	AbstractExtensionTest::testHasType	ported	crates/form/tests/abstract_extension_test.rs::testHasType
 Tests/ButtonBuilderTest.php	ButtonBuilderTest::testInvalidNames	pending	
 Tests/ButtonBuilderTest.php	ButtonBuilderTest::testNameContainingIllegalCharacters	pending	
 Tests/ButtonBuilderTest.php	ButtonBuilderTest::testValidNames	pending	
@@ -33,7 +33,7 @@ Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testGetValuesForCh
 Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testGetValuesForChoicesIgnoresNonExistingChoices	ported	crates/form/tests/choice_list/array_choice_list_test.rs::testGetValuesForChoicesIgnoresNonExistingChoices
 Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testGetValuesForChoicesPreservesKeys	ported	crates/form/tests/choice_list/array_choice_list_test.rs::testGetValuesForChoicesPreservesKeys
 Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testGetValuesForChoicesPreservesOrder	ported	crates/form/tests/choice_list/array_choice_list_test.rs::testGetValuesForChoicesPreservesOrder
-Tests/ChoiceList/Factory/Cache/ChoiceLoaderTest.php	ChoiceLoaderTest::testSameFormTypeUseCachedLoader	pending	
+Tests/ChoiceList/Factory/Cache/ChoiceLoaderTest.php	ChoiceLoaderTest::testSameFormTypeUseCachedLoader	ported	crates/form/tests/choice_list/factory/cache/choice_loader_test.rs::testSameFormTypeUseCachedLoader
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesComparesTraversableChoicesAsArray	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesComparesTraversableChoicesAsArray
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesDifferentChoices	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesDifferentChoices
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesDifferentFilterClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesDifferentFilterClosure
@@ -42,18 +42,18 @@ Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecorator
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesGroupedChoices	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesGroupedChoices
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameChoices	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesSameChoices
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameFilterClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesSameFilterClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameFilterClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameFilterClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesSameFilterClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameValueClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesSameValueClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameValueClosureUseCache	pending	
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderDifferentFilterClosure	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromChoicesSameValueClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromChoicesSameValueClosureUseCache
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderDifferentFilterClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderDifferentFilterClosure
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderDifferentLoader	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderDifferentLoader
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderDifferentValueClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderDifferentValueClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameFilterClosure	pending	
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameFilterClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameFilterClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameFilterClosure
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameFilterClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameFilterClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameLoader	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameLoader
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameLoaderUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameLoaderUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameLoaderUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameValueClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameValueClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameValueClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateFromLoaderSameValueClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateFromLoaderSameValueClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewDifferentAttributes	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewDifferentAttributes
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewDifferentAttributesClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewDifferentAttributesClosure
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewDifferentGroupByClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewDifferentGroupByClosure
@@ -63,18 +63,18 @@ Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecorator
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewDifferentPreferredChoicesClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewDifferentPreferredChoicesClosure
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributes	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameAttributes
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributesClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameAttributesClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributesClosureUseCache	pending	
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributesUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributesClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameAttributesClosureUseCache
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameAttributesUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameAttributesUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameGroupByClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameGroupByClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameGroupByClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameGroupByClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameGroupByClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameIndexClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameIndexClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameIndexClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameIndexClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameIndexClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameLabelClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameLabelClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameLabelClosureUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSameLabelClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSameLabelClosureUseCache
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoices	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSamePreferredChoices
 Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoicesClosure	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSamePreferredChoicesClosure
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoicesClosureUseCache	pending	
-Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoicesUseCache	pending	
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoicesClosureUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSamePreferredChoicesClosureUseCache
+Tests/ChoiceList/Factory/CachingFactoryDecoratorTest.php	CachingFactoryDecoratorTest::testCreateViewSamePreferredChoicesUseCache	ported	crates/form/tests/choice_list/factory/caching_factory_decorator_test.rs::testCreateViewSamePreferredChoicesUseCache
 Tests/ChoiceList/Factory/DefaultChoiceListFactoryTest.php	DefaultChoiceListFactoryTest::testCreateFromChoicesEmpty	ported	crates/form/tests/choice_list/factory/default_choice_list_factory_test.rs::testCreateFromChoicesEmpty
 Tests/ChoiceList/Factory/DefaultChoiceListFactoryTest.php	DefaultChoiceListFactoryTest::testCreateFromChoicesFlat	ported	crates/form/tests/choice_list/factory/default_choice_list_factory_test.rs::testCreateFromChoicesFlat
 Tests/ChoiceList/Factory/DefaultChoiceListFactoryTest.php	DefaultChoiceListFactoryTest::testCreateFromChoicesFlatTraversable	ported	crates/form/tests/choice_list/factory/default_choice_list_factory_test.rs::testCreateFromChoicesFlatTraversable
@@ -193,11 +193,11 @@ Tests/CompoundFormTest.php	CompoundFormTest::testAddDoesNotMapViewDataToFormIfIn
 Tests/CompoundFormTest.php	CompoundFormTest::testAddDoesNotMapViewDataToFormIfNotInitialized	ported	crates/form/tests/compound_form_test.rs::testAddDoesNotMapViewDataToFormIfNotInitialized
 Tests/CompoundFormTest.php	CompoundFormTest::testAddMapsViewDataToFormIfInitialized	ported	crates/form/tests/compound_form_test.rs::testAddMapsViewDataToFormIfInitialized
 Tests/CompoundFormTest.php	CompoundFormTest::testAddThrowsExceptionIfAlreadySubmitted	ported	crates/form/tests/compound_form_test.rs::testAddThrowsExceptionIfAlreadySubmitted
-Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingIntegerNameAndType	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameAndType	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameButNoType	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameButNoTypeAndOptions	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testAddWithoutType	pending	
+Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingIntegerNameAndType	ported	crates/form/tests/compound_form_test.rs::testAddUsingIntegerNameAndType
+Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameAndType	ported	crates/form/tests/compound_form_test.rs::testAddUsingNameAndType
+Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameButNoType	ported	crates/form/tests/compound_form_test.rs::testAddUsingNameButNoType
+Tests/CompoundFormTest.php	CompoundFormTest::testAddUsingNameButNoTypeAndOptions	ported	crates/form/tests/compound_form_test.rs::testAddUsingNameButNoTypeAndOptions
+Tests/CompoundFormTest.php	CompoundFormTest::testAddWithoutType	ported	crates/form/tests/compound_form_test.rs::testAddWithoutType
 Tests/CompoundFormTest.php	CompoundFormTest::testArrayAccess	ported	crates/form/tests/compound_form_test.rs::testArrayAccess
 Tests/CompoundFormTest.php	CompoundFormTest::testArrayTransformationFailureOnSubmit	ported	crates/form/tests/compound_form_test.rs::testArrayTransformationFailureOnSubmit
 Tests/CompoundFormTest.php	CompoundFormTest::testClearErrors	ported	crates/form/tests/compound_form_test.rs::testClearErrors
@@ -1372,87 +1372,87 @@ Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNull	pending
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullWhenMultiple	pending	
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmittedFilePathsAreDropped	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testActionCannotBeNull	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testAttributesException	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testCreateFormInstances	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeAbstractClass	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeInterface	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeNull	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMustBeValidClassOrInterface	pending	
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testActionCannotBeNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testActionCannotBeNull
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testAttributesException	ported	crates/form/tests/extension/core/types/form_type_test.rs::testAttributesException
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testCreateFormInstances	ported	crates/form/tests/extension/core/types/form_type_test.rs::testCreateFormInstances
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeAbstractClass	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataClassMayBeAbstractClass
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeInterface	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataClassMayBeInterface
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMayBeNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataClassMayBeNull
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataClassMustBeValidClassOrInterface	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataClassMustBeValidClassOrInterface
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataMapperTransformationFailedExceptionInvalidMessageIsUsed	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataOptionSupersedesSetDataCalls	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataOptionSupersedesSetDataCallsIfNull	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultHelpTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingDoesNotSkipCompoundFieldsWithInheritDataConfigured	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingForCompoundFieldsIsDisabledByDefaultIfInheritDataIsEnabled	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingIfCompound	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrAsBoolWithNoId	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrAsStringWithNoId	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrOnChild	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrOnRoot	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritHelpTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNameCanBeEmptyString	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNoErrorBubblingIfNotCompound	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNonReadOnlyFormWithNonReadOnlyParentIsNotReadOnly	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNonReadOnlyFormWithReadOnlyParentIsReadOnly	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNormDataIsPassedToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNotMapped	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testOverrideErrorBubbling	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassBlockPrefixToViewWithParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassHelpTranslationParametersToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMaxLengthToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartFalseToView	pending	
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataOptionSupersedesSetDataCalls	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataOptionSupersedesSetDataCalls
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDataOptionSupersedesSetDataCallsIfNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDataOptionSupersedesSetDataCallsIfNull
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultHelpTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDefaultHelpTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/form_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingDoesNotSkipCompoundFieldsWithInheritDataConfigured	ported	crates/form/tests/extension/core/types/form_type_test.rs::testErrorBubblingDoesNotSkipCompoundFieldsWithInheritDataConfigured
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingForCompoundFieldsIsDisabledByDefaultIfInheritDataIsEnabled	ported	crates/form/tests/extension/core/types/form_type_test.rs::testErrorBubblingForCompoundFieldsIsDisabledByDefaultIfInheritDataIsEnabled
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testErrorBubblingIfCompound	ported	crates/form/tests/extension/core/types/form_type_test.rs::testErrorBubblingIfCompound
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrAsBoolWithNoId	ported	crates/form/tests/extension/core/types/form_type_test.rs::testFormAttrAsBoolWithNoId
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrAsStringWithNoId	ported	crates/form/tests/extension/core/types/form_type_test.rs::testFormAttrAsStringWithNoId
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrOnChild	ported	crates/form/tests/extension/core/types/form_type_test.rs::testFormAttrOnChild
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testFormAttrOnRoot	ported	crates/form/tests/extension/core/types/form_type_test.rs::testFormAttrOnRoot
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritHelpTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testInheritHelpTranslationParametersFromParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNameCanBeEmptyString	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNameCanBeEmptyString
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNoErrorBubblingIfNotCompound	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNoErrorBubblingIfNotCompound
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNonReadOnlyFormWithNonReadOnlyParentIsNotReadOnly	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNonReadOnlyFormWithNonReadOnlyParentIsNotReadOnly
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNonReadOnlyFormWithReadOnlyParentIsReadOnly	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNonReadOnlyFormWithReadOnlyParentIsReadOnly
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNormDataIsPassedToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNormDataIsPassedToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testNotMapped	ported	crates/form/tests/extension/core/types/form_type_test.rs::testNotMapped
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testOverrideErrorBubbling	ported	crates/form/tests/extension/core/types/form_type_test.rs::testOverrideErrorBubbling
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassBlockPrefixToViewWithParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassBlockPrefixToViewWithParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassHelpTranslationParametersToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassHelpTranslationParametersToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMaxLengthToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassMaxLengthToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassMultipartFalseToView
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartTrueIfAnyChildIsMultipartToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassRequiredAsOption	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassZeroLabelToView	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassedDataSupersedesSetDataCalls	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnHelpTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPropertyPath	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPropertyPathNullImpliesDefault	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testReadOnlyFormWithNonReadOnlyParentIsReadOnly	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSortingViewChildrenBasedOnPriorityOption	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformAlwaysInsertsIntoArrays	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfByReferenceIsFalse	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfReferenceIsScalar	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfTheObjectChanged	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformDoesntCallSettersForReferences	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitEmptyWithEmptyDataCreatesObjectIfRequired	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitEmptyWithEmptyDataDontCreateObjectIfNotRequired	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithDefaultDataDontCreateObject	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataCreatesArrayIfDataClassIsNull	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataCreatesObjectIfClassAvailable	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataPassesEmptyStringToTransformerIfNotCompound	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataStoresArrayIfNoClassAvailable	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataUsesEmptyDataOption	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmittedDataIsNotTrimmedBeforeTransformingIfNoTrimming	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmittedDataIsTrimmedBeforeTransforming	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testTranslatableHelpDoesNotInheritHelpTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testTranslatableLabelDoesNotInheritLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testUploadMaxSizeMessageDoesNotCaptureOptions	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewIsNotRenderedByDefault	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewNotValidSubmitted	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedNotSubmitted	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedSubmitted	pending	
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewValidNotSubmitted	pending	
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassRequiredAsOption	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassRequiredAsOption
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassZeroLabelToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassZeroLabelToView
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassedDataSupersedesSetDataCalls	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassedDataSupersedesSetDataCalls
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnHelpTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPreferOwnHelpTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPropertyPath	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPropertyPath
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPropertyPathNullImpliesDefault	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPropertyPathNullImpliesDefault
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testReadOnlyFormWithNonReadOnlyParentIsReadOnly	ported	crates/form/tests/extension/core/types/form_type_test.rs::testReadOnlyFormWithNonReadOnlyParentIsReadOnly
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSortingViewChildrenBasedOnPriorityOption	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSortingViewChildrenBasedOnPriorityOption
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformAlwaysInsertsIntoArrays	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubformAlwaysInsertsIntoArrays
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfByReferenceIsFalse	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubformCallsSettersIfByReferenceIsFalse
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfReferenceIsScalar	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubformCallsSettersIfReferenceIsScalar
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformCallsSettersIfTheObjectChanged	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubformCallsSettersIfTheObjectChanged
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubformDoesntCallSettersForReferences	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubformDoesntCallSettersForReferences
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitEmptyWithEmptyDataCreatesObjectIfRequired	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitEmptyWithEmptyDataCreatesObjectIfRequired
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitEmptyWithEmptyDataDontCreateObjectIfNotRequired	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitEmptyWithEmptyDataDontCreateObjectIfNotRequired
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithDefaultDataDontCreateObject	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithDefaultDataDontCreateObject
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataCreatesArrayIfDataClassIsNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithEmptyDataCreatesArrayIfDataClassIsNull
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataCreatesObjectIfClassAvailable	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithEmptyDataCreatesObjectIfClassAvailable
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataPassesEmptyStringToTransformerIfNotCompound	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithEmptyDataPassesEmptyStringToTransformerIfNotCompound
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataStoresArrayIfNoClassAvailable	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithEmptyDataStoresArrayIfNoClassAvailable
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmitWithEmptyDataUsesEmptyDataOption	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmitWithEmptyDataUsesEmptyDataOption
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmittedDataIsNotTrimmedBeforeTransformingIfNoTrimming	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmittedDataIsNotTrimmedBeforeTransformingIfNoTrimming
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testSubmittedDataIsTrimmedBeforeTransforming	ported	crates/form/tests/extension/core/types/form_type_test.rs::testSubmittedDataIsTrimmedBeforeTransforming
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testTranslatableHelpDoesNotInheritHelpTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testTranslatableHelpDoesNotInheritHelpTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testTranslatableLabelDoesNotInheritLabelTranslationParameters	ported	crates/form/tests/extension/core/types/form_type_test.rs::testTranslatableLabelDoesNotInheritLabelTranslationParameters
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testUploadMaxSizeMessageDoesNotCaptureOptions	ported	crates/form/tests/extension/core/types/form_type_test.rs::testUploadMaxSizeMessageDoesNotCaptureOptions
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewIsNotRenderedByDefault	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewIsNotRenderedByDefault
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewNotValidSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewNotValidSubmitted
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedNotSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewSubmittedNotSubmitted
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewSubmittedSubmitted
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewValidNotSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewValidNotSubmitted
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testArabicLocale	pending	
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testArabicLocaleNonHtml5	pending	
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testDefaultAttrTranslationParameters	pending	
@@ -1606,30 +1606,30 @@ Tests/Extension/Core/Type/NumberTypeTest.php	NumberTypeTest::testSubmitNumericIn
 Tests/Extension/Core/Type/NumberTypeTest.php	NumberTypeTest::testSubmitNumericInputWithScale	pending	
 Tests/Extension/Core/Type/NumberTypeTest.php	NumberTypeTest::testSubmitStringInput	pending	
 Tests/Extension/Core/Type/NumberTypeTest.php	NumberTypeTest::testSubmitStringInputWithScale	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testEmptyIfNotSubmitted	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testEmptyIfSubmitted	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testNotEmptyIfSubmittedAndNotAlwaysEmpty	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testNotTrimmed	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/password_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/password_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/password_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testEmptyIfNotSubmitted	ported	crates/form/tests/extension/core/types/password_type_test.rs::testEmptyIfNotSubmitted
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testEmptyIfSubmitted	ported	crates/form/tests/extension/core/types/password_type_test.rs::testEmptyIfSubmitted
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/password_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/password_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/password_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testNotEmptyIfSubmittedAndNotAlwaysEmpty	ported	crates/form/tests/extension/core/types/password_type_test.rs::testNotEmptyIfSubmittedAndNotAlwaysEmpty
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testNotTrimmed	ported	crates/form/tests/extension/core/types/password_type_test.rs::testNotTrimmed
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/password_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/password_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/PasswordTypeTest.php	PasswordTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/password_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testHtml5EnablesSpecificFormatting	pending	
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testSubmitWithRoundingMode	pending	
@@ -1702,28 +1702,28 @@ Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnTransl
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitCanBeAddedToForm	pending	
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNull	pending	
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSetDataThroughParamsWithZero	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNullReturnsNullWithEmptyDataAsString	pending	
-Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/text_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/text_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/text_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/text_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSetDataThroughParamsWithZero	ported	crates/form/tests/extension/core/types/text_type_test.rs::testSetDataThroughParamsWithZero
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/text_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNullReturnsNullWithEmptyDataAsString	ported	crates/form/tests/extension/core/types/text_type_test.rs::testSubmitNullReturnsNullWithEmptyDataAsString
+Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/text_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testBuildViewDoesNotHavePattern	pending	
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testCustomViewTransformerTakesPrecedence	pending	
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testDefaultAttrTranslationParameters	pending	
@@ -2500,14 +2500,14 @@ Tests/FormBuilderTest.php	FormBuilderTest::testAddButton	pending
 Tests/FormBuilderTest.php	FormBuilderTest::testAddIntegerName	ported	crates/form/tests/form_builder_test.rs::testAddIntegerName
 Tests/FormBuilderTest.php	FormBuilderTest::testAddIsFluent	pending	
 Tests/FormBuilderTest.php	FormBuilderTest::testAddWithGuessFluent	pending	
-Tests/FormBuilderTest.php	FormBuilderTest::testAll	pending	
-Tests/FormBuilderTest.php	FormBuilderTest::testCreateNoTypeNo	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testAll	ported	crates/form/tests/form_builder_test.rs::testAll
+Tests/FormBuilderTest.php	FormBuilderTest::testCreateNoTypeNo	ported	crates/form/tests/form_builder_test.rs::testCreateNoTypeNo
 Tests/FormBuilderTest.php	FormBuilderTest::testGetButtonBuilderBeforeExplicitlyResolvingAllChildren	pending	
-Tests/FormBuilderTest.php	FormBuilderTest::testGetExplicitType	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testGetExplicitType	ported	crates/form/tests/form_builder_test.rs::testGetExplicitType
 Tests/FormBuilderTest.php	FormBuilderTest::testGetFormConfigErasesReferences	ported	crates/form/tests/form_builder_test.rs::testGetFormConfigErasesReferences
-Tests/FormBuilderTest.php	FormBuilderTest::testGetGuessedType	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testGetGuessedType	ported	crates/form/tests/form_builder_test.rs::testGetGuessedType
 Tests/FormBuilderTest.php	FormBuilderTest::testGetUnknown	ported	crates/form/tests/form_builder_test.rs::testGetUnknown
-Tests/FormBuilderTest.php	FormBuilderTest::testMaintainOrderOfLazyAndExplicitChildren	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testMaintainOrderOfLazyAndExplicitChildren	ported	crates/form/tests/form_builder_test.rs::testMaintainOrderOfLazyAndExplicitChildren
 Tests/FormBuilderTest.php	FormBuilderTest::testNoSetName	pending	
 Tests/FormBuilderTest.php	FormBuilderTest::testRemove	ported	crates/form/tests/form_builder_test.rs::testRemove
 Tests/FormBuilderTest.php	FormBuilderTest::testRemoveAndGetForm	ported	crates/form/tests/form_builder_test.rs::testRemoveAndGetForm
@@ -2521,45 +2521,45 @@ Tests/FormConfigTest.php	FormConfigTest::testSetMethodAllowsPatch	ported	crates/
 Tests/FormConfigTest.php	FormConfigTest::testSetMethodAllowsPost	ported	crates/form/tests/form_config_test.rs::testSetMethodAllowsPost
 Tests/FormConfigTest.php	FormConfigTest::testSetMethodAllowsPut	ported	crates/form/tests/form_config_test.rs::testSetMethodAllowsPut
 Tests/FormErrorIteratorTest.php	FormErrorIteratorTest::testFindByCodes	pending	
-Tests/FormFactoryBuilderTest.php	FormFactoryBuilderTest::testAddType	pending	
-Tests/FormFactoryBuilderTest.php	FormFactoryBuilderTest::testAddTypeGuesser	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderCreatesTextFormIfNoGuess	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyCreatesFormWithHighestConfidence	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyWithoutTypeGuesser	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs	pending	
+Tests/FormFactoryBuilderTest.php	FormFactoryBuilderTest::testAddType	ported	crates/form/tests/form_factory_builder_test.rs::testAddType
+Tests/FormFactoryBuilderTest.php	FormFactoryBuilderTest::testAddTypeGuesser	ported	crates/form/tests/form_factory_builder_test.rs::testAddTypeGuesser
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderCreatesTextFormIfNoGuess	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderCreatesTextFormIfNoGuess
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyCreatesFormWithHighestConfidence	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderForPropertyCreatesFormWithHighestConfidence
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyWithoutTypeGuesser	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderForPropertyWithoutTypeGuesser
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs	pending	
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPattern	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType	pending	
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPattern	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesMaxLengthAndPattern
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPatternForTypesRenderedAsTextInputs	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthIfFound	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesPatternIfFound	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesRequiredSettingWithHighestConfidence	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamed	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderDoesNotOverrideExistingDataOption	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderFillsDataOption	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderWithTypeName	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateUsesBlockPrefixIfTypeGivenAsString	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testOptionsCanBeOverridden	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testDoesNotHaveTypeIfNoFormType	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testDoesNotHaveTypeIfNonExistingClass	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testFailIfUnregisteredTypeNoClass	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testFailIfUnregisteredTypeNoFormType	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testFormCannotHaveItselfAsAParent	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetExtensions	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeConnectsParent	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeFromExtension	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeGuesser	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeThrowsExceptionIfTypeNotFound	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeWithTypeExtensions	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeAfterLoadingFromExtension	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeIfFQCN	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testLoadUnregisteredType	pending	
-Tests/FormRegistryTest.php	FormRegistryTest::testRecursiveFormDependencies	pending	
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthIfFound	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesMaxLengthIfFound
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesPatternIfFound	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesPatternIfFound
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesRequiredSettingWithHighestConfidence	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesRequiredSettingWithHighestConfidence
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamed	ported	crates/form/tests/form_factory_test.rs::testCreateNamed
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderDoesNotOverrideExistingDataOption	ported	crates/form/tests/form_factory_test.rs::testCreateNamedBuilderDoesNotOverrideExistingDataOption
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderFillsDataOption	ported	crates/form/tests/form_factory_test.rs::testCreateNamedBuilderFillsDataOption
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateNamedBuilderWithTypeName	ported	crates/form/tests/form_factory_test.rs::testCreateNamedBuilderWithTypeName
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateUsesBlockPrefixIfTypeGivenAsString	ported	crates/form/tests/form_factory_test.rs::testCreateUsesBlockPrefixIfTypeGivenAsString
+Tests/FormFactoryTest.php	FormFactoryTest::testOptionsCanBeOverridden	ported	crates/form/tests/form_factory_test.rs::testOptionsCanBeOverridden
+Tests/FormRegistryTest.php	FormRegistryTest::testDoesNotHaveTypeIfNoFormType	ported	crates/form/tests/form_registry_test.rs::testDoesNotHaveTypeIfNoFormType
+Tests/FormRegistryTest.php	FormRegistryTest::testDoesNotHaveTypeIfNonExistingClass	ported	crates/form/tests/form_registry_test.rs::testDoesNotHaveTypeIfNonExistingClass
+Tests/FormRegistryTest.php	FormRegistryTest::testFailIfUnregisteredTypeNoClass	ported	crates/form/tests/form_registry_test.rs::testFailIfUnregisteredTypeNoClass
+Tests/FormRegistryTest.php	FormRegistryTest::testFailIfUnregisteredTypeNoFormType	ported	crates/form/tests/form_registry_test.rs::testFailIfUnregisteredTypeNoFormType
+Tests/FormRegistryTest.php	FormRegistryTest::testFormCannotHaveItselfAsAParent	ported	crates/form/tests/form_registry_test.rs::testFormCannotHaveItselfAsAParent
+Tests/FormRegistryTest.php	FormRegistryTest::testGetExtensions	ported	crates/form/tests/form_registry_test.rs::testGetExtensions
+Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeConnectsParent	ported	crates/form/tests/form_registry_test.rs::testGetTypeConnectsParent
+Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeFromExtension	ported	crates/form/tests/form_registry_test.rs::testGetTypeFromExtension
+Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeGuesser	ported	crates/form/tests/form_registry_test.rs::testGetTypeGuesser
+Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeThrowsExceptionIfTypeNotFound	ported	crates/form/tests/form_registry_test.rs::testGetTypeThrowsExceptionIfTypeNotFound
+Tests/FormRegistryTest.php	FormRegistryTest::testGetTypeWithTypeExtensions	ported	crates/form/tests/form_registry_test.rs::testGetTypeWithTypeExtensions
+Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeAfterLoadingFromExtension	ported	crates/form/tests/form_registry_test.rs::testHasTypeAfterLoadingFromExtension
+Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeIfFQCN	ported	crates/form/tests/form_registry_test.rs::testHasTypeIfFQCN
+Tests/FormRegistryTest.php	FormRegistryTest::testLoadUnregisteredType	ported	crates/form/tests/form_registry_test.rs::testLoadUnregisteredType
+Tests/FormRegistryTest.php	FormRegistryTest::testRecursiveFormDependencies	ported	crates/form/tests/form_registry_test.rs::testRecursiveFormDependencies
 Tests/FormRendererTest.php	FormRendererTest::testHumanize	pending	
 Tests/FormRendererTest.php	FormRendererTest::testRenderARenderedField	pending	
-Tests/Guess/GuessTest.php	GuessTest::testGetBestGuessReturnsGuessWithHighestConfidence	pending	
-Tests/Guess/GuessTest.php	GuessTest::testGuessExpectsValidConfidence	pending	
+Tests/Guess/GuessTest.php	GuessTest::testGetBestGuessReturnsGuessWithHighestConfidence	ported	crates/form/tests/guess/guess_test.rs::testGetBestGuessReturnsGuessWithHighestConfidence
+Tests/Guess/GuessTest.php	GuessTest::testGuessExpectsValidConfidence	ported	crates/form/tests/guess/guess_test.rs::testGuessExpectsValidConfidence
 Tests/MissingDataHandlerTest.php	MissingDataHandlerTest::testEmptyArrayRoundTripsWhenNoChildSynthesises	pending	
 Tests/MissingDataHandlerTest.php	MissingDataHandlerTest::testFalseValuesMatchIsStrict	pending	
 Tests/MissingDataHandlerTest.php	MissingDataHandlerTest::testMissingDataSentinelSurvivesWhenNoChildSynthesises	pending	
@@ -2604,13 +2604,13 @@ Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitNamedForm
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testUploadedFilesAreAccepted	pending	
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBlockPrefixDefaultsToFQCNIfNoName	ported	crates/form/tests/resolved_form_type_test.rs::testBlockPrefixDefaultsToFQCNIfNoName
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBuildForm	ported	crates/form/tests/resolved_form_type_test.rs::testBuildForm
-Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBuildView	pending	
+Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBuildView	ported	crates/form/tests/resolved_form_type_test.rs::testBuildView
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateBuilder	ported	crates/form/tests/resolved_form_type_test.rs::testCreateBuilder
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateBuilderWithDataClassOption	ported	crates/form/tests/resolved_form_type_test.rs::testCreateBuilderWithDataClassOption
-Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateView	pending	
-Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateViewWithParent	pending	
+Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateView	ported	crates/form/tests/resolved_form_type_test.rs::testCreateView
+Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testCreateViewWithParent	ported	crates/form/tests/resolved_form_type_test.rs::testCreateViewWithParent
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testFailsCreateBuilderOnInvalidFormOptionsResolution	ported	crates/form/tests/resolved_form_type_test.rs::testFailsCreateBuilderOnInvalidFormOptionsResolution
-Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testFinishView	pending	
+Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testFinishView	ported	crates/form/tests/resolved_form_type_test.rs::testFinishView
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testGetBlockPrefix	ported	crates/form/tests/resolved_form_type_test.rs::testGetBlockPrefix
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testGetOptionsResolver	ported	crates/form/tests/resolved_form_type_test.rs::testGetOptionsResolver
 Tests/Resources/TranslationFilesTest.php	TranslationFilesTest::testNorwegianAlias	pending	

@@ -148,7 +148,10 @@ pub fn instance_of(value: &Value, class: &str) -> bool {
         .unwrap_or(class)
         .to_ascii_lowercase();
     let own = object.class();
-    if own.eq_ignore_ascii_case(&wanted) || ancestors(own).contains(&wanted.as_str()) {
+    if own.eq_ignore_ascii_case(&wanted)
+        || ancestors(own).contains(&wanted.as_str())
+        || object.instance_of(&wanted)
+    {
         return true;
     }
     if let Some(case) = object.downcast_ref::<EnumCase>() {
@@ -192,7 +195,9 @@ pub fn is_callable(value: &Value) -> bool {
     value.as_object().is_some_and(|o| {
         o.downcast_ref::<ClosureValue>().is_some()
             || o.class().eq_ignore_ascii_case(ClosureValue::CLASS)
-            || o.methods().iter().any(|m| m.eq_ignore_ascii_case("__invoke"))
+            || o.methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case("__invoke"))
     })
 }
 

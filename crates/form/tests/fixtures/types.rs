@@ -1,5 +1,5 @@
 //! Port of the form type fixtures: Tests/Fixtures/FooType.php,
-//! FooSubType.php, FormWithSameParentType.php, RecursiveFormType*.php,
+//! FooSubType.php, FormWithSameParentType.php, `RecursiveFormType*.php`,
 //! ConfigurableFormType.php, FooTypeBarExtension.php,
 //! FooTypeBazExtension.php, NullFormTypeGuesser.php and TestExtension.php.
 //!
@@ -19,9 +19,6 @@ use symfony_form::form_type_guesser_interface::{FormTypeGuesserInterface, FormTy
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::guess::{TypeGuess, ValueGuess};
 use symfony_options_resolver::OptionsResolver;
-
-/// The namespace of the fixtures.
-pub const NS: &str = "Symfony\\Component\\Form\\Tests\\Fixtures\\";
 
 /// A type fixture that extends `AbstractType` with only a parent.
 macro_rules! simple_type {
