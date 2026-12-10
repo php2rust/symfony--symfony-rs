@@ -20,6 +20,8 @@ psr-container = { workspace = true }
 symfony-string = { path = "../string" }
 symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# ErrorListener's logger.
+psr-log = { workspace = true }
 fancy-regex = "0.20.2"
 
 [dev-dependencies]
