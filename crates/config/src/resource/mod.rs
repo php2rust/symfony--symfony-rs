@@ -53,6 +53,12 @@ pub trait ResourceInterface: Send + Sync + fmt::Debug {
     fn as_self_checking(&self) -> Option<&dyn SelfCheckingResourceInterface> {
         None
     }
+
+    /// The resource as `Any`, for a checker that reads the properties of
+    /// its own resource class (`$resource->getParameters()`).
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
 }
 
 /// `SelfCheckingResourceInterface`: a resource that knows whether it is

@@ -20,6 +20,7 @@ pub mod argument;
 pub mod class_metadata;
 pub mod closure;
 pub mod compiler;
+pub mod config;
 pub mod container_builder;
 pub mod container_interface;
 pub mod definition;
