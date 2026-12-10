@@ -93,6 +93,24 @@ twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--
 
 # Crates of this repository that a git dependency (twig) takes from this
 # repository's git source: the workspace's own crates instead.
+# One compatibility-tools rev for the whole build. Git dependencies (twig,
+# the psr-* crates and the other php2rust ports) pin their own
+# compatibility-tools rev; this patch replaces those crates with the rev
+# below, so Cargo builds one copy of php2rust-value and the dependencies
+# need not move their pins first. Move this rev together with the
+# [workspace.dependencies] rev above. Cargo refuses a patch to the same URL,
+# so the patch uses the old repository name compatibility-tools-rs, which
+# GitHub redirects (301) to php2rust/compatibility-tools: it is the same
+# repository, not a copy.
+[patch."https://github.com/php2rust/compatibility-tools"]
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+
 [patch."https://github.com/php2rust/symfony--symfony-rs"]
 php2rust-symfony-deprecation-contracts = { path = "crates/deprecation-contracts" }
 
