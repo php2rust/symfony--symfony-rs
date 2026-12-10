@@ -103,8 +103,8 @@ Constraints/LessThan.php	LessThan	10	ported	crates/validator/src/constraints/com
 Constraints/LessThanOrEqual.php	LessThanOrEqual	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/LessThanOrEqualValidator.php	LessThanOrEqualValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/LessThanValidator.php	LessThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/Locale.php	Locale	32	pending	
-Constraints/LocaleValidator.php	LocaleValidator	32	pending	
+Constraints/Locale.php	Locale	32	ported	crates/validator/src/constraints/locale.rs
+Constraints/LocaleValidator.php	LocaleValidator	32	ported	crates/validator/src/constraints/locale.rs
 Constraints/Luhn.php	Luhn	26	ported	crates/validator/src/constraints/luhn.rs
 Constraints/LuhnValidator.php	LuhnValidator	43	ported	crates/validator/src/constraints/luhn.rs
 Constraints/MacAddress.php	MacAddress	55	ported	crates/validator/src/constraints/mac_address.rs
@@ -137,8 +137,8 @@ Constraints/Sequentially.php	Sequentially	24	ported	crates/validator/src/constra
 Constraints/SequentiallyValidator.php	SequentiallyValidator	21	ported	crates/validator/src/constraints/sequentially.rs
 Constraints/Time.php	Time	29	ported	crates/validator/src/constraints/time.rs
 Constraints/TimeValidator.php	TimeValidator	40	ported	crates/validator/src/constraints/time.rs
-Constraints/Timezone.php	Timezone	45	pending	
-Constraints/TimezoneValidator.php	TimezoneValidator	83	pending	
+Constraints/Timezone.php	Timezone	45	ported	crates/validator/src/constraints/timezone.rs
+Constraints/TimezoneValidator.php	TimezoneValidator	83	ported	crates/validator/src/constraints/timezone.rs
 Constraints/Traverse.php	Traverse	16	ported	crates/validator/src/constraints/traverse.rs
 Constraints/Type.php	Type	22	ported	crates/validator/src/constraints/type_constraint.rs
 Constraints/TypeValidator.php	TypeValidator	74	ported	crates/validator/src/constraints/type_constraint.rs
