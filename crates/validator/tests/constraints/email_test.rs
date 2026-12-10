@@ -1,4 +1,4 @@
-//! Port of EmailTest.php. testAttribute waits for the `AttributeLoader`.
+//! Port of EmailTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/EmailTest.php
 
@@ -67,4 +67,27 @@ fn testNormalizerCanBeSet() -> Result<(), Error> {
     })?;
     assert_eq!(email.normalizer, Some(trim));
     Ok(())
+}
+
+#[test]
+fn testAttribute() {
+    use crate::common::{attached_data, load_attributes, my_group, property_constraint};
+
+    let metadata = load_attributes("EmailDummy");
+
+    let a: Email = property_constraint(&metadata, "a");
+    assert_eq!(a.mode, None);
+    assert_eq!(a.normalizer, None);
+
+    let b: Email = property_constraint(&metadata, "b");
+    assert_eq!(b.message, "myMessage");
+    assert_eq!(b.mode.as_deref(), Some(Email::VALIDATION_MODE_HTML5));
+    assert_eq!(
+        b.normalizer.as_ref().and_then(Normalizer::name),
+        Some("trim")
+    );
+
+    let c: Email = property_constraint(&metadata, "c");
+    assert_eq!(c.base.groups(), my_group());
+    assert_eq!(c.base.payload, attached_data());
 }

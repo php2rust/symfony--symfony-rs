@@ -1,5 +1,4 @@
-//! Port of BicValidatorTest.php. The two `*FromAttribute` tests wait for
-//! the `AttributeLoader`.
+//! Port of BicValidatorTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/BicValidatorTest.php
 
@@ -355,4 +354,46 @@ fn testFailOnInvalidMode() {
         result,
         Err(ref error) if matches!(error.class, Class::InvalidArgument)
     ));
+}
+
+#[test]
+fn testInvalidComparisonToPropertyPathFromAttribute() -> Result<(), Error> {
+    let class_metadata = crate::common::load_attributes("BicDummy");
+
+    let constraint: Bic = crate::common::property_constraint(&class_metadata, "bic1");
+
+    let mut test = test_case();
+    test.set_object(
+        Some(
+            ClassDef::of(&format!("{}BicDummy", crate::common::CONSTRAINTS_TESTS))
+                .new_object(&[])?,
+        ),
+        None,
+    );
+
+    test.validate(&Value::from("UNCRIT2B912"), &constraint)?;
+
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", "\"UNCRIT2B912\"")
+        .set_parameter("{{ iban }}", FR_IBAN)
+        .set_code(Bic::INVALID_IBAN_COUNTRY_CODE_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testInvalidComparisonToValueFromAttribute() -> Result<(), Error> {
+    let class_metadata = crate::common::load_attributes("BicDummy");
+
+    let constraint: Bic = crate::common::property_constraint(&class_metadata, "bic1");
+
+    let mut test = test_case();
+    test.validate(&Value::from("UNCRIT2B912"), &constraint)?;
+
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", "\"UNCRIT2B912\"")
+        .set_parameter("{{ iban }}", FR_IBAN)
+        .set_code(Bic::INVALID_IBAN_COUNTRY_CODE_ERROR)
+        .assert_raised();
+    Ok(())
 }

@@ -88,3 +88,32 @@ fn testConstraintAttributeDefaultOption() -> TestResult {
     assert_eq!(constraint.exact_message, "message");
     Ok(())
 }
+
+#[test]
+fn testAttributes() {
+    use crate::common::{
+        attached_data, default_groups, load_attributes, my_group, property_constraint,
+    };
+
+    let metadata = load_attributes("LengthDummy");
+
+    let a: Length = property_constraint(&metadata, "a");
+    assert_eq!(a.min, Some(42));
+    assert_eq!(a.max, Some(42));
+
+    let b: Length = property_constraint(&metadata, "b");
+    assert_eq!(b.min, Some(1));
+    assert_eq!(b.max, Some(4711));
+    assert_eq!(b.min_message, "myMinMessage");
+    assert_eq!(b.max_message, "myMaxMessage");
+    assert_eq!(
+        b.normalizer.as_ref().and_then(Normalizer::name),
+        Some("trim")
+    );
+    assert_eq!(b.charset, "ISO-8859-15");
+    assert_eq!(b.base.groups(), default_groups("LengthDummy"));
+
+    let c: Length = property_constraint(&metadata, "c");
+    assert_eq!(c.base.groups(), my_group());
+    assert_eq!(c.base.payload, attached_data());
+}

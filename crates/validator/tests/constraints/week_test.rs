@@ -1,4 +1,4 @@
-//! Port of WeekTest.php. testAttributes waits for the `AttributeLoader`.
+//! Port of WeekTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/WeekTest.php
 
@@ -75,4 +75,19 @@ fn testMaxIsBadlyFormatted() {
         new_week(None, Some("2010-01")),
         "The \"Symfony\\Component\\Validator\\Constraints\\Week\" constraint requires the max week to be in the ISO 8601 format if set.",
     );
+}
+
+#[test]
+fn testAttributes() {
+    use crate::common::{load_attributes, property_constraint};
+
+    let metadata = load_attributes("WeekDummy");
+
+    let a: Week = property_constraint(&metadata, "a");
+    assert_eq!(a.min, None);
+    assert_eq!(a.max, None);
+
+    let b: Week = property_constraint(&metadata, "b");
+    assert_eq!(b.min.as_deref(), Some("2010-W01"));
+    assert_eq!(b.max.as_deref(), Some("2010-W02"));
 }

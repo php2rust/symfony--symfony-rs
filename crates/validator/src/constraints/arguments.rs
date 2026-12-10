@@ -188,6 +188,32 @@ impl Bound {
             .unwrap_or_default()
     }
 
+    /// The argument of parameter `name` if it was given.
+    pub fn take_given(&mut self, name: &str) -> Option<Value> {
+        let index = self.index(name);
+        self.values.get_mut(index).and_then(Option::take)
+    }
+
+    /// A `string` parameter with a default: `None` when it was not given.
+    ///
+    /// # Errors
+    ///
+    /// A `TypeError` for `null`, an array or an object without
+    /// `__toString()`.
+    pub fn string_with_default(&mut self, name: &str) -> Result<Option<String>, Error> {
+        match self.take_given(name) {
+            None => Ok(None),
+            Some(Value::Null) => Err(self.type_error(name, "string", &Value::Null)),
+            Some(value) => {
+                let index = self.index(name);
+                if let Some(slot) = self.values.get_mut(index) {
+                    *slot = Some(value);
+                }
+                self.string(name)
+            }
+        }
+    }
+
     /// PHP's `TypeError` for the argument of `name`.
     fn type_error(&self, name: &str, ty: &str, value: &Value) -> Error {
         php_error(
