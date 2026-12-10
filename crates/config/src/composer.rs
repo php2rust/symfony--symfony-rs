@@ -1,8 +1,12 @@
-//! A stand-in for `Composer\InstalledVersions::getVersion()`, which
-//! `NodeDefinition::docUrl()` calls: the installed packages and their
-//! normalized versions (`8.1.10.0`), registered by the application at
-//! start-up (in PHP, `vendor/composer/installed.php`). Process-wide, as
-//! Composer's data is.
+//! A stand-in for `Composer\InstalledVersions`: `getVersion()`, which
+//! `NodeDefinition::docUrl()` calls, and `isInstalled()` and
+//! `getRootPackage()`, which `ContainerBuilder::willBeAvailable()` calls.
+//! The installed packages, their normalized versions (`8.1.10.0`), the
+//! packages only the root package's require-dev reaches and the root
+//! package's name are registered by the application at start-up (in PHP,
+//! `vendor/composer/installed.php`). Process-wide, as Composer's data is.
+//! An application that registers no dev requirement has every package
+//! installed for production.
 //!
 //! Composer's behaviour: an unknown package throws an
 //! `OutOfBoundsException` ('Package "x" is not installed'); a package with
@@ -15,6 +19,13 @@ use std::sync::{PoisonError, RwLock};
 use crate::definition::exception::{Class, Error};
 
 static INSTALLED: RwLock<Vec<(String, Option<String>)>> = RwLock::new(Vec::new());
+
+/// The installed packages only the root's require-dev reaches
+/// (`installed.php`'s `dev_requirement`).
+static DEV_REQUIREMENTS: RwLock<Vec<String>> = RwLock::new(Vec::new());
+
+/// `getRootPackage()['name']`, once registered.
+static ROOT_PACKAGE: RwLock<Option<String>> = RwLock::new(None);
 
 /// Registers installed packages (name, normalized version), replacing
 /// earlier entries of the same name.
@@ -42,4 +53,43 @@ pub fn get_version(package: &str) -> Result<Option<String>, Error> {
             format!("Package \"{package}\" is not installed"),
         )),
     }
+}
+
+/// Registers the installed packages only the root package's require-dev
+/// reaches (`installed.php`'s `dev_requirement`), replacing the earlier
+/// list. Each must also be registered with [`set_installed_versions`].
+pub fn set_dev_requirements<'a>(packages: impl IntoIterator<Item = &'a str>) {
+    *DEV_REQUIREMENTS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) =
+        packages.into_iter().map(str::to_owned).collect();
+}
+
+/// Registers the root package's name (`getRootPackage()['name']`).
+pub fn set_root_package(name: &str) {
+    *ROOT_PACKAGE.write().unwrap_or_else(PoisonError::into_inner) = Some(name.to_owned());
+}
+
+/// `InstalledVersions::isInstalled($packageName, $includeDevRequirements)`.
+pub fn is_installed(package: &str, include_dev_requirements: bool) -> bool {
+    let installed = INSTALLED
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .any(|(n, _)| n == package);
+    installed
+        && (include_dev_requirements
+            || !DEV_REQUIREMENTS
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+                .any(|n| n == package))
+}
+
+/// `InstalledVersions::getRootPackage()['name'] ?? null`.
+pub fn root_package_name() -> Option<String> {
+    ROOT_PACKAGE
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
 }

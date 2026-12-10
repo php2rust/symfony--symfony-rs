@@ -121,7 +121,11 @@ impl FrameworkExtension {
                 .replace_argument(2, php_array!["_locale" => locales])?;
         }
 
-        if !ctx.classes.will_be_available(EXPRESSION_LANGUAGE) {
+        if !ctx.classes.will_be_available(
+            "symfony/expression-language",
+            EXPRESSION_LANGUAGE,
+            &["symfony/framework-bundle", "symfony/routing"],
+        ) {
             c.remove_definition("router.expression_language_provider");
         }
 

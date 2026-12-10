@@ -109,6 +109,7 @@ mod static_env_var_loader_test;
 mod tag_decorator_pass_test;
 mod tagged_iterator_argument_test;
 mod validate_env_placeholders_pass_test;
+mod will_be_available;
 mod xml_dumper_test;
 mod yaml_dumper_test;
 mod yaml_file_loader_test;

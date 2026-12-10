@@ -2917,9 +2917,12 @@ name = "symfony-mime"
 version = "0.1.0"
 dependencies = [
  "magic-db",
+ "php2rust-value",
  "pure-magic",
  "serde_json",
+ "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-mime",
 ]
 
 [[package]]

@@ -26,7 +26,7 @@ pub(super) fn add_mailer_section(root: &Root, env: &Env) -> Result<(), Error> {
     node.info("Mailer configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Mailer\\Mailer"),
+        env.enable_if_standalone("symfony/mailer", "Symfony\\Component\\Mailer\\Mailer"),
     )?;
     let (to_int, valid) = (env.clone(), env.clone());
     node.validate()

@@ -22,13 +22,15 @@ const PSEUDO_LOCALIZATION_TRANSLATOR: &str =
 
 /// `$classToServices`: the provider factories by class, with their
 /// packages and services.
-const CLASS_TO_SERVICES: &[(&str, &[&str])] = &[
+const CLASS_TO_SERVICES: &[(&str, &str, &[&str])] = &[
     (
         "Symfony\\Component\\Translation\\Bridge\\Crowdin\\CrowdinProviderFactory",
+        "symfony/crowdin-translation-provider",
         &["translation.provider_factory.crowdin"],
     ),
     (
         "Symfony\\Component\\Translation\\Bridge\\Loco\\LocoProviderFactory",
+        "symfony/loco-translation-provider",
         &[
             "translation.provider_factory.loco",
             "translation.provider_factory.loco.http_client",
@@ -36,10 +38,12 @@ const CLASS_TO_SERVICES: &[(&str, &[&str])] = &[
     ),
     (
         "Symfony\\Component\\Translation\\Bridge\\Lokalise\\LokaliseProviderFactory",
+        "symfony/lokalise-translation-provider",
         &["translation.provider_factory.lokalise"],
     ),
     (
         "Symfony\\Component\\Translation\\Bridge\\Phrase\\PhraseProviderFactory",
+        "symfony/phrase-translation-provider",
         &["translation.provider_factory.phrase"],
     ),
 ];
@@ -97,7 +101,11 @@ impl FrameworkExtension {
 
         {
             let mut c = ctx.c();
-            if !classes.will_be_available(LOCALE_SWITCHER) {
+            if !classes.will_be_available(
+                "symfony/translation",
+                LOCALE_SWITCHER,
+                &["symfony/framework-bundle"],
+            ) {
                 c.remove_definition("translation.locale_switcher");
             }
 
@@ -150,8 +158,16 @@ impl FrameworkExtension {
         let mut dirs: Vec<String> = Vec::new();
         let mut trans_paths: Vec<String> = Vec::new();
         let mut non_existing_dirs: Vec<String> = Vec::new();
-        for (class, levels) in [(VALIDATION, 1), (FORM, 1), (AUTHENTICATION_EXCEPTION, 2)] {
-            if classes.will_be_available(class) {
+        for (package, class, levels) in [
+            ("symfony/validator", VALIDATION, 1),
+            ("symfony/form", FORM, 1),
+            ("symfony/security-core", AUTHENTICATION_EXCEPTION, 2),
+        ] {
+            if classes.will_be_available(
+                package,
+                class,
+                &["symfony/framework-bundle", "symfony/translation"],
+            ) {
                 let dir = classes.dirname(class, levels).ok_or_else(|| {
                     Error::logic(format!(
                         "The class metadata of \"{class}\" must give its file, for its translations directory."
@@ -338,8 +354,18 @@ impl FrameworkExtension {
                 ]));
         }
 
-        for (class, services) in CLASS_TO_SERVICES {
-            if c.has_definition("http_client") && classes.will_be_available(class) {
+        for (class, package, services) in CLASS_TO_SERVICES {
+            if c.has_definition("http_client")
+                && classes.will_be_available(
+                    package,
+                    class,
+                    &[
+                        "symfony/framework-bundle",
+                        "symfony/translation",
+                        "symfony/http-client",
+                    ],
+                )
+            {
                 continue;
             }
 

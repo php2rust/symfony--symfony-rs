@@ -121,9 +121,13 @@ impl Classes {
     }
 
     /// `ContainerBuilder::willBeAvailable($package, $class, $parents)`:
-    /// whether the registry has the class (its package is installed).
-    pub fn will_be_available(&self, class: &str) -> bool {
-        self.0.class(class).is_some()
+    /// whether the registry has the class and Composer's data makes its
+    /// package available (see
+    /// [`symfony_dependency_injection::container_builder::will_be_available`]).
+    pub fn will_be_available(&self, package: &str, class: &str, parents: &[&str]) -> bool {
+        symfony_dependency_injection::container_builder::will_be_available(
+            &self.0, package, class, parents,
+        )
     }
 
     /// `method_exists($class, $method)`.

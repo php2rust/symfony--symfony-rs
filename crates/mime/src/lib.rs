@@ -10,6 +10,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;

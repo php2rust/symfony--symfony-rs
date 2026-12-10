@@ -400,7 +400,10 @@ fn connection_options<P: Clone>(builder: &NodeBuilder<P>, scoped: bool) -> Resul
 pub(super) fn add_http_client_section(root: &Root, env: &Env) -> Result<(), Error> {
     let node = root.children().array_node("http_client", None)?;
     node.info("HTTP Client configuration");
-    toggle(&node, env.enable_if_standalone(HTTP_CLIENT))?;
+    toggle(
+        &node,
+        env.enable_if_standalone("symfony/http-client", HTTP_CLIENT),
+    )?;
     node.before_normalization()
         .if_array()
         .then(inherit_defaults)

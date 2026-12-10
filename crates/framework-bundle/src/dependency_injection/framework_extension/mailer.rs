@@ -14,137 +14,169 @@ const MAILER: &str = "Symfony\\Component\\Mailer\\Mailer";
 const HEADERS: &str = "Symfony\\Component\\Mime\\Header\\Headers";
 
 /// `$classToServices`: each bridge's transport factory and its service.
-const TRANSPORT_FACTORIES: &[(&str, &str)] = &[
+const TRANSPORT_FACTORIES: &[(&str, &str, &str)] = &[
     (
         "Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Transport\\AhaSendTransportFactory",
+        "symfony/aha-send-mailer",
         "mailer.transport_factory.ahasend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Azure\\Transport\\AzureTransportFactory",
+        "symfony/azure-mailer",
         "mailer.transport_factory.azure",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Brevo\\Transport\\BrevoTransportFactory",
+        "symfony/brevo-mailer",
         "mailer.transport_factory.brevo",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Google\\Transport\\GmailTransportFactory",
+        "symfony/google-mailer",
         "mailer.transport_factory.gmail",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Infobip\\Transport\\InfobipTransportFactory",
+        "symfony/infobip-mailer",
         "mailer.transport_factory.infobip",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Transport\\MailerSendTransportFactory",
+        "symfony/mailer-send-mailer",
         "mailer.transport_factory.mailersend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Transport\\MailgunTransportFactory",
+        "symfony/mailgun-mailer",
         "mailer.transport_factory.mailgun",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Transport\\MailjetTransportFactory",
+        "symfony/mailjet-mailer",
         "mailer.transport_factory.mailjet",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Transport\\MailomatTransportFactory",
+        "symfony/mailomat-mailer",
         "mailer.transport_factory.mailomat",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\MailPace\\Transport\\MailPaceTransportFactory",
+        "symfony/mail-pace-mailer",
         "mailer.transport_factory.mailpace",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillTransportFactory",
+        "symfony/mailchimp-mailer",
         "mailer.transport_factory.mailchimp",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\MicrosoftGraph\\Transport\\MicrosoftGraphTransportFactory",
+        "symfony/microsoft-graph-mailer",
         "mailer.transport_factory.microsoftgraph",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Postal\\Transport\\PostalTransportFactory",
+        "symfony/postal-mailer",
         "mailer.transport_factory.postal",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Postmark\\Transport\\PostmarkTransportFactory",
+        "symfony/postmark-mailer",
         "mailer.transport_factory.postmark",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Transport\\MailtrapTransportFactory",
+        "symfony/mailtrap-mailer",
         "mailer.transport_factory.mailtrap",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Resend\\Transport\\ResendTransportFactory",
+        "symfony/resend-mailer",
         "mailer.transport_factory.resend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Scaleway\\Transport\\ScalewayTransportFactory",
+        "symfony/scaleway-mailer",
         "mailer.transport_factory.scaleway",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Transport\\SendgridTransportFactory",
+        "symfony/sendgrid-mailer",
         "mailer.transport_factory.sendgrid",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Amazon\\Transport\\SesTransportFactory",
+        "symfony/amazon-mailer",
         "mailer.transport_factory.amazon",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Sweego\\Transport\\SweegoTransportFactory",
+        "symfony/sweego-mailer",
         "mailer.transport_factory.sweego",
     ),
 ];
 
 /// `$webhookRequestParsers`: each bridge's webhook request parser and its service.
-const WEBHOOK_REQUEST_PARSERS: &[(&str, &str)] = &[
+const WEBHOOK_REQUEST_PARSERS: &[(&str, &str, &str)] = &[
     (
         "Symfony\\Component\\Mailer\\Bridge\\AhaSend\\Webhook\\AhaSendRequestParser",
+        "symfony/aha-send-mailer",
         "mailer.webhook.request_parser.ahasend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Brevo\\Webhook\\BrevoRequestParser",
+        "symfony/brevo-mailer",
         "mailer.webhook.request_parser.brevo",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Webhook\\MailerSendRequestParser",
+        "symfony/mailer-send-mailer",
         "mailer.webhook.request_parser.mailersend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Webhook\\MailchimpRequestParser",
+        "symfony/mailchimp-mailer",
         "mailer.webhook.request_parser.mailchimp",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Webhook\\MailgunRequestParser",
+        "symfony/mailgun-mailer",
         "mailer.webhook.request_parser.mailgun",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailjet\\Webhook\\MailjetRequestParser",
+        "symfony/mailjet-mailer",
         "mailer.webhook.request_parser.mailjet",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailomat\\Webhook\\MailomatRequestParser",
+        "symfony/mailomat-mailer",
         "mailer.webhook.request_parser.mailomat",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Postmark\\Webhook\\PostmarkRequestParser",
+        "symfony/postmark-mailer",
         "mailer.webhook.request_parser.postmark",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Mailtrap\\Webhook\\MailtrapRequestParser",
+        "symfony/mailtrap-mailer",
         "mailer.webhook.request_parser.mailtrap",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Resend\\Webhook\\ResendRequestParser",
+        "symfony/resend-mailer",
         "mailer.webhook.request_parser.resend",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Sendgrid\\Webhook\\SendgridRequestParser",
+        "symfony/sendgrid-mailer",
         "mailer.webhook.request_parser.sendgrid",
     ),
     (
         "Symfony\\Component\\Mailer\\Bridge\\Sweego\\Webhook\\SweegoRequestParser",
+        "symfony/sweego-mailer",
         "mailer.webhook.request_parser.sweego",
     ),
 ];
@@ -204,8 +236,12 @@ pub(super) fn register_mailer_configuration(
         )?;
     }
 
-    for (class, service) in TRANSPORT_FACTORIES {
-        if !ctx.classes.will_be_available(class) {
+    for (class, package, service) in TRANSPORT_FACTORIES {
+        if !ctx.classes.will_be_available(
+            package,
+            class,
+            &["symfony/framework-bundle", "symfony/mailer"],
+        ) {
             c.remove_definition(service);
         }
     }
@@ -292,8 +328,12 @@ pub(super) fn register_mailer_configuration(
 
         let mut c = ctx.c();
         let debug = c.get_parameter("kernel.debug")?.is_truthy();
-        for (class, service) in WEBHOOK_REQUEST_PARSERS {
-            if !ctx.classes.will_be_available(class) {
+        for (class, package, service) in WEBHOOK_REQUEST_PARSERS {
+            if !ctx.classes.will_be_available(
+                package,
+                class,
+                &["symfony/framework-bundle", "symfony/mailer"],
+            ) {
                 c.remove_definition(service);
             } else if debug && let Some(provider_ips) = ctx.classes.constant(class, "PROVIDER_IPS")
             {

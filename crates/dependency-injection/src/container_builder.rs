@@ -42,6 +42,7 @@ use std::sync::Arc;
 
 use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
+use symfony_config::composer;
 use symfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface, xxh128,
 };
@@ -659,18 +660,10 @@ impl ContainerBuilder {
     }
 
     /// `ContainerBuilder::willBeAvailable($package, $class,
-    /// $parentPackages)`: whether the class will be available in the
-    /// application. A converted application has no Composer: its
-    /// packages are those whose classes the class registry (the
-    /// autoloader) knows, all installed for production, so this is
-    /// `class_exists() || interface_exists() || trait_exists()`.
-    pub fn will_be_available(
-        &self,
-        _package: &str,
-        class: &str,
-        _parent_packages: &[&str],
-    ) -> bool {
-        self.classes.class(class).is_some()
+    /// $parentPackages)`, on this container's class registry: see
+    /// [`will_be_available`].
+    pub fn will_be_available(&self, package: &str, class: &str, parent_packages: &[&str]) -> bool {
+        will_be_available(&self.classes, package, class, parent_packages)
     }
 
     /// `fileExists($path, $trackContents)`.
@@ -2458,4 +2451,42 @@ fn lock<T>(builder: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     builder
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// `ContainerBuilder::willBeAvailable($package, $class, $parentPackages)`:
+/// whether the class will be available in the application. The class
+/// must exist in `classes` (the autoloader); Composer's data is what the
+/// application registered with [`symfony_config::composer`]. A converted
+/// application that registers no package, or no dev requirement, has
+/// every package installed for production, so this is `class_exists() ||
+/// interface_exists() || trait_exists()` there. A package only the root's
+/// require-dev reaches (an upstream package's test install) is available
+/// only when a parent package is the root or dev-only too.
+pub fn will_be_available(
+    classes: &ClassRegistry,
+    package: &str,
+    class: &str,
+    parent_packages: &[&str],
+) -> bool {
+    if classes.class(class).is_none() {
+        return false;
+    }
+
+    if !composer::is_installed(package, true) || composer::is_installed(package, false) {
+        return true;
+    }
+
+    // the package is installed but in dev-mode only, check if this applies to one of the parent packages too
+
+    let root_package = composer::root_package_name().unwrap_or_default();
+
+    if root_package == "symfony/symfony" {
+        return true;
+    }
+
+    parent_packages.iter().any(|parent_package| {
+        root_package == *parent_package
+            || (composer::is_installed(parent_package, true)
+                && !composer::is_installed(parent_package, false))
+    })
 }

@@ -50,7 +50,10 @@ pub(super) fn add_serializer_section(root: &Root, env: &Env) -> Result<(), Error
     node.info("Serializer configuration");
     toggle(
         &node,
-        env.enable_if_standalone("Symfony\\Component\\Serializer\\Serializer"),
+        env.enable_if_standalone(
+            "symfony/serializer",
+            "Symfony\\Component\\Serializer\\Serializer",
+        ),
     )?;
     let enable_attributes = node.children().boolean_node("enable_attributes")?;
     if env.class_exists(FULL_STACK) {

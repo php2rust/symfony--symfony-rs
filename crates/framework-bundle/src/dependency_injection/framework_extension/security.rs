@@ -85,7 +85,11 @@ impl FrameworkExtension {
                 )));
             }
 
-            if ctx.classes.will_be_available(LAZY_STRING) {
+            if ctx.classes.will_be_available(
+                "symfony/string",
+                LAZY_STRING,
+                &["symfony/framework-bundle"],
+            ) {
                 c.get_definition("secrets.decryption_key")?
                     .replace_argument(1, decryption_env_var)?;
             } else {
