@@ -9,6 +9,13 @@ description = "Port of the symfony/property-access component"
 # per file: one link and one set of build artifacts.
 autotests = false
 
+[features]
+# The constructor of the `property_accessor` service.
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-property-info/dependency-injection",
+]
+
 [[test]]
 name = "integration"
 path = "tests/main.rs"
@@ -18,9 +25,13 @@ php-value = { workspace = true }
 psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }
 symfony-property-info = { path = "../property-info" }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
+# The service constructors' tests (feature `dependency-injection`).
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+symfony-dependency-injection = { path = "../dependency-injection" }
 
 [lints]
 workspace = true

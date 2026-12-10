@@ -13,7 +13,8 @@ mod register_listeners_pass;
 
 pub use add_event_aliases_pass::AddEventAliasesPass;
 pub use event_dispatcher_object::{
-    CallableObject, EventDispatcherObject, callable_of, dispatcher_of, subscriber_of,
+    CallableObject, EventDispatcherObject, callable_of, dispatcher_of, full_dispatcher_of,
+    subscriber_of,
 };
 use php_value::array::Key;
 use php_value::object::GenericObject;
