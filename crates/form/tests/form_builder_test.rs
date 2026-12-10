@@ -1,7 +1,6 @@
 //! Port of FormBuilderTest.php.
 //!
-//! The tests that resolve a `TextType` child, guess a type or add a
-//! button wait for those classes.
+//! The tests that add a button wait for the button classes.
 //!
 //! Upstream: symfony/form Tests/FormBuilderTest.php
 
@@ -10,6 +9,7 @@ use std::sync::Arc;
 use php_value::PhpArray;
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::exception::Error;
+use symfony_form::extension::core::types::TextType;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_factory_interface::FormFactoryRef;
@@ -69,6 +69,47 @@ fn testAddIntegerName() -> Result<(), Error> {
 }
 
 #[test]
+fn testAll() -> Result<(), Error> {
+    let builder = builder()?;
+    assert_eq!(0, builder.all()?.len());
+    assert!(!builder.has("foo")?);
+
+    add(&builder, "foo", Some(TEXT_TYPE))?;
+    let children = builder.all()?;
+
+    assert!(builder.has("foo")?);
+    assert_eq!(1, children.len());
+    assert!(children.iter().any(|(name, _)| name == "foo"));
+    Ok(())
+}
+
+/*
+ * https://github.com/symfony/symfony/issues/4693
+ */
+#[test]
+fn testMaintainOrderOfLazyAndExplicitChildren() -> Result<(), Error> {
+    let builder = builder()?;
+    add(&builder, "foo", Some(TEXT_TYPE))?;
+    builder.add(
+        BuilderChild::Builder(new_builder("bar")?),
+        None,
+        PhpArray::new(),
+    )?;
+    add(&builder, "baz", Some(TEXT_TYPE))?;
+
+    let children = builder.all()?;
+
+    assert_eq!(
+        vec!["foo", "bar", "baz"],
+        children
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .collect::<Vec<_>>()
+    );
+    Ok(())
+}
+
+#[test]
 fn testRemove() -> Result<(), Error> {
     let builder = builder()?;
     add(&builder, "foo", Some(TEXT_TYPE))?;
@@ -97,6 +138,20 @@ fn testRemoveAndGetForm() -> Result<(), Error> {
 }
 
 #[test]
+fn testCreateNoTypeNo() -> Result<(), Error> {
+    let builder = builder()?.create("foo", None, PhpArray::new())?;
+
+    assert!(
+        builder
+            .get_type()?
+            .get_inner_type()
+            .as_any()
+            .is::<TextType>()
+    );
+    Ok(())
+}
+
+#[test]
 fn testGetUnknown() -> Result<(), Error> {
     let result = builder()?.get("foo").map(drop);
     assert_eq!(
@@ -104,6 +159,38 @@ fn testGetUnknown() -> Result<(), Error> {
         result.as_ref().err().map(|e| e.message.as_str())
     );
     assert_exception("InvalidArgumentException", result);
+    Ok(())
+}
+
+#[test]
+fn testGetExplicitType() -> Result<(), Error> {
+    let builder = builder()?;
+    add(&builder, "foo", Some(TEXT_TYPE))?;
+    let child = builder.get("foo")?;
+
+    assert!(!std::ptr::addr_eq(
+        Arc::as_ptr(&child),
+        Arc::as_ptr(&builder)
+    ));
+    Ok(())
+}
+
+#[test]
+fn testGetGuessedType() -> Result<(), Error> {
+    let root_form_builder = FormBuilder::new(
+        Some("name"),
+        Some("stdClass"),
+        Arc::new(EventDispatcher::new()),
+        factory(),
+        PhpArray::new(),
+    )?;
+    add(&root_form_builder, "foo", None)?;
+    let foo_builder = root_form_builder.get("foo")?;
+
+    assert!(!std::ptr::addr_eq(
+        Arc::as_ptr(&foo_builder),
+        Arc::as_ptr(&root_form_builder)
+    ));
     Ok(())
 }
 

@@ -1,19 +1,20 @@
 //! Port of Symfony\Component\Form\FormRegistry.php.
 //!
 //! `new $name()` for a type that no extension has: the type classes are
-//! registered by name ([`register_type`]). Type guessers are not ported
-//! yet.
+//! registered by name ([`register_type`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form FormRegistry.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
 
 use crate::exception::{Class, Error};
 use crate::form_extension_interface::FormExtensionRef;
 use crate::form_registry_interface::FormRegistryInterface;
+use crate::form_type_guesser_chain::FormTypeGuesserChain;
+use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
 use crate::resolved_form_type_factory::ResolvedFormTypeFactoryRef;
 use crate::resolved_form_type_interface::ResolvedFormTypeRef;
@@ -35,8 +36,33 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
         .insert(class.to_ascii_lowercase(), constructor);
 }
 
-/// The constructor of a registered type class.
+/// The core types that are ported, which `new $name()` can make.
+const BUILT_IN: [(&str, TypeConstructor); 4] = {
+    use crate::extension::core::types::{
+        FormType, PasswordType, RangeType, TextType, form_type, password_type, range_type,
+        text_type,
+    };
+    [
+        (form_type::CLASS, || Arc::new(FormType::default())),
+        (text_type::CLASS, || Arc::new(TextType)),
+        (password_type::CLASS, || Arc::new(PasswordType)),
+        (range_type::CLASS, || Arc::new(RangeType)),
+    ]
+};
+
+/// The constructor of a core type class.
+fn built_in(class: &str) -> Option<TypeConstructor> {
+    let class = class.trim_start_matches('\\');
+    BUILT_IN
+        .iter()
+        .find_map(|(name, constructor)| name.eq_ignore_ascii_case(class).then_some(*constructor))
+}
+
+/// The constructor of a type class: a core type or a registered one.
 fn constructor(class: &str) -> Option<TypeConstructor> {
+    if let Some(constructor) = built_in(class) {
+        return Some(constructor);
+    }
     TYPES
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -50,6 +76,8 @@ pub struct FormRegistry {
     types: Mutex<Vec<(String, ResolvedFormTypeRef)>>,
     checked_types: Mutex<Vec<String>>,
     resolved_type_factory: ResolvedFormTypeFactoryRef,
+    /// `$this->guesser`: unset until loaded (PHP's `false`).
+    guesser: OnceLock<Option<FormTypeGuesserRef>>,
 }
 
 impl std::fmt::Debug for FormRegistry {
@@ -69,6 +97,7 @@ impl FormRegistry {
             types: Mutex::default(),
             checked_types: Mutex::default(),
             resolved_type_factory,
+            guesser: OnceLock::new(),
         }
     }
 
@@ -174,6 +203,21 @@ impl FormRegistryInterface for FormRegistry {
         // PHP lets errors that are not the component's exceptions
         // through; here every error means the type is not there.
         self.get_type(name).is_ok()
+    }
+
+    fn get_type_guesser(&self) -> Result<Option<FormTypeGuesserRef>, Error> {
+        if let Some(guesser) = self.guesser.get() {
+            return Ok(guesser.clone());
+        }
+        let mut guessers = Vec::new();
+        for extension in &self.extensions {
+            if let Some(guesser) = extension.get_type_guesser()? {
+                guessers.push(guesser);
+            }
+        }
+        let guesser = (!guessers.is_empty())
+            .then(|| Arc::new(FormTypeGuesserChain::new(guessers)) as FormTypeGuesserRef);
+        Ok(self.guesser.get_or_init(|| guesser).clone())
     }
 
     fn get_extensions(&self) -> Vec<FormExtensionRef> {

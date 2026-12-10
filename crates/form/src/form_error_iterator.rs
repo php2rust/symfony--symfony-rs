@@ -9,6 +9,8 @@
 
 use std::sync::Arc;
 
+use php_value::{PhpArray, Value};
+
 use crate::exception::{Class, Error};
 use crate::form_error::FormErrorRef;
 use crate::form_interface::FormRef;
@@ -209,4 +211,57 @@ impl<'a> IntoIterator for &'a FormErrorIterator {
     fn into_iter(self) -> Self::IntoIter {
         self.errors.iter()
     }
+}
+
+/// The iterator as a PHP object (`$view->vars['errors']`).
+#[derive(Debug, Clone)]
+pub struct FormErrorIteratorObject(pub FormErrorIterator);
+
+impl php_value::PhpObject for FormErrorIteratorObject {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Form\\FormErrorIterator"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            "Symfony\\Component\\Form\\FormErrorIterator",
+            "RecursiveIterator",
+            "Iterator",
+            "Traversable",
+            "SeekableIterator",
+            "ArrayAccess",
+            "Countable",
+            "Stringable",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn php_count(&self) -> Option<Result<i64, php_value::Thrown>> {
+        Some(Ok(i64::try_from(self.0.count()).unwrap_or(i64::MAX)))
+    }
+
+    fn to_php_string(&self) -> Option<php_value::PhpString> {
+        Some(php_value::PhpString::from(self.0.to_string()))
+    }
+}
+
+impl FormErrorIterator {
+    /// The iterator as a PHP value ([`FormErrorIteratorObject`]).
+    pub fn to_value(&self) -> Value {
+        Value::new_object(FormErrorIteratorObject(self.clone()))
+    }
+}
+
+/// The iterator a PHP value holds ([`FormErrorIterator::to_value`]).
+pub fn errors_of(value: &Value) -> Option<FormErrorIterator> {
+    value
+        .as_object()?
+        .downcast_ref::<FormErrorIteratorObject>()
+        .map(|object| object.0.clone())
 }

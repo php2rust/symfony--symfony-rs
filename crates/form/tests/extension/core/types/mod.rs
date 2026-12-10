@@ -1,0 +1,8 @@
+//! The tests of the core types.
+//!
+//! Upstream: none
+
+mod base_type_test_case;
+mod form_type_test;
+mod password_type_test;
+mod text_type_test;

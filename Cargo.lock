@@ -2811,6 +2811,7 @@ dependencies = [
  "symfony-options-resolver",
  "symfony-property-access",
  "symfony-translation",
+ "symfony-translation-contracts",
 ]
 
 [[package]]

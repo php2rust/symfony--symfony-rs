@@ -1,5 +1,5 @@
 # symfony/form at 999df9a88cb78ee5027f2e2cc7dc2c92aea1348e: upstream file	classes	code lines	status	rust files
-AbstractExtension.php	AbstractExtension	91	pending	
+AbstractExtension.php	AbstractExtension	91	ported	crates/form/src/abstract_extension.rs
 AbstractRendererEngine.php	AbstractRendererEngine	100	pending	
 AbstractType.php	AbstractType	27	pending	
 AbstractTypeExtension.php	AbstractTypeExtension	17	pending	
@@ -64,7 +64,7 @@ Exception/RuntimeException.php	RuntimeException	4	ported	crates/form/src/excepti
 Exception/StringCastException.php	StringCastException	4	ported	crates/form/src/exception.rs
 Exception/TransformationFailedException.php	TransformationFailedException	24	ported	crates/form/src/exception.rs
 Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/form/src/exception.rs
-Extension/Core/CoreExtension.php	CoreExtension	76	pending	
+Extension/Core/CoreExtension.php	CoreExtension	76	ported	crates/form/src/extension/core/core_extension.rs
 Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	ported	crates/form/src/extension/core/data_accessor/callback_accessor.rs
 Extension/Core/DataAccessor/ChainAccessor.php	ChainAccessor	48	ported	crates/form/src/extension/core/data_accessor/chain_accessor.rs
 Extension/Core/DataAccessor/PropertyPathAccessor.php	PropertyPathAccessor	80	ported	crates/form/src/extension/core/data_accessor/property_path_accessor.rs
@@ -101,9 +101,9 @@ Extension/Core/DataTransformer/WeekToArrayTransformer.php	WeekToArrayTransformer
 Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	pending	
 Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	pending	
 Extension/Core/EventListener/ResizeFormListener.php	ResizeFormListener	144	pending	
-Extension/Core/EventListener/TransformationFailureListener.php	TransformationFailureListener	40	pending	
-Extension/Core/EventListener/TrimListener.php	TrimListener	20	pending	
-Extension/Core/Type/BaseType.php	BaseType	111	pending	
+Extension/Core/EventListener/TransformationFailureListener.php	TransformationFailureListener	40	ported	crates/form/src/extension/core/event_listener/transformation_failure_listener.rs
+Extension/Core/EventListener/TrimListener.php	TrimListener	20	ported	crates/form/src/extension/core/event_listener/trim_listener.rs
+Extension/Core/Type/BaseType.php	BaseType	111	ported	crates/form/src/extension/core/types/base_type.rs
 Extension/Core/Type/BirthdayType.php	BirthdayType	31	pending	
 Extension/Core/Type/ButtonType.php	ButtonType	19	pending	
 Extension/Core/Type/CheckboxType.php	CheckboxType	39	pending	
@@ -118,27 +118,27 @@ Extension/Core/Type/DateType.php	DateType	335	pending
 Extension/Core/Type/EmailType.php	EmailType	20	pending	
 Extension/Core/Type/EnumType.php	EnumType	40	pending	
 Extension/Core/Type/FileType.php	FileType	158	pending	
-Extension/Core/Type/FormType.php	FormType	160	pending	
+Extension/Core/Type/FormType.php	FormType	160	ported	crates/form/src/extension/core/types/form_type.rs
 Extension/Core/Type/HiddenType.php	HiddenType	19	pending	
 Extension/Core/Type/IntegerType.php	IntegerType	42	pending	
 Extension/Core/Type/LanguageType.php	LanguageType	62	pending	
 Extension/Core/Type/LocaleType.php	LocaleType	36	pending	
 Extension/Core/Type/MoneyType.php	MoneyType	102	pending	
 Extension/Core/Type/NumberType.php	NumberType	70	pending	
-Extension/Core/Type/PasswordType.php	PasswordType	30	pending	
+Extension/Core/Type/PasswordType.php	PasswordType	30	ported	crates/form/src/extension/core/types/password_type.rs
 Extension/Core/Type/PercentType.php	PercentType	58	pending	
 Extension/Core/Type/RadioType.php	RadioType	20	pending	
-Extension/Core/Type/RangeType.php	RangeType	20	pending	
+Extension/Core/Type/RangeType.php	RangeType	20	ported	crates/form/src/extension/core/types/range_type.rs
 Extension/Core/Type/RepeatedType.php	RepeatedType	45	pending	
 Extension/Core/Type/ResetType.php	ResetType	14	pending	
 Extension/Core/Type/SearchType.php	SearchType	20	pending	
 Extension/Core/Type/SubmitType.php	SubmitType	29	pending	
 Extension/Core/Type/TelType.php	TelType	20	pending	
-Extension/Core/Type/TextType.php	TextType	32	pending	
+Extension/Core/Type/TextType.php	TextType	32	ported	crates/form/src/extension/core/types/text_type.rs
 Extension/Core/Type/TextareaType.php	TextareaType	44	pending	
 Extension/Core/Type/TimeType.php	TimeType	319	pending	
 Extension/Core/Type/TimezoneType.php	TimezoneType	91	pending	
-Extension/Core/Type/TransformationFailureExtension.php	TransformationFailureExtension	22	pending	
+Extension/Core/Type/TransformationFailureExtension.php	TransformationFailureExtension	22	ported	crates/form/src/extension/core/types/transformation_failure_extension.rs
 Extension/Core/Type/UlidType.php	UlidType	21	pending	
 Extension/Core/Type/UrlType.php	UrlType	39	pending	
 Extension/Core/Type/UuidType.php	UuidType	21	pending	
@@ -224,8 +224,8 @@ FormEvent.php	FormEvent	22	ported	crates/form/src/form_event.rs
 FormEvents.php	FormEvents	24	ported	crates/form/src/form_events.rs
 FormExtensionInterface.php	FormExtensionInterface	9	ported	crates/form/src/form_extension_interface.rs
 FormFactory.php	FormFactory	92	ported	crates/form/src/form_factory.rs
-FormFactoryBuilder.php	FormFactoryBuilder	91	pending	
-FormFactoryBuilderInterface.php	FormFactoryBuilderInterface	14	pending	
+FormFactoryBuilder.php	FormFactoryBuilder	91	ported	crates/form/src/form_factory_builder.rs
+FormFactoryBuilderInterface.php	FormFactoryBuilderInterface	14	ported	crates/form/src/form_factory_builder.rs
 FormFactoryInterface.php	FormFactoryInterface	15	ported	crates/form/src/form_factory_interface.rs
 FormInterface.php	FormInterface	35	ported	crates/form/src/form_interface.rs
 FormRegistry.php	FormRegistry	99	ported	crates/form/src/form_registry.rs
@@ -234,17 +234,17 @@ FormRenderer.php	FormRenderer	137	pending
 FormRendererEngineInterface.php	FormRendererEngineInterface	9	pending	
 FormRendererInterface.php	FormRendererInterface	10	pending	
 FormTypeExtensionInterface.php	FormTypeExtensionInterface	10	ported	crates/form/src/form_type_extension_interface.rs
-FormTypeGuesserChain.php	FormTypeGuesserChain	50	pending	
-FormTypeGuesserInterface.php	FormTypeGuesserInterface	8	pending	
+FormTypeGuesserChain.php	FormTypeGuesserChain	50	ported	crates/form/src/form_type_guesser_chain.rs
+FormTypeGuesserInterface.php	FormTypeGuesserInterface	8	ported	crates/form/src/form_type_guesser_interface.rs
 FormTypeInterface.php	FormTypeInterface	11	ported	crates/form/src/form_type_interface.rs
 FormView.php	FormView	65	ported	crates/form/src/form_view.rs
-Forms.php	Forms	15	pending	
-Guess/Guess.php	Guess	34	pending	
-Guess/TypeGuess.php	TypeGuess	19	pending	
-Guess/ValueGuess.php	ValueGuess	14	pending	
+Forms.php	Forms	15	ported	crates/form/src/forms.rs
+Guess/Guess.php	Guess	34	ported	crates/form/src/guess/mod.rs
+Guess/TypeGuess.php	TypeGuess	19	ported	crates/form/src/guess/type_guess.rs
+Guess/ValueGuess.php	ValueGuess	14	ported	crates/form/src/guess/value_guess.rs
 MissingDataHandler.php	MissingDataHandler	50	pending	
 NativeRequestHandler.php	NativeRequestHandler	161	ported	crates/form/src/native_request_handler.rs
-PreloadedExtension.php	PreloadedExtension	39	pending	
+PreloadedExtension.php	PreloadedExtension	39	ported	crates/form/src/preloaded_extension.rs
 RequestHandlerInterface.php	RequestHandlerInterface	6	ported	crates/form/src/request_handler_interface.rs
 ResolvedFormType.php	ResolvedFormType	117	ported	crates/form/src/resolved_form_type.rs
 ResolvedFormTypeFactory.php	ResolvedFormTypeFactory	8	ported	crates/form/src/resolved_form_type_factory.rs
@@ -255,11 +255,11 @@ SubmitButton.php	SubmitButton	19	pending
 SubmitButtonBuilder.php	SubmitButtonBuilder	8	pending	
 SubmitButtonTypeInterface.php	SubmitButtonTypeInterface	4	pending	
 Test/FormBuilderInterface.php	FormBuilderInterface	5	pending	
-Test/FormIntegrationTestCase.php	FormIntegrationTestCase	37	pending	
+Test/FormIntegrationTestCase.php	FormIntegrationTestCase	37	ported	crates/form/tests/extension/core/types/base_type_test_case.rs
 Test/FormInterface.php	FormInterface	5	pending	
 Test/FormPerformanceTestCase.php	FormPerformanceTestCase	31	pending	
 Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	pending	
-Test/TypeTestCase.php	TypeTestCase	36	pending	
+Test/TypeTestCase.php	TypeTestCase	36	ported	crates/form/tests/extension/core/types/base_type_test_case.rs
 Util/FormUtil.php	FormUtil	71	ported	crates/form/src/util/form_util.rs
 Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	ported	crates/form/src/form.rs
 Util/OptionsResolverWrapper.php	OptionsResolverWrapper	61	pending	

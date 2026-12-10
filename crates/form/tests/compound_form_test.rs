@@ -1,6 +1,6 @@
 //! Port of CompoundFormTest.php.
 //!
-//! The tests with `TextType`, `FileType`, `DateType`, buttons or
+//! The tests with `FileType`, `DateType`, buttons or
 //! `HttpFoundationRequestHandler` wait for those classes.
 //!
 //! Upstream: symfony/form Tests/CompoundFormTest.php
@@ -12,6 +12,7 @@ use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperRef;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
+use symfony_form::extension::core::types::{TextType, text_type};
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_error_iterator::ErrorItem;
@@ -279,6 +280,58 @@ fn testAdd() -> Result<(), Error> {
     );
     assert_children(&[("foo", &child)], &form.all());
     Ok(())
+}
+
+/// `$form->add($name, $type)`, then the child is a `TextType` form and
+/// the only child.
+#[track_caller]
+fn assert_adds_text_child(form: &FormRef, name: &str, type_: Option<&str>) -> Result<(), Error> {
+    form.add(Child::Name(name.to_owned()), type_, &PhpArray::new())?;
+
+    assert!(form.has(name));
+
+    let child = form.get(name)?;
+
+    assert!(
+        child
+            .get_config()
+            .get_type()?
+            .get_inner_type()
+            .as_any()
+            .is::<TextType>()
+    );
+    assert_children(&[(name, &child)], &form.all());
+    Ok(())
+}
+
+#[test]
+fn testAddUsingNameAndType() -> Result<(), Error> {
+    assert_adds_text_child(&create_form()?, "foo", Some(text_type::CLASS))
+}
+
+#[test]
+fn testAddUsingIntegerNameAndType() -> Result<(), Error> {
+    // in order to make casting unnecessary
+    assert_adds_text_child(&create_form()?, "0", Some(text_type::CLASS))
+}
+
+#[test]
+fn testAddWithoutType() -> Result<(), Error> {
+    assert_adds_text_child(&create_form()?, "foo", None)
+}
+
+#[test]
+fn testAddUsingNameButNoType() -> Result<(), Error> {
+    let form = compound(builder_with("name", Some("stdClass"), PhpArray::new())?)?.get_form()?;
+
+    assert_adds_text_child(&form, "foo", None)
+}
+
+#[test]
+fn testAddUsingNameButNoTypeAndOptions() -> Result<(), Error> {
+    let form = compound(builder_with("name", Some("stdClass"), PhpArray::new())?)?.get_form()?;
+
+    assert_adds_text_child(&form, "foo", None)
 }
 
 #[test]

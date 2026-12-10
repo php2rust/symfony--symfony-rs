@@ -9,6 +9,7 @@
 #[macro_use]
 mod common;
 
+mod abstract_extension_test;
 mod callback_transformer_test;
 mod choice_list;
 mod compound_form_test;
@@ -16,6 +17,10 @@ mod extension;
 mod fixtures;
 mod form_builder_test;
 mod form_config_test;
+mod form_factory_builder_test;
+mod form_factory_test;
+mod form_registry_test;
+mod guess;
 mod mocks;
 mod resolved_form_type_test;
 mod simple_form_test;

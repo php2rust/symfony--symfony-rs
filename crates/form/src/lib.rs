@@ -5,6 +5,7 @@
 //!
 //! Upstream: none
 
+pub mod abstract_extension;
 pub mod callable;
 pub mod callback_transformer;
 pub mod choice_list;
@@ -24,15 +25,21 @@ pub mod form_event;
 pub mod form_events;
 pub mod form_extension_interface;
 pub mod form_factory;
+pub mod form_factory_builder;
 pub mod form_factory_interface;
 pub mod form_interface;
 pub mod form_registry;
 pub mod form_registry_interface;
 pub mod form_type_extension_interface;
+pub mod form_type_guesser_chain;
+pub mod form_type_guesser_interface;
 pub mod form_type_interface;
 pub mod form_view;
+pub mod forms;
+pub mod guess;
 pub mod native_request_handler;
 pub mod php;
+pub mod preloaded_extension;
 pub mod request_handler_interface;
 pub mod resolved_form_type;
 pub mod resolved_form_type_factory;
