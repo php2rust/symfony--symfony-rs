@@ -123,6 +123,13 @@ fn a_callable_gives_its_controller() {
     let callable = Value::Array(PhpArray::list([counter(4), Value::string("show")]));
     let controller = resolver.classes().controller(&callable).unwrap();
     assert_eq!(1, controller.parameters().len());
+    let Some(Value::Array(back)) = controller.callable() else {
+        panic!("no callable");
+    };
+    assert_eq!(
+        Some(&Value::string("show")),
+        back.get(&php_value::Key::Int(1))
+    );
     match controller.call(&[Value::Int(1)]).unwrap() {
         ControllerResult::Value(value) => assert_eq!(Value::Int(4), value),
         ControllerResult::Response(_) => panic!("a response"),
