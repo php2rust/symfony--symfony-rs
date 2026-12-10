@@ -43,24 +43,20 @@ fn registry(metadata: &'static [(&'static str, &'static str)]) -> MockHttpClient
             let path = url
                 .strip_prefix(b"https://registry.npmjs.org/")
                 .unwrap_or(url);
-            match metadata.iter().find(|(name, _)| name.as_bytes() == path) {
-                Some((_, json)) => {
-                    let value = php_value::json::decode_assoc(json.as_bytes(), 512, false)
-                        .unwrap_or(Value::Null);
-                    Ok(Returned::from(JsonMockResponse::new(
-                        &value,
-                        PhpArray::new(),
-                    )?))
-                }
-                None => {
-                    let mut info = PhpArray::new();
-                    info.insert("http_code", Value::Int(404));
-                    Ok(Returned::from(MockResponse::new(
-                        br#"{"error":"Not found"}"#.to_vec(),
-                        info,
-                    )))
-                }
+            if let Some((_, json)) = metadata.iter().find(|(name, _)| name.as_bytes() == path) {
+                let value = php_value::json::decode_assoc(json.as_bytes(), 512, false)
+                    .unwrap_or(Value::Null);
+                return Ok(Returned::from(JsonMockResponse::new(
+                    &value,
+                    PhpArray::new(),
+                )?));
             }
+            let mut info = PhpArray::new();
+            info.insert("http_code", Value::Int(404));
+            Ok(Returned::from(MockResponse::new(
+                br#"{"error":"Not found"}"#.to_vec(),
+                info,
+            )))
         }),
         None,
     )

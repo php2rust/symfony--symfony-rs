@@ -16,7 +16,7 @@ use crate::common::TestResult;
 fn convert_npm_constraint_matches_php() -> TestResult {
     let json: &Json = php2rust_test_support::vectors!("npm_constraints.json")?;
     let rows = json.as_array().ok_or("not a list")?;
-    assert!(!rows.is_empty());
+    assert_ne!(0, rows.len());
     for row in rows {
         let constraint = row["constraint"].as_str().ok_or("constraint")?;
         assert_eq!(

@@ -23,8 +23,8 @@ use symfony_filesystem::Path;
 use super::version_problem_command_trait::render_version_problems;
 use super::{Result, console_error, strings, text};
 use crate::import_map::{
-    ImportMapEntries, ImportMapManager, ImportMapPackageManager, PackageRequireOptions,
-    VersionChecker,
+    ImportMapEntries, ImportMapEntry, ImportMapManager, ImportMapPackageManager,
+    PackageRequireOptions, VersionChecker,
 };
 
 /// `final class ImportMapRequireCommand`.
@@ -49,6 +49,38 @@ impl ImportMapRequireCommand {
                 project_dir: project_dir.to_vec(),
             },
             None,
+        )
+    }
+}
+
+impl ImportMapRequireCommand {
+    /// The verbose table of the new packages: their path relative to the
+    /// project directory.
+    fn render_table(
+        &self,
+        io: &mut SymfonyStyle<'_>,
+        new_packages: &[ImportMapEntry],
+    ) -> Result<()> {
+        let mut rows = Vec::new();
+        for package in new_packages {
+            let relative = Path::make_relative(&package.path, &self.project_dir)
+                .map_err(|e| console_error(e.into()))?;
+            rows.push(Row::cells([
+                text(&package.import_name),
+                package
+                    .version
+                    .as_deref()
+                    .map_or_else(|| "-".to_owned(), text),
+                text(&relative),
+            ]));
+        }
+        io.table(
+            vec![
+                Cell::from("Package"),
+                Cell::from("Version"),
+                Cell::from("Path"),
+            ],
+            rows,
         )
     }
 }
@@ -151,8 +183,7 @@ impl CommandHandler for ImportMapRequireCommand {
         let entrypoint = input.get_option("entrypoint")?.is_truthy();
         let mut io = SymfonyStyle::new(input, output)?;
 
-        let mut path = None;
-        if path_option.is_truthy() {
+        let path = if path_option.is_truthy() {
             if package_list.len() > 1 {
                 io.error(&[
                     "The \"--path\" option can only be used when you require a single package.",
@@ -161,12 +192,14 @@ impl CommandHandler for ImportMapRequireCommand {
                 return Ok(FAILURE);
             }
 
-            path = Some(
+            Some(
                 path_option
                     .to_php_string()
                     .map_or_default(|text| text.as_bytes().to_vec()),
-            );
-        }
+            )
+        } else {
+            None
+        };
 
         if dry_run {
             io.writeln_all(
@@ -227,27 +260,7 @@ impl CommandHandler for ImportMapRequireCommand {
         }];
 
         if io.is_verbose() {
-            let mut rows = Vec::new();
-            for package in &new_packages {
-                let relative = Path::make_relative(&package.path, &self.project_dir)
-                    .map_err(|e| console_error(e.into()))?;
-                rows.push(Row::cells([
-                    text(&package.import_name),
-                    package
-                        .version
-                        .as_deref()
-                        .map_or_else(|| "-".to_owned(), text),
-                    text(&relative),
-                ]));
-            }
-            io.table(
-                vec![
-                    Cell::from("Package"),
-                    Cell::from("Version"),
-                    Cell::from("Path"),
-                ],
-                rows,
-            )?;
+            self.render_table(&mut io, &new_packages)?;
         }
 
         if let [package] = new_packages.as_slice() {
