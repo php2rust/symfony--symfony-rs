@@ -28,6 +28,7 @@ pub mod exception;
 pub mod fragment;
 pub mod http_cache;
 pub mod http_kernel;
+pub mod http_kernel_browser;
 pub mod kernel;
 pub mod log;
 pub mod response_listener;

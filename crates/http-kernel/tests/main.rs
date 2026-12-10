@@ -37,6 +37,7 @@ mod fragment_handler_test;
 mod fragment_renderer_pass_test;
 mod hinclude_fragment_renderer_test;
 mod http_exception_test;
+mod http_kernel_browser_test;
 mod http_kernel_test;
 mod inline_fragment_renderer_test;
 mod kernel_test;

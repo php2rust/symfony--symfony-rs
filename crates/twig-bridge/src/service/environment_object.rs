@@ -1,0 +1,449 @@
+//! `Twig\Environment` as a container service (the `twig` service).
+//!
+//! Upstream: none
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig's environment is Rc; the service is shared (Arc)"
+)]
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fmt;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use twig::{Autoescape, Environment, EnvironmentOptions};
+
+use super::{
+    ExtensionObject, FilesystemLoaderObject, LexerObject, RuntimeLoaderObject,
+    TemplateWrapperObject,
+};
+
+/// `Twig\Environment`.
+pub const CLASS: &str = "Twig\\Environment";
+
+/// What a configurator does to an environment (`EnvironmentConfigurator`
+/// changes `CoreExtension`'s settings).
+type Configure = dyn Fn(&Environment) + Send + Sync;
+
+/// What the container gave the environment after its constructor, in
+/// order.
+enum Setup {
+    Extension(Arc<ExtensionObject>),
+    Global(String, Value),
+    RuntimeLoader(Arc<RuntimeLoaderObject>),
+    Lexer(Arc<LexerObject>),
+    Configure(Box<Configure>),
+}
+
+thread_local! {
+    /// The environment each service built on this thread, by service id.
+    static ENVIRONMENTS: RefCell<HashMap<usize, Rc<Environment>>> = RefCell::default();
+}
+
+/// The `twig` service: the constructor's loader and options and what the
+/// container called on it. A thread that uses it builds its own
+/// [`Environment`] from them once ([`Self::with_environment`]).
+pub struct EnvironmentObject {
+    id: usize,
+    loader: Mutex<Value>,
+    options: PhpArray,
+    cache: Mutex<Value>,
+    setup: Mutex<Vec<Setup>>,
+    /// Whether a thread built an environment: the extensions are then
+    /// initialized, as far as `addExtension()` knows.
+    built: AtomicBool,
+    this: Weak<Self>,
+}
+
+impl fmt::Debug for EnvironmentObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("EnvironmentObject")
+            .field("id", &self.id)
+            .field("options", &self.options)
+            .finish_non_exhaustive()
+    }
+}
+
+/// An option's value.
+fn option<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
+    options.get(&Key::from(name))
+}
+
+/// `$options['autoescape']`: `false`, `'name'`, or a strategy.
+fn autoescape(value: Option<&Value>) -> Autoescape {
+    match value {
+        None => Autoescape::Strategy(b"html".to_vec()),
+        Some(Value::Bool(false)) => Autoescape::Off,
+        Some(value) => {
+            let strategy = value.to_php_string().unwrap_or_default();
+            if strategy.as_bytes() == b"name" {
+                Autoescape::Name
+            } else {
+                Autoescape::Strategy(strategy.as_bytes().to_vec())
+            }
+        }
+    }
+}
+
+impl EnvironmentObject {
+    /// `new Environment($loader, $options)`.
+    #[must_use]
+    pub fn new(loader: Value, options: PhpArray) -> Arc<Self> {
+        static NEXT_ID: AtomicUsize = AtomicUsize::new(1);
+        let cache = option(&options, "cache")
+            .cloned()
+            .unwrap_or(Value::Bool(false));
+        Arc::new_cyclic(|this| Self {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
+            loader: Mutex::new(loader),
+            options,
+            cache: Mutex::new(cache),
+            setup: Mutex::new(Vec::new()),
+            built: AtomicBool::new(false),
+            this: this.clone(),
+        })
+    }
+
+    /// The service a value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<Self>> {
+        super::downcast(value)
+    }
+
+    fn this(&self) -> Option<Arc<Self>> {
+        self.this.upgrade()
+    }
+
+    fn setup(&self) -> MutexGuard<'_, Vec<Setup>> {
+        self.setup.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `getLoader()`.
+    #[must_use]
+    pub fn loader(&self) -> Value {
+        self.loader
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// `addExtension($extension)`.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `LogicException` once the extensions are initialized.
+    pub fn add_extension(&self, extension: Arc<ExtensionObject>) -> Result<(), twig::Error> {
+        if self.built.load(Ordering::Relaxed) {
+            return Err(twig::Error::logic(format!(
+                "Unable to register extension \"{}\" as extensions have already been initialized.",
+                extension.class()
+            )));
+        }
+        self.setup().push(Setup::Extension(extension));
+        Ok(())
+    }
+
+    /// `addGlobal($name, $value)`; the environment this thread built (if
+    /// any) gets it too.
+    ///
+    /// # Errors
+    ///
+    /// What the built environment's `addGlobal()` throws.
+    pub fn add_global(&self, name: &str, value: Value) -> Result<(), twig::Error> {
+        if let Some(environment) = self.built_here() {
+            environment.add_global(name, value.clone())?;
+        }
+        self.setup().push(Setup::Global(name.to_owned(), value));
+        Ok(())
+    }
+
+    /// `addRuntimeLoader($loader)`.
+    pub fn add_runtime_loader(&self, loader: Arc<RuntimeLoaderObject>) {
+        if let Some(environment) = self.built_here() {
+            environment.add_runtime_loader(loader.loader());
+        }
+        self.setup().push(Setup::RuntimeLoader(loader));
+    }
+
+    /// `setLexer($lexer)`, for the environments built from now on.
+    pub fn set_lexer(&self, lexer: Arc<LexerObject>) {
+        self.setup().push(Setup::Lexer(lexer));
+    }
+
+    /// Runs `configure` on this thread's environment (if built) and on
+    /// each environment built from now on: a configurator's `configure()`
+    /// (`EnvironmentConfigurator` changes `CoreExtension`'s settings
+    /// through [`Environment::core_options_mut`]).
+    pub fn configure(&self, configure: impl Fn(&Environment) + Send + Sync + 'static) {
+        if let Some(environment) = self.built_here() {
+            configure(&environment);
+        }
+        self.setup().push(Setup::Configure(Box::new(configure)));
+    }
+
+    /// The environment this thread built from this service, if any.
+    fn built_here(&self) -> Option<Rc<Environment>> {
+        ENVIRONMENTS.with(|environments| environments.borrow().get(&self.id).cloned())
+    }
+
+    /// Runs `f` on this thread's environment, built first if needed.
+    ///
+    /// # Errors
+    ///
+    /// What building the environment throws (an extension or a loader
+    /// that cannot be made), else what `f` returns.
+    pub fn with_environment<R>(
+        &self,
+        f: impl FnOnce(&Environment) -> Result<R, twig::Error>,
+    ) -> Result<R, twig::Error> {
+        let environment = if let Some(environment) = self.built_here() {
+            environment
+        } else {
+            let environment = Rc::new(self.build()?);
+            ENVIRONMENTS.with(|environments| {
+                environments
+                    .borrow_mut()
+                    .insert(self.id, Rc::clone(&environment));
+            });
+            self.built.store(true, Ordering::Relaxed);
+            environment
+        };
+        f(&environment)
+    }
+
+    fn build(&self) -> Result<Environment, twig::Error> {
+        let options = EnvironmentOptions {
+            autoescape: autoescape(option(&self.options, "autoescape")),
+            optimizations: option(&self.options, "optimizations")
+                .map_or(-1, php_value::ops::to_int),
+            debug: option(&self.options, "debug").is_some_and(Value::is_truthy),
+            charset: option(&self.options, "charset")
+                .and_then(Value::to_php_string)
+                .map_or_else(|| b"UTF-8".to_vec(), |c| c.as_bytes().to_vec()),
+            strict_variables: option(&self.options, "strict_variables")
+                .is_some_and(Value::is_truthy),
+            ..EnvironmentOptions::default()
+        };
+        let setup = self.setup();
+        let mut extensions = Vec::new();
+        for item in setup.iter() {
+            if let Setup::Extension(extension) = item {
+                extensions.push(extension.extension()?);
+            }
+        }
+        let mut environment = Environment::with_options(extensions, options)?;
+        if let Some(lexer) = setup.iter().rev().find_map(|item| match item {
+            Setup::Lexer(lexer) => Some(lexer),
+            _ => None,
+        }) {
+            let lexer = lexer.lexer(&environment);
+            environment.set_lexer(lexer);
+        }
+        let loader = self.loader();
+        let loader = FilesystemLoaderObject::of(&loader).ok_or_else(|| {
+            twig::Error::logic(format!(
+                "The Twig loader \"{}\" has no Rust loader.",
+                loader.debug_type()
+            ))
+        })?;
+        environment.set_loader(loader.template_loader()?);
+        for item in setup.iter() {
+            match item {
+                Setup::Extension(_) | Setup::Lexer(_) => {}
+                Setup::Global(name, value) => environment.add_global(name, value.clone())?,
+                Setup::RuntimeLoader(loader) => environment.add_runtime_loader(loader.loader()),
+                Setup::Configure(configure) => configure(&environment),
+            }
+        }
+        Ok(environment)
+    }
+
+    /// `render($name, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// What loading or rendering the template throws.
+    pub fn render(&self, name: &[u8], context: PhpArray) -> Result<Vec<u8>, twig::Error> {
+        self.with_environment(|environment| environment.render(name, context))
+    }
+
+    /// `load($name)`.
+    ///
+    /// # Errors
+    ///
+    /// What loading the template throws.
+    pub fn load(&self, name: &[u8]) -> Result<TemplateWrapperObject, twig::Error> {
+        let wrapper = self.with_environment(|environment| environment.load(name))?;
+        self.wrapper(wrapper.name())
+    }
+
+    /// `createTemplate($template, $name)`: a string compiled ahead of time
+    /// (twig-rs T035).
+    ///
+    /// # Errors
+    ///
+    /// What loading the template throws (a string that was not compiled).
+    pub fn create_template(
+        &self,
+        template: &[u8],
+        name: Option<&[u8]>,
+    ) -> Result<TemplateWrapperObject, twig::Error> {
+        let wrapper =
+            self.with_environment(|environment| environment.create_template(template, name))?;
+        self.wrapper(wrapper.name())
+    }
+
+    fn wrapper(&self, name: &[u8]) -> Result<TemplateWrapperObject, twig::Error> {
+        let this = self
+            .this()
+            .ok_or_else(|| twig::Error::logic("The Twig environment service is gone."))?;
+        Ok(TemplateWrapperObject::new(this, name.to_vec()))
+    }
+
+    fn call(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, twig::Error>> {
+        let string = |i: usize| -> PhpString {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .unwrap_or_default()
+        };
+        let array = |i: usize| match arguments.get(i) {
+            Some(Value::Array(array)) => array.clone(),
+            _ => PhpArray::new(),
+        };
+        let wrapper = |result: Result<TemplateWrapperObject, twig::Error>| {
+            result.map(|wrapper| Value::Object(Arc::new(wrapper)))
+        };
+        let missing = |what: &str| {
+            Err(twig::Error::logic(format!(
+                "Environment::{name}() takes {what} that has no Rust counterpart."
+            )))
+        };
+        Some(match name.to_ascii_lowercase().as_str() {
+            "getloader" => Ok(self.loader()),
+            "setloader" => {
+                *self.loader.lock().unwrap_or_else(PoisonError::into_inner) =
+                    arguments.first().cloned().unwrap_or_default();
+                Ok(Value::Null)
+            }
+            "addextension" => match arguments.first().and_then(ExtensionObject::of) {
+                Some(extension) => self.add_extension(extension).map(|()| Value::Null),
+                None => missing("an extension"),
+            },
+            "addglobal" => {
+                let name = string(0).to_string_lossy().into_owned();
+                let value = arguments.get(1).cloned().unwrap_or_default();
+                self.add_global(&name, value).map(|()| Value::Null)
+            }
+            "addruntimeloader" => match arguments.first().and_then(RuntimeLoaderObject::of) {
+                Some(loader) => {
+                    self.add_runtime_loader(loader);
+                    Ok(Value::Null)
+                }
+                None => missing("a runtime loader"),
+            },
+            "setlexer" => match arguments.first().and_then(LexerObject::of) {
+                Some(lexer) => {
+                    self.set_lexer(lexer);
+                    Ok(Value::Null)
+                }
+                None => missing("a lexer"),
+            },
+            "getcache" => Ok(self
+                .cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone()),
+            "setcache" => {
+                *self.cache.lock().unwrap_or_else(PoisonError::into_inner) =
+                    arguments.first().cloned().unwrap_or(Value::Bool(false));
+                Ok(Value::Null)
+            }
+            "render" => self
+                .render(string(0).as_bytes(), array(1))
+                .map(|output| Value::from(PhpString::from(output))),
+            "load" => wrapper(self.load(string(0).as_bytes())),
+            "createtemplate" => {
+                let name = arguments
+                    .get(1)
+                    .filter(|name| !name.is_null())
+                    .and_then(Value::to_php_string);
+                wrapper(
+                    self.create_template(
+                        string(0).as_bytes(),
+                        name.as_ref().map(PhpString::as_bytes),
+                    ),
+                )
+            }
+            "getglobals" => {
+                self.with_environment(|environment| Ok(Value::Array(environment.globals())))
+            }
+            "resetglobals" => {
+                if let Some(environment) = self.built_here() {
+                    environment.reset_globals();
+                }
+                Ok(Value::Null)
+            }
+            "hasextension" => {
+                let class = string(0).to_string_lossy().into_owned();
+                self.with_environment(|environment| {
+                    Ok(Value::Bool(environment.has_extension(&class)))
+                })
+            }
+            "isdebug" => Ok(Value::Bool(
+                option(&self.options, "debug").is_some_and(Value::is_truthy),
+            )),
+            "isstrictvariables" => Ok(Value::Bool(
+                option(&self.options, "strict_variables").is_some_and(Value::is_truthy),
+            )),
+            "getcharset" => self.with_environment(|environment| {
+                Ok(Value::from(PhpString::from(environment.charset().to_vec())))
+            }),
+            _ => return None,
+        })
+    }
+}
+
+/// The methods [`EnvironmentObject`] answers.
+const METHODS: [&str; 17] = [
+    "getLoader",
+    "setLoader",
+    "addExtension",
+    "addGlobal",
+    "addRuntimeLoader",
+    "setLexer",
+    "getCache",
+    "setCache",
+    "render",
+    "load",
+    "createTemplate",
+    "getGlobals",
+    "resetGlobals",
+    "hasExtension",
+    "isDebug",
+    "isStrictVariables",
+    "getCharset",
+];
+
+impl PhpObject for EnvironmentObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.call(name, arguments)
+            .map(|result| result.map_err(|e| super::thrown(&e)))
+    }
+}

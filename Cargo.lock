@@ -2904,6 +2904,7 @@ dependencies = [
  "psr-log",
  "regex",
  "serde_json",
+ "symfony-browser-kit",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
@@ -3082,12 +3083,14 @@ name = "symfony-twig-bundle"
 version = "0.1.0"
 dependencies = [
  "php2rust-symfony-deprecation-contracts",
+ "php2rust-twig",
  "php2rust-value",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-finder",
  "symfony-http-kernel",
+ "symfony-twig-bridge",
 ]
 
 [[package]]
