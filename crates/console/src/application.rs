@@ -101,7 +101,23 @@ struct SharedInner {
     class: String,
     command: Mutex<Command>,
     meta: Mutex<Meta>,
+    lazy: Option<Lazy>,
 }
+
+/// `LazyCommand::getCommand()`'s factory: the real command.
+pub type CommandFactory = dyn Fn() -> Result<SharedCommand> + Send + Sync;
+
+/// What a `LazyCommand` keeps: the factory, `$isEnabled`, and the real
+/// command once made.
+struct Lazy {
+    factory: Arc<CommandFactory>,
+    is_enabled: Option<bool>,
+    real: std::sync::OnceLock<SharedCommand>,
+    resolving: Mutex<()>,
+}
+
+/// `LazyCommand::class`.
+pub const LAZY_COMMAND: &str = "Symfony\\Component\\Console\\Command\\LazyCommand";
 
 /// What the registry reads of a command without locking it.
 #[derive(Clone)]
@@ -156,10 +172,118 @@ impl SharedCommand {
             class: command.class().to_owned(),
             command: Mutex::new(command),
             meta,
+            lazy: None,
         }))
     }
 
+    /// `new LazyCommand($name, $aliases, $description, $isHidden,
+    /// $commandFactory, $isEnabled)`: a command whose name, aliases,
+    /// description and hidden flag are known, and whose real command
+    /// the factory makes the first time anything else is needed.
+    ///
+    /// # Errors
+    ///
+    /// An invalid name.
+    pub fn lazy(
+        name: &str,
+        aliases: &[String],
+        description: &str,
+        is_hidden: bool,
+        command_factory: Arc<CommandFactory>,
+        is_enabled: Option<bool>,
+    ) -> Result<Self> {
+        let mut command = Command::new(None, None)?;
+        command
+            .set_name(name)?
+            .set_aliases(aliases)?
+            .set_hidden(is_hidden)
+            .set_description(description);
+        let meta = Mutex::new(Meta::of(&command));
+        Ok(Self(Arc::new(SharedInner {
+            class: LAZY_COMMAND.to_owned(),
+            command: Mutex::new(command),
+            meta,
+            lazy: Some(Lazy {
+                factory: command_factory,
+                is_enabled,
+                real: std::sync::OnceLock::new(),
+                resolving: Mutex::new(()),
+            }),
+        })))
+    }
+
+    /// `$command instanceof LazyCommand`.
+    pub fn is_lazy(&self) -> bool {
+        self.0.lazy.is_some()
+    }
+
+    /// `LazyCommand::getCommand()`: the real command, made (and given the
+    /// lazy command's application, helper set, name, aliases, hidden flag
+    /// and description) on the first call; any other command is itself.
+    ///
+    /// # Errors
+    ///
+    /// What the factory throws, or the real command's invalid name or
+    /// aliases.
+    pub fn get_command(&self) -> Result<Self> {
+        let Some(lazy) = &self.0.lazy else {
+            return Ok(self.clone());
+        };
+        if let Some(real) = lazy.real.get() {
+            return Ok(real.clone());
+        }
+        let _resolving = lock(&lazy.resolving);
+        if let Some(real) = lazy.real.get() {
+            return Ok(real.clone());
+        }
+
+        let real = (lazy.factory)()?;
+        {
+            let placeholder = lock(&self.0.command);
+            let mut command = real.lock();
+            command.set_application(placeholder.get_application().cloned());
+            if let Some(helper_set) = placeholder.get_helper_set() {
+                command.set_helper_set(Arc::clone(helper_set));
+            }
+            if let Some(name) = placeholder.get_name() {
+                command.set_name(name)?;
+            }
+            command
+                .set_aliases(placeholder.get_aliases())?
+                .set_hidden(placeholder.is_hidden())
+                .set_description(placeholder.get_description());
+
+            // Will throw if the command is not correctly initialized.
+            command.get_definition();
+        }
+        Ok(lazy.real.get_or_init(|| real).clone())
+    }
+
+    /// The state the accessors read: the real command's once a lazy
+    /// command has it.
+    fn target(&self) -> &SharedInner {
+        match self.0.lazy.as_ref().and_then(|lazy| lazy.real.get()) {
+            Some(real) => &real.0,
+            None => &self.0,
+        }
+    }
+
+    /// The command itself. A lazy command makes its real command first
+    /// (`LazyCommand` forwards its methods to it); when the factory
+    /// throws, this is the lazy command's own (`get_command()` gives the
+    /// error).
     pub fn lock(&self) -> CommandGuard<'_> {
+        let _ = self.get_command();
+        let target = self.target();
+        CommandGuard {
+            guard: lock(&target.command),
+            meta: &target.meta,
+        }
+    }
+
+    /// The lazy command's own state, without making the real command
+    /// (`LazyCommand::setApplication()`).
+    fn lock_own(&self) -> CommandGuard<'_> {
         CommandGuard {
             guard: lock(&self.0.command),
             meta: &self.0.meta,
@@ -168,35 +292,44 @@ impl SharedCommand {
 
     /// The command, or `None` while it is locked (it runs).
     pub fn try_lock(&self) -> Option<CommandGuard<'_>> {
-        let guard = match self.0.command.try_lock() {
+        if self
+            .0
+            .lazy
+            .as_ref()
+            .is_some_and(|lazy| lazy.real.get().is_none())
+        {
+            let _ = self.get_command();
+        }
+        let target = self.target();
+        let guard = match target.command.try_lock() {
             Ok(guard) => guard,
             Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
             Err(TryLockError::WouldBlock) => return None,
         };
         Some(CommandGuard {
             guard,
-            meta: &self.0.meta,
+            meta: &target.meta,
         })
     }
 
     /// `getName()`, as the command had it when last unlocked.
     pub fn name(&self) -> Option<String> {
-        lock(&self.0.meta).name.clone()
+        lock(&self.target().meta).name.clone()
     }
 
     /// `getAliases()`, as the command had them when last unlocked.
     pub fn aliases(&self) -> Vec<String> {
-        lock(&self.0.meta).aliases.clone()
+        lock(&self.target().meta).aliases.clone()
     }
 
     /// `isHidden()`, as the command had it when last unlocked.
     pub fn is_hidden(&self) -> bool {
-        lock(&self.0.meta).hidden
+        lock(&self.target().meta).hidden
     }
 
     /// `getDescription()`, as the command had it when last unlocked.
     pub fn description(&self) -> String {
-        lock(&self.0.meta).description.clone()
+        lock(&self.target().meta).description.clone()
     }
 
     /// `===`.
@@ -691,6 +824,8 @@ impl Application {
                 }
             },
         };
+
+        let command = command.get_command()?;
 
         self.core().running_command = Some(command.clone());
         let exit_code = self.do_run_command(&command, input, output)?;
@@ -1237,6 +1372,34 @@ impl Application {
     }
 
     fn add_command_initialized(&mut self, shared: SharedCommand) -> Result<Option<SharedCommand>> {
+        if let Some(lazy) = &shared.0.lazy
+            && lazy.real.get().is_none()
+        {
+            shared.lock_own().set_application(Some(self.handle.clone()));
+            let is_enabled = match lazy.is_enabled {
+                Some(is_enabled) => is_enabled,
+                None => shared.get_command()?.lock().is_enabled(),
+            };
+            if !is_enabled {
+                shared.lock_own().set_application(None);
+                return Ok(None);
+            }
+            let name = match shared.name() {
+                Some(name) if !name.is_empty() && name != "0" => name,
+                _ => {
+                    return Err(ConsoleError::Logic(format!(
+                        "The command defined in \"{LAZY_COMMAND}\" cannot have an empty name."
+                    )));
+                }
+            };
+            let aliases = shared.aliases();
+            self.set(name, shared.clone());
+            for alias in aliases {
+                self.set(alias, shared.clone());
+            }
+            return Ok(Some(shared));
+        }
+
         let (name, aliases) = {
             let mut command = shared.lock();
             command.set_application(Some(self.handle.clone()));
