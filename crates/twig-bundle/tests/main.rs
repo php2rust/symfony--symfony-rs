@@ -20,6 +20,7 @@ mod extension_pass_test;
 mod extension_recorded;
 mod safe_class_pass_test;
 mod service_files_recorded;
+mod services_test;
 mod template_cache_warmer;
 mod template_iterator_test;
 mod twig_bundle;

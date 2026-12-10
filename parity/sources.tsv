@@ -2002,6 +2002,7 @@ crates/twig-bundle/src/resources/config/importmap.rs	symfony/twig-bundle	Resourc
 crates/twig-bundle/src/resources/config/mailer.rs	symfony/twig-bundle	Resources/config/mailer.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/resources/config/twig.rs	symfony/twig-bundle	Resources/config/twig.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/resources/config/validator.rs	symfony/twig-bundle	Resources/config/validator.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/src/services.rs	symfony/twig-bundle	DependencyInjection/Configurator/EnvironmentConfigurator.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/template_iterator.rs	symfony/twig-bundle	TemplateIterator.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/twig_bundle.rs	symfony/twig-bundle	TwigBundle.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/attribute_extension_pass.rs	symfony/twig-bundle	Tests/Functional/AttributeExtensionTest.php	127b678d3c8afc3639eea44a212d7db565a45509

@@ -1,0 +1,191 @@
+//! Twig runtimes and runtime loaders as container services, and Twig's
+//! `ContainerRuntimeLoader` over them.
+//!
+//! Upstream: none
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig shares its runtimes and runtime loaders (Rc); the services are shared (Arc)"
+)]
+
+use std::fmt;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use php_value::{PhpArray, PhpObject, Value};
+use twig::runtime_loader::{Runtime, RuntimeLoaderInterface};
+
+/// What makes a runtime.
+type MakeRuntime = dyn Fn() -> Result<Runtime, twig::Error> + Send + Sync;
+
+/// What makes a runtime loader.
+type MakeLoader = dyn Fn() -> Rc<dyn RuntimeLoaderInterface> + Send + Sync;
+
+/// `Twig\RuntimeLoader\ContainerRuntimeLoader`.
+pub const CONTAINER_RUNTIME_LOADER: &str = "Twig\\RuntimeLoader\\ContainerRuntimeLoader";
+
+/// A Twig runtime service (a `twig.runtime` service of PHP): its class,
+/// and how to make the runtime of an environment that a thread builds.
+pub struct RuntimeObject {
+    class: String,
+    make: Box<MakeRuntime>,
+}
+
+impl fmt::Debug for RuntimeObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RuntimeObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl RuntimeObject {
+    /// The service of class `class`, whose runtimes `make` makes.
+    pub fn value(
+        class: impl Into<String>,
+        make: impl Fn() -> Result<Runtime, twig::Error> + Send + Sync + 'static,
+    ) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            make: Box::new(make),
+        }))
+    }
+
+    /// The service a value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<Self>> {
+        super::downcast(value)
+    }
+
+    /// A new runtime.
+    ///
+    /// # Errors
+    ///
+    /// What making it throws.
+    pub fn runtime(&self) -> Result<Runtime, twig::Error> {
+        (self.make)()
+    }
+}
+
+impl PhpObject for RuntimeObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// A runtime loader service (`addRuntimeLoader()`).
+pub struct RuntimeLoaderObject {
+    class: String,
+    make: Box<MakeLoader>,
+}
+
+impl fmt::Debug for RuntimeLoaderObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RuntimeLoaderObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl RuntimeLoaderObject {
+    /// The service of class `class`, whose loaders `make` makes.
+    pub fn value(
+        class: impl Into<String>,
+        make: impl Fn() -> Rc<dyn RuntimeLoaderInterface> + Send + Sync + 'static,
+    ) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            make: Box::new(make),
+        }))
+    }
+
+    /// The service a value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<Self>> {
+        super::downcast(value)
+    }
+
+    /// A new loader.
+    #[must_use]
+    pub fn loader(&self) -> Rc<dyn RuntimeLoaderInterface> {
+        (self.make)()
+    }
+}
+
+impl PhpObject for RuntimeLoaderObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || class.eq_ignore_ascii_case("Twig\\RuntimeLoader\\RuntimeLoaderInterface")
+    }
+}
+
+/// `ContainerRuntimeLoader`: the runtimes of a PSR-11 container (a
+/// service locator), each a [`RuntimeObject`].
+#[derive(Debug)]
+pub struct ContainerRuntimeLoader {
+    container: Value,
+}
+
+impl ContainerRuntimeLoader {
+    /// `new ContainerRuntimeLoader($container)`.
+    #[must_use]
+    pub const fn new(container: Value) -> Self {
+        Self { container }
+    }
+
+    /// The `ContainerRuntimeLoader` service over `container`.
+    #[must_use]
+    pub fn value(container: Value) -> Value {
+        RuntimeLoaderObject::value(CONTAINER_RUNTIME_LOADER, move || {
+            Rc::new(Self::new(container.clone()))
+        })
+    }
+
+    fn call(&self, method: &str, class: &str) -> Result<Value, twig::Error> {
+        let Value::Object(container) = &self.container else {
+            return Err(twig::Error::logic(
+                "The runtime container is not an object.",
+            ));
+        };
+        container
+            .call_method(method, &[Value::from(class)])
+            .unwrap_or_else(|| {
+                Err(php_value::Thrown::new(
+                    "Error",
+                    format!("Call to undefined method {}::{method}()", container.class()),
+                    0,
+                ))
+            })
+            .map_err(twig::Error::from)
+    }
+}
+
+impl RuntimeLoaderInterface for ContainerRuntimeLoader {
+    fn load(&self, class: &str) -> Result<Option<Runtime>, twig::Error> {
+        if !self.call("has", class)?.is_truthy() {
+            return Ok(None);
+        }
+        let service = self.call("get", class)?;
+        RuntimeObject::of(&service)
+            .ok_or_else(|| {
+                twig::Error::logic(format!(
+                    "The runtime service \"{class}\" has no Rust runtime."
+                ))
+            })?
+            .runtime()
+            .map(Some)
+    }
+}
