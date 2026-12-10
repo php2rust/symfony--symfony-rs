@@ -299,3 +299,101 @@ pub fn is_empty_collection(value: &Value) -> Result<bool, Error> {
         _ => Ok(false),
     }
 }
+
+/// `array_merge(...$arrays)`: integer keys are numbered again, string
+/// keys of later arrays replace earlier ones.
+pub fn array_merge(arrays: &[&PhpArray]) -> PhpArray {
+    let mut result = PhpArray::new();
+    for array in arrays {
+        for (key, value) in array.iter() {
+            match key {
+                Key::Int(_) => {
+                    // An array has fewer than `i64::MAX` elements.
+                    let _ = result.push(value.clone());
+                }
+                Key::Str(_) => result.insert(key.clone(), value.clone()),
+            }
+        }
+    }
+    result
+}
+
+/// `array_replace($array, ...$replacements)`.
+pub fn array_replace(array: &PhpArray, replacements: &[&PhpArray]) -> PhpArray {
+    let mut result = array.clone();
+    for replacement in replacements {
+        for (key, value) in replacement.iter() {
+            result.insert(key.clone(), value.clone());
+        }
+    }
+    result
+}
+
+/// `array_replace_recursive($array, $replacement)`: where both hold an
+/// array under a key, the arrays are replaced recursively.
+pub fn array_replace_recursive(array: &PhpArray, replacement: &PhpArray) -> PhpArray {
+    let mut result = array.clone();
+    for (key, value) in replacement.iter() {
+        let merged = match (result.get(key), value) {
+            (Some(Value::Array(base)), Value::Array(value)) => {
+                Value::Array(array_replace_recursive(base, value))
+            }
+            _ => value.clone(),
+        };
+        result.insert(key.clone(), merged);
+    }
+    result
+}
+
+/// The constructor of a class for [`new_instance`]: `new $class()`.
+pub type ClassConstructor = fn() -> Value;
+
+/// The classes [`new_instance`] can make, by lower-case name.
+static CONSTRUCTORS: std::sync::LazyLock<std::sync::Mutex<Vec<(String, ClassConstructor)>>> =
+    std::sync::LazyLock::new(std::sync::Mutex::default);
+
+/// Declares a class that `new $class()` can make (a data class).
+pub fn register_class(class: &str, constructor: ClassConstructor) {
+    let class = class.trim_start_matches('\\');
+    declare_class(class);
+    let key = class.to_ascii_lowercase();
+    let mut constructors = CONSTRUCTORS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(entry) = constructors.iter_mut().find(|(name, _)| *name == key) {
+        entry.1 = constructor;
+    } else {
+        constructors.push((key, constructor));
+    }
+}
+
+/// `new $class()`: `stdClass`, `ArrayObject` or a class given to
+/// [`register_class`].
+///
+/// # Errors
+///
+/// PHP's `Error` `Class "..." not found` for any other class.
+pub fn new_instance(class: &str) -> Result<Value, Error> {
+    let class = class.trim_start_matches('\\');
+    if class.eq_ignore_ascii_case("stdClass") {
+        return Ok(php_value::object::StdClass::object(PhpArray::new()));
+    }
+    if class.eq_ignore_ascii_case("ArrayObject") {
+        return Ok(Value::new_object(php_value::object::ArrayObject::new(
+            PhpArray::new(),
+        )));
+    }
+    let key = class.to_ascii_lowercase();
+    let constructor = CONSTRUCTORS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find_map(|(name, constructor)| (*name == key).then_some(*constructor));
+    constructor.map(|constructor| constructor()).ok_or_else(|| {
+        Error::php(Thrown::new(
+            "Error",
+            format!("Class \"{class}\" not found"),
+            0,
+        ))
+    })
+}

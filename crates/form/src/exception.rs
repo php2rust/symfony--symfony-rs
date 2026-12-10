@@ -260,6 +260,40 @@ impl Error {
     }
 }
 
+/// The exception as a PHP object (a `FormError`'s cause): its class is
+/// the exception's class, and [`error_of`] gives the error back.
+#[derive(Debug, Clone)]
+pub struct ErrorObject(pub Error, String);
+
+impl php_value::PhpObject for ErrorObject {
+    fn class(&self) -> &str {
+        &self.1
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0.is_a(class)
+    }
+}
+
+impl Error {
+    /// The exception as a PHP value ([`ErrorObject`]).
+    pub fn to_value(&self) -> Value {
+        Value::new_object(ErrorObject(self.clone(), self.class_name()))
+    }
+}
+
+/// The error a PHP value holds ([`Error::to_value`]).
+pub fn error_of(value: &Value) -> Option<Error> {
+    value
+        .as_object()?
+        .downcast_ref::<ErrorObject>()
+        .map(|object| object.0.clone())
+}
+
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}: {}", self.class.name(), self.message)

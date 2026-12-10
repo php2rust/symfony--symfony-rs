@@ -28,6 +28,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 sha2 = { version = "0.11.2", default-features = false }
 # Property paths in the choice options (PropertyAccessDecorator).
 symfony-property-access = { path = "../property-access" }
+# The translator of the transformation failure messages.
+symfony-translation-contracts = { path = "../translation-contracts" }
 
 [dev-dependencies]
 # DateTime and DateTimeImmutable data in the data mapper tests.

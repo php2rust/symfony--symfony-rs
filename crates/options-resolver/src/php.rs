@@ -184,13 +184,16 @@ pub fn is_countable(value: &Value) -> bool {
     matches!(value, Value::Array(_)) || instance_of(value, "Countable")
 }
 
-/// `is_callable()`, for closures only: function names (strings) and
-/// `[object, method]` arrays are not known here and count as not
-/// callable (crate README, "Differences").
+/// `is_callable()`, for closures (`\Closure` objects) and objects with
+/// `__invoke()` only: function names (strings) and `[object, method]`
+/// arrays are not known here and count as not callable (crate README,
+/// "Differences").
 pub fn is_callable(value: &Value) -> bool {
-    value
-        .as_object()
-        .is_some_and(|o| o.downcast_ref::<ClosureValue>().is_some())
+    value.as_object().is_some_and(|o| {
+        o.downcast_ref::<ClosureValue>().is_some()
+            || o.class().eq_ignore_ascii_case(ClosureValue::CLASS)
+            || o.methods().iter().any(|m| m.eq_ignore_ascii_case("__invoke"))
+    })
 }
 
 /// `(string) $key`.

@@ -222,3 +222,48 @@ impl FormView {
         self.state().children.len()
     }
 }
+
+/// The view as a PHP object (`$view->vars['form']`): it holds the view
+/// weakly, as a view's own variables hold it.
+#[derive(Debug, Clone)]
+pub struct FormViewObject(Weak<FormView>);
+
+impl FormViewObject {
+    /// The view, while it lives.
+    pub fn view(&self) -> Option<FormViewRef> {
+        self.0.upgrade()
+    }
+}
+
+impl php_value::PhpObject for FormViewObject {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Form\\FormView"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            "Symfony\\Component\\Form\\FormView",
+            "ArrayAccess",
+            "IteratorAggregate",
+            "Traversable",
+            "Countable",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}
+
+/// `$view` as a PHP value ([`FormViewObject`]).
+pub fn view_object(view: &FormViewRef) -> Value {
+    Value::new_object(FormViewObject(Arc::downgrade(view)))
+}
+
+/// The view a PHP value holds ([`view_object`]).
+pub fn view_of(value: &Value) -> Option<FormViewRef> {
+    value.as_object()?.downcast_ref::<FormViewObject>()?.view()
+}
