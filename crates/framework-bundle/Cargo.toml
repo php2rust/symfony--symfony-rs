@@ -27,11 +27,13 @@ symfony-filesystem = { path = "../filesystem" }
 symfony-finder = { path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
-symfony-routing = { path = "../routing", features = ["dependency-injection"] }
+symfony-routing = { path = "../routing", features = ["dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }
+psr-container = { workspace = true }
+psr-log = { workspace = true }
 # SodiumVault's derived secret env var: hash('sha256').
 sha2 = { version = "0.11.2", default-features = false }
 # LazyString, the secrets' env var values.
