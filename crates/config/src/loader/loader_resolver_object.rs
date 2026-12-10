@@ -97,7 +97,10 @@ impl PhpObject for LoaderResolverObject {
                     .and_then(Value::to_php_string);
                 Ok(self
                     .resolver
-                    .resolve(&resource, r#type.as_ref().map(php_value::PhpString::as_bytes))
+                    .resolve(
+                        &resource,
+                        r#type.as_ref().map(php_value::PhpString::as_bytes),
+                    )
                     .map_or(Value::Bool(false), LoaderObject::value))
             }
             "addloader" => {
