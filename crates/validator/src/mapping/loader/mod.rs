@@ -4,13 +4,34 @@
 //!
 //! Upstream: symfony/validator Mapping/Loader/LoaderInterface.php
 
+pub mod abstract_loader;
 pub mod attribute_loader;
+pub mod file_loader;
+pub mod files_loader;
 pub mod loader_chain;
 pub mod static_method_loader;
+#[cfg(feature = "xml")]
+pub mod xml_file_loader;
+#[cfg(feature = "xml")]
+pub mod xml_files_loader;
+#[cfg(feature = "yaml")]
+pub mod yaml_file_loader;
+#[cfg(feature = "yaml")]
+pub mod yaml_files_loader;
 
+pub use abstract_loader::AbstractLoader;
 pub use attribute_loader::AttributeLoader;
+pub use files_loader::FilesLoader;
 pub use loader_chain::LoaderChain;
 pub use static_method_loader::StaticMethodLoader;
+#[cfg(feature = "xml")]
+pub use xml_file_loader::XmlFileLoader;
+#[cfg(feature = "xml")]
+pub use xml_files_loader::xml_files_loader;
+#[cfg(feature = "yaml")]
+pub use yaml_file_loader::YamlFileLoader;
+#[cfg(feature = "yaml")]
+pub use yaml_files_loader::yaml_files_loader;
 
 use crate::exception::Error;
 use crate::mapping::class_metadata::ClassMetadata;
