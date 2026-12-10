@@ -37,3 +37,4 @@ mod test_container;
 mod test_kernel_recorded;
 mod test_service_container_ref_passes;
 mod unused_tags_pass;
+mod web_test_case_test;
