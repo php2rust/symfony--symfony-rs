@@ -1,0 +1,230 @@
+//! The constructors of the bridge's run-time Twig services
+//! ([`symfony_twig_bundle::bridge_services`]): the extensions they add to
+//! the `twig` service, the `router` service behind `path()`, and
+//! `AppVariable::setRequestStack()`.
+//!
+//! Upstream: none
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_foundation::url_helper::UrlHelper;
+use symfony_http_foundation::url_helper_object::UrlHelperObject;
+use symfony_twig_bridge::extension::{
+    HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
+    TranslationExtension,
+};
+use symfony_twig_bridge::service::EnvironmentObject;
+use symfony_twig_bundle::bridge_services::PROFILE;
+use symfony_twig_bundle::register_classes;
+
+fn registry() -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    registry
+}
+
+fn construct(
+    registry: &ClassRegistry,
+    class: &str,
+    arguments: &PhpArray,
+) -> symfony_dependency_injection::Result<Value> {
+    registry
+        .class(class)
+        .unwrap()
+        .constructor
+        .as_ref()
+        .unwrap()
+        .call(arguments)
+}
+
+/// A `router` service: `generate()` gives `/<name>` and the reference type,
+/// and throws `RouteNotFoundException` for `missing`.
+#[derive(Debug)]
+struct FakeRouter;
+
+impl PhpObject for FakeRouter {
+    fn class(&self) -> &'static str {
+        "Symfony\\Bundle\\FrameworkBundle\\Routing\\Router"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["generate".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name != "generate" {
+            return None;
+        }
+        let route = arguments[0].to_php_string().unwrap();
+        if route.as_bytes() == b"missing" {
+            return Some(Err(Thrown::new(
+                "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException",
+                PhpString::from(
+                    "Unable to generate a URL for the named route \"missing\" as such route does not exist.",
+                ),
+                0,
+            )));
+        }
+        let reference_type = php_value::ops::to_int(&arguments[2]);
+        Some(Ok(Value::String(PhpString::from(format!(
+            "/{}#{reference_type}",
+            route.to_string_lossy()
+        )))))
+    }
+}
+
+fn twig(registry: &ClassRegistry, extensions: Vec<Value>) -> Arc<EnvironmentObject> {
+    let loader = construct(registry, "Twig\\Loader\\FilesystemLoader", &PhpArray::new()).unwrap();
+    let twig = construct(registry, "Twig\\Environment", &php_array![0 => loader]).unwrap();
+    let object = twig.as_object().unwrap();
+    for extension in extensions {
+        object
+            .call_method("addExtension", &[extension])
+            .unwrap()
+            .unwrap();
+    }
+    EnvironmentObject::of(&twig).unwrap()
+}
+
+#[test]
+fn the_extensions_are_added_to_the_environment() {
+    let registry = registry();
+    let profile = construct(&registry, PROFILE, &PhpArray::new()).unwrap();
+    let url_helper = UrlHelperObject::value(UrlHelper::new(RequestStack::default(), None));
+    let extensions = vec![
+        construct(
+            &registry,
+            ProfilerExtension::CLASS,
+            &php_array![0 => profile, 1 => Value::Null],
+        )
+        .unwrap(),
+        construct(
+            &registry,
+            TranslationExtension::CLASS,
+            &php_array![0 => Value::Null],
+        )
+        .unwrap(),
+        construct(
+            &registry,
+            RoutingExtension::CLASS,
+            &php_array![0 => Value::Object(Arc::new(FakeRouter))],
+        )
+        .unwrap(),
+        construct(&registry, HttpKernelExtension::CLASS, &PhpArray::new()).unwrap(),
+        construct(
+            &registry,
+            HttpFoundationExtension::CLASS,
+            &php_array![0 => url_helper],
+        )
+        .unwrap(),
+    ];
+    let twig = twig(&registry, extensions);
+    let classes = [
+        ProfilerExtension::CLASS,
+        TranslationExtension::CLASS,
+        RoutingExtension::CLASS,
+        HttpKernelExtension::CLASS,
+        HttpFoundationExtension::CLASS,
+    ];
+    let found = twig
+        .with_environment(|environment| {
+            Ok(classes.map(|class| environment.extension(class).is_ok()))
+        })
+        .unwrap();
+    assert_eq!([true; 5], found);
+}
+
+#[test]
+fn path_calls_the_router_service() {
+    let registry = registry();
+    let routing = construct(
+        &registry,
+        RoutingExtension::CLASS,
+        &php_array![0 => Value::Object(Arc::new(FakeRouter))],
+    )
+    .unwrap();
+    let twig = twig(&registry, vec![routing]);
+    let paths = twig
+        .with_environment(|environment| {
+            let extension = environment.extension(RoutingExtension::CLASS)?;
+            let routing = extension
+                .as_any()
+                .and_then(|any| any.downcast_ref::<RoutingExtension>())
+                .unwrap();
+            let relative = routing.get_path(b"home", PhpArray::new(), true)?;
+            let missing = routing
+                .get_path(b"missing", PhpArray::new(), false)
+                .map_err(|e| (e.class().to_owned(), e.message().to_vec()));
+            Ok((relative, missing))
+        })
+        .unwrap();
+    assert_eq!(
+        (
+            PhpString::from("/home#2"),
+            Err((
+                "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException".to_owned(),
+                b"Unable to generate a URL for the named route \"missing\" as such route does not exist.".to_vec()
+            ))
+        ),
+        paths
+    );
+}
+
+#[test]
+fn the_extensions_refuse_services_that_are_not_ported() {
+    let registry = registry();
+    let refused = [
+        (ProfilerExtension::CLASS, php_array![0 => Value::Null]),
+        (TranslationExtension::CLASS, php_array![0 => "translator"]),
+        (HttpFoundationExtension::CLASS, php_array![0 => Value::Null]),
+        (RoutingExtension::CLASS, PhpArray::new()),
+    ]
+    .map(|(class, arguments)| {
+        construct(&registry, class, &arguments)
+            .map_err(|e| e.to_string())
+            .err()
+    });
+    assert_eq!(
+        [
+            Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\ProfilerExtension::__construct(): Argument #1 ($profile) must be of type Twig\\Profiler\\Profile, null given".to_owned()),
+            Some("Symfony\\Bridge\\Twig\\Extension\\TranslationExtension: A translator service is not ported: TranslationExtension takes only null.".to_owned()),
+            Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\HttpFoundationExtension::__construct(): Argument #1 ($urlHelper) must be of type Symfony\\Component\\HttpFoundation\\UrlHelper, null given".to_owned()),
+            Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\RoutingExtension::__construct(): Argument #1 ($generator) must be of type Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface, null given".to_owned()),
+        ],
+        refused
+    );
+}
+
+#[test]
+fn the_app_variable_takes_the_request_stack_service() {
+    let registry = registry();
+    let app = construct(
+        &registry,
+        "Symfony\\Bridge\\Twig\\AppVariable",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let app = app.as_object().unwrap();
+    app.call_method(
+        "setRequestStack",
+        &[RequestStackObject::value(RequestStack::default())],
+    )
+    .unwrap()
+    .unwrap();
+    let wrong = app
+        .call_method("setRequestStack", &[Value::Null])
+        .unwrap()
+        .map_err(|thrown| thrown.message.to_string_lossy().into_owned());
+    assert_eq!(
+        Err("Symfony\\Bridge\\Twig\\AppVariable::setRequestStack(): Argument #1 ($requestStack) must be of type Symfony\\Component\\HttpFoundation\\RequestStack, null given".to_owned()),
+        wrong
+    );
+}

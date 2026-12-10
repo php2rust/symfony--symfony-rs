@@ -17,6 +17,8 @@ path = "tests/main.rs"
 php-dom = { workspace = true }
 php-value = { workspace = true }
 symfony-config = { path = "../config" }
+# TranslatableMessage implements TranslatableInterface.
+symfony-translation-contracts = { path = "../translation-contracts" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

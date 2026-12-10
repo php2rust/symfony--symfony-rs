@@ -72,6 +72,35 @@ pub enum Class {
 const INTERFACE: &str = "Symfony\\Component\\Routing\\Exception\\ExceptionInterface";
 
 impl Class {
+    /// The routing classes, to find one by name.
+    const ALL: [Self; 17] = [
+        Self::InvalidArgument,
+        Self::InvalidParameter,
+        Self::Logic,
+        Self::MethodNotAllowed,
+        Self::MissingMandatoryParameters,
+        Self::NoConfiguration,
+        Self::ResourceNotFound,
+        Self::RouteCircularReference,
+        Self::RouteNotFound,
+        Self::Runtime,
+        Self::PhpInvalidArgument,
+        Self::PhpLogic,
+        Self::PhpDomain,
+        Self::PhpBadMethodCall,
+        Self::PhpException,
+        Self::PhpTypeError,
+        Self::PhpError,
+    ];
+
+    /// The class of that name (case-insensitive, as PHP class names are),
+    /// as a router service object throws it.
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|class| class.name().eq_ignore_ascii_case(name))
+    }
+
     /// The class name, as `$e::class` gives it.
     pub const fn name(self) -> &'static str {
         match self {

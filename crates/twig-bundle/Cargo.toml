@@ -19,6 +19,9 @@ symfony-finder = { path = "../finder" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The `twig` service and its loader, extension and runtime services.
 symfony-twig-bridge = { path = "../twig-bridge" }
+# The router and URL helper services the bridge extensions take.
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-routing = { path = "../routing" }
 twig = { workspace = true }
 php-value = { workspace = true }
 

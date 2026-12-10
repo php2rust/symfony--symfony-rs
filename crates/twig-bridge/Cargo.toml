@@ -23,6 +23,9 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing" }
 symfony-stopwatch = { path = "../stopwatch" }
+# The TranslationExtension.
+symfony-translation = { path = "../translation" }
+symfony-translation-contracts = { path = "../translation-contracts" }
 php-value = { workspace = true }
 
 [build-dependencies]

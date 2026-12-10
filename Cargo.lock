@@ -3053,6 +3053,7 @@ dependencies = [
  "serde_json",
  "symfony-config",
  "symfony-finder",
+ "symfony-translation-contracts",
 ]
 
 [[package]]
@@ -3077,6 +3078,8 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-routing",
  "symfony-stopwatch",
+ "symfony-translation",
+ "symfony-translation-contracts",
 ]
 
 [[package]]
@@ -3090,7 +3093,9 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-routing",
  "symfony-twig-bridge",
 ]
 
