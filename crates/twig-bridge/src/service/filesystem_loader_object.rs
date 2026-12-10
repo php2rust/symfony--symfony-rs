@@ -13,6 +13,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_finder::{embedded, fs};
 use twig::Source;
 use twig::loader::{
     CompiledEntry, CompiledLoader, FilesystemLoader, Loader, MAIN_NAMESPACE, TemplateLoader,
@@ -57,6 +58,53 @@ type Paths = Vec<(String, Vec<String>)>;
 struct State {
     root: Option<String>,
     paths: Paths,
+    /// The paths of each namespace that are directories of the files
+    /// compiled into the program (`vendor://`, symfony-finder's
+    /// `embedded`), which Twig's loader cannot read: they are kept, and
+    /// listed after the namespace's paths on disk (or before them, when
+    /// prepended). They hold no template to load.
+    embedded: Paths,
+}
+
+/// Whether `path` is under `vendor://` (the files compiled into the
+/// program).
+fn is_embedded(path: &str) -> bool {
+    path.split_once("://")
+        .is_some_and(|(scheme, _)| scheme.eq_ignore_ascii_case(embedded::SCHEME))
+}
+
+/// Twig's `LoaderError` for a path that is not a directory.
+fn not_a_directory(path: &str) -> twig::Error {
+    twig::Error::loader(
+        format!("The \"{path}\" directory does not exist (\"{path}\")."),
+        -1,
+        None,
+    )
+}
+
+/// Adds the embedded `path` to `namespace`, first or last.
+fn add_embedded(
+    state: &mut State,
+    path: &str,
+    namespace: &str,
+    first: bool,
+) -> Result<(), twig::Error> {
+    if !fs::is_dir(path.as_bytes()) {
+        return Err(not_a_directory(path));
+    }
+    let position = state.embedded.iter().position(|(n, _)| n == namespace);
+    let index = position.unwrap_or_else(|| {
+        state.embedded.push((namespace.to_owned(), Vec::new()));
+        state.embedded.len() - 1
+    });
+    let paths = &mut state.embedded[index].1;
+    let path = path.trim_end_matches(['/', '\\']).to_owned();
+    if first {
+        paths.insert(0, path);
+    } else {
+        paths.push(path);
+    }
+    Ok(())
 }
 
 /// A `FilesystemLoader` service: its root and paths. Each environment a
@@ -105,12 +153,19 @@ impl FilesystemLoaderObject {
     ///
     /// A `LoaderError` when a path is not a directory.
     pub fn new(paths: Vec<String>, root: Option<String>) -> Result<Self, twig::Error> {
+        let (embedded, paths): (Vec<String>, Vec<String>) =
+            paths.into_iter().partition(|path| is_embedded(path));
         let loader = FilesystemLoader::new(paths, root.as_deref())?;
+        let mut state = State {
+            paths: snapshot(&loader),
+            root,
+            embedded: Vec::new(),
+        };
+        for path in &embedded {
+            add_embedded(&mut state, path, MAIN_NAMESPACE, false)?;
+        }
         Ok(Self {
-            state: Mutex::new(State {
-                paths: snapshot(&loader),
-                root,
-            }),
+            state: Mutex::new(state),
         })
     }
 
@@ -137,7 +192,15 @@ impl FilesystemLoaderObject {
     /// The paths of each namespace (`getNamespaces()`, `getPaths()`).
     #[must_use]
     pub fn paths(&self) -> Paths {
-        self.lock().paths.clone()
+        let state = self.lock();
+        let mut paths = state.paths.clone();
+        for (namespace, embedded) in &state.embedded {
+            match paths.iter_mut().find(|(n, _)| n == namespace) {
+                Some((_, disk)) => disk.extend(embedded.iter().cloned()),
+                None => paths.push((namespace.clone(), embedded.clone())),
+            }
+        }
+        paths
     }
 
     /// The compiled templates this loader gives: the registered string
@@ -280,22 +343,32 @@ impl PhpObject for FilesystemLoaderObject {
                 self.paths().into_iter().map(|(n, _)| Value::from(n)),
             ))),
             "setpaths" => {
-                let paths = path_list(arguments.first());
+                let (embedded, paths): (Vec<String>, Vec<String>) = path_list(arguments.first())
+                    .into_iter()
+                    .partition(|path| is_embedded(path));
                 let namespace = namespace(arguments, 1);
                 self.change(|loader| loader.set_paths(paths, &namespace))
+                    .and_then(|()| {
+                        let mut state = self.lock();
+                        state.embedded.retain(|(n, _)| *n != namespace);
+                        embedded
+                            .iter()
+                            .try_for_each(|path| add_embedded(&mut state, path, &namespace, false))
+                    })
                     .map(|()| Value::Null)
             }
-            "addpath" => {
+            "addpath" | "prependpath" => {
                 let path = text(arguments, 0);
                 let namespace = namespace(arguments, 1);
-                self.change(|loader| loader.add_path(&path, &namespace))
-                    .map(|()| Value::Null)
-            }
-            "prependpath" => {
-                let path = text(arguments, 0);
-                let namespace = namespace(arguments, 1);
-                self.change(|loader| loader.prepend_path(&path, &namespace))
-                    .map(|()| Value::Null)
+                let first = name.eq_ignore_ascii_case("prependpath");
+                if is_embedded(&path) {
+                    add_embedded(&mut self.lock(), &path, &namespace, first)
+                } else if first {
+                    self.change(|loader| loader.prepend_path(&path, &namespace))
+                } else {
+                    self.change(|loader| loader.add_path(&path, &namespace))
+                }
+                .map(|()| Value::Null)
             }
             "exists" => {
                 let name = arguments

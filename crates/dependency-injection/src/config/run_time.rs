@@ -151,9 +151,21 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         RESOURCE_CHECKER_CONFIG_CACHE_FACTORY,
         |arguments| {
-            let checkers = checkers(&first_argument(arguments, "resourceCheckers"))?;
+            // read when a cache is made: a container's iterator cannot be
+            // read while the container creates this factory
+            let resource_checkers = first_argument(arguments, "resourceCheckers");
             Ok(Value::new_object(ConfigCacheFactoryObject(
-                ResourceCheckerConfigCacheFactory::new(checkers),
+                ResourceCheckerConfigCacheFactory::lazy(Arc::new(move || {
+                    checkers(&resource_checkers).map_err(|e| {
+                        symfony_config::Error::new(
+                            symfony_config::Class::Other {
+                                class: e.class(),
+                                exception: true,
+                            },
+                            e.message().as_bytes(),
+                        )
+                    })
+                })),
             )))
         },
     );

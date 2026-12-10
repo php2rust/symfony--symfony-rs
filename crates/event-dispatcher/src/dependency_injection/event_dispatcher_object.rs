@@ -229,6 +229,14 @@ pub fn dispatcher_of(value: &Value) -> Option<Arc<dyn ContractsEventDispatcherIn
     Some(Arc::clone(&object.dispatcher))
 }
 
+/// The dispatcher a PHP value holds, if it is one that has
+/// `addListener()` and the other introspection methods (PHP's
+/// `instanceof Symfony\Component\EventDispatcher\EventDispatcherInterface`).
+pub fn full_dispatcher_of(value: &Value) -> Option<Arc<dyn EventDispatcherInterface>> {
+    let object = value.as_object()?.downcast_ref::<EventDispatcherObject>()?;
+    object.full.clone()
+}
+
 /// A listener service as a PHP object: the Rust object whose methods the
 /// dispatcher calls, and the subscriber when it is one.
 #[derive(Clone)]

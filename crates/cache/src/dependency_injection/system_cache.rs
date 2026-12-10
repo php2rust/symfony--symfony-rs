@@ -14,6 +14,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
 use crate::abstract_adapter::{self, AbstractAdapter};
+use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
 use crate::exception::Exception;
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
 
@@ -109,8 +110,28 @@ fn new_php_files_adapter(arguments: &PhpArray) -> Result<Value> {
     Ok(object(adapter))
 }
 
+/// `new ArrayAdapter(int $defaultLifetime = 0, bool $storeSerialized =
+/// true, float $maxLifetime = 0, int $maxItems = 0, ?ClockInterface $clock
+/// = null)`; a clock service is not ported.
+fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
+    if argument(arguments, 4, "clock").is_some_and(|clock| !clock.is_null()) {
+        return Err(Error::logic(
+            "A clock service is not ported: ArrayAdapter takes only null.",
+        ));
+    }
+    let adapter = ArrayAdapter::with_options(
+        int_argument(arguments, 0, "defaultLifetime"),
+        argument(arguments, 1, "storeSerialized").is_none_or(|v| v.is_truthy()),
+        argument(arguments, 2, "maxLifetime").map_or(0.0, |v| php_value::ops::to_float(&v)),
+        int_argument(arguments, 3, "maxItems"),
+        None,
+    )
+    .map_err(|e| error(&e))?;
+    Ok(Value::new_object(ArrayAdapterObject(adapter)))
+}
+
 /// Registers `AbstractAdapter::createSystemCache()` and the
-/// `PhpFilesAdapter` constructor; the metadata the registry already has
+/// `PhpFilesAdapter` and `ArrayAdapter` constructors; the metadata the registry already has
 /// (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let mut abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
@@ -147,4 +168,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
         .with_constructor(new_php_files_adapter);
     registry.add_class(php_files);
+
+    let array = registry
+        .class(ArrayAdapter::CLASS)
+        .map_or_else(
+            || ClassMetadata::class(ArrayAdapter::CLASS),
+            |c| (*c).clone(),
+        )
+        .with_constructor(new_array_adapter);
+    registry.add_class(array);
 }

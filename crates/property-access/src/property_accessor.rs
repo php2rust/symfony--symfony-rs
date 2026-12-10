@@ -96,6 +96,42 @@ pub trait PropertyAccessorInterface {
     ) -> Result<bool, Error>;
 }
 
+/// A shared accessor reads and writes as the accessor it holds.
+impl<T: PropertyAccessorInterface + ?Sized> PropertyAccessorInterface for Arc<T> {
+    fn set_value(
+        &self,
+        object_or_array: &mut Value,
+        property_path: PathArg<'_>,
+        value: Value,
+    ) -> Result<(), Error> {
+        (**self).set_value(object_or_array, property_path, value)
+    }
+
+    fn get_value(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<Value, Error> {
+        (**self).get_value(object_or_array, property_path)
+    }
+
+    fn is_writable(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<bool, Error> {
+        (**self).is_writable(object_or_array, property_path)
+    }
+
+    fn is_readable(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<bool, Error> {
+        (**self).is_readable(object_or_array, property_path)
+    }
+}
+
 /// Where a value read along a path lives, for writing it back.
 #[derive(Debug, Clone)]
 enum Ref {

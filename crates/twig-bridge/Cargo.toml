@@ -19,6 +19,8 @@ name = "symfony_twig_bridge"
 [dependencies]
 twig = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
+# The `vendor://` directories of the files compiled into the program.
+symfony-finder = { path = "../finder" }
 # The fragment handler of the HttpKernel extension.
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing" }
