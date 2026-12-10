@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/form NativeRequestHandler.php
 
+use std::any::Any;
 use std::sync::{Arc, LazyLock};
 
 use php_value::{Key, Value};
@@ -62,5 +63,9 @@ impl RequestHandlerInterface for NativeRequestHandler {
     /// `\is_array($data) && isset($data['error']) && \is_int($data['error'])`.
     fn is_file_upload(&self, data: &Value) -> bool {
         matches!(error_of(data), Some(Value::Int(_)))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }

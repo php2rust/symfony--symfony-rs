@@ -4,3 +4,5 @@
 
 pub mod array_choice_loader;
 pub mod fixed_data_transformer;
+pub mod fixed_filter_listener;
+pub mod map;

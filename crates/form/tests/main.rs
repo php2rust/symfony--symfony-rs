@@ -13,4 +13,6 @@ mod callback_transformer_test;
 mod choice_list;
 mod extension;
 mod fixtures;
+mod form_config_test;
+mod simple_form_test;
 mod util;

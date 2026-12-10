@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/form RequestHandlerInterface.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use php_value::Value;
@@ -15,7 +16,7 @@ use crate::form_interface::FormRef;
 pub type RequestHandlerRef = Arc<dyn RequestHandlerInterface>;
 
 /// `RequestHandlerInterface`: submits forms from requests.
-pub trait RequestHandlerInterface: Send + Sync {
+pub trait RequestHandlerInterface: Any + Send + Sync {
     /// `handleRequest($form, $request)`.
     ///
     /// # Errors
@@ -25,4 +26,7 @@ pub trait RequestHandlerInterface: Send + Sync {
 
     /// `isFileUpload($data)`.
     fn is_file_upload(&self, data: &Value) -> bool;
+
+    /// The handler as `Any`, for `instanceof`.
+    fn as_any(&self) -> &dyn Any;
 }
