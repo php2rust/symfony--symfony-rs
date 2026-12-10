@@ -161,5 +161,5 @@ Test/NotificationAssertionsTrait.php	NotificationAssertionsTrait	65	pending
 Test/TestBrowserToken.php	TestBrowserToken	36	pending	
 Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
 Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	pending	
-Test/WebTestCase.php	WebTestCase	38	pending	
+Test/WebTestCase.php	WebTestCase	38	ported	crates/framework-bundle/src/test/web_test_case.rs
 Translation/Translator.php	Translator	103	pending	
