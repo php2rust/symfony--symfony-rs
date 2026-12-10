@@ -976,11 +976,11 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsA
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRoutingRouteLoaderTagIsAdded	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRoutingRouteLoaderTagIsAdded
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSecretLoadedFromExtension	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testSecretLoadedFromExtension
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	boots a kernel (micro_kernel_trait.rs boots one), then handles requests through routes MicroKernelTrait::loadRoutes() loads: symfony/routing's loaders are not ported
-Tests/KernelBrowserTest.php	KernelBrowserTest::testDisabledRebootKernel	pending	
-Tests/KernelBrowserTest.php	KernelBrowserTest::testEnableRebootKernel	pending	
-Tests/KernelBrowserTest.php	KernelBrowserTest::testGetProfileWithoutRequest	pending	
-Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootCollectsCycles	pending	
-Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootKernelBetweenRequests	pending	
+Tests/KernelBrowserTest.php	KernelBrowserTest::testDisabledRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testDisabledRebootKernel
+Tests/KernelBrowserTest.php	KernelBrowserTest::testEnableRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testEnableRebootKernel
+Tests/KernelBrowserTest.php	KernelBrowserTest::testGetProfileWithoutRequest	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testGetProfileWithoutRequest
+Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootCollectsCycles	n/a: counts gc_collect_cycles() calls; Rust has no cycle collector (a service is dropped when the container forgets it)	
+Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootKernelBetweenRequests	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testRebootKernelBetweenRequests
 Tests/KernelBrowserTest.php	KernelBrowserTest::testRequestAfterKernelShutdownAndPerformedRequest	pending	
 Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForInvokable	pending	
 Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForMethod	pending	
