@@ -153,6 +153,11 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
         state.booted = booted;
     }
 
+    /// `$_ENV`, `$_SERVER` and `putenv()`, as the test sees them.
+    pub fn globals(&self) -> MutexGuard<'_, Globals> {
+        self.globals.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// `$_ENV[$name] ?? $_SERVER[$name]`.
     fn env_or_server(&self, name: &str) -> Option<Value> {
         let globals = self.globals.lock().unwrap_or_else(PoisonError::into_inner);

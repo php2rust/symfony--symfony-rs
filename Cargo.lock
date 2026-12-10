@@ -2830,6 +2830,7 @@ dependencies = [
  "symfony-config",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",
+ "symfony-dom-crawler",
  "symfony-dotenv",
  "symfony-event-dispatcher",
  "symfony-filesystem",
