@@ -12,7 +12,9 @@ mod event_dispatcher_object;
 mod register_listeners_pass;
 
 pub use add_event_aliases_pass::AddEventAliasesPass;
-pub use event_dispatcher_object::{EventDispatcherObject, dispatcher_of};
+pub use event_dispatcher_object::{
+    CallableObject, EventDispatcherObject, callable_of, dispatcher_of, subscriber_of,
+};
 use php_value::array::Key;
 use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
@@ -56,7 +58,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_interfaces(&[CONTRACTS_EVENT_DISPATCHER_INTERFACE]),
     );
     registry.add_class(
-        ClassMetadata::class(EVENT_DISPATCHER).with_interfaces(&[EVENT_DISPATCHER_INTERFACE]),
+        ClassMetadata::class(EVENT_DISPATCHER)
+            .with_interfaces(&[EVENT_DISPATCHER_INTERFACE])
+            .with_constructor(|_| Ok(EventDispatcherObject::event_dispatcher().into_value())),
     );
     registry.add_class(ClassMetadata::interface(EVENT_SUBSCRIBER_INTERFACE));
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {

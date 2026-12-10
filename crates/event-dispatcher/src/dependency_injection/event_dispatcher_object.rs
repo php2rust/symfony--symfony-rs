@@ -3,40 +3,84 @@
 //! dispatcher back (`$container->get('event_dispatcher')` passed to code
 //! that takes an `EventDispatcherInterface`).
 //!
+//! A container builds the dispatcher with `new EventDispatcher()` and
+//! the `addListener()` and `addSubscriber()` calls that
+//! `RegisterListenersPass` writes: the object takes them
+//! ([`PhpObject::call_method`]). A listener is
+//! `[$serviceClosure, 'method']` (lazy: the closure gives the service
+//! the first time the event is dispatched) or `[$service, 'method']`;
+//! the service is a [`CallableObject`]. A service that is not one, or a
+//! closure that throws, gives its error when the listener is called, as
+//! PHP's call of a missing method does.
+//!
+//! The listener's method name is a `&'static str` in [`Listener`]: the
+//! names a container gives are interned once (a container has a fixed
+//! set of them).
+//!
 //! Upstream: none
 
+use std::collections::BTreeSet;
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::PhpObject;
+use php_value::array::Key;
+use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
-use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_dependency_injection::closure::Closure;
+use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcherInterface;
 
 use super::{
     CONTRACTS_EVENT_DISPATCHER_INTERFACE, EVENT_DISPATCHER, EVENT_DISPATCHER_INTERFACE,
     PSR_EVENT_DISPATCHER_INTERFACE,
 };
+use crate::interface::{EventDispatcherInterface, EventSubscriber};
+use crate::listener::{Callable, Listener, Object};
+use crate::{EventDispatcher, EventObject, Throwable};
+
+/// `EventSubscriberInterface::class`.
+const EVENT_SUBSCRIBER_INTERFACE: &str =
+    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 
 /// A dispatcher as a PHP object: an instance of `class` and of the
 /// dispatcher interfaces.
 #[derive(Clone)]
 pub struct EventDispatcherObject {
     class: String,
-    dispatcher: Arc<dyn EventDispatcherInterface>,
+    dispatcher: Arc<dyn ContractsEventDispatcherInterface>,
+    /// The dispatcher's `addListener()` and `addSubscriber()`, when it
+    /// has them.
+    full: Option<Arc<dyn EventDispatcherInterface>>,
 }
 
 impl EventDispatcherObject {
-    /// `dispatcher` as an `EventDispatcher` object.
-    pub fn new(dispatcher: Arc<dyn EventDispatcherInterface>) -> Self {
+    /// `new EventDispatcher()`.
+    pub fn event_dispatcher() -> Self {
+        Self::full(EVENT_DISPATCHER, Arc::new(EventDispatcher::new()))
+    }
+
+    /// `dispatcher` as an `EventDispatcher` object that only dispatches.
+    pub fn new(dispatcher: Arc<dyn ContractsEventDispatcherInterface>) -> Self {
         Self::with_class(EVENT_DISPATCHER, dispatcher)
     }
 
     /// `dispatcher` as an object of `class`, which implements
-    /// `EventDispatcherInterface` (a mock's class, for example).
-    pub fn with_class(class: &str, dispatcher: Arc<dyn EventDispatcherInterface>) -> Self {
+    /// `EventDispatcherInterface` (a mock's class, for example) and only
+    /// dispatches.
+    pub fn with_class(class: &str, dispatcher: Arc<dyn ContractsEventDispatcherInterface>) -> Self {
         Self {
             class: class.to_owned(),
             dispatcher,
+            full: None,
+        }
+    }
+
+    /// `dispatcher` as an object of `class`, with its `addListener()` and
+    /// `addSubscriber()`.
+    pub fn full(class: &str, dispatcher: Arc<dyn EventDispatcherInterface>) -> Self {
+        Self {
+            class: class.to_owned(),
+            dispatcher: Arc::clone(&dispatcher) as Arc<dyn ContractsEventDispatcherInterface>,
+            full: Some(dispatcher),
         }
     }
 
@@ -46,8 +90,89 @@ impl EventDispatcherObject {
     }
 
     /// The dispatcher.
-    pub fn dispatcher(&self) -> &Arc<dyn EventDispatcherInterface> {
+    pub fn dispatcher(&self) -> &Arc<dyn ContractsEventDispatcherInterface> {
         &self.dispatcher
+    }
+
+    /// `addListener($eventName, $listener, $priority = 0)`.
+    fn add_listener(
+        &self,
+        dispatcher: &dyn EventDispatcherInterface,
+        arguments: &[Value],
+    ) -> Result<Value, Thrown> {
+        let event_name = match arguments.first() {
+            Some(Value::String(name)) => name.to_string_lossy().into_owned(),
+            other => {
+                return Err(self.type_error(
+                    "addListener",
+                    1,
+                    "eventName",
+                    "string",
+                    other.unwrap_or(&Value::Null),
+                ));
+            }
+        };
+        let Some(listener) = arguments.get(1).and_then(listener_of) else {
+            return Err(self.type_error(
+                "addListener",
+                2,
+                "listener",
+                "callable|array",
+                arguments.get(1).unwrap_or(&Value::Null),
+            ));
+        };
+        let priority = match arguments.get(2) {
+            None => 0,
+            Some(Value::Int(priority)) => *priority,
+            Some(other) => {
+                return Err(self.type_error("addListener", 3, "priority", "int", other));
+            }
+        };
+        dispatcher
+            .add_listener(&event_name, listener, priority)
+            .map_err(|e| Thrown::new("BadMethodCallException", e.to_string(), 0))?;
+        Ok(Value::Null)
+    }
+
+    /// `addSubscriber($subscriber)`.
+    fn add_subscriber(
+        &self,
+        dispatcher: &dyn EventDispatcherInterface,
+        arguments: &[Value],
+    ) -> Result<Value, Thrown> {
+        let value = arguments.first().unwrap_or(&Value::Null);
+        let Some(subscriber) = subscriber_of(value) else {
+            return Err(self.type_error(
+                "addSubscriber",
+                1,
+                "subscriber",
+                EVENT_SUBSCRIBER_INTERFACE,
+                value,
+            ));
+        };
+        dispatcher
+            .add_subscriber(subscriber)
+            .map_err(|e| Thrown::new("BadMethodCallException", e.to_string(), 0))?;
+        Ok(Value::Null)
+    }
+
+    fn type_error(
+        &self,
+        method: &str,
+        position: usize,
+        name: &str,
+        expected: &str,
+        given: &Value,
+    ) -> Thrown {
+        Thrown::new(
+            "TypeError",
+            format!(
+                "{}::{method}(): Argument #{position} (${name}) must be of type {expected}, {} given",
+                self.class,
+                given.value_name()
+            ),
+            0,
+        )
     }
 }
 
@@ -78,10 +203,205 @@ impl PhpObject for EventDispatcherObject {
         .iter()
         .any(|c| c.eq_ignore_ascii_case(class))
     }
+
+    fn methods(&self) -> Vec<String> {
+        match self.full {
+            Some(_) => vec!["addListener".to_owned(), "addSubscriber".to_owned()],
+            None => Vec::new(),
+        }
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let full = self.full.as_deref()?;
+        if name.eq_ignore_ascii_case("addListener") {
+            Some(self.add_listener(full, arguments))
+        } else if name.eq_ignore_ascii_case("addSubscriber") {
+            Some(self.add_subscriber(full, arguments))
+        } else {
+            None
+        }
+    }
 }
 
 /// The dispatcher a PHP value holds, if it is one.
-pub fn dispatcher_of(value: &Value) -> Option<Arc<dyn EventDispatcherInterface>> {
+pub fn dispatcher_of(value: &Value) -> Option<Arc<dyn ContractsEventDispatcherInterface>> {
     let object = value.as_object()?.downcast_ref::<EventDispatcherObject>()?;
     Some(Arc::clone(&object.dispatcher))
+}
+
+/// A listener service as a PHP object: the Rust object whose methods the
+/// dispatcher calls, and the subscriber when it is one.
+#[derive(Clone)]
+pub struct CallableObject {
+    object: Object,
+    subscriber: Option<Arc<dyn EventSubscriber>>,
+    interfaces: &'static [&'static str],
+}
+
+impl CallableObject {
+    /// A listener object.
+    pub fn new(object: Object) -> Self {
+        Self {
+            object,
+            subscriber: None,
+            interfaces: &[],
+        }
+    }
+
+    /// An event subscriber.
+    pub fn subscriber(subscriber: Arc<dyn EventSubscriber>) -> Self {
+        Self {
+            object: Arc::clone(&subscriber) as Object,
+            subscriber: Some(subscriber),
+            interfaces: &[],
+        }
+    }
+
+    /// The interfaces the class implements, beyond
+    /// `EventSubscriberInterface`.
+    #[must_use]
+    pub fn with_interfaces(mut self, interfaces: &'static [&'static str]) -> Self {
+        self.interfaces = interfaces;
+        self
+    }
+
+    /// The object as a PHP value.
+    pub fn into_value(self) -> Value {
+        Value::new_object(self)
+    }
+
+    /// The Rust object.
+    pub fn object(&self) -> &Object {
+        &self.object
+    }
+}
+
+impl fmt::Debug for CallableObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("CallableObject")
+            .field(&self.object.class())
+            .finish()
+    }
+}
+
+impl PhpObject for CallableObject {
+    fn class(&self) -> &str {
+        self.object.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.object.class().eq_ignore_ascii_case(class)
+            || self
+                .interfaces
+                .iter()
+                .any(|c| c.eq_ignore_ascii_case(class))
+            || (self.subscriber.is_some() && EVENT_SUBSCRIBER_INTERFACE.eq_ignore_ascii_case(class))
+    }
+}
+
+/// The listener object a PHP value holds, if it is one.
+pub fn callable_of(value: &Value) -> Option<Object> {
+    let object = value.as_object()?.downcast_ref::<CallableObject>()?;
+    Some(Arc::clone(&object.object))
+}
+
+/// The event subscriber a PHP value holds, if it is one.
+pub fn subscriber_of(value: &Value) -> Option<Arc<dyn EventSubscriber>> {
+    let object = value.as_object()?.downcast_ref::<CallableObject>()?;
+    object.subscriber.clone()
+}
+
+/// `name` as a `&'static str`, allocated once per distinct name.
+fn intern(name: &str) -> &'static str {
+    static NAMES: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
+    let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(interned) = names.get(name) {
+        return interned;
+    }
+    let interned: &'static str = Box::leak(name.to_owned().into_boxed_str());
+    names.insert(interned);
+    interned
+}
+
+/// The listener `addListener()` takes from a container: `[$closure,
+/// 'method']`, `[$closure]` or `[$object, 'method']`.
+fn listener_of(value: &Value) -> Option<Listener> {
+    let array = value.as_array()?;
+    let target = array.get(&Key::Int(0))?.clone();
+    let method = match array.get(&Key::Int(1)) {
+        None => "__invoke",
+        Some(Value::String(method)) => intern(&method.to_string_lossy()),
+        Some(_) => return None,
+    };
+    if let Some(closure) = Closure::from_value(&target) {
+        let closure = closure.clone();
+        return Some(Listener::lazy(
+            move || match closure.invoke(&[]) {
+                Ok(service) => object_of(&service),
+                Err(e) => Arc::new(Failed(Thrown::new(e.class(), e.message(), e.code()))),
+            },
+            method,
+        ));
+    }
+    target
+        .as_object()
+        .map(|_| Listener::Method(object_of(&target), method))
+}
+
+/// The object a listener calls: the service's, or one that gives PHP's
+/// error for a service that has no such method.
+fn object_of(service: &Value) -> Object {
+    callable_of(service).unwrap_or_else(|| {
+        Arc::new(NotCallable(intern(&match service.as_object() {
+            Some(object) => object.class().to_owned(),
+            None => service.debug_type(),
+        })))
+    })
+}
+
+/// A service closure that threw: the listener throws it when called.
+struct Failed(Thrown);
+
+impl Callable for Failed {
+    fn class(&self) -> &'static str {
+        "Closure"
+    }
+
+    fn call(
+        &self,
+        _method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        Err(Box::new(self.0.clone()))
+    }
+}
+
+/// A service with no Rust listener: each call is PHP's `Error` for an
+/// undefined method.
+struct NotCallable(&'static str);
+
+impl Callable for NotCallable {
+    fn class(&self) -> &'static str {
+        self.0
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        Err(Box::new(Thrown::new(
+            "Error",
+            format!("Call to undefined method {}::{method}()", self.0),
+            0,
+        )))
+    }
 }
