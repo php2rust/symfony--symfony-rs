@@ -58,9 +58,9 @@ Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testFailOnInvalidMode	p
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidBics	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidBics
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidBicsNamed	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidBicsNamed
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToPropertyPath	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidComparisonToPropertyPath
-Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToPropertyPathFromAttribute	pending	
+Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToPropertyPathFromAttribute	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidComparisonToPropertyPathFromAttribute
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToValue	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidComparisonToValue
-Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToValueFromAttribute	pending	
+Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidComparisonToValueFromAttribute	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidComparisonToValueFromAttribute
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testInvalidValuePath	ported	crates/validator/tests/constraints/bic_validator_test.rs::testInvalidValuePath
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testNoViolationOnNullObjectWithPropertyPath	ported	crates/validator/tests/constraints/bic_validator_test.rs::testNoViolationOnNullObjectWithPropertyPath
 Tests/Constraints/BicValidatorTest.php	BicValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/bic_validator_test.rs::testNullIsValid
@@ -90,7 +90,7 @@ Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testPayloadIs
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testSingleMethod	ported	crates/validator/tests/constraints/callback_validator_test.rs::testSingleMethod
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testSingleMethodExplicitName	ported	crates/validator/tests/constraints/callback_validator_test.rs::testSingleMethodExplicitName
 Tests/Constraints/CallbackValidatorTest.php	CallbackValidatorTest::testSingleStaticMethod	ported	crates/validator/tests/constraints/callback_validator_test.rs::testSingleStaticMethod
-Tests/Constraints/CardSchemeTest.php	CardSchemeTest::testAttributes	pending	
+Tests/Constraints/CardSchemeTest.php	CardSchemeTest::testAttributes	ported	crates/validator/tests/constraints/card_scheme_test.rs::testAttributes
 Tests/Constraints/CardSchemeTest.php	CardSchemeTest::testMissingSchemes	ported	crates/validator/tests/constraints/card_scheme_test.rs::testMissingSchemes
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testInvalidNumberNamedArguments	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testInvalidNumberNamedArguments
@@ -99,8 +99,8 @@ Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testNullI
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValidNumberWithOrderedArguments	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testValidNumberWithOrderedArguments
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValidNumbers	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testValidNumbers
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValidNumbersWithNewLine	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testValidNumbersWithNewLine
-Tests/Constraints/CascadeTest.php	CascadeTest::testCascadeAttribute	pending	
-Tests/Constraints/CascadeTest.php	CascadeTest::testExcludeProperties	pending	
+Tests/Constraints/CascadeTest.php	CascadeTest::testCascadeAttribute	ported	crates/validator/tests/constraints/cascade_test.rs::testCascadeAttribute
+Tests/Constraints/CascadeTest.php	CascadeTest::testExcludeProperties	ported	crates/validator/tests/constraints/cascade_test.rs::testExcludeProperties
 Tests/Constraints/CharsetTest.php	CharsetTest::testAttributes	pending	
 Tests/Constraints/CharsetTest.php	CharsetTest::testMultipleEncodingCanBeSet	pending	
 Tests/Constraints/CharsetTest.php	CharsetTest::testSingleEncodingCanBeSet	pending	
@@ -108,7 +108,7 @@ Tests/Constraints/CharsetTest.php	CharsetTest::testThrowsOnNoCharset	pending
 Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testEncodingIsValid	pending	
 Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testInvalidValues	pending	
 Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testNonStringValues	pending	
-Tests/Constraints/ChoiceTest.php	ChoiceTest::testAttributes	pending	
+Tests/Constraints/ChoiceTest.php	ChoiceTest::testAttributes	ported	crates/validator/tests/constraints/choice_test.rs::testAttributes
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testChoicesOrCallbackExpected	ported	crates/validator/tests/constraints/choice_validator_test.rs::testChoicesOrCallbackExpected
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testExpectArrayIfMultipleIsTrue	ported	crates/validator/tests/constraints/choice_validator_test.rs::testExpectArrayIfMultipleIsTrue
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testInvalidChoice	ported	crates/validator/tests/constraints/choice_validator_test.rs::testInvalidChoice
@@ -129,7 +129,7 @@ Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testValidChoiceAr
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testValidChoiceCallbackContextMethod	ported	crates/validator/tests/constraints/choice_validator_test.rs::testValidChoiceCallbackContextMethod
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testValidChoiceCallbackContextObjectMethod	ported	crates/validator/tests/constraints/choice_validator_test.rs::testValidChoiceCallbackContextObjectMethod
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testValidChoiceCallbackFunction	ported	crates/validator/tests/constraints/choice_validator_test.rs::testValidChoiceCallbackFunction
-Tests/Constraints/CidrTest.php	CidrTest::testAttributes	pending	
+Tests/Constraints/CidrTest.php	CidrTest::testAttributes	ported	crates/validator/tests/constraints/cidr_test.rs::testAttributes
 Tests/Constraints/CidrTest.php	CidrTest::testForAll	ported	crates/validator/tests/constraints/cidr_test.rs::testForAll
 Tests/Constraints/CidrTest.php	CidrTest::testForV4	ported	crates/validator/tests/constraints/cidr_test.rs::testForV4
 Tests/Constraints/CidrTest.php	CidrTest::testForV6	ported	crates/validator/tests/constraints/cidr_test.rs::testForV6
@@ -239,7 +239,7 @@ Tests/Constraints/CompoundTest.php	CompoundTest::testGroupsAndPayload	pending
 Tests/Constraints/CompoundTest.php	CompoundTest::testGroupsArePropagatedToNestedCompositeConstraints	pending	
 Tests/Constraints/CompoundValidatorTest.php	CompoundValidatorTest::testValidValue	pending	
 Tests/Constraints/CompoundValidatorTest.php	CompoundValidatorTest::testValidateWithConstraints	pending	
-Tests/Constraints/CountTest.php	CountTest::testAttributes	pending	
+Tests/Constraints/CountTest.php	CountTest::testAttributes	ported	crates/validator/tests/constraints/count_test.rs::testAttributes
 Tests/Constraints/CountValidatorArrayTest.php	CountValidatorArrayTest::testConstraintAttributeDefaultOption	ported	crates/validator/tests/constraints/count_validator_array_test.rs::testConstraintAttributeDefaultOption
 Tests/Constraints/CountValidatorArrayTest.php	CountValidatorArrayTest::testDefaultOption	ported	crates/validator/tests/constraints/count_validator_array_test.rs::testDefaultOption
 Tests/Constraints/CountValidatorArrayTest.php	CountValidatorArrayTest::testDivisibleBy	ported	crates/validator/tests/constraints/count_validator_array_test.rs::testDivisibleBy
@@ -264,7 +264,7 @@ Tests/Constraints/CountValidatorCountableTest.php	CountValidatorCountableTest::t
 Tests/Constraints/CountValidatorCountableTest.php	CountValidatorCountableTest::testValidValuesExactNamed	ported	crates/validator/tests/constraints/count_validator_countable_test.rs::testValidValuesExactNamed
 Tests/Constraints/CountValidatorCountableTest.php	CountValidatorCountableTest::testValidValuesMaxNamed	ported	crates/validator/tests/constraints/count_validator_countable_test.rs::testValidValuesMaxNamed
 Tests/Constraints/CountValidatorCountableTest.php	CountValidatorCountableTest::testValidValuesMinNamed	ported	crates/validator/tests/constraints/count_validator_countable_test.rs::testValidValuesMinNamed
-Tests/Constraints/CountryTest.php	CountryTest::testAttributes	pending	
+Tests/Constraints/CountryTest.php	CountryTest::testAttributes	ported	crates/validator/tests/constraints/country_test.rs::testAttributes
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/country_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/country_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testInvalidAlpha3Countries	ported	crates/validator/tests/constraints/country_validator_test.rs::testInvalidAlpha3Countries
@@ -274,7 +274,7 @@ Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testNullIsValid
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testValidAlpha3Countries	ported	crates/validator/tests/constraints/country_validator_test.rs::testValidAlpha3Countries
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testValidCountries	ported	crates/validator/tests/constraints/country_validator_test.rs::testValidCountries
 Tests/Constraints/CountryValidatorTest.php	CountryValidatorTest::testValidateUsingCountrySpecificLocale	ported	crates/validator/tests/constraints/country_validator_test.rs::testValidateUsingCountrySpecificLocale
-Tests/Constraints/CssColorTest.php	CssColorTest::testAttributes	pending	
+Tests/Constraints/CssColorTest.php	CssColorTest::testAttributes	ported	crates/validator/tests/constraints/css_color_test.rs::testAttributes
 Tests/Constraints/CssColorTest.php	CssColorTest::testMissingPatternDoctrineStyle	ported	crates/validator/tests/constraints/css_color_test.rs::testMissingPatternDoctrineStyle
 Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/css_color_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/css_color_validator_test.rs::testExpectsStringCompatibleType
@@ -301,7 +301,7 @@ Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testValidKeyw
 Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testValidRGB	ported	crates/validator/tests/constraints/css_color_validator_test.rs::testValidRGB
 Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testValidRGBA	ported	crates/validator/tests/constraints/css_color_validator_test.rs::testValidRGBA
 Tests/Constraints/CssColorValidatorTest.php	CssColorValidatorTest::testValidSystemColors	ported	crates/validator/tests/constraints/css_color_validator_test.rs::testValidSystemColors
-Tests/Constraints/CurrencyTest.php	CurrencyTest::testAttributes	pending	
+Tests/Constraints/CurrencyTest.php	CurrencyTest::testAttributes	ported	crates/validator/tests/constraints/currency_test.rs::testAttributes
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/currency_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/currency_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testInvalidCurrencies	ported	crates/validator/tests/constraints/currency_validator_test.rs::testInvalidCurrencies
@@ -309,7 +309,7 @@ Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testInvalidCu
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/currency_validator_test.rs::testNullIsValid
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testValidCurrencies	ported	crates/validator/tests/constraints/currency_validator_test.rs::testValidCurrencies
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testValidCurrenciesWithCountrySpecificLocale	ported	crates/validator/tests/constraints/currency_validator_test.rs::testValidCurrenciesWithCountrySpecificLocale
-Tests/Constraints/DateTest.php	DateTest::testAttributes	pending	
+Tests/Constraints/DateTest.php	DateTest::testAttributes	ported	crates/validator/tests/constraints/date_test.rs::testAttributes
 Tests/Constraints/DateTimeTest.php	DateTimeTest::testAttributes	pending	
 Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithDefaultFormat	pending	
 Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithTrailingData	pending	
@@ -326,8 +326,8 @@ Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDates	port
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/date_validator_test.rs::testNullIsValid
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDates	ported	crates/validator/tests/constraints/date_validator_test.rs::testValidDates
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testValidDatesWithNewLine	ported	crates/validator/tests/constraints/date_validator_test.rs::testValidDatesWithNewLine
-Tests/Constraints/DisableAutoMappingTest.php	DisableAutoMappingTest::testDisableAutoMappingAttribute	pending	
-Tests/Constraints/DivisibleByTest.php	DivisibleByTest::testAttributes	pending	
+Tests/Constraints/DisableAutoMappingTest.php	DisableAutoMappingTest::testDisableAutoMappingAttribute	ported	crates/validator/tests/constraints/disable_auto_mapping_test.rs::testDisableAutoMappingAttribute
+Tests/Constraints/DivisibleByTest.php	DivisibleByTest::testAttributes	ported	crates/validator/tests/constraints/divisible_by_test.rs::testAttributes
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testInvalidComparisonToValue	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testInvalidComparisonToValue
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testInvalidValuePath	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testInvalidValuePath
@@ -338,7 +338,7 @@ Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testThr
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testThrowsOnNonNumericValues	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testThrowsOnNonNumericValues
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testValidComparisonToPropertyPath	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testValidComparisonToPropertyPath
 Tests/Constraints/DivisibleByValidatorTest.php	DivisibleByValidatorTest::testValidComparisonToValue	ported	crates/validator/tests/constraints/divisible_by_validator_test.rs::testValidComparisonToValue
-Tests/Constraints/EmailTest.php	EmailTest::testAttribute	pending	
+Tests/Constraints/EmailTest.php	EmailTest::testAttribute	ported	crates/validator/tests/constraints/email_test.rs::testAttribute
 Tests/Constraints/EmailTest.php	EmailTest::testConstructorHtml5AllowNoTld	ported	crates/validator/tests/constraints/email_test.rs::testConstructorHtml5AllowNoTld
 Tests/Constraints/EmailTest.php	EmailTest::testConstructorStrict	ported	crates/validator/tests/constraints/email_test.rs::testConstructorStrict
 Tests/Constraints/EmailTest.php	EmailTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/email_test.rs::testNormalizerCanBeSet
@@ -361,8 +361,8 @@ Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testValidEmails	por
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testValidEmailsHtml5	ported	crates/validator/tests/constraints/email_validator_test.rs::testValidEmailsHtml5
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testValidEmailsWithNewLine	ported	crates/validator/tests/constraints/email_validator_test.rs::testValidEmailsWithNewLine
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testValidNormalizedEmails	ported	crates/validator/tests/constraints/email_validator_test.rs::testValidNormalizedEmails
-Tests/Constraints/EnableAutoMappingTest.php	EnableAutoMappingTest::testDisableAutoMappingAttribute	pending	
-Tests/Constraints/EqualToTest.php	EqualToTest::testAttributes	pending	
+Tests/Constraints/EnableAutoMappingTest.php	EnableAutoMappingTest::testDisableAutoMappingAttribute	ported	crates/validator/tests/constraints/enable_auto_mapping_test.rs::testDisableAutoMappingAttribute
+Tests/Constraints/EqualToTest.php	EqualToTest::testAttributes	ported	crates/validator/tests/constraints/equal_to_test.rs::testAttributes
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -374,7 +374,7 @@ Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testThrowsConst
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testThrowsOnInvalidStringDates	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testThrowsOnInvalidStringDates
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testValidComparisonToPropertyPath	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testValidComparisonToPropertyPath
 Tests/Constraints/EqualToValidatorTest.php	EqualToValidatorTest::testValidComparisonToValue	ported	crates/validator/tests/constraints/equal_to_validator_test.rs::testValidComparisonToValue
-Tests/Constraints/ExpressionSyntaxTest.php	ExpressionSyntaxTest::testAttributes	pending	
+Tests/Constraints/ExpressionSyntaxTest.php	ExpressionSyntaxTest::testAttributes	ported	crates/validator/tests/constraints/expression_syntax_test.rs::testAttributes
 Tests/Constraints/ExpressionSyntaxTest.php	ExpressionSyntaxTest::testValidatedByService	ported	crates/validator/tests/constraints/expression_syntax_test.rs::testValidatedByService
 Tests/Constraints/ExpressionSyntaxTest.php	ExpressionSyntaxTest::testValidatedByStandardValidator	ported	crates/validator/tests/constraints/expression_syntax_test.rs::testValidatedByStandardValidator
 Tests/Constraints/ExpressionSyntaxValidatorTest.php	ExpressionSyntaxValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/expression_syntax_validator_test.rs::testEmptyStringIsValid
@@ -386,7 +386,7 @@ Tests/Constraints/ExpressionSyntaxValidatorTest.php	ExpressionSyntaxValidatorTes
 Tests/Constraints/ExpressionSyntaxValidatorTest.php	ExpressionSyntaxValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/expression_syntax_validator_test.rs::testNullIsValid
 Tests/Constraints/ExpressionSyntaxValidatorTest.php	ExpressionSyntaxValidatorTest::testStringableExpressionIsNotValid	ported	crates/validator/tests/constraints/expression_syntax_validator_test.rs::testStringableExpressionIsNotValid
 Tests/Constraints/ExpressionSyntaxValidatorTest.php	ExpressionSyntaxValidatorTest::testStringableExpressionValid	ported	crates/validator/tests/constraints/expression_syntax_validator_test.rs::testStringableExpressionValid
-Tests/Constraints/ExpressionTest.php	ExpressionTest::testAttributes	pending	
+Tests/Constraints/ExpressionTest.php	ExpressionTest::testAttributes	ported	crates/validator/tests/constraints/expression_test.rs::testAttributes
 Tests/Constraints/ExpressionTest.php	ExpressionTest::testMissingPattern	ported	crates/validator/tests/constraints/expression_test.rs::testMissingPattern
 Tests/Constraints/ExpressionValidatorTest.php	ExpressionValidatorTest::testCompileIsValid	ported	crates/validator/tests/constraints/expression_validator_test.rs::testCompileIsValid
 Tests/Constraints/ExpressionValidatorTest.php	ExpressionValidatorTest::testExpressionIsEvaluatedWithEmptyStringValue	ported	crates/validator/tests/constraints/expression_validator_test.rs::testExpressionIsEvaluatedWithEmptyStringValue
@@ -471,7 +471,7 @@ Tests/Constraints/FileValidatorPathTest.php	FileValidatorPathTest::testValidFile
 Tests/Constraints/FileValidatorPathTest.php	FileValidatorPathTest::testValidMimeType	pending	
 Tests/Constraints/FileValidatorPathTest.php	FileValidatorPathTest::testValidUploadedfile	pending	
 Tests/Constraints/FileValidatorPathTest.php	FileValidatorPathTest::testValidWildcardMimeType	pending	
-Tests/Constraints/GreaterThanOrEqualTest.php	GreaterThanOrEqualTest::testAttributes	pending	
+Tests/Constraints/GreaterThanOrEqualTest.php	GreaterThanOrEqualTest::testAttributes	ported	crates/validator/tests/constraints/greater_than_or_equal_test.rs::testAttributes
 Tests/Constraints/GreaterThanOrEqualValidatorTest.php	GreaterThanOrEqualValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/greater_than_or_equal_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/GreaterThanOrEqualValidatorTest.php	GreaterThanOrEqualValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/greater_than_or_equal_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/GreaterThanOrEqualValidatorTest.php	GreaterThanOrEqualValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/greater_than_or_equal_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -489,7 +489,7 @@ Tests/Constraints/GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest.ph
 Tests/Constraints/GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest.php	GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest::testThrowsConstraintExceptionIfBothValueAndPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest.php	GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest::testThrowsConstraintExceptionIfNoValueOrPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest.php	GreaterThanOrEqualValidatorWithPositiveOrZeroConstraintTest::testValidComparisonToPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
-Tests/Constraints/GreaterThanTest.php	GreaterThanTest::testAttributes	pending	
+Tests/Constraints/GreaterThanTest.php	GreaterThanTest::testAttributes	ported	crates/validator/tests/constraints/greater_than_test.rs::testAttributes
 Tests/Constraints/GreaterThanValidatorTest.php	GreaterThanValidatorTest::testAbsoluteDateWithMockClock	ported	crates/validator/tests/constraints/greater_than_validator_test.rs::testAbsoluteDateWithMockClock
 Tests/Constraints/GreaterThanValidatorTest.php	GreaterThanValidatorTest::testBackwardCompatWithoutClock	ported	crates/validator/tests/constraints/greater_than_validator_test.rs::testBackwardCompatWithoutClock
 Tests/Constraints/GreaterThanValidatorTest.php	GreaterThanValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/greater_than_validator_test.rs::testCompareWithNullValueAtPropertyAt
@@ -511,9 +511,9 @@ Tests/Constraints/GreaterThanValidatorWithPositiveConstraintTest.php	GreaterThan
 Tests/Constraints/GreaterThanValidatorWithPositiveConstraintTest.php	GreaterThanValidatorWithPositiveConstraintTest::testThrowsConstraintExceptionIfBothValueAndPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/GreaterThanValidatorWithPositiveConstraintTest.php	GreaterThanValidatorWithPositiveConstraintTest::testThrowsConstraintExceptionIfNoValueOrPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/GreaterThanValidatorWithPositiveConstraintTest.php	GreaterThanValidatorWithPositiveConstraintTest::testValidComparisonToPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
-Tests/Constraints/GroupSequenceProviderTest.php	GroupSequenceProviderTest::testCreateAttributeStyle	pending	
+Tests/Constraints/GroupSequenceProviderTest.php	GroupSequenceProviderTest::testCreateAttributeStyle	ported	crates/validator/tests/constraints/group_sequence_provider_test.rs::testCreateAttributeStyle
 Tests/Constraints/GroupSequenceTest.php	GroupSequenceTest::testCreate	pending	
-Tests/Constraints/HostnameTest.php	HostnameTest::testAttributes	pending	
+Tests/Constraints/HostnameTest.php	HostnameTest::testAttributes	ported	crates/validator/tests/constraints/hostname_test.rs::testAttributes
 Tests/Constraints/HostnameValidatorTest.php	HostnameValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/hostname_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/HostnameValidatorTest.php	HostnameValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/hostname_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/HostnameValidatorTest.php	HostnameValidatorTest::testInvalidDomainsRaiseViolationIfTldNotRequired	ported	crates/validator/tests/constraints/hostname_validator_test.rs::testInvalidDomainsRaiseViolationIfTldNotRequired
@@ -532,11 +532,11 @@ Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testIbansWithInvalidC
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testIbansWithInvalidFormat	ported	crates/validator/tests/constraints/iban_validator_test.rs::testIbansWithInvalidFormat
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testIbansWithUnsupportedCountryCode	ported	crates/validator/tests/constraints/iban_validator_test.rs::testIbansWithUnsupportedCountryCode
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testIbansWithValidFormatButIncorrectChecksum	ported	crates/validator/tests/constraints/iban_validator_test.rs::testIbansWithValidFormatButIncorrectChecksum
-Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testLoadFromAttribute	pending	
+Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testLoadFromAttribute	ported	crates/validator/tests/constraints/iban_validator_test.rs::testLoadFromAttribute
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/iban_validator_test.rs::testNullIsValid
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testValidIbans	ported	crates/validator/tests/constraints/iban_validator_test.rs::testValidIbans
 Tests/Constraints/IbanValidatorTest.php	IbanValidatorTest::testValidIbansWithNewLine	ported	crates/validator/tests/constraints/iban_validator_test.rs::testValidIbansWithNewLine
-Tests/Constraints/IdenticalToTest.php	IdenticalToTest::testAttributes	pending	
+Tests/Constraints/IdenticalToTest.php	IdenticalToTest::testAttributes	ported	crates/validator/tests/constraints/identical_to_test.rs::testAttributes
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -576,7 +576,7 @@ Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidImage	pend
 Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidSize	pending	
 Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooBig	pending	
 Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooSmall	pending	
-Tests/Constraints/IpTest.php	IpTest::testAttributes	pending	
+Tests/Constraints/IpTest.php	IpTest::testAttributes	ported	crates/validator/tests/constraints/ip_test.rs::testAttributes
 Tests/Constraints/IpTest.php	IpTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/ip_test.rs::testNormalizerCanBeSet
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/ip_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/ip_validator_test.rs::testExpectsStringCompatibleType
@@ -613,7 +613,7 @@ Tests/Constraints/IsNullValidatorTest.php	IsNullValidatorTest::testNullIsValid	p
 Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testFalseIsInvalid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testFalseIsInvalid
 Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testNullIsValid
 Tests/Constraints/IsTrueValidatorTest.php	IsTrueValidatorTest::testTrueIsValid	ported	crates/validator/tests/constraints/is_true_validator_test.rs::testTrueIsValid
-Tests/Constraints/IsbnTest.php	IsbnTest::testAttributes	pending	
+Tests/Constraints/IsbnTest.php	IsbnTest::testAttributes	ported	crates/validator/tests/constraints/isbn_test.rs::testAttributes
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testInvalidIsbn10Named	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testInvalidIsbn10Named
@@ -624,14 +624,14 @@ Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testNullIsValid	porte
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testValidIsbn10	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testValidIsbn10
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testValidIsbn13	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testValidIsbn13
 Tests/Constraints/IsbnValidatorTest.php	IsbnValidatorTest::testValidIsbnAny	ported	crates/validator/tests/constraints/isbn_validator_test.rs::testValidIsbnAny
-Tests/Constraints/IsinTest.php	IsinTest::testAttributes	pending	
+Tests/Constraints/IsinTest.php	IsinTest::testAttributes	ported	crates/validator/tests/constraints/isin_test.rs::testAttributes
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/isin_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testIsinWithInvalidFormat	ported	crates/validator/tests/constraints/isin_validator_test.rs::testIsinWithInvalidFormat
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testIsinWithInvalidPattern	ported	crates/validator/tests/constraints/isin_validator_test.rs::testIsinWithInvalidPattern
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testIsinWithValidFormatButIncorrectChecksum	ported	crates/validator/tests/constraints/isin_validator_test.rs::testIsinWithValidFormatButIncorrectChecksum
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/isin_validator_test.rs::testNullIsValid
 Tests/Constraints/IsinValidatorTest.php	IsinValidatorTest::testValidIsin	ported	crates/validator/tests/constraints/isin_validator_test.rs::testValidIsin
-Tests/Constraints/IssnTest.php	IssnTest::testAttributes	pending	
+Tests/Constraints/IssnTest.php	IssnTest::testAttributes	ported	crates/validator/tests/constraints/issn_test.rs::testAttributes
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testCaseSensitiveIssns	ported	crates/validator/tests/constraints/issn_validator_test.rs::testCaseSensitiveIssns
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/issn_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/issn_validator_test.rs::testExpectsStringCompatibleType
@@ -640,10 +640,10 @@ Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testNamedArguments	po
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/issn_validator_test.rs::testNullIsValid
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testRequireHyphenIssns	ported	crates/validator/tests/constraints/issn_validator_test.rs::testRequireHyphenIssns
 Tests/Constraints/IssnValidatorTest.php	IssnValidatorTest::testValidIssn	ported	crates/validator/tests/constraints/issn_validator_test.rs::testValidIssn
-Tests/Constraints/JsonTest.php	JsonTest::testAttributes	pending	
+Tests/Constraints/JsonTest.php	JsonTest::testAttributes	ported	crates/validator/tests/constraints/json_test.rs::testAttributes
 Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/json_validator_test.rs::testInvalidValues
 Tests/Constraints/JsonValidatorTest.php	JsonValidatorTest::testJsonIsValid	ported	crates/validator/tests/constraints/json_validator_test.rs::testJsonIsValid
-Tests/Constraints/LanguageTest.php	LanguageTest::testAttributes	pending	
+Tests/Constraints/LanguageTest.php	LanguageTest::testAttributes	ported	crates/validator/tests/constraints/language_test.rs::testAttributes
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/language_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/language_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testInvalidAlpha3LanguageNamed	ported	crates/validator/tests/constraints/language_validator_test.rs::testInvalidAlpha3LanguageNamed
@@ -653,7 +653,7 @@ Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testNullIsVal
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testValidAlpha3Languages	ported	crates/validator/tests/constraints/language_validator_test.rs::testValidAlpha3Languages
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testValidLanguages	ported	crates/validator/tests/constraints/language_validator_test.rs::testValidLanguages
 Tests/Constraints/LanguageValidatorTest.php	LanguageValidatorTest::testValidateUsingCountrySpecificLocale	ported	crates/validator/tests/constraints/language_validator_test.rs::testValidateUsingCountrySpecificLocale
-Tests/Constraints/LengthTest.php	LengthTest::testAttributes	pending	
+Tests/Constraints/LengthTest.php	LengthTest::testAttributes	ported	crates/validator/tests/constraints/length_test.rs::testAttributes
 Tests/Constraints/LengthTest.php	LengthTest::testConstraintAttributeDefaultOption	ported	crates/validator/tests/constraints/length_test.rs::testConstraintAttributeDefaultOption
 Tests/Constraints/LengthTest.php	LengthTest::testConstraintDefaultOption	ported	crates/validator/tests/constraints/length_test.rs::testConstraintDefaultOption
 Tests/Constraints/LengthTest.php	LengthTest::testDefaultCountUnitIsUsed	ported	crates/validator/tests/constraints/length_test.rs::testDefaultCountUnitIsUsed
@@ -680,7 +680,7 @@ Tests/Constraints/LengthValidatorTest.php	LengthValidatorTest::testValidNormaliz
 Tests/Constraints/LengthValidatorTest.php	LengthValidatorTest::testValidValuesExact	ported	crates/validator/tests/constraints/length_validator_test.rs::testValidValuesExact
 Tests/Constraints/LengthValidatorTest.php	LengthValidatorTest::testValidValuesMax	ported	crates/validator/tests/constraints/length_validator_test.rs::testValidValuesMax
 Tests/Constraints/LengthValidatorTest.php	LengthValidatorTest::testValidValuesMin	ported	crates/validator/tests/constraints/length_validator_test.rs::testValidValuesMin
-Tests/Constraints/LessThanOrEqualTest.php	LessThanOrEqualTest::testAttributes	pending	
+Tests/Constraints/LessThanOrEqualTest.php	LessThanOrEqualTest::testAttributes	ported	crates/validator/tests/constraints/less_than_or_equal_test.rs::testAttributes
 Tests/Constraints/LessThanOrEqualValidatorTest.php	LessThanOrEqualValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/less_than_or_equal_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/LessThanOrEqualValidatorTest.php	LessThanOrEqualValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/less_than_or_equal_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/LessThanOrEqualValidatorTest.php	LessThanOrEqualValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/less_than_or_equal_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -699,7 +699,7 @@ Tests/Constraints/LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest.php	L
 Tests/Constraints/LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest.php	LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest::testThrowsConstraintExceptionIfBothValueAndPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest.php	LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest::testThrowsConstraintExceptionIfNoValueOrPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest.php	LessThanOrEqualValidatorWithNegativeOrZeroConstraintTest::testValidComparisonToPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
-Tests/Constraints/LessThanTest.php	LessThanTest::testAttributes	pending	
+Tests/Constraints/LessThanTest.php	LessThanTest::testAttributes	ported	crates/validator/tests/constraints/less_than_test.rs::testAttributes
 Tests/Constraints/LessThanValidatorTest.php	LessThanValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/less_than_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/LessThanValidatorTest.php	LessThanValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/less_than_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/LessThanValidatorTest.php	LessThanValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/less_than_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -717,7 +717,7 @@ Tests/Constraints/LessThanValidatorWithNegativeConstraintTest.php	LessThanValida
 Tests/Constraints/LessThanValidatorWithNegativeConstraintTest.php	LessThanValidatorWithNegativeConstraintTest::testThrowsConstraintExceptionIfBothValueAndPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/LessThanValidatorWithNegativeConstraintTest.php	LessThanValidatorWithNegativeConstraintTest::testThrowsConstraintExceptionIfNoValueOrPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
 Tests/Constraints/LessThanValidatorWithNegativeConstraintTest.php	LessThanValidatorWithNegativeConstraintTest::testValidComparisonToPropertyPath	n/a: markTestSkipped upstream (the constraint always compares with 0 and takes no propertyPath)	
-Tests/Constraints/LocaleTest.php	LocaleTest::testAttributes	pending	
+Tests/Constraints/LocaleTest.php	LocaleTest::testAttributes	ported	crates/validator/tests/constraints/locale_test.rs::testAttributes
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/locale_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/locale_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testInvalidLocaleWithoutCanonicalizationNamed	ported	crates/validator/tests/constraints/locale_validator_test.rs::testInvalidLocaleWithoutCanonicalizationNamed
@@ -728,13 +728,13 @@ Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testTooLongLocale
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testValidLocales	ported	crates/validator/tests/constraints/locale_validator_test.rs::testValidLocales
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testValidLocalesWithCanonicalization	ported	crates/validator/tests/constraints/locale_validator_test.rs::testValidLocalesWithCanonicalization
 Tests/Constraints/LocaleValidatorTest.php	LocaleValidatorTest::testValidLocalesWithoutCanonicalization	ported	crates/validator/tests/constraints/locale_validator_test.rs::testValidLocalesWithoutCanonicalization
-Tests/Constraints/LuhnTest.php	LuhnTest::testAttributes	pending	
+Tests/Constraints/LuhnTest.php	LuhnTest::testAttributes	ported	crates/validator/tests/constraints/luhn_test.rs::testAttributes
 Tests/Constraints/LuhnValidatorTest.php	LuhnValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/luhn_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/LuhnValidatorTest.php	LuhnValidatorTest::testInvalidNumbers	ported	crates/validator/tests/constraints/luhn_validator_test.rs::testInvalidNumbers
 Tests/Constraints/LuhnValidatorTest.php	LuhnValidatorTest::testInvalidTypes	ported	crates/validator/tests/constraints/luhn_validator_test.rs::testInvalidTypes
 Tests/Constraints/LuhnValidatorTest.php	LuhnValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/luhn_validator_test.rs::testNullIsValid
 Tests/Constraints/LuhnValidatorTest.php	LuhnValidatorTest::testValidNumbers	ported	crates/validator/tests/constraints/luhn_validator_test.rs::testValidNumbers
-Tests/Constraints/MacAddressTest.php	MacAddressTest::testAttributes	pending	
+Tests/Constraints/MacAddressTest.php	MacAddressTest::testAttributes	ported	crates/validator/tests/constraints/mac_address_test.rs::testAttributes
 Tests/Constraints/MacAddressTest.php	MacAddressTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/mac_address_test.rs::testNormalizerCanBeSet
 Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testBroadcastMacs	ported	crates/validator/tests/constraints/mac_address_validator_test.rs::testBroadcastMacs
 Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/mac_address_validator_test.rs::testEmptyStringIsValid
@@ -770,14 +770,14 @@ Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testValid
 Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testValidUniversalMacs	ported	crates/validator/tests/constraints/mac_address_validator_test.rs::testValidUniversalMacs
 Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testValidUniversalMulticastMacs	ported	crates/validator/tests/constraints/mac_address_validator_test.rs::testValidUniversalMulticastMacs
 Tests/Constraints/MacAddressValidatorTest.php	MacAddressValidatorTest::testValidUniversalUnicastMacs	ported	crates/validator/tests/constraints/mac_address_validator_test.rs::testValidUniversalUnicastMacs
-Tests/Constraints/NegativeOrZeroTest.php	NegativeOrZeroTest::testAttributes	pending	
-Tests/Constraints/NegativeTest.php	NegativeTest::testAttributes	pending	
+Tests/Constraints/NegativeOrZeroTest.php	NegativeOrZeroTest::testAttributes	ported	crates/validator/tests/constraints/negative_or_zero_test.rs::testAttributes
+Tests/Constraints/NegativeTest.php	NegativeTest::testAttributes	ported	crates/validator/tests/constraints/negative_test.rs::testAttributes
 Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharactersValidatorTest::testConstants	pending	
 Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharactersValidatorTest::testNonSuspiciousStrings	pending	
 Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharactersValidatorTest::testSuspiciousStrings	pending	
 Tests/Constraints/NoSuspiciousCharactersValidatorTest.php	NoSuspiciousCharactersValidatorTest::testValidatorFiltersEmptyDefaultLocales	pending	
-Tests/Constraints/NotBlankTest.php	NotBlankTest::testAttributes	pending	
-Tests/Constraints/NotBlankTest.php	NotBlankTest::testNormalizerCanBeSet	pending	
+Tests/Constraints/NotBlankTest.php	NotBlankTest::testAttributes	ported	crates/validator/tests/constraints/not_blank_test.rs::testAttributes
+Tests/Constraints/NotBlankTest.php	NotBlankTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/not_blank_test.rs::testNormalizerCanBeSet
 Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullFalse	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testAllowNullFalse
 Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testAllowNullTrue	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testAllowNullTrue
 Tests/Constraints/NotBlankValidatorTest.php	NotBlankValidatorTest::testBlankIsInvalid	ported	crates/validator/tests/constraints/not_blank_validator_test.rs::testBlankIsInvalid
@@ -803,7 +803,7 @@ Tests/Constraints/NotCompromisedPasswordValidatorTest.php	NotCompromisedPassword
 Tests/Constraints/NotCompromisedPasswordValidatorTest.php	NotCompromisedPasswordValidatorTest::testThresholdNotReached	pending	
 Tests/Constraints/NotCompromisedPasswordValidatorTest.php	NotCompromisedPasswordValidatorTest::testThresholdReached	pending	
 Tests/Constraints/NotCompromisedPasswordValidatorTest.php	NotCompromisedPasswordValidatorTest::testValidPassword	pending	
-Tests/Constraints/NotEqualToTest.php	NotEqualToTest::testAttributes	pending	
+Tests/Constraints/NotEqualToTest.php	NotEqualToTest::testAttributes	ported	crates/validator/tests/constraints/not_equal_to_test.rs::testAttributes
 Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/not_equal_to_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/not_equal_to_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/not_equal_to_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -816,7 +816,7 @@ Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testThrow
 Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testValidComparisonToPropertyPath	ported	crates/validator/tests/constraints/not_equal_to_validator_test.rs::testValidComparisonToPropertyPath
 Tests/Constraints/NotEqualToValidatorTest.php	NotEqualToValidatorTest::testValidComparisonToValue	ported	crates/validator/tests/constraints/not_equal_to_validator_test.rs::testValidComparisonToValue
 Tests/Constraints/NotIdenticalToTest.php	NotIdenticalToTest::testArrayValueDoesNotTriggerDeprecation	ported	crates/validator/tests/constraints/not_identical_to_test.rs::testArrayValueDoesNotTriggerDeprecation
-Tests/Constraints/NotIdenticalToTest.php	NotIdenticalToTest::testAttributes	pending	
+Tests/Constraints/NotIdenticalToTest.php	NotIdenticalToTest::testAttributes	ported	crates/validator/tests/constraints/not_identical_to_test.rs::testAttributes
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testCompareWithNullValueAtPropertyAt	ported	crates/validator/tests/constraints/not_identical_to_validator_test.rs::testCompareWithNullValueAtPropertyAt
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testCompareWithUninitializedPropertyAtPropertyPath	ported	crates/validator/tests/constraints/not_identical_to_validator_test.rs::testCompareWithUninitializedPropertyAtPropertyPath
 Tests/Constraints/NotIdenticalToValidatorTest.php	NotIdenticalToValidatorTest::testInvalidComparisonToPropertyPathAddsPathAsParameter	ported	crates/validator/tests/constraints/not_identical_to_validator_test.rs::testInvalidComparisonToPropertyPathAddsPathAsParameter
@@ -839,8 +839,8 @@ Tests/Constraints/PasswordStrengthValidatorTest.php	PasswordStrengthValidatorTes
 Tests/Constraints/PasswordStrengthValidatorTest.php	PasswordStrengthValidatorTest::testValidValues	pending	
 Tests/Constraints/PasswordStrengthValidatorWithClosureTest.php	PasswordStrengthValidatorWithClosureTest::testThePasswordIsWeak	pending	
 Tests/Constraints/PasswordStrengthValidatorWithClosureTest.php	PasswordStrengthValidatorWithClosureTest::testValidValues	pending	
-Tests/Constraints/PositiveOrZeroTest.php	PositiveOrZeroTest::testAttributes	pending	
-Tests/Constraints/PositiveTest.php	PositiveTest::testAttributes	pending	
+Tests/Constraints/PositiveOrZeroTest.php	PositiveOrZeroTest::testAttributes	ported	crates/validator/tests/constraints/positive_or_zero_test.rs::testAttributes
+Tests/Constraints/PositiveTest.php	PositiveTest::testAttributes	ported	crates/validator/tests/constraints/positive_test.rs::testAttributes
 Tests/Constraints/RangeTest.php	RangeTest::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMaxMessage	ported	crates/validator/tests/constraints/range_test.rs::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMaxMessage
 Tests/Constraints/RangeTest.php	RangeTest::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMinMessage	ported	crates/validator/tests/constraints/range_test.rs::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMinMessage
 Tests/Constraints/RangeTest.php	RangeTest::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMinMessageAndMaxMessage	ported	crates/validator/tests/constraints/range_test.rs::testThrowsConstraintDefinitionExceptionIfBothMinAndMaxAndMinMessageAndMaxMessage
@@ -896,7 +896,7 @@ Tests/Constraints/RangeValidatorTest.php	RangeValidatorTest::testValidValuesMinN
 Tests/Constraints/RangeValidatorTest.php	RangeValidatorTest::testValidValuesMinPropertyPathNamed	ported	crates/validator/tests/constraints/range_validator_test.rs::testValidValuesMinPropertyPathNamed
 Tests/Constraints/RangeValidatorTest.php	RangeValidatorTest::testViolationOnNullObjectWithDefinedMax	ported	crates/validator/tests/constraints/range_validator_test.rs::testViolationOnNullObjectWithDefinedMax
 Tests/Constraints/RangeValidatorTest.php	RangeValidatorTest::testViolationOnNullObjectWithDefinedMin	ported	crates/validator/tests/constraints/range_validator_test.rs::testViolationOnNullObjectWithDefinedMin
-Tests/Constraints/RegexTest.php	RegexTest::testAttributes	pending	
+Tests/Constraints/RegexTest.php	RegexTest::testAttributes	ported	crates/validator/tests/constraints/regex_test.rs::testAttributes
 Tests/Constraints/RegexTest.php	RegexTest::testConstraintGetDefaultOption	ported	crates/validator/tests/constraints/regex_test.rs::testConstraintGetDefaultOption
 Tests/Constraints/RegexTest.php	RegexTest::testGetCustomHtmlPattern	ported	crates/validator/tests/constraints/regex_test.rs::testGetCustomHtmlPattern
 Tests/Constraints/RegexTest.php	RegexTest::testGetHtmlPattern	ported	crates/validator/tests/constraints/regex_test.rs::testGetHtmlPattern
@@ -916,7 +916,7 @@ Tests/Constraints/SequentiallyTest.php	SequentiallyTest::testRejectValidConstrai
 Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testNestedConstraintsAreNotExecutedWhenGroupDoesNotMatch	ported	crates/validator/tests/constraints/sequentially_validator_test.rs::testNestedConstraintsAreNotExecutedWhenGroupDoesNotMatch
 Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testStopsAtFirstConstraintWithViolations	ported	crates/validator/tests/constraints/sequentially_validator_test.rs::testStopsAtFirstConstraintWithViolations
 Tests/Constraints/SequentiallyValidatorTest.php	SequentiallyValidatorTest::testWalkThroughConstraints	ported	crates/validator/tests/constraints/sequentially_validator_test.rs::testWalkThroughConstraints
-Tests/Constraints/TimeTest.php	TimeTest::testAttributes	pending	
+Tests/Constraints/TimeTest.php	TimeTest::testAttributes	ported	crates/validator/tests/constraints/time_test.rs::testAttributes
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testDefaultWithSeconds	ported	crates/validator/tests/constraints/time_validator_test.rs::testDefaultWithSeconds
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/time_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/time_validator_test.rs::testExpectsStringCompatibleType
@@ -927,7 +927,7 @@ Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimes	ported
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithNewLine	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithNewLine
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSeconds	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithoutSeconds
 Tests/Constraints/TimeValidatorTest.php	TimeValidatorTest::testValidTimesWithoutSecondsWithNewLine	ported	crates/validator/tests/constraints/time_validator_test.rs::testValidTimesWithoutSecondsWithNewLine
-Tests/Constraints/TimezoneTest.php	TimezoneTest::testAttributes	pending	
+Tests/Constraints/TimezoneTest.php	TimezoneTest::testAttributes	ported	crates/validator/tests/constraints/timezone_test.rs::testAttributes
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testExceptionForGroupedTimezonesByCountryWithWrongZone	ported	crates/validator/tests/constraints/timezone_test.rs::testExceptionForGroupedTimezonesByCountryWithWrongZone
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testExceptionForGroupedTimezonesByCountryWithoutZone	ported	crates/validator/tests/constraints/timezone_test.rs::testExceptionForGroupedTimezonesByCountryWithoutZone
 Tests/Constraints/TimezoneTest.php	TimezoneTest::testExceptionForInvalidGroupedTimezones	ported	crates/validator/tests/constraints/timezone_test.rs::testExceptionForInvalidGroupedTimezones
@@ -946,9 +946,9 @@ Tests/Constraints/TimezoneValidatorTest.php	TimezoneValidatorTest::testNullIsVal
 Tests/Constraints/TimezoneValidatorTest.php	TimezoneValidatorTest::testValidGroupedTimezones	ported	crates/validator/tests/constraints/timezone_validator_test.rs::testValidGroupedTimezones
 Tests/Constraints/TimezoneValidatorTest.php	TimezoneValidatorTest::testValidGroupedTimezonesByCountry	ported	crates/validator/tests/constraints/timezone_validator_test.rs::testValidGroupedTimezonesByCountry
 Tests/Constraints/TimezoneValidatorTest.php	TimezoneValidatorTest::testValidTimezones	ported	crates/validator/tests/constraints/timezone_validator_test.rs::testValidTimezones
-Tests/Constraints/TraverseTest.php	TraverseTest::testNegativeAttribute	pending	
-Tests/Constraints/TraverseTest.php	TraverseTest::testPositiveAttributes	pending	
-Tests/Constraints/TypeTest.php	TypeTest::testAttributes	pending	
+Tests/Constraints/TraverseTest.php	TraverseTest::testNegativeAttribute	ported	crates/validator/tests/constraints/traverse_test.rs::testNegativeAttribute
+Tests/Constraints/TraverseTest.php	TraverseTest::testPositiveAttributes	ported	crates/validator/tests/constraints/traverse_test.rs::testPositiveAttributes
+Tests/Constraints/TypeTest.php	TypeTest::testAttributes	ported	crates/validator/tests/constraints/type_test.rs::testAttributes
 Tests/Constraints/TypeTest.php	TypeTest::testMissingType	ported	crates/validator/tests/constraints/type_test.rs::testMissingType
 Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testEmptyIsInvalidIfNoString	ported	crates/validator/tests/constraints/type_validator_test.rs::testEmptyIsInvalidIfNoString
 Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testEmptyIsValidIfString	ported	crates/validator/tests/constraints/type_validator_test.rs::testEmptyIsValidIfString
@@ -957,7 +957,7 @@ Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testInvalidValuesMult
 Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/type_validator_test.rs::testNullIsValid
 Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testValidValues	ported	crates/validator/tests/constraints/type_validator_test.rs::testValidValues
 Tests/Constraints/TypeValidatorTest.php	TypeValidatorTest::testValidValuesMultipleTypes	ported	crates/validator/tests/constraints/type_validator_test.rs::testValidValuesMultipleTypes
-Tests/Constraints/UlidTest.php	UlidTest::testAttributes	pending	
+Tests/Constraints/UlidTest.php	UlidTest::testAttributes	ported	crates/validator/tests/constraints/ulid_test.rs::testAttributes
 Tests/Constraints/UlidTest.php	UlidTest::testUnexpectedValidationFormat	ported	crates/validator/tests/constraints/ulid_test.rs::testUnexpectedValidationFormat
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testExpectsStringCompatibleType
@@ -969,7 +969,7 @@ Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testNullIsValid	porte
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlid	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testValidUlid
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlidAsBase58	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testValidUlidAsBase58
 Tests/Constraints/UlidValidatorTest.php	UlidValidatorTest::testValidUlidAsRfc4122	ported	crates/validator/tests/constraints/ulid_validator_test.rs::testValidUlidAsRfc4122
-Tests/Constraints/UniqueTest.php	UniqueTest::testAttributes	pending	
+Tests/Constraints/UniqueTest.php	UniqueTest::testAttributes	ported	crates/validator/tests/constraints/unique_test.rs::testAttributes
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testArrayOfObjectsUnique	ported	crates/validator/tests/constraints/unique_validator_test.rs::testArrayOfObjectsUnique
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldNamesMustBeString	ported	crates/validator/tests/constraints/unique_validator_test.rs::testCollectionFieldNamesMustBeString
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testCollectionFieldsAreOptional	ported	crates/validator/tests/constraints/unique_validator_test.rs::testCollectionFieldsAreOptional
@@ -990,7 +990,7 @@ Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidCollecti
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testValidValues	ported	crates/validator/tests/constraints/unique_validator_test.rs::testValidValues
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstError	ported	crates/validator/tests/constraints/unique_validator_test.rs::testWithoutStopOnFirstError
 Tests/Constraints/UniqueValidatorTest.php	UniqueValidatorTest::testWithoutStopOnFirstErrorWithErrorPath	ported	crates/validator/tests/constraints/unique_validator_test.rs::testWithoutStopOnFirstErrorWithErrorPath
-Tests/Constraints/UrlTest.php	UrlTest::testAttributes	pending	
+Tests/Constraints/UrlTest.php	UrlTest::testAttributes	ported	crates/validator/tests/constraints/url_test.rs::testAttributes
 Tests/Constraints/UrlTest.php	UrlTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/url_test.rs::testNormalizerCanBeSet
 Tests/Constraints/UrlTest.php	UrlTest::testProtocolsAsString	ported	crates/validator/tests/constraints/url_test.rs::testProtocolsAsString
 Tests/Constraints/UrlValidatorTest.php	UrlValidatorTest::testCustomProtocolIsValid	ported	crates/validator/tests/constraints/url_validator_test.rs::testCustomProtocolIsValid
@@ -1011,7 +1011,7 @@ Tests/Constraints/UrlValidatorTest.php	UrlValidatorTest::testValidRelativeUrlWit
 Tests/Constraints/UrlValidatorTest.php	UrlValidatorTest::testValidUrls	ported	crates/validator/tests/constraints/url_validator_test.rs::testValidUrls
 Tests/Constraints/UrlValidatorTest.php	UrlValidatorTest::testValidUrlsWithNewLine	ported	crates/validator/tests/constraints/url_validator_test.rs::testValidUrlsWithNewLine
 Tests/Constraints/UrlValidatorTest.php	UrlValidatorTest::testValidUrlsWithWhitespaces	ported	crates/validator/tests/constraints/url_validator_test.rs::testValidUrlsWithWhitespaces
-Tests/Constraints/UuidTest.php	UuidTest::testAttributes	pending	
+Tests/Constraints/UuidTest.php	UuidTest::testAttributes	ported	crates/validator/tests/constraints/uuid_test.rs::testAttributes
 Tests/Constraints/UuidTest.php	UuidTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/uuid_test.rs::testNormalizerCanBeSet
 Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testAcceptsSingleIntegerAsVersion	ported	crates/validator/tests/constraints/uuid_validator_test.rs::testAcceptsSingleIntegerAsVersion
 Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/uuid_validator_test.rs::testEmptyStringIsValid
@@ -1026,9 +1026,9 @@ Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testValidNonStrictUui
 Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testValidStrictUuidWithWhitespacesNamed	ported	crates/validator/tests/constraints/uuid_validator_test.rs::testValidStrictUuidWithWhitespacesNamed
 Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testValidStrictUuids	ported	crates/validator/tests/constraints/uuid_validator_test.rs::testValidStrictUuids
 Tests/Constraints/UuidValidatorTest.php	UuidValidatorTest::testValidStrictUuidsWithWhitespaces	ported	crates/validator/tests/constraints/uuid_validator_test.rs::testValidStrictUuidsWithWhitespaces
-Tests/Constraints/ValidTest.php	ValidTest::testAttributes	pending	
-Tests/Constraints/ValidTest.php	ValidTest::testGroupsAreNullByDefault	pending	
-Tests/Constraints/ValidTest.php	ValidTest::testGroupsCanBeSet	pending	
+Tests/Constraints/ValidTest.php	ValidTest::testAttributes	ported	crates/validator/tests/constraints/valid_test.rs::testAttributes
+Tests/Constraints/ValidTest.php	ValidTest::testGroupsAreNullByDefault	ported	crates/validator/tests/constraints/valid_test.rs::testGroupsAreNullByDefault
+Tests/Constraints/ValidTest.php	ValidTest::testGroupsCanBeSet	ported	crates/validator/tests/constraints/valid_test.rs::testGroupsCanBeSet
 Tests/Constraints/ValidValidatorTest.php	ValidValidatorTest::testNullValues	pending	
 Tests/Constraints/ValidValidatorTest.php	ValidValidatorTest::testPropertyPathsArePassedToNestedContexts	pending	
 Tests/Constraints/VideoTest.php	VideoTest::testAttributes	pending	
@@ -1057,7 +1057,7 @@ Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideo	pend
 Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideoWithFilenameStartingWithHyphen	pending	
 Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooBig	pending	
 Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooSmall	pending	
-Tests/Constraints/WeekTest.php	WeekTest::testAttributes	pending	
+Tests/Constraints/WeekTest.php	WeekTest::testAttributes	ported	crates/validator/tests/constraints/week_test.rs::testAttributes
 Tests/Constraints/WeekTest.php	WeekTest::testConstructor	ported	crates/validator/tests/constraints/week_test.rs::testConstructor
 Tests/Constraints/WeekTest.php	WeekTest::testMaxIsBadlyFormatted	ported	crates/validator/tests/constraints/week_test.rs::testMaxIsBadlyFormatted
 Tests/Constraints/WeekTest.php	WeekTest::testMinAndMaxWeeksAreTheSame	ported	crates/validator/tests/constraints/week_test.rs::testMinAndMaxWeeksAreTheSame
@@ -1074,7 +1074,7 @@ Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooHigh	ported	cr
 Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testTooLow	ported	crates/validator/tests/constraints/week_validator_test.rs::testTooLow
 Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWeekIsValidWeekNumber	ported	crates/validator/tests/constraints/week_validator_test.rs::testWeekIsValidWeekNumber
 Tests/Constraints/WeekValidatorTest.php	WeekValidatorTest::testWithNewLine	ported	crates/validator/tests/constraints/week_validator_test.rs::testWithNewLine
-Tests/Constraints/WhenTest.php	WhenTest::testAttributes	pending	
+Tests/Constraints/WhenTest.php	WhenTest::testAttributes	ported	crates/validator/tests/constraints/when_test.rs::testAttributes
 Tests/Constraints/WhenTest.php	WhenTest::testAttributesWithClosure	n/a: RequiresPhp >=8.5.0 (closures in attributes); the pinned PHP is 8.4
 Tests/Constraints/WhenTest.php	WhenTest::testMissingConstraints	ported	crates/validator/tests/constraints/when_test.rs::testMissingConstraints
 Tests/Constraints/WhenTest.php	WhenTest::testNonConstraintsAreRejected	ported	crates/validator/tests/constraints/when_test.rs::testNonConstraintsAreRejected

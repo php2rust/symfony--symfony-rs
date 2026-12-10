@@ -1,5 +1,4 @@
-//! Port of NotIdenticalToTest.php. testAttributes waits for the
-//! `AttributeLoader`.
+//! Port of NotIdenticalToTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/NotIdenticalToTest.php
 
@@ -23,4 +22,9 @@ fn testArrayValueDoesNotTriggerDeprecation() -> Result<(), Error> {
     })?;
     assert!(constraint.value.identical(&Value::Array(list)));
     Ok(())
+}
+
+#[test]
+fn testAttributes() {
+    crate::common::comparison_attributes("NotIdenticalToDummy");
 }

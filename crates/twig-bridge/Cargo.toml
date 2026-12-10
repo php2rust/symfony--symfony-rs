@@ -25,6 +25,11 @@ symfony-routing = { path = "../routing" }
 symfony-stopwatch = { path = "../stopwatch" }
 php-value = { workspace = true }
 
+[build-dependencies]
+# Compiles the templates of the `service` tests.
+twig = { workspace = true }
+serde_json = "1.0.154"
+
 [dev-dependencies]
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"

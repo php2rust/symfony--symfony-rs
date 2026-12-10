@@ -1,4 +1,4 @@
-//! Port of RegexTest.php. testAttributes waits for the `AttributeLoader`.
+//! Port of RegexTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/RegexTest.php
 
@@ -103,4 +103,29 @@ fn testMissingPattern() {
         "The options \"pattern\" must be set for constraint \"{}\".",
         Regex::CLASS
     )));
+}
+
+#[test]
+fn testAttributes() {
+    use crate::common::{
+        attached_data, default_groups, load_attributes, my_group, property_constraint,
+    };
+
+    let metadata = load_attributes("RegexDummy");
+
+    let a: Regex = property_constraint(&metadata, "a");
+    assert_eq!(a.pattern, "/^[0-9]+$/");
+    assert!(a.r#match);
+    assert_eq!(a.normalizer, None);
+
+    let b: Regex = property_constraint(&metadata, "b");
+    assert_eq!(b.message, "myMessage");
+    assert_eq!(b.pattern, "/^[0-9]+$/");
+    assert_eq!(b.html_pattern.as_deref(), Some("[0-9]+"));
+    assert!(!b.r#match);
+    assert_eq!(b.base.groups(), default_groups("RegexDummy"));
+
+    let c: Regex = property_constraint(&metadata, "c");
+    assert_eq!(c.base.groups(), my_group());
+    assert_eq!(c.base.payload, attached_data());
 }
