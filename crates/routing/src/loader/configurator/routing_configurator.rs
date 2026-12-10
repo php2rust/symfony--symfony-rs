@@ -9,17 +9,18 @@ use std::sync::Arc;
 
 use php_value::Value;
 use symfony_config::Error as ConfigError;
+use symfony_config::loader::LoaderInterface;
 
 use super::traits::add_trait::AddContext;
 use super::{AddTrait, CollectionConfigurator, ErrorSlot, ImportConfigurator};
-use crate::loader::{PhpFileLoader, collection_argument};
+use crate::loader::collection_argument;
 use crate::route_collection::{RouteCollection, RouteCollectionObject};
 
 /// `RoutingConfigurator`.
 #[derive(Clone)]
 pub struct RoutingConfigurator {
     collection: Arc<RouteCollectionObject>,
-    loader: Arc<PhpFileLoader>,
+    loader: Arc<dyn LoaderInterface>,
     path: Vec<u8>,
     file: Vec<u8>,
     env: Option<String>,
@@ -37,10 +38,10 @@ impl std::fmt::Debug for RoutingConfigurator {
 impl RoutingConfigurator {
     /// `new RoutingConfigurator($collection, $loader, $path, $file,
     /// $env)`; `errors` gets what the configurators it starts meet when
-    /// they are dropped.
+    /// they are dropped. `loader` is a `PhpFileLoader` (a file loader).
     pub fn new(
         collection: Arc<RouteCollectionObject>,
-        loader: Arc<PhpFileLoader>,
+        loader: Arc<dyn LoaderInterface>,
         path: &[u8],
         file: &[u8],
         env: Option<&str>,
@@ -70,7 +71,12 @@ impl RoutingConfigurator {
         ignore_errors: bool,
         exclude: &Value,
     ) -> Result<ImportConfigurator, ConfigError> {
-        let file_loader = self.loader.file_loader();
+        let Some(file_loader) = self.loader.as_file_loader() else {
+            return Err(ConfigError::new(
+                symfony_config::Class::Error,
+                format!("Call to undefined method {}::import()", self.loader.class()),
+            ));
+        };
         file_loader.set_current_dir(&php_value::path::dirname(&self.path));
         let imported = file_loader.import(
             &resource.into(),
