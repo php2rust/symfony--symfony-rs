@@ -128,6 +128,24 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         false
     }
 
+    /// The subclass's own public methods, beyond the kernel's, for
+    /// run-time code handed the `kernel` service.
+    fn methods(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    /// `$kernel->$name(...$arguments)` for one of [`Self::methods`]
+    /// (`MicroKernelTrait::loadRoutes()`, which the `routing.loader.container`
+    /// loader calls); `None` for another name.
+    fn call_method(
+        &self,
+        _kernel: &AbstractKernel<Self>,
+        _name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        None
+    }
+
     /// `boot()`.
     fn boot(&self, kernel: &AbstractKernel<Self>) -> Result<()> {
         kernel.parent_boot()
@@ -698,9 +716,12 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
             "getLogDir",
             "getStartTime",
             "getContainer",
+            "locateResource",
         ]
         .map(str::to_owned)
-        .to_vec()
+        .into_iter()
+        .chain(self.subclass.methods())
+        .collect()
     }
 
     /// The `KernelInterface` getters, for run-time code that is handed
@@ -743,6 +764,22 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
             "getsharedir" => optional(self.get_share_dir()),
             "getlogdir" => optional(self.get_log_dir()),
             "getstarttime" => Value::Float(self.get_start_time()),
+            "locateresource" => {
+                let name = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                match KernelInterface::locate_resource(self, &name) {
+                    Ok(path) => Value::from(path),
+                    Err(e) => {
+                        return Some(Err(php_value::value::Thrown::new(
+                            e.class(),
+                            e.message(),
+                            e.code(),
+                        )));
+                    }
+                }
+            }
             "getcontainer" => match self.container() {
                 Ok(container) => container.as_container().map_or(
                     Value::Null,
@@ -756,7 +793,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
                     )));
                 }
             },
-            _ => return None,
+            _ => return self.subclass.call_method(self, name, arguments),
         };
         Some(Ok(value))
     }
