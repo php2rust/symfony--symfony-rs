@@ -1,9 +1,4 @@
-//! Port of AtLeastOneOfValidatorTest.php. `Validation::createValidator()`
-//! is a `RecursiveValidator` with a metadata factory without a loader and
-//! the default validator factory, as `ValidatorBuilder` builds it; the
-//! tests that set a metadata factory or a translator on the builder give
-//! them to the `RecursiveValidator` the same way.
-//! testContextIsPropagatedToNestedConstraints waits for `Expression`.
+//! Port of AtLeastOneOfValidatorTest.php.
 //!
 //! Upstream: symfony/validator Tests/Constraints/AtLeastOneOfValidatorTest.php
 
@@ -12,7 +7,6 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
 use symfony_validator::constraint_violation::ConstraintViolation;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::abstract_comparison::{
@@ -30,6 +24,7 @@ use symfony_validator::constraints::composite::list;
 use symfony_validator::constraints::count::{Count, CountOptions};
 use symfony_validator::constraints::country::{Country, CountryOptions};
 use symfony_validator::constraints::divisible_by::DivisibleBy;
+use symfony_validator::constraints::expression::{Expression, ExpressionOptions, ExpressionSource};
 use symfony_validator::constraints::is_null::IsNull;
 use symfony_validator::constraints::language::{Language, LanguageOptions};
 use symfony_validator::constraints::length::{Length, LengthOptions};
@@ -39,16 +34,13 @@ use symfony_validator::constraints::regex::{Regex, RegexOptions};
 use symfony_validator::constraints::type_constraint::Type;
 use symfony_validator::constraints::unique::{Unique, UniqueOptions};
 use symfony_validator::constraints::valid::Valid;
-use symfony_validator::context::execution_context_factory::ExecutionContextFactory;
 use symfony_validator::groups::{Group, Groups};
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
 use symfony_validator::mapping::factory::MetadataFactoryInterface;
-use symfony_validator::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
 use symfony_validator::test::ConstraintValidatorTestCase;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
-use symfony_validator::{ConstraintRef, Error};
+use symfony_validator::{ConstraintRef, Error, validation};
 
 use crate::class_def::{ClassDef, declare_fixtures};
 use crate::validator::recursive_validator_test::FakeMetadataFactory;
@@ -62,30 +54,19 @@ fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(AtLeastOneOfValidator))
 }
 
-/// A `RecursiveValidator` as `ValidatorBuilder::getValidator()` builds it.
-fn validator_with(
-    translator: Arc<dyn TranslatorInterface>,
+/// `Validation::createValidatorBuilder()->setMetadataFactory($factory)
+/// ->getValidator()`.
+fn validator_with_factory(
     metadata_factory: Arc<dyn MetadataFactoryInterface>,
-) -> Arc<RecursiveValidator> {
-    RecursiveValidator::new(
-        Arc::new(ExecutionContextFactory::new(
-            translator,
-            TranslationDomain::Default,
-        )),
-        metadata_factory,
-        Arc::new(ConstraintValidatorFactory::new([])),
-        Vec::new(),
-        None,
-        false,
-    )
+) -> Result<Arc<RecursiveValidator>, Error> {
+    Ok(validation::create_validator_builder()
+        .set_metadata_factory(metadata_factory)?
+        .get_validator())
 }
 
 /// `Validation::createValidator()`.
 fn create_validator() -> Arc<RecursiveValidator> {
-    validator_with(
-        Arc::new(TranslatorTrait::default()),
-        Arc::new(LazyLoadingMetadataFactory::new(None)),
-    )
+    validation::create_validator()
 }
 
 fn ok<T>(result: Result<T, Error>) -> T {
@@ -401,6 +382,47 @@ fn testGroupsArePropagatedToNestedConstraints() -> Result<(), Error> {
 }
 
 #[test]
+fn testContextIsPropagatedToNestedConstraints() -> Result<(), Error> {
+    declare_fixtures();
+    let class = "Symfony\\Component\\Validator\\Tests\\Constraints\\ExpressionConstraintNested";
+    let mut metadata = ClassMetadata::new(class);
+    metadata.add_property_constraint(
+        "foo",
+        shared(at_least_one_of(
+            &[
+                shared(NotNull::new(None, Common::default())),
+                shared(Expression::new(ExpressionOptions {
+                    expression: Some(ExpressionSource::String(PhpString::from(
+                        "this.getFoobar() in [\"bar\", \"baz\"]",
+                    ))),
+                    ..ExpressionOptions::default()
+                })?),
+            ],
+            AtLeastOneOfOptions::default(),
+        )),
+    )?;
+    let factory = FakeMetadataFactory::default();
+    factory.add_metadata(&SharedClassMetadata::new(metadata));
+    let validator = validator_with_factory(Arc::new(factory))?;
+
+    let object = match ClassDef::of(class)
+        .body("getFoobar", |_, _| Ok(Value::from("bar")))
+        .new_object(&[])
+    {
+        Ok(object) => object,
+        Err(error) => panic!("{error:?}"),
+    };
+    let violations = validator.validate(
+        &Value::Object(object),
+        Some(Constraints::One(shared(Valid::default()))),
+        None,
+    )?;
+
+    assert_eq!(violations.count(), 0);
+    Ok(())
+}
+
+#[test]
 fn testEmbeddedMessageTakenFromFailingConstraint() -> Result<(), Error> {
     declare_fixtures();
     let class = "Symfony\\Component\\Validator\\Tests\\Constraints\\Data";
@@ -421,7 +443,7 @@ fn testEmbeddedMessageTakenFromFailingConstraint() -> Result<(), Error> {
     )?;
     let factory = FakeMetadataFactory::default();
     factory.add_metadata(&SharedClassMetadata::new(metadata));
-    let validator = validator_with(Arc::new(TranslatorTrait::default()), Arc::new(factory));
+    let validator = validator_with_factory(Arc::new(factory))?;
 
     let data = match ClassDef::of(class).new_object(&[]) {
         Ok(object) => object,
@@ -505,10 +527,9 @@ impl TranslatorInterface for DummyTranslator {
 
 #[test]
 fn testTranslatorIsCalledOnConstraintBaseMessageAndViolations() -> Result<(), Error> {
-    let validator = validator_with(
-        Arc::new(DummyTranslator::default()),
-        Arc::new(LazyLoadingMetadataFactory::new(None)),
-    );
+    let validator = validation::create_validator_builder()
+        .set_translator(Arc::new(DummyTranslator::default()))
+        .get_validator();
 
     let violations = validator.validate(
         &Value::from("Test"),

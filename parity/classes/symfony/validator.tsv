@@ -225,13 +225,13 @@ ObjectInitializerInterface.php	ObjectInitializerInterface	5	ported	crates/valida
 Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	pending	
 Test/ConstraintValidatorTestCase.php	ConstraintValidatorTestCase ConstraintViolationAssertion AssertingContextualValidator	437	ported	crates/validator/src/test/mod.rs
 Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_path.rs
-Validation.php	Validation	40	pending	
+Validation.php	Validation	40	ported	crates/validator/src/validation.rs
 Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	ported	crates/validator/src/validator/mod.rs
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
 Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
 Validator/RecursiveValidator.php	RecursiveValidator	71	ported	crates/validator/src/validator/recursive_validator.rs
 Validator/TraceableValidator.php	TraceableValidator	83	pending	
 Validator/ValidatorInterface.php	ValidatorInterface	14	ported	crates/validator/src/validator/mod.rs
-ValidatorBuilder.php	ValidatorBuilder	209	pending	
+ValidatorBuilder.php	ValidatorBuilder	209	ported	crates/validator/src/validator_builder.rs
 Violation/ConstraintViolationBuilder.php	ConstraintViolationBuilder	96	ported	crates/validator/src/violation/constraint_violation_builder.rs
 Violation/ConstraintViolationBuilderInterface.php	ConstraintViolationBuilderInterface	15	ported	crates/validator/src/violation/constraint_violation_builder.rs

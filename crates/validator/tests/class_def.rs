@@ -423,6 +423,17 @@ impl PhpObject for Fixture {
         Some(&self.store)
     }
 
+    /// The public methods, which `is_callable([$object, $name])` sees.
+    fn methods(&self) -> Vec<String> {
+        self.def
+            .info
+            .methods
+            .iter()
+            .filter(|m| m.visibility == Visibility::Public)
+            .map(|m| m.name.clone())
+            .collect()
+    }
+
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         if let Some(result) = self.run(name, arguments) {
             return Some(result);

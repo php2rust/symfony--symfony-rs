@@ -20,6 +20,7 @@ mod error_logger_compiler_pass;
 mod extension_recorded;
 mod framework_bundle;
 mod json_path_pass;
+mod kernel_browser_test;
 mod kernel_recorded;
 mod kernel_test_case_test;
 mod micro_kernel_trait;

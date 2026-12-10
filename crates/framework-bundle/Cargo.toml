@@ -26,6 +26,8 @@ symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependen
 symfony-filesystem = { path = "../filesystem" }
 symfony-finder = { path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation" }
+# KernelBrowser.
+symfony-browser-kit = { path = "../browser-kit" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing", features = ["dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }

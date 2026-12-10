@@ -24,6 +24,7 @@ pub mod event_listener;
 pub mod framework_bundle;
 pub mod http_services;
 pub mod kernel;
+pub mod kernel_browser;
 pub mod resources;
 pub mod routing;
 pub mod secrets;
