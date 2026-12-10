@@ -23,6 +23,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
+# TranslatableMessage, for the labels of choice views.
+symfony-translation = { path = "../translation" }
 
 [lints]
 workspace = true

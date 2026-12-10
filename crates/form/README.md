@@ -2,8 +2,9 @@
 
 Private workspace crate: a port of `symfony/form` v8.1.9 (`999df9a8`),
 as installed by symfony/demo. It holds the exception classes, the data
-transformer interface and the transformers that need no intl, and the
-`Util` classes. MIT; Symfony source and tests copyright Fabien Potencier.
+transformer interface and the transformers that need no intl, the
+`Util` classes, and the choice lists with their loaders, views and
+default factory. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
@@ -22,3 +23,10 @@ assert_eq!(Value::from("1"), transformer.transform(&Value::Bool(true)).unwrap())
 | `DataTransformerChain`, `ArrayToPartsTransformer`, `BooleanToStringTransformer`, `StringToFloatTransformer` (`number_format()` with PHP's `round()`), `ValueToDuplicatesTransformer` | `Extension/Core/DataTransformer/*.php` | DataTransformerChainTest (2), ArrayToPartsTransformerTest (8), BooleanToStringTransformerTest (8), StringToFloatTransformerTest (5), ValueToDuplicatesTransformerTest (10) |
 | `OrderedHashMap` and its iterator (insertion order, string keys, iterators that survive inserts and deletes; shared state as PHP's references) | `Util/OrderedHashMap.php`, `Util/OrderedHashMapIterator.php` | OrderedHashMapTest (28) |
 | `ServerParams` (`post_max_size` as PHP's default `8M` unless the program gives one; the request's or `$_SERVER`'s `CONTENT_LENGTH`), `StringUtil`, `FormUtil` | `Util/ServerParams.php`, `Util/StringUtil.php`, `Util/FormUtil.php` | ServerParamsTest (3), StringUtilTest (4) |
+| `ArrayChoiceList` (values from a callable, from the choices' string forms when they are distinct scalars, or incrementing integers; groups as nested arrays), `LazyChoiceList`, `ChoiceListInterface` | `ChoiceList/ArrayChoiceList.php`, `ChoiceList/LazyChoiceList.php`, `ChoiceList/ChoiceListInterface.php` | ArrayChoiceListTest (26), LazyChoiceListTest (7) |
+| Choice loaders: `AbstractChoiceLoader` (as a trait), `CallbackChoiceLoader`, `FilterChoiceLoaderDecorator`, `IntlCallbackChoiceLoader`, `LazyChoiceLoader` | `ChoiceList/Loader/*.php` | CallbackChoiceLoaderTest (5), FilterChoiceLoaderDecoratorTest (5), IntlCallbackChoiceLoaderTest (5), LazyChoiceLoaderTest (4) |
+| `DefaultChoiceListFactory` (lists from choices or a loader, with a filter; views with preferred choices in their order, labels (strings, `false` or translatables), indices, groups from the structure or a callable, attributes and label translation parameters); `ChoiceView`, `ChoiceGroupView`, `ChoiceListView` as PHP objects | `ChoiceList/Factory/DefaultChoiceListFactory.php`, `ChoiceList/Factory/ChoiceListFactoryInterface.php`, `ChoiceList/View/*.php` | DefaultChoiceListFactoryTest (54) |
+
+A PHP `callable` is a `Callable` (a closure that returns a value or
+throws). The `createView()` sort of the preferred views is a stable
+insertion sort: the same as PHP's when the preferred keys are ordered.
