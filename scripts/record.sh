@@ -8,6 +8,7 @@
 #   scripts/record.sh routing-url-generator crates/routing/tests/data/url_generator.json (UrlGenerator)
 #   scripts/record.sh routing-url-matcher crates/routing/tests/data/url_matcher.json (UrlMatcher and RedirectableUrlMatcher)
 #   scripts/record.sh routing-compiled-url-generator crates/routing/tests/data/compiled_url_generator.json (CompiledUrlGenerator and its dumper)
+#   scripts/record.sh routing-compiled-url-matcher crates/routing/tests/data/compiled_url_matcher.json (CompiledUrlMatcher and its dumper)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
 #   scripts/record.sh second-app-w1 oracle/apps/easyadmin-demo/w1.json (second app, W1)
@@ -209,6 +210,17 @@ routing_compiled_url_generator() {
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "dumped collections")' "$tmp"
     mv "$tmp" "$out"
     echo "CompiledUrlGenerator answers written to $out"
+}
+
+routing_compiled_url_matcher() {
+    local out=crates/routing/tests/data/compiled_url_matcher.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/routing_compiled_url_matcher.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "compiled collections")' "$tmp"
+    mv "$tmp" "$out"
+    echo "CompiledUrlMatcher answers written to $out"
 }
 
 multipart() { python oracle/recorders/multipart.py; }
@@ -1447,6 +1459,7 @@ case "${1:-}" in
     routing-url-generator) routing_url_generator ;;
     routing-url-matcher) routing_url_matcher ;;
     routing-compiled-url-generator) routing_compiled_url_generator ;;
+    routing-compiled-url-matcher) routing_compiled_url_matcher ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;
@@ -1554,5 +1567,5 @@ case "${1:-}" in
     di-yaml-windows-file) di_yaml_windows_file ;;
     twig-trial) twig_trial ;;
     all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
 esac

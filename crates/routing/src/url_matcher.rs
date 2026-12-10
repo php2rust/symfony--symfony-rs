@@ -68,7 +68,7 @@ impl RequirementStatus {
 
 /// The message `getExpressionLanguage()` throws without the
 /// `ExpressionLanguage` component.
-const NO_EXPRESSION_LANGUAGE: &str = "Unable to use expressions as the Symfony ExpressionLanguage component is not installed. Try running \"composer require symfony/expression-language\".";
+pub(crate) const NO_EXPRESSION_LANGUAGE: &str = "Unable to use expressions as the Symfony ExpressionLanguage component is not installed. Try running \"composer require symfony/expression-language\".";
 
 /// `'#\{[\w\x80-\xFF]+\}/?$#'`: a path ending in a variable.
 static TRAILING_VARIABLE: LazyLock<Option<Pcre>> =
@@ -421,7 +421,7 @@ fn handle_route_requirements(route: &Route) -> Result<RequirementStatus, Error> 
 
 /// `mergeDefaults($params, $defaults)`: each parameter with a string key
 /// and a value that is not null replaces the default of that name.
-fn merge_defaults(params: &PhpArray, mut defaults: PhpArray) -> PhpArray {
+pub(crate) fn merge_defaults(params: &PhpArray, mut defaults: PhpArray) -> PhpArray {
     for (key, value) in params.iter() {
         if !matches!(key, Key::Int(_)) && !value.is_null() {
             defaults.insert(key.clone(), value.clone());

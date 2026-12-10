@@ -376,3 +376,61 @@ impl RouteCollection {
         self.priorities.get(name).copied()
     }
 }
+
+/// A `RouteCollection` as a PHP object: the value a route loader returns
+/// and the router keeps. PHP passes objects by handle, so the collection
+/// is shared and changed in place, behind a lock.
+#[derive(Debug, Default)]
+pub struct RouteCollectionObject {
+    collection: std::sync::Mutex<RouteCollection>,
+}
+
+/// `RouteCollection::class`.
+pub const ROUTE_COLLECTION_CLASS: &str = "Symfony\\Component\\Routing\\RouteCollection";
+
+impl RouteCollectionObject {
+    pub fn new(collection: RouteCollection) -> std::sync::Arc<Self> {
+        std::sync::Arc::new(Self {
+            collection: std::sync::Mutex::new(collection),
+        })
+    }
+
+    /// The collection, locked.
+    pub fn lock(&self) -> std::sync::MutexGuard<'_, RouteCollection> {
+        match self.collection.lock() {
+            Ok(collection) => collection,
+            Err(poisoned) => poisoned.into_inner(),
+        }
+    }
+
+    /// The object as a PHP value.
+    pub fn to_value(self: &std::sync::Arc<Self>) -> Value {
+        Value::Object(self.clone())
+    }
+
+    /// `$value instanceof RouteCollection`: the object.
+    pub fn of(value: &Value) -> Option<std::sync::Arc<Self>> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        let any: std::sync::Arc<dyn std::any::Any + Send + Sync> = object.clone();
+        any.downcast::<Self>().ok()
+    }
+}
+
+impl php_value::PhpObject for RouteCollectionObject {
+    fn class(&self) -> &str {
+        ROUTE_COLLECTION_CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["IteratorAggregate", "Traversable", "Countable"]
+            .iter()
+            .any(|c| class.eq_ignore_ascii_case(c))
+            || class.eq_ignore_ascii_case(ROUTE_COLLECTION_CLASS)
+    }
+}

@@ -48,12 +48,12 @@ Loader/ObjectLoader.php	ObjectLoader	35	pending
 Loader/PhpFileLoader.php	PhpFileLoader	47	pending	
 Loader/Psr4DirectoryLoader.php	Psr4DirectoryLoader	66	pending	
 Loader/YamlFileLoader.php	YamlFileLoader	58	pending	
-Matcher/CompiledUrlMatcher.php	CompiledUrlMatcher	12	pending	
-Matcher/Dumper/CompiledUrlMatcherDumper.php	CompiledUrlMatcherDumper	376	pending	
-Matcher/Dumper/CompiledUrlMatcherTrait.php	CompiledUrlMatcherTrait	149	pending	
-Matcher/Dumper/MatcherDumper.php	MatcherDumper	13	pending	
-Matcher/Dumper/MatcherDumperInterface.php	MatcherDumperInterface	7	pending	
-Matcher/Dumper/StaticPrefixCollection.php	StaticPrefixCollection	123	pending	
+Matcher/CompiledUrlMatcher.php	CompiledUrlMatcher	12	ported	crates/routing/src/compiled_url_matcher.rs
+Matcher/Dumper/CompiledUrlMatcherDumper.php	CompiledUrlMatcherDumper	376	ported	crates/routing/src/compiled_url_matcher_dumper.rs
+Matcher/Dumper/CompiledUrlMatcherTrait.php	CompiledUrlMatcherTrait	149	ported	crates/routing/src/compiled_url_matcher.rs
+Matcher/Dumper/MatcherDumper.php	MatcherDumper	13	ported	crates/routing/src/compiled_url_matcher_dumper.rs
+Matcher/Dumper/MatcherDumperInterface.php	MatcherDumperInterface	7	ported	crates/routing/src/compiled_url_matcher_dumper.rs
+Matcher/Dumper/StaticPrefixCollection.php	StaticPrefixCollection	123	ported	crates/routing/src/static_prefix_collection.rs
 Matcher/ExpressionLanguageProvider.php	ExpressionLanguageProvider	27	pending	
 Matcher/RedirectableUrlMatcher.php	RedirectableUrlMatcher	51	ported	crates/routing/src/lib.rs crates/routing/src/redirectable_url_matcher.rs
 Matcher/RedirectableUrlMatcherInterface.php	RedirectableUrlMatcherInterface	5	ported	crates/routing/src/redirectable_url_matcher.rs
@@ -62,12 +62,12 @@ Matcher/TraceableUrlMatcher.php	TraceableUrlMatcher	116	pending
 Matcher/UrlMatcher.php	UrlMatcher	173	ported	crates/routing/src/lib.rs crates/routing/src/url_matcher.rs
 Matcher/UrlMatcherInterface.php	UrlMatcherInterface	9	ported	crates/routing/src/url_matcher.rs
 RequestContext.php	RequestContext	156	ported	crates/routing/src/request_context.rs
-RequestContextAwareInterface.php	RequestContextAwareInterface	6	pending	
+RequestContextAwareInterface.php	RequestContextAwareInterface	6	ported	crates/routing/src/router.rs
 Requirement/EnumRequirement.php	EnumRequirement	31	pending	
 Requirement/Requirement.php	Requirement	23	pending	
 Route.php	Route	289	ported	crates/routing/src/route.rs
 RouteCollection.php	RouteCollection	215	ported	crates/routing/src/route_collection.rs
 RouteCompiler.php	RouteCompiler	220	ported	crates/routing/src/route_compiler.rs
 RouteCompilerInterface.php	RouteCompilerInterface	5	ported	crates/routing/src/route_compiler.rs
-Router.php	Router	203	pending	
-RouterInterface.php	RouterInterface	7	pending	
+Router.php	Router	203	ported	crates/routing/src/router.rs
+RouterInterface.php	RouterInterface	7	ported	crates/routing/src/router.rs

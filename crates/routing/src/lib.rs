@@ -8,7 +8,10 @@
 //! [`url_matcher`] and [`redirectable_url_matcher`] port Symfony's own Route,
 //! `CompiledRoute`, `RouteCompiler`, `RequestContext`, `RouteCollection`, Alias,
 //! `UrlGenerator`, `CompiledUrlGenerator`, `UrlMatcher` and `RedirectableUrlMatcher`
-//! classes; the typed matcher and generator here do not use them yet.
+//! classes; [`compiled_url_matcher`], [`compiled_url_matcher_dumper`] and
+//! [`static_prefix_collection`] port `CompiledUrlMatcher` and its dumper, and
+//! `router` (feature `config`) the Router. The typed matcher and generator
+//! here do not use them yet.
 //!
 //! Upstream: symfony/routing Matcher/UrlMatcher.php Matcher/RedirectableUrlMatcher.php Generator/UrlGenerator.php
 
@@ -18,6 +21,8 @@ pub mod alias;
 pub mod compiled_route;
 pub mod compiled_url_generator;
 pub mod compiled_url_generator_dumper;
+pub mod compiled_url_matcher;
+pub mod compiled_url_matcher_dumper;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
@@ -30,6 +35,9 @@ pub mod request_context;
 pub mod route;
 pub mod route_collection;
 pub mod route_compiler;
+#[cfg(feature = "config")]
+pub mod router;
+pub mod static_prefix_collection;
 pub mod url_generator;
 pub mod url_matcher;
 
