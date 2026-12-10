@@ -5,6 +5,28 @@
 use php_value::{PhpArray, Value};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
+use symfony_validator::constraints::arguments::{self, Signature};
+
+/// Adds the fixture constraints to the classes `new $class(...)` builds
+/// (attributes name them).
+pub fn register_constraints() {
+    arguments::register(
+        Signature {
+            class: ConstraintA::CLASS,
+            parameters: &["property1", "property2", "groups"],
+            required: 0,
+        },
+        |bound| {
+            let property1 = bound.take("property1");
+            let property2 = bound.take("property2");
+            Ok(std::sync::Arc::new(ConstraintA::new(
+                property1,
+                property2,
+                bound.groups()?,
+            )))
+        },
+    );
+}
 
 /// `ConstraintA`.
 #[derive(Debug, Clone, PartialEq)]

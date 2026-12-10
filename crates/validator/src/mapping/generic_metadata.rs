@@ -174,3 +174,23 @@ impl MetadataInterface for GenericMetadata {
             .map_or_else(Vec::new, |(_, list)| list.clone())
     }
 }
+
+/// `$a == $b`: the same constraints in the same order, the same
+/// constraints for each group (in any group order, as PHP compares
+/// arrays with string keys), and the same strategies.
+impl PartialEq for GenericMetadata {
+    fn eq(&self, other: &Self) -> bool {
+        crate::constraint::constraints_eq(&self.constraints, &other.constraints)
+            && self.constraints_by_group.len() == other.constraints_by_group.len()
+            && self.constraints_by_group.iter().all(|(group, list)| {
+                other
+                    .constraints_by_group
+                    .iter()
+                    .find(|(g, _)| g == group)
+                    .is_some_and(|(_, theirs)| crate::constraint::constraints_eq(list, theirs))
+            })
+            && self.cascading_strategy == other.cascading_strategy
+            && self.traversal_strategy == other.traversal_strategy
+            && self.auto_mapping_strategy == other.auto_mapping_strategy
+    }
+}

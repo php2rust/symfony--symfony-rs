@@ -15,10 +15,11 @@ use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors};
 use serde_json::Value as Json;
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, ClassKind};
+use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 
 /// The namespace of the fixtures.
 pub const FIXTURES: &str = "Symfony\\Component\\Validator\\Tests\\Fixtures\\";
@@ -142,6 +143,7 @@ fn declare() {
     let classes: Vec<Json> =
         serde_json::from_str(include_str!("data/fixtures.json")).expect("valid JSON");
     let by_name = |name: &str| classes.iter().find(|c| c["name"] == name);
+    crate::fixtures::register_constraints();
 
     for class in &classes {
         let name = text(class, "name");
@@ -176,6 +178,86 @@ fn declare() {
             _ => ClassKind::Class,
         };
         class_table::declare(info, kind);
+        attribute::declare(&name, attributes(&class["attributes"]));
+    }
+}
+
+/// A recorded attribute argument (`oracle/recorders/lib/attributes.php`).
+#[expect(
+    clippy::expect_used,
+    reason = "recorded fixture data; a failure fails the test"
+)]
+fn argument(json: &Json) -> Argument {
+    match json[0].as_str() {
+        Some("new") => Argument::New(text_at(json, 1), arguments(&json[2])),
+        Some("array") => Argument::Array(
+            list_at(json, 1)
+                .iter()
+                .map(|pair| {
+                    let key = match vectors::decode(&pair[0]).expect("a recorded key") {
+                        Value::Int(i) => Key::Int(i),
+                        other => Key::from(other.to_php_string().unwrap_or_default()),
+                    };
+                    (key, argument(&pair[1]))
+                })
+                .collect(),
+        ),
+        _ => Argument::Value(vectors::decode(json).expect("a recorded value")),
+    }
+}
+
+fn text_at(json: &Json, index: usize) -> String {
+    json[index].as_str().map_or_else(String::new, str::to_owned)
+}
+
+fn list_at(json: &Json, index: usize) -> &[Json] {
+    json[index].as_array().map_or(&[], Vec::as_slice)
+}
+
+/// Recorded arguments: an integer key is positional, a string key named.
+#[expect(
+    clippy::expect_used,
+    reason = "recorded fixture data; a failure fails the test"
+)]
+fn arguments(json: &Json) -> Vec<(Option<String>, Argument)> {
+    json.as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .map(|pair| {
+            let name = match vectors::decode(&pair[0]).expect("a recorded key") {
+                Value::String(name) => Some(name.to_string_lossy().into_owned()),
+                _ => None,
+            };
+            (name, argument(&pair[1]))
+        })
+        .collect()
+}
+
+fn attribute_list(json: &Json) -> Vec<Attribute> {
+    json.as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .map(|a| Attribute {
+            name: text(a, "name"),
+            arguments: arguments(&a["arguments"]),
+        })
+        .collect()
+}
+
+fn members(json: &Json) -> Vec<(String, Vec<Attribute>)> {
+    json.as_array()
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .map(|m| (text_at(m, 0), attribute_list(&m[1])))
+        .collect()
+}
+
+/// The recorded attributes of a class.
+fn attributes(json: &Json) -> ClassAttributes {
+    ClassAttributes {
+        class: attribute_list(&json["class"]),
+        properties: members(&json["properties"]),
+        methods: members(&json["methods"]),
     }
 }
 

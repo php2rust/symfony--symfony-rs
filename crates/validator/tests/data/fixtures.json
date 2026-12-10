@@ -60,7 +60,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\BicDummy",
@@ -115,7 +120,73 @@
                     "RlIxNCAyMDA0IDEwMTAgMDUwNSAwMDAxIDNNMDIgNjA2"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "bic1",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Bic",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "aWJhbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "RlIxNCAyMDA0IDEwMTAgMDUwNSAwMDAxIDNNMDIgNjA2"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aWJhbk1lc3NhZ2U="
+                                    ],
+                                    [
+                                        "string",
+                                        "Q29uc3RyYWludCBNZXNzYWdl"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "bic2",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Bic",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "aWJhblByb3BlcnR5UGF0aA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "aWJhbg=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aWJhbk1lc3NhZ2U="
+                                    ],
+                                    [
+                                        "string",
+                                        "Q29uc3RyYWludCBNZXNzYWdl"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
@@ -178,7 +249,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Data",
@@ -218,7 +294,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ExpressionConstraintNested",
@@ -254,7 +335,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
@@ -278,7 +364,12 @@
                 "type": "string",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildA",
@@ -318,7 +409,43 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "childB",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\ChildB",
@@ -358,7 +485,39 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "childA",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\MinMaxTyped",
@@ -394,7 +553,12 @@
                 "type": "int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
@@ -446,7 +610,12 @@
                 "type": "string",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\TypedDummy",
@@ -470,7 +639,12 @@
                 "type": "mixed",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\WhenTestWithAttributes",
@@ -557,7 +731,369 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                    "arguments": [
+                        [
+                            [
+                                "string",
+                                "ZXhwcmVzc2lvbg=="
+                            ],
+                            [
+                                "string",
+                                "dHJ1ZQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "Y29uc3RyYWludHM="
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "new",
+                                            "Symfony\\Component\\Validator\\Constraints\\Callback",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "Y2FsbGJhY2s="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "foo",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZXhwcmVzc2lvbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dHJ1ZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                                                    []
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "bar",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZXhwcmVzc2lvbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "ZmFsc2U="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                                                    []
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "qux",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZXhwcmVzc2lvbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dHJ1ZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "new",
+                                        "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "quux",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZXhwcmVzc2lvbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dHJ1ZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "new",
+                                        "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3RoZXJ3aXNl"
+                                    ],
+                                    [
+                                        "new",
+                                        "Symfony\\Component\\Validator\\Constraints\\Length",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "ZXhhY3RseQ=="
+                                                ],
+                                                [
+                                                    "int",
+                                                    10
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": [
+                [
+                    "getBaz",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\When",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZXhwcmVzc2lvbg=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dHJ1ZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                                                    []
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ]
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Limit",
@@ -609,7 +1145,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\MinMax",
@@ -690,7 +1231,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
@@ -728,7 +1274,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
@@ -770,7 +1321,28 @@
                     ""
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\GroupSequenceProvider",
+                    "arguments": [
+                        [
+                            [
+                                "string",
+                                "cHJvdmlkZXI="
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXER1bW15XER1bW15R3JvdXBQcm92aWRlcg=="
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CallbackClass",
@@ -804,7 +1376,12 @@
                 ]
             }
         ],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
@@ -830,7 +1407,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntity",
@@ -902,7 +1484,12 @@
                 "type": "array",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityIntersection",
@@ -926,7 +1513,12 @@
                 "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild&stdClass",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadingEntityUnion",
@@ -1046,7 +1638,12 @@
                 "type": "array|int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ChildGetterInterface",
@@ -1069,7 +1666,12 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ClassConstraint",
@@ -1258,7 +1860,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
@@ -1475,7 +2082,17 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Attribute",
+                    "arguments": []
+                }
+            ],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintB",
@@ -1664,7 +2281,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredArgument",
@@ -1862,7 +2484,17 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Attribute",
+                    "arguments": []
+                }
+            ],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintWithRequiredOptionAndConstructor",
@@ -2065,7 +2697,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Countable",
@@ -2119,7 +2756,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomArrayObject",
@@ -2283,7 +2925,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CustomRegex",
@@ -2525,7 +3172,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraint",
@@ -2772,7 +3424,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraintWithGroups",
@@ -3019,7 +3676,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraint",
@@ -3208,7 +3870,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraintValidator",
@@ -3369,7 +4036,12 @@
                 "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceA",
@@ -3380,7 +4052,12 @@
         "interfaces": [],
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceB",
@@ -3393,7 +4070,12 @@
         ],
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface",
@@ -3404,7 +4086,12 @@
         "interfaces": [],
         "backing": null,
         "methods": [],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCar",
@@ -3447,7 +4134,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCarTurbo",
@@ -3490,7 +4182,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
@@ -3533,7 +4230,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithGroupedConstraintOnMethods",
@@ -3578,7 +4280,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityWithHook",
@@ -3641,7 +4348,12 @@
                 "type": "string",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
@@ -3665,7 +4377,12 @@
                 "type": "int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74_Proxy",
@@ -3727,7 +4444,12 @@
                 "type": "int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_81",
@@ -3753,7 +4475,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraint",
@@ -3957,7 +4684,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FailingConstraintValidator",
@@ -4118,7 +4850,12 @@
                 "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FakeMetadataFactory",
@@ -4218,7 +4955,12 @@
                     []
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\FilesLoader",
@@ -4362,7 +5104,12 @@
                 "type": "array",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\GroupSequenceProviderChildEntity",
@@ -4445,7 +5192,12 @@
                     []
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\InvalidConstraint",
@@ -4634,7 +5386,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\Entity",
@@ -4995,7 +5752,669 @@
                 "type": "?int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ConstraintA",
+                    "arguments": []
+                },
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\GroupSequence",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "Rm9v"
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "int",
+                                            1
+                                        ],
+                                        [
+                                            "string",
+                                            "RW50aXR5"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Callback",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXEZpeHR1cmVzXENhbGxiYWNrQ2xhc3M="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "int",
+                                            1
+                                        ],
+                                        [
+                                            "string",
+                                            "Y2FsbGJhY2s="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Sequentially",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "new",
+                                            "Symfony\\Component\\Validator\\Constraints\\Expression",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "dGhpcy5nZXRGaXJzdE5hbWUoKSAhPSBudWxs"
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "firstName",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Range",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWlu"
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\All",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "bWlu"
+                                                            ],
+                                                            [
+                                                                "int",
+                                                                3
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\All",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "bWlu"
+                                                            ],
+                                                            [
+                                                                "int",
+                                                                3
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Collection",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZmllbGRz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "int",
+                                                                0
+                                                            ],
+                                                            [
+                                                                "new",
+                                                                "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                                []
+                                                            ]
+                                                        ],
+                                                        [
+                                                            [
+                                                                "int",
+                                                                1
+                                                            ],
+                                                            [
+                                                                "new",
+                                                                "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            "string",
+                                                                            "bWlu"
+                                                                        ],
+                                                                        [
+                                                                            "int",
+                                                                            3
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "YmFy"
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "bWlu"
+                                                            ],
+                                                            [
+                                                                "int",
+                                                                5
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "YmF6"
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Required",
+                                                    [
+                                                        [
+                                                            [
+                                                                "int",
+                                                                0
+                                                            ],
+                                                            [
+                                                                "array",
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            "int",
+                                                                            0
+                                                                        ],
+                                                                        [
+                                                                            "new",
+                                                                            "Symfony\\Component\\Validator\\Constraints\\Email",
+                                                                            []
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "string",
+                                                    "cXV4"
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Optional",
+                                                    [
+                                                        [
+                                                            [
+                                                                "int",
+                                                                0
+                                                            ],
+                                                            [
+                                                                "array",
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            "int",
+                                                                            0
+                                                                        ],
+                                                                        [
+                                                                            "new",
+                                                                            "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                                                                            []
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "YWxsb3dFeHRyYUZpZWxkcw=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Choice",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Y2hvaWNlcw=="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "QQ=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Qg=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "TXVzdCBiZSBvbmUgb2YgJWNob2ljZXMl"
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\AtLeastOneOf",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Y29uc3RyYWludHM="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "bWlu"
+                                                            ],
+                                                            [
+                                                                "int",
+                                                                3
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "Zm9v"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5jbHVkZUludGVybmFsTWVzc2FnZXM="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Sequentially",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                                                    []
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Range",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "bWlu"
+                                                            ],
+                                                            [
+                                                                "int",
+                                                                5
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "childA",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "childB",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "other",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Type",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "aW50ZWdlcg=="
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": [
+                [
+                    "getLastName",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "isValid",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\IsTrue",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "hasPermissions",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\IsTrue",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "validateMe",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Callback",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "Zm9v"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "validateMeStatic",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Callback",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ]
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\EntityParent",
@@ -5097,7 +6516,22 @@
                 "type": "?int",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "other",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\NestedAttribute\\GroupSequenceProviderEntity",
@@ -5180,7 +6614,17 @@
                     []
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\GroupSequenceProvider",
+                    "arguments": []
+                }
+            ],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyConstraint",
@@ -5369,7 +6813,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetter",
@@ -5393,7 +6842,12 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface",
@@ -5414,7 +6868,12 @@
                 "parameters": []
             }
         ],
-        "properties": []
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderChildEntity",
@@ -5454,7 +6913,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderEntity",
@@ -5644,7 +7108,114 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "alreadyMappedType",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Type",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "aW50"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "alreadyMappedNotNull",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotNull",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "alreadyMappedNotBlank",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "alreadyPartiallyMappedCollection",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\All",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Type",
+                                                    [
+                                                        [
+                                                            [
+                                                                "string",
+                                                                "dHlwZQ=="
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "c3RyaW5n"
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "new",
+                                                    "Symfony\\Component\\Validator\\Constraints\\Iban",
+                                                    []
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "noAutoMapping",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DisableAutoMapping",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderNoAutoMappingEntity",
@@ -5684,7 +7255,27 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\DisableAutoMapping",
+                    "arguments": []
+                }
+            ],
+            "properties": [
+                [
+                    "autoMappingExplicitlyEnabled",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\EnableAutoMapping",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
@@ -5710,7 +7301,22 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "parentNoAutoMapping",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DisableAutoMapping",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Reference",
@@ -5776,7 +7382,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TestEnum",
@@ -5812,7 +7423,12 @@
                 "type": "string",
                 "default": null
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\ToString",
@@ -5850,7 +7466,12 @@
                     "null"
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
     },
     {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\TraitWithPrivateProperty",
@@ -5877,6 +7498,318 @@
                     ""
                 ]
             }
-        ]
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_ClassLevelSource",
+        "kind": "class",
+        "abstract": false,
+        "file": "Mapping/Loader/AttributeLoaderTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_ClassLevelSource",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Attribute\\ExtendsValidationFor",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXE1hcHBpbmdcTG9hZGVyXF9BdHRyTWFwX1RhcmdldA=="
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Callback",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "dmFsaWRhdGVDbGFzcw=="
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Expression",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "dGhpcy5uYW1lICE9IG51bGw="
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_ExtensionForTargetWithOwnConstraints",
+        "kind": "class",
+        "abstract": false,
+        "file": "Mapping/Loader/AttributeLoaderTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_ExtensionForTargetWithOwnConstraints",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Attribute\\ExtendsValidationFor",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXE1hcHBpbmdcTG9hZGVyXF9BdHRyTWFwX1RhcmdldFdpdGhPd25Db25zdHJhaW50cw=="
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "value",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Regex",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "L15hLw=="
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Source",
+        "kind": "class",
+        "abstract": false,
+        "file": "Mapping/Loader/AttributeLoaderTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Source",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Attribute\\ExtendsValidationFor",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXE1hcHBpbmdcTG9hZGVyXF9BdHRyTWFwX1RhcmdldA=="
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Target",
+        "kind": "class",
+        "abstract": false,
+        "file": "Mapping/Loader/AttributeLoaderTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Target",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            },
+            {
+                "name": "validateClass",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Target",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_Target",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_TargetWithOwnConstraints",
+        "kind": "class",
+        "abstract": false,
+        "file": "Mapping/Loader/AttributeLoaderTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Validator\\Tests\\Mapping\\Loader\\_AttrMap_TargetWithOwnConstraints",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "value",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Length",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4"
+                                    ],
+                                    [
+                                        "int",
+                                        5
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
     }
 ]

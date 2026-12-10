@@ -5,6 +5,7 @@
 mod abstract_comparison_validator_test_case;
 mod all_test;
 mod all_validator_test;
+mod arguments_test;
 mod at_least_one_of_test;
 mod at_least_one_of_validator_test;
 mod bic_validator_test;
