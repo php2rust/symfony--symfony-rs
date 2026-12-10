@@ -438,3 +438,43 @@ impl psr_log::LoggerInterface for RecordingLogger {
             .push((level, message.to_owned()));
     }
 }
+
+/// A public property of a recorded object (`null` when it has none).
+pub fn prop(object: &Value, name: &str) -> Value {
+    let Value::Object(object) = object else {
+        panic!("not an object: {object:?}");
+    };
+    object
+        .properties()
+        .get(&php_value::Key::from_bytes(name.as_bytes()))
+        .cloned()
+        .unwrap_or(Value::Null)
+}
+
+/// A recorded `ImportMapEntry`: remote when it has a version.
+pub fn recorded_entry(object: &Value) -> ImportMapEntry {
+    let r#type = ImportMapType::try_from_value(&bytes(&prop(&prop(object, "type"), "value")))
+        .unwrap_or_else(|| panic!("no type: {object:?}"));
+    let import_name = bytes(&prop(object, "importName"));
+    let path = bytes(&prop(object, "path"));
+    let entrypoint = prop(object, "isEntrypoint").is_truthy();
+    match opt_bytes(&prop(object, "version")) {
+        Some(version) => ImportMapEntry::create_remote(
+            import_name,
+            r#type,
+            path,
+            version,
+            bytes(&prop(object, "packageModuleSpecifier")),
+            entrypoint,
+        ),
+        None => ImportMapEntry::create_local(import_name, r#type, path, entrypoint),
+    }
+}
+
+/// The values of a recorded array, in order.
+pub fn array_values(array: &Value) -> Vec<Value> {
+    match array {
+        Value::Array(array) => array.values().cloned().collect(),
+        other => panic!("not an array: {other:?}"),
+    }
+}

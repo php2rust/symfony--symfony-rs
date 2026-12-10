@@ -92,6 +92,13 @@ impl<'a> SymfonyStyle<'a> {
         self.input
     }
 
+    /// The output the style was made with (a command's `$output`): what
+    /// is written to it directly is not in the style's buffer, as when a
+    /// PHP command writes to `$output` beside its `SymfonyStyle`.
+    pub fn output(&mut self) -> &mut dyn OutputInterface {
+        &mut *self.output
+    }
+
     /// `block($messages, $type, $style, $prefix, $padding, $escape)`.
     #[expect(
         clippy::fn_params_excessive_bools,

@@ -61,6 +61,9 @@ resolver = "3"
 # in code. To work on both repositories, override the git source with a
 # local path in an uncommitted .cargo/config.toml (see README.md).
 [workspace.dependencies]
+# composer/semver (php2rust/composer--semver-rs; library name
+# `composer_semver`), for symfony/asset-mapper's ImportMapVersionChecker.
+composer-semver = { git = "https://github.com/php2rust/composer--semver-rs", rev = "95468bec35350aa85c266ba566d5403dbaedba06" }
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "292d8dde742a39692745186d04c6701511151e15" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2500d62562f51db2ab017a89f4e5fd404abbce73" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }
