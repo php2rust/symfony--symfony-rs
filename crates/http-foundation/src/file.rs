@@ -173,8 +173,13 @@ impl File {
     }
 
     /// `getSize()`; a file that cannot be read is PHP's `RuntimeException`.
-    pub fn get_size(&self) -> Result<i64> {
-        Ok(self.stat("getSize")?.size)
+    /// An empty path is `false` (`None`), as PHP 8.4's `SplFileInfo`
+    /// answers without a stat.
+    pub fn get_size(&self) -> Result<Option<i64>> {
+        if self.pathname.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(self.stat("getSize")?.size))
     }
 
     /// `getMTime()`.
