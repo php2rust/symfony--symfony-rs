@@ -47,6 +47,7 @@ symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://
 symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
 symfony/security-http	v8.1.9	f3733837bb5ac0b0eed6895b14e374892547c97e	https://github.com/symfony/security-http.git
+symfony/serializer	v8.1.13	64876a1e359955e31b7de07d795249e49bc4e7d0	https://github.com/symfony/serializer.git
 symfony/service-contracts	v3.7.3	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257	https://github.com/symfony/service-contracts.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git

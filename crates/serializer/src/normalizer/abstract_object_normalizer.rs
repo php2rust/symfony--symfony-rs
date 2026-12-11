@@ -1,0 +1,2104 @@
+//! Port of Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer.php:
+//! the normalization and denormalization of objects attribute by
+//! attribute, with types, max depth, serialized paths and discriminator
+//! maps.
+//!
+//! As for [`super::abstract_normalizer`], PHP's abstract class becomes the
+//! state [`AbstractObjectNormalizer`], the trait
+//! [`ObjectNormalizerBehavior`] for the abstract and overridden methods,
+//! and functions for the shared algorithms.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/serializer Normalizer/AbstractObjectNormalizer.php
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use php_value::reflection::{ClassInfo, ParameterInfo, ParameterKind};
+use php_value::{Key, Object, PhpArray, Thrown, Value};
+use symfony_property_access::{
+    PathArg, PropertyAccess, PropertyAccessorInterface, PropertyPath, PropertyPathInterface,
+};
+use symfony_property_info::{PropertyTypeExtractor, TypeValue};
+use symfony_type_info::reflection::Subject;
+use symfony_type_info::type_context_factory::TypeContextFactory;
+use symfony_type_info::type_resolver::{ReflectionTypeResolver, TypeResolverInterface};
+use symfony_type_info::{Identifier, Type, TypeIdentifier};
+
+use super::abstract_normalizer::{
+    self as base_fns, ALLOW_EXTRA_ATTRIBUTES, AbstractNormalizer, AllowedAttributes,
+    CIRCULAR_REFERENCE_LIMIT_COUNTERS, FILTER_BOOL, IGNORED_ATTRIBUTES,
+    NOT_NORMALIZABLE_VALUE_EXCEPTIONS, NormalizerBehavior, OBJECT_TO_POPULATE, collector,
+};
+use crate::exception::{Class, Error};
+use crate::mapping::factory::ClassMetadataFactoryInterface;
+use crate::mapping::{
+    AttributeMetadata, ClassDiscriminatorFromClassMetadata, ClassDiscriminatorResolverInterface,
+};
+use crate::name_converter::NameConverterInterface;
+use crate::normalizer::extract_object_to_populate;
+use crate::php::{self, ArrayExt};
+use crate::{ClassOrObject, Context, Result};
+
+pub const ENABLE_MAX_DEPTH: &str = "enable_max_depth";
+pub const DEPTH_KEY_PATTERN: &str = "depth_%s::%s";
+pub const DISABLE_TYPE_ENFORCEMENT: &str = "disable_type_enforcement";
+pub const ENABLE_TYPE_CONVERSION: &str = "enable_type_conversion";
+pub const SKIP_NULL_VALUES: &str = "skip_null_values";
+pub const SKIP_UNINITIALIZED_VALUES: &str = "skip_uninitialized_values";
+pub const MAX_DEPTH_HANDLER: &str = "max_depth_handler";
+pub const EXCLUDE_FROM_CACHE_KEY: &str = "exclude_from_cache_key";
+pub const DEEP_OBJECT_TO_POPULATE: &str = "deep_object_to_populate";
+pub const PRESERVE_EMPTY_OBJECTS: &str = "preserve_empty_objects";
+
+/// `XmlEncoder::FORMAT`.
+const XML: &str = "xml";
+/// `CsvEncoder::FORMAT`.
+const CSV: &str = "csv";
+/// `JsonEncoder::FORMAT`.
+const JSON: &str = "json";
+
+/// A PHP array used as a cache: insertion order, and the first 500
+/// entries dropped once it holds more than 1000 (`array_slice($cache,
+/// 500, null, true)`).
+#[derive(Debug)]
+struct Cache<V> {
+    map: HashMap<String, V>,
+    order: VecDeque<String>,
+}
+
+impl<V: Clone> Cache<V> {
+    fn new() -> Self {
+        Self {
+            map: HashMap::new(),
+            order: VecDeque::new(),
+        }
+    }
+
+    fn get(&self, key: &str) -> Option<V> {
+        self.map.get(key).cloned()
+    }
+
+    /// `if (1000 < count($cache)) $cache = array_slice($cache, 500, ...)`.
+    fn trim(&mut self) {
+        if self.map.len() > 1000 {
+            for _ in 0..500 {
+                if let Some(key) = self.order.pop_front() {
+                    self.map.remove(&key);
+                }
+            }
+        }
+    }
+
+    fn insert(&mut self, key: String, value: V) {
+        if !self.map.contains_key(&key) {
+            self.order.push_back(key.clone());
+        }
+        self.map.insert(key, value);
+    }
+}
+
+/// The state of an `AbstractObjectNormalizer`.
+pub struct AbstractObjectNormalizer {
+    pub base: AbstractNormalizer,
+    pub property_type_extractor: Option<Arc<dyn PropertyTypeExtractor>>,
+    pub class_discriminator_resolver: Option<Arc<dyn ClassDiscriminatorResolverInterface>>,
+    /// `$objectClassResolver`; `None` for `get_class`.
+    object_class_resolver: Option<Value>,
+    type_cache: Mutex<Cache<Option<Type>>>,
+    attributes_cache: Mutex<Cache<Vec<String>>>,
+    type_properties_cache: Mutex<HashMap<String, HashSet<String>>>,
+}
+
+impl fmt::Debug for AbstractObjectNormalizer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AbstractObjectNormalizer")
+            .field("base", &self.base)
+            .finish_non_exhaustive()
+    }
+}
+
+impl AbstractObjectNormalizer {
+    /// `parent::__construct($classMetadataFactory, $nameConverter,
+    /// $propertyTypeExtractor, $classDiscriminatorResolver,
+    /// $objectClassResolver, $defaultContext)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for handlers or callbacks that are not
+    /// callable.
+    pub fn new(
+        class_metadata_factory: Option<Arc<dyn ClassMetadataFactoryInterface>>,
+        name_converter: Option<Arc<dyn NameConverterInterface>>,
+        property_type_extractor: Option<Arc<dyn PropertyTypeExtractor>>,
+        class_discriminator_resolver: Option<Arc<dyn ClassDiscriminatorResolverInterface>>,
+        object_class_resolver: Option<Value>,
+        default_context: &PhpArray,
+    ) -> Result<Self> {
+        let mut base = AbstractNormalizer::new(
+            class_metadata_factory.clone(),
+            name_converter,
+            default_context,
+        )?;
+        if let Some(handler) = php::non_null(&base.default_context, MAX_DEPTH_HANDLER)
+            && !php::is_callable(handler)
+        {
+            return Err(Error::invalid_argument(format!(
+                "The \"{MAX_DEPTH_HANDLER}\" given in the default context is not callable."
+            )));
+        }
+        let mut excluded = match base.default_context.get_str(EXCLUDE_FROM_CACHE_KEY) {
+            Some(Value::Array(excluded)) => excluded.clone(),
+            _ => PhpArray::new(),
+        };
+        // An array has fewer than `i64::MAX` elements.
+        let _ = excluded.push(Value::from(CIRCULAR_REFERENCE_LIMIT_COUNTERS));
+        base.default_context
+            .insert(EXCLUDE_FROM_CACHE_KEY, Value::Array(excluded));
+        let class_discriminator_resolver = class_discriminator_resolver.or_else(|| {
+            class_metadata_factory.map(|factory| {
+                let resolver: Arc<dyn ClassDiscriminatorResolverInterface> =
+                    Arc::new(ClassDiscriminatorFromClassMetadata::new(factory));
+                resolver
+            })
+        });
+        Ok(Self {
+            base,
+            property_type_extractor,
+            class_discriminator_resolver,
+            object_class_resolver,
+            type_cache: Mutex::new(Cache::new()),
+            attributes_cache: Mutex::new(Cache::new()),
+            type_properties_cache: Mutex::new(HashMap::new()),
+        })
+    }
+
+    /// `($this->objectClassResolver)($object)`.
+    ///
+    /// # Errors
+    ///
+    /// What the resolver throws.
+    pub fn object_class(&self, object: &Object) -> Result<String> {
+        let Some(resolver) = &self.object_class_resolver else {
+            return Ok(object.class().to_owned());
+        };
+        let class = php::call(resolver, &[Value::Object(object.clone())]).map_err(Error::php)?;
+        Ok(class
+            .to_php_string()
+            .map_or_default(|s| s.to_string_lossy().into_owned()))
+    }
+
+    /// `getType($currentClass, $attribute)`.
+    ///
+    /// # Errors
+    ///
+    /// What the type extractor and the discriminator resolver throw.
+    pub fn get_type(&self, current_class: &str, attribute: &str) -> Result<Option<Type>> {
+        let Some(extractor) = &self.property_type_extractor else {
+            return Ok(None);
+        };
+        let key = format!("{current_class}::{attribute}");
+        let cached = self
+            .type_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&key);
+        if let Some(cached) = cached {
+            return Ok(cached);
+        }
+        self.type_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .trim();
+        let store = |ty: Option<Type>| {
+            self.type_cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(key.clone(), ty.clone());
+            ty
+        };
+        let context = symfony_property_info::Context::default();
+        // asking PropertyInfo about attributes that the class doesn't have would fill its cache with each unknown key
+        if let Some((declaring_class, name)) = get_declared_attribute(current_class, attribute)
+            && let Some(ty) = extractor.get_type(&declaring_class, &name, &context)?
+        {
+            return Ok(store(Some(ty)));
+        }
+        if let Some(resolver) = &self.class_discriminator_resolver
+            && let Some(mapping) = resolver.get_mapping_for_class(current_class)?
+        {
+            if mapping.get_type_property() == attribute {
+                return Ok(store(Some(Type::string())));
+            }
+            for (_, mapped_class) in mapping.get_types_mapping() {
+                if let Some((declaring_class, name)) =
+                    get_declared_attribute(mapped_class, attribute)
+                    && let Some(ty) = extractor.get_type(&declaring_class, &name, &context)?
+                {
+                    return Ok(store(Some(ty)));
+                }
+            }
+        }
+        Ok(store(None))
+    }
+
+    /// `getCacheKey($format, $context)`: `false` (here `Value::Bool(false)`)
+    /// when the context cannot be serialized.
+    pub fn get_cache_key(&self, format: Option<&str>, context: &Context) -> Value {
+        let mut context = context.clone();
+        let excluded = self
+            .base
+            .option(&context, EXCLUDE_FROM_CACHE_KEY)
+            .cloned()
+            .unwrap_or(Value::Null);
+        if let Value::Array(excluded) = excluded {
+            for key in excluded.values() {
+                if let Some(key) = Key::from_value(key) {
+                    context.remove(&key);
+                }
+            }
+        }
+        for key in [
+            EXCLUDE_FROM_CACHE_KEY,
+            OBJECT_TO_POPULATE,
+            "cache_key",
+            NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
+            "debug_trace_id",
+            "deserialization_path",
+        ] {
+            context.unset(key);
+        }
+        let ignored = self
+            .base
+            .option(&context, IGNORED_ATTRIBUTES)
+            .cloned()
+            .unwrap_or(Value::Null);
+        let mut data = PhpArray::new();
+        data.insert("context", Value::Array(context));
+        data.insert("ignored", ignored);
+        php::serialized_hash(format.unwrap_or("").as_bytes(), &Value::Array(data))
+            .map_or(Value::Bool(false), Value::from)
+    }
+
+    /// `getNestedAttributes($class)`.
+    fn get_nested_attributes(&self, class: &str) -> Result<Vec<(String, PropertyPath)>> {
+        let Some(factory) = &self.base.class_metadata_factory else {
+            return Ok(Vec::new());
+        };
+        if !factory.has_metadata_for(ClassOrObject::Class(class)) {
+            return Ok(Vec::new());
+        }
+        let mut properties: Vec<(String, PropertyPath)> = Vec::new();
+        let mut serialized_paths: Vec<(String, String)> = Vec::new();
+        let class_metadata = factory.get_metadata_for(ClassOrObject::Class(class))?;
+        for metadata in class_metadata.get_attributes_metadata() {
+            let Some(serialized_path) = metadata.get_serialized_path() else {
+                continue;
+            };
+            let name = metadata.get_name();
+            let path_identifier = serialized_path.get_elements().join(",");
+            if let Some((_, used)) = serialized_paths.iter().find(|(p, _)| *p == path_identifier) {
+                return Err(Error::logic(format!(
+                    "Duplicate serialized path: \"{path_identifier}\" used for properties \"{used}\" and \"{name}\"."
+                )));
+            }
+            serialized_paths.push((path_identifier, name.to_owned()));
+            properties.push((name.to_owned(), serialized_path.clone()));
+        }
+        Ok(properties)
+    }
+
+    /// `isMaxDepthReached($attributesMetadata, $class, $attribute,
+    /// $context)`.
+    fn is_max_depth_reached(
+        &self,
+        attributes_metadata: &[AttributeMetadata],
+        class: &str,
+        attribute: &str,
+        context: &mut Context,
+    ) -> Result<bool> {
+        if !self.base.flag(context, ENABLE_MAX_DEPTH, false) {
+            return Ok(false);
+        }
+        let Some(max_depth) = attributes_metadata
+            .iter()
+            .find(|m| m.get_name() == attribute)
+            .and_then(AttributeMetadata::get_max_depth)
+        else {
+            return Ok(false);
+        };
+        let mut key_class = class.to_owned();
+        if let Some(factory) = &self.base.class_metadata_factory {
+            while let Some(parent) =
+                php::class_info(&key_class).and_then(|info| info.parent().map(str::to_owned))
+            {
+                let parent_metadata = factory.get_metadata_for(ClassOrObject::Class(&parent))?;
+                if parent_metadata
+                    .attribute(attribute)
+                    .and_then(AttributeMetadata::get_max_depth)
+                    != Some(max_depth)
+                {
+                    break;
+                }
+                key_class = parent;
+            }
+        }
+        let key = format!("depth_{key_class}::{attribute}");
+        let Some(depth) = php::non_null(context, &key).cloned() else {
+            context.insert(key.as_str(), Value::Int(1));
+            return Ok(false);
+        };
+        if depth == Value::Int(max_depth) {
+            return Ok(true);
+        }
+        let next = php_value::ops::add(&depth, &Value::Int(1)).map_err(Error::php)?;
+        context.insert(key.as_str(), next);
+        Ok(false)
+    }
+
+    /// `updateData($data, $attribute, $attributeValue, $class, $format,
+    /// $context, $attributesMetadata, $classMetadata)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's method")]
+    fn update_data(
+        &self,
+        data: PhpArray,
+        attribute: &str,
+        attribute_value: Value,
+        class: &str,
+        format: Option<&str>,
+        context: &Context,
+        attributes_metadata: Option<&[AttributeMetadata]>,
+    ) -> Result<PhpArray> {
+        let mut data = data;
+        if matches!(attribute_value, Value::Null)
+            && self.base.flag(context, SKIP_NULL_VALUES, false)
+        {
+            return Ok(data);
+        }
+        if let Some(serialized_path) = attributes_metadata
+            .and_then(|all| all.iter().find(|m| m.get_name() == attribute))
+            .and_then(AttributeMetadata::get_serialized_path)
+        {
+            let accessor = PropertyAccess::create_property_accessor();
+            let mut value = Value::Array(data);
+            if accessor.is_readable(&value, PathArg::Path(serialized_path))?
+                && !matches!(
+                    accessor.get_value(&value, PathArg::Path(serialized_path))?,
+                    Value::Null
+                )
+            {
+                return Err(Error::logic(format!(
+                    "The element you are trying to set is already populated: \"{}\".",
+                    serialized_path.to_path_string()
+                )));
+            }
+            accessor.set_value(&mut value, PathArg::Path(serialized_path), attribute_value)?;
+            return Ok(match value {
+                Value::Array(array) => array,
+                _ => PhpArray::new(),
+            });
+        }
+        let attribute = match &self.base.name_converter {
+            Some(converter) => converter.normalize(attribute, Some(class), format, context)?,
+            None => attribute.to_owned(),
+        };
+        data.insert(attribute.as_str(), attribute_value);
+        Ok(data)
+    }
+
+    /// `getMappedClass($data, $class, $format, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// `NotNormalizableValueException` when the type property is missing
+    /// or invalid.
+    pub fn get_mapped_class(
+        &self,
+        data: &PhpArray,
+        class: &str,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<String> {
+        if let Some(object) = extract_object_to_populate(class, context, Some(OBJECT_TO_POPULATE)) {
+            let resolved_class = self.object_class(&object)?;
+            if !php::instance_of(&object, &resolved_class) {
+                // instantiateObject() populates the object only when it's an instance of the returned class
+                return Ok(object.class().to_owned());
+            }
+            // Doctrine proxies declare public properties that the proxied class doesn't have
+            if object.class() == resolved_class
+                && php::instance_of(&object, "Doctrine\\Persistence\\Proxy")
+                && let Some(parent) = php::class_info(object.class())
+                    .and_then(|info| info.parent().map(str::to_owned))
+            {
+                return Ok(parent);
+            }
+            return Ok(resolved_class);
+        }
+        let Some(mapping) = self
+            .class_discriminator_resolver
+            .as_ref()
+            .map(|resolver| resolver.get_mapping_for_class(class))
+            .transpose()?
+            .flatten()
+        else {
+            return Ok(class.to_owned());
+        };
+        let type_property = mapping.get_type_property();
+        let type_key = match &self.base.name_converter {
+            Some(converter) => converter.normalize(type_property, Some(class), format, context)?,
+            None => type_property.to_owned(),
+        };
+        let path = match context.get_str("deserialization_path") {
+            Some(path) if !matches!(path, Value::Null) => format!(
+                "{}.{type_property}",
+                path.to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned())
+            ),
+            _ => type_property.to_owned(),
+        };
+        let ty = php::non_null(data, &type_key)
+            .or_else(|| php::non_null(data, type_property))
+            .cloned()
+            .or_else(|| mapping.get_default_type().map(Value::from));
+        let Some(ty) = ty else {
+            return Err(Error::for_unexpected_data_type(
+                format!(
+                    "Type property \"{type_property}\" not found for the abstract object \"{class}\"."
+                ),
+                &Value::Null,
+                &["string"],
+                Some(&path),
+                false,
+            ));
+        };
+        let type_string = match &ty {
+            Value::String(s) => Some(s.to_string_lossy().into_owned()),
+            Value::Object(object)
+                if php::class_info(object.class())
+                    .is_some_and(|info| info.has_method("__toString")) =>
+            {
+                php_value::ops::to_string(&ty)
+                    .ok()
+                    .map(|s| s.to_string_lossy().into_owned())
+            }
+            _ => None,
+        };
+        let Some(type_string) = type_string else {
+            return Err(Error::for_unexpected_data_type(
+                format!(
+                    "The type property \"{type_property}\" for the abstract object \"{class}\" must be a string or a stringable object."
+                ),
+                &ty,
+                &["string"],
+                Some(&path),
+                false,
+            ));
+        };
+        let Some(mapped_class) = mapping.get_class_for_type(&type_string) else {
+            return Err(Error::for_unexpected_data_type(
+                format!("The type \"{type_string}\" is not a valid value."),
+                &ty,
+                &["string"],
+                Some(&path),
+                true,
+            ));
+        };
+        Ok(mapped_class.to_owned())
+    }
+}
+
+/// `property_exists($class, $attribute)`.
+fn property_exists(class: &str, attribute: &str) -> bool {
+    php::class_info(class).is_some_and(|info| {
+        info.has_property(attribute)
+            || info
+                .parent_private_properties
+                .iter()
+                .any(|p| p.name == attribute)
+    })
+}
+
+/// `preg_match('/^[A-Z]{2,}/', $name)`.
+fn starts_with_two_capitals(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    bytes.len() >= 2 && bytes[0].is_ascii_uppercase() && bytes[1].is_ascii_uppercase()
+}
+
+/// The name of the attribute a `set`/`get` method writes: `lcfirst()`
+/// unless the property is named with its capital.
+pub(crate) fn accessor_attribute_name(class: &str, name: &str) -> String {
+    let lower = crate::mapping::loader::accessor_collision_resolver::lcfirst(name);
+    if property_exists(class, &lower)
+        || (!property_exists(class, name) && !starts_with_two_capitals(name))
+    {
+        lower
+    } else {
+        name.to_owned()
+    }
+}
+
+/// `getDeclaredAttribute($class, $attribute)`: the class and name the
+/// type extractor knows the attribute by.
+fn get_declared_attribute(class: &str, attribute: &str) -> Option<(String, String)> {
+    if property_exists(class, attribute) {
+        return Some((class.to_owned(), attribute.to_owned()));
+    }
+    let info = php::class_info(class)?;
+    if let Some(constructor) = info.get_method("__construct")
+        && constructor.parameters.iter().any(|p| p.name == attribute)
+    {
+        return Some((class.to_owned(), attribute.to_owned()));
+    }
+    for prefix in ["get", "set"] {
+        if let Some(method) = info.get_method(&format!("{prefix}{attribute}")) {
+            // method names are case-insensitive, so the name is read from the method, the way ReflectionExtractor::getProperties() does
+            let name = method.name.get(3..).unwrap_or_default();
+            return Some((class.to_owned(), accessor_attribute_name(class, name)));
+        }
+    }
+    // PropertyInfo doesn't resolve private properties of parent classes when asked about the child class
+    for parent in &info.parents {
+        if property_exists(parent, attribute) {
+            return Some((parent.clone(), attribute.to_owned()));
+        }
+    }
+    None
+}
+
+/// `[$class => $class] + class_parents($class) + class_implements($class)`.
+fn class_and_ancestors(class: &str) -> Vec<String> {
+    let mut classes = vec![class.to_owned()];
+    if let Some(info) = php::class_info(class) {
+        for name in info.parents.iter().chain(&info.interfaces) {
+            if !classes.iter().any(|c| c.eq_ignore_ascii_case(name)) {
+                classes.push(name.clone());
+            }
+        }
+    }
+    classes
+}
+
+/// `new \ReflectionClass($class)`.
+fn reflection_class(class: &str) -> Result<ClassInfo> {
+    php::class_info(class).ok_or_else(|| {
+        Error::php(Thrown::new(
+            "ReflectionException",
+            format!("Class \"{class}\" does not exist"),
+            -1,
+        ))
+    })
+}
+
+/// The key of an attribute as the string PHP's `string $attribute`
+/// parameters take.
+fn key_name(key: &Key) -> String {
+    crate::attribute::key_string(key)
+}
+
+/// `(string) $context['deserialization_path'] ?? null`.
+fn deserialization_path(context: &Context) -> Option<String> {
+    php::non_null(context, "deserialization_path")
+        .and_then(Value::to_php_string)
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
+/// The methods of `AbstractObjectNormalizer` that a subclass defines.
+pub trait ObjectNormalizerBehavior: NormalizerBehavior {
+    /// The normalizer's state.
+    fn abstract_object_normalizer(&self) -> &AbstractObjectNormalizer;
+
+    /// `extractAttributes($object, $format, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// What reading the object throws.
+    fn extract_attributes(
+        &self,
+        object: &Object,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<Vec<String>>;
+
+    /// `getAttributeValue($object, $attribute, $format, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// What reading the attribute throws.
+    fn get_attribute_value(
+        &self,
+        object: &Object,
+        attribute: &str,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<Value>;
+
+    /// `setAttributeValue($object, $attribute, $value, $format, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// What writing the attribute throws.
+    fn set_attribute_value(
+        &self,
+        object: &Object,
+        attribute: &str,
+        value: Value,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<()>;
+
+    /// `$this instanceof ObjectNormalizer`.
+    fn is_object_normalizer(&self) -> bool {
+        false
+    }
+}
+
+/// `AbstractObjectNormalizer::supportsNormalization()`.
+pub fn supports_normalization(data: &Value) -> bool {
+    matches!(data, Value::Object(object) if !php::instance_of(object, "Traversable"))
+}
+
+/// `AbstractObjectNormalizer::supportsDenormalization()`.
+///
+/// # Errors
+///
+/// What the discriminator resolver throws.
+pub fn supports_denormalization<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    ty: &str,
+) -> Result<bool> {
+    if php::class_exists(ty) {
+        return Ok(true);
+    }
+    if !php::interface_exists(ty) {
+        return Ok(false);
+    }
+    match &this
+        .abstract_object_normalizer()
+        .class_discriminator_resolver
+    {
+        Some(resolver) => Ok(resolver.get_mapping_for_class(ty)?.is_some()),
+        None => Ok(false),
+    }
+}
+
+/// `$context['cache_key']`, as a string (`false` gives `''`).
+fn cache_key(context: &Context) -> String {
+    match context.get_str("cache_key") {
+        Some(Value::String(s)) => s.to_string_lossy().into_owned(),
+        _ => String::new(),
+    }
+}
+
+/// `AbstractObjectNormalizer::normalize()`.
+///
+/// # Errors
+///
+/// `InvalidArgumentException`, `CircularReferenceException`,
+/// `LogicException`, and what reading the object and normalizing its
+/// attributes throw.
+#[expect(clippy::too_many_lines, reason = "upstream's method")]
+pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    data: &Value,
+    format: Option<&str>,
+    context: &Context,
+) -> Result<Value> {
+    let state = this.abstract_object_normalizer();
+    let base = &state.base;
+    let mut context = context.clone();
+    context.insert("_read_attributes", Value::Bool(true));
+    if !context.isset("cache_key") {
+        let key = state.get_cache_key(format, &context);
+        context.insert("cache_key", key);
+    }
+    base_fns::validate_callback_context(&context, "")?;
+    let Value::Object(object) = data else {
+        return Err(Error::invalid_argument(format!(
+            "The data must be an object, \"{}\" given.",
+            data.debug_type()
+        )));
+    };
+    if base.is_circular_reference(object, &mut context) {
+        return base.handle_circular_reference(object, format, &context);
+    }
+    let attributes = get_attributes(this, object, format, &context)?;
+    let class = state.object_class(object)?;
+    let class_metadata = match &base.class_metadata_factory {
+        Some(factory) => Some(factory.get_metadata_for(ClassOrObject::Class(&class))?),
+        None => None,
+    };
+    let attributes_metadata = class_metadata
+        .as_ref()
+        .map(|metadata| metadata.get_attributes_metadata());
+    let max_depth_handler = match php::non_null(&context, MAX_DEPTH_HANDLER) {
+        Some(handler) => {
+            if !php::is_callable(handler) {
+                return Err(Error::invalid_argument(format!(
+                    "The \"{MAX_DEPTH_HANDLER}\" given in the context is not callable."
+                )));
+            }
+            Some(handler.clone())
+        }
+        None => None,
+    };
+    let mapping = match &state.class_discriminator_resolver {
+        Some(resolver) => resolver.get_mapping_for_mapped_object(ClassOrObject::Object(object))?,
+        None => None,
+    };
+    let mut stack: Vec<(String, Value)> = Vec::new();
+    for attribute in &attributes {
+        let mut max_depth_reached = false;
+        if let Some(attributes_metadata) = attributes_metadata {
+            max_depth_reached =
+                state.is_max_depth_reached(attributes_metadata, &class, attribute, &mut context)?;
+            if max_depth_reached && max_depth_handler.is_none() {
+                continue;
+            }
+        }
+        let attribute_context =
+            base.get_attribute_normalization_context(object, attribute, &context)?;
+        let attribute_value = if mapping
+            .as_ref()
+            .is_some_and(|m| m.get_type_property() == attribute)
+        {
+            match &state.class_discriminator_resolver {
+                Some(resolver) => resolver
+                    .get_type_for_mapped_object(ClassOrObject::Object(object))?
+                    .map_or(Value::Null, Value::from),
+                None => Value::Null,
+            }
+        } else {
+            match this.get_attribute_value(object, attribute, format, &attribute_context) {
+                Ok(value) => value,
+                Err(error) if error.is_property_access("UninitializedPropertyException") => {
+                    if base.flag(&context, SKIP_UNINITIALIZED_VALUES, true) {
+                        continue;
+                    }
+                    return Err(error);
+                }
+                Err(error) => return Err(error),
+            }
+        };
+        let attribute_value = match (&max_depth_handler, max_depth_reached) {
+            (Some(handler), true) => php::call(
+                handler,
+                &[
+                    attribute_value,
+                    data.clone(),
+                    Value::from(attribute.as_str()),
+                    format.map_or(Value::Null, Value::from),
+                    Value::Array(attribute_context.clone()),
+                ],
+            )
+            .map_err(Error::php)?,
+            _ => attribute_value,
+        };
+        let value = base.apply_callbacks(
+            attribute_value,
+            ClassOrObject::Object(object),
+            attribute,
+            format,
+            &attribute_context,
+        )?;
+        match stack.iter_mut().find(|(name, _)| name == attribute) {
+            Some(entry) => entry.1 = value,
+            None => stack.push((attribute.clone(), value)),
+        }
+    }
+
+    let mut normalized_data = PhpArray::new();
+    for (attribute, attribute_value) in stack {
+        let attribute_context =
+            base.get_attribute_normalization_context(object, &attribute, &context)?;
+        let serializer = base.serializer.get();
+        let Some(normalizer) = serializer.as_ref().and_then(|s| s.as_normalizer()) else {
+            if matches!(
+                attribute_value,
+                Value::Null | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+            ) {
+                normalized_data = state.update_data(
+                    normalized_data,
+                    &attribute,
+                    attribute_value,
+                    &class,
+                    format,
+                    &attribute_context,
+                    attributes_metadata,
+                )?;
+                continue;
+            }
+            return Err(Error::logic(format!(
+                "Cannot normalize attribute \"{attribute}\" because the injected serializer is not a normalizer."
+            )));
+        };
+        let child_context = this.create_child_context(&attribute_context, &attribute, format)?;
+        let value = normalizer.normalize(&attribute_value, format, &child_context)?;
+        normalized_data = state.update_data(
+            normalized_data,
+            &attribute,
+            value,
+            &class,
+            format,
+            &attribute_context,
+            attributes_metadata,
+        )?;
+    }
+    if base.flag(&context, PRESERVE_EMPTY_OBJECTS, false) && normalized_data.is_empty() {
+        return Ok(Value::new_object(php_value::object::ArrayObject::new(
+            PhpArray::new(),
+        )));
+    }
+    Ok(Value::Array(normalized_data))
+}
+
+/// `AbstractObjectNormalizer::instantiateObject()`: the mapped class of
+/// a discriminator map, then `AbstractNormalizer::instantiateObject()`.
+///
+/// # Errors
+///
+/// What resolving the class and creating the object throw.
+pub fn instantiate_object<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    data: &mut PhpArray,
+    class: &str,
+    context: &mut Context,
+    reflection_class: &ClassInfo,
+    allowed_attributes: &AllowedAttributes,
+    format: Option<&str>,
+) -> Result<Object> {
+    let mapped_class = this
+        .abstract_object_normalizer()
+        .get_mapped_class(data, class, format, context)?;
+    if mapped_class != class {
+        let info = reflection_class_of(&mapped_class)?;
+        return this.instantiate_object(
+            data,
+            &mapped_class,
+            context,
+            &info,
+            allowed_attributes,
+            format,
+        );
+    }
+    base_fns::instantiate_object(
+        this,
+        data,
+        class,
+        context,
+        reflection_class,
+        allowed_attributes,
+        format,
+    )
+}
+
+fn reflection_class_of(class: &str) -> Result<ClassInfo> {
+    reflection_class(class)
+}
+
+/// `AbstractObjectNormalizer::getAttributes()`.
+///
+/// # Errors
+///
+/// What the metadata factory and the attribute extraction throw.
+pub fn get_attributes<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    object: &Object,
+    format: Option<&str>,
+    context: &Context,
+) -> Result<Vec<String>> {
+    let state = this.abstract_object_normalizer();
+    let class = state.object_class(object)?;
+    let key = format!("{class}-{}", cache_key(context));
+    let cached = state
+        .attributes_cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&key);
+    if let Some(cached) = cached {
+        return Ok(cached);
+    }
+    state
+        .attributes_cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .trim();
+    let caching = context.get_str("cache_key").is_some_and(Value::is_truthy);
+    let allowed_attributes = this.get_allowed_attributes(ClassOrObject::Object(object), context)?;
+    if let Some(allowed) = base_fns::names(&allowed_attributes) {
+        if caching {
+            state
+                .attributes_cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(key, allowed.clone());
+        }
+        return Ok(allowed);
+    }
+    let mut attributes = this.extract_attributes(object, format, context)?;
+    if let Some(resolver) = &state.class_discriminator_resolver
+        && let Some(mapping) =
+            resolver.get_mapping_for_mapped_object(ClassOrObject::Object(object))?
+    {
+        attributes.insert(0, mapping.get_type_property().to_owned());
+    }
+    if caching && !class.eq_ignore_ascii_case("stdClass") {
+        state
+            .attributes_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(key, attributes.clone());
+    }
+    Ok(attributes)
+}
+
+/// `AbstractObjectNormalizer::getAllowedAttributes()`: the parent's
+/// answer plus the discriminator's type property.
+///
+/// # Errors
+///
+/// What the metadata factory and the discriminator resolver throw.
+pub fn get_allowed_attributes<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    class_or_object: ClassOrObject<'_>,
+    context: &Context,
+) -> Result<AllowedAttributes> {
+    let Some(mut allowed_attributes) =
+        base_fns::get_allowed_attributes(this, class_or_object, context)?
+    else {
+        return Ok(None);
+    };
+    if let Some(resolver) = &this
+        .abstract_object_normalizer()
+        .class_discriminator_resolver
+        && let Some(mapping) = resolver.get_mapping_for_mapped_object(class_or_object)?
+    {
+        allowed_attributes.push(AttributeMetadata::new(mapping.get_type_property()));
+    }
+    Ok(Some(allowed_attributes))
+}
+
+/// `AbstractObjectNormalizer::isDiscriminatorTypeProperty()`.
+///
+/// # Errors
+///
+/// What the discriminator resolver throws.
+pub fn is_discriminator_type_property(
+    state: &AbstractObjectNormalizer,
+    class_or_object: ClassOrObject<'_>,
+    attribute: &str,
+) -> Result<bool> {
+    let Some(resolver) = &state.class_discriminator_resolver else {
+        return Ok(false);
+    };
+    let class = class_or_object.class().to_owned();
+    let cached = state
+        .type_properties_cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class)
+        .map(|properties| properties.contains(attribute));
+    if let Some(cached) = cached {
+        return Ok(cached);
+    }
+    let mut type_properties = HashSet::new();
+    if let Some(mapping) = resolver.get_mapping_for_mapped_object(class_or_object)? {
+        type_properties.insert(mapping.get_type_property().to_owned());
+    }
+    // getMappingForMappedObject() returns the innermost map only, while nested maps read one type property per level
+    for mapped_class in class_and_ancestors(&class) {
+        if let Some(mapping) = resolver.get_mapping_for_class(&mapped_class)? {
+            type_properties.insert(mapping.get_type_property().to_owned());
+        }
+    }
+    let found = type_properties.contains(attribute);
+    state
+        .type_properties_cache
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class, type_properties);
+    Ok(found)
+}
+
+/// `AbstractObjectNormalizer::createChildContext()`.
+pub fn create_child_context(
+    state: &AbstractObjectNormalizer,
+    parent_context: &Context,
+    attribute: &str,
+    format: Option<&str>,
+) -> Context {
+    let mut context = base_fns::create_child_context(parent_context, attribute);
+    match context.get_str("cache_key") {
+        Some(key) if key.is_truthy() => {
+            let key = format!(
+                "{}-{attribute}",
+                key.to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned())
+            );
+            context.insert("cache_key", Value::from(key));
+        }
+        Some(Value::Bool(false)) => {}
+        _ => {
+            let key = state.get_cache_key(format, &context);
+            context.insert("cache_key", key);
+        }
+    }
+    context
+}
+
+/// `removeNestedValue($path, $data)`.
+fn remove_nested_value(path: &[String], data: PhpArray) -> PhpArray {
+    let mut data = data;
+    let Some((element, rest)) = path.split_first() else {
+        return data;
+    };
+    let key = Key::from(element.as_str());
+    let keep = if rest.is_empty() {
+        None
+    } else {
+        match data.get(&key) {
+            Some(Value::Array(inner)) if !inner.is_empty() => {
+                let inner = remove_nested_value(rest, inner.clone());
+                (!inner.is_empty()).then_some(inner)
+            }
+            _ => None,
+        }
+    };
+    match keep {
+        Some(inner) => data.insert(key, Value::Array(inner)),
+        None => {
+            data.remove(&key);
+        }
+    }
+    data
+}
+
+/// `AbstractObjectNormalizer::denormalize()`.
+///
+/// # Errors
+///
+/// `NotNormalizableValueException`, `ExtraAttributesException`,
+/// `LogicException`, `UnsupportedException`, and what creating and
+/// writing the object throw.
+#[expect(clippy::too_many_lines, reason = "upstream's method")]
+pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    data: Value,
+    ty: &str,
+    format: Option<&str>,
+    context: &Context,
+) -> Result<Value> {
+    if php::value_instance_of(&data, ty) {
+        return Ok(data);
+    }
+    let state = this.abstract_object_normalizer();
+    let base = &state.base;
+    let mut context = context.clone();
+    context.insert("_read_attributes", Value::Bool(false));
+    if !context.isset("cache_key") {
+        let key = state.get_cache_key(format, &context);
+        context.insert("cache_key", key);
+    }
+    base_fns::validate_callback_context(&context, "")?;
+    if matches!(data, Value::Null)
+        && let Some(value_type) = context_type(&context, "value_type")
+        && value_type.is_nullable()
+    {
+        return Ok(Value::Null);
+    }
+    let mut data = data;
+    if format == Some(XML) && !matches!(data, Value::Array(_)) {
+        let mut wrapped = PhpArray::new();
+        wrapped.insert("#", data);
+        data = Value::Array(wrapped);
+    } else if context.isset("_union_member") && !matches!(data, Value::Array(_) | Value::Object(_))
+    {
+        return Err(Error::new(
+            Class::Unsupported,
+            format!(
+                "Data expected to be an array or an object to denormalize \"{ty}\" as a member of a union type, \"{}\" given.",
+                data.debug_type()
+            ),
+        ));
+    }
+    context.unset("_union_member");
+    if !context.isset(ENABLE_TYPE_CONVERSION) {
+        context.insert(
+            ENABLE_TYPE_CONVERSION,
+            Value::Bool(format == Some(XML) || format == Some(CSV)),
+        );
+    }
+    let mut normalized_data = this.prepare_for_denormalization(&data)?;
+    let mut extra_attributes: Vec<String> = Vec::new();
+    let mut mapped_class = state.get_mapped_class(&normalized_data, ty, format, &context)?;
+
+    let nested_attributes = state.get_nested_attributes(&mapped_class)?;
+    let mut nested_data = PhpArray::new();
+    let mut original_nested_data = PhpArray::new();
+    let property_accessor = PropertyAccess::create_property_accessor_builder()
+        .enable_exception_on_invalid_index()
+        .get_property_accessor();
+    for (property, serialized_path) in &nested_attributes {
+        let value = match property_accessor.get_value(
+            &Value::Array(normalized_data.clone()),
+            PathArg::Path(serialized_path),
+        ) {
+            Ok(value) => value,
+            Err(error) if error.class == symfony_property_access::Class::NoSuchIndex => continue,
+            Err(error) => return Err(error.into()),
+        };
+        let converted_property = match &base.name_converter {
+            Some(converter) => {
+                converter.normalize(property, Some(&mapped_class), format, &context)?
+            }
+            None => property.clone(),
+        };
+        nested_data.insert(converted_property.as_str(), value.clone());
+        original_nested_data.insert(property.as_str(), value);
+        normalized_data = remove_nested_value(&serialized_path.get_elements(), normalized_data);
+    }
+    let mut merged = nested_data.clone();
+    merged.union(&normalized_data);
+    let mut normalized_data = merged;
+
+    // Nested discriminator maps pick the class one level at a time
+    let mut visited_classes = vec![mapped_class.clone()];
+    loop {
+        let next_class =
+            state.get_mapped_class(&normalized_data, &mapped_class, format, &context)?;
+        if visited_classes.contains(&next_class) {
+            break;
+        }
+        visited_classes.push(next_class.clone());
+        mapped_class = next_class;
+    }
+
+    let mut allowed_attributes = base_fns::names(
+        &this.get_allowed_attributes(ClassOrObject::Class(&mapped_class), &context)?,
+    );
+    let mut excluded_type_properties: Vec<String> = Vec::new();
+    if let (Some(allowed), Some(resolver)) = (
+        allowed_attributes.as_mut(),
+        &state.class_discriminator_resolver,
+    ) {
+        let mut type_properties = Vec::new();
+        if let Some(mapping) =
+            resolver.get_mapping_for_mapped_object(ClassOrObject::Class(&mapped_class))?
+        {
+            type_properties.push(mapping.get_type_property().to_owned());
+        }
+        for declaring_class in class_and_ancestors(&mapped_class) {
+            if php::is_a(&declaring_class, ty)
+                && let Some(mapping) = resolver.get_mapping_for_class(&declaring_class)?
+            {
+                allowed.push(mapping.get_type_property().to_owned());
+                type_properties.push(mapping.get_type_property().to_owned());
+            }
+        }
+        // A type property is read to pick the class, but it's written only when the metadata of the class allows it
+        let groups = base.get_groups(&context);
+        for type_property in &type_properties {
+            let attribute_metadata =
+                base.get_attribute_metadata(ClassOrObject::Class(&mapped_class), type_property)?;
+            if let Some(attribute_metadata) = attribute_metadata
+                && (attribute_metadata.is_ignored()
+                    || (!groups.is_empty()
+                        && !attribute_metadata.get_groups().is_empty()
+                        && !attribute_metadata
+                            .get_groups()
+                            .iter()
+                            .map(String::as_str)
+                            .chain(["*"])
+                            .any(|g| groups.iter().any(|x| x == g))))
+                && !excluded_type_properties.contains(type_property)
+            {
+                excluded_type_properties.push(type_property.clone());
+            }
+        }
+        allowed.retain(|a| !excluded_type_properties.contains(a));
+    }
+
+    let original_normalized_data = normalized_data.clone();
+    let allowed_metadata: AllowedAttributes = allowed_attributes
+        .as_ref()
+        .map(|names| names.iter().map(|n| AttributeMetadata::new(n)).collect());
+    let info = reflection_class(&mapped_class)?;
+    let object = this.instantiate_object(
+        &mut normalized_data,
+        &mapped_class,
+        &mut context,
+        &info,
+        &allowed_metadata,
+        format,
+    )?;
+    let resolved_class = state.object_class(&object)?;
+    let in_allowed = |attribute: &str, is_int: bool| {
+        allowed_attributes
+            .as_ref()
+            .is_some_and(|allowed| !is_int && allowed.iter().any(|a| a == attribute))
+    };
+
+    let entries: Vec<(Key, Value)> = normalized_data
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    for (key, value) in entries {
+        let mut attribute = key_name(&key);
+        let mut is_int = matches!(key, Key::Int(_));
+        if let Some(converter) = &base.name_converter {
+            let not_converted = attribute.clone();
+            attribute =
+                converter.denormalize(&attribute, Some(&resolved_class), format, &context)?;
+            is_int = false;
+            if nested_data.isset(&not_converted) && !original_nested_data.isset(&attribute) {
+                let elements = nested_attributes
+                    .iter()
+                    .find(|(p, _)| *p == not_converted)
+                    .map_or_default(|(_, path)| path.get_elements().join("->"));
+                return Err(Error::logic(format!(
+                    "Duplicate values for key \"{not_converted}\" found. One value is set via the SerializedPath attribute: \"{elements}\", the other one is set via the SerializedName attribute: \"{attribute}\"."
+                )));
+            }
+            if attribute == not_converted {
+                let normalized_attribute =
+                    converter.normalize(&attribute, Some(&resolved_class), format, &context)?;
+                if normalized_attribute != attribute {
+                    if !base.flag(&context, ALLOW_EXTRA_ATTRIBUTES, false)
+                        && (allowed_attributes.is_none() || in_allowed(&attribute, false))
+                    {
+                        // Input was in wrong format (e.g., camelCase when snake_case expected)
+                        extra_attributes.push(not_converted);
+                        continue;
+                    }
+                    if original_normalized_data
+                        .contains_key(&Key::from(normalized_attribute.as_str()))
+                    {
+                        // The key matching the serialized name is more specific, it wins over the one matching the property name
+                        continue;
+                    }
+                }
+            }
+        }
+
+        let mut attribute_context =
+            base.get_attribute_denormalization_context(&resolved_class, &attribute, &context)?;
+        if (allowed_attributes.is_some() && !in_allowed(&attribute, is_int))
+            || !this.is_allowed_attribute(
+                ClassOrObject::Class(&resolved_class),
+                &attribute,
+                format,
+                &context,
+            )?
+        {
+            if !base.flag(&context, ALLOW_EXTRA_ATTRIBUTES, false)
+                && !excluded_type_properties.contains(&attribute)
+            {
+                extra_attributes.push(attribute);
+            }
+            continue;
+        }
+
+        let attribute_type = state.get_type(&resolved_class, &attribute)?;
+        // normalizers without a type extractor may resolve types themselves and use the current value;
+        // ObjectNormalizer doesn't use it untyped, and reading it could call any method named after the attribute
+        if (attribute_type.is_some()
+            || (state.property_type_extractor.is_none() && !this.is_object_normalizer()))
+            && php::flag(
+                &attribute_context,
+                &base.default_context,
+                DEEP_OBJECT_TO_POPULATE,
+                false,
+            )
+        {
+            let discriminator_mapping = match &state.class_discriminator_resolver {
+                Some(resolver) => {
+                    resolver.get_mapping_for_mapped_object(ClassOrObject::Object(&object))?
+                }
+                None => None,
+            };
+            let populate = match discriminator_mapping {
+                Some(mapping) if mapping.get_type_property() == attribute => {
+                    Ok(Value::new_object(mapping))
+                }
+                _ => this.get_attribute_value(&object, &attribute, format, &attribute_context),
+            };
+            match populate {
+                Ok(value) => attribute_context.insert(OBJECT_TO_POPULATE, value),
+                Err(error) if error.is_property_access("NoSuchPropertyException") => {}
+                Err(error) if error.is_property_access("UninitializedPropertyException") => {
+                    if !base.flag(&context, SKIP_UNINITIALIZED_VALUES, true) {
+                        return Err(error);
+                    }
+                }
+                Err(error) => return Err(error),
+            }
+        }
+
+        let mut value = value;
+        if let Some(attribute_type) = &attribute_type {
+            match validate_and_denormalize(
+                this,
+                attribute_type,
+                &resolved_class,
+                &attribute,
+                value,
+                format,
+                &attribute_context,
+            ) {
+                Ok(denormalized) => value = denormalized,
+                Err(exception) if base_fns::is_not_normalizable(&exception) => {
+                    if let Some(errors) = collector(&context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS) {
+                        errors.push(exception);
+                        continue;
+                    }
+                    return Err(exception);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+
+        let value = base.apply_callbacks(
+            value,
+            ClassOrObject::Class(&resolved_class),
+            &attribute,
+            format,
+            &attribute_context,
+        )?;
+        match this.set_attribute_value(&object, &attribute, value, format, &attribute_context) {
+            Ok(()) => {}
+            Err(exception) if base_fns::is_not_normalizable(&exception) => {
+                if let Some(errors) = collector(&context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS) {
+                    errors.push(exception);
+                    continue;
+                }
+                return Err(exception);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+
+    if !extra_attributes.is_empty() {
+        let path = deserialization_path(&context).unwrap_or_default();
+        let extra_attribute_exception = Error::extra_attributes(
+            extra_attributes
+                .iter()
+                .map(|extra_attribute| PropertyPath::append(&path, extra_attribute))
+                .collect(),
+        );
+        match collector(&context, base_fns::EXTRA_ATTRIBUTES_EXCEPTIONS) {
+            Some(errors) => errors.push(extra_attribute_exception),
+            None => return Err(extra_attribute_exception),
+        }
+    }
+    Ok(Value::Object(object))
+}
+
+/// `$context[$key]` when it is a `Type`.
+fn context_type(context: &Context, key: &str) -> Option<Type> {
+    match context.get_str(key) {
+        Some(Value::Object(object)) => object.downcast_ref::<TypeValue>().map(|t| t.0.clone()),
+        _ => None,
+    }
+}
+
+/// `ctype_digit($text)`.
+fn ctype_digit(text: &[u8]) -> bool {
+    !text.is_empty() && text.iter().all(u8::is_ascii_digit)
+}
+
+/// `$type->isIdentifiedBy($identifier)`.
+fn identified_by(ty: &Type, identifier: TypeIdentifier) -> bool {
+    ty.is_identified_by(&[Identifier::Type(identifier)])
+}
+
+/// `while ($type instanceof WrappingTypeInterface) $type =
+/// $type->getWrappedType();`
+fn base_type(ty: &Type) -> &Type {
+    let mut ty = ty;
+    while let Some(wrapped) = ty.get_wrapped_type() {
+        ty = wrapped;
+    }
+    ty
+}
+
+/// `hasScalarElements($collectionValueBaseType, $collectionValueType)`.
+fn has_scalar_elements(collection_value_base_type: &Type, collection_value_type: &Type) -> bool {
+    let mut base = collection_value_base_type.clone();
+    if base.get_type_identifier() == Some(TypeIdentifier::Array) && matches!(base, Type::Builtin(_))
+    {
+        let mut value_type = collection_value_type.clone();
+        loop {
+            value_type = match &value_type {
+                Type::Nullable(nullable) => nullable.get_wrapped_type().clone(),
+                other => match other.as_collection() {
+                    Some(collection) => collection.get_collection_value_type(),
+                    None => break,
+                },
+            };
+        }
+        base = value_type;
+    }
+    matches!(base, Type::Builtin(_))
+        && matches!(
+            base.get_type_identifier(),
+            Some(
+                TypeIdentifier::Bool
+                    | TypeIdentifier::Float
+                    | TypeIdentifier::Int
+                    | TypeIdentifier::String
+            )
+        )
+}
+
+/// What the type loop of `validateAndDenormalize()` does after one try.
+enum Step {
+    Return(Value),
+    /// `continue 2`: the next type of the union.
+    Next,
+    /// The data did not match: the loop goes on.
+    Mismatch,
+}
+
+/// `validateAndDenormalize($type, $currentClass, $attribute, $data,
+/// $format, $context)`.
+///
+/// # Errors
+///
+/// `NotNormalizableValueException`, `LogicException` and what
+/// denormalizing the value throws.
+#[expect(clippy::too_many_lines, reason = "upstream's method")]
+pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    ty: &Type,
+    current_class: &str,
+    attribute: &str,
+    data: Value,
+    format: Option<&str>,
+    context: &Context,
+) -> Result<Value> {
+    let state = this.abstract_object_normalizer();
+    let base = &state.base;
+    let mut expected_types: Vec<String> = Vec::new();
+    let add_expected = |expected: &mut Vec<String>, name: String| {
+        if !expected.contains(&name) {
+            expected.push(name);
+        }
+    };
+    let mut ty = ty;
+    while let Type::Template(template) = ty {
+        ty = template.get_wrapped_type();
+    }
+    let ty = ty;
+    let is_union = ty.as_union().is_some();
+    let mut types: Vec<Type> = Vec::new();
+    let mut queue: VecDeque<Type> = VecDeque::from([ty.clone()]);
+    while let Some(candidate) = queue.pop_front() {
+        if let Type::Template(template) = &candidate {
+            queue.push_front(template.get_wrapped_type().clone());
+            continue;
+        }
+        if let Some(union) = candidate.as_union() {
+            for member in union.get_types().iter().rev() {
+                queue.push_front(member.clone());
+            }
+            continue;
+        }
+        types.push(candidate);
+    }
+
+    let mut e: Option<Error> = None;
+    let mut extra_attributes_exception: Option<Error> = None;
+    let mut missing_constructor_arguments_exception: Option<Error> = None;
+    let mut filter_bool_failed = false;
+    let enforce_types = !base.flag(context, DISABLE_TYPE_ENFORCEMENT, false);
+    let type_conversion = base.flag(context, ENABLE_TYPE_CONVERSION, false);
+    let filter_bool = context.get_str(FILTER_BOOL).is_some_and(Value::is_truthy);
+    let path = deserialization_path(context);
+    let original_data = data;
+    let mut data = original_data.clone();
+
+    for candidate in &types {
+        // each type of a union gets the data as given, not as changed for the previous type
+        data = original_data.clone();
+        if matches!(data, Value::Null) && ty.is_nullable() {
+            return Ok(Value::Null);
+        }
+        let (collection_key_type, collection_value_type) = match candidate.as_collection() {
+            Some(collection) => (
+                Some(collection.get_collection_key_type()),
+                Some(collection.get_collection_value_type()),
+            ),
+            None => (None, None),
+        };
+        let t = base_type(candidate);
+
+        if let Type::Intersection(intersection) = t {
+            if let Value::Object(object) = &data {
+                let matches_intersection = intersection.get_types().iter().all(|intersected| {
+                    intersected.is_object_type()
+                        && intersected
+                            .get_class_name()
+                            .is_some_and(|class| php::instance_of(object, class))
+                });
+                if matches_intersection {
+                    return Ok(data);
+                }
+            }
+            add_expected(&mut expected_types, t.to_string());
+            continue;
+        }
+
+        // Fix a collection that contains the only one element
+        // This is special to xml format only
+        // An array with non-int keys is such an element only when the collection accepts int keys, and either rejects string keys or accepts array or object elements
+        if format == Some(XML)
+            && let (Some(key_type), Some(value_type)) =
+                (&collection_key_type, &collection_value_type)
+            && !identified_by(value_type, TypeIdentifier::Mixed)
+        {
+            let single = match &data {
+                Value::Array(array) => {
+                    !matches!(array.first(), Some((Key::Int(_), _)))
+                        && identified_by(key_type, TypeIdentifier::Int)
+                        && (!identified_by(key_type, TypeIdentifier::String)
+                            || value_type.is_identified_by(&[
+                                Identifier::Type(TypeIdentifier::Array),
+                                Identifier::Type(TypeIdentifier::Iterable),
+                                Identifier::Type(TypeIdentifier::Object),
+                            ]))
+                }
+                _ => true,
+            };
+            if single {
+                data = Value::Array(PhpArray::list([data]));
+            }
+        }
+
+        let mut type_identifier = t.get_type_identifier().unwrap_or(TypeIdentifier::Mixed);
+        let mut class: Option<String> = None;
+        let attempt = (|| -> Result<Step> {
+            // In XML and CSV all basic datatypes are represented as strings, it is e.g. not possible to determine,
+            // if a value is meant to be a string, float, int or a boolean value from the serialized representation.
+            // That's why we have to transform the values, if one of these non-string basic datatypes is expected.
+            if let Value::String(text) = &data
+                && type_conversion
+            {
+                let text = text.clone();
+                let bytes = text.as_bytes();
+                if bytes.is_empty() {
+                    if type_identifier == TypeIdentifier::Array {
+                        return Ok(Step::Return(Value::Array(PhpArray::new())));
+                    }
+                    if type_identifier == TypeIdentifier::String {
+                        return Ok(Step::Return(Value::from("")));
+                    }
+                }
+                let shown = text.to_string_lossy().into_owned();
+                match type_identifier {
+                    TypeIdentifier::Bool => {
+                        // according to https://www.w3.org/TR/xmlschema-2/#boolean, valid representations are "false", "true", "0" and "1"
+                        if bytes == b"false" || bytes == b"0" {
+                            data = Value::Bool(false);
+                        } else if bytes == b"true" || bytes == b"1" {
+                            data = Value::Bool(true);
+                        } else if filter_bool {
+                            // defer to the FILTER_BOOL handling below, which accepts more representations (e.g. "on"/"off")
+                        } else if enforce_types {
+                            return Err(Error::for_unexpected_data_type(
+                                format!(
+                                    "The type of the \"{attribute}\" attribute for class \"{current_class}\" must be bool (\"{shown}\" given)."
+                                ),
+                                &data,
+                                &["bool"],
+                                path.as_deref(),
+                                false,
+                            ));
+                        }
+                    }
+                    TypeIdentifier::Int => {
+                        let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
+                        if ctype_digit(digits) {
+                            data = Value::Int(php_value::ops::to_int(&data));
+                        } else if enforce_types {
+                            return Err(Error::for_unexpected_data_type(
+                                format!(
+                                    "The type of the \"{attribute}\" attribute for class \"{current_class}\" must be int (\"{shown}\" given)."
+                                ),
+                                &data,
+                                &["int"],
+                                path.as_deref(),
+                                false,
+                            ));
+                        }
+                    }
+                    TypeIdentifier::Float => {
+                        if php::is_numeric(&data) {
+                            let unsigned: &[u8] = {
+                                let mut b = bytes;
+                                while let Some(rest) = b.strip_prefix(b"-") {
+                                    b = rest;
+                                }
+                                b
+                            };
+                            if identified_by(ty, TypeIdentifier::Int)
+                                && ctype_digit(unsigned)
+                                && matches!(
+                                    php_value::ops::add(&data, &Value::Int(0)),
+                                    Ok(Value::Int(_))
+                                )
+                            {
+                                // an integer string goes to the int member of the union, like a JSON integer
+                                return Ok(Step::Next);
+                            }
+                            return Ok(Step::Return(Value::Float(php_value::ops::to_float(&data))));
+                        }
+                        data = match bytes {
+                            b"NaN" => Value::Float(f64::NAN),
+                            b"INF" => Value::Float(f64::INFINITY),
+                            b"-INF" => Value::Float(f64::NEG_INFINITY),
+                            _ if enforce_types => {
+                                return Err(Error::for_unexpected_data_type(
+                                    format!(
+                                        "The type of the \"{attribute}\" attribute for class \"{current_class}\" must be float (\"{shown}\" given)."
+                                    ),
+                                    &data,
+                                    &["float"],
+                                    path.as_deref(),
+                                    false,
+                                ));
+                            }
+                            _ => data.clone(),
+                        };
+                    }
+                    _ => {}
+                }
+            }
+
+            if php::is_numeric(&data) && format == Some(XML) {
+                // encoder parsed them wrong, so they might need to be transformed back
+                match type_identifier {
+                    TypeIdentifier::String => {
+                        return Ok(Step::Return(Value::from(
+                            php_value::ops::to_string(&data).map_err(Error::php)?,
+                        )));
+                    }
+                    TypeIdentifier::Float => {
+                        if matches!(data, Value::Int(_)) && identified_by(ty, TypeIdentifier::Int) {
+                            return Ok(Step::Next);
+                        }
+                        return Ok(Step::Return(Value::Float(php_value::ops::to_float(&data))));
+                    }
+                    _ => {}
+                }
+            }
+
+            let mut child_context_extra: Vec<(&str, Value)> = Vec::new();
+            let object_or_builtin = |t: &Type| -> (TypeIdentifier, Option<String>) {
+                if t.is_object_type() {
+                    (
+                        TypeIdentifier::Object,
+                        t.get_class_name().map(str::to_owned),
+                    )
+                } else {
+                    (
+                        t.get_type_identifier().unwrap_or(TypeIdentifier::Mixed),
+                        None,
+                    )
+                }
+            };
+            if let Some(collection_value_type) = &collection_value_type {
+                let collection_value_base_type = base_type(collection_value_type);
+                if collection_value_base_type.is_object_type() {
+                    type_identifier = TypeIdentifier::Object;
+                    class = Some(format!(
+                        "{}[]",
+                        collection_value_base_type
+                            .get_class_name()
+                            .unwrap_or_default()
+                    ));
+                    child_context_extra.push((
+                        "key_type",
+                        collection_key_type
+                            .clone()
+                            .map_or(Value::Null, |t| Value::new_object(TypeValue(t))),
+                    ));
+                    child_context_extra.push((
+                        "value_type",
+                        Value::new_object(TypeValue(collection_value_type.clone())),
+                    ));
+                } else if let Value::Array(elements) = &data
+                    && has_scalar_elements(collection_value_base_type, collection_value_type)
+                {
+                    // elements of a scalar collection are converted and enforced with the very same rules as any other value
+                    let mut result = PhpArray::new();
+                    let mut child_context: Option<Context> = None;
+                    let value_type_identifier = collection_value_base_type.get_type_identifier();
+                    let value_is_nullable = collection_value_type.is_nullable();
+                    // a union that still has another viable member must fail over to it instead of reporting elements
+                    let errors = collector(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS);
+                    let collect_element_errors = errors.is_some()
+                        && types
+                            .iter()
+                            .filter(|t| !identified_by(t, TypeIdentifier::Null))
+                            .count()
+                            == 1;
+                    for (key, value) in elements.iter() {
+                        // values that already have the expected type are the common case, keep them as is
+                        let keep = if matches!(value, Value::Null) {
+                            value_is_nullable
+                        } else {
+                            match value_type_identifier {
+                                Some(TypeIdentifier::Bool) => matches!(value, Value::Bool(_)),
+                                Some(TypeIdentifier::Float) => matches!(value, Value::Float(_)),
+                                Some(TypeIdentifier::Int) => matches!(value, Value::Int(_)),
+                                // a nested collection is an array already, its own elements still have to be checked
+                                Some(TypeIdentifier::Array) => false,
+                                _ => matches!(value, Value::String(_)),
+                            }
+                        };
+                        if keep {
+                            result.insert(key.clone(), value.clone());
+                            continue;
+                        }
+                        let child = match child_context.take() {
+                            Some(child) => child,
+                            None => this.create_child_context(context, attribute, format)?,
+                        };
+                        let mut child = child;
+                        let key_text = key_name(key);
+                        let element_path = match path.as_deref() {
+                            Some(path) if !path.is_empty() => format!("{path}[{key_text}]"),
+                            _ => format!("[{key_text}]"),
+                        };
+                        child.insert("deserialization_path", Value::from(element_path));
+                        // the wrapped type is passed on so that a nullable element type keeps accepting null
+                        match validate_and_denormalize(
+                            this,
+                            collection_value_type,
+                            current_class,
+                            attribute,
+                            value.clone(),
+                            format,
+                            &child,
+                        ) {
+                            Ok(denormalized) => result.insert(key.clone(), denormalized),
+                            Err(exception) => {
+                                if !collect_element_errors
+                                    || !base_fns::is_not_normalizable(&exception)
+                                {
+                                    return Err(exception);
+                                }
+                                // report every offending element, the way nested objects already do
+                                if let Some(errors) = &errors {
+                                    errors.push(exception);
+                                }
+                            }
+                        }
+                        child_context = Some(child);
+                    }
+                    return Ok(Step::Return(Value::Array(result)));
+                } else if matches!(collection_value_base_type, Type::Builtin(_))
+                    && collection_value_base_type.get_type_identifier()
+                        == Some(TypeIdentifier::Array)
+                {
+                    // get inner type for any nested array
+                    let unwrap_nullable = |t: Type| match t {
+                        Type::Nullable(nullable) => nullable.get_wrapped_type().clone(),
+                        other => other,
+                    };
+                    let mut inner_type = unwrap_nullable(collection_value_type.clone());
+                    // note that it will break for any other builtinType
+                    let mut dimensions = "[]".to_owned();
+                    while let Some(collection) = inner_type.as_collection() {
+                        dimensions.push_str("[]");
+                        inner_type = unwrap_nullable(collection.get_collection_value_type());
+                    }
+                    let inner_type = base_type(&inner_type).clone();
+                    if inner_type.is_object_type() {
+                        // the builtinType is the inner one and the class is the class followed by []...[]
+                        type_identifier = TypeIdentifier::Object;
+                        class = Some(format!(
+                            "{}{dimensions}",
+                            inner_type.get_class_name().unwrap_or_default()
+                        ));
+                        child_context_extra.push((
+                            "key_type",
+                            collection_key_type
+                                .clone()
+                                .map_or(Value::Null, |t| Value::new_object(TypeValue(t))),
+                        ));
+                        child_context_extra.push((
+                            "value_type",
+                            Value::new_object(TypeValue(collection_value_type.clone())),
+                        ));
+                    } else {
+                        // default fallback (keep it as array)
+                        (type_identifier, class) = object_or_builtin(t);
+                    }
+                } else {
+                    (type_identifier, class) = object_or_builtin(t);
+                }
+            } else {
+                (type_identifier, class) = object_or_builtin(t);
+            }
+
+            add_expected(
+                &mut expected_types,
+                match (&class, type_identifier) {
+                    (Some(class), TypeIdentifier::Object) if !class.is_empty() => class.clone(),
+                    _ => type_identifier.value().to_owned(),
+                },
+            );
+            if type_identifier == TypeIdentifier::Object
+                && let Some(class) = &class
+            {
+                if php::value_instance_of(&data, class) {
+                    return Ok(Step::Return(data.clone()));
+                }
+                let serializer = base.serializer.get();
+                let Some(denormalizer) = serializer.as_ref().and_then(|s| s.as_denormalizer())
+                else {
+                    return Err(Error::logic(format!(
+                        "Cannot denormalize attribute \"{attribute}\" for class \"{class}\" because injected serializer is not a denormalizer."
+                    )));
+                };
+                let mut child_context = context.clone();
+                for (key, value) in &child_context_extra {
+                    child_context.insert(*key, value.clone());
+                }
+                let mut child_context =
+                    this.create_child_context(&child_context, attribute, format)?;
+                if is_union && !matches!(data, Value::Array(_) | Value::Object(_)) {
+                    // object normalizers leave a scalar to the other types of the union instead of building an empty object from it
+                    child_context.insert("_union_member", Value::Bool(true));
+                }
+                if denormalizer.supports_denormalization(&data, class, format, &child_context)? {
+                    return denormalizer
+                        .denormalize(data.clone(), class, format, &child_context)
+                        .map(Step::Return);
+                }
+            }
+
+            // JSON only has a Number type corresponding to both int and float PHP types.
+            // PHP's json_encode, JavaScript's JSON.stringify, Go's json.Marshal as well as most other JSON encoders convert
+            // floating-point numbers like 12.0 to 12 (the decimal part is dropped when possible).
+            // PHP's json_decode automatically converts Numbers without a decimal part to integers.
+            // To circumvent this behavior, integers are converted to floats when denormalizing JSON based formats and when
+            // a float is expected, unless int is accepted as well.
+            if type_identifier == TypeIdentifier::Float
+                && let Value::Int(int) = data
+                && !identified_by(ty, TypeIdentifier::Int)
+                && format.is_some_and(|f| f.contains(JSON))
+            {
+                #[expect(clippy::cast_precision_loss, reason = "PHP's (float) cast")]
+                return Ok(Step::Return(Value::Float(int as f64)));
+            }
+
+            if type_identifier == TypeIdentifier::Bool
+                && matches!(data, Value::String(_) | Value::Int(_))
+                && filter_bool
+            {
+                if let Some(filtered) = php::filter_bool(&data) {
+                    return Ok(Step::Return(Value::Bool(filtered)));
+                }
+                filter_bool_failed = true;
+            }
+
+            let data_matches_expected_type = match type_identifier {
+                TypeIdentifier::Array => matches!(data, Value::Array(_)),
+                TypeIdentifier::Bool => matches!(data, Value::Bool(_)),
+                TypeIdentifier::Callable => php::is_callable(&data),
+                TypeIdentifier::False => data == Value::Bool(false),
+                TypeIdentifier::Float => matches!(data, Value::Float(_)),
+                TypeIdentifier::Int => matches!(data, Value::Int(_)),
+                TypeIdentifier::Iterable => php::is_iterable(&data),
+                TypeIdentifier::Mixed => true,
+                TypeIdentifier::Null => matches!(data, Value::Null),
+                TypeIdentifier::Object => {
+                    matches!(data, Value::Object(_)) && !identified_by(t, TypeIdentifier::Array)
+                }
+                TypeIdentifier::Resource => matches!(data, Value::Resource(_)),
+                TypeIdentifier::String => matches!(data, Value::String(_)),
+                TypeIdentifier::True => data == Value::Bool(true),
+                _ => false,
+            };
+            if data_matches_expected_type {
+                return Ok(Step::Return(data.clone()));
+            }
+            Ok(Step::Mismatch)
+        })();
+        match attempt {
+            Ok(Step::Return(value)) => return Ok(value),
+            Ok(Step::Next | Step::Mismatch) => {}
+            Err(unsupported) if matches!(unsupported.class, Class::Unsupported) => {
+                // a type that does not accept the data has no error of its own to report
+                if !is_union {
+                    return Err(unsupported);
+                }
+            }
+            Err(error)
+                if base_fns::is_not_normalizable(&error)
+                    || error.is_a(
+                        "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+                    ) =>
+            {
+                if !is_union {
+                    return Err(error);
+                }
+                add_expected(
+                    &mut expected_types,
+                    match (&class, type_identifier) {
+                        (Some(class), TypeIdentifier::Object) if !class.is_empty() => class.clone(),
+                        _ => type_identifier.value().to_owned(),
+                    },
+                );
+                e = Some(error);
+            }
+            Err(error) if matches!(error.class, Class::ExtraAttributes { .. }) => {
+                if !is_union {
+                    return Err(error);
+                }
+                if extra_attributes_exception.is_none() {
+                    extra_attributes_exception = Some(error.clone());
+                }
+                e = Some(error);
+            }
+            Err(error) if matches!(error.class, Class::MissingConstructorArguments { .. }) => {
+                if !is_union {
+                    return Err(error);
+                }
+                if missing_constructor_arguments_exception.is_none() {
+                    missing_constructor_arguments_exception = Some(error.clone());
+                }
+                e = Some(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+
+    if data == Value::from("") && (format == Some(XML) || format == Some(CSV)) && ty.is_nullable() {
+        return Ok(Value::Null);
+    }
+    if let Some(exception) = extra_attributes_exception {
+        return Err(exception);
+    }
+    if let Some(exception) = missing_constructor_arguments_exception {
+        return Err(exception);
+    }
+    if let Some(exception) = e
+        && (!is_union || matches!(ty, Type::Nullable(_)))
+    {
+        return Err(exception);
+    }
+    if !enforce_types {
+        return Ok(data);
+    }
+    if filter_bool_failed && ty.is_nullable() {
+        return Ok(Value::Null);
+    }
+    let expected: Vec<&str> = expected_types.iter().map(String::as_str).collect();
+    Err(Error::for_unexpected_data_type(
+        format!(
+            "The type of the \"{attribute}\" attribute for class \"{current_class}\" must be one of \"{}\" (\"{}\" given).",
+            expected.join("\", \""),
+            data.debug_type()
+        ),
+        &data,
+        &expected,
+        Some(path.as_deref().unwrap_or(attribute)),
+        false,
+    ))
+}
+
+/// `AbstractObjectNormalizer::denormalizeParameter()`.
+///
+/// # Errors
+///
+/// What denormalizing the argument throws.
+pub fn denormalize_parameter<B: ObjectNormalizerBehavior + ?Sized>(
+    this: &B,
+    class: &ClassInfo,
+    parameter: &ParameterInfo,
+    parameter_name: &str,
+    parameter_data: Value,
+    context: &Context,
+    format: Option<&str>,
+) -> Result<Value> {
+    let state = this.abstract_object_normalizer();
+    let ty = if parameter.kind == ParameterKind::Variadic || state.property_type_extractor.is_none()
+    {
+        None
+    } else {
+        state.get_type(&class.name, parameter_name)?
+    };
+    let Some(mut ty) = ty else {
+        return base_fns::denormalize_parameter(
+            this,
+            class,
+            parameter,
+            parameter_name,
+            parameter_data,
+            context,
+            format,
+        );
+    };
+    if let Some(parameter_type) = &parameter.ty {
+        let declaring_class = class
+            .constructor()
+            .map_or(class.name.as_str(), |c| c.class.as_str());
+        let type_context =
+            TypeContextFactory::new().create_from_class_name(&class.name, Some(declaring_class))?;
+        let resolved_parameter_type =
+            ReflectionTypeResolver.resolve(&Subject::Type(parameter_type), Some(&type_context))?;
+        let current = ty.clone();
+        if resolved_parameter_type.is_satisfied_by(&|t: &Type| match t {
+            Type::Builtin(builtin)
+                if matches!(
+                    builtin.get_type_identifier(),
+                    TypeIdentifier::Array | TypeIdentifier::Iterable
+                ) =>
+            {
+                !identified_by(&current, TypeIdentifier::Array)
+                    && !identified_by(&current, TypeIdentifier::Iterable)
+                    && !current.is_satisfied_by(&|c: &Type| c.as_collection().is_some())
+            }
+            Type::Builtin(builtin)
+                if !matches!(
+                    builtin.get_type_identifier(),
+                    TypeIdentifier::Null | TypeIdentifier::Mixed
+                ) =>
+            {
+                !identified_by(&current, builtin.get_type_identifier())
+            }
+            other if other.is_object_type() => other
+                .get_class_name()
+                .is_some_and(|name| !current.is_identified_by(&[Identifier::Name(name)])),
+            _ => false,
+        }) {
+            ty = resolved_parameter_type;
+        }
+    }
+    let parameter_data = validate_and_denormalize(
+        this,
+        &ty,
+        &class.name,
+        parameter_name,
+        parameter_data,
+        format,
+        context,
+    )?;
+    let parameter_data = state.base.apply_callbacks(
+        parameter_data,
+        ClassOrObject::Class(&class.name),
+        parameter_name,
+        format,
+        context,
+    )?;
+    Ok(base_fns::apply_filter_bool(
+        parameter,
+        parameter_data,
+        context,
+    ))
+}

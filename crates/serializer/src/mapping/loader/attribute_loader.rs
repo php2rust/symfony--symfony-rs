@@ -1,0 +1,348 @@
+//! Port of Symfony\Component\Serializer\Mapping\Loader\AttributeLoader.php:
+//! reads the component's attributes on a class, its properties and its
+//! methods.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/serializer Mapping/Loader/AttributeLoader.php
+
+use std::sync::{PoisonError, RwLock};
+
+use php_value::reflection::ClassInfo;
+
+use crate::attribute::{self, SerializerAttribute};
+use crate::exception::{Class, Error};
+use crate::mapping::loader::LoaderInterface;
+use crate::mapping::loader::accessor_collision_resolver::{
+    declaring_class, get_attribute_name_from_accessor, has_attribute_name_collision,
+    has_property_for_accessor, has_public_property_for_accessor, required_parameters,
+};
+use crate::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
+use crate::php::attribute::{self as declared, Attribute};
+use crate::{Result, php};
+
+/// `AttributeLoader`.
+#[derive(Debug)]
+pub struct AttributeLoader {
+    allow_any_class: bool,
+    /// class => the classes whose attributes it takes.
+    mapped_classes: RwLock<Vec<(String, Vec<String>)>>,
+}
+
+impl Default for AttributeLoader {
+    fn default() -> Self {
+        Self::new(true, Vec::new())
+    }
+}
+
+/// Where an attribute was found, for messages.
+enum Reflector<'a> {
+    Class(&'a str),
+    Method(&'a str, &'a str),
+    Property(&'a str, &'a str),
+}
+
+impl AttributeLoader {
+    /// `new AttributeLoader($allowAnyClass, $mappedClasses)`.
+    pub fn new(allow_any_class: bool, mapped_classes: Vec<(String, Vec<String>)>) -> Self {
+        Self {
+            allow_any_class,
+            mapped_classes: RwLock::new(mapped_classes),
+        }
+    }
+
+    /// `getMappedClasses()`.
+    pub fn get_mapped_classes(&self) -> Vec<String> {
+        self.mapped_classes
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .map(|(class, _)| class.clone())
+            .collect()
+    }
+
+    fn source_classes(&self, class_name: &str) -> Vec<String> {
+        let mut mapped = self
+            .mapped_classes
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        if let Some((_, sources)) = mapped.iter().find(|(c, _)| c == class_name) {
+            return sources.clone();
+        }
+        let sources = if self.allow_any_class {
+            vec![class_name.to_owned()]
+        } else {
+            Vec::new()
+        };
+        mapped.push((class_name.to_owned(), sources.clone()));
+        sources
+    }
+
+    /// `loadAttributes($reflector)`: the component's attributes among
+    /// `attributes`, instantiated.
+    fn load_attributes(
+        attributes: &[Attribute],
+        on: &Reflector<'_>,
+    ) -> Result<Vec<SerializerAttribute>> {
+        let mut loaded = Vec::new();
+        for attribute in attributes {
+            let Some(instance) = SerializerAttribute::new_instance(attribute) else {
+                continue;
+            };
+            match instance {
+                Ok(instance) => loaded.push(instance),
+                Err(error) => {
+                    let Class::Php(thrown) = &error.class else {
+                        return Err(error);
+                    };
+                    if thrown.class != "Error" {
+                        return Err(error);
+                    }
+                    let on = match on {
+                        Reflector::Class(class) => format!(" on class {class}"),
+                        Reflector::Method(class, method) => format!(" on \"{class}::{method}()\""),
+                        Reflector::Property(class, property) => {
+                            format!(" on \"{class}::${property}\"")
+                        }
+                    };
+                    return Err(Error::mapping(format!(
+                        "Could not instantiate attribute \"{}\"{on}.",
+                        attribute.name
+                    ))
+                    .with_previous(error));
+                }
+            }
+        }
+        Ok(loaded)
+    }
+
+    fn set_attribute_contexts_for_groups(
+        attribute: &attribute::Context,
+        metadata: &mut AttributeMetadata,
+    ) {
+        let context = &attribute.context;
+        let groups = &attribute.groups;
+        if !attribute.normalization_context.is_empty() || !context.is_empty() {
+            let chosen = if attribute.normalization_context.is_empty() {
+                context
+            } else {
+                &attribute.normalization_context
+            };
+            metadata.set_normalization_context_for_groups(chosen, groups);
+        }
+        if !attribute.denormalization_context.is_empty() || !context.is_empty() {
+            let chosen = if attribute.denormalization_context.is_empty() {
+                context
+            } else {
+                &attribute.denormalization_context
+            };
+            metadata.set_denormalization_context_for_groups(chosen, groups);
+        }
+    }
+
+    /// The attribute metadata named `name`, added when missing.
+    fn attribute_metadata<'m>(
+        class_metadata: &'m mut ClassMetadata,
+        name: &str,
+    ) -> &'m mut AttributeMetadata {
+        if class_metadata.attribute(name).is_none() {
+            class_metadata.add_attribute_metadata(AttributeMetadata::new(name));
+        }
+        class_metadata
+            .attribute_mut(name)
+            .unwrap_or_else(|| unreachable!("the attribute was just added"))
+    }
+
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
+    fn do_load_class_metadata(
+        reflection_class: &ClassInfo,
+        class_metadata: &mut ClassMetadata,
+    ) -> Result<bool> {
+        let class_name = reflection_class.name.as_str();
+        let declared = declared::get(class_name);
+        let mut loaded = false;
+        let mut class_groups: Vec<String> = Vec::new();
+        let mut class_context_attribute = None;
+        for attribute in Self::load_attributes(&declared.class, &Reflector::Class(class_name))? {
+            match attribute {
+                SerializerAttribute::DiscriminatorMap(map) => {
+                    class_metadata.set_class_discriminator_mapping(Some(
+                        ClassDiscriminatorMapping::new(
+                            &map.type_property,
+                            map.mapping,
+                            map.default_type,
+                        ),
+                    ));
+                }
+                SerializerAttribute::Groups(groups) => class_groups = groups.groups,
+                SerializerAttribute::Context(context) => class_context_attribute = Some(context),
+                _ => {}
+            }
+        }
+
+        for property in &reflection_class.properties {
+            let metadata = Self::attribute_metadata(class_metadata, &property.name);
+            if property.class != class_name {
+                continue;
+            }
+            if let Some(context) = &class_context_attribute {
+                Self::set_attribute_contexts_for_groups(context, metadata);
+            }
+            for group in &class_groups {
+                metadata.add_group(group);
+            }
+            for attribute in Self::load_attributes(
+                declared.property(&property.name),
+                &Reflector::Property(class_name, &property.name),
+            )? {
+                loaded = true;
+                match attribute {
+                    SerializerAttribute::Groups(groups) => {
+                        for group in &groups.groups {
+                            metadata.add_group(group);
+                        }
+                    }
+                    SerializerAttribute::MaxDepth(depth) => {
+                        metadata.set_max_depth(Some(depth.max_depth));
+                    }
+                    SerializerAttribute::SerializedName(name) => {
+                        metadata.set_serialized_name(Some(name.serialized_name));
+                    }
+                    SerializerAttribute::SerializedPath(path) => {
+                        metadata.set_serialized_path(Some(path.serialized_path));
+                    }
+                    SerializerAttribute::Ignore => metadata.set_ignore(true),
+                    SerializerAttribute::Context(context) => {
+                        Self::set_attribute_contexts_for_groups(&context, metadata);
+                    }
+                    _ => {}
+                }
+            }
+        }
+
+        for method in &reflection_class.methods {
+            if method.class != class_name {
+                continue;
+            }
+            let name = method.name.as_str();
+            if name.len() >= 3
+                && name[..3].eq_ignore_ascii_case("get")
+                && required_parameters(method) > 0
+            {
+                continue; /*  matches the BC behavior in `Symfony\Component\Serializer\Normalizer\ObjectNormalizer::extractAttributes` */
+            }
+            let mut attribute_name =
+                get_attribute_name_from_accessor(reflection_class, method, true);
+            let accessor_or_mutator = attribute_name.is_some();
+            let has_property =
+                has_property_for_accessor(&declaring_class(reflection_class, method), name);
+            let has_metadata = has_property || accessor_or_mutator;
+            if has_metadata {
+                let collides = |attribute_name: &str| {
+                    !name.starts_with('s')
+                        && has_property
+                        && has_attribute_name_collision(reflection_class, attribute_name, name)
+                };
+                if attribute_name.as_deref().is_none_or(collides) {
+                    attribute_name = Some(name.to_owned());
+                }
+            }
+            let attribute_name = attribute_name.unwrap_or_default();
+            if has_metadata {
+                Self::attribute_metadata(class_metadata, &attribute_name);
+            }
+            let attributes =
+                Self::load_attributes(declared.method(name), &Reflector::Method(class_name, name))?;
+            let missing = |kind: &str| {
+                Error::mapping(format!(
+                    "{kind} on \"{class_name}::{name}()\" cannot be added. {kind} can only be added on methods beginning with \"get\", \"is\", \"has\", \"can\" or \"set\"."
+                ))
+            };
+            for attribute in attributes {
+                match attribute {
+                    SerializerAttribute::Groups(groups) => {
+                        if !has_metadata {
+                            return Err(missing("Groups"));
+                        }
+                        let metadata = Self::attribute_metadata(class_metadata, &attribute_name);
+                        for group in &groups.groups {
+                            metadata.add_group(group);
+                        }
+                    }
+                    SerializerAttribute::MaxDepth(depth) => {
+                        if !has_metadata {
+                            return Err(missing("MaxDepth"));
+                        }
+                        Self::attribute_metadata(class_metadata, &attribute_name)
+                            .set_max_depth(Some(depth.max_depth));
+                    }
+                    SerializerAttribute::SerializedName(serialized) => {
+                        if !has_metadata {
+                            return Err(missing("SerializedName"));
+                        }
+                        Self::attribute_metadata(class_metadata, &attribute_name)
+                            .set_serialized_name(Some(serialized.serialized_name));
+                    }
+                    SerializerAttribute::SerializedPath(path) => {
+                        if !has_metadata {
+                            return Err(missing("SerializedPath"));
+                        }
+                        Self::attribute_metadata(class_metadata, &attribute_name)
+                            .set_serialized_path(Some(path.serialized_path));
+                    }
+                    SerializerAttribute::Ignore => {
+                        if has_metadata
+                            && !has_public_property_for_accessor(reflection_class, &attribute_name)
+                        {
+                            Self::attribute_metadata(class_metadata, &attribute_name)
+                                .set_ignore(true);
+                        }
+                    }
+                    SerializerAttribute::Context(context) => {
+                        if !has_metadata {
+                            return Err(missing("Context"));
+                        }
+                        let metadata = Self::attribute_metadata(class_metadata, &attribute_name);
+                        Self::set_attribute_contexts_for_groups(&context, metadata);
+                    }
+                    _ => {}
+                }
+                loaded = true;
+            }
+        }
+        Ok(loaded)
+    }
+}
+
+impl LoaderInterface for AttributeLoader {
+    fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
+        let class_name = class_metadata.get_name().to_owned();
+        let mut source_classes = self.source_classes(&class_name);
+        if source_classes.is_empty() {
+            return Ok(false);
+        }
+        // When a class is the target of #[ExtendsSerializationFor], its mapping only lists the
+        // extension classes. The target's own attributes must still be loaded and merged,
+        // so make sure the class is always part of its own source classes.
+        if !source_classes.contains(&class_name) {
+            source_classes.insert(0, class_name.clone());
+        }
+        let mut success = false;
+        for source_class in &source_classes {
+            let reflection_class = if *source_class == class_name {
+                class_metadata.get_reflection_class()
+            } else {
+                php::class_info(source_class)
+            };
+            let Some(reflection_class) = reflection_class else {
+                return Err(Error::php(php_value::Thrown::new(
+                    "ReflectionException",
+                    format!("Class \"{source_class}\" does not exist"),
+                    -1,
+                )));
+            };
+            success = Self::do_load_class_metadata(&reflection_class, class_metadata)? || success;
+        }
+        Ok(success)
+    }
+}

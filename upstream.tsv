@@ -14,10 +14,10 @@ psr/container	https://github.com/php-fig/container.git	c71ecc56dfe541dbd90c53604
 psr/log	https://github.com/php-fig/log.git	f16e1d5863e37f8d8c2a01719f5b34baa2b714d3
 
 # Symfony components symfony/demo does not install, at the newest v8.1 tag
-# (December 8): the FrameworkExtension recorder autoloads them
+# (December 8): the FrameworkExtension recorder autoloads them (and
+# symfony/serializer, ported since December 11, from parity/packages.tsv)
 # (oracle/recorders/lib/extra_packages.php) to record the sections that
 # need them. Read-only like the packages; never mounted into the demo.
-symfony/serializer	https://github.com/symfony/serializer.git	v8.1.13
 symfony/messenger	https://github.com/symfony/messenger.git	v8.1.12
 symfony/lock	https://github.com/symfony/lock.git	v8.1.12
 symfony/semaphore	https://github.com/symfony/semaphore.git	v8.1.12

@@ -3163,6 +3163,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-serializer"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "serde_json",
+ "symfony-property-access",
+ "symfony-property-info",
+ "symfony-type-info",
+ "twox-hash",
+]
+
+[[package]]
 name = "symfony-stopwatch"
 version = "0.1.0"
 dependencies = [

@@ -47,6 +47,7 @@ members = [
     "crates/type-info",
     "crates/property-info",
     "crates/property-access",
+    "crates/serializer",
     "examples/request-lab",
     "fixtures/converter-app",
     "fixtures/compiled-container",
