@@ -82,7 +82,7 @@ impl MimeTypeGuesser for Unsupported {
 
 #[test]
 fn testUnsupportedGuesser() -> TestResult {
-    let mut guesser = guesser();
+    let guesser = guesser();
     if requires_guesser(&guesser) {
         return Ok(());
     }

@@ -63,7 +63,8 @@ fn php_error(message: String) -> Error {
 /// services (`FormPass` and the services of `form.php`), the
 /// property-access, property-info and validator services (their compiler passes and the services of
 /// `property_info.php` and `validator.php`; `property_info.cache`, a
-/// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache).
+/// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
+/// `mime_types` service and `AddMimeTypeGuesserPass`.
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -95,6 +96,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_property_info::dependency_injection::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
     register_property_info_cache(&mut registry);
+    symfony_mime::dependency_injection::register_classes(&mut registry);
     registry
 }
 
