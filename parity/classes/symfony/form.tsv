@@ -44,7 +44,7 @@ Console/Helper/DescriptorHelper.php	DescriptorHelper	15	pending
 DataAccessorInterface.php	DataAccessorInterface	8	ported	crates/form/src/data_accessor_interface.rs
 DataMapperInterface.php	DataMapperInterface	6	ported	crates/form/src/data_mapper_interface.rs
 DataTransformerInterface.php	DataTransformerInterface	7	ported	crates/form/src/data_transformer_interface.rs
-DependencyInjection/FormPass.php	FormPass	98	pending	
+DependencyInjection/FormPass.php	FormPass	98	ported	crates/form/src/dependency_injection/form_pass.rs
 EnumFormTypeGuesser.php	EnumFormTypeGuesser	56	pending	
 Event/PostSetDataEvent.php	PostSetDataEvent	10	ported	crates/form/src/form_event.rs
 Event/PostSubmitEvent.php	PostSubmitEvent	10	ported	crates/form/src/form_event.rs
@@ -155,7 +155,7 @@ Extension/DataCollector/FormDataExtractorInterface.php	FormDataExtractorInterfac
 Extension/DataCollector/Proxy/ResolvedTypeDataCollectorProxy.php	ResolvedTypeDataCollectorProxy	65	pending	
 Extension/DataCollector/Proxy/ResolvedTypeFactoryDataCollectorProxy.php	ResolvedTypeFactoryDataCollectorProxy	20	pending	
 Extension/DataCollector/Type/DataCollectorTypeExtension.php	DataCollectorTypeExtension	22	pending	
-Extension/DependencyInjection/DependencyInjectionExtension.php	DependencyInjectionExtension	65	pending	
+Extension/DependencyInjection/DependencyInjectionExtension.php	DependencyInjectionExtension	65	ported	crates/form/src/extension/dependency_injection/dependency_injection_extension.rs
 Extension/HtmlSanitizer/HtmlSanitizerExtension.php	HtmlSanitizerExtension	17	pending	
 Extension/HtmlSanitizer/Type/TextTypeHtmlSanitizerExtension.php	TextTypeHtmlSanitizerExtension	45	pending	
 Extension/HttpFoundation/HttpFoundationExtension.php	HttpFoundationExtension	12	pending	

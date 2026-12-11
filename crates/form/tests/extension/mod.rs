@@ -3,4 +3,5 @@
 //! Upstream: none
 
 mod core;
+mod dependency_injection;
 mod http_foundation;
