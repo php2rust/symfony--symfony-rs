@@ -183,6 +183,19 @@ pub trait MicroKernelSubclass: Send + Sync + Sized + 'static {
         micro::get_kernel_parameters(kernel)
     }
 
+    /// `$kernel->$method($event, $eventName, $dispatcher)` for a kernel
+    /// that listens to its container's events (one that implements
+    /// `EventSubscriberInterface`); `None` for a method it does not have.
+    fn call_listener(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _method: &str,
+        _event: &mut dyn symfony_event_dispatcher::EventObject,
+        _event_name: &str,
+    ) -> Option<std::result::Result<(), symfony_http_kernel::exception::Throwable>> {
+        None
+    }
+
     /// `getHttpKernel()`.
     fn get_http_kernel(&self, kernel: &MicroAppKernel<Self>) -> Result<HttpKernelObject> {
         kernel.parent_get_http_kernel()
@@ -509,6 +522,16 @@ impl<K: MicroKernelSubclass> KernelSubclass for MicroKernel<K> {
 
     fn methods(&self) -> Vec<String> {
         vec!["loadRoutes".to_owned()]
+    }
+
+    fn call_listener(
+        &self,
+        kernel: &AppKernel<Self>,
+        method: &str,
+        event: &mut dyn symfony_event_dispatcher::EventObject,
+        event_name: &str,
+    ) -> Option<std::result::Result<(), symfony_http_kernel::exception::Throwable>> {
+        self.inner.call_listener(kernel, method, event, event_name)
     }
 
     fn call_method(
