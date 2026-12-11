@@ -13,7 +13,10 @@ mod throwable;
 mod wrapped;
 
 pub use messenger_exception::{ExceptionClass, MessengerException};
-pub use throwable::{Throwable, ThrowableInterface, builtin_is_a, downcast, thrown};
+pub use throwable::{
+    Throwable, ThrowableError, ThrowableInterface, builtin_is_a, downcast, from_dispatcher_error,
+    thrown,
+};
 pub use wrapped::{
     DelayedMessageHandlingException, HandlerFailedException, WrappedExceptions, envelope_of,
     wrapped_exceptions,

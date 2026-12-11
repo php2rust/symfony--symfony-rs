@@ -1185,8 +1185,9 @@ Stack rows (searched November 19):
       locator, acknowledger, batch handlers), MessageBus, StackMiddleware,
       HandleMessageMiddleware and DispatchAfterCurrentBusMiddleware;
       then HandleTrait, RoutableMessageBus, three small middleware and
-      MultiplierRetryStrategy (`getrandom`, decision 15): 94 upstream
-      tests. Messages and stamps are php-value objects; handlers
+      MultiplierRetryStrategy (`getrandom`, decision 15); then
+      SendersLocator and SendMessageMiddleware: 112 upstream tests.
+      Messages and stamps are php-value objects; handlers
       are closures named by their caller (crate README, "Differences").
       Next: transports (sync, in memory), the worker and its listeners,
       serializers, commands, the DI pass.

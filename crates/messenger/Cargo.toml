@@ -23,6 +23,8 @@ psr-log = { workspace = true }
 symfony-error-handler = { path = "../error-handler" }
 # Acknowledger, BatchHandlerTrait, DelayStamp and RedeliveryStamp read the clock.
 symfony-clock = { path = "../clock" }
+# The events of SendMessageMiddleware and the worker.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 
 [lints]
 workspace = true

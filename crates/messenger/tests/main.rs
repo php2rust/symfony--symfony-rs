@@ -19,6 +19,8 @@ mod handler_test;
 mod message_bus_test;
 mod retry_test;
 mod routable_message_bus_test;
+mod send_message_middleware_test;
+mod senders_locator_test;
 mod simple_middleware_test;
 mod stamp_test;
 mod support;

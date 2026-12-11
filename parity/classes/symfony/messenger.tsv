@@ -1,5 +1,5 @@
 # symfony/messenger at 68de0f2959fbdd2d4318f5523db073651a3075d9: upstream file	classes	code lines	status	rust files
-Attribute/AsMessage.php	AsMessage	10	pending	
+Attribute/AsMessage.php	AsMessage	10	ported	crates/messenger/src/transport/sender.rs
 Attribute/AsMessageHandler.php	AsMessageHandler	14	pending	
 Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	pending	
 Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	pending	
@@ -14,8 +14,8 @@ DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	pending
 DependencyInjection/MessengerPass.php	MessengerPass	364	pending	
 Envelope.php	Envelope	79	ported	crates/messenger/src/envelope.rs
 Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	pending	
-Event/MessageSentToTransportsEvent.php	MessageSentToTransportsEvent	19	pending	
-Event/SendMessageToTransportsEvent.php	SendMessageToTransportsEvent	23	pending	
+Event/MessageSentToTransportsEvent.php	MessageSentToTransportsEvent	19	ported	crates/messenger/src/event/send.rs
+Event/SendMessageToTransportsEvent.php	SendMessageToTransportsEvent	23	ported	crates/messenger/src/event/send.rs
 Event/WorkerMessageFailedEvent.php	WorkerMessageFailedEvent	24	pending	
 Event/WorkerMessageHandledEvent.php	WorkerMessageHandledEvent	4	pending	
 Event/WorkerMessageReceivedEvent.php	WorkerMessageReceivedEvent	12	pending	
@@ -89,7 +89,7 @@ Middleware/HandleMessageMiddleware.php	HandleMessageMiddleware	121	ported	crates
 Middleware/MiddlewareInterface.php	MiddlewareInterface	7	ported	crates/messenger/src/middleware/mod.rs
 Middleware/RejectRedeliveredMessageMiddleware.php	RejectRedeliveredMessageMiddleware	14	pending	
 Middleware/RouterContextMiddleware.php	RouterContextMiddleware	61	pending	
-Middleware/SendMessageMiddleware.php	SendMessageMiddleware	55	pending	
+Middleware/SendMessageMiddleware.php	SendMessageMiddleware	55	ported	crates/messenger/src/middleware/send_message_middleware.rs
 Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middleware/mod.rs
 Middleware/StackMiddleware.php	StackMiddleware MiddlewareStack	54	ported	crates/messenger/src/middleware/stack_middleware.rs
 Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	pending	
@@ -133,9 +133,9 @@ Transport/Receiver/MessageCountAwareInterface.php	MessageCountAwareInterface	5	p
 Transport/Receiver/QueueReceiverInterface.php	QueueReceiverInterface	6	pending	
 Transport/Receiver/ReceiverInterface.php	ReceiverInterface	9	pending	
 Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	27	pending	
-Transport/Sender/SenderInterface.php	SenderInterface	7	pending	
-Transport/Sender/SendersLocator.php	SendersLocator	65	pending	
-Transport/Sender/SendersLocatorInterface.php	SendersLocatorInterface	6	pending	
+Transport/Sender/SenderInterface.php	SenderInterface	7	ported	crates/messenger/src/transport/sender.rs
+Transport/Sender/SendersLocator.php	SendersLocator	65	ported	crates/messenger/src/transport/sender.rs
+Transport/Sender/SendersLocatorInterface.php	SendersLocatorInterface	6	ported	crates/messenger/src/transport/sender.rs
 Transport/Serialization/MessageTypeAwareSerializerInterface.php	MessageTypeAwareSerializerInterface	5	pending	
 Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExceptionNormalizer	79	pending	
 Transport/Serialization/PhpSerializer.php	PhpSerializer	309	pending	

@@ -2,9 +2,12 @@
 
 use std::sync::Arc;
 
+use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::ExceptionClass;
 use symfony_messenger::stamp::{BusNameStamp, DelayStamp, stamp};
-use symfony_messenger::{BusMap, Envelope, MessageBusInterface, RoutableMessageBus};
+use symfony_messenger::{Envelope, MessageBusInterface, RoutableMessageBus};
+
+type BusMap = ServiceMap<dyn MessageBusInterface>;
 
 use crate::support::{MockBus, envelopes_equal, std_class};
 
@@ -13,7 +16,7 @@ fn testItRoutesToTheCorrectBus() {
     let envelope = Envelope::new(std_class(), vec![stamp(BusNameStamp::new("foo_bus"))]);
     let bus1 = MockBus::returning(envelope.clone());
     let bus2 = MockBus::returning(envelope.clone());
-    let container = BusMap(vec![(
+    let container = ServiceMap(vec![(
         "foo_bus".to_owned(),
         Arc::clone(&bus2) as Arc<dyn MessageBusInterface>,
     )]);

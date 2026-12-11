@@ -34,6 +34,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | Handlers: `HandlerDescriptor` (name, `@alias`, options), `HandlersLocator` (class, parents, interfaces, `Ns\*` wildcards, `*`, `from_transport`), `Acknowledger`, `BatchHandlerTrait` | `Handler/*.php` | HandlersLocatorTest, HandlerDescriptorTest, AcknowledgerTest, BatchHandlerTest |
 | `HandleTrait` (one handled stamp, its messages for zero or several), `RoutableMessageBus` (by `BusNameStamp`, fallback bus) | `HandleTrait.php`, `RoutableMessageBus.php` | HandleTraitTest, RoutableMessageBusTest |
 | `ActivationMiddleware`, `AddBusNameStampMiddleware`, `FailedMessageProcessingMiddleware` | `Middleware/*.php` | ActivationMiddlewareTest, AddBusNameStampMiddlewareTest |
+| `SendersLocator` (`TransportNamesStamp`, class, parents, interfaces, wildcards, `*` fallback, `#[AsMessage]` from `AsMessageMap`, unknown sender error), `SendMessageMiddleware` (`SentStamp`, received messages skipped, `SendMessageToTransportsEvent` / `MessageSentToTransportsEvent`, `NoSenderForMessageException`, `allowNoSenders`) | `Transport/Sender/SendersLocator.php`, `Middleware/SendMessageMiddleware.php` | SendersLocatorTest, SendMessageMiddlewareTest |
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
@@ -45,9 +46,10 @@ assert_eq!(&Value::from("done"), handled.get_result());
   name by reflection; here the caller gives it (`"Closure"` for
   `HandlerDescriptor::closure`). `HandlerArgumentsStamp` arguments are
   passed by position: a string key does not bind a named parameter.
-- **Containers.** `RoutableMessageBus` reads its buses from a
-  `BusLocator` (a container of buses by name) instead of a PSR-11
-  container of PHP values.
+- **Containers.** Buses and senders come from a typed PSR-11 container
+  (`ContainerInterface<T>`, `ServiceMap<T>`), not one of PHP values.
+- **Attributes.** PHP reads `#[AsMessage]` by reflection; `SendersLocator`
+  reads the same data from an `AsMessageMap` given to it.
 - **Destructors.** `Acknowledger::__destruct()` throws in PHP when no one
   called it. `HandleMessageMiddleware` calls `Acknowledger::destruct()`
   where PHP drops the last reference to it; other owners call it

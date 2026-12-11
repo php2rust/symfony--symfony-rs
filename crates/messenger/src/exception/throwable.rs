@@ -123,3 +123,25 @@ impl ThrowableInterface for Thrown {
 pub fn thrown(class: &str, message: impl Into<PhpString>) -> Throwable {
     Arc::new(Thrown::new(class, message, 0))
 }
+
+/// A [`Throwable`] as a Rust error: what a listener returns to the event
+/// dispatcher, which hands it back to the code that dispatched.
+#[derive(Debug, Clone)]
+pub struct ThrowableError(pub Throwable);
+
+impl fmt::Display for ThrowableError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.0.class(), self.0.message())
+    }
+}
+
+impl std::error::Error for ThrowableError {}
+
+/// The dispatcher's error as a [`Throwable`]: the listener's own when it
+/// threw one, else an `Exception` with the error's text.
+pub fn from_dispatcher_error(error: Box<dyn std::error::Error + Send + Sync>) -> Throwable {
+    match error.downcast::<ThrowableError>() {
+        Ok(error) => error.0,
+        Err(error) => thrown("Exception", error.to_string()),
+    }
+}

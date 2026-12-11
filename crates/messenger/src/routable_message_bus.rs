@@ -1,8 +1,7 @@
 //! Port of Symfony\Component\Messenger\RoutableMessageBus.php: dispatches
 //! an envelope on the bus its `BusNameStamp` names.
 //!
-//! PHP reads the buses from a PSR-11 container; here they come from a
-//! [`BusLocator`], a container of buses by name.
+//! The buses come from a [`ContainerInterface`] of buses.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,38 +13,17 @@ use std::sync::Arc;
 use php_value::Object;
 
 use crate::Envelope;
+use crate::container::ContainerInterface;
 use crate::exception::{ExceptionClass, MessengerException, Result};
 use crate::message_bus::MessageBusInterface;
 use crate::stamp::{BusNameStamp, Stamp};
 
-/// The PSR-11 container of buses: `has($id)` and `get($id)`.
-pub trait BusLocator: Send + Sync {
-    fn has(&self, id: &str) -> bool;
-
-    /// The bus `id`, when [`BusLocator::has`] is true.
-    fn get(&self, id: &str) -> Option<Arc<dyn MessageBusInterface>>;
-}
-
-/// A [`BusLocator`] over a list of named buses.
-#[derive(Clone, Default)]
-pub struct BusMap(pub Vec<(String, Arc<dyn MessageBusInterface>)>);
-
-impl BusLocator for BusMap {
-    fn has(&self, id: &str) -> bool {
-        self.0.iter().any(|(name, _)| name == id)
-    }
-
-    fn get(&self, id: &str) -> Option<Arc<dyn MessageBusInterface>> {
-        self.0
-            .iter()
-            .find(|(name, _)| name == id)
-            .map(|(_, bus)| Arc::clone(bus))
-    }
-}
+/// The container of buses.
+pub type BusLocator = dyn ContainerInterface<dyn MessageBusInterface>;
 
 /// `RoutableMessageBus`.
 pub struct RoutableMessageBus {
-    bus_locator: Arc<dyn BusLocator>,
+    bus_locator: Arc<BusLocator>,
     fallback_bus: Option<Arc<dyn MessageBusInterface>>,
 }
 
@@ -58,7 +36,7 @@ impl fmt::Debug for RoutableMessageBus {
 impl RoutableMessageBus {
     /// `new RoutableMessageBus($busLocator, $fallbackBus)`.
     pub fn new(
-        bus_locator: Arc<dyn BusLocator>,
+        bus_locator: Arc<BusLocator>,
         fallback_bus: Option<Arc<dyn MessageBusInterface>>,
     ) -> Self {
         Self {

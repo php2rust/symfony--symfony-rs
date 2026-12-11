@@ -15,6 +15,7 @@ use symfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
 use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
+use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::{Envelope, MessageBusInterface};
 
 pub const DUMMY_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
@@ -368,5 +369,92 @@ impl MessageBusInterface for MockBus {
     fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> MessengerResult<Envelope> {
         self.calls.lock().unwrap().push((message, stamps));
         (self.answer)()
+    }
+}
+
+/// A message of any fixture class, with its parents and interfaces.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FixtureMessage {
+    pub info: ClassInfo,
+    pub message: String,
+}
+
+impl PhpObject for FixtureMessage {
+    fn class(&self) -> &str {
+        &self.info.name
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert(
+            format!("\0{}\0message", self.info.name),
+            Value::from(self.message.as_str()),
+        );
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.info
+            .parents
+            .iter()
+            .chain(&self.info.interfaces)
+            .any(|c| c == class)
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&self.info)
+    }
+}
+
+/// `new $class($message)` for a fixture class with these parents
+/// (nearest first) and interfaces.
+pub fn fixture_message(
+    class: &str,
+    parents: &[&str],
+    interfaces: &[&str],
+    message: &str,
+) -> Object {
+    let mut info = ClassInfo::new(class);
+    info.parents = parents.iter().map(|&c| c.to_owned()).collect();
+    info.interfaces = interfaces.iter().map(|&c| c.to_owned()).collect();
+    Arc::new(FixtureMessage {
+        info,
+        message: message.to_owned(),
+    })
+}
+
+/// `new ChildDummyMessage($message)`.
+pub fn child_dummy_message(message: &str) -> Object {
+    fixture_message(
+        CHILD_DUMMY_MESSAGE,
+        &[DUMMY_MESSAGE],
+        &[DUMMY_MESSAGE_INTERFACE],
+        message,
+    )
+}
+
+/// `createMock(SenderInterface::class)`: records what it sent and returns
+/// it (`willReturnArgument(0)`).
+#[derive(Debug, Default)]
+pub struct MockSender {
+    pub sent: Mutex<Vec<Envelope>>,
+}
+
+impl MockSender {
+    pub const CLASS: &'static str = "MockObject_SenderInterface";
+
+    pub fn sent(&self) -> Vec<Envelope> {
+        self.sent.lock().unwrap().clone()
+    }
+}
+
+impl SenderInterface for MockSender {
+    fn send(&self, envelope: Envelope) -> MessengerResult<Envelope> {
+        self.sent.lock().unwrap().push(envelope.clone());
+        Ok(envelope)
+    }
+
+    fn class(&self) -> String {
+        Self::CLASS.to_owned()
     }
 }

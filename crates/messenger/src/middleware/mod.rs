@@ -12,11 +12,13 @@ use crate::exception::Result;
 
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
+mod send_message_middleware;
 mod simple;
 mod stack_middleware;
 
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
+pub use send_message_middleware::SendMessageMiddleware;
 pub use simple::{
     Activated, ActivationMiddleware, AddBusNameStampMiddleware, FailedMessageProcessingMiddleware,
 };

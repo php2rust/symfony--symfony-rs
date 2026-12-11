@@ -9,7 +9,9 @@
 //!
 //! Upstream: none
 
+pub mod container;
 pub mod envelope;
+pub mod event;
 pub mod exception;
 pub mod handle_trait;
 pub mod handler;
@@ -18,11 +20,12 @@ pub mod middleware;
 pub mod retry;
 pub mod routable_message_bus;
 pub mod stamp;
+pub mod transport;
 
 pub use envelope::Envelope;
 pub use handle_trait::HandleTrait;
 pub use message_bus::{MessageBus, MessageBusInterface};
-pub use routable_message_bus::{BusLocator, BusMap, RoutableMessageBus};
+pub use routable_message_bus::{BusLocator, RoutableMessageBus};
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]

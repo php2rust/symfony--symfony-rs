@@ -3077,6 +3077,7 @@ dependencies = [
  "psr-log",
  "symfony-clock",
  "symfony-error-handler",
+ "symfony-event-dispatcher-contracts",
 ]
 
 [[package]]
