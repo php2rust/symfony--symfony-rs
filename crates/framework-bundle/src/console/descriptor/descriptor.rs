@@ -2,9 +2,14 @@
 //! the dispatch on the described object, and the helpers the formats
 //! share.
 //!
-//! Only routes and route collections are ported: the container, its
-//! parameters, the event dispatcher and callables are not describable
-//! yet, so [`Describable`] has no variant for them.
+//! Routes, route collections, the container, its parameters,
+//! definitions and aliases are ported. The event dispatcher, callables
+//! and env vars are not describable yet, so [`Describable`] has no
+//! variant for them.
+//!
+//! PHP reflection is the class registry of the container
+//! (`getReflectionClass()`), or, for a definition described alone, the
+//! registry of the build being run ([`current_class_registry`]).
 //!
 //! A PHP subclass of `Route` gives its own class name and `compile()`.
 //! A Rust `Route` has no subclass, so the options carry a
@@ -14,6 +19,7 @@
 //!
 //! Upstream: symfony/framework-bundle Console/Descriptor/Descriptor.php
 
+use std::cmp::Ordering;
 use std::sync::Arc;
 
 use php_value::array::Key;
@@ -23,18 +29,33 @@ use php_value::{PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::output::output::{OUTPUT_NORMAL, OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::class_metadata::{ClassRegistry, current_class_registry};
+use symfony_dependency_injection::compiler::{
+    AS_TAGGED_ITEM, AnalyzeServiceReferencesPass, CompilerPassInterface, attribute_argument,
+    class_attributes,
+};
+use symfony_dependency_injection::container_builder::{ContainerBuilder, EnvFormat};
+use symfony_dependency_injection::parameter_bag::{ParameterBag, ParameterDeprecation};
+use symfony_dependency_injection::reference::Reference;
+use symfony_dependency_injection::{Alias, Definition, InvalidBehavior};
 use symfony_routing::compiled_route::CompiledRoute;
 use symfony_routing::route::{self, Route};
 use symfony_routing::route_collection::RouteCollection;
 
 /// What a descriptor describes.
-#[derive(Debug, Clone, Copy)]
 pub enum Describable<'a> {
     /// `RouteCollection`.
     RouteCollection(&'a RouteCollection),
     /// `Route`.
     Route(&'a Route),
+    /// `ParameterBag`.
+    ParameterBag(&'a ParameterBag),
+    /// `ContainerBuilder`: the options say what of it.
+    ContainerBuilder(&'a mut ContainerBuilder),
+    /// `Definition`.
+    Definition(&'a Definition),
+    /// `Alias`.
+    Alias(&'a Alias),
 }
 
 /// A subclass of `Route`: its class name and its `compile()`.
@@ -78,6 +99,24 @@ pub struct DescribeOptions<'a> {
     pub json_encoding: i64,
     /// The class of the described routes, when not `Route`.
     pub route_subclass: Option<&'a dyn RouteSubclass>,
+    /// `show_hidden`.
+    pub show_hidden: bool,
+    /// `tag`.
+    pub tag: Option<&'a str>,
+    /// `group_by`.
+    pub group_by: Option<&'a str>,
+    /// `id`.
+    pub id: Option<&'a str>,
+    /// `parameter`.
+    pub parameter: Option<&'a str>,
+    /// `deprecations`.
+    pub deprecations: bool,
+    /// `omit_tags`.
+    pub omit_tags: bool,
+    /// `filter`: keeps the service ids for which it is true.
+    pub filter: Option<&'a dyn Fn(&str) -> bool>,
+    /// `is_debug`.
+    pub is_debug: bool,
 }
 
 /// The output a descriptor writes to, and the `output` option.
@@ -136,6 +175,74 @@ pub trait Descriptor {
         route: &Route,
         options: &DescribeOptions<'_>,
     ) -> Result<()>;
+
+    /// `describeContainerParameters($parameters, $options)`.
+    fn describe_container_parameters(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameters: &ParameterBag,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
+
+    /// `describeContainerTags($container, $options)`.
+    fn describe_container_tags(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
+
+    /// `describeContainerService($service, $options, $container)`.
+    fn describe_container_service(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        service: &Service,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()>;
+
+    /// `describeContainerServices($container, $options)`.
+    fn describe_container_services(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
+
+    /// `describeContainerDeprecations($container, $options)`.
+    fn describe_container_deprecations(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
+
+    /// `describeContainerDefinition($definition, $options, $container)`.
+    fn describe_container_definition(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        definition: &Definition,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()>;
+
+    /// `describeContainerAlias($alias, $options, $container)`.
+    fn describe_container_alias(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        alias: &Alias,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()>;
+
+    /// `describeContainerParameter($parameter, $deprecation, $options)`.
+    fn describe_container_parameter(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameter: &Value,
+        deprecation: Option<&ParameterDeprecationText>,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
 }
 
 /// `describe($output, $object, $options)`.
@@ -154,7 +261,69 @@ pub fn describe<D: Descriptor + ?Sized>(
             descriptor.describe_route_collection(output, &routes, options)
         }
         Describable::Route(route) => descriptor.describe_route(output, route, options),
+        Describable::ParameterBag(parameters) => {
+            descriptor.describe_container_parameters(output, parameters, options)
+        }
+        Describable::Definition(definition) => {
+            descriptor.describe_container_definition(output, definition, options, None)
+        }
+        Describable::Alias(alias) => {
+            descriptor.describe_container_alias(output, alias, options, None)
+        }
+        Describable::ContainerBuilder(container) => {
+            AnalyzeServiceReferencesPass::new(false, false)
+                .process(container)
+                .map_err(|e| di_error(&e))?;
+
+            let result = describe_container(descriptor, output, container, options);
+
+            container
+                .get_compiler()
+                .get_service_reference_graph_mut()
+                .clear();
+            result
+        }
     }
+}
+
+/// `describe()` of a `ContainerBuilder`.
+fn describe_container<D: Descriptor + ?Sized>(
+    descriptor: &mut D,
+    output: &mut DescriptorOutput<'_, '_>,
+    container: &mut ContainerBuilder,
+    options: &DescribeOptions<'_>,
+) -> Result<()> {
+    let deprecated_parameters = if options.parameter.is_some() {
+        all_deprecated(container.get_parameter_bag())
+    } else {
+        Vec::new()
+    };
+
+    if options.group_by == Some("tags") {
+        return descriptor.describe_container_tags(output, container, options);
+    }
+    if let Some(id) = options.id {
+        let service = resolve_service_definition(container, id)?;
+        return descriptor.describe_container_service(output, &service, options, Some(container));
+    }
+    if let Some(parameter) = options.parameter {
+        let value = container
+            .get_parameter(parameter)
+            .map_err(|e| di_error(&e))?;
+        let value = container
+            .resolve_env_placeholders(value, &EnvFormat::Placeholder, None)
+            .map_err(|e| di_error(&e))?;
+        return descriptor.describe_container_parameter(
+            output,
+            &value,
+            deprecation_of(&deprecated_parameters, parameter),
+            options,
+        );
+    }
+    if options.deprecations {
+        return descriptor.describe_container_deprecations(output, container, options);
+    }
+    descriptor.describe_container_services(output, container, options)
 }
 
 /// `$route::class`.
@@ -369,4 +538,634 @@ fn routing_error(error: &symfony_routing::exception::Error) -> ConsoleError {
 /// PHP's `\InvalidArgumentException`.
 pub fn invalid_argument(message: String) -> ConsoleError {
     ConsoleError::Thrown(Thrown::new("InvalidArgumentException", message, 0))
+}
+
+// The container part of `Descriptor`.
+
+/// `ContainerInterface::class`.
+pub const CONTAINER_INTERFACE: &str = "Symfony\\Component\\DependencyInjection\\ContainerInterface";
+
+/// What `resolveServiceDefinition()` gives: a definition, an alias, or
+/// the service itself (one set on the container, without a definition).
+#[derive(Debug, Clone)]
+pub enum Service {
+    Definition(Definition),
+    Alias(Alias),
+    Object(Value),
+}
+
+/// `$service::class` of a service that is neither a definition nor an
+/// alias.
+pub fn object_class(value: &Value) -> String {
+    match value {
+        Value::Object(object) => object.class().to_owned(),
+        other => other.debug_type(),
+    }
+}
+
+/// A deprecation as `allDeprecated()` gives it: package, version and the
+/// `sprintf()` of the message with its arguments.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParameterDeprecationText {
+    pub package: String,
+    pub version: String,
+    pub message: String,
+}
+
+impl ParameterDeprecationText {
+    /// `\sprintf(...\array_slice($deprecation, 2))`.
+    pub fn of(deprecation: &ParameterDeprecation) -> Self {
+        let mut args = deprecation.args.iter();
+        let mut message = String::new();
+        let mut chars = deprecation.message.chars();
+        while let Some(c) = chars.next() {
+            if c == '%' {
+                match chars.next() {
+                    Some('s') => message.push_str(&args.next().map_or_default(string)),
+                    Some(other) if other != '%' => {
+                        message.push('%');
+                        message.push(other);
+                    }
+                    _ => message.push('%'),
+                }
+            } else {
+                message.push(c);
+            }
+        }
+        Self {
+            package: deprecation.package.clone(),
+            version: deprecation.version.clone(),
+            message,
+        }
+    }
+
+    /// `Since %s %s: %s`.
+    pub fn since(&self) -> String {
+        format!("Since {} {}: {}", self.package, self.version, self.message)
+    }
+}
+
+/// `$parameters->allDeprecated()`, by parameter name.
+pub fn all_deprecated(parameters: &ParameterBag) -> Vec<(String, ParameterDeprecationText)> {
+    parameters
+        .all_deprecated()
+        .iter()
+        .map(|(name, deprecation)| (name.clone(), ParameterDeprecationText::of(deprecation)))
+        .collect()
+}
+
+/// The deprecation of `name` among `deprecated`.
+pub fn deprecation_of<'a>(
+    deprecated: &'a [(String, ParameterDeprecationText)],
+    name: &str,
+) -> Option<&'a ParameterDeprecationText> {
+    deprecated.iter().find(|(n, _)| n == name).map(|(_, d)| d)
+}
+
+/// A container error as the exception PHP throws.
+pub fn di_error(error: &symfony_dependency_injection::exception::Error) -> ConsoleError {
+    crate::console::application::console_error(error)
+}
+
+/// `ltrim(var_export($value, true), '\\')` of each `\UnitEnum` in the
+/// value, as `array_walk_recursive()` does.
+pub fn enums_as_names(value: &Value) -> Value {
+    match value {
+        Value::Array(array) => {
+            let mut walked = PhpArray::new();
+            for (key, value) in array {
+                walked.insert(key.clone(), enums_as_names(value));
+            }
+            Value::Array(walked)
+        }
+        Value::Object(object) if object.instance_of("UnitEnum") => {
+            Value::from(format_value(value).as_str())
+        }
+        other => other.clone(),
+    }
+}
+
+/// `formatParameter($value)`.
+pub fn format_parameter(value: &Value) -> String {
+    if let Value::Object(object) = value
+        && object.instance_of("UnitEnum")
+    {
+        return format_value(value);
+    }
+
+    let value = enums_as_names(value);
+    if matches!(value, Value::Bool(_) | Value::Array(_) | Value::Null) {
+        let json = php_value::json::encode(&value, 0, 512)
+            .ok()
+            .and_then(|encoded| encoded.json)
+            .unwrap_or_default();
+        // preg_match('/^(.{60})./us', $jsonString, $matches)
+        let mut chars = json.char_indices();
+        if let Some((end, _)) = chars.nth(60) {
+            return format!("{}...", &json[..end]);
+        }
+        return json;
+    }
+
+    string(&value)
+}
+
+/// `resolveServiceDefinition($container, $serviceId)`.
+pub fn resolve_service_definition(
+    container: &mut ContainerBuilder,
+    service_id: &str,
+) -> Result<Service> {
+    if container.has_definition(service_id) {
+        return container
+            .get_definition(service_id)
+            .map(Service::Definition)
+            .map_err(|e| di_error(&e));
+    }
+
+    // Some service IDs don't have a Definition, they're aliases
+    if container.has_alias(service_id) {
+        return container
+            .get_alias(service_id)
+            .map(Service::Alias)
+            .map_err(|e| di_error(&e));
+    }
+
+    if service_id == "service_container" {
+        let definition = Definition::with_class(CONTAINER_INTERFACE);
+        definition.set_public(true).set_synthetic(true);
+        return Ok(Service::Definition(definition));
+    }
+
+    // the service has been injected in some special way, just return the service
+    container
+        .get(service_id, InvalidBehavior::Exception)
+        .map(|service| Service::Object(service.unwrap_or(Value::Null)))
+        .map_err(|e| di_error(&e))
+}
+
+/// `'.' === ($serviceId[0] ?? null)`.
+pub fn is_hidden(service_id: &str) -> bool {
+    service_id.starts_with('.')
+}
+
+/// The services with a tag, by id.
+pub type TaggedServices = Vec<(String, Service)>;
+
+/// `findDefinitionsByTag($container, $showHidden)`: for each tag, the
+/// services with it.
+pub fn find_definitions_by_tag(
+    container: &mut ContainerBuilder,
+    show_hidden: bool,
+) -> Result<Vec<(String, TaggedServices)>> {
+    let mut definitions: Vec<(String, TaggedServices)> = Vec::new();
+    let tags = sort_strings(container.find_tags());
+
+    for tag in tags {
+        let ids: Vec<String> = container
+            .find_tagged_service_ids(&tag, false)
+            .map_err(|e| di_error(&e))?
+            .keys()
+            .map(ToString::to_string)
+            .collect();
+        for service_id in ids {
+            let definition = resolve_service_definition(container, &service_id)?;
+
+            if show_hidden ^ is_hidden(&service_id) {
+                continue;
+            }
+
+            match definitions.iter_mut().find(|(t, _)| *t == tag) {
+                Some((_, services)) => services.push((service_id, definition)),
+                None => definitions.push((tag.clone(), vec![(service_id, definition)])),
+            }
+        }
+    }
+
+    Ok(definitions)
+}
+
+/// `asort()` of strings: by value, as PHP 8 compares them, keeping the
+/// order of equal values.
+pub fn sort_strings(mut values: Vec<String>) -> Vec<String> {
+    values.sort_by(|a, b| compare(&Value::from(a.as_str()), &Value::from(b.as_str())));
+    values
+}
+
+/// `sortParameters($parameters)`.
+pub fn sort_parameters(parameters: &ParameterBag) -> Vec<(Key, Value)> {
+    ksort(parameters.all())
+}
+
+/// `sortServiceIds($serviceIds)`.
+pub fn sort_service_ids(service_ids: Vec<String>) -> Vec<String> {
+    sort_strings(service_ids)
+}
+
+/// `$tag['priority'] ?? 0`.
+fn priority_of(tag: &Value) -> Value {
+    match tag {
+        Value::Array(tag) => tag
+            .get(&Key::from("priority"))
+            .filter(|p| !p.is_null())
+            .cloned()
+            .unwrap_or(Value::Int(0)),
+        _ => Value::Int(0),
+    }
+}
+
+/// `sortTaggedServicesByPriority($services)`: the ids, by their highest
+/// tag priority, highest first.
+pub fn sort_tagged_services_by_priority(services: &[(String, PhpArray)]) -> Vec<String> {
+    let mut max_priority: Vec<(String, Value)> = services
+        .iter()
+        .map(|(service, tags)| {
+            let mut max = Value::Int(i64::MIN);
+            for tag in tags.values() {
+                let current = priority_of(tag);
+                if compare(&max, &current) == Ordering::Less {
+                    max = current;
+                }
+            }
+            (service.clone(), max)
+        })
+        .collect();
+    max_priority.sort_by(|(_, a), (_, b)| compare(b, a));
+    max_priority
+        .into_iter()
+        .map(|(service, _)| service)
+        .collect()
+}
+
+/// `sortTagsByPriority($tags)`.
+pub fn sort_tags_by_priority(tags: &PhpArray) -> PhpArray {
+    let mut sorted = PhpArray::new();
+    for (tag_name, tag) in tags {
+        let tag = match tag {
+            Value::Array(tag) => sort_by_priority(tag),
+            _ => PhpArray::new(),
+        };
+        sorted.insert(tag_name.clone(), Value::Array(tag));
+    }
+    sorted
+}
+
+/// `sortByPriority($tag)`: a list, highest priority first.
+pub fn sort_by_priority(tag: &PhpArray) -> PhpArray {
+    let mut entries: Vec<Value> = tag.values().cloned().collect();
+    entries.sort_by(|a, b| compare(&priority_of(b), &priority_of(a)));
+    PhpArray::list(entries)
+}
+
+/// `resolvePriorityServiceTags($container, $definition, $tagName)`: the
+/// tags, where a tag has no priority given the class's default priority
+/// (its static `getDefaultPriority()`, or its `#[AsTaggedItem]` when the
+/// definition is autoconfigured).
+pub fn resolve_priority_service_tags(
+    container: &mut ContainerBuilder,
+    definition: &Definition,
+    tag_name: Option<&str>,
+) -> Result<PhpArray> {
+    let tags = match tag_name {
+        Some(tag_name) => definition.tag(tag_name),
+        None => definition.tags(),
+    };
+
+    let class = definition.class();
+    let Some(r) = container
+        .get_reflection_class(class.as_deref(), false)
+        .map_err(|e| di_error(&e))?
+    else {
+        return Ok(tags);
+    };
+
+    let registry = container.class_registry();
+    let mut priority: Option<Value> = None;
+    if let Some((_, method)) = registry.find_method(&r, "getDefaultPriority") {
+        if method.is_public() && method.is_static && !method.is_abstract {
+            let default_priority = match &method.implementation {
+                Some(implementation) => implementation
+                    .call(&PhpArray::new())
+                    .map_err(|e| di_error(&e))?,
+                None => method.returns.clone().unwrap_or(Value::Null),
+            };
+            if let Value::Int(_) = default_priority {
+                priority = Some(default_priority);
+            }
+        }
+    } else if definition.is_autoconfigured() && !definition.has_tag("container.ignore_attributes") {
+        priority = class_attributes(&r, AS_TAGGED_ITEM)
+            .next()
+            .map(|attribute| attribute_argument(attribute, 1, "priority").unwrap_or(Value::Null));
+    }
+
+    let Some(priority) = priority.filter(Value::is_truthy) else {
+        return Ok(tags);
+    };
+
+    let with_priority = |tag: &Value| -> Value {
+        let Value::Array(tag) = tag else {
+            return tag.clone();
+        };
+        let mut tag = tag.clone();
+        if tag.get(&Key::from("priority")).is_none_or(Value::is_null) {
+            tag.insert("priority", priority.clone());
+        }
+        Value::Array(tag)
+    };
+
+    let mut resolved = PhpArray::new();
+    if tag_name.is_some() {
+        for (key, tag) in &tags {
+            resolved.insert(key.clone(), with_priority(tag));
+        }
+    } else {
+        for (name, configs) in &tags {
+            let mut tag_configs = PhpArray::new();
+            if let Value::Array(configs) = configs {
+                for (key, tag) in configs {
+                    tag_configs.insert(key.clone(), with_priority(tag));
+                }
+            }
+            resolved.insert(name.clone(), Value::Array(tag_configs));
+        }
+    }
+    Ok(resolved)
+}
+
+/// `getClassDescription($class)`: the first paragraph of the class's doc
+/// comment, from the classes of `registry` (the container's, or the
+/// classes of the build being run).
+pub fn get_class_description(class: &str, registry: Option<&ClassRegistry>) -> String {
+    let current = current_class_registry();
+    let Some(registry) = registry.or(current.as_deref()) else {
+        return String::new();
+    };
+    let Some(r) = registry.class(class) else {
+        return String::new();
+    };
+    let Some(doc_comment) = r.doc_comment.as_deref().filter(|d| !d.is_empty()) else {
+        return String::new();
+    };
+
+    // substr($docComment, 3, -2)
+    let inner = doc_comment
+        .get(3..doc_comment.len().saturating_sub(2))
+        .unwrap_or_default();
+    // preg_split('#\n\s*\*\s*[\n@]#', ..., 2)[0]
+    let first = split_paragraph(inner);
+
+    if first.trim_start_matches(PHP_WHITESPACE).starts_with('@') {
+        return String::new();
+    }
+
+    // trim(preg_replace('#\s*\n\s*\*\s*#', ' ', $docComment))
+    join_lines(first).trim_matches(PHP_WHITESPACE).to_owned()
+}
+
+/// The characters `trim()` takes away.
+const PHP_WHITESPACE: &[char] = &[' ', '\t', '\n', '\r', '\0', '\x0B'];
+
+/// PCRE `\s`.
+fn is_pcre_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\x0B' | '\x0C' | '\r')
+}
+
+/// The text before the first `\n\s*\*\s*[\n@]`.
+fn split_paragraph(text: &str) -> &str {
+    let chars: Vec<(usize, char)> = text.char_indices().collect();
+    for (i, &(start, c)) in chars.iter().enumerate() {
+        if c != '\n' {
+            continue;
+        }
+        // \s* then \* then \s* then [\n@], with backtracking over \s
+        let mut j = i + 1;
+        while j < chars.len() && is_pcre_space(chars[j].1) {
+            j += 1;
+        }
+        // the greedy \s* may give back characters, but none of them is '*'
+        if j >= chars.len() || chars[j].1 != '*' {
+            continue;
+        }
+        let mut k = j + 1;
+        let spaces_start = k;
+        while k < chars.len() && is_pcre_space(chars[k].1) {
+            k += 1;
+        }
+        if k < chars.len() && matches!(chars[k].1, '\n' | '@') {
+            return &text[..start];
+        }
+        // backtrack \s*: a '\n' among the spaces ends the match there
+        if chars[spaces_start..k].iter().any(|&(_, c)| c == '\n') {
+            return &text[..start];
+        }
+    }
+    text
+}
+
+/// `preg_replace('#\s*\n\s*\*\s*#', ' ', $text)`.
+fn join_lines(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if is_pcre_space(chars[i]) {
+            // a run of spaces that holds a '\n' followed by \s*\*\s*
+            let mut j = i;
+            while j < chars.len() && is_pcre_space(chars[j]) {
+                j += 1;
+            }
+            if chars[i..j].contains(&'\n') && j < chars.len() && chars[j] == '*' {
+                let mut k = j + 1;
+                while k < chars.len() && is_pcre_space(chars[k]) {
+                    k += 1;
+                }
+                out.push(' ');
+                i = k;
+                continue;
+            }
+            out.extend(&chars[i..j]);
+            i = j;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
+/// `getServiceEdges($container, $serviceId)`: the ids of the services
+/// that use it.
+pub fn get_service_edges(container: &mut ContainerBuilder, service_id: &str) -> Vec<String> {
+    let graph = container.get_compiler().get_service_reference_graph();
+    let Ok(node) = graph.get_node(service_id) else {
+        return Vec::new();
+    };
+    let mut edges: Vec<String> = Vec::new();
+    for edge in graph.node(node).get_in_edges() {
+        let source = graph.node(graph.edge(*edge).get_source_node()).get_id();
+        if !edges.iter().any(|e| e == source) {
+            edges.push(source.to_owned());
+        }
+    }
+    edges
+}
+
+/// An entry of `getDecorationStack()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DecorationStackItem {
+    pub id: String,
+    pub class: Option<String>,
+    pub priority: i64,
+}
+
+/// `getDecorationStack($container, $id)`.
+pub fn get_decoration_stack(container: &ContainerBuilder, id: &str) -> Vec<DecorationStackItem> {
+    let mut stack = Vec::new();
+    let mut id = id.to_owned();
+
+    while container.has_definition(&id) || container.has_alias(&id) {
+        // resolve Alias and continue
+        if container.has_alias(&id) {
+            match container.get_alias(&id) {
+                Ok(alias) => id = alias.id(),
+                Err(_) => break,
+            }
+            continue;
+        }
+
+        let Ok(definition) = container.get_definition(&id) else {
+            break;
+        };
+        stack.push(DecorationStackItem {
+            id: id.clone(),
+            class: definition.class(),
+            priority: definition.decoration_priority().unwrap_or(0),
+        });
+
+        match definition
+            .inner_service_id()
+            .filter(|i| !i.is_empty() && i != "0")
+        {
+            Some(next) => id = next,
+            None => break,
+        }
+    }
+
+    stack
+}
+
+/// The entries of the container's deprecation log
+/// (`%kernel.build_dir%/%kernel.container_class%Deprecations.log`), or
+/// `None` when the file does not exist.
+pub fn deprecation_logs(container: &ContainerBuilder) -> Result<Option<Vec<PhpArray>>> {
+    let build_dir = container
+        .get_parameter("kernel.build_dir")
+        .map_err(|e| di_error(&e))?;
+    let container_class = container
+        .get_parameter("kernel.container_class")
+        .map_err(|e| di_error(&e))?;
+    let path = format!(
+        "{}/{}Deprecations.log",
+        string(&build_dir),
+        string(&container_class)
+    );
+    if !std::path::Path::new(&path).exists() {
+        return Ok(None);
+    }
+
+    let data = std::fs::read(&path).map_err(|e| {
+        ConsoleError::Thrown(Thrown::new(
+            "ErrorException",
+            format!("file_get_contents({path}): Failed to open stream: {e}"),
+            0,
+        ))
+    })?;
+    // unserialize(..., ['allowed_classes' => false])
+    let logs = php_value::serialize::unserialize(
+        &data,
+        &php_value::serialize::Classes::new(),
+        &php_value::constants::Registry::default(),
+    );
+    Ok(Some(match logs {
+        Some(Value::Array(logs)) => logs
+            .values()
+            .filter_map(|log| match log {
+                Value::Array(log) => Some(log.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }))
+}
+
+/// `$log[$key]` of a deprecation log entry, as a string.
+pub fn log_field(log: &PhpArray, key: &str) -> String {
+    log.get(&Key::from(key)).map_or_default(string)
+}
+
+/// `$log['count']` of a deprecation log entry.
+pub fn log_count(log: &PhpArray) -> i64 {
+    match log.get(&Key::from("count")) {
+        Some(Value::Int(count)) => *count,
+        Some(other) => string(other).parse().unwrap_or(0),
+        None => 0,
+    }
+}
+
+/// The factory of a definition, as the descriptors show it.
+#[derive(Debug, Clone)]
+pub enum Factory {
+    /// `[Reference, method]`.
+    Service(String, String),
+    /// `[Definition, method]`: the inline definition's class.
+    InlineService(Option<String>, String),
+    /// `[class, method]`.
+    Class(String, String),
+    /// A function name.
+    Function(String),
+}
+
+/// `if ($factory = $definition->getFactory())`.
+pub fn factory_of(definition: &Definition) -> Option<Factory> {
+    let factory = definition.factory();
+    if !factory.is_truthy() {
+        return None;
+    }
+    if let Value::Array(factory) = &factory {
+        let mut values = factory.values();
+        let first = values.next().cloned().unwrap_or(Value::Null);
+        let method = values.next().map_or_default(string);
+        return Some(if let Some(reference) = Reference::from_value(&first) {
+            Factory::Service(reference.id().to_owned(), method)
+        } else if let Some(inline) = Definition::from_value(&first) {
+            Factory::InlineService(inline.class(), method)
+        } else {
+            Factory::Class(string(&first), method)
+        });
+    }
+    Some(Factory::Function(string(&factory)))
+}
+
+/// `$definition->getMethodCalls()`: each call's method.
+pub fn method_calls(definition: &Definition) -> Vec<(String, bool)> {
+    definition
+        .method_calls()
+        .values()
+        .map(|call| match call {
+            Value::Array(call) => {
+                let mut values = call.values();
+                let method = values.next().map_or_default(string);
+                let returns_clone = values.nth(1).is_some_and(Value::is_truthy);
+                (method, returns_clone)
+            }
+            _ => (String::new(), false),
+        })
+        .collect()
+}
+
+/// `$definition->getDeprecation($id)['message']`.
+pub fn deprecation_message(definition: &Definition, id: Option<&str>) -> String {
+    definition
+        .deprecation(id.unwrap_or_default())
+        .map_or_default(|deprecation| deprecation.message)
 }
