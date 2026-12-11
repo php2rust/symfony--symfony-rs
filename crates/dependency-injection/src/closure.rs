@@ -14,6 +14,7 @@ use std::sync::Arc;
 use php_value::value::PhpObject;
 use php_value::{PhpArray, Value};
 
+use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata};
 use crate::exception::Result;
 use crate::object::downcast;
 
@@ -86,4 +87,31 @@ impl PhpObject for Closure {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
+}
+
+/// Declares the internal class `Closure` (when the registry lacks it) and
+/// its static method `fromCallable(callable $callback): Closure`, which
+/// reflection finds on PHP's `Closure` (a container's
+/// `Closure::fromCallable()` factory, which `CheckTypeDeclarationsPass`
+/// checks). The class's other metadata is kept.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    let class = registry.class(Closure::CLASS).map_or_else(
+        || {
+            let mut class = ClassMetadata::class(Closure::CLASS);
+            class.is_internal = true;
+            class
+        },
+        |c| (*c).clone(),
+    );
+    if class.declared_method("fromCallable").is_some() {
+        return;
+    }
+    registry.add_class(
+        class.with_method(
+            MethodMetadata::public("fromCallable")
+                .with_static(true)
+                .with_parameters(vec![ParameterMetadata::new("callback", Some("callable"))])
+                .with_return_type(Closure::CLASS),
+        ),
+    );
 }

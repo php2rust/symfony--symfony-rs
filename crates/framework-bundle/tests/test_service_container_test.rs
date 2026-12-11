@@ -6,17 +6,19 @@
 //! leaves: here it runs `testBootKernel` and `tearDown()` first.
 //!
 //! The booted containers are also compared with PHP's
-//! (`data/functional_kernel.json`).
+//! (`data/functional/TestServiceContainer.json`).
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/TestServiceContainerTest.php
 
 use php_value::value::same_object;
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_framework_bundle::test::{TestContainer, WebTestCase};
 
-use super::functional_app::{APP_KERNEL, AbstractWebTestCase, DATA, SERVICES, with_test_case};
+use super::functional_app::{
+    APP_KERNEL, AbstractWebTestCase, SERVICES, booted, data, with_test_case,
+};
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\TestServiceContainerTest";
 
@@ -320,49 +322,45 @@ fn testKernelIsNotInitialized() {
     });
 }
 
-/// The ids of the services a booted container holds, public then
-/// private, over the ids of `ids`.
-fn booted(container: &dyn ContainerInterface, ids: &[String]) -> (Vec<String>, Vec<String>) {
-    let protected = container.as_container().expect("a Container");
-    let mut services: Vec<String> = ids
-        .iter()
-        .filter(|id| container.initialized(id))
-        .cloned()
-        .collect();
-    services.sort();
-    let mut privates: Vec<String> = ids
-        .iter()
-        .filter(|id| protected.has_private(id))
-        .cloned()
-        .collect();
-    privates.sort();
-    (services, privates)
-}
-
-/// Each root config's kernel boots as PHP's does: its container holds
+/// Each recorded kernel (the two root configs, and `config.yml` with
+/// debug) boots as PHP's does: its container holds
 /// the services PHP's holds (as sets: PHP's order of creation is not
 /// compared), has `test.service_container` when PHP's has, and its class
 /// is `getContainerClass()`'s, which ends with 16 hexadecimal digits of
 /// the root config's path's MD5 (the path differs here).
 #[test]
 fn the_booted_containers_hold_the_services_php_holds() {
-    for (root_config, environment) in [
+    for (key, root_config, environment, debug) in [
         (
             "config.yml",
+            "config.yml",
             "fbtestservicecontainertesttestservicecontainer",
+            false,
         ),
-        ("test_disabled.yml", "test_disabled"),
+        (
+            "test_disabled.yml",
+            "test_disabled.yml",
+            "test_disabled",
+            false,
+        ),
+        (
+            "config.yml debug",
+            "config.yml",
+            "fbkerneltestcasefreshcachetesttestservicecontainer",
+            true,
+        ),
     ] {
-        let name = format!("recorded_{}", root_config.replace('.', "_"));
+        let name = format!("recorded_{}", key.replace(['.', ' '], "_"));
         run(&name, |case| {
             let kernel = case
                 .boot_kernel(&php_array![
                     "test_case" => "TestServiceContainer",
                     "root_config" => root_config,
                     "environment" => environment,
+                    "debug" => debug,
                 ])
                 .expect("bootKernel");
-            let recorded = &DATA["kernels"][root_config];
+            let recorded = &data("TestServiceContainer").expect("recorded")["kernels"][key];
             let container = kernel.get_container().expect("getContainer");
 
             let ids_of = |name: &str| -> Vec<String> {
@@ -390,12 +388,12 @@ fn the_booted_containers_hold_the_services_php_holds() {
                 .into_iter()
                 .filter(|id| id != "debug.error_handler_configurator")
                 .collect();
-            assert_eq!(expected, services, "{root_config}");
-            assert_eq!(ids_of("privates"), privates, "{root_config}");
+            assert_eq!(expected, services, "{key}");
+            assert_eq!(ids_of("privates"), privates, "{key}");
             assert_eq!(
                 recorded["has_test_service_container"].as_bool(),
                 Some(container.has("test.service_container")),
-                "{root_config}"
+                "{key}"
             );
 
             let class = container
