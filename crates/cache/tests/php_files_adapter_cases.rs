@@ -1,6 +1,7 @@
-//! The AdapterTestCase.php tests that PhpFilesAdapterTest.php and
-//! PhpFilesAdapterAppendOnlyTest.php inherit, for a `PhpFilesAdapter` in
-//! either mode. Names and assertions are PHPUnit's. The classes are in
+//! The AdapterTestCase.php tests that PhpFilesAdapterTest.php,
+//! PhpFilesAdapterAppendOnlyTest.php and FilesystemAdapterTest.php
+//! inherit, for a [`Case`]: a `PhpFilesAdapter` in either mode, or a
+//! `FilesystemAdapter`. Names and assertions are PHPUnit's. The classes are in
 //! the `time-sensitive` group: phpunit-bridge's `ClockMock` mocks `time()`,
 //! `microtime()` and `sleep()`, here php-value's clock
 //! (`php_value::clock::mock`).
@@ -19,46 +20,104 @@ use php_value::date_interval::DateInterval;
 use php_value::object::Closure;
 use php_value::{Key, PhpArray, PhpObject, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::{AdapterInterface, PhpFilesAdapter, PruneableInterface};
+use symfony_cache::abstract_adapter::{AbstractAdapter, Backend};
+use symfony_cache::filesystem_adapter::Filesystem;
+use symfony_cache::php_files_adapter::PhpFiles;
+use symfony_cache::{AdapterInterface, FilesystemAdapter, PhpFilesAdapter, PruneableInterface};
 use symfony_cache_contracts::{
     CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, NamespacedPoolInterface,
 };
 
+/// A test class: the pool its `createCachePool()` makes.
+pub trait Case {
+    /// The storage of the pool.
+    type B: Backend + PruneableInterface;
+
+    /// A name for the test's directory.
+    const LABEL: &'static str;
+
+    /// `createCachePool($defaultLifetime)`, in `dir`.
+    fn create(dir: &[u8], default_lifetime: i64) -> AbstractAdapter<Self::B>;
+
+    /// `getFile($name)` of the pool, for `isPruned()`.
+    fn get_file(cache: &AbstractAdapter<Self::B>, name: &[u8]) -> Vec<u8>;
+}
+
+/// `PhpFilesAdapterTest` (`APPEND_ONLY` false) and
+/// `PhpFilesAdapterAppendOnlyTest`: `new PhpFilesAdapter('sf-cache', 0,
+/// null, $appendOnly)`.
+pub struct PhpFilesCase<const APPEND_ONLY: bool>;
+
+impl<const APPEND_ONLY: bool> Case for PhpFilesCase<APPEND_ONLY> {
+    type B = PhpFiles;
+
+    const LABEL: &'static str = if APPEND_ONLY {
+        "php-files-append-only"
+    } else {
+        "php-files-default"
+    };
+
+    fn create(dir: &[u8], _default_lifetime: i64) -> PhpFilesAdapter {
+        PhpFilesAdapter::create(b"sf-cache", 0, Some(dir), APPEND_ONLY).unwrap()
+    }
+
+    fn get_file(cache: &PhpFilesAdapter, name: &[u8]) -> Vec<u8> {
+        cache.backend().get_file(name, false)
+    }
+}
+
+/// `FilesystemAdapterTest`: `new FilesystemAdapter('', $defaultLifetime)`.
+pub struct FilesystemCase;
+
+impl Case for FilesystemCase {
+    type B = Filesystem;
+
+    const LABEL: &'static str = "filesystem";
+
+    fn create(dir: &[u8], default_lifetime: i64) -> FilesystemAdapter {
+        FilesystemAdapter::create(b"", default_lifetime, Some(dir), None).unwrap()
+    }
+
+    fn get_file(cache: &FilesystemAdapter, name: &[u8]) -> Vec<u8> {
+        cache.backend().get_file(name, false)
+    }
+}
+
 /// The pool a test class makes, and the directory it is in.
-pub struct Pool {
-    pub cache: PhpFilesAdapter,
+pub struct Pool<B: Backend> {
+    pub cache: AbstractAdapter<B>,
     dir: PathBuf,
 }
 
-impl Drop for Pool {
+impl<B: Backend> Drop for Pool<B> {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }
 
-impl std::ops::Deref for Pool {
-    type Target = PhpFilesAdapter;
+impl<B: Backend> std::ops::Deref for Pool<B> {
+    type Target = AbstractAdapter<B>;
 
-    fn deref(&self) -> &PhpFilesAdapter {
+    fn deref(&self) -> &AbstractAdapter<B> {
         &self.cache
     }
 }
 
-/// `createCachePool()`: `new PhpFilesAdapter('sf-cache', 0, null,
-/// $appendOnly)`, in a directory of the test's own.
-pub fn create_cache_pool(append_only: bool, test: &str) -> Pool {
+/// `createCachePool()`, in a directory of the test's own.
+pub fn create_cache_pool<C: Case>(test: &str) -> Pool<C::B> {
+    create_cache_pool_with::<C>(test, 0)
+}
+
+/// `createCachePool($defaultLifetime)`, in a directory of the test's own.
+pub fn create_cache_pool_with<C: Case>(test: &str, default_lifetime: i64) -> Pool<C::B> {
     let dir = std::env::temp_dir().join(format!(
-        "symfony-rs-php-files-{}-{test}-{}",
-        if append_only {
-            "append-only"
-        } else {
-            "default"
-        },
+        "symfony-rs-{}-{test}-{}",
+        C::LABEL,
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
     let bytes = php_value::path::from_path(&dir);
-    let cache = PhpFilesAdapter::create(b"sf-cache", 0, Some(&bytes), append_only).unwrap();
+    let cache = C::create(&bytes, default_lifetime);
     Pool { cache, dir }
 }
 
@@ -67,7 +126,7 @@ pub fn time_sensitive() -> php_value::clock::MockClock {
     mock(1_700_000_000)
 }
 
-fn get(cache: &PhpFilesAdapter, key: &[u8], f: impl FnOnce() -> Value) -> Value {
+fn get<B: Backend>(cache: &AbstractAdapter<B>, key: &[u8], f: impl FnOnce() -> Value) -> Value {
     let mut f = Some(f);
     let mut metadata = PhpArray::new();
     cache
@@ -87,15 +146,15 @@ fn int(value: &Value) -> i64 {
     }
 }
 
-fn save(cache: &PhpFilesAdapter, key: &[u8], value: Value) -> bool {
+fn save<B: Backend>(cache: &AbstractAdapter<B>, key: &[u8], value: Value) -> bool {
     let mut item = cache.get_item(key).unwrap();
     item.set(value);
     cache.save(&item)
 }
 
-pub fn test_get(append_only: bool) {
+pub fn test_get<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testGet");
+    let cache = create_cache_pool::<C>("testGet");
     cache.clear();
     let value = i64::from(u32::from_le_bytes(*b"rand")) & 0x7fff_ffff;
 
@@ -162,9 +221,9 @@ pub fn test_get(append_only: bool) {
     assert_eq!(int(&got), value);
 }
 
-pub fn test_recursive_get(append_only: bool) {
+pub fn test_recursive_get<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testRecursiveGet");
+    let cache = create_cache_pool::<C>("testRecursiveGet");
     let counter = Cell::new(0);
     let next = || {
         counter.set(counter.get() + 1);
@@ -179,9 +238,9 @@ pub fn test_recursive_get(append_only: bool) {
     assert_eq!(int(&get(&cache, b"k2", || Value::Int(2))), 1);
 }
 
-pub fn test_dont_save_when_asked_not_to(append_only: bool) {
+pub fn test_dont_save_when_asked_not_to<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testDontSaveWhenAskedNotTo");
+    let cache = create_cache_pool::<C>("testDontSaveWhenAskedNotTo");
     let mut metadata = PhpArray::new();
     let v1 = cache
         .get(
@@ -212,8 +271,8 @@ pub fn test_dont_save_when_asked_not_to(append_only: bool) {
 /// Not under the mocked clock: `ClockMock` mocks `usleep()` by moving
 /// `microtime()` 0.999 s, which php-value's whole-second clock cannot, so
 /// the test sleeps.
-pub fn test_get_metadata(append_only: bool) {
-    let cache = create_cache_pool(append_only, "testGetMetadata");
+pub fn test_get_metadata<C: Case>() {
+    let cache = create_cache_pool::<C>("testGetMetadata");
 
     cache.delete_item(b"foo").unwrap();
     let mut metadata = PhpArray::new();
@@ -246,9 +305,9 @@ pub fn test_get_metadata(append_only: bool) {
     );
 }
 
-pub fn test_expiration(append_only: bool) {
+pub fn test_expiration<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testExpiration");
+    let cache = create_cache_pool::<C>("testExpiration");
     let mut item = cache.get_item(b"k1").unwrap();
     item.set(Value::from("v1"))
         .expires_after(Some(Ttl::Seconds(2)));
@@ -288,9 +347,9 @@ impl PhpObject for NotUnserializable {
     }
 }
 
-pub fn test_not_unserializable(append_only: bool) {
+pub fn test_not_unserializable<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testNotUnserializable");
+    let cache = create_cache_pool::<C>("testNotUnserializable");
 
     save(&cache, b"foo", Value::new_object(NotUnserializable));
     assert!(!cache.get_item(b"foo").unwrap().is_hit());
@@ -303,14 +362,14 @@ pub fn test_not_unserializable(append_only: bool) {
 }
 
 /// `isPruned($cache, $name)`: the item's file is gone.
-fn is_pruned(cache: &PhpFilesAdapter, name: &[u8]) -> bool {
-    let file = cache.backend().get_file(name, false);
+fn is_pruned<C: Case>(cache: &AbstractAdapter<C::B>, name: &[u8]) -> bool {
+    let file = C::get_file(cache, name);
     !php_value::path::to_path(&file).is_some_and(|p| p.exists())
 }
 
-pub fn test_prune(append_only: bool) {
+pub fn test_prune<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testPrune");
+    let cache = create_cache_pool::<C>("testPrune");
 
     let do_set = |name: &[u8], value: &str, expires_after: Option<&str>| {
         let mut item = cache.get_item(name).unwrap();
@@ -329,10 +388,10 @@ pub fn test_prune(append_only: bool) {
 
     sleep(30);
     assert!(cache.prune());
-    assert!(is_pruned(&cache, b"foo"));
-    assert!(is_pruned(&cache, b"bar"));
-    assert!(is_pruned(&cache, b"baz"));
-    assert!(is_pruned(&cache, b"qux"));
+    assert!(is_pruned::<C>(&cache, b"foo"));
+    assert!(is_pruned::<C>(&cache, b"bar"));
+    assert!(is_pruned::<C>(&cache, b"baz"));
+    assert!(is_pruned::<C>(&cache, b"qux"));
 
     do_set(b"foo", "foo-val", None);
     do_set(b"bar", "bar-val", Some("PT20S"));
@@ -340,33 +399,33 @@ pub fn test_prune(append_only: bool) {
     do_set(b"qux", "qux-val", Some("PT80S"));
 
     assert!(cache.prune());
-    assert!(!is_pruned(&cache, b"foo"));
-    assert!(!is_pruned(&cache, b"bar"));
-    assert!(!is_pruned(&cache, b"baz"));
-    assert!(!is_pruned(&cache, b"qux"));
+    assert!(!is_pruned::<C>(&cache, b"foo"));
+    assert!(!is_pruned::<C>(&cache, b"bar"));
+    assert!(!is_pruned::<C>(&cache, b"baz"));
+    assert!(!is_pruned::<C>(&cache, b"qux"));
 
     sleep(30);
     assert!(cache.prune());
-    assert!(!is_pruned(&cache, b"foo"));
-    assert!(is_pruned(&cache, b"bar"));
-    assert!(!is_pruned(&cache, b"baz"));
-    assert!(!is_pruned(&cache, b"qux"));
+    assert!(!is_pruned::<C>(&cache, b"foo"));
+    assert!(is_pruned::<C>(&cache, b"bar"));
+    assert!(!is_pruned::<C>(&cache, b"baz"));
+    assert!(!is_pruned::<C>(&cache, b"qux"));
 
     sleep(30);
     assert!(cache.prune());
-    assert!(!is_pruned(&cache, b"foo"));
-    assert!(is_pruned(&cache, b"baz"));
-    assert!(!is_pruned(&cache, b"qux"));
+    assert!(!is_pruned::<C>(&cache, b"foo"));
+    assert!(is_pruned::<C>(&cache, b"baz"));
+    assert!(!is_pruned::<C>(&cache, b"qux"));
 
     sleep(30);
     assert!(cache.prune());
-    assert!(!is_pruned(&cache, b"foo"));
-    assert!(is_pruned(&cache, b"qux"));
+    assert!(!is_pruned::<C>(&cache, b"foo"));
+    assert!(is_pruned::<C>(&cache, b"qux"));
 }
 
-pub fn test_clear_prefix(append_only: bool) {
+pub fn test_clear_prefix<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testClearPrefix");
+    let cache = create_cache_pool::<C>("testClearPrefix");
     cache.clear();
     save(&cache, b"foobar", Value::Int(1));
     save(&cache, b"barfoo", Value::Int(2));
@@ -375,9 +434,9 @@ pub fn test_clear_prefix(append_only: bool) {
     assert!(cache.has_item(b"barfoo").unwrap());
 }
 
-pub fn test_clear_prefix_with_underscore(append_only: bool) {
+pub fn test_clear_prefix_with_underscore<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testClearPrefixWithUnderscore");
+    let cache = create_cache_pool::<C>("testClearPrefixWithUnderscore");
     cache.clear();
     save(&cache, b"DC2_REGION_product_region_key", Value::Int(1));
     save(&cache, b"other_key", Value::Int(2));
@@ -396,10 +455,10 @@ const INVALID_PREFIXES: [(&str, &[u8]); 6] = [
     ("slash", b"foo/bar"),
 ];
 
-pub fn test_clear_with_invalid_prefix(append_only: bool) {
+pub fn test_clear_with_invalid_prefix<C: Case>() {
     let _clock = time_sensitive();
     for (name, prefix) in INVALID_PREFIXES {
-        let cache = create_cache_pool(append_only, "testClearWithInvalidPrefix");
+        let cache = create_cache_pool::<C>("testClearWithInvalidPrefix");
         cache.clear();
         save(&cache, b"foobar", Value::Int(1));
         assert!(!cache.clear_prefix(prefix), "{name}");
@@ -407,9 +466,9 @@ pub fn test_clear_with_invalid_prefix(append_only: bool) {
     }
 }
 
-pub fn test_weird_data_matching_metadata_wrapped_values(append_only: bool) {
+pub fn test_weird_data_matching_metadata_wrapped_values<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testWeirdDataMatchingMetadataWrappedValues");
+    let cache = create_cache_pool::<C>("testWeirdDataMatchingMetadataWrappedValues");
     cache.clear();
     let mut inner = PhpArray::new();
     inner.push(Value::Int(1)).unwrap();
@@ -419,14 +478,14 @@ pub fn test_weird_data_matching_metadata_wrapped_values(append_only: bool) {
     assert!(cache.has_item(b"foobar").unwrap());
 }
 
-pub fn test_null_byte_in_key(append_only: bool) {
-    let cache = create_cache_pool(append_only, "testNullByteInKey");
+pub fn test_null_byte_in_key<C: Case>() {
+    let cache = create_cache_pool::<C>("testNullByteInKey");
     save(&cache, b"a\0b", Value::Int(123));
     assert_eq!(int(&cache.get_item(b"a\0b").unwrap().get()), 123);
 }
 
-pub fn test_numeric_keys_work_after_memory_leak_prevention(append_only: bool) {
-    let cache = create_cache_pool(append_only, "testNumericKeysWorkAfterMemoryLeakPrevention");
+pub fn test_numeric_keys_work_after_memory_leak_prevention<C: Case>() {
+    let cache = create_cache_pool::<C>("testNumericKeysWorkAfterMemoryLeakPrevention");
     save(&cache, b"50", Value::from("value-50"));
     for i in 0..1001 {
         cache.get_item(i.to_string().as_bytes()).unwrap();
@@ -437,9 +496,9 @@ pub fn test_numeric_keys_work_after_memory_leak_prevention(append_only: bool) {
     );
 }
 
-pub fn test_errors_dont_invalidate(append_only: bool) {
+pub fn test_errors_dont_invalidate<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testErrorsDontInvalidate");
+    let cache = create_cache_pool::<C>("testErrorsDontInvalidate");
     let mut item = cache.get_item(b"foo").unwrap();
     item.set(Value::from("bar"));
     assert!(cache.save(&item));
@@ -450,12 +509,12 @@ pub fn test_errors_dont_invalidate(append_only: bool) {
     assert_eq!(cache.get_item(b"foo").unwrap().get(), Value::from("bar"));
 }
 
-pub fn test_namespaces(append_only: bool) {
+pub fn test_namespaces<C: Case>() {
     let _clock = time_sensitive();
-    let cache = create_cache_pool(append_only, "testNamespaces");
+    let cache = create_cache_pool::<C>("testNamespaces");
 
     // assertInstanceOf(NamespacedPoolInterface::class, $cache)
-    let derived: PhpFilesAdapter =
+    let derived: AbstractAdapter<C::B> =
         NamespacedPoolInterface::with_sub_namespace(&*cache, b"derived").unwrap();
     save(&derived, b"foo", Value::from("Foo"));
     assert!(!cache.get_item(b"foo").unwrap().is_hit());
@@ -466,4 +525,21 @@ pub fn test_namespaces(append_only: bool) {
 
     let derived = cache.with_sub_namespace(b"derived").unwrap();
     assert!(derived.get_item(b"foo").unwrap().is_hit());
+}
+
+pub fn test_default_life_time<C: Case>() {
+    let _clock = time_sensitive();
+    let cache = create_cache_pool_with::<C>("testDefaultLifeTime", 2);
+
+    let mut item = cache.get_item(b"key.dlt").unwrap();
+    item.set(Value::from("value"));
+    cache.save(&item);
+    sleep(1);
+
+    let item = cache.get_item(b"key.dlt").unwrap();
+    assert!(item.is_hit());
+
+    sleep(2);
+    let item = cache.get_item(b"key.dlt").unwrap();
+    assert!(!item.is_hit());
 }

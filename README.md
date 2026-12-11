@@ -58,7 +58,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
-| [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter and PhpFilesAdapter (the system cache) |
+| [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter, PhpFilesAdapter (the system cache), FilesystemAdapter and DefaultMarshaller |
 | [`symfony-cache-contracts`](crates/cache-contracts/README.md) | `symfony/cache-contracts` | ItemInterface, CacheInterface, TagAwareCacheInterface, NamespacedPoolInterface, CacheTrait's `get()` with early expiration |
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
@@ -255,7 +255,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/browser-kit | 206 | 137 | 1 | 68 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
-| symfony/cache | 1,080 | 93 | 30 | 957 |
+| symfony/cache | 1,080 | 113 | 36 | 931 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 309 | 2 | 23 |
 | symfony/console | 1,152 | 579 | 14 | 559 |
@@ -307,7 +307,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **9,550** | **336** | **11,520** |
+| **Total** | **21,406** | **9,570** | **342** | **11,494** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
