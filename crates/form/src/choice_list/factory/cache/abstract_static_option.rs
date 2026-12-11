@@ -4,12 +4,18 @@
 //! for a type (and `$vary`) is the one all later ones return. The form
 //! type is any Rust object; its address is its id ([`object_id`]).
 //!
+//! `self::$options` is static to a PHP process, which runs one request
+//! at a time; here it is static to a thread. So a form type freed on
+//! another thread, whose address a new type gets, cannot give the new
+//! type its options.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form ChoiceList/Factory/Cache/AbstractStaticOption.php
 
+use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+use std::sync::Arc;
 
 use php_value::object::Closure;
 use php_value::{PhpArray, Value};
@@ -31,8 +37,10 @@ enum StaticOption {
     Loader(ChoiceLoaderRef),
 }
 
-/// `self::$options`.
-static OPTIONS: LazyLock<Mutex<HashMap<String, StaticOption>>> = LazyLock::new(Mutex::default);
+thread_local! {
+    /// `self::$options`, of this thread.
+    static OPTIONS: RefCell<HashMap<String, StaticOption>> = RefCell::new(HashMap::new());
+}
 
 /// `$option instanceof \Closure || \is_string($option) ||
 /// \is_bool($option) || !\is_callable($option) ? $option : $option(...)`.
@@ -76,22 +84,20 @@ fn get_or_store_for_id(
         ])),
         "",
     );
-    let mut options = OPTIONS.lock().unwrap_or_else(PoisonError::into_inner);
-    options
-        .entry(hash)
-        .or_insert_with(|| match option {
-            StaticOption::Value(value) => StaticOption::Value(closure_of(value)),
-            loader @ StaticOption::Loader(_) => loader,
-        })
-        .clone()
+    OPTIONS.with_borrow_mut(|options| {
+        options
+            .entry(hash)
+            .or_insert_with(|| match option {
+                StaticOption::Value(value) => StaticOption::Value(closure_of(value)),
+                loader @ StaticOption::Loader(_) => loader,
+            })
+            .clone()
+    })
 }
 
 /// `AbstractStaticOption::reset()`.
 pub fn reset() {
-    OPTIONS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clear();
+    OPTIONS.with_borrow_mut(HashMap::clear);
 }
 
 /// The private `$option` property as `(array)` casts it.

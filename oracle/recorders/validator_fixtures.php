@@ -111,6 +111,7 @@ $testFileClasses = [
     'Constraints/ValidTest.php' => ['ValidDummy'],
     'Constraints/ValidValidatorTest.php' => ['Foo', 'FooBar', 'FooBarBaz'],
     'Constraints/WeekTest.php' => ['WeekDummy'],
+    'DependencyInjection/AttributeMetadataPassTest.php' => ['_AttrMeta_Source', '_AttrMeta_Target', '_AttrMeta_BadSource', '_AttrMeta_PublicProperty', '_AttrMeta_PrivateProperty', '_AttrMeta_PrivatePromotedProperty', '_AttrMeta_PrivateCallback', '_AttrMeta_NoConstraint', '_AttrMeta_NotAutoconfigured', '_AttrMeta_IgnoredAttributes', '_AttrMeta_PrivatePropertyFromTrait'],
     'Mapping/Loader/AttributeLoaderTest.php' => ['_AttrMap_Target', '_AttrMap_Source', '_AttrMap_TargetWithOwnConstraints', '_AttrMap_ExtensionForTargetWithOwnConstraints', '_AttrMap_ClassLevelSource'],
 ];
 $declaredIn = [];
@@ -193,6 +194,7 @@ $prefixes = [
     'Symfony\\Component\\Validator\\Tests\\Fixtures\\',
     'Symfony\\Component\\Validator\\Tests\\Constraints\\',
     'Symfony\\Component\\Validator\\Tests\\Mapping\\',
+    'Symfony\\Component\\Validator\\Tests\\DependencyInjection\\',
 ];
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
 $names = array_values(array_filter($names, static function ($n) use ($prefixes) {
@@ -259,6 +261,7 @@ foreach ($names as $name) {
         'parent' => $c->getParentClass() ? $c->getParentClass()->name : null,
         'interfaces' => $c->getInterfaceNames(),
         'backing' => $c->isEnum() ? type((new ReflectionEnum($name))->getBackingType()) : null,
+        'traits' => $c->getTraitNames(),
         'methods' => [],
         'properties' => [],
         'attributes' => class_attributes($c, $attributes),
