@@ -121,7 +121,7 @@ impl Drop for Setup {
 
 /// `__DIR__.'/Fixtures/'.$name`, or `None` (with a note) when
 /// `upstream/` is not fetched.
-fn fixture(name: &str) -> Option<Vec<u8>> {
+pub fn fixture(name: &str) -> Option<Vec<u8>> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/validator/Tests/Constraints/Fixtures");
     if !dir.is_dir() {

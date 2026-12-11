@@ -302,6 +302,37 @@ impl Bound {
         }
     }
 
+    /// An `int|float|null` parameter.
+    ///
+    /// # Errors
+    ///
+    /// A `TypeError` for a value that is not a number, a bool or a numeric
+    /// string.
+    pub fn number(&mut self, name: &str) -> Result<Option<php_value::numeric::Number>, Error> {
+        use php_value::numeric::Number;
+
+        match self.take(name) {
+            Value::Null => Ok(None),
+            Value::Int(i) => Ok(Some(Number::Int(i))),
+            Value::Float(f) => Ok(Some(Number::Float(f))),
+            Value::Bool(b) => Ok(Some(Number::Int(i64::from(b)))),
+            Value::String(s) => {
+                let text = s.to_string_lossy();
+                let text = text.trim();
+                if let Ok(i) = text.parse::<i64>() {
+                    Ok(Some(Number::Int(i)))
+                } else if let Ok(f) = text.parse::<f64>()
+                    && f.is_finite()
+                {
+                    Ok(Some(Number::Float(f)))
+                } else {
+                    Err(self.type_error(name, "int|float|null", &Value::String(s)))
+                }
+            }
+            value => Err(self.type_error(name, "int|float|null", &value)),
+        }
+    }
+
     /// A `?array` parameter.
     ///
     /// # Errors
