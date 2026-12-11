@@ -3037,6 +3037,7 @@ crates/type-info/tests/type_resolver_test.rs	symfony/type-info	Tests/TypeResolve
 crates/type-info/tests/type_test.rs	symfony/type-info	Tests/TypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/tests/union_type_test.rs	symfony/type-info	Tests/Type/UnionTypeTest.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/validator/src/attribute/extends_validation_for.rs	symfony/validator	Attribute/ExtendsValidationFor.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/command/debug_command.rs	symfony/validator	Command/DebugCommand.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint.rs	symfony/validator	Constraint.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidatorInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3266,6 +3267,7 @@ crates/validator/src/validator/traceable_validator.rs	symfony/validator	Validato
 crates/validator/src/validator_builder.rs	symfony/validator	ValidatorBuilder.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/violation/constraint_violation_builder.rs	symfony/validator	Violation/ConstraintViolationBuilder.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/violation/constraint_violation_builder.rs	symfony/validator	Violation/ConstraintViolationBuilderInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/command/debug_command_test.rs	symfony/validator	Tests/Command/DebugCommandTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraint_test.rs	symfony/validator	Tests/ConstraintTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraint_validator_factory_test.rs	symfony/validator	Tests/ConstraintValidatorFactoryTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraint_violation_list_test.rs	symfony/validator	Tests/ConstraintViolationListTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
