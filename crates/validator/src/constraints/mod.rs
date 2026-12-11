@@ -64,6 +64,7 @@ pub mod unique;
 pub mod url;
 pub mod uuid;
 pub mod valid;
+pub mod video;
 pub mod week;
 pub mod when;
 
@@ -171,6 +172,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "UrlValidator" => Arc::new(url::UrlValidator),
         "UuidValidator" => Arc::new(uuid::UuidValidator),
         "ValidValidator" => Arc::new(valid::ValidValidator),
+        "VideoValidator" => Arc::new(video::VideoValidator),
         "WeekValidator" => Arc::new(week::WeekValidator),
         "WhenValidator" => Arc::new(when::WhenValidator::default()),
         _ => return None,

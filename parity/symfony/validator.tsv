@@ -1031,32 +1031,32 @@ Tests/Constraints/ValidTest.php	ValidTest::testGroupsAreNullByDefault	ported	cra
 Tests/Constraints/ValidTest.php	ValidTest::testGroupsCanBeSet	ported	crates/validator/tests/constraints/valid_test.rs::testGroupsCanBeSet
 Tests/Constraints/ValidValidatorTest.php	ValidValidatorTest::testNullValues	ported	crates/validator/tests/constraints/valid_validator_test.rs::testNullValues
 Tests/Constraints/ValidValidatorTest.php	ValidValidatorTest::testPropertyPathsArePassedToNestedContexts	ported	crates/validator/tests/constraints/valid_validator_test.rs::testPropertyPathsArePassedToNestedContexts
-Tests/Constraints/VideoTest.php	VideoTest::testAttributes	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testCorrupted	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testFileNotFound	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testHeightTooBig	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testHeightTooSmall	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testInvalidMimeType	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testInvalidMimeTypeWithNarrowedSet	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testLandscapeNotAllowed	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMaxRatioUsesInputMoreDecimals	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMaxRatioUsesTwoDecimalsOnly	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMinRatioUsesInputMoreDecimals	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testNullIsValid	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPixelsTooFew	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPixelsTooMany	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPortraitNotAllowed	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testRatioTooBig	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testRatioTooSmall	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testSquareNotAllowed	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testUnsupportedCodecWithoutAnyDimensionConstraint	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testUnsupportedContainerWithoutAnyDimensionConstraint	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidSize	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideo	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideoWithFilenameStartingWithHyphen	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooBig	pending	
-Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooSmall	pending	
+Tests/Constraints/VideoTest.php	VideoTest::testAttributes	ported	crates/validator/tests/constraints/video_test.rs::testAttributes
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testCorrupted	ported	crates/validator/tests/constraints/video_validator_test.rs::testCorrupted
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/video_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testFileNotFound	ported	crates/validator/tests/constraints/video_validator_test.rs::testFileNotFound
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testHeightTooBig	ported	crates/validator/tests/constraints/video_validator_test.rs::testHeightTooBig
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testHeightTooSmall	ported	crates/validator/tests/constraints/video_validator_test.rs::testHeightTooSmall
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testInvalidMimeType	ported	crates/validator/tests/constraints/video_validator_test.rs::testInvalidMimeType
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testInvalidMimeTypeWithNarrowedSet	ported	crates/validator/tests/constraints/video_validator_test.rs::testInvalidMimeTypeWithNarrowedSet
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testLandscapeNotAllowed	ported	crates/validator/tests/constraints/video_validator_test.rs::testLandscapeNotAllowed
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMaxRatioUsesInputMoreDecimals	ported	crates/validator/tests/constraints/video_validator_test.rs::testMaxRatioUsesInputMoreDecimals
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMaxRatioUsesTwoDecimalsOnly	ported	crates/validator/tests/constraints/video_validator_test.rs::testMaxRatioUsesTwoDecimalsOnly
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testMinRatioUsesInputMoreDecimals	ported	crates/validator/tests/constraints/video_validator_test.rs::testMinRatioUsesInputMoreDecimals
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/video_validator_test.rs::testNullIsValid
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPixelsTooFew	ported	crates/validator/tests/constraints/video_validator_test.rs::testPixelsTooFew
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPixelsTooMany	ported	crates/validator/tests/constraints/video_validator_test.rs::testPixelsTooMany
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testPortraitNotAllowed	ported	crates/validator/tests/constraints/video_validator_test.rs::testPortraitNotAllowed
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testRatioTooBig	ported	crates/validator/tests/constraints/video_validator_test.rs::testRatioTooBig
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testRatioTooSmall	ported	crates/validator/tests/constraints/video_validator_test.rs::testRatioTooSmall
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testSquareNotAllowed	ported	crates/validator/tests/constraints/video_validator_test.rs::testSquareNotAllowed
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testUnsupportedCodecWithoutAnyDimensionConstraint	ported	crates/validator/tests/constraints/video_validator_test.rs::testUnsupportedCodecWithoutAnyDimensionConstraint
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testUnsupportedContainerWithoutAnyDimensionConstraint	ported	crates/validator/tests/constraints/video_validator_test.rs::testUnsupportedContainerWithoutAnyDimensionConstraint
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidSize	ported	crates/validator/tests/constraints/video_validator_test.rs::testValidSize
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideo	ported	crates/validator/tests/constraints/video_validator_test.rs::testValidVideo
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testValidVideoWithFilenameStartingWithHyphen	ported	crates/validator/tests/constraints/video_validator_test.rs::testValidVideoWithFilenameStartingWithHyphen
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooBig	ported	crates/validator/tests/constraints/video_validator_test.rs::testWidthTooBig
+Tests/Constraints/VideoValidatorTest.php	VideoValidatorTest::testWidthTooSmall	ported	crates/validator/tests/constraints/video_validator_test.rs::testWidthTooSmall
 Tests/Constraints/WeekTest.php	WeekTest::testAttributes	ported	crates/validator/tests/constraints/week_test.rs::testAttributes
 Tests/Constraints/WeekTest.php	WeekTest::testConstructor	ported	crates/validator/tests/constraints/week_test.rs::testConstructor
 Tests/Constraints/WeekTest.php	WeekTest::testMaxIsBadlyFormatted	ported	crates/validator/tests/constraints/week_test.rs::testMaxIsBadlyFormatted

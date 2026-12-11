@@ -125,6 +125,8 @@ mod uuid_test;
 mod uuid_validator_test;
 mod valid_test;
 mod valid_validator_test;
+mod video_test;
+mod video_validator_test;
 mod week_test;
 mod week_validator_test;
 mod when_test;
