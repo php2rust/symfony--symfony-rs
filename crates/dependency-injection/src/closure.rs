@@ -22,7 +22,11 @@ type Function = dyn Fn(&[Value]) -> Result<Value> + Send + Sync;
 /// A PHP `\Closure` that may throw. Copies of its value are the same
 /// closure.
 #[derive(Clone)]
-pub struct Closure(Arc<Function>);
+pub struct Closure {
+    function: Arc<Function>,
+    /// The callable `Closure::fromCallable()` made it of.
+    callable: Option<Value>,
+}
 
 impl fmt::Debug for Closure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -35,7 +39,27 @@ impl Closure {
     pub const CLASS: &'static str = "Closure";
 
     pub fn new(f: impl Fn(&[Value]) -> Result<Value> + Send + Sync + 'static) -> Self {
-        Self(Arc::new(f))
+        Self {
+            function: Arc::new(f),
+            callable: None,
+        }
+    }
+
+    /// `Closure::fromCallable($callable)`, running `f`.
+    pub fn from_callable(
+        callable: Value,
+        f: impl Fn(&[Value]) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            function: Arc::new(f),
+            callable: Some(callable),
+        }
+    }
+
+    /// The callable `Closure::fromCallable()` made the closure of (an
+    /// invokable object, `[$object, 'method']`), if it is known.
+    pub fn callable(&self) -> Option<&Value> {
+        self.callable.as_ref()
     }
 
     /// The closure as a value.
@@ -45,7 +69,7 @@ impl Closure {
 
     /// `$closure(...$arguments)`.
     pub fn invoke(&self, arguments: &[Value]) -> Result<Value> {
-        (self.0)(arguments)
+        (self.function)(arguments)
     }
 
     /// The closure a value holds, if it is one.

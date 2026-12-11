@@ -25,9 +25,10 @@ use crate::choice_list::factory::property_access_decorator::{
 };
 use crate::exception::Error;
 use crate::extension::core::types::{
-    ButtonType, CheckboxType, ChoiceType, CollectionType, CountryType, CurrencyType, FileType,
-    FormType, LanguageType, LocaleType, PasswordType, RadioType, RangeType, ResetType, SubmitType,
-    TextType, TextareaType, TimezoneType, TransformationFailureExtension,
+    ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
+    EmailType, FileType, FormType, HiddenType, LanguageType, LocaleType, PasswordType, RadioType,
+    RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType, TextareaType,
+    TimezoneType, TransformationFailureExtension, UrlType,
 };
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 use crate::form_type_interface::FormTypeRef;
@@ -102,6 +103,13 @@ impl ExtensionLoader for CoreLoader {
             Arc::new(LanguageType),
             Arc::new(LocaleType),
             Arc::new(TimezoneType),
+            Arc::new(EmailType),
+            Arc::new(HiddenType),
+            Arc::new(SearchType),
+            Arc::new(TelType),
+            Arc::new(UrlType),
+            Arc::new(ColorType::new(self.translator.clone())),
+            Arc::new(RepeatedType),
         ])
     }
 

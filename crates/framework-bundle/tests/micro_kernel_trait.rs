@@ -1780,3 +1780,219 @@ fn testFlexStyle() {
 
     assert_eq!(Some(PhpString::from("easter")), content("/easter"));
 }
+
+const KERNEL_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\KernelCommand";
+
+/// `#[AsCommand(name: 'kernel:hello')] final class KernelCommand extends
+/// MinimalKernel`: `__invoke(OutputInterface $output)` writes `Hello
+/// Kernel!`.
+struct KernelCommand {
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for KernelCommand {
+    fn class(&self) -> &'static str {
+        KERNEL_COMMAND
+    }
+
+    /// The cache directory stands for the project's (upstream's is the
+    /// framework-bundle directory, which has no `config/`).
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+
+    /// `__invoke(OutputInterface $output): int`.
+    fn execute(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _input: &mut symfony_console::input::input::Input,
+        output: &mut dyn symfony_console::output::output::OutputInterface,
+    ) -> Option<symfony_console::exception::Result<i64>> {
+        Some(output.write("Hello Kernel!").map(|()| 0))
+    }
+}
+
+/// `KernelCommand` with its attribute and `__invoke()`, and
+/// `MinimalKernel`.
+fn kernel_command_classes() -> Vec<ClassMetadata> {
+    let mut command = ClassMetadata::class(KERNEL_COMMAND)
+        .with_parent(MINIMAL_KERNEL)
+        .with_method(method(
+            "__invoke",
+            Some("int"),
+            vec![ParameterMetadata::new(
+                "output",
+                Some("Symfony\\Component\\Console\\Output\\OutputInterface"),
+            )],
+        ));
+    command.attributes = vec![AttributeMetadata {
+        class: "Symfony\\Component\\Console\\Attribute\\AsCommand".to_owned(),
+        arguments: php_array!["name" => "kernel:hello"],
+    }];
+    let mut classes = simple_kernel_classes().to_vec();
+    classes.truncate(1);
+    classes.push(command);
+    classes
+}
+
+#[test]
+fn testKernelCommand() {
+    let dir = TempDir::new("kernel_command");
+    let subclass = KernelCommand {
+        cache_dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&kernel_command_classes())),
+    };
+    let kernel = kernel("test", subclass, &[]);
+    let mut application = symfony_framework_bundle::console::Application::new(
+        kernel as Arc<dyn symfony_http_kernel::kernel::KernelInterface>,
+    )
+    .unwrap();
+
+    let mut input =
+        symfony_console::input::input::Input::array(php_array!["command" => "kernel:hello"], None)
+            .unwrap();
+    let mut output = symfony_console::output::output::BufferedOutput::new(None, false, None);
+
+    assert!(application.has("kernel:hello").unwrap());
+    assert_eq!(0, application.do_run(&mut input, &mut output).unwrap());
+    assert_eq!("Hello Kernel!", output.fetch());
+}
+
+const DEBUG_WARMUP_KERNEL: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\DebugWarmupKernel";
+
+/// `DebugWarmupKernel`: a debug kernel (`parent::__construct('test',
+/// true)`) with its cache and log directory, the `framework` extension
+/// (`http_method_override: false`, `handle_all_throwables: true`), a
+/// `logger`, and no routes.
+struct DebugWarmupKernel {
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for DebugWarmupKernel {
+    fn class(&self) -> &'static str {
+        DEBUG_WARMUP_KERNEL
+    }
+
+    /// The temporary directory stands for the project's (upstream's is
+    /// the framework-bundle directory, which has no `config/`).
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(std::env::temp_dir().to_string_lossy().replace('\\', "/"))
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+
+    fn configure_container(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        c: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        c.extension(
+            "framework",
+            php_array!["http_method_override" => false, "handle_all_throwables" => true],
+            false,
+        )?;
+        c.services()?
+            .set(Some("logger"), Some("Psr\\Log\\NullLogger"))?;
+        Ok(())
+    }
+
+    fn configure_routes(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        Ok(())
+    }
+}
+
+#[test]
+fn testRebootDumpsDebugContainerInWarmupDir() {
+    let dir = TempDir::new("sf_debug_warmup_");
+    let cache_dir = format!("{}/cache", dir.0);
+    let warmup_dir = format!("{cache_dir}_warmup");
+
+    let mut class = ClassMetadata::class(DEBUG_WARMUP_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel");
+    class.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    let subclass = DebugWarmupKernel {
+        cache_dir,
+        classes: Arc::new(bootable_classes(&[class])),
+    };
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(MicroKernel::new(subclass)),
+        globals(&[]),
+    )
+    .unwrap();
+
+    kernel.boot().unwrap();
+    let container_class = kernel
+        .get_container()
+        .unwrap()
+        .get_parameter("kernel.container_class")
+        .unwrap();
+
+    symfony_http_kernel::kernel::RebootableInterface::reboot(&*kernel, Some(&warmup_dir)).unwrap();
+
+    assert_eq!(
+        std::fs::canonicalize(&warmup_dir).ok(),
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("kernel.build_dir")
+            .unwrap()
+            .to_php_string()
+            .and_then(|dir| std::fs::canonicalize(dir.to_string_lossy().as_ref()).ok())
+    );
+    let xml = format!(
+        "{warmup_dir}/{}.xml",
+        container_class.to_php_string().unwrap().to_string_lossy()
+    );
+    assert!(std::path::Path::new(&xml).is_file(), "{xml}");
+}

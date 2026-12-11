@@ -101,6 +101,33 @@ impl Code {
     }
 }
 
+/// What turns a PHP callable value (a container's `\Closure`) into a
+/// command's [`Code`], or `None` for a value it does not know.
+pub type CodeResolver = fn(&php_value::Value) -> Option<Code>;
+
+static CODE_RESOLVERS: std::sync::Mutex<Vec<CodeResolver>> = std::sync::Mutex::new(Vec::new());
+
+/// Registers `resolver`, which `setCode()` called by a container asks for
+/// the code of a callable value; a resolver registered again is kept
+/// once.
+pub fn register_code_resolver(resolver: CodeResolver) {
+    let mut resolvers = CODE_RESOLVERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !resolvers.iter().any(|r| std::ptr::fn_addr_eq(*r, resolver)) {
+        resolvers.push(resolver);
+    }
+}
+
+/// The code of a callable value, from the registered resolvers.
+pub fn code_of(callable: &php_value::Value) -> Option<Code> {
+    let resolvers = CODE_RESOLVERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    resolvers.iter().find_map(|resolve| resolve(callable))
+}
+
 impl std::fmt::Debug for Code {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
