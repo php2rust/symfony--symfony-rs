@@ -404,5 +404,8 @@ pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
     if !object.instance_of("BackedEnum") {
         return None;
     }
-    object.properties().get(&php_value::Key::from("value")).cloned()
+    object
+        .properties()
+        .get(&php_value::Key::from("value"))
+        .cloned()
 }

@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use php_value::Value;
 
+use super::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use super::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use super::value_resolver::default_value_resolver::DefaultValueResolver;
 use super::value_resolver::value_resolver_interface::ValueResolverInterface;
@@ -141,10 +142,11 @@ impl ArgumentResolver {
 
     /// `ArgumentResolver::getDefaultArgumentValueResolvers()`.
     ///
-    /// Only the resolvers this port has so far: the built-in type,
-    /// default value and variadic resolvers, in upstream's order.
+    /// Only the resolvers this port has so far, in upstream's order:
+    /// backed enum, built-in type, default value and variadic.
     pub fn get_default_argument_value_resolvers() -> Vec<Arc<dyn ValueResolverInterface>> {
         vec![
+            Arc::new(BackedEnumValueResolver),
             Arc::new(BuiltinTypeValueResolver),
             Arc::new(DefaultValueResolver),
             Arc::new(VariadicValueResolver),

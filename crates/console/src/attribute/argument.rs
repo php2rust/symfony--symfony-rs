@@ -72,7 +72,7 @@ impl Argument {
             )));
         };
 
-        this.type_name = type_name.to_owned();
+        type_name.clone_into(&mut this.type_name);
 
         if this.name.is_empty() {
             this.name = member.get_input_name();

@@ -28,7 +28,9 @@ use crate::application::ApplicationHandle;
 use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};
 use crate::attribute::argument::Argument;
 use crate::attribute::option::Option as OptionAttribute;
-use crate::attribute::reflection::reflection_member::{FunctionSource, Parameter, ReflectionMember};
+use crate::attribute::reflection::reflection_member::{
+    FunctionSource, Parameter, ReflectionMember,
+};
 use crate::command::command::Command;
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
@@ -302,15 +304,17 @@ impl InvokableCommand {
 
         for parameter in &function.parameters {
             let member = ReflectionMember::new(parameter, &function.source);
-            let utility = member.get_type_name().and_then(|type_name| match type_name {
-                INPUT_INTERFACE | RAW_INPUT_INTERFACE => Some(Arg::Input),
-                OUTPUT_INTERFACE => Some(Arg::Output),
-                SYMFONY_STYLE => Some(Arg::Style),
-                CURSOR => Some(Arg::Cursor),
-                APPLICATION => Some(Arg::Application),
-                COMMAND | CLASS => Some(Arg::Command),
-                _ => None,
-            });
+            let utility = member
+                .get_type_name()
+                .and_then(|type_name| match type_name {
+                    INPUT_INTERFACE | RAW_INPUT_INTERFACE => Some(Arg::Input),
+                    OUTPUT_INTERFACE => Some(Arg::Output),
+                    SYMFONY_STYLE => Some(Arg::Style),
+                    CURSOR => Some(Arg::Cursor),
+                    APPLICATION => Some(Arg::Application),
+                    COMMAND | CLASS => Some(Arg::Command),
+                    _ => None,
+                });
             if utility.is_none() {
                 needs_argument_resolver = true;
             }
@@ -336,19 +340,19 @@ impl InvokableCommand {
         let resolved_args = resolver.get_arguments(input, function)?;
 
         let mut parameters = Vec::new();
-        let mut resolved = resolved_args.into_iter();
+        let mut remaining = resolved_args.into_iter();
 
         for (index, parameter) in function.parameters.iter().enumerate() {
             if let Some(Some(utility)) = core_utilities.get(index) {
                 parameters.push(utility.clone());
             } else if parameter.info.kind == php_value::reflection::ParameterKind::Variadic {
                 // Variadic parameters consume all remaining resolved arguments
-                for value in resolved.by_ref() {
+                for value in remaining.by_ref() {
                     parameters.push(Arg::Value(pass(function, index, parameter, value)?));
                 }
                 break;
             } else {
-                let value = resolved.next().unwrap_or(Value::Null);
+                let value = remaining.next().unwrap_or(Value::Null);
                 parameters.push(Arg::Value(pass(function, index, parameter, value)?));
             }
         }

@@ -283,8 +283,7 @@ fn split_tokens(input: &str) -> Vec<String> {
 }
 
 /// `CompletionInput::class`.
-pub const COMPLETION_INPUT_CLASS: &str =
-    "Symfony\\Component\\Console\\Completion\\CompletionInput";
+pub const COMPLETION_INPUT_CLASS: &str = "Symfony\\Component\\Console\\Completion\\CompletionInput";
 
 /// A completion input as a PHP object, for a PHP callable that takes one
 /// (a command's suggested values given as `[Foo::class, 'method']`): it
@@ -303,9 +302,13 @@ impl php_value::PhpObject for CompletionInputObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getCompletionType", "getCompletionName", "getCompletionValue"]
-            .map(str::to_owned)
-            .to_vec()
+        [
+            "getCompletionType",
+            "getCompletionName",
+            "getCompletionValue",
+        ]
+        .map(str::to_owned)
+        .to_vec()
     }
 
     fn call_method(

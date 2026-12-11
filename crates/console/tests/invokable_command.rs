@@ -28,6 +28,7 @@ use symfony_console::exception::ConsoleError;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
+use symfony_console::php::{enum_cases, register_enum};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 /// `InvokableCommandTest::class`.
@@ -91,6 +92,10 @@ fn run(command: &mut Command, parameters: PhpArray) -> Result<i64, ConsoleError>
 }
 
 /// A closure returning `0`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a command code callback returns a Result"
+)]
 fn returns_zero(_: &mut Invocation<'_>) -> Result<Value, ConsoleError> {
     Ok(Value::Int(0))
 }
@@ -108,7 +113,9 @@ fn values(suggestions: &CompletionSuggestions) -> Vec<String> {
 type Received = Arc<Mutex<Vec<Value>>>;
 
 /// A closure that keeps its arguments' values in `received`.
-fn receiving(received: &Received) -> impl Fn(&mut Invocation<'_>) -> Result<Value, ConsoleError> + use<> {
+fn receiving(
+    received: &Received,
+) -> impl Fn(&mut Invocation<'_>) -> Result<Value, ConsoleError> + use<> {
     let received = received.clone();
     move |invocation| {
         *received.lock().expect("lock") = invocation.arguments.iter().map(Arg::value).collect();
@@ -124,7 +131,9 @@ fn testCommandInputArgumentDefinition() {
                 Parameter::new("name")
                     .typed("string")
                     .with(Argument::named("very-first-name")),
-                Parameter::new("firstName").typed("?string").with(argument()),
+                Parameter::new("firstName")
+                    .typed("?string")
+                    .with(argument()),
                 Parameter::new("lastName")
                     .typed("string")
                     .optional("")
@@ -144,7 +153,9 @@ fn testCommandInputArgumentDefinition() {
     );
     let definition = command.try_get_definition().expect("getDefinition");
 
-    let name_input_argument = definition.get_argument("very-first-name").expect("argument");
+    let name_input_argument = definition
+        .get_argument("very-first-name")
+        .expect("argument");
     assert_eq!("very-first-name", name_input_argument.get_name());
     assert!(name_input_argument.is_required());
 
@@ -178,7 +189,10 @@ fn testCommandInputArgumentDefinition() {
     assert!(roles_input_argument.has_completion());
     let mut suggestions = CompletionSuggestions::default();
     roles_input_argument
-        .complete(&CompletionInput::from_tokens(Vec::new(), 0), &mut suggestions)
+        .complete(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
         .expect("complete");
     assert_eq!(vec!["ROLE_ADMIN", "ROLE_USER"], values(&suggestions));
 }
@@ -263,7 +277,10 @@ fn testCommandInputOptionDefinition() {
     assert!(roles_input_option.has_completion());
     let mut suggestions = CompletionSuggestions::default();
     roles_input_option
-        .complete(&CompletionInput::from_tokens(Vec::new(), 0), &mut suggestions)
+        .complete(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
         .expect("complete");
     assert_eq!(vec!["ROLE_ADMIN", "ROLE_USER"], values(&suggestions));
 
@@ -305,7 +322,10 @@ fn testNumericArgumentIsConvertedOrRejected() {
     );
 
     let error = run(&mut command, php_array!["count" => "abc"]).expect_err("an exception");
-    assert!(matches!(error, ConsoleError::InvalidArgument(_)), "{error:?}");
+    assert!(
+        matches!(error, ConsoleError::InvalidArgument(_)),
+        "{error:?}"
+    );
     assert_eq!(
         "The value \"abc\" is not valid for the \"count\" argument. Expected a value of type \"int\".",
         error.message()
@@ -654,10 +674,9 @@ fn provide_invalid_option_definitions() -> Vec<(&'static str, Parameter)> {
 #[test]
 fn testInvalidOptionDefinition() {
     for (name, parameter) in provide_invalid_option_definitions() {
-        let command = command(Function::closure(
-            vec![parameter.with(option())],
-            |_| Ok(Value::Null),
-        ));
+        let command = command(Function::closure(vec![parameter.with(option())], |_| {
+            Ok(Value::Null)
+        }));
 
         let error = command.try_get_definition().expect_err(name);
         assert!(matches!(error, ConsoleError::Logic(_)), "{name}: {error:?}");
@@ -770,7 +789,10 @@ fn testNullableHelpersInjection() {
         },
     )));
 
-    let command = application.add_command(command).expect("addCommand").expect("command");
+    let command = application
+        .add_command(command)
+        .expect("addCommand")
+        .expect("command");
 
     let mut tester = CommandTester::new(command);
     tester
@@ -818,4 +840,243 @@ fn testNullableApplicationInjectionWithoutApplication() {
 
     // assertCommandIsSuccessful()
     assert_eq!(Ok(0), tester.get_status_code());
+}
+
+/// `StringEnum::class`.
+const STRING_ENUM: &str = "Symfony\\Component\\Console\\Tests\\Command\\StringEnum";
+
+/// `enum StringEnum: string { case Image = 'image'; case Video = 'video'; }`.
+fn declare_string_enum() {
+    register_enum(
+        STRING_ENUM,
+        &[
+            ("Image", Some(Value::from("image"))),
+            ("Video", Some(Value::from("video"))),
+        ],
+    );
+}
+
+/// `StringEnum::$name`.
+fn string_enum(name: &str) -> Value {
+    declare_string_enum();
+    enum_cases(STRING_ENUM)
+        .and_then(|cases| cases.into_iter().find(|c| c.name() == name))
+        .map(|case| Value::Object(case.object()))
+        .expect("a case")
+}
+
+/// The case name of an enum value, `null` for another value.
+fn case_name(value: &Value) -> Option<String> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    object
+        .properties()
+        .get(&php_value::Key::from("name"))
+        .and_then(Value::to_php_string)
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
+/// `Assert::assertSame(StringEnum::Image, $enum)`,
+/// `Assert::assertSame(StringEnum::Image, $enumWithDefault)` and
+/// `Assert::assertNull($nullableEnum)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a command code callback returns a Result"
+)]
+fn assert_image_image_null(invocation: &mut Invocation<'_>) -> Result<Value, ConsoleError> {
+    assert_eq!(Some("Image".to_owned()), case_name(&invocation.value(0)));
+    assert_eq!(Some("Image".to_owned()), case_name(&invocation.value(1)));
+    assert_eq!(Value::Null, invocation.value(2));
+
+    Ok(Value::Int(0))
+}
+
+#[test]
+fn testEnumArgument() {
+    declare_string_enum();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("enum").typed(STRING_ENUM).with(argument()),
+            Parameter::new("enumWithDefault")
+                .typed(STRING_ENUM)
+                .optional(string_enum("Image"))
+                .with(argument()),
+            Parameter::new("nullableEnum")
+                .typed(&format!("?{STRING_ENUM}"))
+                .optional(Value::Null)
+                .with(argument()),
+        ],
+        assert_image_image_null,
+    ));
+    let definition = command.try_get_definition().expect("getDefinition").clone();
+
+    let enum_input_argument = definition.get_argument("enum").expect("argument");
+    assert!(enum_input_argument.is_required());
+    assert_eq!(&Value::Null, enum_input_argument.get_default());
+    assert!(enum_input_argument.has_completion());
+
+    let enum_with_default_input_argument = definition
+        .get_argument("enum-with-default")
+        .expect("argument");
+    assert!(!enum_with_default_input_argument.is_required());
+    assert_eq!(
+        &Value::from("image"),
+        enum_with_default_input_argument.get_default()
+    );
+    assert!(enum_with_default_input_argument.has_completion());
+
+    let nullable_enum_input_argument = definition.get_argument("nullable-enum").expect("argument");
+    assert!(!nullable_enum_input_argument.is_required());
+    assert_eq!(&Value::Null, nullable_enum_input_argument.get_default());
+    assert!(nullable_enum_input_argument.has_completion());
+
+    let mut suggestions = CompletionSuggestions::default();
+    enum_input_argument
+        .complete(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
+        .expect("complete");
+    assert_eq!(vec!["image", "video"], values(&suggestions));
+
+    run(&mut command, php_array!["enum" => "image"]).expect("run");
+
+    let error = run(&mut command, php_array!["enum" => "incorrect"]).expect_err("an exception");
+    assert!(
+        matches!(error, ConsoleError::InvalidArgument(_)),
+        "{error:?}"
+    );
+    assert_eq!(
+        "The value \"incorrect\" is not valid for the \"enum\" argument. Supported values are \"image\", \"video\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testEnumOption() {
+    declare_string_enum();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("enum")
+                .typed(STRING_ENUM)
+                .optional(string_enum("Video"))
+                .with(option()),
+            Parameter::new("enumWithDefault")
+                .typed(STRING_ENUM)
+                .optional(string_enum("Image"))
+                .with(option()),
+            Parameter::new("nullableEnum")
+                .typed(&format!("?{STRING_ENUM}"))
+                .optional(Value::Null)
+                .with(option()),
+        ],
+        assert_image_image_null,
+    ));
+    let definition = command.try_get_definition().expect("getDefinition").clone();
+
+    let enum_input_option = definition.get_option("enum").expect("option");
+    assert!(enum_input_option.is_value_required());
+    assert_eq!(&Value::from("video"), enum_input_option.get_default());
+    assert!(enum_input_option.has_completion());
+
+    let enum_with_default_input_option =
+        definition.get_option("enum-with-default").expect("option");
+    assert!(enum_with_default_input_option.is_value_required());
+    assert_eq!(
+        &Value::from("image"),
+        enum_with_default_input_option.get_default()
+    );
+    assert!(enum_with_default_input_option.has_completion());
+
+    let nullable_enum_input_option = definition.get_option("nullable-enum").expect("option");
+    assert!(nullable_enum_input_option.is_value_required());
+    assert_eq!(&Value::Null, nullable_enum_input_option.get_default());
+    assert!(nullable_enum_input_option.has_completion());
+
+    let mut suggestions = CompletionSuggestions::default();
+    enum_input_option
+        .complete(
+            &CompletionInput::from_tokens(Vec::new(), 0),
+            &mut suggestions,
+        )
+        .expect("complete");
+    assert_eq!(vec!["image", "video"], values(&suggestions));
+
+    run(&mut command, php_array!["--enum" => "image"]).expect("run");
+
+    let error = run(&mut command, php_array!["--enum" => "incorrect"]).expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!(
+        "The value \"incorrect\" is not valid for the \"enum\" option. Supported values are \"image\", \"video\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testVariadicEnumArgument() {
+    declare_string_enum();
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("enums")
+                .typed(STRING_ENUM)
+                .variadic()
+                .with(argument()),
+        ],
+        receiving(&received),
+    ));
+
+    run(
+        &mut command,
+        php_array!["enums" => php_array!["video", "image"]],
+    )
+    .expect("run");
+
+    let received: Vec<Option<String>> = received
+        .lock()
+        .expect("lock")
+        .iter()
+        .map(case_name)
+        .collect();
+    assert_eq!(
+        vec![Some("Video".to_owned()), Some("Image".to_owned())],
+        received
+    );
+}
+
+#[test]
+fn testVariadicEnumOption() {
+    declare_string_enum();
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("enums")
+                .typed(STRING_ENUM)
+                .variadic()
+                .with(option()),
+        ],
+        receiving(&received),
+    ));
+
+    run(&mut command, php_array!["--enums" => php_array!["image"]]).expect("run");
+
+    let names: Vec<Option<String>> = received
+        .lock()
+        .expect("lock")
+        .iter()
+        .map(case_name)
+        .collect();
+    assert_eq!(vec![Some("Image".to_owned())], names);
+
+    let error = run(
+        &mut command,
+        php_array!["--enums" => php_array!["image", "incorrect"]],
+    )
+    .expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!(
+        "The value \"incorrect\" is not valid for the \"enums\" option. Supported values are \"image\", \"video\".",
+        error.message()
+    );
 }

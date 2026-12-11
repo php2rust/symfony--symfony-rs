@@ -191,7 +191,10 @@ impl<'a> ReflectionMember<'a> {
                     (kind, attribute),
                     (AttributeKind::Argument, MemberAttribute::Argument(_))
                         | (AttributeKind::Option, MemberAttribute::Option(_))
-                        | (AttributeKind::ValueResolver, MemberAttribute::ValueResolver(_))
+                        | (
+                            AttributeKind::ValueResolver,
+                            MemberAttribute::ValueResolver(_)
+                        )
                 )
             })
             .cloned()
@@ -276,11 +279,19 @@ impl<'a> ReflectionMember<'a> {
     }
 
     /// `getMemberName()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "upstream's instance method; a member is a parameter until properties are ported"
+    )]
     pub fn get_member_name(&self) -> &'static str {
         "parameter"
     }
 
     /// `isParameter()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "upstream's instance method; a member is a parameter until properties are ported"
+    )]
     pub fn is_parameter(&self) -> bool {
         true
     }
@@ -291,6 +302,10 @@ impl<'a> ReflectionMember<'a> {
     }
 
     /// `isProperty()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "upstream's instance method; a member is a parameter until properties are ported"
+    )]
     pub fn is_property(&self) -> bool {
         false
     }

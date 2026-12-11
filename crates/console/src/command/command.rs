@@ -26,8 +26,8 @@
 use std::sync::Arc;
 
 use crate::application::ApplicationHandle;
-use crate::command::invokable_command::{Function, InvokableCommand};
 use crate::attribute::as_command::AsCommand;
+use crate::command::invokable_command::{Function, InvokableCommand};
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE,
 };

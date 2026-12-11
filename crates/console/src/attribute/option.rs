@@ -83,7 +83,7 @@ impl Option {
             return Ok(None);
         };
 
-        this.member_name = member.get_member_name().to_owned();
+        member.get_member_name().clone_into(&mut this.member_name);
         this.source_name = member.get_source_name();
 
         let name = member.get_name();
@@ -120,7 +120,7 @@ impl Option {
             )));
         };
 
-        this.type_name = type_name.to_owned();
+        type_name.clone_into(&mut this.type_name);
 
         let default_is_bool = matches!(this.default, Value::Bool(_));
         if this.type_name == "bool" && this.allow_null && default_is_bool {
