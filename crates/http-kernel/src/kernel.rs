@@ -612,6 +612,20 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.parent_get_kernel_parameters()
     }
 
+    /// `getContainerClass()`.
+    fn get_container_class(&self, kernel: &AppKernel<Self>) -> Result<String> {
+        kernel.do_get_container_class()
+    }
+
+    /// `$this` as the container's extension, for a kernel that implements
+    /// `ExtensionInterface`.
+    fn extension(
+        &self,
+        _kernel: &AppKernel<Self>,
+    ) -> Option<Arc<dyn symfony_dependency_injection::extension::ExtensionInterface>> {
+        None
+    }
+
     /// `getHttpKernel()`.
     fn get_http_kernel(&self, kernel: &AppKernel<Self>) -> Result<HttpKernelObject> {
         kernel.parent_get_http_kernel()
@@ -781,6 +795,17 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
 
     fn get_kernel_parameters(&self, kernel: &AppKernel<K>) -> Result<PhpArray> {
         self.subclass.get_kernel_parameters(kernel)
+    }
+
+    fn get_container_class(&self, kernel: &AppKernel<K>) -> Result<String> {
+        self.subclass.get_container_class(kernel)
+    }
+
+    fn extension(
+        &self,
+        kernel: &AppKernel<K>,
+    ) -> Option<Arc<dyn symfony_dependency_injection::extension::ExtensionInterface>> {
+        self.subclass.extension(kernel)
     }
 
     fn bundle_classes(&self) -> &BundleClasses {
