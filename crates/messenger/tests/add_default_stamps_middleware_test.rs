@@ -13,13 +13,13 @@ use symfony_messenger::stamp::{DelayStamp, Stamp};
 
 use crate::support::{DUMMY_MESSAGE_INTERFACE, get_stack_mock};
 
-const CLASS: &str =
+pub(crate) const CLASS: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DefaultStampsProviderDummyMessage";
 
 /// `DefaultStampsProviderDummyMessage`.
 #[derive(Debug)]
-struct DefaultStampsProviderDummyMessage {
-    message: String,
+pub(crate) struct DefaultStampsProviderDummyMessage {
+    pub(crate) message: String,
 }
 
 impl PhpObject for DefaultStampsProviderDummyMessage {
