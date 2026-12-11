@@ -2657,6 +2657,8 @@ crates/validator/src/mapping/loader/file_loader.rs	symfony/validator	Mapping/Loa
 crates/validator/src/mapping/loader/files_loader.rs	symfony/validator	Mapping/Loader/FilesLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/loader_chain.rs	symfony/validator	Mapping/Loader/LoaderChain.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/mod.rs	symfony/validator	Mapping/Loader/LoaderInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/mapping/loader/property_info_loader.rs	symfony/validator	Mapping/Loader/PropertyInfoLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/mapping/loader/property_info_loader.rs	symfony/validator	Mapping/Loader/AutoMappingTrait.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/static_method_loader.rs	symfony/validator	Mapping/Loader/StaticMethodLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/xml_file_loader.rs	symfony/validator	Mapping/Loader/XmlFileLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/loader/xml_files_loader.rs	symfony/validator	Mapping/Loader/XmlFilesLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -2836,6 +2838,7 @@ crates/validator/tests/mapping/loader/attribute_loader_test.rs	symfony/validator
 crates/validator/tests/mapping/loader/files_loader_test.rs	symfony/validator	Tests/Mapping/Loader/FilesLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/files_loader_test.rs	symfony/validator	Tests/Fixtures/FilesLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/loader_chain_test.rs	symfony/validator	Tests/Mapping/Loader/LoaderChainTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/mapping/loader/property_info_loader_test.rs	symfony/validator	Tests/Mapping/Loader/PropertyInfoLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/static_method_loader_test.rs	symfony/validator	Tests/Mapping/Loader/StaticMethodLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/static_method_loader_test.rs	symfony/validator	Tests/Mapping/Loader/AbstractStaticMethodLoader.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/loader/xml_file_loader_test.rs	symfony/validator	Tests/Mapping/Loader/XmlFileLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b

@@ -9,6 +9,8 @@ pub mod attribute_loader;
 pub mod file_loader;
 pub mod files_loader;
 pub mod loader_chain;
+#[cfg(feature = "property-info")]
+pub mod property_info_loader;
 pub mod static_method_loader;
 #[cfg(feature = "xml")]
 pub mod xml_file_loader;
@@ -23,6 +25,8 @@ pub use abstract_loader::AbstractLoader;
 pub use attribute_loader::AttributeLoader;
 pub use files_loader::FilesLoader;
 pub use loader_chain::LoaderChain;
+#[cfg(feature = "property-info")]
+pub use property_info_loader::PropertyInfoLoader;
 pub use static_method_loader::StaticMethodLoader;
 #[cfg(feature = "xml")]
 pub use xml_file_loader::XmlFileLoader;

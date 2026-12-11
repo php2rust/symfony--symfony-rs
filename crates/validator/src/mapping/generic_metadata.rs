@@ -118,6 +118,23 @@ impl GenericMetadata {
         Ok(())
     }
 
+    /// Puts `new` where `old` is (the same object), as setting a
+    /// property of the constraint object does in PHP.
+    pub fn replace_constraint(&mut self, old: &ConstraintRef, new: &ConstraintRef) {
+        let lists = std::iter::once(&mut self.constraints).chain(
+            self.constraints_by_group
+                .iter_mut()
+                .map(|(_, constraints)| constraints),
+        );
+        for list in lists {
+            for constraint in list.iter_mut() {
+                if Arc::ptr_eq(constraint, old) {
+                    *constraint = new.clone();
+                }
+            }
+        }
+    }
+
     /// `hasConstraints()`.
     pub const fn has_constraints(&self) -> bool {
         !self.constraints.is_empty()
