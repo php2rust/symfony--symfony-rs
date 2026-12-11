@@ -57,6 +57,22 @@ impl Dumper {
         }
     }
 
+    /// `new Dumper($output, null, $cloner)`: the cloner given (with its
+    /// casters) instead of a new `VarCloner`.
+    #[cfg(feature = "var-dumper")]
+    pub fn with_cloner(
+        output: &dyn OutputInterface,
+        cloner: symfony_var_dumper::cloner::var_cloner::VarCloner,
+    ) -> Self {
+        Self {
+            decorated: output.is_decorated(),
+            handler: Handler::VarDumper {
+                dumper: None,
+                cloner: Some(Box::new(cloner)),
+            },
+        }
+    }
+
     /// `new Dumper($output)` when `CliDumper` does not exist.
     pub fn native(output: &dyn OutputInterface) -> Self {
         Self {
