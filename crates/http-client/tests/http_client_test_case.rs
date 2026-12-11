@@ -52,6 +52,14 @@ pub trait Harness {
     fn client_state(client: &Self::Client) -> (usize, usize);
 }
 
+/// Port 8058: `native_wrapper_test` serves its recorded answers there, and
+/// tests that need nothing to listen there (a network error) take this
+/// lock too, so the two never run at the same time.
+pub fn port_8058() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// `setUpBeforeClass()`: starts the test server once; the guard keeps the
 /// tests one at a time.
 pub fn set_up() -> MutexGuard<'static, ()> {

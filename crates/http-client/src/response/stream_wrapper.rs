@@ -32,10 +32,10 @@ use crate::internal::user_stream::{
 pub type ResponseResource = UserStream<StreamWrapper>;
 
 /// `$this->client->stream([$this->response], $timeout)`.
-pub type StreamFn = Box<dyn Fn(Option<f64>) -> ResponseStream>;
+pub type StreamFn = Box<dyn Fn(Option<f64>) -> ResponseStream + Send>;
 
 /// The response's `$content`, read through the binding.
-pub type ContentFn = Box<dyn Fn() -> Option<Resource>>;
+pub type ContentFn = Box<dyn Fn() -> Option<Resource> + Send>;
 
 /// `StreamWrapper`.
 #[expect(

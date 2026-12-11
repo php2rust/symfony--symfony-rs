@@ -17,6 +17,8 @@ use std::time::{Duration, Instant};
 use serde_json::Value as Json;
 use symfony_http_client::internal::http_wrapper::{self, Failure, HttpContext, Notification};
 
+use crate::http_client_test_case::port_8058;
+
 const PORT: u16 = 8058;
 
 fn base64(text: &str) -> Vec<u8> {
@@ -125,6 +127,7 @@ fn context(json: &Json) -> HttpContext {
 fn native_wrapper_cases() {
     let data: Json = serde_json::from_str(include_str!("data/native_wrapper.json")).expect("JSON");
     let answers = data["answers"].as_object().expect("answers").clone();
+    let _port = port_8058();
     let listener = TcpListener::bind(("127.0.0.1", PORT)).expect("port 8058");
     let (sender, requests) = mpsc::channel();
     let mut failures = Vec::new();
