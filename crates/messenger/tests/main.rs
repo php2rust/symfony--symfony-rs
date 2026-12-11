@@ -23,6 +23,7 @@ mod failed_messages_remove_command_test;
 mod failed_messages_retry_command_test;
 mod failed_messages_show_command_test;
 mod failure_integration_test;
+mod flatten_exception_normalizer_test;
 mod handle_message_middleware_test;
 mod handle_trait_test;
 mod handler_failed_exception_test;

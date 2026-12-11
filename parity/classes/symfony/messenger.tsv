@@ -137,7 +137,7 @@ Transport/Sender/SenderInterface.php	SenderInterface	7	ported	crates/messenger/s
 Transport/Sender/SendersLocator.php	SendersLocator	65	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/SendersLocatorInterface.php	SendersLocatorInterface	6	ported	crates/messenger/src/transport/sender.rs
 Transport/Serialization/MessageTypeAwareSerializerInterface.php	MessageTypeAwareSerializerInterface	5	ported	crates/messenger/src/transport/serialization/mod.rs
-Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExceptionNormalizer	79	pending	
+Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExceptionNormalizer	79	ported	crates/messenger/src/transport/serialization/normalizer/flatten_exception_normalizer.rs
 Transport/Serialization/PhpSerializer.php	PhpSerializer	309	ported	crates/messenger/src/transport/serialization/php_serializer.rs
 Transport/Serialization/Serializer.php	Serializer	245	pending	
 Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization/mod.rs

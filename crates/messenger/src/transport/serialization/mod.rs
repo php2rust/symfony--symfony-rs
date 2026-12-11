@@ -5,6 +5,8 @@
 //! Upstream: symfony/messenger Transport/Serialization/SerializerInterface.php Transport/Serialization/MessageTypeAwareSerializerInterface.php
 
 pub mod classes;
+#[cfg(feature = "serializer")]
+pub mod normalizer;
 pub mod php_serializer;
 pub mod signing_serializer;
 
@@ -13,6 +15,10 @@ use php_value::PhpArray;
 pub use signing_serializer::SigningSerializer;
 
 use crate::Envelope;
+
+/// `Serializer::MESSENGER_SERIALIZATION_CONTEXT`: the context key that
+/// marks a messenger (de)serialization.
+pub const MESSENGER_SERIALIZATION_CONTEXT: &str = "messenger_serialization";
 use crate::exception::Result;
 
 /// `SerializerInterface`: envelopes to and from the arrays a transport

@@ -42,9 +42,34 @@ pub struct FlattenException {
     as_string: Option<PhpString>,
 }
 
+impl Default for FlattenException {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl FlattenException {
     /// `FlattenException::class`.
     pub const CLASS: &'static str = "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException";
+
+    /// `new FlattenException()`, before its setters run: the uninitialized
+    /// typed properties of PHP are empty values here.
+    pub fn new() -> Self {
+        Self {
+            message: PhpString::default(),
+            code: Value::Int(0),
+            previous: None,
+            trace: Vec::new(),
+            trace_as_string: PhpString::default(),
+            class: String::new(),
+            status_code: 500,
+            status_text: PhpString::default(),
+            headers: PhpArray::new(),
+            file: PhpString::default(),
+            line: 0,
+            as_string: None,
+        }
+    }
 
     /// `createFromThrowable($exception, $statusCode, $headers)`.
     pub fn create_from_throwable(
@@ -426,6 +451,20 @@ impl FlattenException {
     /// `getTraceAsString()`.
     pub fn get_trace_as_string(&self) -> &PhpString {
         &self.trace_as_string
+    }
+
+    /// `(new \ReflectionProperty(FlattenException::class, 'trace'))
+    /// ->setValue($exception, $trace)`: the frames as given.
+    pub fn set_raw_trace(&mut self, trace: Vec<PhpArray>) -> &mut Self {
+        self.trace = trace;
+        self
+    }
+
+    /// `(new \ReflectionProperty(FlattenException::class,
+    /// 'traceAsString'))->setValue($exception, $traceAsString)`.
+    pub fn set_trace_as_string(&mut self, trace_as_string: impl Into<PhpString>) -> &mut Self {
+        self.trace_as_string = trace_as_string.into();
+        self
     }
 
     /// `setAsString()`.
