@@ -16,6 +16,7 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
+use php_value::Value;
 use php_value::string::levenshtein;
 use php_value::value::Thrown;
 use symfony_config::definition::ConfigurationInterface;
@@ -232,4 +233,38 @@ fn initialize_bundles(
     }
 
     Ok(bundles)
+}
+
+/// A symfony-config error as PHP's exception.
+pub(crate) fn config_error(error: &symfony_config::Error) -> ConsoleError {
+    ConsoleError::Thrown(Thrown::new(
+        error.class().name(),
+        String::from_utf8_lossy(error.get_message()).into_owned(),
+        0,
+    ))
+}
+
+/// `ConfigDebugCommand::getDocUrl($extension, $container)` and
+/// `ConfigDumpReferenceCommand::getExtensionDocUrl($extension)` (with the
+/// debug container): the root node's `docUrl` attribute.
+pub(crate) fn get_doc_url(
+    extension: &dyn ExtensionInterface,
+    container: &mut ContainerBuilder,
+) -> Result<Option<String>> {
+    let configs = container.get_extension_config(&extension.get_alias());
+    let Some(configuration) = extension.get_configuration(&configs, container) else {
+        return Err(ConsoleError::Thrown(Thrown::new(
+            "Error",
+            "Call to a member function getConfigTreeBuilder() on null",
+            0,
+        )));
+    };
+    let node = configuration
+        .get_config_tree_builder()
+        .and_then(|tree_builder| tree_builder.get_root_node().get_node(true))
+        .map_err(|e| config_error(&e))?;
+    let url = node.get_attribute(b"docUrl", Value::Null);
+    Ok((!url.is_null())
+        .then(|| super::text(&url))
+        .filter(|url| !url.is_empty()))
 }
