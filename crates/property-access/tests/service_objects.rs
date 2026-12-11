@@ -113,3 +113,46 @@ fn the_service_refuses_what_is_not_ported() {
         refused
     );
 }
+
+/// `cache.property_access` of a kernel that is not in debug:
+/// `PropertyAccessor::createCache('', 0, $version, $logger)` gives a
+/// `NullAdapter` (PHP without `APCu`), and an accessor over it works as
+/// without a pool.
+#[test]
+fn create_cache_gives_a_null_adapter() {
+    let registry = registry();
+    let create_cache = registry
+        .class(dependency_injection::CLASS)
+        .unwrap()
+        .methods
+        .iter()
+        .find(|m| m.name == "createCache")
+        .unwrap()
+        .implementation
+        .clone()
+        .unwrap();
+    let pool = create_cache
+        .call(&php_array![0 => "", 1 => 0, 2 => "v1", 3 => Value::Null])
+        .unwrap();
+    let object = pool.as_object().unwrap();
+    assert_eq!(
+        "Symfony\\Component\\Cache\\Adapter\\NullAdapter",
+        object.class()
+    );
+    assert!(object.instance_of("Psr\\Cache\\CacheItemPoolInterface"));
+
+    let accessor = construct(
+        &registry,
+        dependency_injection::CLASS,
+        &php_array![0 => 3, 1 => 2, 2 => pool],
+    )
+    .unwrap();
+    let accessor = PropertyAccessorObject::of(&accessor).unwrap();
+    let array = Value::Array(php_array!["key" => "value"]);
+    assert_eq!(
+        Value::from("value"),
+        accessor
+            .get_value(&array, PathArg::String("[key]"))
+            .unwrap()
+    );
+}

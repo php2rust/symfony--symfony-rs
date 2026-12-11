@@ -2938,6 +2938,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-dom-crawler",
  "symfony-dotenv",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-filesystem",
  "symfony-finder",
@@ -3225,6 +3226,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
+ "symfony-validator",
  "symfony-yaml",
  "twox-hash",
 ]

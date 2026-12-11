@@ -31,6 +31,8 @@ symfony-browser-kit = { path = "../browser-kit" }
 # WebTestCase's DomCrawler assertions.
 symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
+# The FileLinkFormatter of the text descriptor (debug:router).
+symfony-error-handler = { path = "../error-handler" }
 symfony-routing = { path = "../routing", features = ["attribute", "dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.

@@ -2,7 +2,7 @@
 //! file uses: the `NormalizableInterface` and `DenormalizableInterface`
 //! dummies, as objects whose methods are Rust functions.
 //!
-//! Upstream: symfony/serializer Tests/Fixtures/Dummy.php Tests/Fixtures/ScalarDummy.php Tests/Fixtures/TraversableDummy.php Tests/Fixtures/ScalarTraversableDummy.php Tests/Fixtures/NormalizableTraversableDummy.php Tests/Fixtures/DenormalizableDummy.php
+//! Upstream: symfony/serializer Tests/Fixtures/Dummy.php Tests/Fixtures/ScalarDummy.php Tests/Fixtures/TraversableDummy.php Tests/Fixtures/ScalarTraversableDummy.php Tests/Fixtures/NormalizableTraversableDummy.php Tests/Fixtures/DenormalizableDummy.php Tests/Dummy/DummyClassOne.php Tests/Dummy/DummyClassTwo.php
 
 use std::sync::Arc;
 
@@ -258,4 +258,77 @@ pub fn fixture(value: &Value) -> &Fixture {
         .as_object()
         .and_then(|o| o.downcast_ref::<Fixture>())
         .expect("a fixture object")
+}
+
+/// `Tests\Dummy\DummyClassOne`.
+pub const DUMMY_CLASS_ONE: &str = "Symfony\\Component\\Serializer\\Tests\\Dummy\\DummyClassOne";
+/// `Tests\Dummy\DummyClassTwo`.
+pub const DUMMY_CLASS_TWO: &str = "Symfony\\Component\\Serializer\\Tests\\Dummy\\DummyClassTwo";
+
+/// Declares `DummyClassOne` and `DummyClassTwo` with their properties and
+/// attributes, as PHP reflects them.
+pub fn declare_dummy_classes() {
+    use php_value::reflection::PropertyInfo;
+    use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
+
+    const ATTRIBUTE: &str = "Symfony\\Component\\Serializer\\Attribute\\";
+    let attr = |short: &str, arguments: PhpArray| {
+        Attribute::new(&format!("{ATTRIBUTE}{short}"), arguments)
+    };
+
+    class_table::declare_class(
+        ClassInfo::new(DUMMY_CLASS_ONE)
+            .property(PropertyInfo::new("code").typed("string"))
+            .property(PropertyInfo::new("name").typed("string")),
+    );
+    attribute::declare(
+        DUMMY_CLASS_ONE,
+        ClassAttributes {
+            properties: vec![
+                (
+                    "code".to_owned(),
+                    vec![
+                        attr("MaxDepth", php_array![1]),
+                        attr("Groups", php_array![php_array!["book:read", "book:write"]]),
+                        attr("SerializedName", php_array!["identifier"]),
+                        attr("Ignore", PhpArray::new()),
+                        attr(
+                            "Context",
+                            php_array![
+                                "normalizationContext" => php_array!["groups" => php_array!["book:read"]],
+                                "denormalizationContext" => php_array!["groups" => php_array!["book:write"]],
+                            ],
+                        ),
+                    ],
+                ),
+                (
+                    "name".to_owned(),
+                    vec![attr("SerializedPath", php_array!["[data][name]"])],
+                ),
+            ],
+            ..ClassAttributes::default()
+        },
+    );
+    class_table::declare_class(
+        ClassInfo::new(DUMMY_CLASS_TWO).property(PropertyInfo::new("child").typed(DUMMY_CLASS_ONE)),
+    );
+    attribute::declare(
+        DUMMY_CLASS_TWO,
+        ClassAttributes {
+            properties: vec![(
+                "child".to_owned(),
+                vec![attr("SerializedName", php_array!["nested"])],
+            )],
+            ..ClassAttributes::default()
+        },
+    );
+}
+
+/// `new DummyClassOne()` or `new DummyClassTwo()`: typed properties stay
+/// uninitialized.
+pub fn new_dummy_class(class: &str) -> Value {
+    Value::new_object(php_value::object::GenericObject::new(
+        class,
+        PhpArray::new(),
+    ))
 }
