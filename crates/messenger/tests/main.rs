@@ -17,6 +17,7 @@ mod dispatch_after_current_bus_middleware_test;
 mod dummy_receiver;
 mod envelope_test;
 mod error_details_stamp_test;
+mod failure_integration_test;
 mod handle_message_middleware_test;
 mod handle_trait_test;
 mod handler_failed_exception_test;
