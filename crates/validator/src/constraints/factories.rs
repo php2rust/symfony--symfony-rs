@@ -21,8 +21,8 @@ use crate::constraints::{
     cidr, collection, comparisons, count, country, css_color, currency, date, divisible_by, email,
     existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false, is_null,
     is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address, not_blank,
-    not_null, range, regex, sequentially, time, timezone, traverse, type_constraint, ulid, unique,
-    url, uuid, valid, video, week, when,
+    not_compromised_password, not_null, range, regex, sequentially, time, timezone, traverse,
+    type_constraint, ulid, unique, url, uuid, valid, video, week, when,
 };
 use crate::exception::{Class, Error};
 
@@ -453,6 +453,31 @@ pub fn built_in(class: &str) -> Option<Factory> {
                         common: b.common()?,
                     },
                 )))
+            }
+        ),
+        "notcompromisedpassword" => factory!(
+            "NotCompromisedPassword",
+            [
+                "options",
+                "message",
+                "threshold",
+                "skipOnError",
+                "groups",
+                "payload"
+            ],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(
+                    not_compromised_password::NotCompromisedPassword::new(
+                        not_compromised_password::NotCompromisedPasswordOptions {
+                            message: b.string("message")?,
+                            threshold: b.int("threshold")?,
+                            skip_on_error: b.bool("skipOnError")?,
+                            common: b.common()?,
+                        },
+                    ),
+                ))
             }
         ),
         "notnull" => factory!(

@@ -3065,6 +3065,8 @@ crates/validator/src/constraints/comparisons.rs	symfony/validator	Constraints/Po
 crates/validator/src/constraints/comparisons.rs	symfony/validator	Constraints/Negative.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/comparisons.rs	symfony/validator	Constraints/NegativeOrZero.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/composite.rs	symfony/validator	Constraints/Composite.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/compound.rs	symfony/validator	Constraints/Compound.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/compound.rs	symfony/validator	Constraints/CompoundValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/count.rs	symfony/validator	Constraints/Count.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/count.rs	symfony/validator	Constraints/CountValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/country.rs	symfony/validator	Constraints/Country.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3128,6 +3130,8 @@ crates/validator/src/constraints/mac_address.rs	symfony/validator	Constraints/Ma
 crates/validator/src/constraints/mac_address.rs	symfony/validator	Constraints/MacAddressValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_blank.rs	symfony/validator	Constraints/NotBlank.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_blank.rs	symfony/validator	Constraints/NotBlankValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/not_compromised_password.rs	symfony/validator	Constraints/NotCompromisedPassword.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/not_compromised_password.rs	symfony/validator	Constraints/NotCompromisedPasswordValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_null.rs	symfony/validator	Constraints/NotNull.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/not_null.rs	symfony/validator	Constraints/NotNullValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/range.rs	symfony/validator	Constraints/Range.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3216,6 +3220,7 @@ crates/validator/src/mapping/mod.rs	symfony/validator	Mapping/MetadataInterface.
 crates/validator/src/mapping/mod.rs	symfony/validator	Mapping/CascadingStrategy.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/mapping/mod.rs	symfony/validator	Mapping/TraversalStrategy.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/object_initializer_interface.rs	symfony/validator	ObjectInitializerInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/test/compound_constraint_test_case.rs	symfony/validator	Test/CompoundConstraintTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/test/mod.rs	symfony/validator	Test/ConstraintValidatorTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/util/property_path.rs	symfony/validator	Util/PropertyPath.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validation.rs	symfony/validator	Validation.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3257,6 +3262,8 @@ crates/validator/tests/constraints/collection_validator_custom_array_object_test
 crates/validator/tests/constraints/collection_validator_test_case.rs	symfony/validator	Tests/Constraints/CollectionValidatorTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/collection_validator_test_case.rs	symfony/validator	Tests/Fixtures/CustomArrayObject.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/composite_test.rs	symfony/validator	Tests/Constraints/CompositeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/compound_test.rs	symfony/validator	Tests/Constraints/CompoundTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/compound_validator_test.rs	symfony/validator	Tests/Constraints/CompoundValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/count_test.rs	symfony/validator	Tests/Constraints/CountTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/count_validator_array_test.rs	symfony/validator	Tests/Constraints/CountValidatorArrayTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/count_validator_countable_test.rs	symfony/validator	Tests/Constraints/CountValidatorCountableTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3329,6 +3336,8 @@ crates/validator/tests/constraints/negative_or_zero_test.rs	symfony/validator	Te
 crates/validator/tests/constraints/negative_test.rs	symfony/validator	Tests/Constraints/NegativeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_blank_test.rs	symfony/validator	Tests/Constraints/NotBlankTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_blank_validator_test.rs	symfony/validator	Tests/Constraints/NotBlankValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/not_compromised_password_test.rs	symfony/validator	Tests/Constraints/NotCompromisedPasswordTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/not_compromised_password_validator_test.rs	symfony/validator	Tests/Constraints/NotCompromisedPasswordValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_equal_to_test.rs	symfony/validator	Tests/Constraints/NotEqualToTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_equal_to_validator_test.rs	symfony/validator	Tests/Constraints/NotEqualToValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/not_identical_to_test.rs	symfony/validator	Tests/Constraints/NotIdenticalToTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3382,6 +3391,7 @@ crates/validator/tests/fixtures.rs	symfony/validator	Tests/Fixtures/FailingConst
 crates/validator/tests/fixtures.rs	symfony/validator	Tests/Fixtures/ConstraintWithRequiredArgument.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/fixtures.rs	symfony/validator	Tests/Mapping/Loader/Fixtures/ConstraintWithNamedArguments.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/fixtures.rs	symfony/validator	Tests/Mapping/Loader/Fixtures/ConstraintWithoutValueWithNamedArguments.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/fixtures.rs	symfony/validator	Tests/Fixtures/DummyCompoundConstraint.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/class_metadata_test.rs	symfony/validator	Tests/Mapping/ClassMetadataTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/factory/black_hole_metadata_factory_test.rs	symfony/validator	Tests/Mapping/Factory/BlackHoleMetadataFactoryTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/factory/lazy_loading_metadata_factory_test.rs	symfony/validator	Tests/Mapping/Factory/LazyLoadingMetadataFactoryTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3397,6 +3407,7 @@ crates/validator/tests/mapping/loader/xml_file_loader_test.rs	symfony/validator	
 crates/validator/tests/mapping/loader/yaml_file_loader_test.rs	symfony/validator	Tests/Mapping/Loader/YamlFileLoaderTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/member_metadata_test.rs	symfony/validator	Tests/Mapping/MemberMetadataTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/mapping/property_metadata_test.rs	symfony/validator	Tests/Mapping/PropertyMetadataTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/test/compound_constraint_test_case_test.rs	symfony/validator	Tests/Test/CompoundConstraintTestCaseTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/util/property_path_test.rs	symfony/validator	Tests/Util/PropertyPathTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/validation_test.rs	symfony/validator	Tests/ValidationTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/validator/recursive_validator_test/context.rs	symfony/validator	Tests/Validator/RecursiveValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
