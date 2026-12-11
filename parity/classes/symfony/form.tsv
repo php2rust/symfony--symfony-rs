@@ -106,7 +106,7 @@ Extension/Core/EventListener/TrimListener.php	TrimListener	20	ported	crates/form
 Extension/Core/Type/BaseType.php	BaseType	111	ported	crates/form/src/extension/core/types/base_type.rs
 Extension/Core/Type/BirthdayType.php	BirthdayType	31	pending	
 Extension/Core/Type/ButtonType.php	ButtonType	19	ported	crates/form/src/extension/core/types/button_type.rs
-Extension/Core/Type/CheckboxType.php	CheckboxType	39	pending	
+Extension/Core/Type/CheckboxType.php	CheckboxType	39	ported	crates/form/src/extension/core/types/checkbox_type.rs
 Extension/Core/Type/ChoiceType.php	ChoiceType	350	pending	
 Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/extension/core/types/collection_type.rs
 Extension/Core/Type/ColorType.php	ColorType	54	pending	
@@ -161,7 +161,7 @@ Extension/HtmlSanitizer/Type/TextTypeHtmlSanitizerExtension.php	TextTypeHtmlSani
 Extension/HttpFoundation/HttpFoundationExtension.php	HttpFoundationExtension	12	pending	
 Extension/HttpFoundation/HttpFoundationRequestHandler.php	HttpFoundationRequestHandler	89	ported	crates/form/src/extension/http_foundation/http_foundation_request_handler.rs
 Extension/HttpFoundation/Type/FormFlowTypeSessionDataStorageExtension.php	FormFlowTypeSessionDataStorageExtension	29	pending	
-Extension/HttpFoundation/Type/FormTypeHttpFoundationExtension.php	FormTypeHttpFoundationExtension	22	pending	
+Extension/HttpFoundation/Type/FormTypeHttpFoundationExtension.php	FormTypeHttpFoundationExtension	22	ported	crates/form/src/extension/http_foundation/form_type_http_foundation_extension.rs
 Extension/PasswordHasher/EventListener/PasswordHasherListener.php	PasswordHasherListener	76	pending	
 Extension/PasswordHasher/PasswordHasherExtension.php	PasswordHasherExtension	17	pending	
 Extension/PasswordHasher/Type/FormTypePasswordHasherExtension.php	FormTypePasswordHasherExtension	21	pending	
@@ -242,7 +242,7 @@ Forms.php	Forms	15	ported	crates/form/src/forms.rs
 Guess/Guess.php	Guess	34	ported	crates/form/src/guess/mod.rs
 Guess/TypeGuess.php	TypeGuess	19	ported	crates/form/src/guess/type_guess.rs
 Guess/ValueGuess.php	ValueGuess	14	ported	crates/form/src/guess/value_guess.rs
-MissingDataHandler.php	MissingDataHandler	50	pending	
+MissingDataHandler.php	MissingDataHandler	50	ported	crates/form/src/missing_data_handler.rs
 NativeRequestHandler.php	NativeRequestHandler	161	ported	crates/form/src/native_request_handler.rs
 PreloadedExtension.php	PreloadedExtension	39	ported	crates/form/src/preloaded_extension.rs
 RequestHandlerInterface.php	RequestHandlerInterface	6	ported	crates/form/src/request_handler_interface.rs

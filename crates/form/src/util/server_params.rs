@@ -1,10 +1,10 @@
 //! Port of Symfony\Component\Form\Util\ServerParams.php.
 //!
 //! `ini_get('post_max_size')` is PHP's default, `8M`, unless the program
-//! gives another value ([`ServerParams::with_normalized_ini_post_max_size`]
-//! stands for a subclass that overrides
-//! `getNormalizedIniPostMaxSize()`). `$_SERVER` is symfony-http-foundation's
-//! globals.
+//! gives another value. [`ServerParams::with_normalized_ini_post_max_size`]
+//! and [`ServerParams::with_content_length`] stand for a subclass that
+//! overrides `getNormalizedIniPostMaxSize()` or `getContentLength()`.
+//! `$_SERVER` is symfony-http-foundation's globals.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -26,6 +26,8 @@ pub struct ServerParams {
     ini_post_max_size: Option<PhpString>,
     /// What an overridden `getNormalizedIniPostMaxSize()` returns.
     normalized_ini_post_max_size: Option<PhpString>,
+    /// What an overridden `getContentLength()` returns.
+    content_length: Option<Value>,
 }
 
 impl ServerParams {
@@ -48,6 +50,14 @@ impl ServerParams {
     #[must_use]
     pub fn with_normalized_ini_post_max_size(mut self, value: &[u8]) -> Self {
         self.normalized_ini_post_max_size = Some(PhpString::from(value));
+        self
+    }
+
+    /// `getContentLength()` overridden to return `value` (an `int` or
+    /// `null`).
+    #[must_use]
+    pub fn with_content_length(mut self, value: Value) -> Self {
+        self.content_length = Some(value);
         self
     }
 
@@ -123,6 +133,9 @@ impl ServerParams {
     /// `getContentLength()`: the request's `CONTENT_LENGTH` server
     /// parameter, or `(int) $_SERVER['CONTENT_LENGTH']`, or `null`.
     pub fn get_content_length(&self) -> Value {
+        if let Some(content_length) = &self.content_length {
+            return content_length.clone();
+        }
         if let Some(request_stack) = &self.request_stack
             && let Some(request) = request_stack.get_current_request()
         {
