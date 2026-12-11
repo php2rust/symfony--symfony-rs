@@ -203,57 +203,57 @@ Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeNotUtf8WithoutParti
 Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeScalar	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testEncodeScalar
 Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testOptions	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testOptions
 Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testWithDefaultContext	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testWithDefaultContext
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testCDataNamePattern	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecode	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeAlwaysAsCollection	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeArray	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeArrayAsItem	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeBigDigitAttributes	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeCdataWrapping	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeCdataWrappingAndWhitespace	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeEmptyXml	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeFloatAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeFloatAttributeWithZeroWholeNumber	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreComments	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreDocumentType	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreWhiteSpace	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeInvalidXml	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeItemWithAdditionalAttributes	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeNegativeFloatAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeNegativeIntAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodePreserveComments	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeRootAttributes	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalar	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalarRootAttributes	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalarWithAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithNamespace	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithoutItemHash	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithoutRootNode	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeXMLWithProcessInstruction	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDocTypeIsNotAllowed	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDoesNotTypeCastStringsStartingWith0	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncode	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeArrayAsItem	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeComment	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeEmptyArrayWithoutPreservingKeys	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeException	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeIgnoringEmptyAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeInfinite	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeNan	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeNestedTraversableWhenNormalizable	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeSerializerXmlRootNodeNameOption	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeTraversableWhenNormalizable	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeWithoutComment	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeWithoutPi	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithBoolValue	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDateTimeObjectField	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDateTimeObjectValue	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDomNodeValue	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNoTypeCastAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNoTypeCastRootAttribute	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNotEncodableValueExceptionMessageForAResource	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testPreventsComplexExternalEntities	pending	
-Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testReentrantXmlEncoder	pending	
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testCDataNamePattern	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testCDataNamePattern
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecode	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecode
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeAlwaysAsCollection	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeAlwaysAsCollection
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeArray	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeArray
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeArrayAsItem	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeArrayAsItem
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeBigDigitAttributes	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeBigDigitAttributes
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeCdataWrapping	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeCdataWrapping
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeCdataWrappingAndWhitespace	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeCdataWrappingAndWhitespace
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeEmptyXml	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeEmptyXml
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeFloatAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeFloatAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeFloatAttributeWithZeroWholeNumber	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeFloatAttributeWithZeroWholeNumber
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreComments	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeIgnoreComments
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreDocumentType	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeIgnoreDocumentType
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeIgnoreWhiteSpace	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeIgnoreWhiteSpace
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeInvalidXml	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeInvalidXml
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeItemWithAdditionalAttributes	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeItemWithAdditionalAttributes
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeNegativeFloatAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeNegativeFloatAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeNegativeIntAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeNegativeIntAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodePreserveComments	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodePreserveComments
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeRootAttributes	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeRootAttributes
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalar	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeScalar
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalarRootAttributes	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeScalarRootAttributes
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeScalarWithAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeScalarWithAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithNamespace	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeWithNamespace
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithoutItemHash	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeWithoutItemHash
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeWithoutRootNode	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeWithoutRootNode
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeXMLWithProcessInstruction	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDecodeXMLWithProcessInstruction
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDocTypeIsNotAllowed	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDocTypeIsNotAllowed
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDoesNotTypeCastStringsStartingWith0	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testDoesNotTypeCastStringsStartingWith0
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncode	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncode
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeArrayAsItem	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeArrayAsItem
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeComment	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeComment
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeEmptyArrayWithoutPreservingKeys	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeEmptyArrayWithoutPreservingKeys
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeException	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeException
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeIgnoringEmptyAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeIgnoringEmptyAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeInfinite	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeInfinite
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeNan	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeNan
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeNestedTraversableWhenNormalizable	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeNestedTraversableWhenNormalizable
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeSerializerXmlRootNodeNameOption	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeSerializerXmlRootNodeNameOption
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeTraversableWhenNormalizable	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeTraversableWhenNormalizable
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeWithoutComment	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeWithoutComment
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeWithoutPi	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeWithoutPi
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithBoolValue	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeXmlWithBoolValue
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDateTimeObjectField	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeXmlWithDateTimeObjectField
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDateTimeObjectValue	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeXmlWithDateTimeObjectValue
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testEncodeXmlWithDomNodeValue	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testEncodeXmlWithDomNodeValue
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNoTypeCastAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testNoTypeCastAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNoTypeCastRootAttribute	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testNoTypeCastRootAttribute
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNotEncodableValueExceptionMessageForAResource	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testNotEncodableValueExceptionMessageForAResource
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testPreventsComplexExternalEntities	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testPreventsComplexExternalEntities
+Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testReentrantXmlEncoder	ported	crates/serializer/tests/encoder/xml_encoder_test.rs::testReentrantXmlEncoder
 Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testContext	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testContext
 Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testDecode	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testDecode
 Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testEncode	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testEncode
@@ -535,12 +535,12 @@ Tests/Normalizer/ConstraintViolationListNormalizerTest.php	ConstraintViolationLi
 Tests/Normalizer/ConstraintViolationListNormalizerTest.php	ConstraintViolationListNormalizerTest::testNormalizeWithMetadataAwareNameConverterAndNestedPath	pending	
 Tests/Normalizer/ConstraintViolationListNormalizerTest.php	ConstraintViolationListNormalizerTest::testNormalizeWithNameConverter	pending	
 Tests/Normalizer/ConstraintViolationListNormalizerTest.php	ConstraintViolationListNormalizerTest::testSupportsNormalization	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testDenormalizeWithObjectToPopulateUsesProvidedObject	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testDeserialize	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testInterface	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSerialize	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsDenormalization	pending	
-Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsNormalization	pending	
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testDenormalizeWithObjectToPopulateUsesProvidedObject	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testDenormalizeWithObjectToPopulateUsesProvidedObject
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testDeserialize	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testDeserialize
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testInterface	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testInterface
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSerialize	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSerialize
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsDenormalization	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSupportsDenormalization
+Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsNormalization	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSupportsNormalization
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeArray	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeHttpFoundationFile	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeHttpFoundationFileEndingWithSlashes	pending	

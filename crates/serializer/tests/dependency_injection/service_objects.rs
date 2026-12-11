@@ -14,8 +14,9 @@ use symfony_property_access::dependency_injection as property_access_dependency_
 use symfony_serializer::dependency_injection::register_classes;
 use symfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
-    CLASS_METADATA_FACTORY, ComponentObject, DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER,
-    JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER, OBJECT_NORMALIZER, SERIALIZER,
+    CLASS_METADATA_FACTORY, CUSTOM_NORMALIZER, ComponentObject, DATE_TIME_NORMALIZER,
+    DATE_TIME_ZONE_NORMALIZER, JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER,
+    OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
 };
 
 fn registry() -> ClassRegistry {
@@ -197,4 +198,30 @@ fn the_date_time_normalizers_take_their_default_context() {
             .unwrap(),
         Value::from("Europe/Paris")
     );
+}
+
+#[test]
+fn the_xml_encoder_takes_its_default_context() {
+    let registry = registry();
+    let service = construct(
+        &registry,
+        XML_ENCODER,
+        &php_array!["$defaultContext" => php_array!["xml_root_node_name" => "root"]],
+    )
+    .unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let encoded = component
+        .as_encoder()
+        .unwrap()
+        .encode(&Value::from("a"), "xml", &PhpArray::new())
+        .unwrap();
+    assert_eq!(
+        encoded.as_bytes(),
+        b"<?xml version=\"1.0\"?>\n<root>a</root>\n"
+    );
+
+    let service = construct(&registry, CUSTOM_NORMALIZER, &PhpArray::new()).unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    assert!(component.as_normalizer().is_some());
+    assert!(component.as_denormalizer().is_some());
 }

@@ -47,7 +47,7 @@ Encoder/JsonDecode.php	JsonDecode	50	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncode.php	JsonEncode	33	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncoder.php	JsonEncoder	34	ported	crates/serializer/src/encoder.rs
 Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	ported	crates/serializer/src/encoder.rs
-Encoder/XmlEncoder.php	XmlEncoder	370	pending	
+Encoder/XmlEncoder.php	XmlEncoder	370	ported	crates/serializer/src/encoder/xml_encoder.rs
 Encoder/YamlEncoder.php	YamlEncoder	62	ported	crates/serializer/src/encoder/yaml_encoder.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/serializer/src/exception.rs
 Exception/CircularReferenceException.php	CircularReferenceException	4	ported	crates/serializer/src/exception.rs
@@ -94,7 +94,7 @@ Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	873	ported	crat
 Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	ported	crates/serializer/src/normalizer/array_denormalizer.rs
 Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	ported	crates/serializer/src/normalizer/backed_enum_normalizer.rs
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	pending	
-Normalizer/CustomNormalizer.php	CustomNormalizer	33	pending	
+Normalizer/CustomNormalizer.php	CustomNormalizer	33	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	pending	
 Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	ported	crates/serializer/src/normalizer/date_time_normalizer.rs

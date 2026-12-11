@@ -7,6 +7,7 @@
 //! Upstream: symfony/serializer Encoder/EncoderInterface.php Encoder/DecoderInterface.php Encoder/ContextAwareEncoderInterface.php Encoder/ContextAwareDecoderInterface.php Encoder/NormalizationAwareInterface.php Encoder/ChainEncoder.php Encoder/ChainDecoder.php Encoder/JsonEncoder.php Encoder/JsonEncode.php Encoder/JsonDecode.php
 
 pub mod csv_encoder;
+pub mod xml_encoder;
 #[cfg(feature = "yaml")]
 pub mod yaml_encoder;
 

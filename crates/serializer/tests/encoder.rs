@@ -63,3 +63,4 @@ pub fn lookup(map: &ReturnMap, format: &str, context: &PhpArray) -> bool {
 pub fn foo_context(value: &str) -> PhpArray {
     array(&[("foo", Value::from(value))])
 }
+mod xml_encoder_test;

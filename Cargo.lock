@@ -3179,6 +3179,8 @@ name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [
  "php2rust-date",
+ "php2rust-dom",
+ "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",

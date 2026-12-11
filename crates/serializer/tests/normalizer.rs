@@ -4,6 +4,7 @@
 
 mod array_denormalizer_test;
 mod backed_enum_normalizer_test;
+mod custom_normalizer_test;
 mod date_time_normalizer_test;
 mod date_time_zone_normalizer_test;
 mod json_serializable_normalizer_test;

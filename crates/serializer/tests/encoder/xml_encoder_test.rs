@@ -1,0 +1,1449 @@
+//! XmlEncoderTest.php at symfony/serializer.
+//!
+//! Upstream: symfony/serializer Tests/Encoder/XmlEncoderTest.php
+
+use std::sync::Arc;
+
+use php_date::DateTimeImmutable;
+use php_value::object::ArrayObject;
+use php_value::reflection::ClassInfo;
+use php_value::{PhpArray, Value, php_array};
+use symfony_serializer::encoder::xml_encoder::{
+    CDATA_WRAPPING_NAME_PATTERN, DECODER_IGNORED_NODE_TYPES, ENCODER_IGNORED_NODE_TYPES,
+    PRESERVE_NUMERIC_KEYS, ROOT_NODE_NAME, XmlEncoder,
+};
+use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use symfony_serializer::normalizer::{
+    CustomNormalizer, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
+};
+use symfony_serializer::php::dom::{
+    Document, DomObject, LIBXML_NOEMPTYTAG, Node, XML_COMMENT_NODE, XML_DOCUMENT_TYPE_NODE,
+    XML_ELEMENT_NODE, XML_PI_NODE, simplexml_load_string,
+};
+use symfony_serializer::serializer::Serializer;
+use symfony_serializer::{
+    Component, Context, Link, LinkSlot, Result, SerializerAwareInterface, SerializerComponent,
+};
+use symfony_type_info::class_table;
+
+use crate::fixtures::{
+    fixture, new_dummy, new_normalizable_traversable_dummy, new_scalar_dummy,
+    new_scalar_traversable_dummy,
+};
+
+const UNEXPECTED_VALUE: &str =
+    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException";
+
+const EXAMPLE_DATE_TIME_STRING: &str = "2017-02-19T15:16:08+0300";
+
+/// An encoder and the serializer it was given, kept alive with it (the
+/// link is weak).
+struct Encoder {
+    encoder: Arc<XmlEncoder>,
+    _serializer: Component,
+}
+
+/// `new Serializer($normalizers, ['xml' => new XmlEncoder()])`.
+fn serializer(normalizers: Vec<Component>) -> Component {
+    let encoder: Component = Arc::new(XmlEncoder::default());
+    Serializer::new(normalizers, vec![encoder], PhpArray::new()).unwrap()
+}
+
+/// `$encoder->setSerializer($serializer)`.
+fn with_serializer(encoder: XmlEncoder, serializer: Component) -> Encoder {
+    encoder.set_serializer(Link::Weak(Arc::downgrade(&serializer)));
+    Encoder {
+        encoder: Arc::new(encoder),
+        _serializer: serializer,
+    }
+}
+
+/// `setUp()`.
+fn set_up() -> Encoder {
+    with_serializer(
+        XmlEncoder::default(),
+        serializer(vec![Arc::new(CustomNormalizer::new())]),
+    )
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8(bytes.to_vec()).unwrap()
+}
+
+fn encode(encoder: &XmlEncoder, data: &Value, context: &PhpArray) -> String {
+    text(encoder.encode(data, "xml", context).unwrap().as_bytes())
+}
+
+fn decode(encoder: &XmlEncoder, source: &str, context: &PhpArray) -> Value {
+    encoder.decode(source.as_bytes(), "xml", context).unwrap()
+}
+
+fn decode_error(
+    encoder: &XmlEncoder,
+    source: &str,
+    context: &PhpArray,
+) -> symfony_serializer::Error {
+    encoder
+        .decode(source.as_bytes(), "xml", context)
+        .expect_err("an exception")
+}
+
+/// `ScalarDummy` with `xmlFoo`.
+fn scalar_dummy(xml_foo: Value) -> Value {
+    let obj = Value::Object(new_scalar_dummy());
+    fixture(&obj).set("xmlFoo", xml_foo);
+    obj
+}
+
+/// `validEncodeProvider()`.
+fn valid_encode_provider() -> Vec<(&'static str, String, Value, PhpArray)> {
+    let none = PhpArray::new;
+    let xml = |body: &str| format!("<?xml version=\"1.0\"?>\n{body}\n");
+    let simple_xml = || simplexml_load_string(b"<firstname>Peter</firstname>").unwrap();
+
+    vec![
+        (
+            "encode scalar",
+            xml("<response>foo</response>"),
+            scalar_dummy(Value::from("foo")),
+            none(),
+        ),
+        (
+            "encode array object",
+            xml("<response><foo>bar</foo></response>"),
+            Value::new_object(ArrayObject::new(php_array!["foo" => "bar"])),
+            none(),
+        ),
+        (
+            "encode empty array object",
+            xml("<response/>"),
+            Value::new_object(ArrayObject::new(PhpArray::new())),
+            none(),
+        ),
+        (
+            "attributes",
+            xml(concat!(
+                "<response>",
+                "<foo-bar id=\"1\" name=\"Bar\"/>",
+                "<Foo Type=\"test\"><Bar>Test</Bar></Foo>",
+                "<föo_bär>a</föo_bär>",
+                "<Bar>1</Bar>",
+                "<Bar>2</Bar>",
+                "<Bar>3</Bar>",
+                "<a>b</a>",
+                "<scalars bool-true=\"1\" bool-false=\"0\" int=\"3\" float=\"3.4\" string=\"a\"/>",
+                "</response>"
+            )),
+            scalar_dummy(Value::Array(php_array![
+                "foo-bar" => php_array!["@id" => 1, "@name" => "Bar"],
+                "Foo" => php_array!["Bar" => "Test", "@Type" => "test"],
+                "föo_bär" => "a",
+                "Bar" => php_array![1, 2, 3],
+                "a" => "b",
+                "scalars" => php_array![
+                    "@bool-true" => true,
+                    "@bool-false" => false,
+                    "@int" => 3,
+                    "@float" => 3.4,
+                    "@string" => "a",
+                ],
+            ])),
+            none(),
+        ),
+        (
+            "element name valid",
+            xml(concat!(
+                "<response>",
+                "<foo-bar>a</foo-bar>",
+                "<foo_bar>a</foo_bar>",
+                "<föo_bär>a</föo_bär>",
+                "</response>"
+            )),
+            scalar_dummy(Value::Array(php_array![
+                "foo-bar" => "a",
+                "foo_bar" => "a",
+                "föo_bär" => "a",
+            ])),
+            none(),
+        ),
+        (
+            "encode SimpleXML",
+            xml("<response><person><firstname>Peter</firstname></person></response>"),
+            Value::Array(php_array!["person" => simple_xml()]),
+            none(),
+        ),
+        (
+            "encode XML attributes",
+            "<?xml version=\"1.1\" encoding=\"utf-8\" standalone=\"yes\"?>\n<response><person><firstname>Peter</firstname></person></response>\n".to_owned(),
+            Value::Array(php_array!["person" => simple_xml()]),
+            php_array![
+                "xml_version" => "1.1",
+                "xml_encoding" => "utf-8",
+                "xml_standalone" => true,
+            ],
+        ),
+        (
+            "encode removing empty tags",
+            xml("<response><person><firstname>Peter</firstname></person></response>"),
+            Value::Array(php_array![
+                "person" => php_array!["firstname" => "Peter", "lastname" => Value::Null]
+            ]),
+            php_array!["remove_empty_tags" => true],
+        ),
+        (
+            "encode not removing empty tags",
+            xml("<response><person><firstname>Peter</firstname><lastname/></person></response>"),
+            Value::Array(php_array![
+                "person" => php_array!["firstname" => "Peter", "lastname" => Value::Null]
+            ]),
+            none(),
+        ),
+        (
+            "encode with context",
+            concat!(
+                "<?xml version=\"1.0\"?>\n",
+                "<response>\n",
+                "  <person>\n",
+                "    <name>George Abitbol</name>\n",
+                "    <age></age>\n",
+                "  </person>\n",
+                "</response>\n"
+            )
+            .to_owned(),
+            Value::Array(php_array![
+                "person" => php_array!["name" => "George Abitbol", "age" => Value::Null]
+            ]),
+            php_array![
+                "xml_format_output" => true,
+                "save_options" => LIBXML_NOEMPTYTAG,
+            ],
+        ),
+        (
+            "encode scalar root attributes",
+            xml("<response eye-color=\"brown\">Paul</response>"),
+            Value::Array(php_array!["#" => "Paul", "@eye-color" => "brown"]),
+            none(),
+        ),
+        (
+            "encode root attributes",
+            xml("<response eye-color=\"brown\"><firstname>Paul</firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul", "@eye-color" => "brown"]),
+            none(),
+        ),
+        (
+            "encode with CDATA wrapping with default pattern #1",
+            xml("<response><firstname><![CDATA[Paul & Martha <or Me>]]></firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul & Martha <or Me>"]),
+            none(),
+        ),
+        (
+            "encode with CDATA wrapping with default pattern #2",
+            xml("<response><lastname>O'Donnel</lastname></response>"),
+            Value::Array(php_array!["lastname" => "O'Donnel"]),
+            none(),
+        ),
+        (
+            "encode with CDATA wrapping with default pattern #3",
+            xml("<response><firstname><![CDATA[Paul & Martha]]></firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul & Martha"]),
+            none(),
+        ),
+        (
+            "encode with CDATA wrapping with custom pattern #1",
+            xml("<response><firstname><![CDATA[Paul & Martha <or Me>]]></firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul & Martha <or Me>"]),
+            php_array!["cdata_wrapping_pattern" => "/[<>&\"']/"],
+        ),
+        (
+            "encode with CDATA wrapping with custom pattern #2",
+            xml("<response><lastname><![CDATA[O'Donnel]]></lastname></response>"),
+            Value::Array(php_array!["lastname" => "O'Donnel"]),
+            php_array!["cdata_wrapping_pattern" => "/[<>&\"']/"],
+        ),
+        (
+            "encode with CDATA wrapping with custom pattern #3",
+            xml("<response><firstname>Paul and Martha</firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul and Martha"]),
+            php_array!["cdata_wrapping_pattern" => "/[<>&\"']/"],
+        ),
+        (
+            "enable CDATA wrapping",
+            xml("<response><firstname><![CDATA[Paul & Martha <or Me>]]></firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul & Martha <or Me>"]),
+            php_array!["cdata_wrapping" => true],
+        ),
+        (
+            "disable CDATA wrapping",
+            xml("<response><firstname>Paul &amp; Martha &lt;or Me&gt;</firstname></response>"),
+            Value::Array(php_array!["firstname" => "Paul & Martha <or Me>"]),
+            php_array!["cdata_wrapping" => false],
+        ),
+        (
+            "encode scalar with attribute",
+            xml("<response><person eye-color=\"brown\">Peter</person></response>"),
+            Value::Array(php_array![
+                "person" => php_array!["@eye-color" => "brown", "#" => "Peter"]
+            ]),
+            none(),
+        ),
+        ("encode", xml_source(), get_object(), none()),
+        (
+            "encode with namespace",
+            namespaced_xml_source(),
+            Value::Array(namespaced_array()),
+            none(),
+        ),
+    ]
+}
+
+#[test]
+fn testEncode() {
+    let encoder = set_up();
+    for (name, expected, data, context) in valid_encode_provider() {
+        assert_eq!(
+            encode(&encoder.encoder, &data, &context),
+            expected,
+            "data set \"{name}\""
+        );
+    }
+}
+
+#[test]
+fn testEncodeSerializerXmlRootNodeNameOption() {
+    let options = php_array![ROOT_NODE_NAME => "test"];
+    let serializer = serializer(Vec::new());
+    let _encoder = with_serializer(XmlEncoder::default(), Arc::clone(&serializer));
+
+    let array = Value::Array(php_array![
+        "person" => php_array!["@eye-color" => "brown", "#" => "Peter"]
+    ]);
+
+    let expected =
+        "<?xml version=\"1.0\"?>\n<test><person eye-color=\"brown\">Peter</person></test>\n";
+
+    let output = serializer
+        .as_serializer()
+        .unwrap()
+        .serialize(&array, "xml", &options)
+        .unwrap();
+    assert_eq!(text(output.as_bytes()), expected);
+}
+
+#[test]
+fn testEncodeTraversableWhenNormalizable() {
+    let serializer = serializer(vec![Arc::new(CustomNormalizer::new())]);
+    let _encoder = with_serializer(XmlEncoder::default(), Arc::clone(&serializer));
+
+    let expected = "<?xml version=\"1.0\"?>\n<response><foo>normalizedFoo</foo><bar>normalizedBar</bar></response>\n";
+
+    let output = serializer
+        .as_serializer()
+        .unwrap()
+        .serialize(
+            &Value::Object(new_normalizable_traversable_dummy()),
+            "xml",
+            &PhpArray::new(),
+        )
+        .unwrap();
+    assert_eq!(text(output.as_bytes()), expected);
+}
+
+#[test]
+fn testDocTypeIsNotAllowed() {
+    let encoder = set_up();
+    let error = encoder
+        .encoder
+        .decode(
+            b"<?xml version=\"1.0\"?><!DOCTYPE foo><foo></foo>",
+            "foo",
+            &PhpArray::new(),
+        )
+        .unwrap_err();
+    assert!(error.is_a(UNEXPECTED_VALUE));
+    assert_eq!(error.get_message(), "Document types are not allowed.");
+}
+
+#[test]
+fn testDecodeWithoutRootNode() {
+    let encoder = set_up();
+    let error = decode_error(
+        &encoder.encoder,
+        "<?xml version=\"1.0\"?><foo></foo>",
+        &php_array![DECODER_IGNORED_NODE_TYPES => php_array![XML_ELEMENT_NODE]],
+    );
+    assert!(error.is_a(UNEXPECTED_VALUE));
+    assert_eq!(
+        error.get_message(),
+        "Invalid XML data, it does not contain a root node."
+    );
+}
+
+#[test]
+fn testDecodeScalar() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<response>foo</response>\n";
+
+    assert_eq!(
+        decode(&encoder.encoder, source, &PhpArray::new()),
+        Value::from("foo")
+    );
+}
+
+/// `assertSame(['@index' => $index, '#' => 'Name'], decode(...))` for
+/// `<document index="...">Name</document>`.
+fn assert_index(index: &str, expected: Value) {
+    let encoder = set_up();
+    let source = format!("<?xml version=\"1.0\"?>\n<document index=\"{index}\">Name</document>");
+    assert_eq!(
+        decode(&encoder.encoder, &source, &PhpArray::new()),
+        Value::Array(php_array!["@index" => expected, "#" => "Name"])
+    );
+}
+
+#[test]
+fn testDecodeBigDigitAttributes() {
+    assert_index(
+        "182077241760011681341821060401202210011000045913000000017100",
+        Value::Float(
+            182_077_241_760_011_681_341_821_060_401_202_210_011_000_045_913_000_000_017_100.0,
+        ),
+    );
+}
+
+#[test]
+fn testDecodeNegativeIntAttribute() {
+    assert_index("-1234", Value::Int(-1234));
+}
+
+#[test]
+fn testDecodeFloatAttribute() {
+    assert_index("12.11", Value::Float(12.11));
+}
+
+#[test]
+fn testDecodeNegativeFloatAttribute() {
+    assert_index("-12.11", Value::Float(-12.11));
+}
+
+#[test]
+fn testDecodeFloatAttributeWithZeroWholeNumber() {
+    assert_index("0.123", Value::Float(0.123));
+}
+
+#[test]
+fn testNoTypeCastRootAttribute() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<document a=\"123\"></document>";
+
+    let data = decode(
+        &encoder.encoder,
+        source,
+        &php_array!["xml_type_cast_attributes" => false],
+    );
+    assert_eq!(data, Value::Array(php_array!["@a" => "123", "#" => ""]));
+}
+
+#[test]
+fn testNoTypeCastAttribute() {
+    let encoder = set_up();
+    let source = concat!(
+        "<?xml version=\"1.0\"?>\n",
+        "<document a=\"018\" b=\"-12.11\">\n",
+        "    <node a=\"018\" b=\"-12.11\"/>\n",
+        "</document>"
+    );
+
+    let data = decode(
+        &encoder.encoder,
+        source,
+        &php_array!["xml_type_cast_attributes" => false],
+    );
+    let expected = php_array![
+        "@a" => "018",
+        "@b" => "-12.11",
+        "node" => php_array!["@a" => "018", "@b" => "-12.11", "#" => ""],
+    ];
+    assert_eq!(data, Value::Array(expected));
+}
+
+#[test]
+fn testDoesNotTypeCastStringsStartingWith0() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<document a=\"018\"></document>";
+
+    let data = decode(&encoder.encoder, source, &PhpArray::new());
+    assert_eq!(
+        data.as_array().unwrap().get(&"@a".into()),
+        Some(&Value::from("018"))
+    );
+}
+
+#[test]
+fn testEncodeException() {
+    // PHP 8.4.27 runs libxml 2.9.14 (< 2.13): the warning is raised.
+    let encoder = set_up();
+    let error = encoder
+        .encoder
+        .encode(
+            &Value::from("Invalid character: \u{7}"),
+            "xml",
+            &PhpArray::new(),
+        )
+        .unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException"));
+}
+
+#[test]
+fn testEncodeNestedTraversableWhenNormalizable() {
+    let serializer = serializer(vec![Arc::new(CustomNormalizer::new())]);
+
+    let expected = "<?xml version=\"1.0\"?>\n<response><scalar>normalized</scalar><nested><foo>normalizedFoo</foo><bar>normalizedBar</bar></nested></response>\n";
+
+    let data = Value::Array(php_array![
+        "scalar" => Value::Object(new_scalar_traversable_dummy()),
+        "nested" => Value::Object(new_normalizable_traversable_dummy()),
+    ]);
+
+    let output = serializer
+        .as_serializer()
+        .unwrap()
+        .serialize(&data, "xml", &PhpArray::new())
+        .unwrap();
+    assert_eq!(text(output.as_bytes()), expected);
+}
+
+/// `get_object_vars($this->getObject())`.
+fn object_vars() -> Value {
+    Value::Array(get_object().as_object().unwrap().properties())
+}
+
+#[test]
+fn testDecode() {
+    let encoder = set_up();
+    assert_equals(
+        &decode(&encoder.encoder, &xml_source(), &PhpArray::new()),
+        &object_vars(),
+    );
+}
+
+#[test]
+fn testDecodeCdataWrapping() {
+    let encoder = set_up();
+    let xml = "<?xml version=\"1.0\"?>\n<response><firstname><![CDATA[Paul <or Me>]]></firstname></response>\n";
+
+    assert_eq!(
+        decode(&encoder.encoder, xml, &PhpArray::new()),
+        Value::Array(php_array!["firstname" => "Paul <or Me>"])
+    );
+}
+
+#[test]
+fn testDecodeCdataWrappingAndWhitespace() {
+    let encoder = set_up();
+    let xml = "<?xml version=\"1.0\"?>\n<response><firstname>\n<![CDATA[Paul <or Me>]]></firstname></response>\n";
+
+    assert_eq!(
+        decode(&encoder.encoder, xml, &PhpArray::new()),
+        Value::Array(php_array!["firstname" => "Paul <or Me>"])
+    );
+}
+
+/// `assertEquals()` of two arrays: the same pairs, in any order.
+fn assert_equals(actual: &Value, expected: &Value) {
+    match (actual, expected) {
+        (Value::Array(a), Value::Array(e)) => {
+            assert_eq!(a.len(), e.len(), "{actual:?} != {expected:?}");
+            for (key, value) in e.iter() {
+                let Some(found) = a.get(key) else {
+                    panic!("missing key {key:?} in {actual:?}");
+                };
+                assert_equals(found, value);
+            }
+        }
+        _ => assert!(
+            php_value::compare::loose_equals(actual, expected),
+            "{actual:?} != {expected:?}"
+        ),
+    }
+}
+
+#[test]
+fn testDecodeWithNamespace() {
+    let encoder = set_up();
+    let source = namespaced_xml_source();
+    let array = Value::Array(namespaced_array());
+
+    assert_equals(&decode(&encoder.encoder, &source, &PhpArray::new()), &array);
+
+    let source = concat!(
+        "<?xml version=\"1.0\"?>\n",
+        "<response xmlns=\"http://www.w3.org/2005/Atom\" xmlns:app=\"http://www.w3.org/2007/app\" app:foo=\"bar\">",
+        "</response>\n"
+    );
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &Value::Array(php_array![
+            "@xmlns" => "http://www.w3.org/2005/Atom",
+            "@xmlns:app" => "http://www.w3.org/2007/app",
+            "@app:foo" => "bar",
+            "#" => "",
+        ]),
+    );
+}
+
+#[test]
+fn testDecodeScalarWithAttribute() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<response><person eye-color=\"brown\">Peter</person></response>\n";
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &Value::Array(php_array![
+            "person" => php_array!["@eye-color" => "brown", "#" => "Peter"]
+        ]),
+    );
+}
+
+#[test]
+fn testDecodeScalarRootAttributes() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<person eye-color=\"brown\">Peter</person>\n";
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &Value::Array(php_array!["#" => "Peter", "@eye-color" => "brown"]),
+    );
+}
+
+#[test]
+fn testDecodeRootAttributes() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<person eye-color=\"brown\"><firstname>Peter</firstname><lastname>Mac Calloway</lastname></person>\n";
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &Value::Array(php_array![
+            "firstname" => "Peter",
+            "lastname" => "Mac Calloway",
+            "@eye-color" => "brown",
+        ]),
+    );
+}
+
+/// The `people` of the decode tests.
+fn people() -> Value {
+    Value::Array(php_array![
+        "person" => php_array![
+            php_array!["firstname" => "Benjamin", "lastname" => "Alexandre"],
+            php_array!["firstname" => "Damien", "lastname" => "Clay"],
+        ]
+    ])
+}
+
+#[test]
+fn testDecodeArray() {
+    let encoder = set_up();
+    let source = concat!(
+        "<?xml version=\"1.0\"?>\n",
+        "<response>",
+        "<people>",
+        "<person><firstname>Benjamin</firstname><lastname>Alexandre</lastname></person>",
+        "<person><firstname>Damien</firstname><lastname>Clay</lastname></person>",
+        "</people>",
+        "</response>\n"
+    );
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &Value::Array(php_array!["people" => people()]),
+    );
+}
+
+#[test]
+fn testDecodeXMLWithProcessInstruction() {
+    let encoder = set_up();
+    let source = r#"<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="/xsl/xmlverbatimwrapper.xsl"?>
+    <?display table-view?>
+    <?sort alpha-ascending?>
+    <response>
+        <foo>foo</foo>
+        <?textinfo whitespace is allowed ?>
+        <bar>a</bar>
+        <bar>b</bar>
+        <baz>
+            <key>val</key>
+            <key2>val</key2>
+            <item key="A B">bar</item>
+            <item>
+                <title>title1</title>
+            </item>
+            <?item ignore-title ?>
+            <item>
+                <title>title2</title>
+            </item>
+            <Barry>
+                <FooBar id="1">
+                    <Baz>Ed</Baz>
+                </FooBar>
+            </Barry>
+        </baz>
+        <qux>1</qux>
+    </response>
+    <?instruction <value> ?>"#;
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &object_vars(),
+    );
+}
+
+#[test]
+fn testCDataNamePattern() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response><person><firstname><![CDATA[Benjamin]]></firstname><lastname><![CDATA[Alexandre]]></lastname><other>data</other></person><person><firstname><![CDATA[Damien]]></firstname><lastname><![CDATA[Clay]]></lastname><other>data</other></person></response>\n";
+    let source = Value::Array(php_array![
+        "person" => php_array![
+            php_array!["firstname" => "Benjamin", "lastname" => "Alexandre", "other" => "data"],
+            php_array!["firstname" => "Damien", "lastname" => "Clay", "other" => "data"],
+        ]
+    ]);
+
+    assert_eq!(
+        encode(
+            &encoder.encoder,
+            &source,
+            &php_array![CDATA_WRAPPING_NAME_PATTERN => "/(firstname|lastname)/"]
+        ),
+        expected
+    );
+}
+
+const PEOPLE_SOURCE: &str = r#"<?xml version="1.0"?>
+<people>
+    <person>
+        <firstname>Benjamin</firstname>
+        <lastname>Alexandre</lastname>
+    </person>
+    <person>
+        <firstname>Damien</firstname>
+        <lastname>Clay</lastname>
+    </person>
+</people>"#;
+
+#[test]
+fn testDecodeIgnoreWhiteSpace() {
+    let encoder = set_up();
+    assert_equals(
+        &decode(&encoder.encoder, PEOPLE_SOURCE, &PhpArray::new()),
+        &people(),
+    );
+}
+
+#[test]
+fn testDecodeIgnoreComments() {
+    let encoder = set_up();
+    let source = r#"<?xml version="1.0"?>
+<!-- This comment should not become the root node. -->
+<people>
+    <person>
+        <!-- Even if the first comment didn't become the root node, we don't
+             want this comment either. -->
+        <firstname>Benjamin</firstname>
+        <lastname>Alexandre</lastname>
+    </person>
+    <person>
+        <firstname>Damien</firstname>
+        <lastname>Clay</lastname>
+    </person>
+</people>"#;
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &people(),
+    );
+}
+
+#[test]
+fn testDecodeIgnoreDocumentType() {
+    let encoder = set_up();
+    let source = PEOPLE_SOURCE.replace(
+        "<?xml version=\"1.0\"?>\n",
+        "<?xml version=\"1.0\"?>\n<!DOCTYPE people>\n",
+    );
+    assert_equals(
+        &decode(
+            &encoder.encoder,
+            &source,
+            &php_array![DECODER_IGNORED_NODE_TYPES => php_array![XML_DOCUMENT_TYPE_NODE]],
+        ),
+        &people(),
+    );
+}
+
+#[test]
+fn testDecodePreserveComments() {
+    let source = r#"<?xml version="1.0"?>
+<people>
+    <person>
+        <!-- This comment should be decoded. -->
+        <firstname>Benjamin</firstname>
+        <lastname>Alexandre</lastname>
+    </person>
+    <person>
+        <firstname>Damien</firstname>
+        <lastname>Clay</lastname>
+    </person>
+</people>"#;
+
+    let encoder = with_serializer(
+        XmlEncoder::new(&php_array![
+            ROOT_NODE_NAME => "people",
+            DECODER_IGNORED_NODE_TYPES => php_array![XML_PI_NODE],
+        ]),
+        serializer(vec![Arc::new(CustomNormalizer::new())]),
+    );
+
+    let expected = Value::Array(php_array![
+        "person" => php_array![
+            php_array![
+                "firstname" => "Benjamin",
+                "lastname" => "Alexandre",
+                "#comment" => " This comment should be decoded. ",
+            ],
+            php_array!["firstname" => "Damien", "lastname" => "Clay"],
+        ]
+    ]);
+
+    assert_equals(
+        &decode(&encoder.encoder, source, &PhpArray::new()),
+        &expected,
+    );
+}
+
+#[test]
+fn testDecodeAlwaysAsCollection() {
+    let encoder = with_serializer(
+        XmlEncoder::new(&php_array![ROOT_NODE_NAME => "response"]),
+        serializer(vec![Arc::new(CustomNormalizer::new())]),
+    );
+
+    let source = r#"<?xml version="1.0"?>
+<order_rows nodeType="order_row" virtualEntity="true">
+    <order_row>
+        <id><![CDATA[16]]></id>
+        <test><![CDATA[16]]></test>
+    </order_row>
+</order_rows>"#;
+    let expected = Value::Array(php_array![
+        "@nodeType" => "order_row",
+        "@virtualEntity" => "true",
+        "order_row" => php_array![php_array![
+            "id" => php_array![16],
+            "test" => php_array![16],
+        ]],
+    ]);
+
+    assert_equals(
+        &decode(
+            &encoder.encoder,
+            source,
+            &php_array!["as_collection" => true],
+        ),
+        &expected,
+    );
+}
+
+#[test]
+fn testDecodeWithoutItemHash() {
+    let encoder = set_up();
+    let obj = scalar_dummy(Value::Array(php_array![
+        "foo-bar" => php_array![
+            "@key" => "value",
+            "item" => php_array!["@key" => "key", "key-val" => "val"],
+        ],
+        "Foo" => php_array!["Bar" => "Test", "@Type" => "test"],
+        "föo_bär" => "a",
+        "Bar" => php_array![1, 2, 3],
+        "a" => "b",
+    ]));
+    let expected = Value::Array(php_array![
+        "foo-bar" => php_array![
+            "@key" => "value",
+            "key" => php_array!["@key" => "key", "key-val" => "val"],
+        ],
+        "Foo" => php_array!["Bar" => "Test", "@Type" => "test"],
+        "föo_bär" => "a",
+        "Bar" => php_array![1, 2, 3],
+        "a" => "b",
+    ]);
+    let xml = encode(&encoder.encoder, &obj, &PhpArray::new());
+    assert_equals(&decode(&encoder.encoder, &xml, &PhpArray::new()), &expected);
+}
+
+#[test]
+fn testDecodeItemWithAdditionalAttributes() {
+    let encoder = set_up();
+    let source = "<?xml version=\"1.0\"?>\n<response><item key=\"0\" foo=\"bar\"/><item key=\"1\" foo=\"baz\">qux</item><item key=\"2\">quux</item></response>\n";
+
+    let expected = Value::Array(php_array![
+        0 => php_array!["@key" => 0, "@foo" => "bar", "#" => ""],
+        1 => php_array!["@key" => 1, "@foo" => "baz", "#" => "qux"],
+        2 => "quux",
+    ]);
+
+    assert_eq!(decode(&encoder.encoder, source, &PhpArray::new()), expected);
+}
+
+#[test]
+fn testDecodeInvalidXml() {
+    let encoder = set_up();
+    let error = decode_error(
+        &encoder.encoder,
+        "<?xml version=\"1.0\"?><invalid><xml>",
+        &PhpArray::new(),
+    );
+    assert!(error.is_a(UNEXPECTED_VALUE));
+}
+
+#[test]
+fn testPreventsComplexExternalEntities() {
+    let encoder = set_up();
+    let error = decode_error(
+        &encoder.encoder,
+        "<?xml version=\"1.0\"?><!DOCTYPE scan[<!ENTITY test SYSTEM \"php://filter/read=convert.base64-encode/resource=XmlEncoderTest.php\">]><scan>&test;</scan>",
+        &PhpArray::new(),
+    );
+    assert!(error.is_a(UNEXPECTED_VALUE));
+}
+
+#[test]
+fn testDecodeEmptyXml() {
+    let encoder = set_up();
+    let error = decode_error(&encoder.encoder, " ", &PhpArray::new());
+    assert!(error.is_a(UNEXPECTED_VALUE));
+    assert_eq!(error.get_message(), "Invalid XML data, it cannot be empty.");
+}
+
+fn xml_source() -> String {
+    concat!(
+        "<?xml version=\"1.0\"?>\n",
+        "<response>",
+        "<foo>foo</foo>",
+        "<bar>a</bar><bar>b</bar>",
+        "<baz><key>val</key><key2>val</key2><item key=\"A B\">bar</item>",
+        "<item><title>title1</title></item><item><title>title2</title></item>",
+        "<Barry><FooBar id=\"1\"><Baz>Ed</Baz></FooBar></Barry></baz>",
+        "<qux>1</qux>",
+        "</response>\n"
+    )
+    .to_owned()
+}
+
+fn namespaced_xml_source() -> String {
+    concat!(
+        "<?xml version=\"1.0\"?>\n",
+        "<response xmlns=\"http://www.w3.org/2005/Atom\" xmlns:app=\"http://www.w3.org/2007/app\" xmlns:media=\"http://search.yahoo.com/mrss/\" xmlns:gd=\"http://schemas.google.com/g/2005\" xmlns:yt=\"http://gdata.youtube.com/schemas/2007\">",
+        "<qux>1</qux>",
+        "<app:foo>foo</app:foo>",
+        "<yt:bar>a</yt:bar><yt:bar>b</yt:bar>",
+        "<media:baz><media:key>val</media:key><media:key2>val</media:key2><item key=\"A B\">bar</item>",
+        "<item><title>title1</title></item><item><title>title2</title></item>",
+        "<Barry size=\"large\"><FooBar gd:id=\"1\"><Baz>Ed</Baz></FooBar></Barry></media:baz>",
+        "</response>\n"
+    )
+    .to_owned()
+}
+
+fn namespaced_array() -> PhpArray {
+    php_array![
+        "@xmlns" => "http://www.w3.org/2005/Atom",
+        "@xmlns:app" => "http://www.w3.org/2007/app",
+        "@xmlns:media" => "http://search.yahoo.com/mrss/",
+        "@xmlns:gd" => "http://schemas.google.com/g/2005",
+        "@xmlns:yt" => "http://gdata.youtube.com/schemas/2007",
+        "qux" => "1",
+        "app:foo" => "foo",
+        "yt:bar" => php_array!["a", "b"],
+        "media:baz" => php_array![
+            "media:key" => "val",
+            "media:key2" => "val",
+            "A B" => "bar",
+            "item" => php_array![
+                php_array!["title" => "title1"],
+                php_array!["title" => "title2"],
+            ],
+            "Barry" => php_array![
+                "@size" => "large",
+                "FooBar" => php_array!["Baz" => "Ed", "@gd:id" => 1],
+            ],
+        ],
+    ]
+}
+
+/// `getObject()`.
+fn get_object() -> Value {
+    let obj = Value::Object(new_dummy());
+    let dummy = fixture(&obj);
+    dummy.set("foo", Value::from("foo"));
+    dummy.set("bar", Value::Array(php_array!["a", "b"]));
+    dummy.set(
+        "baz",
+        Value::Array(php_array![
+            "key" => "val",
+            "key2" => "val",
+            "A B" => "bar",
+            "item" => php_array![php_array!["title" => "title1"], php_array!["title" => "title2"]],
+            "Barry" => php_array!["FooBar" => php_array!["Baz" => "Ed", "@id" => 1]],
+        ]),
+    );
+    dummy.set("qux", Value::from("1"));
+    obj
+}
+
+#[test]
+fn testEncodeXmlWithBoolValue() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response><foo>1</foo><bar>0</bar></response>\n";
+
+    let actual = encode(
+        &encoder.encoder,
+        &Value::Array(php_array!["foo" => true, "bar" => false]),
+        &PhpArray::new(),
+    );
+
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn testEncodeXmlWithDomNodeValue() {
+    let encoder = set_up();
+    let expected =
+        "<?xml version=\"1.0\"?>\n<response><foo>bar</foo><bar>foo &amp; bar</bar></response>\n";
+
+    let actual = encode(
+        &encoder.encoder,
+        &Value::Array(php_array![
+            "foo" => DomObject::node(Node::Text(b"bar".to_vec())),
+            "bar" => DomObject::node(Node::Text(b"foo & bar".to_vec())),
+        ]),
+        &PhpArray::new(),
+    );
+
+    assert_eq!(actual, expected);
+}
+
+/// `createMockDateTimeNormalizer()`: normalizes the example date into its
+/// string, once.
+#[derive(Debug, Default)]
+struct MockDateTimeNormalizer;
+
+fn is_example_date(data: &Value) -> bool {
+    data.as_object()
+        .and_then(|o| o.downcast_ref::<DateTimeImmutable>())
+        .is_some_and(|d| *d == example_date())
+}
+
+fn example_date() -> DateTimeImmutable {
+    DateTimeImmutable::new(EXAMPLE_DATE_TIME_STRING, None).unwrap()
+}
+
+impl SupportedTypesInterface for MockDateTimeNormalizer {
+    fn get_supported_types(&self, _format: Option<&str>) -> SupportedTypes {
+        vec![("DateTimeImmutable".to_owned(), Some(true))]
+    }
+}
+
+impl NormalizerInterface for MockDateTimeNormalizer {
+    fn normalize(&self, data: &Value, format: Option<&str>, context: &Context) -> Result<Value> {
+        assert!(is_example_date(data));
+        assert_eq!(format, Some("xml"));
+        assert!(context.is_empty());
+        Ok(Value::from(EXAMPLE_DATE_TIME_STRING))
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        format: Option<&str>,
+        _context: &Context,
+    ) -> Result<bool> {
+        assert!(is_example_date(data));
+        assert_eq!(format, Some("xml"));
+        Ok(true)
+    }
+}
+
+impl SerializerComponent for MockDateTimeNormalizer {
+    fn debug_type(&self) -> String {
+        "MockObject_NormalizerInterface".to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn NormalizerInterface> {
+        Some(self)
+    }
+}
+
+/// `createXmlEncoderWithDateTimeNormalizer()`.
+fn xml_encoder_with_date_time_normalizer() -> Encoder {
+    with_serializer(
+        XmlEncoder::default(),
+        serializer(vec![Arc::new(MockDateTimeNormalizer)]),
+    )
+}
+
+#[test]
+fn testEncodeXmlWithDateTimeObjectValue() {
+    let encoder = xml_encoder_with_date_time_normalizer();
+
+    let actual = encode(
+        &encoder.encoder,
+        &Value::Array(php_array!["dateTime" => Value::new_object(example_date())]),
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        actual,
+        format!(
+            "<?xml version=\"1.0\"?>\n<response><dateTime>{EXAMPLE_DATE_TIME_STRING}</dateTime></response>\n"
+        )
+    );
+}
+
+#[test]
+fn testEncodeXmlWithDateTimeObjectField() {
+    let encoder = xml_encoder_with_date_time_normalizer();
+
+    let actual = encode(
+        &encoder.encoder,
+        &Value::Array(php_array![
+            "foo" => php_array!["@dateTime" => Value::new_object(example_date())]
+        ]),
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        actual,
+        format!(
+            "<?xml version=\"1.0\"?>\n<response><foo dateTime=\"{EXAMPLE_DATE_TIME_STRING}\"/></response>\n"
+        )
+    );
+}
+
+#[test]
+fn testNotEncodableValueExceptionMessageForAResource() {
+    let resource = php_value::stream::tmpfile().unwrap();
+    let error = XmlEncoder::default()
+        .encode(&Value::Resource(resource), "xml", &PhpArray::new())
+        .unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException"));
+    assert_eq!(
+        error.get_message(),
+        "An unexpected value could not be serialized: stream resource"
+    );
+}
+
+const ENVELOPE_OBJECT: &str = "Symfony\\Component\\Serializer\\Tests\\Fixtures\\EnvelopeObject";
+const ENVELOPED_MESSAGE: &str = "Symfony\\Component\\Serializer\\Tests\\Fixtures\\EnvelopedMessage";
+
+/// An object of `EnvelopeObject` (`message`) or `EnvelopedMessage`
+/// (`text`).
+fn plain_object(class: &str, property: &str, value: Value) -> Value {
+    class_table::declare_class(ClassInfo::new(class));
+    let object = php_value::object::GenericObject::new(class, php_array![property => value]);
+    Value::new_object(object)
+}
+
+/// `EnvelopeNormalizer`.
+#[derive(Debug, Default)]
+struct EnvelopeNormalizer {
+    serializer: LinkSlot,
+}
+
+impl SupportedTypesInterface for EnvelopeNormalizer {
+    fn get_supported_types(&self, _format: Option<&str>) -> SupportedTypes {
+        vec![(ENVELOPE_OBJECT.to_owned(), Some(true))]
+    }
+}
+
+impl NormalizerInterface for EnvelopeNormalizer {
+    fn normalize(&self, data: &Value, _format: Option<&str>, _context: &Context) -> Result<Value> {
+        let message = data.as_object().unwrap().property(b"message").unwrap();
+        let serializer = self.serializer.get().unwrap();
+        let xml_content =
+            serializer
+                .as_serializer()
+                .unwrap()
+                .serialize(&message, "xml", &PhpArray::new())?;
+
+        let encoded_content = php_value::base64::encode(xml_content.as_bytes());
+
+        Ok(Value::Array(php_array!["message" => encoded_content]))
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        _format: Option<&str>,
+        _context: &Context,
+    ) -> Result<bool> {
+        Ok(data
+            .as_object()
+            .is_some_and(|o| o.class() == ENVELOPE_OBJECT))
+    }
+}
+
+impl SerializerAwareInterface for EnvelopeNormalizer {
+    fn set_serializer(&self, serializer: Link) {
+        self.serializer.set(serializer);
+    }
+}
+
+impl SerializerComponent for EnvelopeNormalizer {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Tests\\Fixtures\\EnvelopeNormalizer".to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn NormalizerInterface> {
+        Some(self)
+    }
+}
+
+/// `EnvelopedMessageNormalizer`.
+#[derive(Debug, Default)]
+struct EnvelopedMessageNormalizer;
+
+impl SupportedTypesInterface for EnvelopedMessageNormalizer {
+    fn get_supported_types(&self, _format: Option<&str>) -> SupportedTypes {
+        vec![(ENVELOPED_MESSAGE.to_owned(), Some(true))]
+    }
+}
+
+impl NormalizerInterface for EnvelopedMessageNormalizer {
+    fn normalize(&self, data: &Value, _format: Option<&str>, _context: &Context) -> Result<Value> {
+        let text = data.as_object().unwrap().property(b"text").unwrap();
+        Ok(Value::Array(php_array!["text" => text]))
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        _format: Option<&str>,
+        _context: &Context,
+    ) -> Result<bool> {
+        Ok(data
+            .as_object()
+            .is_some_and(|o| o.class() == ENVELOPED_MESSAGE))
+    }
+}
+
+impl SerializerComponent for EnvelopedMessageNormalizer {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Tests\\Fixtures\\EnvelopedMessageNormalizer".to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn NormalizerInterface> {
+        Some(self)
+    }
+}
+
+#[test]
+fn testReentrantXmlEncoder() {
+    let message = plain_object(ENVELOPED_MESSAGE, "text", Value::from("Symfony is great"));
+    let envelope = plain_object(ENVELOPE_OBJECT, "message", message);
+
+    // createXmlEncoderWithEnvelopeNormalizer(): the serializer's encoder is
+    // the one under test.
+    let envelope_normalizer = Arc::new(EnvelopeNormalizer::default());
+    let encoder = Arc::new(XmlEncoder::default());
+    let serializer: Component = Serializer::new(
+        vec![
+            Arc::clone(&envelope_normalizer) as Component,
+            Arc::new(EnvelopedMessageNormalizer),
+        ],
+        vec![Arc::clone(&encoder) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    encoder.set_serializer(Link::Weak(Arc::downgrade(&serializer)));
+    envelope_normalizer.set_serializer(Link::Weak(Arc::downgrade(&serializer)));
+
+    let expected = "<?xml version=\"1.0\"?>\n<response><message>PD94bWwgdmVyc2lvbj0iMS4wIj8+CjxyZXNwb25zZT48dGV4dD5TeW1mb255IGlzIGdyZWF0PC90ZXh0PjwvcmVzcG9uc2U+Cg==</message></response>\n";
+
+    assert_eq!(encode(&encoder, &envelope, &PhpArray::new()), expected);
+}
+
+#[test]
+fn testEncodeComment() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response><!-- foo --></response>\n";
+
+    let data = Value::Array(php_array!["#comment" => " foo "]);
+
+    assert_eq!(encode(&encoder.encoder, &data, &PhpArray::new()), expected);
+}
+
+#[test]
+fn testEncodeWithoutPi() {
+    let encoder = XmlEncoder::new(&php_array![
+        ROOT_NODE_NAME => "response",
+        ENCODER_IGNORED_NODE_TYPES => php_array![XML_PI_NODE],
+    ]);
+
+    assert_eq!(
+        encode(&encoder, &Value::Array(PhpArray::new()), &PhpArray::new()),
+        "<response/>"
+    );
+}
+
+#[test]
+fn testEncodeWithoutComment() {
+    let encoder = XmlEncoder::new(&php_array![
+        ROOT_NODE_NAME => "response",
+        ENCODER_IGNORED_NODE_TYPES => php_array![XML_COMMENT_NODE],
+    ]);
+
+    let expected = "<?xml version=\"1.0\"?>\n<response/>\n";
+
+    let data = Value::Array(php_array!["#comment" => " foo "]);
+
+    assert_eq!(encode(&encoder, &data, &PhpArray::new()), expected);
+}
+
+#[test]
+fn testEncodeNan() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response>NAN</response>\n";
+
+    assert_eq!(
+        encode(&encoder.encoder, &Value::Float(f64::NAN), &PhpArray::new()),
+        expected
+    );
+}
+
+#[test]
+fn testEncodeInfinite() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response>INF</response>\n";
+
+    assert_eq!(
+        encode(
+            &encoder.encoder,
+            &Value::Float(f64::INFINITY),
+            &PhpArray::new()
+        ),
+        expected
+    );
+}
+
+#[test]
+fn testEncodeIgnoringEmptyAttribute() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response>Test</response>\n";
+
+    let data = Value::Array(php_array![
+        "#" => "Test",
+        "@attribute" => "",
+        "@attribute2" => Value::Null,
+    ]);
+
+    assert_eq!(
+        encode(
+            &encoder.encoder,
+            &data,
+            &php_array!["ignore_empty_attributes" => true]
+        ),
+        expected
+    );
+}
+
+#[test]
+fn testEncodeArrayAsItem() {
+    let encoder = set_up();
+    let expected = "<?xml version=\"1.0\"?>\n<response><person><item key=\"0\"><firstname>Benjamin</firstname><lastname>Alexandre</lastname></item><item key=\"1\"><firstname>Damien</firstname><lastname>Clay</lastname></item></person></response>\n";
+    let source = Value::Array(php_array![
+        "person" => php_array![
+            php_array!["@key" => 0, "firstname" => "Benjamin", "lastname" => "Alexandre"],
+            php_array!["@key" => 1, "firstname" => "Damien", "lastname" => "Clay"],
+        ]
+    ]);
+
+    assert_eq!(
+        encode(
+            &encoder.encoder,
+            &source,
+            &php_array![PRESERVE_NUMERIC_KEYS => true]
+        ),
+        expected
+    );
+}
+
+#[test]
+fn testDecodeArrayAsItem() {
+    let encoder = set_up();
+    let source = r#"<?xml version="1.0"?>
+<response>
+    <person>
+        <item key="0">
+            <firstname>Benjamin</firstname>
+            <lastname>Alexandre</lastname>
+        </item>
+        <item key="1">
+            <firstname>Damien</firstname>
+            <lastname>Clay</lastname>
+        </item>
+    </person>
+</response>"#;
+    let expected = Value::Array(php_array![
+        "person" => php_array![
+            php_array!["@key" => 0, "firstname" => "Benjamin", "lastname" => "Alexandre"],
+            php_array!["@key" => 1, "firstname" => "Damien", "lastname" => "Clay"],
+        ]
+    ]);
+
+    assert_eq!(
+        decode(
+            &encoder.encoder,
+            source,
+            &php_array![PRESERVE_NUMERIC_KEYS => true]
+        ),
+        expected
+    );
+}
+
+#[test]
+fn testEncodeEmptyArrayWithoutPreservingKeys() {
+    let encoder = set_up();
+    let source = Value::Array(php_array!["person" => PhpArray::new()]);
+    let expected = "<?xml version=\"1.0\"?>\n<response><person/></response>\n";
+
+    assert_eq!(
+        encode(&encoder.encoder, &source, &PhpArray::new()),
+        expected
+    );
+}
+
+/// A `DOMDocument` given to `encode()` is saved as it is; the document
+/// element alone when processing instructions are ignored.
+#[test]
+fn a_dom_document_is_saved_as_it_is() {
+    let mut document = Document::new();
+    let mut root = symfony_serializer::php::dom::Element::create(b"r").unwrap();
+    root.append(Node::Comment(b"c".to_vec()));
+    document.append(Node::Element(root));
+    let value = DomObject::document(document);
+
+    assert_eq!(
+        encode(&XmlEncoder::default(), &value, &PhpArray::new()),
+        "<?xml version=\"1.0\"?>\n<r><!--c--></r>\n"
+    );
+    assert_eq!(
+        encode(
+            &XmlEncoder::default(),
+            &value,
+            &php_array![ENCODER_IGNORED_NODE_TYPES => php_array![XML_PI_NODE]]
+        ),
+        "<r><!--c--></r>"
+    );
+}

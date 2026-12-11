@@ -14,6 +14,7 @@
 mod attribute;
 mod dependency_injection;
 mod encoder;
+mod fixtures;
 mod mapping;
 mod name_converter;
 mod normalizer;

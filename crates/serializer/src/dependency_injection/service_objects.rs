@@ -5,7 +5,7 @@
 //! [`ComponentObject::of`] and [`Shared::of`].
 //!
 //! Only the classes this crate ports get a constructor; a container that
-//! creates another one (a `DateTimeNormalizer`, the XML encoder, ...)
+//! creates another one (a `UidNormalizer`, a `NumberNormalizer`, ...)
 //! fails as for any class with no constructor.
 //!
 //! Upstream: none
@@ -21,6 +21,7 @@ use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_property_info::dependency_injection::extractor_objects::PropertyInfoExtractorObject;
 
 use crate::Component;
+pub use crate::component_object::ComponentObject;
 use crate::encoder::JsonEncoder;
 use crate::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface};
@@ -35,8 +36,6 @@ use crate::normalizer::{
     TranslatableNormalizer, UnwrappingDenormalizer,
 };
 use crate::serializer::Serializer;
-
-const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
 
 /// `Symfony\Component\Serializer\Serializer`.
 pub const SERIALIZER: &str = "Symfony\\Component\\Serializer\\Serializer";
@@ -68,6 +67,10 @@ pub const UNWRAPPING_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
 /// `Symfony\Component\Serializer\Encoder\CsvEncoder`.
 pub const CSV_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder";
+/// `Symfony\Component\Serializer\Encoder\XmlEncoder`.
+pub const XML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder";
+/// `Symfony\Component\Serializer\Normalizer\CustomNormalizer`.
+pub const CUSTOM_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\CustomNormalizer";
 /// `Symfony\Component\Serializer\Encoder\YamlEncoder`.
 pub const YAML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\YamlEncoder";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
@@ -96,83 +99,6 @@ pub const METADATA_AWARE_NAME_CONVERTER: &str =
 fn is_one_of(types: &[&str], class: &str) -> bool {
     let class = class.trim_start_matches('\\');
     types.iter().any(|c| c.eq_ignore_ascii_case(class))
-}
-
-/// A normalizer, encoder or serializer as a PHP object. User code wraps
-/// its own normalizers in one ([`ComponentObject::new`]) to register
-/// them as services.
-#[derive(Clone)]
-pub struct ComponentObject {
-    class: String,
-    component: Component,
-}
-
-impl fmt::Debug for ComponentObject {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ComponentObject")
-            .field("class", &self.class)
-            .finish_non_exhaustive()
-    }
-}
-
-impl ComponentObject {
-    /// The component as an object of its class (`debug_type()`).
-    pub fn new(component: Component) -> Self {
-        Self {
-            class: component.debug_type(),
-            component,
-        }
-    }
-
-    /// The component as a value.
-    pub fn value(component: Component) -> Value {
-        Value::new_object(Self::new(component))
-    }
-
-    /// The component of a value that holds a `ComponentObject`.
-    #[must_use]
-    pub fn of(value: &Value) -> Option<Component> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.component))
-    }
-
-    /// The component.
-    pub const fn component(&self) -> &Component {
-        &self.component
-    }
-}
-
-impl PhpObject for ComponentObject {
-    fn class(&self) -> &str {
-        &self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        let class = class.trim_start_matches('\\');
-        let Some(short) = class
-            .get(..NAMESPACE.len())
-            .filter(|prefix| prefix.eq_ignore_ascii_case(NAMESPACE))
-            .and_then(|_| class.get(NAMESPACE.len()..))
-        else {
-            return class.eq_ignore_ascii_case(&self.class) || self.component.instance_of(class);
-        };
-        let c = &self.component;
-        match short {
-            "SerializerInterface" => c.as_serializer().is_some(),
-            "Normalizer\\NormalizerInterface" => c.as_normalizer().is_some(),
-            "Normalizer\\DenormalizerInterface" => c.as_denormalizer().is_some(),
-            "Encoder\\EncoderInterface" => c.as_encoder().is_some(),
-            "Encoder\\DecoderInterface" => c.as_decoder().is_some(),
-            "SerializerAwareInterface" => c.as_serializer_aware().is_some(),
-            "Normalizer\\NormalizerAwareInterface" => c.as_normalizer_aware().is_some(),
-            "Normalizer\\DenormalizerAwareInterface" => c.as_denormalizer_aware().is_some(),
-            _ => class.eq_ignore_ascii_case(&self.class) || c.instance_of(class),
-        }
-    }
 }
 
 /// A shared object of the component that is not a normalizer or an
@@ -483,6 +409,25 @@ fn construct_csv_encoder(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new XmlEncoder($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_xml_encoder(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(crate::encoder::xml_encoder::XmlEncoder::new(
+            &default_context,
+        )) as Component,
+    ))
+}
+
+/// `new CustomNormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_custom_normalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::CustomNormalizer::new()) as Component,
+    ))
+}
+
 /// `new YamlEncoder($dumper, $parser, $defaultContext)`: only the default
 /// dumper and parser (feature `yaml`).
 #[cfg(feature = "yaml")]
@@ -640,6 +585,8 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
     (JSON_ENCODER, construct_json_encoder),
     (CSV_ENCODER, construct_csv_encoder),
+    (XML_ENCODER, construct_xml_encoder),
+    (CUSTOM_NORMALIZER, construct_custom_normalizer),
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
