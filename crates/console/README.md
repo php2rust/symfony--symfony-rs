@@ -73,7 +73,11 @@ refer to the symfony-rs plan, where this crate came from.
 - A command is a PHP object (`SharedCommand::to_value()`), so a
   container can hold it and call the setters `AddConsoleCommandPass`
   adds (`setName()`, `setAliases()`, `setHidden()`, `setHelp()`,
-  `addUsage()`, `setDescription()`).
+  `addUsage()`, `setDescription()`). Its `setCode()` takes a callable
+  value that a resolver registered with
+  `command::command::register_code_resolver()` turns into a `Code`
+  (FrameworkBundle's for an invokable kernel); another callable is
+  refused with a `LogicException`.
 - `LazyCommand` is `SharedCommand::lazy()`: the name, aliases,
   description and hidden flag are known; the command is made on first
   use (its definition, help, run), with the application and helper set

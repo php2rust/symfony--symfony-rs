@@ -213,6 +213,18 @@ pub trait MicroKernelSubclass: Send + Sync + Sized + 'static {
         None
     }
 
+    /// `__invoke(...)` of a kernel that is a console command (`#[AsCommand]`
+    /// on an invokable kernel class): the command's code, given the
+    /// input and output; `None` for a kernel without `__invoke()`.
+    fn execute(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _input: &mut symfony_console::input::input::Input,
+        _output: &mut dyn symfony_console::output::output::OutputInterface,
+    ) -> Option<symfony_console::exception::Result<i64>> {
+        None
+    }
+
     /// `getHttpKernel()`.
     fn get_http_kernel(&self, kernel: &MicroAppKernel<Self>) -> Result<HttpKernelObject> {
         kernel.parent_get_http_kernel()
@@ -275,6 +287,7 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
                 move || Arc::new(FrameworkBundle::new(platform.clone())),
             );
         }
+        symfony_console::command::command::register_code_resolver(kernel_command::<K>);
         Self {
             inner,
             bundle_classes,
@@ -285,6 +298,39 @@ impl<K: MicroKernelSubclass> MicroKernel<K> {
     pub fn inner(&self) -> &K {
         &self.inner
     }
+}
+
+/// The code of the command a container makes of an invokable `kernel`
+/// service (`Closure::fromCallable($kernel)` given to `setCode()`):
+/// [`MicroKernelSubclass::execute`]. It holds the kernel weakly: the
+/// kernel's container holds the command.
+fn kernel_command<K: MicroKernelSubclass>(
+    callable: &Value,
+) -> Option<symfony_console::command::command::Code> {
+    let closure = symfony_dependency_injection::closure::Closure::from_value(callable)?;
+    let kernel = closure
+        .callable()?
+        .as_object()?
+        .downcast_ref::<MicroAppKernel<K>>()?
+        .arc()
+        .ok()?;
+    let class = kernel.subclass().subclass().inner.class().to_owned();
+    let kernel = Arc::downgrade(&kernel);
+    Some(symfony_console::command::command::Code::closure(
+        move |input, output| {
+            let undefined = || symfony_console::exception::ConsoleError::Other {
+                class: "Error".to_owned(),
+                message: format!("Call to undefined method {class}::__invoke()"),
+            };
+            let kernel = kernel.upgrade().ok_or_else(undefined)?;
+            kernel
+                .subclass()
+                .subclass()
+                .inner
+                .execute(&kernel, input, output)
+                .unwrap_or_else(|| Err(undefined()))
+        },
+    ))
 }
 
 /// What `MicroKernelTrait` gives a kernel, for an override to call.

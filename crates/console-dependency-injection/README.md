@@ -17,8 +17,9 @@ optional dependencies.
 The passes work on symfony-dependency-injection's `ContainerBuilder`,
 which runs no PHP: a class is its class metadata, and `#[AsCommand]` is
 read from the metadata's attribute arguments. `register_classes()`
-declares `Command`, the passes and `#[AsCommand]` to a container's class
-registry, as PHP's autoloader finds them.
+declares `Command` (with its constructor, for the command a container
+makes of an invokable service), the passes and `#[AsCommand]` to a
+container's class registry, as PHP's autoloader finds them.
 
 | Contract | Source | Evidence |
 |---|---|---|

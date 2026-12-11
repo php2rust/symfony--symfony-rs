@@ -368,8 +368,10 @@ impl php_value::PhpObject for SharedCommand {
         COMMAND_SETTERS.iter().map(|&m| m.to_owned()).collect()
     }
 
-    /// `setName()`, `setAliases()`, `setHidden()`, `setHelp()`,
-    /// `addUsage()` and `setDescription()`, as a container calls them;
+    /// `setCode()` (a callable a registered resolver turns into a
+    /// [`Code`](crate::command::command::Code)), `setName()`,
+    /// `setAliases()`, `setHidden()`, `setHelp()`, `addUsage()` and
+    /// `setDescription()`, as a container calls them;
     /// each returns the command (`$this`).
     fn call_method(
         &self,
@@ -387,6 +389,19 @@ impl php_value::PhpObject for SharedCommand {
         };
         let mut command = self.lock();
         let result = match *method {
+            "setCode" => {
+                let callable = arguments.first().cloned().unwrap_or_default();
+                match crate::command::command::code_of(&callable) {
+                    Some(code) => {
+                        command.set_code(code);
+                        Ok(())
+                    }
+                    None => Err(ConsoleError::Logic(format!(
+                        "A {} callable as a command's code is not ported.",
+                        callable.debug_type()
+                    ))),
+                }
+            }
             "setName" => command.set_name(&text(0)).map(|_| ()),
             "setAliases" => {
                 let aliases: Vec<String> = match arguments.first() {
@@ -426,7 +441,8 @@ impl php_value::PhpObject for SharedCommand {
 }
 
 /// The `Command` setters a container calls on a command service.
-const COMMAND_SETTERS: [&str; 6] = [
+const COMMAND_SETTERS: [&str; 7] = [
+    "setCode",
     "setName",
     "setAliases",
     "setHidden",
