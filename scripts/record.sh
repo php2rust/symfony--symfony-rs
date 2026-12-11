@@ -77,7 +77,7 @@
 #   scripts/record.sh framework-bundle-cache-warmup crates/framework-bundle/tests/data/cache_warmup.json (cache:warmup on a booted micro kernel)
 #   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh framework-bundle-form-validation crates/framework-bundle/tests/data/form_validation.json (a kernel with forms and validation submits forms)
-#   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional_kernel.json (FrameworkBundle's functional AppKernel, TestServiceContainer case)
+#   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -1373,14 +1373,16 @@ framework_bundle_form_validation() {
 }
 
 framework_bundle_functional_kernel() {
-    local out=crates/framework-bundle/tests/data/functional_kernel.json tmp
-    mkdir -p oracle/out crates/framework-bundle/tests/data
-    tmp=$(mktemp -p oracle/out)
-    docker run --rm -v "$PWD":/work:ro -w /work \
-        php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php > "$tmp"
-    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
-    mv "$tmp" "$out"
-    echo "FrameworkBundle functional kernel vectors written to $out"
+    local dir=crates/framework-bundle/tests/data/functional tmp case
+    mkdir -p oracle/out "$dir"
+    for case in TestServiceContainer MimeType; do
+        tmp=$(mktemp -p oracle/out)
+        docker run --rm -v "$PWD":/work:ro -w /work \
+            php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"
+        python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+        mv "$tmp" "$dir/$case.json"
+        echo "FrameworkBundle functional kernel vectors written to $dir/$case.json"
+    done
 }
 
 framework_bundle_extension() {

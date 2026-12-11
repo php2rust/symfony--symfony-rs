@@ -42,8 +42,9 @@ pub trait MimeTypeGuesser: Send + Sync + std::fmt::Debug {
 pub struct MimeTypes {
     extensions: HashMap<String, Vec<String>>,
     types: HashMap<String, Vec<String>>,
-    /// Most recently registered first.
-    guessers: Vec<Arc<dyn MimeTypeGuesser>>,
+    /// Most recently registered first. Behind a lock: a container
+    /// registers guessers after `setDefault()` shared the instance.
+    guessers: RwLock<Vec<Arc<dyn MimeTypeGuesser>>>,
 }
 
 impl Default for MimeTypes {
@@ -114,10 +115,10 @@ impl MimeTypes {
             // a key given twice keeps its last list, as a PHP array does
             extensions.insert(mime_type, exts);
         }
-        let mut types = Self {
+        let types = Self {
             extensions,
             types: mime_types,
-            guessers: Vec::new(),
+            guessers: RwLock::new(Vec::new()),
         };
         types.register_guesser(Arc::new(FileBinaryMimeTypeGuesser::new()));
         types.register_guesser(Arc::new(FileinfoMimeTypeGuesser::new()));
@@ -151,8 +152,19 @@ impl MimeTypes {
 
     /// `registerGuesser($guesser)`: the last registered guesser is asked
     /// first.
-    pub fn register_guesser(&mut self, guesser: Arc<dyn MimeTypeGuesser>) {
-        self.guessers.insert(0, guesser);
+    pub fn register_guesser(&self, guesser: Arc<dyn MimeTypeGuesser>) {
+        self.guessers
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(0, guesser);
+    }
+
+    /// The registered guessers, most recently registered first.
+    fn guessers(&self) -> Vec<Arc<dyn MimeTypeGuesser>> {
+        self.guessers
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 
     /// `getExtensions($mimeType)`: the extensions, most common first.
@@ -168,13 +180,13 @@ impl MimeTypes {
 
 impl MimeTypeGuesser for MimeTypes {
     fn is_guesser_supported(&self) -> bool {
-        self.guessers.iter().any(|g| g.is_guesser_supported())
+        self.guessers().iter().any(|g| g.is_guesser_supported())
     }
 
     /// Asks each supported guesser, last registered first, until one
     /// answers.
     fn guess_mime_type(&self, path: &[u8]) -> Result<Option<String>> {
-        for guesser in &self.guessers {
+        for guesser in &self.guessers() {
             if !guesser.is_guesser_supported() {
                 continue;
             }
