@@ -96,7 +96,7 @@ impl BuildDebugContainer {
 
 /// `$kernel->isDebug() ? $kernel->getContainer()->getParameter('debug.container.dump')
 /// : false`, and `(new ConfigCache($file, true))->isFresh()`.
-fn is_dump_fresh(kernel: &dyn KernelInterface) -> Result<bool> {
+pub(super) fn is_dump_fresh(kernel: &dyn KernelInterface) -> Result<bool> {
     if !kernel.is_debug() {
         return Ok(false);
     }
@@ -119,7 +119,9 @@ fn is_dump_fresh(kernel: &dyn KernelInterface) -> Result<bool> {
 /// `(new ResolveEnvPlaceholdersPass(null))->process($dump)`, then a new
 /// `EnvPlaceholderParameterBag` of the parameters, escaped, with their
 /// env placeholders as `%env(NAME)%`.
-fn as_serialized_dump(builder: &mut ContainerBuilder) -> symfony_dependency_injection::Result<()> {
+pub(super) fn as_serialized_dump(
+    builder: &mut ContainerBuilder,
+) -> symfony_dependency_injection::Result<()> {
     ResolveEnvPlaceholdersPass::new(EnvFormat::Placeholder).process(builder)?;
 
     let all = builder.get_parameter_bag().all().clone();

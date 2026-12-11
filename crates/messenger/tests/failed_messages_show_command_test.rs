@@ -36,6 +36,7 @@ pub(crate) struct MockReceiver {
     pub finds: Mutex<Vec<Value>>,
     pub alls: Mutex<Vec<Option<i64>>>,
     pub rejected: Mutex<Vec<Envelope>>,
+    pub acked: Mutex<usize>,
 }
 
 impl MockReceiver {
@@ -49,6 +50,7 @@ impl MockReceiver {
             finds: Mutex::new(Vec::new()),
             alls: Mutex::new(Vec::new()),
             rejected: Mutex::new(Vec::new()),
+            acked: Mutex::new(0),
         }
     }
 
@@ -82,6 +84,10 @@ impl MockReceiver {
             .clone()
     }
 
+    pub(crate) fn acked(&self) -> usize {
+        *self.acked.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     pub(crate) fn rejected(&self) -> usize {
         self.rejected
             .lock()
@@ -96,6 +102,7 @@ impl ReceiverInterface for MockReceiver {
     }
 
     fn ack(&self, _envelope: &Envelope) -> Result<()> {
+        *self.acked.lock().unwrap_or_else(PoisonError::into_inner) += 1;
         Ok(())
     }
 

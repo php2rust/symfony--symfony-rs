@@ -14,6 +14,7 @@ pub mod cache_warmup_command;
 pub mod config_debug_command;
 pub mod config_dump_reference_command;
 pub mod container_debug_command;
+pub mod container_lint_command;
 pub mod debug_autowiring_command;
 pub mod router_debug_command;
 
@@ -45,6 +46,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     config_debug_command::register_classes(registry);
     config_dump_reference_command::register_classes(registry);
     container_debug_command::register_classes(registry);
+    container_lint_command::register_classes(registry);
     debug_autowiring_command::register_classes(registry);
     router_debug_command::register_classes(registry);
 }

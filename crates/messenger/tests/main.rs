@@ -19,6 +19,7 @@ mod dummy_receiver;
 mod envelope_test;
 mod error_details_stamp_test;
 mod failed_messages_remove_command_test;
+mod failed_messages_retry_command_test;
 mod failed_messages_show_command_test;
 mod failure_integration_test;
 mod handle_message_middleware_test;
