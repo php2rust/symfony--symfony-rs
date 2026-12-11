@@ -161,6 +161,10 @@ fn xor(value: &[u8], key: &[u8]) -> Vec<u8> {
 }
 
 impl CsrfTokenManagerInterface for CsrfTokenManager {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Csrf\\CsrfTokenManager"
+    }
+
     fn get_token(&self, token_id: &str) -> Result<CsrfToken, Error> {
         let namespaced_id = self.get_namespace()? + token_id;
         let value = if self.storage.has_token(&namespaced_id)? {

@@ -37,6 +37,7 @@ assert!(manager.is_token_valid(&token)?);
 | `UriSafeTokenGenerator` (`random_bytes()` from the OS, URI safe base64 without padding) | `TokenGenerator/*.php` | UriSafeTokenGeneratorTest (3) |
 | `SessionTokenStorage` (the request stack's session, started on use; keys `<namespace>/<id>`), `NativeSessionTokenStorage` (`$_SESSION[<namespace>]` of symfony-http-foundation's PHP session, `session_start()` once), `ClearableTokenStorageInterface` | `TokenStorage/*.php` | SessionTokenStorageTest (15), NativeSessionTokenStorageTest (11) |
 | `TokenNotFoundException` (a security-core `RuntimeException`), security-core's `InvalidArgumentException` and PHP's `\InvalidArgumentException` as [`Error`] with their class names and `instanceof` | `Exception/TokenNotFoundException.php` | the tests above |
+| Tokens and token managers as PHP values (`values`, Upstream: none): a `CsrfToken` object (private `id` and `value`, stringable) and a manager object (`instanceof CsrfTokenManagerInterface`, the four methods callable by name; one value is one PHP object, so `===` compares managers) | none | values_test (3) |
 
 ## Differences
 
