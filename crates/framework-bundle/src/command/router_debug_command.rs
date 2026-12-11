@@ -353,9 +353,12 @@ impl CommandHandler for RouterDebugCommand {
     }
 }
 
-/// The `?FileLinkFormatter` a constructor argument holds, or PHP's
-/// `TypeError`.
-fn file_link_formatter(value: Option<&Value>) -> Result<Option<FileLinkFormatter>> {
+/// The `?FileLinkFormatter` a constructor argument (#2) of `class` holds,
+/// or PHP's `TypeError`.
+pub(super) fn file_link_formatter(
+    class: &str,
+    value: Option<&Value>,
+) -> Result<Option<FileLinkFormatter>> {
     match value {
         None | Some(Value::Null) => Ok(None),
         Some(value) => value
@@ -366,7 +369,7 @@ fn file_link_formatter(value: Option<&Value>) -> Result<Option<FileLinkFormatter
                 ConsoleError::Thrown(Thrown::new(
                     "TypeError",
                     format!(
-                        "{CLASS}::__construct(): Argument #2 ($fileLinkFormatter) must be of type ?Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter, {} given",
+                        "{class}::__construct(): Argument #2 ($fileLinkFormatter) must be of type ?Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter, {} given",
                         value.value_name()
                     ),
                     0,
@@ -400,7 +403,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     )));
                 }
                 let formatter =
-                    file_link_formatter(argument(arguments, 1, "fileLinkFormatter").as_ref())?;
+                    file_link_formatter(CLASS, argument(arguments, 1, "fileLinkFormatter").as_ref())?;
                 RouterDebugCommand::command(router, formatter)
             })()
             .map_err(|e| constructor_error(&e))?;

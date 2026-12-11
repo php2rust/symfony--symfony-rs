@@ -3363,15 +3363,18 @@ dependencies = [
  "symfony-expression-language",
  "symfony-http-client",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-intl",
  "symfony-mime",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-stopwatch",
  "symfony-string",
+ "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-validator",
+ "symfony-var-dumper",
  "symfony-yaml",
 ]
 

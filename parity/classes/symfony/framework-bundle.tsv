@@ -20,7 +20,7 @@ Command/ConfigDebugCommand.php	ConfigDebugCommand	221	ported	crates/framework-bu
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	ported	crates/framework-bundle/src/command/config_dump_reference_command.rs
 Command/ContainerDebugCommand.php	ContainerDebugCommand	301	ported	crates/framework-bundle/src/command/container_debug_command.rs
 Command/ContainerLintCommand.php	ContainerLintCommand	91	pending	
-Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	pending	
+Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	ported	crates/framework-bundle/src/command/debug_autowiring_command.rs
 Command/EventDispatcherDebugCommand.php	EventDispatcherDebugCommand	121	pending	
 Command/RouterDebugCommand.php	RouterDebugCommand	148	ported	crates/framework-bundle/src/command/router_debug_command.rs
 Command/RouterMatchCommand.php	RouterMatchCommand	82	pending	

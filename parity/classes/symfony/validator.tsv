@@ -170,7 +170,7 @@ Context/ExecutionContext.php	ExecutionContext	168	ported	crates/validator/src/co
 Context/ExecutionContextFactory.php	ExecutionContextFactory	20	ported	crates/validator/src/context/execution_context_factory.rs
 Context/ExecutionContextFactoryInterface.php	ExecutionContextFactoryInterface	6	ported	crates/validator/src/context/execution_context_factory.rs
 Context/ExecutionContextInterface.php	ExecutionContextInterface	31	ported	crates/validator/src/context/context_object.rs crates/validator/src/context/execution_context.rs
-DataCollector/ValidatorDataCollector.php	ValidatorDataCollector	66	pending	
+DataCollector/ValidatorDataCollector.php	ValidatorDataCollector	66	ported	crates/validator/src/data_collector/validator_data_collector.rs
 DependencyInjection/AddAutoMappingConfigurationPass.php	AddAutoMappingConfigurationPass	48	ported	crates/validator/src/dependency_injection/add_auto_mapping_configuration_pass.rs
 DependencyInjection/AddConstraintValidatorsPass.php	AddConstraintValidatorsPass	26	ported	crates/validator/src/dependency_injection/add_constraint_validators_pass.rs
 DependencyInjection/AddValidatorInitializersPass.php	AddValidatorInitializersPass	18	ported	crates/validator/src/dependency_injection/add_validator_initializers_pass.rs
@@ -230,7 +230,7 @@ Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	porte
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
 Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
 Validator/RecursiveValidator.php	RecursiveValidator	71	ported	crates/validator/src/validator/recursive_validator.rs
-Validator/TraceableValidator.php	TraceableValidator	83	pending	
+Validator/TraceableValidator.php	TraceableValidator	83	ported	crates/validator/src/validator/traceable_validator.rs
 Validator/ValidatorInterface.php	ValidatorInterface	14	ported	crates/validator/src/validator/mod.rs
 ValidatorBuilder.php	ValidatorBuilder	209	ported	crates/validator/src/validator_builder.rs
 Violation/ConstraintViolationBuilder.php	ConstraintViolationBuilder	96	ported	crates/validator/src/violation/constraint_violation_builder.rs
