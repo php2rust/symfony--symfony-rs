@@ -3,8 +3,8 @@ CsrfToken.php	CsrfToken	23	ported	crates/security-csrf/src/csrf_token.rs
 CsrfTokenManager.php	CsrfTokenManager	95	ported	crates/security-csrf/src/csrf_token_manager.rs
 CsrfTokenManagerInterface.php	CsrfTokenManagerInterface	8	ported	crates/security-csrf/src/csrf_token_manager_interface.rs
 Exception/TokenNotFoundException.php	TokenNotFoundException	5	ported	crates/security-csrf/src/exception.rs
-SameOriginCsrfListener.php	SameOriginCsrfListener	51	pending	
-SameOriginCsrfTokenManager.php	SameOriginCsrfTokenManager	191	pending	
+SameOriginCsrfListener.php	SameOriginCsrfListener	51	ported	crates/security-csrf/src/same_origin_csrf_listener.rs
+SameOriginCsrfTokenManager.php	SameOriginCsrfTokenManager	191	ported	crates/security-csrf/src/same_origin_csrf_token_manager.rs
 TokenGenerator/TokenGeneratorInterface.php	TokenGeneratorInterface	5	ported	crates/security-csrf/src/token_generator/token_generator_interface.rs
 TokenGenerator/UriSafeTokenGenerator.php	UriSafeTokenGenerator	16	ported	crates/security-csrf/src/token_generator/uri_safe_token_generator.rs
 TokenStorage/ClearableTokenStorageInterface.php	ClearableTokenStorageInterface	5	ported	crates/security-csrf/src/token_storage/token_storage_interface.rs

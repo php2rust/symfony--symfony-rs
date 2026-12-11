@@ -37,6 +37,7 @@ assert!(manager.is_token_valid(&token)?);
 | `UriSafeTokenGenerator` (`random_bytes()` from the OS, URI safe base64 without padding) | `TokenGenerator/*.php` | UriSafeTokenGeneratorTest (3) |
 | `SessionTokenStorage` (the request stack's session, started on use; keys `<namespace>/<id>`), `NativeSessionTokenStorage` (`$_SESSION[<namespace>]` of symfony-http-foundation's PHP session, `session_start()` once), `ClearableTokenStorageInterface` | `TokenStorage/*.php` | SessionTokenStorageTest (15), NativeSessionTokenStorageTest (11) |
 | `TokenNotFoundException` (a security-core `RuntimeException`), security-core's `InvalidArgumentException` and PHP's `\InvalidArgumentException` as [`Error`] with their class names and `instanceof` | `Exception/TokenNotFoundException.php` | the tests above |
+| `SameOriginCsrfTokenManager`: tokens valid by origin (`Sec-Fetch-Site`, `Origin`, `Referer` against the request's scheme and host) or by a double-submitted token (cookie `[__Host-]<name>_<token>`, a header with [`CheckHeader`]), the strategy in a request attribute and checked against the session's previous one, upstream's log messages, a fallback manager for other token ids; the deprecated `clearCookies()`, `persistStrategy()` and `onKernelResponse()`. `SameOriginCsrfListener::on_kernel_response()`: clears the double-submit cookies and keeps the strategy in a started session | `SameOriginCsrfTokenManager.php`, `SameOriginCsrfListener.php` | SameOriginCsrfTokenManagerTest (20), SameOriginCsrfListenerTest (4) |
 | Tokens and token managers as PHP values (`values`, Upstream: none): a `CsrfToken` object (private `id` and `value`, stringable) and a manager object (`instanceof CsrfTokenManagerInterface`, the four methods callable by name; one value is one PHP object, so `===` compares managers) | none | values_test (3) |
 
 ## Differences
@@ -46,6 +47,9 @@ assert!(manager.is_token_valid(&token)?);
 - `NativeSessionTokenStorage` writes `$_SESSION[<namespace>]` as a new array
   (PHP's references inside `$_SESSION` are not kept) and overwrites a value
   that is not an array where PHP throws an `Error`.
-- `SameOriginCsrfTokenManager` and `SameOriginCsrfListener` are not ported
-  yet: SameOriginCsrfTokenManagerTest (20) and SameOriginCsrfListenerTest (4)
-  stay pending.
+- `SameOriginCsrfTokenManager` takes its `$checkHeader` as [`CheckHeader`]
+  (an enum of the three `CHECK_*` values) and its token ids as a slice.
+- PHP's `$usageIndexReference = &$session->getUsageIndex()` (reading and
+  writing the session without counting a use) is the session's shared
+  usage counter, set to `PHP_INT_MIN` around the read or write; only a
+  `Session` has one (`SessionInterface::as_session()`).

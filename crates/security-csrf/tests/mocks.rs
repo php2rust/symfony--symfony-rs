@@ -1,11 +1,23 @@
-//! `createMock()`/`createStub()` of `TokenGeneratorInterface` and
-//! `TokenStorageInterface`: answers set by the test (a stub's defaults
+//! `createMock()`/`createStub()` of `TokenGeneratorInterface`,
+//! `TokenStorageInterface`, `LoggerInterface`, `Session` and
+//! `HttpKernelInterface`: answers set by the test (a stub's defaults
 //! otherwise: `false`, `''`, `null`) and the calls they received.
 //!
 //! Upstream: none
 
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
+use php_value::{Handle, PhpArray, Value};
+use psr_log::{Context, LogLevel, LoggerInterface};
+use symfony_http_foundation::exception::{Class, Error as HttpError, Result as HttpResult};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_csrf::Error;
 use symfony_security_csrf::token_generator::TokenGeneratorInterface;
 use symfony_security_csrf::token_storage::TokenStorageInterface;
@@ -110,4 +122,111 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// `$this->createMock(LoggerInterface::class)`: records each call.
+#[derive(Debug, Default)]
+pub struct MockLogger(Mutex<Vec<(LogLevel, String)>>);
+
+impl MockLogger {
+    /// `->expects($this->once())->method($level)->with($message)`: one
+    /// call at the level, with the message.
+    pub fn assert_once(&self, level: LogLevel, message: &str) {
+        let calls: Vec<String> = lock(&self.0)
+            .iter()
+            .filter(|(l, _)| *l == level)
+            .map(|(_, m)| m.clone())
+            .collect();
+        assert_eq!(calls, [message], "the {level:?} calls");
+    }
+
+    /// Forgets the calls (a new expectation).
+    pub fn reset(&self) {
+        lock(&self.0).clear();
+    }
+}
+
+impl LoggerInterface for MockLogger {
+    fn log(&self, level: LogLevel, message: &str, _context: Context) {
+        lock(&self.0).push((level, message.to_owned()));
+    }
+}
+
+/// `$this->createMock(Session::class)` with `isStarted()` returning a
+/// fixed answer; records `set()` calls. The other methods return their
+/// type's default.
+#[derive(Debug, Default)]
+pub struct MockSession {
+    pub started: bool,
+    pub sets: Mutex<Vec<(String, Value)>>,
+}
+
+impl SessionInterface for MockSession {
+    fn start(&self) -> HttpResult<bool> {
+        Ok(false)
+    }
+    fn get_id(&self) -> String {
+        String::new()
+    }
+    fn set_id(&self, _id: &str) -> HttpResult<()> {
+        Ok(())
+    }
+    fn get_name(&self) -> String {
+        String::new()
+    }
+    fn set_name(&self, _name: &str) -> HttpResult<()> {
+        Ok(())
+    }
+    fn invalidate(&self, _lifetime: Option<i64>) -> HttpResult<bool> {
+        Ok(false)
+    }
+    fn migrate(&self, _destroy: bool, _lifetime: Option<i64>) -> HttpResult<bool> {
+        Ok(false)
+    }
+    fn save(&self) -> HttpResult<()> {
+        Ok(())
+    }
+    fn has(&self, _name: &str) -> HttpResult<bool> {
+        Ok(false)
+    }
+    fn get(&self, _name: &str, _default: Value) -> HttpResult<Value> {
+        Ok(Value::Null)
+    }
+    fn set(&self, name: &str, value: Value) -> HttpResult<()> {
+        lock(&self.sets).push((name.to_owned(), value));
+        Ok(())
+    }
+    fn all(&self) -> HttpResult<PhpArray> {
+        Ok(PhpArray::new())
+    }
+    fn replace(&self, _attributes: &PhpArray) -> HttpResult<()> {
+        Ok(())
+    }
+    fn remove(&self, _name: &str) -> HttpResult<Value> {
+        Ok(Value::Null)
+    }
+    fn clear(&self) -> HttpResult<()> {
+        Ok(())
+    }
+    fn is_started(&self) -> bool {
+        self.started
+    }
+    fn register_bag(&self, _bag: Arc<dyn SessionBagInterface>) -> HttpResult<()> {
+        Ok(())
+    }
+    fn get_bag(&self, _name: &str) -> HttpResult<Arc<dyn SessionBagInterface>> {
+        Err(HttpError::new(Class::PhpLogic, "a mock has no bag"))
+    }
+    fn get_metadata_bag(&self) -> Arc<MetadataBag> {
+        Arc::new(MetadataBag::default())
+    }
+}
+
+/// `$this->createStub(HttpKernelInterface::class)`.
+pub struct StubKernel;
+
+impl HttpKernelInterface for StubKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        Ok(Handle::new(Response::default()))
+    }
 }

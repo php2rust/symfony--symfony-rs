@@ -395,6 +395,10 @@ impl SessionInterface for Session {
     fn as_flash_bag_aware(&self) -> Option<&dyn FlashBagAwareSessionInterface> {
         Some(self)
     }
+
+    fn as_session(&self) -> Option<&Session> {
+        Some(self)
+    }
 }
 
 impl FlashBagAwareSessionInterface for Session {

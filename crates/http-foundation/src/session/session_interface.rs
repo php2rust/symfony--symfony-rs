@@ -61,4 +61,9 @@ pub trait SessionInterface: fmt::Debug + Send + Sync {
     fn as_flash_bag_aware(&self) -> Option<&dyn FlashBagAwareSessionInterface> {
         None
     }
+
+    /// `$session instanceof Session`: the session as one, if it is.
+    fn as_session(&self) -> Option<&super::Session> {
+        None
+    }
 }
