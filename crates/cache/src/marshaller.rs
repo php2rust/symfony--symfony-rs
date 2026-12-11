@@ -292,3 +292,30 @@ pub fn to_array(serialized: &[(Vec<u8>, PhpString)]) -> PhpArray {
         .map(|(id, s)| (PhpString::from(id.clone()), Value::String(s.clone())))
         .collect()
 }
+
+/// `DefaultMarshaller::class`.
+pub const DEFAULT_MARSHALLER: &str = "Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller";
+
+/// `MarshallerInterface::class`.
+pub const MARSHALLER_INTERFACE: &str = "Symfony\\Component\\Cache\\Marshaller\\MarshallerInterface";
+
+/// A marshaller as a PHP object (a container service), given to the pools
+/// made from the container.
+#[derive(Debug, Clone)]
+pub struct MarshallerObject(pub std::sync::Arc<dyn MarshallerInterface>);
+
+impl php_value::PhpObject for MarshallerObject {
+    fn class(&self) -> &str {
+        DEFAULT_MARSHALLER
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(DEFAULT_MARSHALLER)
+            || class.eq_ignore_ascii_case(MARSHALLER_INTERFACE)
+    }
+}
