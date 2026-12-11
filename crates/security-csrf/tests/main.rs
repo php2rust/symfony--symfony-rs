@@ -19,3 +19,4 @@ mod csrf_token_manager_test;
 mod mocks;
 mod token_generator;
 mod token_storage;
+mod values_test;
