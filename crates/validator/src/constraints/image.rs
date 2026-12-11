@@ -288,7 +288,7 @@ impl Image {
     }
 }
 
-fn number_value(number: Option<Number>) -> Value {
+pub(super) fn number_value(number: Option<Number>) -> Value {
     match number {
         Some(Number::Int(n)) => Value::Int(n),
         Some(Number::Float(f)) => Value::Float(f),
@@ -594,7 +594,7 @@ impl ConstraintValidatorInterface for ImageValidator {
 /// http-foundation's `File` class.
 const FILE_OBJECT: &str = "Symfony\\Component\\HttpFoundation\\File\\File";
 
-fn definition(message: String) -> Error {
+pub(super) fn definition(message: String) -> Error {
     Error::new(Class::ConstraintDefinition, message)
 }
 
@@ -612,16 +612,16 @@ fn number_string(number: Number) -> String {
     }
 }
 
-fn number(number: Number) -> Value {
+pub(super) fn number(number: Number) -> Value {
     number_value(Some(number))
 }
 
 #[expect(clippy::cast_precision_loss, reason = "PHP's int to float comparison")]
-const fn int_f64(n: i64) -> f64 {
+pub(super) const fn int_f64(n: i64) -> f64 {
     n as f64
 }
 
-const fn as_f64(number: Number) -> f64 {
+pub(super) const fn as_f64(number: Number) -> f64 {
     match number {
         Number::Int(n) => int_f64(n),
         Number::Float(f) => f,
@@ -629,7 +629,7 @@ const fn as_f64(number: Number) -> f64 {
 }
 
 /// `$width * $height`: a float when either is, or past `PHP_INT_MAX`.
-fn multiply(a: Number, b: Number) -> Number {
+pub(super) fn multiply(a: Number, b: Number) -> Number {
     match (a, b) {
         (Number::Int(a), Number::Int(b)) => a
             .checked_mul(b)
