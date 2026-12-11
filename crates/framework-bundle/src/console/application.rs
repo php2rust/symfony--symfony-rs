@@ -218,6 +218,10 @@ impl FrameworkApplication {
 
         let container = self.container()?;
 
+        // `foreach ($this->kernel->getBundles() as $bundle)`: a bundle here
+        // has no `registerCommands()` to override, so none is called.
+        let _bundles = self.kernel.get_bundles();
+
         if container.has("console.command_loader") {
             let loader = get(&*container, "console.command_loader")?;
             let Some(command_loader) = command_loader_of(&loader) else {

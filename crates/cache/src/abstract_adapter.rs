@@ -836,6 +836,118 @@ impl<B: Backend + PruneableInterface> PruneableInterface for AbstractAdapter<B> 
     }
 }
 
+/// A logger given as a PHP object (a container service): its
+/// `log($level, $message, $context)`.
+pub struct ObjectLogger(pub php_value::value::Object);
+
+impl LoggerInterface for ObjectLogger {
+    fn log(&self, level: psr_log::LogLevel, message: &str, context: psr_log::Context) {
+        let context: PhpArray = context
+            .into_iter()
+            .map(|(k, v)| {
+                let value = match v {
+                    psr_log::ContextValue::String(s) => Value::from(s),
+                    psr_log::ContextValue::Value(v) => v,
+                    psr_log::ContextValue::Exception(e) => Value::from(e.to_string()),
+                };
+                (Key::from(k.as_str()), value)
+            })
+            .collect();
+        // a logger that throws is not the pool's failure
+        let _ = self.0.call_method(
+            "log",
+            &[
+                Value::from(level.to_string()),
+                Value::from(message),
+                Value::Array(context),
+            ],
+        );
+    }
+}
+
+/// The methods [`call_object_method`] calls by name.
+pub fn object_methods() -> Vec<String> {
+    [
+        "clear",
+        "commit",
+        "deleteItem",
+        "deleteItems",
+        "enableVersioning",
+        "hasItem",
+        "prune",
+        "reset",
+        "setLogger",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
+/// `$adapter->$name(...$arguments)` on a pool that is a PHP object (a
+/// container service): `clear()`, `prune()`, `reset()`, `commit()`,
+/// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()` and
+/// `setLogger()` (a logger object); `None` for another method.
+pub fn call_object_method<B: Backend + PruneableInterface>(
+    adapter: &AbstractAdapter<B>,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, php_value::value::Thrown>> {
+    use psr_cache::CacheItemPoolInterface as _;
+
+    use crate::ResettableInterface as _;
+
+    let string = |i: usize| -> Vec<u8> {
+        arguments
+            .get(i)
+            .and_then(Value::to_php_string)
+            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+    };
+    let thrown = |e: Throwable| {
+        let (class, message) = Exception::of(&*e).map_or_else(
+            || ("Exception".to_owned(), e.to_string()),
+            |e| (e.class().to_owned(), e.message.clone()),
+        );
+        php_value::value::Thrown::new(class, message, 0)
+    };
+    Some(match name.to_ascii_lowercase().as_str() {
+        "clear" => Ok(Value::Bool(adapter.clear_with_prefix(&string(0)))),
+        "commit" => Ok(Value::Bool(adapter.commit())),
+        "prune" => Ok(Value::Bool(adapter.prune())),
+        "setlogger" => {
+            if let Some(Value::Object(logger)) = arguments.first() {
+                adapter.set_logger(Arc::new(ObjectLogger(logger.clone())));
+            }
+            Ok(Value::Null)
+        }
+        "reset" => {
+            adapter.reset();
+            Ok(Value::Null)
+        }
+        "enableversioning" => Ok(Value::Bool(
+            adapter.enable_versioning(arguments.first().is_none_or(Value::is_truthy)),
+        )),
+        "hasitem" => adapter
+            .has_item(&string(0))
+            .map(Value::Bool)
+            .map_err(thrown),
+        "deleteitem" => adapter
+            .delete_item(&string(0))
+            .map(Value::Bool)
+            .map_err(thrown),
+        "deleteitems" => {
+            let keys: Vec<Vec<u8>> = match arguments.first() {
+                Some(Value::Array(keys)) => keys
+                    .values()
+                    .map(|k| k.to_php_string().unwrap_or_default().as_bytes().to_vec())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
+            adapter.delete_items(&keys).map(Value::Bool).map_err(thrown)
+        }
+        _ => return None,
+    })
+}
+
 impl<B: Backend> Drop for AbstractAdapter<B> {
     /// `__destruct()`: commits the deferred items.
     fn drop(&mut self) {
