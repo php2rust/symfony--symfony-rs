@@ -4,6 +4,7 @@
 //! Upstream: none
 
 mod abstract_failed_messages_command;
+mod consume_messages_command;
 mod debug_command;
 mod failed_messages_remove_command;
 mod failed_messages_retry_command;
@@ -13,6 +14,7 @@ mod stats_command;
 mod stop_workers_command;
 
 pub use abstract_failed_messages_command::FailureTransports;
+pub use consume_messages_command::{ConsumeMessagesCommand, ConsumeOptions};
 pub use debug_command::{BusEntry, BusMapping, ClassDocComments, DebugCommand, HandlerMapping};
 pub use failed_messages_remove_command::FailedMessagesRemoveCommand;
 pub use failed_messages_retry_command::{

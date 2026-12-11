@@ -11,6 +11,7 @@
 )]
 
 mod add_default_stamps_middleware_test;
+mod consume_messages_command_test;
 mod debug_command_test;
 mod decode_failed_message_middleware_test;
 mod deferred_batch_message_queue_test;

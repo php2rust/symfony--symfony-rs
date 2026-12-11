@@ -1,22 +1,22 @@
 # symfony/console at 630e74196a2635ec0f06c12bd3fb47cfedf85157: upstream file	classes	code lines	status	rust files
 Application.php	Application	980	ported	crates/console/src/application.rs
-ArgumentResolver/ArgumentResolver.php	ArgumentResolver	121	pending	
-ArgumentResolver/ArgumentResolverInterface.php	ArgumentResolverInterface	7	pending	
-ArgumentResolver/Exception/NearMissValueResolverException.php	NearMissValueResolverException	4	pending	
-ArgumentResolver/Exception/ResolverNotFoundException.php	ResolverNotFoundException	17	pending	
+ArgumentResolver/ArgumentResolver.php	ArgumentResolver	121	ported	crates/console/src/argument_resolver/argument_resolver.rs
+ArgumentResolver/ArgumentResolverInterface.php	ArgumentResolverInterface	7	ported	crates/console/src/argument_resolver/argument_resolver.rs
+ArgumentResolver/Exception/NearMissValueResolverException.php	NearMissValueResolverException	4	ported	crates/console/src/argument_resolver/argument_resolver.rs
+ArgumentResolver/Exception/ResolverNotFoundException.php	ResolverNotFoundException	17	ported	crates/console/src/argument_resolver/argument_resolver.rs
 ArgumentResolver/TraceableArgumentResolver.php	TraceableArgumentResolver	20	pending	
-ArgumentResolver/ValueResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	56	pending	
-ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php	BuiltinTypeValueResolver	54	pending	
+ArgumentResolver/ValueResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	56	ported	crates/console/src/argument_resolver/value_resolver/backed_enum_value_resolver.rs
+ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php	BuiltinTypeValueResolver	54	ported	crates/console/src/argument_resolver/value_resolver/builtin_type_value_resolver.rs
 ArgumentResolver/ValueResolver/DateTimeValueResolver.php	DateTimeValueResolver	96	pending	
-ArgumentResolver/ValueResolver/DefaultValueResolver.php	DefaultValueResolver	16	pending	
+ArgumentResolver/ValueResolver/DefaultValueResolver.php	DefaultValueResolver	16	ported	crates/console/src/argument_resolver/value_resolver/default_value_resolver.rs
 ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver	36	pending	
 ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	pending	
 ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	pending	
 ArgumentResolver/ValueResolver/TraceableValueResolver.php	TraceableValueResolver	22	pending	
 ArgumentResolver/ValueResolver/UidValueResolver.php	UidValueResolver	55	pending	
-ArgumentResolver/ValueResolver/ValueResolverInterface.php	ValueResolverInterface	7	pending	
-ArgumentResolver/ValueResolver/VariadicValueResolver.php	VariadicValueResolver	29	pending	
-Attribute/Argument.php	Argument	69	pending	
+ArgumentResolver/ValueResolver/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/console/src/argument_resolver/value_resolver/value_resolver_interface.rs
+ArgumentResolver/ValueResolver/VariadicValueResolver.php	VariadicValueResolver	29	ported	crates/console/src/argument_resolver/value_resolver/variadic_value_resolver.rs
+Attribute/Argument.php	Argument	69	ported	crates/console/src/attribute/argument.rs
 Attribute/AsCommand.php	AsCommand	23	ported	crates/console/src/attribute/as_command.rs
 Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	ported	crates/console/src/attribute/as_targeted_value_resolver.rs
 Attribute/Ask.php	Ask	124	pending	
@@ -25,16 +25,16 @@ Attribute/Interact.php	Interact	25	pending
 Attribute/InteractiveAttributeInterface.php	InteractiveAttributeInterface	5	pending	
 Attribute/MapDateTime.php	MapDateTime	14	pending	
 Attribute/MapInput.php	MapInput	155	pending	
-Attribute/Option.php	Option	99	pending	
-Attribute/Reflection/ReflectionMember.php	ReflectionMember	89	pending	
-Attribute/ValueResolver.php	ValueResolver	11	pending	
+Attribute/Option.php	Option	99	ported	crates/console/src/attribute/option.rs
+Attribute/Reflection/ReflectionMember.php	ReflectionMember	89	ported	crates/console/src/attribute/reflection/reflection_member.rs
+Attribute/ValueResolver.php	ValueResolver	11	ported	crates/console/src/attribute/value_resolver.rs
 CI/GithubActionReporter.php	GithubActionReporter	46	ported	crates/console/src/ci/github_action_reporter.rs
 Color.php	Color	101	ported	crates/console/src/color.rs
 Command/Command.php	Command	374	ported	crates/console/src/command/command.rs
 Command/CompleteCommand.php	CompleteCommand	160	ported	crates/console/src/command/default_commands.rs
 Command/DumpCompletionCommand.php	DumpCompletionCommand	112	ported	crates/console/src/command/default_commands.rs
 Command/HelpCommand.php	HelpCommand	51	ported	crates/console/src/command/default_commands.rs
-Command/InvokableCommand.php	InvokableCommand	182	ported	crates/console/src/command/command.rs
+Command/InvokableCommand.php	InvokableCommand	182	ported	crates/console/src/command/command.rs crates/console/src/command/invokable_command.rs
 Command/LazyCommand.php	LazyCommand	142	pending	
 Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default_commands.rs
 Command/LockableTrait.php	LockableTrait	51	pending	

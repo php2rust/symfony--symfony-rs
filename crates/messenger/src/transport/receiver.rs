@@ -65,6 +65,11 @@ pub trait ReceiverInterface: Send + Sync {
     fn as_setupable(&self) -> Option<&dyn SetupableTransportInterface> {
         None
     }
+
+    /// `$receiver instanceof SyncTransport`.
+    fn is_sync_transport(&self) -> bool {
+        false
+    }
 }
 
 /// A shared receiver.

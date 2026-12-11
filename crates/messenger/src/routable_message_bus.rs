@@ -66,6 +66,23 @@ impl RoutableMessageBus {
     }
 }
 
+/// What `messenger:consume` uses of a `RoutableMessageBus` (a test may
+/// give a mock of the class).
+pub trait RoutableMessageBusInterface: MessageBusInterface {
+    /// `getMessageBus($busName)`.
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` for an unknown bus.
+    fn get_message_bus(&self, bus_name: &str) -> Result<Arc<dyn MessageBusInterface>>;
+}
+
+impl RoutableMessageBusInterface for RoutableMessageBus {
+    fn get_message_bus(&self, bus_name: &str) -> Result<Arc<dyn MessageBusInterface>> {
+        Self::get_message_bus(self, bus_name)
+    }
+}
+
 impl MessageBusInterface for RoutableMessageBus {
     fn dispatch(&self, envelope: Object, stamps: Vec<Stamp>) -> Result<Envelope> {
         let Some(bus_name) = envelope.downcast_ref::<Envelope>().map(|envelope| {

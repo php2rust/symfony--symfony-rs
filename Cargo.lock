@@ -3120,6 +3120,7 @@ dependencies = [
  "hmac",
  "md-5",
  "php2rust-date",
+ "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",

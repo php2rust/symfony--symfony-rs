@@ -48,6 +48,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use php_value::Value;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
+use crate::argument_resolver::argument_resolver::ArgumentResolverInterface;
 use crate::command::command::{Code, Command};
 use crate::command::default_commands::{self, HelpCommand};
 use crate::command_loader::command_loader_interface::CommandLoaderInterface;
@@ -496,6 +497,7 @@ struct Core {
     initialized: bool,
     subclass: Option<Arc<dyn ApplicationSubclass>>,
     default_commands: Option<Vec<SharedCommand>>,
+    argument_resolver: Option<Arc<dyn ArgumentResolverInterface>>,
 }
 
 /// The parts of an Application a command reads.
@@ -503,6 +505,11 @@ struct Core {
 pub struct ApplicationHandle(Arc<Mutex<Core>>);
 
 impl ApplicationHandle {
+    /// `getArgumentResolver()`.
+    pub fn get_argument_resolver(&self) -> Option<Arc<dyn ArgumentResolverInterface>> {
+        lock(&self.0).argument_resolver.clone()
+    }
+
     /// `getHelperSet()`.
     pub fn get_helper_set(&self) -> Arc<HelperSet> {
         let mut core = lock(&self.0);
@@ -670,6 +677,7 @@ impl Application {
                 dispatcher: None,
                 initialized: false,
                 default_commands: None,
+                argument_resolver: None,
                 subclass: None,
             }))),
             terminal: Terminal,
@@ -699,6 +707,16 @@ impl Application {
     /// `getDispatcher()`.
     pub fn get_dispatcher(&self) -> Option<Arc<dyn EventDispatcherInterface>> {
         self.core().dispatcher.clone()
+    }
+
+    /// `setArgumentResolver($argumentResolver)`.
+    pub fn set_argument_resolver(&mut self, argument_resolver: Arc<dyn ArgumentResolverInterface>) {
+        self.core().argument_resolver = Some(argument_resolver);
+    }
+
+    /// `getArgumentResolver()`.
+    pub fn get_argument_resolver(&self) -> Option<Arc<dyn ArgumentResolverInterface>> {
+        self.core().argument_resolver.clone()
     }
 
     /// `setCommandLoader($commandLoader)`.
