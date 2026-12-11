@@ -20,6 +20,9 @@ yaml = ["dep:symfony-yaml"]
 # Mapping/Loader/XmlFileLoader.php and XmlFilesLoader.php, which read the
 # file with symfony/config's XmlUtils (upstream's require-dev).
 xml = ["dep:symfony-config", "dep:php-dom"]
+# The compiler passes (DependencyInjection/*), ContainerConstraintValidatorFactory
+# and the constructors of the validator services of a container.
+dependency-injection = ["dep:symfony-dependency-injection", "dep:psr-container"]
 
 [dependencies]
 # Values under validation, objects and their reflection.
@@ -50,11 +53,16 @@ symfony-yaml = { path = "../yaml", optional = true }
 symfony-config = { path = "../config", optional = true }
 # The DOM of an XML mapping file, as XmlUtils::loadFile() returns it.
 php-dom = { workspace = true, optional = true }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+# ContainerConstraintValidatorFactory's container.
+psr-container = { workspace = true, optional = true }
 
 [dev-dependencies]
 # The tests cover the YAML and XML loaders too.
-symfony-validator = { path = ".", features = ["yaml", "xml"] }
+symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection"] }
 php2rust-test-support = { workspace = true }
+# The containers of the compiler pass and ContainerConstraintValidatorFactory tests.
+symfony-dependency-injection = { path = "../dependency-injection" }
 # Decodes the recorded property defaults.
 php-value = { workspace = true, features = ["vectors"] }
 # Reads the recorded fixture reflection (tests/data/fixtures.json) and

@@ -9,6 +9,7 @@
             "Stringable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -75,6 +76,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -196,6 +198,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -400,6 +403,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -421,6 +425,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -700,6 +705,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -862,6 +868,7 @@
             "Stringable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -928,6 +935,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1109,6 +1117,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1249,6 +1258,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1442,6 +1452,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1572,6 +1583,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1617,6 +1629,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1747,6 +1760,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -1768,6 +1782,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -1929,6 +1944,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -1961,6 +1977,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2111,6 +2128,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -2132,6 +2150,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2293,6 +2312,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getFoobar",
@@ -2334,6 +2354,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2536,6 +2557,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2697,6 +2719,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2726,6 +2749,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2802,6 +2826,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2874,6 +2899,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -2917,6 +2943,7 @@
             "Stringable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -2972,6 +2999,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -3001,6 +3029,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getBaz",
@@ -3450,6 +3479,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -3523,6 +3553,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -3596,6 +3627,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -3659,6 +3691,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -3820,6 +3853,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -3981,6 +4015,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4121,6 +4156,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4173,6 +4209,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4334,6 +4371,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4484,6 +4522,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4624,6 +4663,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4754,6 +4794,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -4904,6 +4945,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5034,6 +5076,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5174,6 +5217,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5375,6 +5419,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5536,6 +5581,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5697,6 +5743,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -5754,6 +5801,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -5894,6 +5942,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6024,6 +6073,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6175,6 +6225,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -6261,6 +6312,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6357,6 +6409,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6453,6 +6506,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6548,6 +6602,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6709,6 +6764,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6870,6 +6926,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -6966,6 +7023,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7062,6 +7120,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7253,6 +7312,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7383,6 +7443,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7533,6 +7594,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -7554,6 +7616,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7736,6 +7799,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -7876,6 +7940,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8040,6 +8105,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8286,6 +8352,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8467,6 +8534,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8618,6 +8686,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8692,6 +8761,457 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_BadSource",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "extra",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_BadSource",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_IgnoredAttributes",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_IgnoredAttributes",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_NoConstraint",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_NoConstraint",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_NotAutoconfigured",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_NotAutoconfigured",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivateCallback",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "validate",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivateCallback",
+                "visibility": "private",
+                "static": false,
+                "abstract": false,
+                "return": "void",
+                "parameters": [
+                    {
+                        "name": "context",
+                        "type": "Symfony\\Component\\Validator\\Context\\ExecutionContextInterface",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": [
+                [
+                    "validate",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Callback",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ]
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivatePromotedProperty",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivatePromotedProperty",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivatePromotedProperty",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivateProperty",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivateProperty",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivatePropertyFromTrait",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\TraitWithPrivateProperty"
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PrivatePropertyFromTrait",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PublicProperty",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_PublicProperty",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Source",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Source",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Source",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Target",
+        "kind": "class",
+        "abstract": false,
+        "file": "DependencyInjection/AttributeMetadataPassTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Target",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_Target",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
         "kind": "class",
         "abstract": true,
@@ -8701,6 +9221,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getProperty",
@@ -8742,6 +9263,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8805,6 +9327,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "callback",
@@ -8844,6 +9367,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8875,6 +9399,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8952,6 +9477,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -8981,6 +9507,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -9108,6 +9635,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyGetterInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getProperty",
@@ -9134,6 +9662,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getTargets",
@@ -9328,6 +9857,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -9555,6 +10085,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getTargets",
@@ -9749,6 +10280,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -9957,6 +10489,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -10167,6 +10700,7 @@
             "Countable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -10229,6 +10763,7 @@
             "Traversable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -10393,6 +10928,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraints\\Regex",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -10640,6 +11176,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraints\\Compound",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getConstraints",
@@ -10892,6 +11429,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraints\\Compound",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getConstraints",
@@ -11144,6 +11682,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "validatedBy",
@@ -11340,6 +11879,7 @@
             "Symfony\\Component\\Validator\\ConstraintValidatorInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "validate",
@@ -11504,6 +12044,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -11522,6 +12063,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -11538,6 +12080,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [],
         "attributes": {
@@ -11554,6 +12097,7 @@
         "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticVehicle",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "loadValidatorMetadata",
@@ -11602,6 +12146,7 @@
         "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityStaticCar",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "loadValidatorMetadata",
@@ -11650,6 +12195,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "loadValidatorMetadata",
@@ -11698,6 +12244,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "isValidInFoo",
@@ -11748,6 +12295,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -11816,6 +12364,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -11845,6 +12394,7 @@
         "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Entity_74",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -11912,6 +12462,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -11943,6 +12494,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getTargets",
@@ -12154,6 +12706,7 @@
             "Symfony\\Component\\Validator\\ConstraintValidatorInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "validate",
@@ -12320,6 +12873,7 @@
             "Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getMetadataFor",
@@ -12425,6 +12979,7 @@
             "Symfony\\Component\\Validator\\Mapping\\Loader\\LoaderInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -12574,6 +13129,7 @@
             "Symfony\\Component\\Validator\\GroupSequenceProviderInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -12660,6 +13216,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getErrorName",
@@ -12858,6 +13415,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityParentInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -13879,6 +14437,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\EntityInterfaceA"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getData",
@@ -13996,6 +14555,7 @@
             "Symfony\\Component\\Validator\\GroupSequenceProviderInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__construct",
@@ -14087,6 +14647,7 @@
         "parent": "Symfony\\Component\\Validator\\Constraint",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getTargets",
@@ -14284,6 +14845,7 @@
             "Symfony\\Component\\Validator\\Tests\\Fixtures\\ChildGetterInterface"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getProperty",
@@ -14310,6 +14872,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getProperty",
@@ -14336,6 +14899,7 @@
         "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\PropertyInfoLoaderParentEntity",
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -14381,6 +14945,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "setNonExistentField",
@@ -14678,6 +15243,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -14738,6 +15304,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -14779,6 +15346,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "setPrivateValue",
@@ -14852,6 +15420,7 @@
             "UnitEnum"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "cases",
@@ -14893,6 +15462,7 @@
             "Stringable"
         ],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "__toString",
@@ -14934,6 +15504,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -14966,6 +15537,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -15054,6 +15626,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -15120,6 +15693,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {
@@ -15175,6 +15749,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [
             {
                 "name": "getName",
@@ -15223,6 +15798,7 @@
         "parent": null,
         "interfaces": [],
         "backing": null,
+        "traits": [],
         "methods": [],
         "properties": [
             {

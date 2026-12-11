@@ -12,7 +12,11 @@ pub mod constraint_validator_factory;
 pub mod constraint_violation;
 pub mod constraint_violation_list;
 pub mod constraints;
+#[cfg(feature = "dependency-injection")]
+pub mod container_constraint_validator_factory;
 pub mod context;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod groups;
 pub mod mapping;
