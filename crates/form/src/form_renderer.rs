@@ -1,10 +1,8 @@
 //! Port of Symfony\Component\Form\FormRenderer.php and
 //! FormRendererInterface.php.
 //!
-//! symfony/security-csrf is not ported, so a renderer has no CSRF token
-//! manager: `renderCsrfToken()` throws the `BadMethodCallException` that
-//! upstream throws without one. `encodeCurrency()` (an internal helper of
-//! the Twig bridge's `MoneyType` blocks) belongs to the Twig bridge here.
+//! `encodeCurrency()` (an internal helper of the Twig bridge's `MoneyType`
+//! blocks) belongs to the Twig bridge here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,6 +12,7 @@ use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
+use symfony_security_csrf::CsrfTokenManagerRef;
 
 use crate::exception::{Class, Error};
 use crate::form_renderer_engine_interface::FormRendererEngineInterface;
@@ -35,6 +34,7 @@ struct State {
 #[derive(Debug)]
 pub struct FormRenderer<E> {
     engine: E,
+    csrf_token_manager: Option<CsrfTokenManagerRef>,
     state: Mutex<State>,
 }
 
@@ -83,8 +83,17 @@ fn merge_variables(scope_variables: &PhpArray, mut variables: PhpArray) -> PhpAr
 impl<E: FormRendererEngineInterface> FormRenderer<E> {
     /// `new FormRenderer($engine)`.
     pub fn new(engine: E) -> Self {
+        Self::with_csrf_token_manager(engine, None)
+    }
+
+    /// `new FormRenderer($engine, $csrfTokenManager)`.
+    pub fn with_csrf_token_manager(
+        engine: E,
+        csrf_token_manager: Option<CsrfTokenManagerRef>,
+    ) -> Self {
         Self {
             engine,
+            csrf_token_manager,
             state: Mutex::new(State::default()),
         }
     }
@@ -112,19 +121,25 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         self.engine.set_theme(view, themes, use_default_themes)
     }
 
-    /// `renderCsrfToken($tokenId)`: no CSRF token manager is ported.
+    /// `renderCsrfToken($tokenId)`: the value of the token manager's
+    /// token `token_id`.
     ///
     /// # Errors
     ///
-    /// Always the `BadMethodCallException` of a renderer without a CSRF
-    /// token manager.
-    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
+    /// A `BadMethodCallException` without a CSRF token manager, or what
+    /// the token manager throws.
     pub fn render_csrf_token(&self, token_id: &str) -> Result<String, Error> {
-        let _ = token_id;
-        Err(Error::new(
-            Class::BadMethodCall,
-            "CSRF tokens can only be generated if a CsrfTokenManagerInterface is injected in FormRenderer::__construct(). Try running \"composer require symfony/security-csrf\".",
-        ))
+        let Some(csrf_token_manager) = &self.csrf_token_manager else {
+            return Err(Error::new(
+                Class::BadMethodCall,
+                "CSRF tokens can only be generated if a CsrfTokenManagerInterface is injected in FormRenderer::__construct(). Try running \"composer require symfony/security-csrf\".",
+            ));
+        };
+
+        csrf_token_manager
+            .get_token(token_id)
+            .map(|token| token.get_value().to_owned())
+            .map_err(|e| crate::extension::csrf::event_listener::csrf_error(&e))
     }
 
     /// The variables of a block of `view`: the current scope of the view
