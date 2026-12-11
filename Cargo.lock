@@ -3076,9 +3076,15 @@ name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
+ "hmac",
+ "md-5",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-log",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "subtle",
  "symfony-clock",
  "symfony-dependency-injection",
  "symfony-error-handler",
