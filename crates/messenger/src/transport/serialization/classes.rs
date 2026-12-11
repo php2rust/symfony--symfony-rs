@@ -28,7 +28,7 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 use php_value::constants::Registry;
 use php_value::object::EnumCase;
 use php_value::reflection::ClassInfo;
-use php_value::serialize::{Classes, TryConstructor};
+use php_value::serialize::{Classes, TryConstructor, Unserializer};
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 
@@ -347,6 +347,23 @@ pub(crate) fn table(only: Option<&[&str]>) -> Classes {
         table.allow_with_try(&entry.class, constructor);
     }
     table
+}
+
+/// `unserialize($data)`: PHP's plain `unserialize()` with the defined
+/// classes and enums and this thread's autoloaders. `None` where PHP
+/// gives false.
+///
+/// # Errors
+///
+/// What an object's `__unserialize()` or `__wakeup()` throws (an
+/// envelope that files a stamp under another class), or an autoloader.
+pub fn unserialize(data: &[u8]) -> Result<Option<Value>, Thrown> {
+    let table = table(None);
+    let enums = enums();
+    Unserializer::new(&table, &enums)
+        .allow_all()
+        .autoload(&autoload)
+        .unserialize(data)
 }
 
 /// The defined enums.

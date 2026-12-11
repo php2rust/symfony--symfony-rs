@@ -1,7 +1,6 @@
-//! Port of Symfony\Component\Routing\Router.php, with RouterInterface.php
-//! and RequestContextAwareInterface.php: the routes a config loader gives
-//! for a resource, with the matcher and the generator built from them on
-//! first use (feature `config`).
+//! Port of Symfony\Component\Routing\Router.php, with RouterInterface.php:
+//! the routes a config loader gives for a resource, with the matcher and
+//! the generator built from them on first use (feature `config`).
 //!
 //! The `matcher_class` and `generator_class` options name a class, as
 //! upstream's do: [`Router::register_matcher_class`] and
@@ -23,7 +22,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/routing Router.php RouterInterface.php RequestContextAwareInterface.php
+//! Upstream: symfony/routing Router.php RouterInterface.php
 
 use std::any::Any;
 use std::fmt;

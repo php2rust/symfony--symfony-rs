@@ -455,7 +455,7 @@ fn testDecodingSkipsNonSendableStamps(serializer: &PhpSerializer) {
 
 /// `serializeEnvelope($properties)`: an envelope with the given private
 /// properties.
-fn serialize_envelope(properties: &[(&str, Value)]) -> Vec<u8> {
+pub(crate) fn serialize_envelope(properties: &[(&str, Value)]) -> Vec<u8> {
     let mut out = format!(
         "O:{}:\"{}\":{}:{{",
         Envelope::CLASS.len(),
@@ -472,7 +472,7 @@ fn serialize_envelope(properties: &[(&str, Value)]) -> Vec<u8> {
     out
 }
 
-fn stamps(pairs: Vec<(&str, Value)>) -> Value {
+pub(crate) fn stamps(pairs: Vec<(&str, Value)>) -> Value {
     let mut array = PhpArray::new();
     for (class, value) in pairs {
         array.insert(class, value);
@@ -480,11 +480,11 @@ fn stamps(pairs: Vec<(&str, Value)>) -> Value {
     Value::Array(array)
 }
 
-fn list(values: Vec<Value>) -> Value {
+pub(crate) fn list(values: Vec<Value>) -> Value {
     Value::Array(PhpArray::list(values))
 }
 
-fn object(o: Object) -> Value {
+pub(crate) fn object(o: Object) -> Value {
     Value::Object(o)
 }
 

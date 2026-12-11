@@ -37,6 +37,8 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }
+# RouterContextMiddleware reads the router's context (feature `routing`).
+symfony-routing = { path = "../routing", optional = true }
 # TraceableMiddleware times the middleware.
 symfony-stopwatch = { path = "../stopwatch" }
 # The commands (feature `console`).
@@ -59,6 +61,9 @@ validator = ["dep:symfony-validator"]
 # The Symfony Serializer transport serializer (symfony/serializer is in
 # upstream's require-dev only).
 serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info"]
+# RouterContextMiddleware (symfony/routing is in upstream's require-dev
+# only).
+routing = ["dep:symfony-routing"]
 # The console commands (symfony/console is in upstream's require-dev only).
 console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 
@@ -72,4 +77,4 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
 php-date = { workspace = true }
-symfony-messenger = { path = ".", features = ["console", "serializer", "validator"] }
+symfony-messenger = { path = ".", features = ["console", "routing", "serializer", "validator"] }
