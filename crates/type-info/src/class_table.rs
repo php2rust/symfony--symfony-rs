@@ -253,6 +253,21 @@ pub fn declare_with_source(info: ClassInfo, kind: ClassKind, source: ClassSource
         .insert(name, Arc::new(ClassEntry { info, kind, source }));
 }
 
+/// `class_alias($original, $alias)`: `alias` names the declaration of
+/// `original` too. Gives false, as PHP warns, when `original` is not
+/// declared or `alias` is.
+pub fn class_alias(original: &str, alias: &str) -> bool {
+    let mut table = TABLE.write().unwrap_or_else(PoisonError::into_inner);
+    let Some(entry) = table.classes.get(&key(original)).cloned() else {
+        return false;
+    };
+    if table.classes.contains_key(&key(alias)) {
+        return false;
+    }
+    table.classes.insert(key(alias), entry);
+    true
+}
+
 /// Declares a class.
 pub fn declare_class(info: ClassInfo) {
     declare(info, ClassKind::Class);

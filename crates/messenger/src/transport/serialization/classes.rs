@@ -253,6 +253,41 @@ pub fn register_class_info(info: &ClassInfo) {
     );
 }
 
+/// `class_alias($original, $alias)`: `unserialize()` rebuilds an object
+/// of `alias` as one of `original`, and `alias` has the parents and
+/// interfaces of `original`. With the `serializer` feature, the alias
+/// reaches symfony/serializer's class table too. Gives false, as PHP
+/// warns, when `original` is not defined or `alias` is.
+pub fn class_alias(original: &str, alias: &str) -> bool {
+    let original = original.trim_start_matches('\\');
+    let alias = alias.trim_start_matches('\\');
+    if !defined(original) || defined(alias) {
+        return false;
+    }
+    let (original_key, alias_key) = (original.to_ascii_lowercase(), alias.to_ascii_lowercase());
+    {
+        let mut classes = CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+        if let Some(entry) = classes.get(&original_key).cloned() {
+            classes.insert(
+                alias_key.clone(),
+                Entry {
+                    class: alias.to_owned(),
+                    ..entry
+                },
+            );
+        }
+    }
+    {
+        let mut ancestors = ANCESTORS.write().unwrap_or_else(PoisonError::into_inner);
+        let mut names = ancestors.get(&original_key).cloned().unwrap_or_default();
+        names.push(original_key);
+        ancestors.insert(alias_key, names);
+    }
+    #[cfg(feature = "serializer")]
+    symfony_serializer::php::class_alias(original, alias);
+    true
+}
+
 /// The class, interface or enum is defined (without autoloading).
 fn defined(class: &str) -> bool {
     let lower = class.to_ascii_lowercase();
