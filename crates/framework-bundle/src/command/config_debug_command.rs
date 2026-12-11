@@ -41,8 +41,8 @@ use symfony_dependency_injection::loader::{SharedContainer, lock};
 use symfony_http_kernel::kernel::KernelInterface;
 
 use super::abstract_config_command::{
-    find_extension, has_configuration, list_bundles, list_non_bundle_extensions, logic_exception,
-    validate_configuration,
+    config_error, find_extension, get_doc_url, has_configuration, list_bundles,
+    list_non_bundle_extensions, logic_exception, validate_configuration,
 };
 use super::build_debug_container_trait::BuildDebugContainer;
 use super::{application_kernel, argument, constructor_error, di_error, text};
@@ -56,15 +56,6 @@ pub struct ConfigDebugCommand {
     env_var_processors: Value,
     debug_container: BuildDebugContainer,
     application: Option<ApplicationHandle>,
-}
-
-/// A symfony-config error as PHP's exception.
-fn config_error(error: &symfony_config::Error) -> ConsoleError {
-    ConsoleError::Thrown(Thrown::new(
-        error.class().name(),
-        String::from_utf8_lossy(error.get_message()).into_owned(),
-        0,
-    ))
 }
 
 impl ConfigDebugCommand {
@@ -242,29 +233,6 @@ impl ConfigDebugCommand {
     fn get_available_format_options() -> Vec<&'static str> {
         vec!["txt", "yaml", "json"]
     }
-
-    /// `getDocUrl($extension, $container)`.
-    fn get_doc_url(
-        extension: &dyn ExtensionInterface,
-        container: &mut ContainerBuilder,
-    ) -> Result<Option<String>> {
-        let configs = container.get_extension_config(&extension.get_alias());
-        let Some(configuration) = extension.get_configuration(&configs, container) else {
-            return Err(ConsoleError::Thrown(Thrown::new(
-                "Error",
-                "Call to a member function getConfigTreeBuilder() on null",
-                0,
-            )));
-        };
-        let node = configuration
-            .get_config_tree_builder()
-            .and_then(|tree_builder| tree_builder.get_root_node().get_node(true))
-            .map_err(|e| config_error(&e))?;
-        let url = node.get_attribute(b"docUrl", Value::Null);
-        Ok((!url.is_null())
-            .then(|| text(&url))
-            .filter(|url| !url.is_empty()))
-    }
 }
 
 /// `getConfigForPath($config, $path, $alias)`.
@@ -429,7 +397,7 @@ impl CommandHandler for ConfigDebugCommand {
                     }
                 ))?;
 
-                let doc_url = Self::get_doc_url(extension.as_ref(), &mut lock(&container))?;
+                let doc_url = get_doc_url(extension.as_ref(), &mut lock(&container))?;
                 if let Some(doc_url) = doc_url {
                     io.comment(&[format!("Documentation at {doc_url}").as_str()])?;
                 }

@@ -60,6 +60,7 @@ mod register_controller_argument_locators_pass_test;
 mod register_locale_aware_services_pass_test;
 mod remove_empty_controller_argument_locators_pass_test;
 mod request_attribute_value_resolver_test;
+mod request_payload_value_resolver_stand_in;
 mod request_value_resolver_test;
 mod response_listener_recorded;
 mod response_listener_test;

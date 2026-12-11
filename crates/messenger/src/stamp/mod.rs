@@ -16,6 +16,7 @@ use crate::transport::serialization::classes::StampBuild;
 
 mod ack_stamp;
 mod delay_stamp;
+mod error_details_stamp;
 mod handled_stamp;
 mod no_auto_ack_stamp;
 mod redelivery_stamp;
@@ -23,6 +24,7 @@ pub(crate) mod simple;
 
 pub use ack_stamp::AckStamp;
 pub use delay_stamp::DelayStamp;
+pub use error_details_stamp::{ErrorDetailsStamp, FlattenExceptionObject};
 pub use handled_stamp::HandledStamp;
 pub use no_auto_ack_stamp::NoAutoAckStamp;
 pub use redelivery_stamp::RedeliveryStamp;
@@ -123,6 +125,10 @@ pub(crate) fn register_builtin_stamps(register: &mut dyn FnMut(&str, StampBuild)
     register(
         DelayStamp::CLASS,
         StampBuild::of(DelayStamp::from_properties),
+    );
+    register(
+        ErrorDetailsStamp::CLASS,
+        StampBuild::of(ErrorDetailsStamp::from_properties),
     );
     register(
         HandledStamp::CLASS,

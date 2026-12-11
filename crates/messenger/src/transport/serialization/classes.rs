@@ -10,6 +10,9 @@
 //! autoloader for the current thread, which runs for a class that is not
 //! defined; an autoloader here cannot define one, only throw.
 //!
+//! [`register_class_info`] gives a class's parents and interfaces, which
+//! [`is_a`] reads, as `is_a($class, $parent, true)` would.
+//!
 //! The helpers give PHP's rules for the properties an object is rebuilt
 //! from: which names reach a declared property, and the `TypeError` of a
 //! typed property.
@@ -24,6 +27,7 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::object::EnumCase;
+use php_value::reflection::ClassInfo;
 use php_value::serialize::{Classes, TryConstructor};
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
@@ -50,6 +54,14 @@ static CLASSES: LazyLock<RwLock<HashMap<String, Entry>>> = LazyLock::new(|| {
     let mut classes = HashMap::new();
     builtins(&mut classes);
     RwLock::new(classes)
+});
+
+/// The parents and interfaces of each class (lowercase names), from
+/// [`register_class_info`].
+static ANCESTORS: LazyLock<RwLock<HashMap<String, Vec<String>>>> = LazyLock::new(|| {
+    let mut ancestors = HashMap::new();
+    ancestors.insert("stdclass".to_owned(), Vec::new());
+    RwLock::new(ancestors)
 });
 
 static ENUMS: LazyLock<RwLock<Registry>> = LazyLock::new(|| RwLock::new(Registry::with_core()));
@@ -86,6 +98,14 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
             Ok(php_value::value::new_object(date_time_immutable(
                 properties,
             )?))
+        }),
+        None,
+    );
+    insert(
+        classes,
+        symfony_error_handler::FlattenException::CLASS,
+        Arc::new(|properties| {
+            Ok(Arc::new(stamp::FlattenExceptionObject::from_properties(properties)?) as Object)
         }),
         None,
     );
@@ -205,6 +225,70 @@ pub fn enum_case(class: &str, case: &str) -> Option<Object> {
         Some(Value::Object(object)) => Some(object.clone()),
         _ => None,
     }
+}
+
+/// Registers the parents and interfaces of a class, which [`is_a`]
+/// reads. The parents and interfaces are defined too.
+pub fn register_class_info(info: &ClassInfo) {
+    let mut ancestors = ANCESTORS.write().unwrap_or_else(PoisonError::into_inner);
+    let names: Vec<String> = info
+        .parents
+        .iter()
+        .chain(&info.interfaces)
+        .map(|name| name.trim_start_matches('\\').to_ascii_lowercase())
+        .collect();
+    for name in &names {
+        ancestors.entry(name.clone()).or_default();
+    }
+    ancestors.insert(
+        info.name.trim_start_matches('\\').to_ascii_lowercase(),
+        names,
+    );
+}
+
+/// The class, interface or enum is defined (without autoloading).
+fn defined(class: &str) -> bool {
+    let lower = class.to_ascii_lowercase();
+    CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .contains_key(&lower)
+        || ANCESTORS
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(&lower)
+        || enum_exists(class)
+}
+
+/// `is_a($class, $parent, true)`: `$class` is autoloaded when it is not
+/// defined; a class that stays undefined is nothing. Names are compared
+/// without case, as PHP compares them.
+///
+/// # Errors
+///
+/// What an autoloader throws.
+pub fn is_a(class: &str, parent: &str) -> Result<bool, Thrown> {
+    let class = class.trim_start_matches('\\');
+    let parent = parent.trim_start_matches('\\');
+    if !defined(class) {
+        autoload(class)?;
+        if !defined(class) {
+            return Ok(false);
+        }
+    }
+    if class.eq_ignore_ascii_case(parent) {
+        return Ok(true);
+    }
+    let decoding_failed = ExceptionClass::MessageDecodingFailed(PhpArray::new());
+    if class.eq_ignore_ascii_case(decoding_failed.fqcn()) {
+        return Ok(decoding_failed.is_a(parent));
+    }
+    let parent = parent.to_ascii_lowercase();
+    Ok(ANCESTORS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.to_ascii_lowercase())
+        .is_some_and(|ancestors| ancestors.contains(&parent)))
 }
 
 /// The class table for `unserialize()`: every registered class, or only

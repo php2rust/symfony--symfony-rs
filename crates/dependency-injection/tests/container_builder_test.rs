@@ -3096,3 +3096,46 @@ fn an_adapter_needs_a_one_method_interface() {
         error.message()
     );
 }
+
+#[test]
+fn testCreateLazyProxy() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .set_parameter("foo1_class", "Bar\\FooClass")
+        .unwrap();
+    builder
+        .register("foo1", Some("%foo1_class%"))
+        .unwrap()
+        .set_lazy(true);
+    let builder = shared_builder(builder);
+
+    let foo1 = get(&mut builder.lock().unwrap(), "foo1");
+
+    assert!(
+        foo1.identical(&get(&mut builder.lock().unwrap(), "foo1")),
+        "The same proxy is retrieved on multiple subsequent calls"
+    );
+    assert!(instance_of(&foo1, "Bar\\FooClass"));
+    assert!(symfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1));
+    let real = symfony_dependency_injection::service_object::initialize_lazy_object(&foo1).unwrap();
+    assert!(instance_of(&real, "Bar\\FooClass"));
+    assert!(!symfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1));
+}
+
+#[test]
+fn testCreateLazyProxyForInlineDefinition() {
+    let (mut builder, _) = creating_builder();
+    let inline = Definition::new(Some("Bar\\FooClass"), PhpArray::new());
+    inline.set_lazy(true);
+    builder
+        .register("foo", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_public(true)
+        .set_arguments(PhpArray::list([inline.to_value()]));
+    let builder = shared_builder(builder);
+
+    let foo = get(&mut builder.lock().unwrap(), "foo");
+    let inline = property(&foo, "arguments");
+
+    assert!(instance_of(&inline, "Bar\\FooClass"));
+}

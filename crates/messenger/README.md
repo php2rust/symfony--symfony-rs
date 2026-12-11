@@ -37,6 +37,10 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | `SendersLocator` (`TransportNamesStamp`, class, parents, interfaces, wildcards, `*` fallback, `#[AsMessage]` from `AsMessageMap`, unknown sender error), `SendMessageMiddleware` (`SentStamp`, received messages skipped, `SendMessageToTransportsEvent` / `MessageSentToTransportsEvent`, `NoSenderForMessageException`, `allowNoSenders`) | `Transport/Sender/SendersLocator.php`, `Middleware/SendMessageMiddleware.php` | SendersLocatorTest, SendMessageMiddlewareTest |
 | Transports: `SyncTransport` (dispatch as received, alias from `SentStamp`), `InMemoryTransport` (ids, fetch size, delays in UTC from the clock, ack/reject, an optional serializer, `reset()`), their factories (`sync://`, `in-memory://?serialize=`), `TransportFactory` (package suggestions), `SingleMessageReceiver` | `Transport/**/*.php` | SyncTransportTest, SyncTransportFactoryTest, InMemoryTransportTest (16 of 17), InMemoryTransportFactoryTest, TransportFactoryTest (1 of 2), SingleMessageReceiverTest |
 | `PhpSerializer`: `serialize()` bodies (`addslashes()`, base64 for non-UTF-8, non-sendable stamps dropped, handler results cleared), strict base64 decoding, `unserialize()` with every registered class (`transport::serialization::classes`: messenger's stamps, `Envelope` with its `__wakeup()` checks, `MessageDecodingFailedException`, `\DateTimeImmutable`; applications register theirs), `unserialize_callback_func` or incomplete classes, warnings as `ErrorException`, bus names kept on failure, `getMessageType()` (native read with only `Envelope` allowed and autoloading refused, enum cases replaced, the byte scanner with its depth limit) | `Transport/Serialization/PhpSerializer.php`, `MessageTypeAwareSerializerInterface.php`, `Envelope.php` (`__wakeup()`) | PhpSerializerTest (25), PhpSerializerWithClassNotFoundSupportTest (26) |
+| `SigningSerializer`: `Body-Sign` (`v2:` HMAC over the body, `type` and `X-Message-Stamp-*` headers in byte order, keyed by `hash_hmac($algo, 'v2:', $key)`) and `Sign-Algo` for signed types (`is_a()` over registered parents and interfaces, autoloading the type), body-only signatures accepted, decoding failures signed only when their envelope was, `InvalidMessageSignatureException` as a decoding failure, inner exceptions thrown as `MessageDecodingFailedException`; `hash_hmac()` with `md5`, `sha1` and the SHA-2 family | `Transport/Serialization/SigningSerializer.php` | SigningSerializerTest (25 of 40; the rest use `Serializer`), plus PHP's signatures and verdicts (tests/data/signing.json) |
+| `ErrorDetailsStamp` (class, code, message and a `FlattenException` without traces; `HandlerFailedException` unwrapped; no `FlattenException` for recoverable exceptions; PHP's serialized form), `AddErrorDetailsStampListener` (a new stamp only when it differs from the last one) | `Stamp/ErrorDetailsStamp.php`, `EventListener/AddErrorDetailsStampListener.php` | ErrorDetailsStampTest (6 of 8; 2 use `Serializer`), AddErrorDetailsStampListenerTest, plus PHP's serialized stamps (tests/data/error_details.json) |
+| `SendFailedMessageToFailureTransportListener`: failure transport by `ReceivedStamp` transport name, `SentToFailureTransportStamp`, `DelayStamp::delayFor(0)`, `RedeliveryStamp`, retried messages skipped, `MessageSkipEvent` | `EventListener/SendFailedMessageToFailureTransportListener.php` | SendFailedMessageToFailureTransportListenerTest |
+| `DecodeFailedMessageMiddleware`: `MessageDecodingFailedStamp` envelopes decoded again with the transport's serializer, stamps merged, unrecoverable failures | `Middleware/DecodeFailedMessageMiddleware.php` | DecodeFailedMessageMiddlewareTest (10 of 11; 1 uses `Serializer`) |
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
@@ -61,7 +65,13 @@ assert_eq!(&Value::from("done"), handled.get_result());
 - **Exceptions as messages.** `MessageDecodingFailedException::wrap()` is
   `MessengerException::wrap_decoding_failure()`; as a message object, the
   exception shows the properties of its `__serialize()`.
-- **Not yet ported.** `Envelope::__wakeup()` (the checks on unserialized
-  envelopes) comes with the serializers; the other transports, the
-  worker, event listeners, the other retry strategies, serializers,
-  commands and the DI pass are pending (`parity/symfony/messenger.tsv`).
+- **Class hierarchy.** `is_a($type, $class, true)` on a class name reads
+  the parents and interfaces given to
+  `classes::register_class_info()`, as PHP reads its loaded classes.
+- **Hash algorithms.** `SigningSerializer` takes PHP's algorithm names
+  that RustCrypto gives here (`md5`, `sha1`, `sha224`, `sha256`,
+  `sha384`, `sha512/224`, `sha512/256`, `sha512`); another name throws
+  the `\ValueError` PHP throws for an unknown algorithm.
+- **Not yet ported.** The other transports, the other retry strategies,
+  the `Serializer` (symfony/serializer), commands and the DI pass are
+  pending (`parity/symfony/messenger.tsv`).

@@ -25,13 +25,13 @@ Event/WorkerRateLimitedEvent.php	WorkerRateLimitedEvent	16	ported	crates/messeng
 Event/WorkerRunningEvent.php	WorkerRunningEvent	18	ported	crates/messenger/src/event/worker.rs
 Event/WorkerStartedEvent.php	WorkerStartedEvent	23	ported	crates/messenger/src/event/worker.rs
 Event/WorkerStoppedEvent.php	WorkerStoppedEvent	13	ported	crates/messenger/src/event/worker.rs
-EventListener/AddErrorDetailsStampListener.php	AddErrorDetailsStampListener	21	pending	
+EventListener/AddErrorDetailsStampListener.php	AddErrorDetailsStampListener	21	ported	crates/messenger/src/event_listener/add_error_details_stamp.rs
 EventListener/DispatchPcntlSignalListener.php	DispatchPcntlSignalListener	22	pending	
 EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	30	pending	
 EventListener/ResetMemoryUsageListener.php	ResetMemoryUsageListener	27	pending	
 EventListener/ResetServicesListener.php	ResetServicesListener	38	ported	crates/messenger/src/event_listener/reset_services.rs
 EventListener/SendFailedMessageForRetryListener.php	SendFailedMessageForRetryListener	137	ported	crates/messenger/src/event_listener/send_failed_message_for_retry.rs
-EventListener/SendFailedMessageToFailureTransportListener.php	SendFailedMessageToFailureTransportListener	66	pending	
+EventListener/SendFailedMessageToFailureTransportListener.php	SendFailedMessageToFailureTransportListener	66	ported	crates/messenger/src/event_listener/send_failed_message_to_failure_transport.rs
 EventListener/StopWorkerOnCustomStopExceptionListener.php	StopWorkerOnCustomStopExceptionListener	38	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnFailureLimitListener.php	StopWorkerOnFailureLimitListener	37	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnMemoryLimitListener.php	StopWorkerOnMemoryLimitListener	31	ported	crates/messenger/src/event_listener/stop_worker.rs
@@ -81,7 +81,7 @@ MessageBusInterface.php	MessageBusInterface	7	ported	crates/messenger/src/messag
 Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	ported	crates/messenger/src/middleware/add_default_stamps_middleware.rs
-Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	52	pending	
+Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	52	ported	crates/messenger/src/middleware/decode_failed_message_middleware.rs
 Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	39	pending	
 Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	75	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
 Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	14	ported	crates/messenger/src/middleware/simple.rs
@@ -103,7 +103,7 @@ Stamp/ConsumedByWorkerStamp.php	ConsumedByWorkerStamp	4	ported	crates/messenger/
 Stamp/DeduplicateStamp.php	DeduplicateStamp	29	pending	
 Stamp/DelayStamp.php	DelayStamp	26	ported	crates/messenger/src/stamp/delay_stamp.rs
 Stamp/DispatchAfterCurrentBusStamp.php	DispatchAfterCurrentBusStamp	5	ported	crates/messenger/src/stamp/simple.rs
-Stamp/ErrorDetailsStamp.php	ErrorDetailsStamp	60	pending	
+Stamp/ErrorDetailsStamp.php	ErrorDetailsStamp	60	ported	crates/messenger/src/stamp/error_details_stamp.rs
 Stamp/FlushBatchHandlersStamp.php	FlushBatchHandlersStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/HandledStamp.php	HandledStamp	24	ported	crates/messenger/src/stamp/handled_stamp.rs
 Stamp/HandlerArgumentsStamp.php	HandlerArgumentsStamp	12	ported	crates/messenger/src/stamp/simple.rs
@@ -141,7 +141,7 @@ Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExcepti
 Transport/Serialization/PhpSerializer.php	PhpSerializer	309	ported	crates/messenger/src/transport/serialization/php_serializer.rs
 Transport/Serialization/Serializer.php	Serializer	245	pending	
 Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization/mod.rs
-Transport/Serialization/SigningSerializer.php	SigningSerializer	118	pending	
+Transport/Serialization/SigningSerializer.php	SigningSerializer	118	ported	crates/messenger/src/transport/serialization/signing_serializer.rs
 Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
 Transport/Sync/SyncTransport.php	SyncTransport	33	ported	crates/messenger/src/transport/sync.rs
 Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	20	ported	crates/messenger/src/transport/sync.rs

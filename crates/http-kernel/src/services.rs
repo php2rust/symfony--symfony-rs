@@ -40,6 +40,7 @@ use symfony_dependency_injection::container_interface::{ContainerProtected, Inva
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::{
     Debug, HtmlErrorRenderer, OutputBuffer,
 };
@@ -413,10 +414,14 @@ impl ValueResolverObject {
 
     /// The resolver a PHP value holds, if it is one.
     pub fn of(value: &Value) -> Option<Arc<dyn ValueResolverInterface>> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.0))
+        if let Some(object) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.0));
+        }
+        // a value resolver that is also an event subscriber
+        let callable = symfony_event_dispatcher::dependency_injection::callable_of(value)?;
+        callable
+            .downcast_ref::<UnportedRequestPayloadValueResolver>()
+            .map(|resolver| Arc::new(*resolver) as Arc<dyn ValueResolverInterface>)
     }
 }
 
@@ -435,6 +440,90 @@ impl PhpObject for ValueResolverObject {
             || class.eq_ignore_ascii_case(
                 "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
             )
+    }
+}
+
+/// `RequestPayloadValueResolver::class`.
+pub const REQUEST_PAYLOAD_VALUE_RESOLVER: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver";
+
+/// The attributes `RequestPayloadValueResolver` maps.
+const REQUEST_PAYLOAD_ATTRIBUTES: [&str; 3] = [
+    "Symfony\\Component\\HttpKernel\\Attribute\\MapQueryString",
+    "Symfony\\Component\\HttpKernel\\Attribute\\MapRequestPayload",
+    "Symfony\\Component\\HttpKernel\\Attribute\\MapUploadedFile",
+];
+
+/// `RequestPayloadValueResolver` (`FrameworkBundle`'s
+/// `argument_resolver.request_payload` once the serializer is installed),
+/// not ported: an argument with `#[MapQueryString]`,
+/// `#[MapRequestPayload]` or `#[MapUploadedFile]` is a `LogicException`;
+/// any other argument is not its to resolve, so its
+/// `onKernelControllerArguments()` has no payload to map.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct UnportedRequestPayloadValueResolver;
+
+impl ValueResolverInterface for UnportedRequestPayloadValueResolver {
+    fn class(&self) -> &str {
+        REQUEST_PAYLOAD_VALUE_RESOLVER
+    }
+
+    fn resolve(
+        &self,
+        _request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> std::result::Result<Vec<Value>, Throwable> {
+        let mapped = REQUEST_PAYLOAD_ATTRIBUTES.iter().any(|attribute| {
+            !argument
+                .get_attributes_of_type(attribute, ArgumentMetadata::IS_INSTANCEOF)
+                .is_empty()
+        });
+        if !mapped {
+            return Ok(Vec::new());
+        }
+        Err(PhpException::new(
+            PhpClass::LogicException,
+            format!(
+                "{REQUEST_PAYLOAD_VALUE_RESOLVER} is not ported: the argument \"${}\" cannot be resolved.",
+                argument.get_name()
+            ),
+        )
+        .throwable())
+    }
+}
+
+impl symfony_event_dispatcher::Callable for UnportedRequestPayloadValueResolver {
+    fn class(&self) -> &'static str {
+        REQUEST_PAYLOAD_VALUE_RESOLVER
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        _event: &mut dyn symfony_event_dispatcher::EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn symfony_event_dispatcher::EventDispatcherInterface,
+    ) -> std::result::Result<(), symfony_event_dispatcher::Throwable> {
+        if method.eq_ignore_ascii_case("onKernelControllerArguments") {
+            // `resolve()` gives no payload placeholders to map
+            return Ok(());
+        }
+        Err(symfony_event_dispatcher::UndefinedMethod::error(
+            REQUEST_PAYLOAD_VALUE_RESOLVER,
+            method,
+        ))
+    }
+}
+
+impl EventSubscriber for UnportedRequestPayloadValueResolver {
+    fn subscribed_events(&self) -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
+        vec![(
+            crate::http_kernel::KernelEvents::CONTROLLER_ARGUMENTS,
+            symfony_event_dispatcher::Subscription::Prioritized(
+                "onKernelControllerArguments",
+                -10100,
+            ),
+        )]
     }
 }
 
@@ -569,6 +658,8 @@ fn value_resolvers(value: &Value) -> Result<Resolvers> {
     }
     let mut resolvers = Vec::new();
     for (key, resolver) in pairs {
+        // a lazy service's proxy: its real instance, made now
+        let resolver = initialize_lazy_object(&resolver)?;
         let Some(resolver) = ValueResolverObject::of(&resolver) else {
             return Err(Error::new(
                 ErrorKind::Other("TypeError".to_owned()),
@@ -599,6 +690,7 @@ fn named_resolvers(value: &Value) -> Option<NamedResolvers> {
             let id = name.clone();
             let factory: ResolverFactory = Arc::new(move || {
                 let value = locator.get(&id).map_err(throwable)?;
+                let value = initialize_lazy_object(&value).map_err(throwable)?;
                 ValueResolverObject::of(&value).ok_or_else(|| {
                     PhpException::new(
                         PhpClass::Error,
@@ -1236,6 +1328,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ValueResolverObject::value(BackedEnumValueResolver::new(
             program::current().enums,
         )))
+    });
+    add(registry, REQUEST_PAYLOAD_VALUE_RESOLVER, |_| {
+        Ok(subscriber(UnportedRequestPayloadValueResolver))
     });
     add(registry, DATE_TIME_VALUE_RESOLVER, |_| {
         Ok(ValueResolverObject::value(UnportedDateTimeValueResolver))
