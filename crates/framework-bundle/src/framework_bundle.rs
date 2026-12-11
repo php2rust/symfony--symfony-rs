@@ -273,7 +273,15 @@ impl BundleSubclass for FrameworkBundle {
 
         // Instantiate the mime_types service so its setDefault() call fires.
         // The service is made public by AddMimeTypeGuesserPass only when custom guessers are tagged.
-        if container.has("mime_types") {
+        //
+        // The kernel's container here is the compiled ContainerBuilder,
+        // which keeps the definition of a private service that other
+        // services reference; PHP's is the dumped container, whose has()
+        // is false for such a removed id.
+        let removed = container
+            .as_container()
+            .is_some_and(|c| c.get_removed_ids().iter().any(|id| id == "mime_types"));
+        if container.has("mime_types") && !removed {
             container.get("mime_types", InvalidBehavior::Exception)?;
         }
 

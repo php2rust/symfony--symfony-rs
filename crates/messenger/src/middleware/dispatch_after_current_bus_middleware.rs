@@ -77,6 +77,10 @@ impl DispatchAfterCurrentBusMiddleware {
 }
 
 impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\DispatchAfterCurrentBusMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         if envelope.last(DispatchAfterCurrentBusStamp::CLASS).is_some() {
             let mut state = self.lock();

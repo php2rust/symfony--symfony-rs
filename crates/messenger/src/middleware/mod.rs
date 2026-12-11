@@ -10,12 +10,15 @@ use std::sync::Arc;
 use crate::Envelope;
 use crate::exception::Result;
 
+mod add_default_stamps_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
 mod send_message_middleware;
 mod simple;
 mod stack_middleware;
+mod traceable_middleware;
 
+pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
 pub use send_message_middleware::SendMessageMiddleware;
@@ -23,6 +26,7 @@ pub use simple::{
     Activated, ActivationMiddleware, AddBusNameStampMiddleware, FailedMessageProcessingMiddleware,
 };
 pub use stack_middleware::StackMiddleware;
+pub use traceable_middleware::{StopwatchInterface, TraceableMiddleware, TraceableStack};
 
 /// `MiddlewareInterface`.
 pub trait MiddlewareInterface: Send + Sync {
@@ -32,7 +36,17 @@ pub trait MiddlewareInterface: Send + Sync {
     ///
     /// What the middleware or the next ones throw.
     fn handle(&self, envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope>;
+
+    /// `get_debug_type($middleware)`: the class, or an anonymous class
+    /// for a middleware that names none.
+    fn debug_type(&self) -> String {
+        ANONYMOUS_MIDDLEWARE.to_owned()
+    }
 }
+
+/// `get_debug_type()` of an anonymous `MiddlewareInterface` class.
+pub const ANONYMOUS_MIDDLEWARE: &str =
+    "Symfony\\Component\\Messenger\\Middleware\\MiddlewareInterface@anonymous";
 
 /// A shared middleware.
 pub type Middleware = Arc<dyn MiddlewareInterface>;

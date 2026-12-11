@@ -121,6 +121,10 @@ impl StackInterface for StackMiddleware {
 }
 
 impl MiddlewareInterface for StackMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\StackMiddleware".to_owned()
+    }
+
     fn handle(&self, envelope: Envelope, _stack: &dyn StackInterface) -> Result<Envelope> {
         Ok(envelope)
     }

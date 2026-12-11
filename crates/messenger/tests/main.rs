@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod add_default_stamps_middleware_test;
 mod deferred_batch_message_queue_test;
 mod dispatch_after_current_bus_middleware_test;
 mod dummy_receiver;
@@ -34,6 +35,8 @@ mod stop_worker_listeners_test;
 mod support;
 mod sync_message_execution_strategy_test;
 mod sync_transport_test;
+mod traceable_message_bus_test;
+mod traceable_middleware_test;
 mod transport_factory_test;
 mod worker_metadata_test;
 mod worker_test;

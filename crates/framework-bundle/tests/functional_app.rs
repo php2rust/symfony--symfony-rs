@@ -81,14 +81,21 @@ static CACHE_POOLS: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/CachePools.json")
 });
 
+/// What PHP gave for the test case `RouterDebug`.
+static ROUTER_DEBUG: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/RouterDebug.json"))
+        .expect("data/functional/RouterDebug.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 5] = [
+const TEST_CASES: [&str; 6] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
     "CachePoolClear",
     "CachePools",
+    "RouterDebug",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -100,6 +107,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
+        "RouterDebug" => Some(&ROUTER_DEBUG),
         _ => None,
     }
 }
@@ -407,6 +415,24 @@ impl AppKernelSubclass {
             install(data);
         }
         let framework_platform = platform(data);
+        // The bundles FrameworkBundle requires: ConsoleBundle when the
+        // test case installs symfony/console.
+        let mut bundle_classes = BundleClasses::new()
+            .with(SERVICES_BUNDLE, Vec::new(), || {
+                Arc::new(ServicesBundle::bundle())
+            })
+            .with(
+                FrameworkBundle::CLASS,
+                FrameworkBundle::required_bundles(),
+                move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
+            );
+        if data["versions"].get("symfony/console").is_some() {
+            bundle_classes = bundle_classes.with(
+                symfony_console_dependency_injection::CONSOLE_BUNDLE,
+                symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+                || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+            );
+        }
         Ok(Self {
             class: APP_KERNEL,
             build: None,
@@ -415,17 +441,7 @@ impl AppKernelSubclass {
             root_config,
             data,
             classes: Arc::new(classes(root, data)),
-            // The bundles FrameworkBundle requires (symfony/console is not
-            // installed).
-            bundle_classes: BundleClasses::new()
-                .with(SERVICES_BUNDLE, Vec::new(), || {
-                    Arc::new(ServicesBundle::bundle())
-                })
-                .with(
-                    FrameworkBundle::CLASS,
-                    FrameworkBundle::required_bundles(),
-                    move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
-                ),
+            bundle_classes,
         })
     }
 }

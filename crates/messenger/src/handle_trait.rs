@@ -47,6 +47,7 @@ impl HandleTrait {
     ///
     /// A `LogicException` without a bus, or when the message was handled
     /// zero or several times; what the bus throws.
+    #[track_caller]
     pub fn handle(&self, message: Object, stamps: Vec<Stamp>) -> Result<Value> {
         let logic =
             |message: String| Err(MessengerException::new(ExceptionClass::Logic, message).into());
