@@ -10,7 +10,7 @@ Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	ported	crate
 Command/SetupTransportsCommand.php	SetupTransportsCommand	68	ported	crates/messenger/src/command/setup_transports_command.rs
 Command/StatsCommand.php	StatsCommand	116	ported	crates/messenger/src/command/stats_command.rs
 Command/StopWorkersCommand.php	StopWorkersCommand	45	ported	crates/messenger/src/command/stop_workers_command.rs
-DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	pending	
+DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	ported	crates/messenger/src/data_collector.rs
 DependencyInjection/MessengerPass.php	MessengerPass	364	ported	crates/messenger/src/dependency_injection/messenger_pass.rs
 Envelope.php	Envelope	79	ported	crates/messenger/src/envelope.rs
 Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	ported	crates/messenger/src/event/worker.rs

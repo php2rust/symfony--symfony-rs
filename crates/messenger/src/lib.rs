@@ -13,6 +13,8 @@ pub mod attribute;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod container;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 pub mod dependency_injection;
 pub mod envelope;
 pub mod event;
