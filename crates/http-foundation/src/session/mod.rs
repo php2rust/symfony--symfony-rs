@@ -396,6 +396,10 @@ impl SessionInterface for Session {
         Some(self)
     }
 
+    fn as_session(&self) -> Option<&Session> {
+        Some(self)
+    }
+
     fn session_usage_index(&self) -> Option<i64> {
         Some(
             self.get_usage_index()
