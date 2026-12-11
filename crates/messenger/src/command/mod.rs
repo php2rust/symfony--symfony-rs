@@ -3,8 +3,16 @@
 //!
 //! Upstream: none
 
+mod debug_command;
+mod setup_transports_command;
+mod stats_command;
 mod stop_workers_command;
 
+pub use debug_command::{BusEntry, BusMapping, ClassDocComments, DebugCommand, HandlerMapping};
+use php_value::Thrown;
+use php_value::numeric::int_cast;
+pub use setup_transports_command::SetupTransportsCommand;
+pub use stats_command::StatsCommand;
 pub use stop_workers_command::StopWorkersCommand;
 use symfony_console::ConsoleError;
 
@@ -22,4 +30,23 @@ pub(crate) fn console_error(error: Throwable) -> ConsoleError {
         class: error.class(),
         message: error.message().to_string_lossy().into_owned(),
     }
+}
+
+/// A messenger exception as a PHP exception object, with its previous
+/// ones.
+pub(crate) fn thrown(error: &Throwable) -> Thrown {
+    let mut thrown = Thrown::new(error.class(), error.message(), int_cast(&error.code()));
+    thrown.previous = error
+        .previous()
+        .map(|previous| Box::new(self::thrown(&previous)));
+    thrown
+}
+
+/// `$container->get($id)` of a service the container does not hold.
+pub(crate) fn not_found(id: &str) -> ConsoleError {
+    ConsoleError::Thrown(Thrown::new(
+        "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+        format!("You have requested a non-existent service \"{id}\"."),
+        0,
+    ))
 }

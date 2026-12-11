@@ -62,6 +62,25 @@ pub struct SymfonyStyle<'a> {
     buffered_output: TrimmedBufferOutput,
 }
 
+/// A style and its error style ([`SymfonyStyle::with_error_style`]):
+/// without an error output, `getErrorStyle()` is the style itself.
+pub struct StyleWithErrorStyle<'a> {
+    io: SymfonyStyle<'a>,
+    error_io: Option<SymfonyStyle<'a>>,
+}
+
+impl<'a> StyleWithErrorStyle<'a> {
+    /// `$io`.
+    pub const fn io(&mut self) -> &mut SymfonyStyle<'a> {
+        &mut self.io
+    }
+
+    /// `$errorIo`.
+    pub fn error_io(&mut self) -> &mut SymfonyStyle<'a> {
+        self.error_io.as_mut().unwrap_or(&mut self.io)
+    }
+}
+
 /// `$style` truthiness: "" and "0" are false.
 fn truthy(s: Option<&str>) -> bool {
     s.is_some_and(|s| !s.is_empty() && s != "0")
@@ -474,6 +493,27 @@ impl<'a> SymfonyStyle<'a> {
             return SymfonyStyle::new(input, error_output);
         }
         SymfonyStyle::new(input, output)
+    }
+
+    /// `$io = new SymfonyStyle($input, $output); $errorIo =
+    /// $io->getErrorStyle();`, for a command that writes to both.
+    pub fn with_error_style(
+        input: &'a Input,
+        output: &'a mut dyn OutputInterface,
+    ) -> Result<StyleWithErrorStyle<'a>> {
+        if output.has_error_output() {
+            let (output, error_output) = output
+                .split_error_output()
+                .ok_or_else(|| ConsoleError::Runtime("The error output went away.".to_owned()))?;
+            return Ok(StyleWithErrorStyle {
+                io: SymfonyStyle::new(input, output)?,
+                error_io: Some(SymfonyStyle::new(input, error_output)?),
+            });
+        }
+        Ok(StyleWithErrorStyle {
+            io: SymfonyStyle::new(input, output)?,
+            error_io: None,
+        })
     }
 
     /// `createTable()`: a Table on the decorated output, in the
