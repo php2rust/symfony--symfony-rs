@@ -69,9 +69,27 @@ static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/AnnotatedController.json")
 });
 
+/// What PHP gave for the test case `CachePoolClear`.
+static CACHE_POOL_CLEAR: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/CachePoolClear.json"))
+        .expect("data/functional/CachePoolClear.json")
+});
+
+/// What PHP gave for the test case `CachePools`.
+static CACHE_POOLS: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/CachePools.json"))
+        .expect("data/functional/CachePools.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 3] = ["TestServiceContainer", "MimeType", "AnnotatedController"];
+const TEST_CASES: [&str; 5] = [
+    "TestServiceContainer",
+    "MimeType",
+    "AnnotatedController",
+    "CachePoolClear",
+    "CachePools",
+];
 
 /// What PHP gave for the test case `test_case`
 /// (`data/functional/<test case>.json`), if it was recorded.
@@ -80,6 +98,8 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "TestServiceContainer" => Some(&TEST_SERVICE_CONTAINER),
         "MimeType" => Some(&MIME_TYPE),
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
+        "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
+        "CachePools" => Some(&CACHE_POOLS),
         _ => None,
     }
 }

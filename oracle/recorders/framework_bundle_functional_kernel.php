@@ -27,6 +27,11 @@
 //   requests of AbstractAttributeRoutingTestCase. (Psr4RoutingTest's case
 //   loads every TestBundle controller, which needs symfony/uid, not in
 //   upstream/.)
+// - "CachePoolClear" (CachePoolClearCommandTest) and "CachePools"
+//   (CachePoolListCommandTest): symfony/console installed too, config.yml
+//   without debug, and the runs of cache:pool:clear the tests make (but
+//   testClearFailed's, which breaks the pool's files; cache:pool:list's
+//   table needs intl, which this image lacks).
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -55,7 +60,9 @@
 //   ($privates), in creation order, whether it has test.service_container
 //   (MimeType) the MIME type MimeTypes::getDefault() guessed for a file
 //   once the kernel booted, and (requests) each path's response status and
-//   content and the URL the router generated.
+//   content and the URL the router generated, and (commands) each
+//   command run's status code and display, or its exception's class and
+//   message.
 //
 // Paths are written from ROOT: upstream/ is ROOT/vendor, the copied app
 // directory ROOT/project, the kernels' var directory ROOT/var.
@@ -106,6 +113,38 @@ $cases = [
         ],
         'requests' => $attributeRoutes,
     ],
+    'CachePoolClear' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBCachePoolClearCommandTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbcachepoolclearcommandtestcachepoolclear', false],
+        ],
+        // CachePoolClearCommandTest's runs but testClearFailed: the
+        // command's pool names, then the input.
+        'commands' => [
+            'clear' => [
+                [null, ['pools' => ['cache.private_pool']]],
+                [null, ['pools' => ['cache.public_pool']]],
+                [null, ['pools' => ['cache.pool_with_clearer']]],
+                [null, ['pools' => ['cache.app_clearer']]],
+                [null, ['pools' => ['unknown_pool']]],
+                [['cache.app_clearer'], ['--all' => true]],
+                [null, ['--all' => true]],
+                [null, []],
+                [['cache.app_clearer'], ['--all' => true, '--exclude' => ['cache.app_clearer']]],
+            ],
+        ],
+    ],
+    'CachePools' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBCachePoolListCommandTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbcachepoollistcommandtestcachepools', false],
+        ],
+        // CachePoolListCommandTest's runs are not recorded: the table
+        // they render measures its cells with symfony/string, which needs
+        // intl's Normalizer, and this image has no intl.
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -150,6 +189,25 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
         }
         $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate('symfony_framework_tests_functional_test_annotated_createtransaction');
+    }
+    // The cache pool commands, as the tests create them on the booted
+    // kernel: each run's status code and display, or its exception.
+    foreach ($case['commands'] ?? [] as $name => $runs) {
+        foreach ($runs as [$poolNames, $input]) {
+            $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
+            $command = 'clear' === $name
+                ? new Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand($container->get('test.service_container')->get('cache.global_clearer'), $poolNames)
+                : new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand($poolNames);
+            $application->addCommand($command);
+            $tester = new Symfony\Component\Console\Tester\CommandTester($application->find('cache:pool:'.$name));
+            try {
+                $tester->execute($input, ['decorated' => false]);
+                $run = ['status' => $tester->getStatusCode(), 'display' => $root($tester->getDisplay())];
+            } catch (Throwable $e) {
+                $run = ['exception' => [$e::class, $e->getMessage()]];
+            }
+            $kernels[$key]['commands'][$name][] = $run;
+        }
     }
     if (class_exists(MimeTypes::class)) {
         $kernels[$key]['guessed_mime_type'] = MimeTypes::getDefault()->guessMimeType(__FILE__);

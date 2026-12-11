@@ -65,6 +65,9 @@ symfony-dotenv = { path = "../dotenv" }
 php-value = { workspace = true, features = ["vectors"] }
 # Reading the oracle's vectors (tests/data/passes.json).
 serde_json = "1.0.154"
+# A cache pool's getItem() and save() in the functional
+# CachePoolClearCommandTest (tests/cache_pool_clear_functional_test.rs).
+psr-cache = { workspace = true }
 # YamlReferenceDumper, for the reference dumps.
 symfony-config = { path = "../config", features = ["yaml"] }
 symfony-deprecation-contracts = { workspace = true }
