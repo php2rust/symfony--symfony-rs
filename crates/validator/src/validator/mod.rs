@@ -7,6 +7,7 @@
 
 pub mod recursive_contextual_validator;
 pub mod recursive_validator;
+pub mod traceable_validator;
 
 use std::fmt;
 use std::sync::Arc;
@@ -127,7 +128,10 @@ impl From<Vec<ConstraintRef>> for Constraints {
 
 /// `ValidatorInterface`.
 pub trait ValidatorInterface: MetadataFactoryInterface {
-    /// `validate($value, $constraints, $groups)`.
+    /// `validate($value, $constraints, $groups)`. `#[track_caller]`: a
+    /// validator that calls another one passes its caller on (see
+    /// [`traceable_validator`]).
+    #[track_caller]
     fn validate(
         &self,
         value: &Value,
