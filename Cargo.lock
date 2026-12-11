@@ -3220,6 +3220,7 @@ dependencies = [
 name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
