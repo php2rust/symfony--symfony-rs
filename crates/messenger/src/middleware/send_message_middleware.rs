@@ -55,6 +55,10 @@ impl SendMessageMiddleware {
 }
 
 impl MiddlewareInterface for SendMessageMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\SendMessageMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         let class = envelope.message_class().to_owned();
         let mut sent = false;

@@ -40,6 +40,10 @@ impl ActivationMiddleware {
 }
 
 impl MiddlewareInterface for ActivationMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\ActivationMiddleware".to_owned()
+    }
+
     fn handle(&self, envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         let activated = match &self.activated {
             Activated::Bool(activated) => *activated,
@@ -68,6 +72,10 @@ impl AddBusNameStampMiddleware {
 }
 
 impl MiddlewareInterface for AddBusNameStampMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\AddBusNameStampMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         if envelope.last(BusNameStamp::CLASS).is_none() {
             envelope = envelope.with_stamp(BusNameStamp::new(self.bus_name.clone()));
@@ -81,6 +89,10 @@ impl MiddlewareInterface for AddBusNameStampMiddleware {
 pub struct FailedMessageProcessingMiddleware;
 
 impl MiddlewareInterface for FailedMessageProcessingMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\FailedMessageProcessingMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         // look for "received" messages decorated with the SentToFailureTransportStamp
         if envelope.last(ReceivedStamp::CLASS).is_some()

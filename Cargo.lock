@@ -3084,6 +3084,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
  "symfony-rate-limiter",
+ "symfony-stopwatch",
 ]
 
 [[package]]

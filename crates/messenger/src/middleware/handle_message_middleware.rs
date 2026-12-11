@@ -190,6 +190,10 @@ impl HandleMessageMiddleware {
 }
 
 impl MiddlewareInterface for HandleMessageMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\HandleMessageMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         let mut handled_any = false;
         let message = Arc::clone(envelope.get_message());
