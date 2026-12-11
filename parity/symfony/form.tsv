@@ -818,154 +818,154 @@ Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testSubmitWithE
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testSubmitWithRandomValueChecked	ported	crates/form/tests/extension/core/types/checkbox_type_test.rs::testSubmitWithRandomValueChecked
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testSubmitWithValueChecked	ported	crates/form/tests/extension/core/types/checkbox_type_test.rs::testSubmitWithValueChecked
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testSubmitWithValueUnchecked	ported	crates/form/tests/extension/core/types/checkbox_type_test.rs::testSubmitWithValueUnchecked
-Tests/Extension/Core/Type/ChoiceTypePerformanceTest.php	ChoiceTypePerformanceTest::testSameChoiceFieldCreatedMultipleTimes	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testAdjustFullNameForMultipleNonExpanded	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyErrorWhenInvalidSubmitData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersNothingWhenNoDataSet	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersOnlyDataSetViaDefault	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersOnlyDataSetViaSubmit	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyMultipleWithDefaultData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyMultipleWithSubmittedData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyThrowsWhenChoiceLoaderIsNotSet	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListAndChoicesCanBeEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListWithScalarValues	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListWithScalarValuesAndFalseAsPreSetData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLoaderOptionExpectsChoiceLoaderInterface	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceTranslationDomainWithTrueValueToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoicesOptionExpectsArrayOrTraversable	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testCustomChoiceTypeDoesNotInheritChoiceLabels	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testCustomPlaceholderAttrIsKeptIfParentIsNotRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultChoiceTranslationDomainIsSameAsTranslationDomainToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDontPassPlaceholderIfContainedInChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedCheckboxesAreNeverRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedCheckboxesInhertLabelHtmlOption	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithBooleanAndNullValues	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithBooleanAndNullValuesAndFalseAsPreSetData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithScalarValues	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithScalarValuesAndFalseAsPreSetData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsAreFlattened	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsAreFlattenedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsTurnIntoChildren	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedIsEmptyWhenNoRealChoiceIsSelected	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosAreNotRequiredIfChoiceChildIsNotRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosAreRequiredIfChoiceChildIsRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosInhertLabelHtmlOption	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredChoiceLoader	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredGroupedChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritChoiceTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInitializeWithDefaultObjectChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInitializeWithEmptyChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInvalidMessageAwarenessForMultiple	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testMultipleSelectedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testNullChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoiceDataToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoiceTranslationDomainToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoicesToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassExpandedToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassHierarchicalChoicesToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassMultipleToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassNonRequiredToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassPlaceholderToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassPreferredChoicesToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassRequiredToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsEmptyByDefaultIfNotRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsEmptyByDefaultIfParentIsNotRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsHiddenByDefaultIfRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrOptionExpectsArray	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderIsEmptyStringByDefaultIfNotRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderIsNullByDefaultIfRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfEmptyChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfMultiple	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderPresentOnNonRequiredExpandedSingleChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderSubFormTranslatedWhenChoiceTranslationDomainIsFalse	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderSubFormUsesTranslationDomainInsteadOfChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithBooleanChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithBooleanChoicesWithFalseAsPreSetData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithExpandedBooleanChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithExpandedBooleanChoicesAndWithFalseAsPreSetData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSingleSelectedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testStripLeadingUnderscoresAndDigitsFromId	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubFormTranslationDomain	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitInvalidNestedValue	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialEmptyArray	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyDataAndInitialData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyDataAndInitialEmptyArray	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoicesInts	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpanded	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedEmptyNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedInvalidArrayChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedInvalidScalarChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedWithEmptyChild	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpanded	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedEmptyNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedInvalidArrayChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedInvalidScalarChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceExpandedWithEmptyData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceExpandedWithEmptyDataAndInitialData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceWithEmptyDataAndInitialData	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedClearMissingFalse	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredEmptyNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredFalse	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredFalseNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredInvalidChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredNull	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredNullNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequired	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredEmptyNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredFalse	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredFalseNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredInvalidChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredNull	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredNullNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedWithEmptyChild	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpanded	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmpty	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmptyExplicitEmptyChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmptyNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedFalse	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedFalseNoChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedInvalidChoice	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedNull	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedObjectChoices	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitValueWithWhiteSpace	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testTrimIsDisabled	pending	
-Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	pending	
-Tests/Extension/Core/Type/ChoiceTypeTranslationTest.php	ChoiceTypeTranslationTest::testInvalidMessageAwarenessForMultiple	pending	
-Tests/Extension/Core/Type/ChoiceTypeTranslationTest.php	ChoiceTypeTranslationTest::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData	pending	
+Tests/Extension/Core/Type/ChoiceTypePerformanceTest.php	ChoiceTypePerformanceTest::testSameChoiceFieldCreatedMultipleTimes	ported	crates/form/tests/extension/core/types/choice_type_performance_test.rs::testSameChoiceFieldCreatedMultipleTimes
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testAdjustFullNameForMultipleNonExpanded	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testAdjustFullNameForMultipleNonExpanded
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyErrorWhenInvalidSubmitData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyErrorWhenInvalidSubmitData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersNothingWhenNoDataSet	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyLoadsAndRendersNothingWhenNoDataSet
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersOnlyDataSetViaDefault	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyLoadsAndRendersOnlyDataSetViaDefault
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyLoadsAndRendersOnlyDataSetViaSubmit	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyLoadsAndRendersOnlyDataSetViaSubmit
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyMultipleWithDefaultData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyMultipleWithDefaultData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyMultipleWithSubmittedData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyMultipleWithSubmittedData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLazyThrowsWhenChoiceLoaderIsNotSet	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLazyThrowsWhenChoiceLoaderIsNotSet
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListAndChoicesCanBeEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceListAndChoicesCanBeEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListWithScalarValues	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceListWithScalarValues
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceListWithScalarValuesAndFalseAsPreSetData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceListWithScalarValuesAndFalseAsPreSetData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceLoaderOptionExpectsChoiceLoaderInterface	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceLoaderOptionExpectsChoiceLoaderInterface
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoiceTranslationDomainWithTrueValueToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoiceTranslationDomainWithTrueValueToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testChoicesOptionExpectsArrayOrTraversable	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testChoicesOptionExpectsArrayOrTraversable
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testCustomChoiceTypeDoesNotInheritChoiceLabels	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testCustomChoiceTypeDoesNotInheritChoiceLabels
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testCustomPlaceholderAttrIsKeptIfParentIsNotRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testCustomPlaceholderAttrIsKeptIfParentIsNotRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultChoiceTranslationDomainIsSameAsTranslationDomainToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testDefaultChoiceTranslationDomainIsSameAsTranslationDomainToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testDontPassPlaceholderIfContainedInChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testDontPassPlaceholderIfContainedInChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedCheckboxesAreNeverRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedCheckboxesAreNeverRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedCheckboxesInhertLabelHtmlOption	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedCheckboxesInhertLabelHtmlOption
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithBooleanAndNullValues	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoiceListWithBooleanAndNullValues
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithBooleanAndNullValuesAndFalseAsPreSetData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoiceListWithBooleanAndNullValuesAndFalseAsPreSetData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithScalarValues	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoiceListWithScalarValues
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoiceListWithScalarValuesAndFalseAsPreSetData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoiceListWithScalarValuesAndFalseAsPreSetData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsAreFlattened	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoicesOptionsAreFlattened
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsAreFlattenedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoicesOptionsAreFlattenedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedChoicesOptionsTurnIntoChildren	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedChoicesOptionsTurnIntoChildren
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedIsEmptyWhenNoRealChoiceIsSelected	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedIsEmptyWhenNoRealChoiceIsSelected
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosAreNotRequiredIfChoiceChildIsNotRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedRadiosAreNotRequiredIfChoiceChildIsNotRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosAreRequiredIfChoiceChildIsRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedRadiosAreRequiredIfChoiceChildIsRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testExpandedRadiosInhertLabelHtmlOption	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testExpandedRadiosInhertLabelHtmlOption
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredChoiceLoader	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testFilteredChoiceLoader
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testFilteredChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testFilteredGroupedChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testFilteredGroupedChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritChoiceTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInheritChoiceTranslationDomainFromParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInitializeWithDefaultObjectChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInitializeWithDefaultObjectChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInitializeWithEmptyChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInitializeWithEmptyChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInvalidMessageAwarenessForMultiple	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInvalidMessageAwarenessForMultiple
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testMultipleSelectedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testMultipleSelectedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testNullChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testNullChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoiceDataToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassChoiceDataToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoiceTranslationDomainToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassChoiceTranslationDomainToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassChoicesToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassChoicesToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassExpandedToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassExpandedToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassHierarchicalChoicesToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassHierarchicalChoicesToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassMultipleToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassMultipleToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassNonRequiredToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassNonRequiredToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassPlaceholderToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassPlaceholderToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassPreferredChoicesToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassPreferredChoicesToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassRequiredToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassRequiredToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsEmptyByDefaultIfNotRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderAttrIsEmptyByDefaultIfNotRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsEmptyByDefaultIfParentIsNotRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderAttrIsEmptyByDefaultIfParentIsNotRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrIsHiddenByDefaultIfRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderAttrIsHiddenByDefaultIfRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderAttrOptionExpectsArray	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderAttrOptionExpectsArray
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderIsEmptyStringByDefaultIfNotRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderIsEmptyStringByDefaultIfNotRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderIsNullByDefaultIfRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderIsNullByDefaultIfRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfEmptyChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderNotPresentIfEmptyChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfMultiple	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderNotPresentIfMultiple
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderNotPresentIfRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderNotPresentIfRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderPresentOnNonRequiredExpandedSingleChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderPresentOnNonRequiredExpandedSingleChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderSubFormTranslatedWhenChoiceTranslationDomainIsFalse	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderSubFormTranslatedWhenChoiceTranslationDomainIsFalse
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderSubFormUsesTranslationDomainInsteadOfChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderSubFormUsesTranslationDomainInsteadOfChoiceTranslationDomain
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithBooleanChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderWithBooleanChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithBooleanChoicesWithFalseAsPreSetData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderWithBooleanChoicesWithFalseAsPreSetData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithExpandedBooleanChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderWithExpandedBooleanChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPlaceholderWithExpandedBooleanChoicesAndWithFalseAsPreSetData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPlaceholderWithExpandedBooleanChoicesAndWithFalseAsPreSetData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSingleSelectedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSingleSelectedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testStripLeadingUnderscoresAndDigitsFromId	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testStripLeadingUnderscoresAndDigitsFromId
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubFormTranslationDomain	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubFormTranslationDomain
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitInvalidNestedValue	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitInvalidNestedValue
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceExpandedWithEmptyData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialEmptyArray	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceExpandedWithEmptyDataAndInitialEmptyArray
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceWithEmptyData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyDataAndInitialData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceWithEmptyDataAndInitialData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoiceWithEmptyDataAndInitialEmptyArray	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoiceWithEmptyDataAndInitialEmptyArray
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleChoicesInts	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleChoicesInts
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpanded	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpanded
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedEmptyNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedEmptyNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedInvalidArrayChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedInvalidArrayChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedInvalidScalarChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedInvalidScalarChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleExpandedWithEmptyChild	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleExpandedWithEmptyChild
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpanded	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpanded
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpandedEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedEmptyNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpandedEmptyNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedInvalidArrayChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpandedInvalidArrayChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedInvalidScalarChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpandedInvalidScalarChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitMultipleNonExpandedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitMultipleNonExpandedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceExpandedWithEmptyData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleChoiceExpandedWithEmptyData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceExpandedWithEmptyDataAndInitialData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleChoiceExpandedWithEmptyDataAndInitialData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleChoiceWithEmptyDataAndInitialData	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleChoiceWithEmptyDataAndInitialData
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedClearMissingFalse	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedClearMissingFalse
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredEmptyNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredEmptyNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredFalse	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredFalse
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredFalseNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredFalseNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredInvalidChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredInvalidChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredNull	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredNull
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedNonRequiredNullNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedNonRequiredNullNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequired	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequired
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredEmptyNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredEmptyNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredFalse	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredFalse
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredFalseNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredFalseNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredInvalidChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredInvalidChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredNull	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredNull
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedRequiredNullNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedRequiredNullNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleExpandedWithEmptyChild	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleExpandedWithEmptyChild
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpanded	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpanded
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmpty	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedEmpty
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmptyExplicitEmptyChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedEmptyExplicitEmptyChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedEmptyNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedEmptyNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedFalse	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedFalse
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedFalseNoChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedFalseNoChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedInvalidChoice	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedInvalidChoice
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedNull	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedNull
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitSingleNonExpandedObjectChoices	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitSingleNonExpandedObjectChoices
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testSubmitValueWithWhiteSpace	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testSubmitValueWithWhiteSpace
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testTrimIsDisabled	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testTrimIsDisabled
+Tests/Extension/Core/Type/ChoiceTypeTest.php	ChoiceTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	ported	crates/form/tests/extension/core/types/choice_type_test.rs::testWithSameLoaderAndDifferentChoiceValueCallbacks
+Tests/Extension/Core/Type/ChoiceTypeTranslationTest.php	ChoiceTypeTranslationTest::testInvalidMessageAwarenessForMultiple	ported	crates/form/tests/extension/core/types/choice_type_translation_test.rs::testInvalidMessageAwarenessForMultiple
+Tests/Extension/Core/Type/ChoiceTypeTranslationTest.php	ChoiceTypeTranslationTest::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData	ported	crates/form/tests/extension/core/types/choice_type_translation_test.rs::testInvalidMessageAwarenessForMultipleWithoutScalarOrArrayViewData
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testAllowAddButNoPrototype	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testAllowAddButNoPrototype
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testContainsNoChildByDefault	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testContainsNoChildByDefault
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testDefaultAttrTranslationParameters
@@ -981,7 +981,7 @@ Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInherit
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testInheritLabelTranslationParametersFromParent
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testInheritTranslationDomainFromParent
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testNoDeleteEmptyIfDeleteNotAllowed	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testNoDeleteEmptyIfDeleteNotAllowed
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testNotDeleteEmptyIfInvalid	pending	
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testNotDeleteEmptyIfInvalid	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testNotDeleteEmptyIfInvalid
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testNotResizedIfSubmittedWithExtraData	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testNotResizedIfSubmittedWithExtraData
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testNotResizedIfSubmittedWithMissingData	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testNotResizedIfSubmittedWithMissingData
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPassAttrTranslationParametersToView
@@ -2041,7 +2041,7 @@ Tests/Extension/DependencyInjection/DependencyInjectionExtensionTest.php	Depende
 Tests/Extension/HtmlSanitizer/Type/TextTypeHtmlSanitizerExtensionTest.php	TextTypeHtmlSanitizerExtensionTest::testSanitizer	pending	
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testAddFormErrorIfPostMaxSizeExceeded	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testAddFormErrorIfPostMaxSizeExceeded
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNoSubmitSimpleFormIfNameNotInRequestAndNotGetRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testDoNoSubmitSimpleFormIfNameNotInRequestAndNotGetRequest
-Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData	pending	
+Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNotSubmitCompoundFormIfNameNotInRequestAndNotGetRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testDoNotSubmitCompoundFormIfNameNotInRequestAndNotGetRequest
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNotSubmitFormWithEmptyNameIfNoFieldInRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testDoNotSubmitFormWithEmptyNameIfNoFieldInRequest
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testDoNotSubmitIfNameNotInRequestAndGetRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testDoNotSubmitIfNameNotInRequestAndGetRequest
@@ -2060,13 +2060,13 @@ Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundati
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitCheckboxInCollectionFormWithEmptyData	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitCheckboxInCollectionFormWithEmptyData
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitCheckboxInCollectionFormWithPartialData	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitCheckboxInCollectionFormWithPartialData
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitCollectionFormWithAllowDeleteRemovesMissingEntries	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitCollectionFormWithAllowDeleteRemovesMissingEntries
-Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning	pending	
+Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitFileIfNoParam	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitFileIfNoParam
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitFileWithNamelessForm	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitFileWithNamelessForm
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitFormWithEmptyNameIfAtLeastOneFieldInRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitFormWithEmptyNameIfAtLeastOneFieldInRequest
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitIfNameInRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitIfNameInRequest
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitMultipleFiles	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitMultipleFiles
-Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest	pending	
+Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest
 Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	HttpFoundationRequestHandlerTest::testUploadedFilesAreAccepted	ported	crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs::testUploadedFilesAreAccepted
 Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php	PasswordTypePasswordHasherExtensionTest::testPasswordHashOnInvalidData	pending	
 Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php	PasswordTypePasswordHasherExtensionTest::testPasswordHashOnInvalidForm	pending	
@@ -2527,8 +2527,8 @@ Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderCreatesTextFormIfNoG
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyCreatesFormWithHighestConfidence	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderForPropertyCreatesFormWithHighestConfidence
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderForPropertyWithoutTypeGuesser	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderForPropertyWithoutTypeGuesser
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderIgnoresMaxLengthAndPatternForChildrenOfTextTypeRenderedAsOtherInputs
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs	pending	
-Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs	pending	
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs
+Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPattern	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesMaxLengthAndPattern
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType	ported	crates/form/tests/form_factory_test.rs::testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType
 Tests/FormFactoryTest.php	FormFactoryTest::testCreateBuilderUsesMaxLengthAndPatternForTypesRenderedAsTextInputs	pending	
@@ -2569,7 +2569,7 @@ Tests/MissingDataHandlerTest.php	MissingDataHandlerTest::testUnknownKeysArePrese
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testAddFormErrorIfPostMaxSizeExceeded	ported	crates/form/tests/native_request_handler_test.rs::testAddFormErrorIfPostMaxSizeExceeded
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testConvertEmptyUploadedFilesToNull	ported	crates/form/tests/native_request_handler_test.rs::testConvertEmptyUploadedFilesToNull
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNoSubmitSimpleFormIfNameNotInRequestAndNotGetRequest	ported	crates/form/tests/native_request_handler_test.rs::testDoNoSubmitSimpleFormIfNameNotInRequestAndNotGetRequest
-Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData	pending	
+Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData	ported	crates/form/tests/native_request_handler_test.rs::testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNotSubmitCompoundFormIfNameNotInRequestAndNotGetRequest	ported	crates/form/tests/native_request_handler_test.rs::testDoNotSubmitCompoundFormIfNameNotInRequestAndNotGetRequest
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNotSubmitFormWithEmptyNameIfNoFieldInRequest	ported	crates/form/tests/native_request_handler_test.rs::testDoNotSubmitFormWithEmptyNameIfNoFieldInRequest
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testDoNotSubmitIfNameNotInRequestAndGetRequest	ported	crates/form/tests/native_request_handler_test.rs::testDoNotSubmitIfNameNotInRequestAndGetRequest
@@ -2594,13 +2594,13 @@ Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitCheckboxF
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitCheckboxInCollectionFormWithEmptyData	ported	crates/form/tests/native_request_handler_test.rs::testSubmitCheckboxInCollectionFormWithEmptyData
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitCheckboxInCollectionFormWithPartialData	ported	crates/form/tests/native_request_handler_test.rs::testSubmitCheckboxInCollectionFormWithPartialData
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitCollectionFormWithAllowDeleteRemovesMissingEntries	ported	crates/form/tests/native_request_handler_test.rs::testSubmitCollectionFormWithAllowDeleteRemovesMissingEntries
-Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning	pending	
+Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning	ported	crates/form/tests/native_request_handler_test.rs::testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitFileIfNoParam	ported	crates/form/tests/native_request_handler_test.rs::testSubmitFileIfNoParam
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitFileWithNamelessForm	ported	crates/form/tests/native_request_handler_test.rs::testSubmitFileWithNamelessForm
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitFormWithEmptyNameIfAtLeastOneFieldInRequest	ported	crates/form/tests/native_request_handler_test.rs::testSubmitFormWithEmptyNameIfAtLeastOneFieldInRequest
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitIfNameInRequest	ported	crates/form/tests/native_request_handler_test.rs::testSubmitIfNameInRequest
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitMultipleFiles	ported	crates/form/tests/native_request_handler_test.rs::testSubmitMultipleFiles
-Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest	pending	
+Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest	ported	crates/form/tests/native_request_handler_test.rs::testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest
 Tests/NativeRequestHandlerTest.php	NativeRequestHandlerTest::testUploadedFilesAreAccepted	ported	crates/form/tests/native_request_handler_test.rs::testUploadedFilesAreAccepted
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBlockPrefixDefaultsToFQCNIfNoName	ported	crates/form/tests/resolved_form_type_test.rs::testBlockPrefixDefaultsToFQCNIfNoName
 Tests/ResolvedFormTypeTest.php	ResolvedFormTypeTest::testBuildForm	ported	crates/form/tests/resolved_form_type_test.rs::testBuildForm

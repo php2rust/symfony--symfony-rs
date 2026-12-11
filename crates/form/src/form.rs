@@ -311,7 +311,9 @@ impl Form {
         *submitted = self.dispatch(
             Kind::PreSubmit,
             form_events::PRE_SUBMIT,
-            std::mem::take(submitted),
+            // A clone: when a listener fails, `$submittedData` keeps the
+            // submitted value.
+            submitted.clone(),
         )?;
 
         let compound = self.config.get_compound();

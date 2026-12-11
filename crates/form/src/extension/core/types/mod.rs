@@ -5,6 +5,7 @@
 pub mod base_type;
 pub mod button_type;
 pub mod checkbox_type;
+pub mod choice_type;
 pub mod collection_type;
 pub mod file_type;
 pub mod form_type;
@@ -19,6 +20,7 @@ pub mod transformation_failure_extension;
 
 pub use button_type::ButtonType;
 pub use checkbox_type::CheckboxType;
+pub use choice_type::ChoiceType;
 pub use collection_type::CollectionType;
 pub use file_type::FileType;
 pub use form_type::FormType;

@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value};
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{password_type, range_type, text_type};
+use symfony_form::extension::core::types::{choice_type, password_type, range_type, text_type};
 use symfony_form::form_builder_interface::FormBuilderRef;
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_type_guesser_chain::FormTypeGuesserChain;
@@ -367,6 +367,42 @@ fn testCreateBuilderUsesMaxLengthAndPatternForChildrenOfTextType() {
         &attr(&builder),
     );
     assert_eq!(Some(password_type::CLASS), inner_type(&builder));
+}
+
+#[test]
+fn testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs() {
+    let f = set_up();
+    f.guesser1
+        .configure_type_guess(choice_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser1
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_pattern_guess(".{5,}", HIGH_CONFIDENCE)
+        .expect("guess");
+
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
+
+    assert_same(&PhpArray::new(), &attr(&builder));
+    assert_eq!(Some(choice_type::CLASS), inner_type(&builder));
+}
+
+#[test]
+fn testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs() {
+    let f = set_up();
+    f.guesser1
+        .configure_type_guess(choice_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser1
+        .configure_max_length_guess(20, HIGH_CONFIDENCE)
+        .expect("guess");
+
+    let builder = f
+        .builder_for_first_name(arr!["attr" => arr!["maxlength" => 11_i64]])
+        .expect("builder");
+
+    assert_same(&arr!["maxlength" => 11_i64], &attr(&builder));
 }
 
 #[test]

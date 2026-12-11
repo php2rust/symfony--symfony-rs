@@ -5,6 +5,9 @@
 mod base_type_test_case;
 mod button_type_test;
 mod checkbox_type_test;
+mod choice_type_performance_test;
+mod choice_type_test;
+mod choice_type_translation_test;
 mod collection_type_test;
 mod file_type_test;
 mod form_type_test;

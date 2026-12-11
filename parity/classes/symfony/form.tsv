@@ -107,7 +107,7 @@ Extension/Core/Type/BaseType.php	BaseType	111	ported	crates/form/src/extension/c
 Extension/Core/Type/BirthdayType.php	BirthdayType	31	pending	
 Extension/Core/Type/ButtonType.php	ButtonType	19	ported	crates/form/src/extension/core/types/button_type.rs
 Extension/Core/Type/CheckboxType.php	CheckboxType	39	ported	crates/form/src/extension/core/types/checkbox_type.rs
-Extension/Core/Type/ChoiceType.php	ChoiceType	350	pending	
+Extension/Core/Type/ChoiceType.php	ChoiceType	350	ported	crates/form/src/extension/core/types/choice_type.rs
 Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/extension/core/types/collection_type.rs
 Extension/Core/Type/ColorType.php	ColorType	54	pending	
 Extension/Core/Type/CountryType.php	CountryType	39	pending	

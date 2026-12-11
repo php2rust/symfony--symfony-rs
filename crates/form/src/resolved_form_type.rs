@@ -125,6 +125,11 @@ impl ResolvedFormTypeInterface for ResolvedFormType {
         options: &PhpArray,
     ) -> Result<FormBuilderRef, Error> {
         let options = self.get_options_resolver()?.resolve(options).map_err(|e| {
+            // Only an options-resolver `ExceptionInterface` is wrapped: an
+            // exception that a closure throws passes through.
+            if !e.class().is_exception_interface() {
+                return resolver_error(&e);
+            }
             let mut thrown = Thrown::new(
                 e.class().name(),
                 format!(

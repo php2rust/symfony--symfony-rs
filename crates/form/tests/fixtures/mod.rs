@@ -4,6 +4,7 @@
 
 pub mod array_choice_loader;
 pub mod author;
+pub mod choice_sub_type;
 pub mod collection_types;
 pub mod custom_array_object;
 pub mod extension_types;
@@ -11,3 +12,14 @@ pub mod fixed_data_transformer;
 pub mod fixed_filter_listener;
 pub mod map;
 pub mod types;
+
+/// An options resolver error, as a form error.
+fn resolver_error(
+    error: &symfony_options_resolver::exception::Error,
+) -> symfony_form::exception::Error {
+    symfony_form::exception::Error::php(php_value::Thrown::new(
+        error.class().name(),
+        error.message().clone(),
+        0,
+    ))
+}
