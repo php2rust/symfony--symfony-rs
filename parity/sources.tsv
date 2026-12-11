@@ -1503,7 +1503,9 @@ crates/framework-bundle/src/resources/config/web_link.rs	symfony/framework-bundl
 crates/framework-bundle/src/resources/config/webhook.rs	symfony/framework-bundle	Resources/config/webhook.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow.rs	symfony/framework-bundle	Resources/config/workflow.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow_debug.rs	symfony/framework-bundle	Resources/config/workflow_debug.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/routing/attribute_route_controller_loader.rs	symfony/framework-bundle	Routing/AttributeRouteControllerLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/delegating_loader.rs	symfony/framework-bundle	Routing/DelegatingLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/AttributeRouteControllerLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/Router.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/DelegatingLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1528,6 +1530,7 @@ crates/framework-bundle/tests/micro_kernel_trait.rs	symfony/framework-bundle	Tes
 crates/framework-bundle/tests/php_config_reference_dump_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/PhpConfigReferenceDumpPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/profiler_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/ProfilerPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/router_cache_warmer_test.rs	symfony/framework-bundle	Tests/CacheWarmer/RouterCacheWarmerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/routing_attribute_route_controller_loader_test.rs	symfony/framework-bundle	Tests/Routing/AttributeRouteControllerLoaderTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/routing_delegating_loader_test.rs	symfony/framework-bundle	Tests/Routing/DelegatingLoaderTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/routing_redirectable_compiled_url_matcher_test.rs	symfony/framework-bundle	Tests/Routing/RedirectableCompiledUrlMatcherTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/routing_router_test.rs	symfony/framework-bundle	Tests/Routing/RouterTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
