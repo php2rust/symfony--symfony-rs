@@ -3100,6 +3100,7 @@ dependencies = [
  "symfony-rate-limiter",
  "symfony-stopwatch",
  "symfony-validator",
+ "symfony-var-dumper",
 ]
 
 [[package]]

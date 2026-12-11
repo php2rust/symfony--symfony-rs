@@ -31,7 +31,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
 | `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
 | Describing arguments, options, definitions, commands and applications in the `txt`, `xml` (as `DOMDocument::saveXML()` formats it), `json`, `md` and `rst` formats; ApplicationDescription (sorting, namespaces, aliases, hidden commands); DescriptorHelper; the `list` and `help` commands with their completions; `doRun()` listing a namespace's commands | `Descriptor/*.php`, `Helper/DescriptorHelper.php`, `Command/ListCommand.php`, `Command/HelpCommand.php` | TextDescriptorTest (7 of 7), JsonDescriptorTest, MarkdownDescriptorTest, ReStructuredTextDescriptorTest and XmlDescriptorTest (5 of 5 each) with upstream's fixture files, ApplicationDescriptionTest (1 of 1), DescriptorHelperTest (1 of 1), ListCommandTest (7 of 7), HelpCommandTest (6 of 6), and the ApplicationTest tests that run `list` and `help` |
-| `Helper\Dumper`: a value as `CliDumper` dumps it (light arrays, comma separators, colours when the output is decorated) with the `var-dumper` feature, else the `print_r()` fallback | `Helper/Dumper.php` | DumperTest (1 of 1), DumperNativeFallbackTest (1 of 1) |
+| `Helper\Dumper`: a value as `CliDumper` dumps it (light arrays, comma separators, colours when the output is decorated) with the `var-dumper` feature (`Dumper::with_cloner` for `new Dumper($output, null, $cloner)`), else the `print_r()` fallback | `Helper/Dumper.php` | DumperTest (1 of 1), DumperNativeFallbackTest (1 of 1) |
 
 ## Rust shape
 
