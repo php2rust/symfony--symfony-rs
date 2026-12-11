@@ -630,8 +630,22 @@ fn replace(subject: &[u8], search: &[u8], replace: &[u8]) -> Vec<u8> {
     reason = "the signature compiled templates call"
 )]
 pub fn is_selected_choice(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    twig_is_selected_choice(
+        arguments.first().unwrap_or(&Value::Null),
+        arguments.get(1).unwrap_or(&Value::Null),
+    )
+    .map(Value::Bool)
+}
+
+/// `twig_is_selected_choice($choice, $selectedValue)`: whether the
+/// value of a `ChoiceView` is the selected value, or one of them.
+///
+/// # Errors
+///
+/// A `TypeError` for a choice that is not a `ChoiceView`, or a selected
+/// value that is not an array, a string or `null`.
+pub fn twig_is_selected_choice(choice: &Value, selected: &Value) -> Result<bool, Error> {
     const FUNCTION: &str = "Symfony\\Bridge\\Twig\\Extension\\twig_is_selected_choice";
-    let choice = arguments.first().unwrap_or(&Value::Null);
     let Some(choice_view) = choice
         .as_object()
         .and_then(|o| o.downcast_ref::<ChoiceView>())
@@ -645,8 +659,7 @@ pub fn is_selected_choice(_call: &Call<'_>, arguments: Vec<Value>) -> R {
         ));
     };
     let value = Value::String(choice_view.value.clone());
-    let selected = arguments.get(1).unwrap_or(&Value::Null);
-    Ok(Value::Bool(match selected {
+    Ok(match selected {
         Value::Array(selected) => selected.values().any(|v| v.identical(&value)),
         Value::String(_) | Value::Null => selected.identical(&value),
         other => {
@@ -658,7 +671,7 @@ pub fn is_selected_choice(_call: &Call<'_>, arguments: Vec<Value>) -> R {
                 other,
             ));
         }
-    }))
+    })
 }
 
 /// The `rootform` test: `twig_is_root_form($formView)`.
@@ -671,11 +684,20 @@ pub fn is_selected_choice(_call: &Call<'_>, arguments: Vec<Value>) -> R {
     reason = "the signature compiled templates call"
 )]
 pub fn is_root_form(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    twig_is_root_form(arguments.first().unwrap_or(&Value::Null)).map(Value::Bool)
+}
+
+/// `twig_is_root_form($formView)`: whether the view has no parent.
+///
+/// # Errors
+///
+/// A `TypeError` for a value that is not a view.
+pub fn twig_is_root_form(view: &Value) -> Result<bool, Error> {
     let view = view_argument(
-        arguments.first(),
+        Some(view),
         "Symfony\\Bridge\\Twig\\Extension\\twig_is_root_form",
         1,
         "formView",
     )?;
-    Ok(Value::Bool(view.parent().is_none()))
+    Ok(view.parent().is_none())
 }

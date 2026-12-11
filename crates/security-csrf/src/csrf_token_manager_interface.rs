@@ -40,6 +40,11 @@ pub trait CsrfTokenManagerInterface: fmt::Debug + Send + Sync {
     ///
     /// What the storage throws.
     fn is_token_valid(&self, token: &CsrfToken) -> Result<bool, Error>;
+
+    /// The PHP class of the manager (`$manager::class`).
+    fn class(&self) -> &'static str {
+        crate::values::CSRF_TOKEN_MANAGER_INTERFACE
+    }
 }
 
 /// A shared token manager, as services pass one.

@@ -61,4 +61,14 @@ pub trait SessionInterface: fmt::Debug + Send + Sync {
     fn as_flash_bag_aware(&self) -> Option<&dyn FlashBagAwareSessionInterface> {
         None
     }
+
+    /// `$session instanceof Session ? $session->getUsageIndex() : null`.
+    fn session_usage_index(&self) -> Option<i64> {
+        None
+    }
+
+    /// `$session instanceof Session ? $session->isEmpty() : null`.
+    fn session_is_empty(&self) -> Option<bool> {
+        None
+    }
 }

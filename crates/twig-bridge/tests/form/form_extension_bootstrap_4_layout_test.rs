@@ -1,0 +1,756 @@
+//! Port of Tests/Extension/FormExtensionBootstrap4LayoutTest.php: the `bootstrap_4_layout.html.twig` layout (with the
+//! `custom_widgets.html.twig` fixture theme), its own tests, and the
+//! inherited tests over it.
+//!
+//! Generated from the PHP tests by a converter.
+//!
+//! Pending: `testMoneyWidgetInIso` (`MoneyType`), and the inherited tests of form types that are not
+//! ported yet.
+//!
+//! Upstream: symfony/twig-bridge Tests/Extension/FormExtensionBootstrap4LayoutTest.php
+
+use php_value::{PhpArray, Value, php_array};
+
+use super::form_layout_test_case::{CLASS_IS, Case, Layout};
+use super::{
+    abstract_bootstrap_3_layout_test_case, abstract_bootstrap_4_layout_test_case,
+    abstract_layout_test_case,
+};
+
+/// `getTemplatePaths()`, `getThemes()` and `getTwigGlobals()`.
+const LAYOUT: Layout = Layout {
+    templates: super::layout_templates,
+    themes: &["bootstrap_4_layout.html.twig", "custom_widgets.html.twig"],
+    globals: || vec![],
+    widget_class: CLASS_IS,
+};
+
+/// `setUp()`.
+fn case() -> Case {
+    Case::new(&LAYOUT)
+}
+
+#[test]
+fn testStartTagHasNoActionAttributeWhenActionIsEmpty() {
+    let c = &case();
+    let form = c
+        .factory
+        .create(
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType",
+            Value::Null,
+            php_array!["method" => "get", "action" => ""],
+        )
+        .unwrap();
+    let html = c
+        .render_start(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    assert_eq!("<form name=\"form\" method=\"get\">", html);
+}
+
+#[test]
+fn testStartTagHasActionAttributeWhenActionIsZero() {
+    let c = &case();
+    let form = c
+        .factory
+        .create(
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType",
+            Value::Null,
+            php_array!["method" => "get", "action" => "0"],
+        )
+        .unwrap();
+    let html = c
+        .render_start(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    assert_eq!("<form name=\"form\" method=\"get\" action=\"0\">", html);
+}
+
+// The inherited tests.
+
+#[test]
+fn testRow() {
+    abstract_bootstrap_4_layout_test_case::testRow(&case());
+}
+
+#[test]
+fn testLabelDoesNotRenderFieldAttributes() {
+    abstract_bootstrap_4_layout_test_case::testLabelDoesNotRenderFieldAttributes(&case());
+}
+
+#[test]
+fn testLabelWithCustomAttributesPassedDirectly() {
+    abstract_bootstrap_4_layout_test_case::testLabelWithCustomAttributesPassedDirectly(&case());
+}
+
+#[test]
+fn testLabelWithCustomTextAndCustomAttributesPassedDirectly() {
+    abstract_bootstrap_4_layout_test_case::testLabelWithCustomTextAndCustomAttributesPassedDirectly(
+        &case(),
+    );
+}
+
+#[test]
+fn testLabelWithCustomTextAsOptionAndCustomAttributesPassedDirectly() {
+    abstract_bootstrap_4_layout_test_case::testLabelWithCustomTextAsOptionAndCustomAttributesPassedDirectly(&case());
+}
+
+#[test]
+fn testLabelHtmlDefaultIsFalse() {
+    abstract_bootstrap_4_layout_test_case::testLabelHtmlDefaultIsFalse(&case());
+}
+
+#[test]
+fn testLabelHtmlIsTrue() {
+    abstract_bootstrap_4_layout_test_case::testLabelHtmlIsTrue(&case());
+}
+
+#[test]
+fn testLegendOnExpandedType() {
+    abstract_bootstrap_4_layout_test_case::testLegendOnExpandedType(&case());
+}
+
+#[test]
+fn testHelp() {
+    abstract_bootstrap_4_layout_test_case::testHelp(&case());
+}
+
+#[test]
+fn testHelpAttr() {
+    abstract_bootstrap_4_layout_test_case::testHelpAttr(&case());
+}
+
+#[test]
+fn testHelpHtmlDefaultIsFalse() {
+    abstract_bootstrap_4_layout_test_case::testHelpHtmlDefaultIsFalse(&case());
+}
+
+#[test]
+fn testHelpHtmlIsFalse() {
+    abstract_bootstrap_4_layout_test_case::testHelpHtmlIsFalse(&case());
+}
+
+#[test]
+fn testHelpHtmlIsTrue() {
+    abstract_bootstrap_4_layout_test_case::testHelpHtmlIsTrue(&case());
+}
+
+#[test]
+fn testErrors() {
+    abstract_bootstrap_4_layout_test_case::testErrors(&case());
+}
+
+#[test]
+fn testErrorWithNoLabel() {
+    abstract_bootstrap_4_layout_test_case::testErrorWithNoLabel(&case());
+}
+
+#[test]
+fn testCheckedCheckbox() {
+    abstract_bootstrap_4_layout_test_case::testCheckedCheckbox(&case());
+}
+
+#[test]
+fn testSingleChoiceAttributesWithMainAttributes() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceAttributesWithMainAttributes(&case());
+}
+
+#[test]
+fn testSingleExpandedChoiceAttributesWithMainAttributes() {
+    abstract_bootstrap_4_layout_test_case::testSingleExpandedChoiceAttributesWithMainAttributes(
+        &case(),
+    );
+}
+
+#[test]
+fn testUncheckedCheckbox() {
+    abstract_bootstrap_4_layout_test_case::testUncheckedCheckbox(&case());
+}
+
+#[test]
+fn testCheckboxWithValue() {
+    abstract_bootstrap_4_layout_test_case::testCheckboxWithValue(&case());
+}
+
+#[test]
+fn testCheckboxRowWithHelp() {
+    abstract_bootstrap_4_layout_test_case::testCheckboxRowWithHelp(&case());
+}
+
+#[test]
+fn testSingleChoiceExpanded() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpanded(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithLabelsAsFalse() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithLabelsAsFalse(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithLabelsSetByCallable() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithLabelsSetByCallable(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithLabelsSetFalseByCallable() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithLabelsSetFalseByCallable(
+        &case(),
+    );
+}
+
+#[test]
+fn testSingleChoiceExpandedWithoutTranslation() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithoutTranslation(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedAttributes() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedAttributes(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithPlaceholder() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithPlaceholder(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithPlaceholderWithoutTranslation() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithPlaceholderWithoutTranslation(&case());
+}
+
+#[test]
+fn testSingleChoiceExpandedWithBooleanValue() {
+    abstract_bootstrap_4_layout_test_case::testSingleChoiceExpandedWithBooleanValue(&case());
+}
+
+#[test]
+fn testMultipleChoiceExpanded() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpanded(&case());
+}
+
+#[test]
+fn testMultipleChoiceExpandedWithLabelsAsFalse() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpandedWithLabelsAsFalse(&case());
+}
+
+#[test]
+fn testMultipleChoiceExpandedWithLabelsSetByCallable() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpandedWithLabelsSetByCallable(
+        &case(),
+    );
+}
+
+#[test]
+fn testMultipleChoiceExpandedWithLabelsSetFalseByCallable() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpandedWithLabelsSetFalseByCallable(
+        &case(),
+    );
+}
+
+#[test]
+fn testMultipleChoiceExpandedWithoutTranslation() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpandedWithoutTranslation(&case());
+}
+
+#[test]
+fn testMultipleChoiceExpandedAttributes() {
+    abstract_bootstrap_4_layout_test_case::testMultipleChoiceExpandedAttributes(&case());
+}
+
+#[test]
+fn testCheckedRadio() {
+    abstract_bootstrap_4_layout_test_case::testCheckedRadio(&case());
+}
+
+#[test]
+fn testUncheckedRadio() {
+    abstract_bootstrap_4_layout_test_case::testUncheckedRadio(&case());
+}
+
+#[test]
+fn testRadioWithValue() {
+    abstract_bootstrap_4_layout_test_case::testRadioWithValue(&case());
+}
+
+#[test]
+fn testRadioRowWithHelp() {
+    abstract_bootstrap_4_layout_test_case::testRadioRowWithHelp(&case());
+}
+
+#[test]
+fn testButtonAttributeNameRepeatedIfTrue() {
+    abstract_bootstrap_4_layout_test_case::testButtonAttributeNameRepeatedIfTrue(&case());
+}
+
+#[test]
+fn testFile() {
+    abstract_bootstrap_4_layout_test_case::testFile(&case());
+}
+
+#[test]
+fn testFileLabelIdNotDuplicated() {
+    abstract_bootstrap_4_layout_test_case::testFileLabelIdNotDuplicated(&case());
+}
+
+#[test]
+fn testFileWithPlaceholder() {
+    abstract_bootstrap_4_layout_test_case::testFileWithPlaceholder(&case());
+}
+
+#[test]
+fn testRange() {
+    abstract_bootstrap_4_layout_test_case::testRange(&case());
+}
+
+#[test]
+fn testRangeWithMinMaxValues() {
+    abstract_bootstrap_4_layout_test_case::testRangeWithMinMaxValues(&case());
+}
+
+#[test]
+fn testOverrideWidgetBlock() {
+    abstract_bootstrap_3_layout_test_case::testOverrideWidgetBlock(&case());
+}
+
+#[test]
+fn testSingleChoice() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoice(&case());
+}
+
+#[test]
+fn testSelectWithSizeBiggerThanOneCanBeRequired() {
+    abstract_bootstrap_3_layout_test_case::testSelectWithSizeBiggerThanOneCanBeRequired(&case());
+}
+
+#[test]
+fn testSingleChoiceWithoutTranslation() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithoutTranslation(&case());
+}
+
+#[test]
+fn testSingleChoiceWithPlaceholderWithoutTranslation() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithPlaceholderWithoutTranslation(
+        &case(),
+    );
+}
+
+#[test]
+fn testSingleChoiceAttributes() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceAttributes(&case());
+}
+
+#[test]
+fn testSingleChoiceWithPreferred() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithPreferred(&case());
+}
+
+#[test]
+fn testSingleChoiceWithPreferredIsNotDuplicated() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithPreferredIsNotDuplicated(&case());
+}
+
+#[test]
+fn testSingleChoiceWithSelectedPreferred() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithSelectedPreferred(&case());
+}
+
+#[test]
+fn testSingleChoiceWithPreferredAndNoSeparator() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithPreferredAndNoSeparator(&case());
+}
+
+#[test]
+fn testSingleChoiceWithPreferredAndBlankSeparator() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceWithPreferredAndBlankSeparator(&case());
+}
+
+#[test]
+fn testChoiceWithOnlyPreferred() {
+    abstract_bootstrap_3_layout_test_case::testChoiceWithOnlyPreferred(&case());
+}
+
+#[test]
+fn testSingleChoiceNonRequired() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceNonRequired(&case());
+}
+
+#[test]
+fn testSingleChoiceNonRequiredNoneSelected() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceNonRequiredNoneSelected(&case());
+}
+
+#[test]
+fn testSingleChoiceNonRequiredWithPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceNonRequiredWithPlaceholder(&case());
+}
+
+#[test]
+fn testSingleChoiceRequiredWithPlaceholderViaView() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceRequiredWithPlaceholderViaView(&case());
+}
+
+#[test]
+fn testSingleChoiceGrouped() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceGrouped(&case());
+}
+
+#[test]
+fn testMultipleChoice() {
+    abstract_bootstrap_3_layout_test_case::testMultipleChoice(&case());
+}
+
+#[test]
+fn testMultipleChoiceAttributes() {
+    abstract_bootstrap_3_layout_test_case::testMultipleChoiceAttributes(&case());
+}
+
+#[test]
+fn testMultipleChoiceSkipsPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testMultipleChoiceSkipsPlaceholder(&case());
+}
+
+#[test]
+fn testMultipleChoiceNonRequired() {
+    abstract_bootstrap_3_layout_test_case::testMultipleChoiceNonRequired(&case());
+}
+
+#[test]
+fn testCountry() {
+    abstract_bootstrap_3_layout_test_case::testCountry(&case());
+}
+
+#[test]
+fn testCountryWithPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testCountryWithPlaceholder(&case());
+}
+
+#[test]
+fn testEmail() {
+    abstract_bootstrap_3_layout_test_case::testEmail(&case());
+}
+
+#[test]
+fn testEmailWithMaxLength() {
+    abstract_bootstrap_3_layout_test_case::testEmailWithMaxLength(&case());
+}
+
+#[test]
+fn testHidden() {
+    abstract_bootstrap_3_layout_test_case::testHidden(&case());
+}
+
+#[test]
+fn testDisabled() {
+    abstract_bootstrap_3_layout_test_case::testDisabled(&case());
+}
+
+#[test]
+fn testLanguage() {
+    abstract_bootstrap_3_layout_test_case::testLanguage(&case());
+}
+
+#[test]
+fn testLocale() {
+    abstract_bootstrap_3_layout_test_case::testLocale(&case());
+}
+
+#[test]
+fn testPassword() {
+    abstract_bootstrap_3_layout_test_case::testPassword(&case());
+}
+
+#[test]
+fn testPasswordSubmittedWithNotAlwaysEmpty() {
+    abstract_bootstrap_3_layout_test_case::testPasswordSubmittedWithNotAlwaysEmpty(&case());
+}
+
+#[test]
+fn testPasswordWithMaxLength() {
+    abstract_bootstrap_3_layout_test_case::testPasswordWithMaxLength(&case());
+}
+
+#[test]
+fn testTextarea() {
+    abstract_bootstrap_3_layout_test_case::testTextarea(&case());
+}
+
+#[test]
+fn testText() {
+    abstract_bootstrap_3_layout_test_case::testText(&case());
+}
+
+#[test]
+fn testTextWithMaxLength() {
+    abstract_bootstrap_3_layout_test_case::testTextWithMaxLength(&case());
+}
+
+#[test]
+fn testSearch() {
+    abstract_bootstrap_3_layout_test_case::testSearch(&case());
+}
+
+#[test]
+fn testTimezone() {
+    abstract_bootstrap_3_layout_test_case::testTimezone(&case());
+}
+
+#[test]
+fn testTimezoneWithPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testTimezoneWithPlaceholder(&case());
+}
+
+#[test]
+fn testUrlWithDefaultProtocol() {
+    abstract_bootstrap_3_layout_test_case::testUrlWithDefaultProtocol(&case());
+}
+
+#[test]
+fn testUrlWithoutDefaultProtocol() {
+    abstract_bootstrap_3_layout_test_case::testUrlWithoutDefaultProtocol(&case());
+}
+
+#[test]
+fn testButton() {
+    abstract_bootstrap_3_layout_test_case::testButton(&case());
+}
+
+#[test]
+fn testButtonlabelWithoutTranslation() {
+    abstract_bootstrap_3_layout_test_case::testButtonlabelWithoutTranslation(&case());
+}
+
+#[test]
+fn testButtonLabelHtmlDefaultIsFalse() {
+    abstract_bootstrap_3_layout_test_case::testButtonLabelHtmlDefaultIsFalse(&case());
+}
+
+#[test]
+fn testButtonLabelHtmlIsTrue() {
+    abstract_bootstrap_3_layout_test_case::testButtonLabelHtmlIsTrue(&case());
+}
+
+#[test]
+fn testSubmit() {
+    abstract_bootstrap_3_layout_test_case::testSubmit(&case());
+}
+
+#[test]
+fn testReset() {
+    abstract_bootstrap_3_layout_test_case::testReset(&case());
+}
+
+#[test]
+fn testWidgetAttributes() {
+    abstract_bootstrap_3_layout_test_case::testWidgetAttributes(&case());
+}
+
+#[test]
+fn testWidgetAttributeNameRepeatedIfTrue() {
+    abstract_bootstrap_3_layout_test_case::testWidgetAttributeNameRepeatedIfTrue(&case());
+}
+
+#[test]
+fn testButtonAttributes() {
+    abstract_bootstrap_3_layout_test_case::testButtonAttributes(&case());
+}
+
+#[test]
+fn testTel() {
+    abstract_bootstrap_3_layout_test_case::testTel(&case());
+}
+
+#[test]
+fn testColor() {
+    abstract_bootstrap_3_layout_test_case::testColor(&case());
+}
+
+#[test]
+fn testSingleChoiceRequiredWithPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testSingleChoiceRequiredWithPlaceholder(&case());
+}
+
+#[test]
+fn testLabel() {
+    abstract_layout_test_case::testLabel(&case());
+}
+
+#[test]
+fn testLabelWithoutTranslation() {
+    abstract_layout_test_case::testLabelWithoutTranslation(&case());
+}
+
+#[test]
+fn testLabelWithCustomTextPassedAsOption() {
+    abstract_layout_test_case::testLabelWithCustomTextPassedAsOption(&case());
+}
+
+#[test]
+fn testLabelWithCustomTextPassedDirectly() {
+    abstract_layout_test_case::testLabelWithCustomTextPassedDirectly(&case());
+}
+
+#[test]
+fn testLabelWithCustomTextPassedAsOptionAndDirectly() {
+    abstract_layout_test_case::testLabelWithCustomTextPassedAsOptionAndDirectly(&case());
+}
+
+#[test]
+fn testLabelFormatName() {
+    abstract_layout_test_case::testLabelFormatName(&case());
+}
+
+#[test]
+fn testLabelFormatId() {
+    abstract_layout_test_case::testLabelFormatId(&case());
+}
+
+#[test]
+fn testLabelFormatAsFormOption() {
+    abstract_layout_test_case::testLabelFormatAsFormOption(&case());
+}
+
+#[test]
+fn testLabelFormatOverriddenOption() {
+    abstract_layout_test_case::testLabelFormatOverriddenOption(&case());
+}
+
+#[test]
+fn testLabelWithoutTranslationOnButton() {
+    abstract_layout_test_case::testLabelWithoutTranslationOnButton(&case());
+}
+
+#[test]
+fn testLabelFormatOnButton() {
+    abstract_layout_test_case::testLabelFormatOnButton(&case());
+}
+
+#[test]
+fn testLabelFormatOnButtonId() {
+    abstract_layout_test_case::testLabelFormatOnButtonId(&case());
+}
+
+#[test]
+fn testHelpNotSet() {
+    abstract_layout_test_case::testHelpNotSet(&case());
+}
+
+#[test]
+fn testHelpSetLinkFromWidget() {
+    abstract_layout_test_case::testHelpSetLinkFromWidget(&case());
+}
+
+#[test]
+fn testHelpNotSetNotLinkedFromWidget() {
+    abstract_layout_test_case::testHelpNotSetNotLinkedFromWidget(&case());
+}
+
+#[test]
+fn testCollectionPrototype() {
+    abstract_layout_test_case::testCollectionPrototype(&case());
+}
+
+#[test]
+fn testEmptyRootFormName() {
+    abstract_layout_test_case::testEmptyRootFormName(&case());
+}
+
+#[test]
+fn testButtonLabelIsEmpty() {
+    abstract_layout_test_case::testButtonLabelIsEmpty(&case());
+}
+
+#[test]
+fn testStartTag() {
+    abstract_layout_test_case::testStartTag(&case());
+}
+
+#[test]
+fn testStartTagForPutRequest() {
+    abstract_layout_test_case::testStartTagForPutRequest(&case());
+}
+
+#[test]
+fn testStartTagWithOverriddenVars() {
+    abstract_layout_test_case::testStartTagWithOverriddenVars(&case());
+}
+
+#[test]
+fn testStartTagForMultipartForm() {
+    abstract_layout_test_case::testStartTagForMultipartForm(&case());
+}
+
+#[test]
+fn testStartTagWithExtraAttributes() {
+    abstract_layout_test_case::testStartTagWithExtraAttributes(&case());
+}
+
+#[test]
+fn testWidgetAttributeHiddenIfFalse() {
+    abstract_layout_test_case::testWidgetAttributeHiddenIfFalse(&case());
+}
+
+#[test]
+fn testButtonAttributeHiddenIfFalse() {
+    abstract_layout_test_case::testButtonAttributeHiddenIfFalse(&case());
+}
+
+#[test]
+fn testTextareaWithWhitespaceOnlyContentRetainsValue() {
+    abstract_layout_test_case::testTextareaWithWhitespaceOnlyContentRetainsValue(&case());
+}
+
+#[test]
+fn testTextareaWithWhitespaceOnlyContentRetainsValueWhenRenderingForm() {
+    abstract_layout_test_case::testTextareaWithWhitespaceOnlyContentRetainsValueWhenRenderingForm(
+        &case(),
+    );
+}
+
+#[test]
+fn testWidgetContainerAttributeHiddenIfFalse() {
+    abstract_layout_test_case::testWidgetContainerAttributeHiddenIfFalse(&case());
+}
+
+#[test]
+fn testTranslatedAttributes() {
+    abstract_layout_test_case::testTranslatedAttributes(&case());
+}
+
+#[test]
+fn testAttributesNotTranslatedWhenTranslationDomainIsFalse() {
+    abstract_layout_test_case::testAttributesNotTranslatedWhenTranslationDomainIsFalse(&case());
+}
+
+#[test]
+fn testLabelWithTranslationParameters() {
+    abstract_layout_test_case::testLabelWithTranslationParameters(&case());
+}
+
+#[test]
+fn testHelpWithTranslationParameters() {
+    abstract_layout_test_case::testHelpWithTranslationParameters(&case());
+}
+
+#[test]
+fn testAttributesWithTranslationParameters() {
+    abstract_layout_test_case::testAttributesWithTranslationParameters(&case());
+}
+
+#[test]
+fn testButtonWithTranslationParameters() {
+    abstract_layout_test_case::testButtonWithTranslationParameters(&case());
+}
+
+#[test]
+fn testLabelWithTranslatableMessage() {
+    abstract_layout_test_case::testLabelWithTranslatableMessage(&case());
+}
+
+#[test]
+fn testHelpWithTranslatableMessage() {
+    abstract_layout_test_case::testHelpWithTranslatableMessage(&case());
+}
+
+#[test]
+fn testSubmitFormNoValidate() {
+    abstract_layout_test_case::testSubmitFormNoValidate(&case());
+}

@@ -2910,6 +2910,7 @@ dependencies = [
  "symfony-intl",
  "symfony-options-resolver",
  "symfony-property-access",
+ "symfony-security-csrf",
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
@@ -2943,6 +2944,7 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mime",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-routing",
@@ -3240,15 +3242,18 @@ dependencies = [
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
+ "php2rust-intl",
  "php2rust-twig",
  "php2rust-value",
  "regex",
  "serde_json",
+ "symfony-dom-crawler",
  "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-stopwatch",
  "symfony-translation",
  "symfony-translation-contracts",
@@ -3271,6 +3276,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-property-access",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-twig-bridge",
 ]
 

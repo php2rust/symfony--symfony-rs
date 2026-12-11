@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod annotated_controller_test;
 mod cache_pool_clearer_cache_warmer;
 mod configuration_recorded;
 mod configuration_test;
@@ -21,11 +22,14 @@ mod extension_recorded;
 mod form_validation_recorded;
 mod framework_bundle;
 mod functional_app;
+mod functional_test_bundle;
 mod json_path_pass;
 mod kernel_browser_test;
 mod kernel_recorded;
+mod kernel_test_case_fresh_cache_test;
 mod kernel_test_case_test;
 mod micro_kernel_trait;
+mod mime_type_guesser_boot_test;
 mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;

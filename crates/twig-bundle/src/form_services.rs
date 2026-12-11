@@ -14,8 +14,9 @@
 //! `vendor://` when the registry does not know it: `TwigBundle`'s
 //! extension pass adds the path of the themes from it.
 //!
-//! Not ported: a translator for `FormExtension`, a CSRF token manager for
-//! `FormRenderer` (both must be absent).
+//! Not ported: a translator for `FormExtension` (it must be absent). The
+//! CSRF token manager of `FormRenderer` is a symfony-security-csrf manager
+//! object (`values::token_manager_value()`) or `null`.
 //!
 //! Upstream: none
 
@@ -31,6 +32,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_security_csrf::values::token_manager_of;
 use symfony_twig_bridge::extension::FormExtension;
 use symfony_twig_bridge::extension::form_extension::{FORM_RENDERER, FormRendererRuntime};
 use symfony_twig_bridge::form::TwigRendererEngine;
@@ -208,17 +210,26 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 &engine,
             ));
         }
-        if argument(arguments, 1, "csrfTokenManager").is_some_and(|m| !m.is_null()) {
-            return Err(not_ported(
-                FORM_RENDERER,
-                "A CSRF token manager is not ported: FormRenderer takes only null.",
-            ));
-        }
+        let csrf_token_manager = match argument(arguments, 1, "csrfTokenManager") {
+            None | Some(Value::Null) => None,
+            Some(manager) => Some(token_manager_of(manager).ok_or_else(|| {
+                type_error(
+                    FORM_RENDERER,
+                    1,
+                    "csrfTokenManager",
+                    "?Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+                    manager,
+                )
+            })?),
+        };
         Ok(RuntimeObject::value(FORM_RENDERER, move || {
             let Some(engine) = TwigRendererEngineObject::of(&engine) else {
                 return Err(twig::Error::logic("The form renderer engine is gone."));
             };
-            let runtime: Runtime = Rc::new(FormRendererRuntime::new(engine.engine()?));
+            let runtime: Runtime = Rc::new(FormRendererRuntime::with_csrf_token_manager(
+                engine.engine()?,
+                csrf_token_manager.clone(),
+            ));
             Ok(runtime)
         }))
     });

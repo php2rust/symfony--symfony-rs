@@ -1,10 +1,12 @@
 //! `FrameworkBundle`'s functional test kernel and test case:
 //! `Tests/Functional/app/AppKernel.php` and
 //! `Tests/Functional/AbstractWebTestCase.php`, on the class registry PHP's
-//! autoloader gave when it booted the kernel (`data/functional_kernel.json`,
-//! `scripts/record.sh framework-bundle-functional-kernel`) with the Rust
-//! constructors of the run-time classes and of the test bundle's
-//! `TestServiceContainer` services.
+//! autoloader gave when it booted the kernel for the test case
+//! (`data/functional/<test case>.json`, `scripts/record.sh
+//! framework-bundle-functional-kernel`) with the Rust constructors of the
+//! run-time classes and of the test bundle's services
+//! (`TestServiceContainer`'s here, `TestBundle` and `CustomMimeTypeGuesser`
+//! in `functional_test_bundle.rs`).
 //!
 //! The kernel's project directory is a copy of upstream's `app/`
 //! (`AppKernel.php` is not needed: the kernel is here), made under the
@@ -16,7 +18,7 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/app/AppKernel.php Tests/Functional/AbstractWebTestCase.php Tests/Functional/Extension/TestDumpExtension.php Tests/Functional/Bundle/TestBundle/TestServiceContainer/PublicService.php Tests/Functional/Bundle/TestBundle/TestServiceContainer/ResettableService.php
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use md5::{Digest as _, Md5};
 use php_value::{PhpArray, Value};
@@ -24,8 +26,11 @@ use serde_json::Value as Json;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, FunctionMetadata,
+};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
@@ -42,10 +47,42 @@ use symfony_framework_bundle::test::{
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 
-pub static DATA: LazyLock<Json> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("data/functional_kernel.json"))
-        .expect("data/functional_kernel.json")
+use super::functional_test_bundle::{
+    CUSTOM_MIME_TYPE_GUESSER, TestBundle, custom_mime_type_guesser,
+};
+
+/// What PHP gave for the test case `TestServiceContainer`.
+static TEST_SERVICE_CONTAINER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/TestServiceContainer.json"))
+        .expect("data/functional/TestServiceContainer.json")
 });
+
+/// What PHP gave for the test case `MimeType`.
+static MIME_TYPE: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/MimeType.json"))
+        .expect("data/functional/MimeType.json")
+});
+
+/// What PHP gave for the test case `AnnotatedController`.
+static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/AnnotatedController.json"))
+        .expect("data/functional/AnnotatedController.json")
+});
+
+/// The test cases this port has: their directories in upstream's `app/`,
+/// which the recordings are named after.
+const TEST_CASES: [&str; 3] = ["TestServiceContainer", "MimeType", "AnnotatedController"];
+
+/// What PHP gave for the test case `test_case`
+/// (`data/functional/<test case>.json`), if it was recorded.
+pub fn data(test_case: &str) -> Option<&'static Json> {
+    match test_case {
+        "TestServiceContainer" => Some(&TEST_SERVICE_CONTAINER),
+        "MimeType" => Some(&MIME_TYPE),
+        "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
+        _ => None,
+    }
+}
 
 /// `Symfony\Bundle\FrameworkBundle\Tests\Functional\app\AppKernel`.
 pub const APP_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\app\\AppKernel";
@@ -73,7 +110,7 @@ static ROOT: LazyLock<Option<String>> = LazyLock::new(|| {
         std::process::id()
     ));
     let project = dir.join("project");
-    for name in ["config", "TestServiceContainer"] {
+    for name in std::iter::once("config").chain(TEST_CASES) {
         copy_dir(&source.join(name), &project.join(name));
     }
     let real = symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes()).expect("realpath");
@@ -101,10 +138,10 @@ pub fn project_dir() -> Option<String> {
 /// The files of symfony/validator's constraint validators, empty:
 /// `validator.php` loads `{validators_dir}/*Validator.php` as services,
 /// which globs the directory.
-fn validator_files(root: &str) {
+fn validator_files(root: &str, data: &Json) {
     const DIR: &str = "ROOT/vendor/symfony/validator/Constraints/";
     std::fs::create_dir_all(DIR.replace("ROOT", root)).expect("validator dir");
-    let classes = DATA["classes"].as_array().expect("classes");
+    let classes = data["classes"].as_array().expect("classes");
     for file in classes.iter().filter_map(|c| c["file"].as_str()) {
         if file.starts_with(DIR) && !file[DIR.len()..].contains('/') {
             std::fs::write(file.replace("ROOT", root), b"").expect("validator file");
@@ -113,17 +150,17 @@ fn validator_files(root: &str) {
 }
 
 /// `vendor/composer/installed.php` of the recorded install.
-fn install() {
-    let versions = recorded_classes::installed_versions(&DATA["versions"]);
+fn install(data: &Json) {
+    let versions = recorded_classes::installed_versions(&data["versions"]);
     symfony_config::composer::set_installed_versions(
         versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
     );
 }
 
 /// The recorded PHP's loaded extensions.
-fn platform() -> Platform {
+fn platform(data: &Json) -> Platform {
     Platform {
-        extensions: DATA["extensions"]
+        extensions: data["extensions"]
             .as_array()
             .expect("extensions")
             .iter()
@@ -172,9 +209,9 @@ fn public_service(arguments: &PhpArray) -> Value {
 
 /// The classes PHP declared, with the Rust constructors of the run-time
 /// classes and of the test bundle's services.
-fn classes(root: &str) -> ClassRegistry {
-    let mut registry = recorded_classes::registry(&DATA["classes"], root);
-    validator_files(root);
+fn classes(root: &str, data: &Json) -> ClassRegistry {
+    let mut registry = recorded_classes::registry(&data["classes"], root);
+    validator_files(root, data);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
@@ -186,6 +223,19 @@ fn classes(root: &str) -> ClassRegistry {
         ClassMetadata::class(&format!("{SERVICES}ResettableService"))
             .with_constructor(|_| Ok(resettable_service())),
     );
+    registry.add_implementation(
+        ClassMetadata::class(CUSTOM_MIME_TYPE_GUESSER)
+            .with_constructor(|_| Ok(custom_mime_type_guesser())),
+    );
+    // PHP's internal functions and `Closure::fromCallable()`, which
+    // reflection and `is_callable()` know without an autoloader.
+    for name in data["functions"].as_array().expect("functions") {
+        registry.add_function(FunctionMetadata {
+            name: name.as_str().expect("a function name").to_owned(),
+            ..FunctionMetadata::default()
+        });
+    }
+    symfony_dependency_injection::closure::register_classes(&mut registry);
     registry
 }
 
@@ -286,13 +336,23 @@ impl ExtensionInterface for TestDumpExtension {
     }
 }
 
+/// What a subclass of `AppKernel` adds to `build()`, after
+/// `parent::build($container)`.
+pub type KernelBuild = Arc<dyn Fn(&mut ContainerBuilder) -> Result<()> + Send + Sync>;
+
 /// `class AppKernel extends Kernel implements ExtensionInterface,
-/// ConfigurationInterface`.
+/// ConfigurationInterface`, or a test's subclass of it.
 pub struct AppKernelSubclass {
+    /// The kernel's class: `AppKernel` or a test's subclass.
+    class: &'static str,
+    /// The subclass's `build()` steps.
+    build: Option<KernelBuild>,
     /// `sys_get_temp_dir().'/'.$varDir`, where the cache and logs go.
     var_dir: String,
     test_case: String,
     root_config: String,
+    /// What PHP gave for the test case.
+    data: &'static Json,
     classes: Arc<ClassRegistry>,
     bundle_classes: BundleClasses,
 }
@@ -319,11 +379,22 @@ impl AppKernelSubclass {
                 )));
             }
         }
+        let data = data(test_case).ok_or_else(|| {
+            Error::logic(format!("The test case \"{test_case}\" is not recorded."))
+        })?;
+        {
+            let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
+            install(data);
+        }
+        let framework_platform = platform(data);
         Ok(Self {
+            class: APP_KERNEL,
+            build: None,
             var_dir: var_dir.to_owned(),
             test_case: test_case.to_owned(),
             root_config,
-            classes: Arc::new(classes(root)),
+            data,
+            classes: Arc::new(classes(root, data)),
             // The bundles FrameworkBundle requires (symfony/console is not
             // installed).
             bundle_classes: BundleClasses::new()
@@ -333,20 +404,32 @@ impl AppKernelSubclass {
                 .with(
                     FrameworkBundle::CLASS,
                     FrameworkBundle::required_bundles(),
-                    || Arc::new(FrameworkBundle::new(platform())),
+                    move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
                 ),
         })
     }
 }
 
+impl AppKernelSubclass {
+    /// The test's subclass `class` of `AppKernel`, whose `build()` also
+    /// runs `build`.
+    #[must_use]
+    pub fn subclass(mut self, class: &'static str, build: Option<KernelBuild>) -> Self {
+        self.class = class;
+        self.build = build;
+        self
+    }
+}
+
 impl KernelSubclass for AppKernelSubclass {
     fn class(&self) -> &'static str {
-        APP_KERNEL
+        self.class
     }
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         [
+            APP_KERNEL,
             "Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface",
             "Symfony\\Component\\Config\\Definition\\ConfigurationInterface",
         ]
@@ -367,7 +450,8 @@ impl KernelSubclass for AppKernelSubclass {
     }
 
     /// `include $this->getProjectDir().'/'.$this->testCase.'/bundles.php'`:
-    /// every test case this port has uses `[new FrameworkBundle()]`.
+    /// the file's `new <Bundle>()` lines, of which this port has
+    /// `FrameworkBundle` and `TestBundle`.
     fn register_bundles(&self, kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
         let filename = format!("{}/{}/bundles.php", kernel.project_dir()?, self.test_case);
         if !Path::new(&filename).exists() {
@@ -376,7 +460,21 @@ impl KernelSubclass for AppKernelSubclass {
                 format!("The bundles file \"{filename}\" does not exist."),
             ));
         }
-        Ok(vec![Arc::new(FrameworkBundle::new(platform()))])
+        let contents = std::fs::read_to_string(&filename)
+            .map_err(|e| Error::logic(format!("{filename}: {e}")))?;
+        contents
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("new "))
+            .map(|bundle| -> Result<Arc<dyn BundleInterface>> {
+                match bundle.trim_end_matches(',') {
+                    "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
+                    "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
+                    other => Err(Error::logic(format!(
+                        "{filename}: the bundle `new {other}` is not ported"
+                    ))),
+                }
+            })
+            .collect()
     }
 
     fn get_project_dir(&self, _kernel: &AppKernel<Self>) -> Result<String> {
@@ -412,6 +510,9 @@ impl KernelSubclass for AppKernelSubclass {
     fn build(&self, _kernel: &AppKernel<Self>, container: &mut ContainerBuilder) -> Result<()> {
         container.register("logger", Some("Psr\\Log\\NullLogger"))?;
         container.register_extension(Arc::new(TestDumpExtension));
+        if let Some(build) = &self.build {
+            build(container)?;
+        }
         Ok(())
     }
 
@@ -438,6 +539,10 @@ impl KernelSubclass for AppKernelSubclass {
 /// class `class` (`static::class`).
 pub struct AbstractWebTestCase {
     class: &'static str,
+    /// `getKernelClass()`, and the `build()` steps of that subclass of
+    /// `AppKernel`.
+    kernel_class: &'static str,
+    build: Option<KernelBuild>,
     /// Where `sys_get_temp_dir().'/'.static::getVarDir()` is here.
     var_dir: String,
 }
@@ -455,7 +560,7 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
     }
 
     fn get_kernel_class(&self, _test: &KernelTestCase<Self>) -> Result<String> {
-        Ok(APP_KERNEL.to_owned())
+        Ok(self.kernel_class.to_owned())
     }
 
     fn create_kernel(
@@ -486,11 +591,15 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
         let kernel: TestKernel = Kernel::create(
             &environment,
             debug,
-            AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?,
+            AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?
+                .subclass(self.kernel_class, self.build.clone()),
         )?;
         Ok(kernel)
     }
 }
+
+/// A test case of `AbstractWebTestCase`.
+pub type Case = WebTestCase<AbstractWebTestCase>;
 
 /// Serializes the tests that set the recorded install's versions.
 static INSTALL: Mutex<()> = Mutex::new(());
@@ -504,13 +613,20 @@ pub fn with_test_case<R>(
     name: &str,
     test: impl FnOnce(&WebTestCase<AbstractWebTestCase>) -> R,
 ) -> Option<R> {
+    with_kernel_test_case(class, name, APP_KERNEL, |_| None, test)
+}
+
+/// [`with_test_case`] for a test class whose `getKernelClass()` is the
+/// subclass `kernel_class` of `AppKernel`, which adds the `build()` steps
+/// `build` gives for the test's var directory.
+pub fn with_kernel_test_case<R>(
+    class: &'static str,
+    name: &str,
+    kernel_class: &'static str,
+    build: impl FnOnce(&str) -> Option<KernelBuild>,
+    test: impl FnOnce(&WebTestCase<AbstractWebTestCase>) -> R,
+) -> Option<R> {
     project_dir()?;
-    {
-        let _guard = INSTALL
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        install();
-    }
     let var_dir = std::env::temp_dir()
         .join(format!(
             "FB-{}-{name}-{}",
@@ -525,6 +641,8 @@ pub fn with_test_case<R>(
     let case = WebTestCase::new(KernelTestCase::with_globals(
         AbstractWebTestCase {
             class,
+            kernel_class,
+            build: build(&var_dir),
             var_dir: var_dir.clone(),
         },
         globals,
@@ -533,4 +651,23 @@ pub fn with_test_case<R>(
     case.tear_down().expect("tearDown");
     let _ = std::fs::remove_dir_all(&var_dir);
     Some(result)
+}
+
+/// The ids of the services a booted container holds, public then
+/// private, over the ids of `ids`.
+pub fn booted(container: &dyn ContainerInterface, ids: &[String]) -> (Vec<String>, Vec<String>) {
+    let protected = container.as_container().expect("a Container");
+    let mut services: Vec<String> = ids
+        .iter()
+        .filter(|id| container.initialized(id))
+        .cloned()
+        .collect();
+    services.sort();
+    let mut privates: Vec<String> = ids
+        .iter()
+        .filter(|id| protected.has_private(id))
+        .cloned()
+        .collect();
+    privates.sort();
+    (services, privates)
 }

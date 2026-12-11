@@ -3,6 +3,7 @@
 //! Upstream: none
 
 mod core;
+mod csrf;
 mod dependency_injection;
 mod http_foundation;
 mod validator;
