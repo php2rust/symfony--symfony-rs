@@ -952,7 +952,7 @@ Tests/HttpKernelTest.php	HttpKernelTest::testTerminateWithExceptionThrownByTermi
 Tests/HttpKernelTest.php	HttpKernelTest::testVerifyRequestStackPushPopDuringHandle	ported	crates/http-kernel/tests/http_kernel_test.rs::testVerifyRequestStackPushPopDuringHandle
 Tests/HttpKernelTest.php	HttpKernelTest::testVerifyRequestStackPushPopWithStreamedResponse	ported	crates/http-kernel/tests/http_kernel_test.rs::testVerifyRequestStackPushPopWithStreamedResponse
 Tests/HttpKernelTest.php	HttpKernelTest::testViewEventProvidesControllerArgumentsViaMetadata	ported	crates/http-kernel/tests/http_kernel_test.rs::testViewEventProvidesControllerArgumentsViaMetadata
-Tests/KernelTest.php	KernelTest::testAnonymousKernelGeneratesValidContainerClass	n/a: an anonymous class; a Rust kernel subclass is a named type	
+Tests/KernelTest.php	KernelTest::testAnonymousKernelGeneratesValidContainerClass	ported	crates/http-kernel/tests/kernel_test.rs::testAnonymousKernelGeneratesValidContainerClass
 Tests/KernelTest.php	KernelTest::testBootInitializesBundlesAndContainer	ported	crates/http-kernel/tests/kernel_test.rs::testBootInitializesBundlesAndContainer
 Tests/KernelTest.php	KernelTest::testBootKernelSeveralTimesOnlyInitializesBundlesOnce	ported	crates/http-kernel/tests/kernel_test.rs::testBootKernelSeveralTimesOnlyInitializesBundlesOnce
 Tests/KernelTest.php	KernelTest::testBootSetsTheBootedFlagToTrue	ported	crates/http-kernel/tests/kernel_test.rs::testBootSetsTheBootedFlagToTrue

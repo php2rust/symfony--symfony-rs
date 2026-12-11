@@ -17,11 +17,9 @@
 //! gives [`MicroKernelSubclass::configure_routes`] a `RoutingConfigurator`
 //! over the resolver's PHP-file loader. A kernel without a file
 //! ([`MicroKernelSubclass::file_name`] is `None`) skips the `attribute`
-//! import of its own file. `loadRoutes()` gives the routes whose
-//! controller is the kernel's class (an invokable kernel) to the `kernel`
-//! service; it does not rewrite the other controllers that point to the
-//! kernel object (closures and `[$this, 'method']` arrays are not
-//! ported).
+//! import of its own file. `loadRoutes()` gives the controllers that
+//! point to the kernel object (`[$this, 'method']`, `$this->method(...)`
+//! closures, the class of an invokable kernel) to the `kernel` service.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -195,6 +193,23 @@ pub trait MicroKernelSubclass: Send + Sync + Sized + 'static {
         _event: &mut dyn symfony_event_dispatcher::EventObject,
         _event_name: &str,
     ) -> Option<std::result::Result<(), symfony_http_kernel::exception::Throwable>> {
+        None
+    }
+
+    /// The kernel's own public methods that run-time code calls on the
+    /// `kernel` service (a service factory `[$this, 'method']`).
+    fn methods(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    /// `$kernel->$name(...$arguments)` for one of [`Self::methods`];
+    /// `None` for a method it does not have.
+    fn call_method(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        _name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
         None
     }
 
@@ -400,38 +415,74 @@ pub mod micro {
             return Err(error);
         }
 
-        // `$this::class === $controller && method_exists($this,
-        // '__invoke')`: the route's controller is the `kernel` service.
+        rewrite_kernel_controllers(subclass, kernel, &collection)?;
+
+        Ok(collection)
+    }
+
+    /// The controllers that point to the kernel object, given to the
+    /// `kernel` service: `[$this, 'method']` becomes `['kernel',
+    /// 'method']`, a closure bound to `$this` that is not anonymous
+    /// (`$this->method(...)`) `['kernel', $name]`, and the kernel's class
+    /// for a kernel with `__invoke()` `'kernel'`.
+    fn rewrite_kernel_controllers<K: MicroKernelSubclass>(
+        subclass: &K,
+        kernel: &MicroAppKernel<K>,
+        collection: &RcArc<RouteCollectionObject>,
+    ) -> std::result::Result<(), ConfigError> {
+        let this = kernel.to_value().map_err(|e| config_error(&e))?;
         let class = subclass.class();
         let invokable = subclass.class_registry().is_some_and(|classes| {
             classes
                 .class(class)
                 .is_some_and(|metadata| classes.find_method(&metadata, "__invoke").is_some())
         });
-        if invokable {
-            let mut routes = collection.lock();
-            let names: Vec<_> = routes
-                .all()
-                .into_iter()
-                .filter(|(_, route)| {
-                    matches!(route.default_value(b"_controller"),
-                        Some(Value::String(controller)) if controller.as_bytes() == class.as_bytes())
-                })
-                .map(|(name, _)| name.clone())
-                .collect();
-            for name in names {
-                if let Some(route) = routes
-                    .get_mut(name.as_bytes())
-                    .map_err(symfony_routing::loader::config_error)?
+        let mut routes = collection.lock();
+        let mut rewrites = Vec::new();
+        for (name, route) in routes.all() {
+            let Some(controller) = route.default_value(b"_controller") else {
+                continue;
+            };
+            let rewritten = match controller {
+                Value::Array(callable)
+                    if callable.len() == 2
+                        && callable.keys().eq([&Key::Int(0), &Key::Int(1)])
+                        && callable
+                            .get(&Key::Int(0))
+                            .is_some_and(|o| o.identical(&this)) =>
                 {
-                    route
-                        .set_default(b"_controller", Value::from("kernel"))
-                        .map_err(symfony_routing::loader::config_error)?;
+                    let method = callable.get(&Key::Int(1)).cloned().unwrap_or_default();
+                    Some(Value::Array(php_array!["kernel", method]))
                 }
+                Value::Object(object) => object
+                    .downcast_ref::<symfony_http_kernel::controller_resolver::ClosureObject>()
+                    .filter(|closure| {
+                        !closure.is_anonymous()
+                            && closure.closure_this().is_some_and(|t| t.identical(&this))
+                    })
+                    .map(|closure| Value::Array(php_array!["kernel", closure.name()])),
+                Value::String(controller)
+                    if invokable && controller.as_bytes() == class.as_bytes() =>
+                {
+                    Some(Value::from("kernel"))
+                }
+                _ => None,
+            };
+            if let Some(rewritten) = rewritten {
+                rewrites.push((name.clone(), rewritten));
             }
         }
-
-        Ok(collection)
+        for (name, controller) in rewrites {
+            if let Some(route) = routes
+                .get_mut(name.as_bytes())
+                .map_err(symfony_routing::loader::config_error)?
+            {
+                route
+                    .set_default(b"_controller", controller)
+                    .map_err(symfony_routing::loader::config_error)?;
+            }
+        }
+        Ok(())
     }
 
     use super::{
@@ -554,7 +605,9 @@ impl<K: MicroKernelSubclass> KernelSubclass for MicroKernel<K> {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["loadRoutes".to_owned()]
+        let mut methods = vec!["loadRoutes".to_owned()];
+        methods.extend(self.inner.methods());
+        methods
     }
 
     fn call_listener(
@@ -574,7 +627,7 @@ impl<K: MicroKernelSubclass> KernelSubclass for MicroKernel<K> {
         arguments: &[Value],
     ) -> Option<std::result::Result<Value, Thrown>> {
         if !name.eq_ignore_ascii_case("loadRoutes") {
-            return None;
+            return self.inner.call_method(kernel, name, arguments);
         }
         let argument = arguments.first().cloned().unwrap_or_default();
         let Some(loader) = LoaderObject::of(&argument) else {

@@ -1445,3 +1445,77 @@ fn http_kernel_service_must_be_an_http_kernel() {
         .1
     );
 }
+
+/// `new class('test', true) extends Kernel { ... }`: no bundles, an empty
+/// `registerContainerConfiguration()`. PHP names it `<parent>@anonymous`,
+/// a NUL byte, its file and line.
+struct AnonymousKernel {
+    class: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl AnonymousKernel {
+    fn new() -> Self {
+        let class = format!(
+            "Symfony\\Component\\HttpKernel\\Kernel@anonymous\0{}/KernelTest.php:717$0",
+            tests_dir()
+        );
+        let mut classes = ClassRegistry::new();
+        classes.add_class(
+            ClassMetadata::class(&class).with_parent("Symfony\\Component\\HttpKernel\\Kernel"),
+        );
+        Self {
+            class,
+            classes: Arc::new(classes),
+        }
+    }
+}
+
+impl KernelSubclass for AnonymousKernel {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn register_bundles(
+        &self,
+        _kernel: &AppKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BaseBundleInterface>>> {
+        Ok(Vec::new())
+    }
+
+    fn register_container_configuration(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _container: &SharedContainer,
+        _loader: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+#[test]
+fn testAnonymousKernelGeneratesValidContainerClass() {
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(AnonymousKernel::new()),
+        empty_globals(),
+    )
+    .unwrap();
+
+    // /^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*TestDebugContainer$/
+    let class = kernel.get_container_class().unwrap();
+    let name = class.strip_suffix("TestDebugContainer").unwrap();
+    assert!(
+        name.bytes().enumerate().all(|(i, b)| b == b'_'
+            || b >= 0x80
+            || b.is_ascii_alphabetic()
+            || (i > 0 && b.is_ascii_digit()))
+            && !name.is_empty(),
+        "{class}"
+    );
+}

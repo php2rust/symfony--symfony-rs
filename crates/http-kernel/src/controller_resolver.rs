@@ -417,6 +417,7 @@ pub struct ClosureObject {
     anonymous: bool,
     attributes: Vec<String>,
     controller: Controller,
+    this: Option<Value>,
 }
 
 impl ClosureObject {
@@ -441,7 +442,21 @@ impl ClosureObject {
             anonymous,
             attributes: attributes.into_iter().map(Into::into).collect(),
             controller: controller.with_name(pretty),
+            this: None,
         }
+    }
+
+    /// Bound to `$this` (`$this->method(...)`, a closure declared in a
+    /// method): what `getClosureThis()` gives.
+    #[must_use]
+    pub fn with_this(mut self, this: Value) -> Self {
+        self.this = Some(this);
+        self
+    }
+
+    /// `getClosureThis()`.
+    pub fn closure_this(&self) -> Option<&Value> {
+        self.this.as_ref()
     }
 
     /// `static function () {}`: anonymous, named as its controller is

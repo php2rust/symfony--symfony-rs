@@ -4,16 +4,18 @@
 //! this port has, and handles requests with the controllers of the
 //! declared program (`symfony_http_kernel::program`). The kernel is its
 //! own `kernel.exception` subscriber through
-//! `MicroKernelSubclass::call_listener`. `SimpleKernel`'s `#[Route]`
-//! attribute route is read from its declared class. The tests that boot
-//! a debug kernel or use closure or `[$this, 'method']` controllers are
-//! pending.
+//! `MicroKernelSubclass::call_listener`. `#[Route]` attribute routes are
+//! read from the declared kernel classes; a closure controller is a
+//! `ClosureObject` bound to the kernel value. The test that boots a debug
+//! kernel is pending.
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::constants::Registry;
+use php_value::object::StdClass;
+use php_value::value::Thrown;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{
@@ -36,7 +38,9 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult};
-use symfony_http_kernel::controller_resolver::{Class, ClassRegistry as HttpClassRegistry, Method};
+use symfony_http_kernel::controller_resolver::{
+    Class, ClassRegistry as HttpClassRegistry, ClosureObject, Method,
+};
 use symfony_http_kernel::event::ExceptionEvent;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
@@ -1350,4 +1354,429 @@ fn testSimpleKernel() {
         Some(PhpString::from("Hello World!")),
         response.with(|r| r.get_content().cloned())
     );
+}
+
+const MICRO_KERNEL_TRAIT_TEST: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\MicroKernelTraitTest";
+/// The name PHP gives `new class('anonymous_kernel') extends MinimalKernel`
+/// (`<parent>@anonymous`, a NUL byte, its file and line).
+const ANONYMOUS_KERNEL_PREFIX: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\MinimalKernel@anonymous\0";
+
+/// The upstream framework-bundle directory, `None` when `upstream/` is not
+/// fetched.
+fn framework_bundle_dir() -> Option<String> {
+    let dir = format!(
+        "{}/../../upstream/symfony/framework-bundle",
+        env!("CARGO_MANIFEST_DIR")
+    )
+    .replace('\\', "/");
+    if std::path::Path::new(&dir).is_dir() {
+        Some(dir)
+    } else {
+        eprintln!("skipped: upstream/ is not fetched ({dir})");
+        None
+    }
+}
+
+/// testAnonymousMicroKernel's `new class('anonymous_kernel') extends
+/// MinimalKernel`: `helloAction()`, the `framework` extension and a
+/// `logger`, and a `hello` route to `$this->helloAction(...)`.
+struct AnonymousKernel {
+    class: &'static str,
+    file: String,
+    project_dir: String,
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for AnonymousKernel {
+    fn class(&self) -> &'static str {
+        self.class
+    }
+
+    fn file_name(&self) -> Option<String> {
+        Some(self.file.clone())
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+
+    fn configure_container(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        c: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        c.extension("framework", PhpArray::new(), false)?;
+        c.services()?
+            .set(Some("logger"), Some("Psr\\Log\\NullLogger"))?;
+        Ok(())
+    }
+
+    fn configure_routes(
+        &self,
+        kernel: &MicroAppKernel<Self>,
+        routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        let this = kernel
+            .to_value()
+            .map_err(|e| symfony_config::Error::new(symfony_config::Class::Error, e.message()))?;
+        let hello = program::current()
+            .classes
+            .controller(&Value::Array(php_array![this.clone(), "helloAction"]))
+            .ok_or_else(|| {
+                symfony_config::Error::new(symfony_config::Class::Error, "no helloAction")
+            })?;
+        let closure = ClosureObject::new(
+            "helloAction",
+            Some(self.class.to_owned()),
+            false,
+            Vec::<String>::new(),
+            hello,
+        )
+        .with_this(this);
+        routes.add("hello", "/")?.controller(closure.object())?;
+        Ok(())
+    }
+}
+
+/// The anonymous kernel's class, `MinimalKernel` and the test class
+/// (`MicroKernelTraitTest.php` is the anonymous class's file: the trait
+/// imports its `#[Route]` attributes, it has none).
+fn anonymous_kernel_classes(class: &str) -> Vec<ClassMetadata> {
+    let mut classes = simple_kernel_classes().to_vec();
+    classes.truncate(1);
+    classes.push(
+        ClassMetadata::class(class)
+            .with_parent(MINIMAL_KERNEL)
+            .with_method(method(
+                "helloAction",
+                Some("Symfony\\Component\\HttpFoundation\\Response"),
+                vec![],
+            )),
+    );
+    classes.push(ClassMetadata::class(MICRO_KERNEL_TRAIT_TEST));
+    classes
+}
+
+/// The anonymous kernel's program: `helloAction()` is `new
+/// Response('Hello World!')`.
+fn anonymous_kernel_program(class: &'static str) -> Program {
+    let mut classes = HttpClassRegistry::new();
+    let unbound = Controller::new(move |_| {
+        Err(PhpException::new(
+            PhpClass::Error,
+            format!("Non-static method {class}::helloAction() cannot be called statically"),
+        )
+        .throwable())
+    })
+    .with_name(format!("{class}::helloAction"));
+    classes
+        .declare_class(Class::new(class).with_method(
+            Method::new("helloAction", unbound).with_this(|_, _| {
+                let response = Response::new(
+                    Some(PhpString::from("Hello World!")),
+                    200,
+                    ResponseHeaderBag::empty(),
+                )
+                .map_err(|e| Arc::new(e) as Throwable)?;
+                Ok(ControllerResult::Response(Handle::new(response)))
+            }),
+        ))
+        .unwrap();
+    Program::new(classes, Registry::default())
+}
+
+#[test]
+fn testAnonymousMicroKernel() {
+    let Some(project_dir) = framework_bundle_dir() else {
+        return;
+    };
+    let file = format!("{project_dir}/Tests/Kernel/MicroKernelTraitTest.php");
+    let class: &'static str =
+        Box::leak(format!("{ANONYMOUS_KERNEL_PREFIX}{file}:149$0").into_boxed_str());
+    let dir = TempDir::new("anonymous_kernel");
+    program::declare(anonymous_kernel_program(class));
+    let subclass = AnonymousKernel {
+        class,
+        file,
+        project_dir,
+        cache_dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&anonymous_kernel_classes(class))),
+    };
+    let kernel = kernel("test", subclass, &[]);
+
+    let request: RequestHandle = Handle::new(Request::create("/").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, false)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("Hello World!")),
+        response.with(|r| r.get_content().cloned())
+    );
+}
+
+const FLEX_STYLE_KERNEL: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\FlexStyleMicroKernel";
+
+/// `FlexStyleMicroKernel`: upstream's `flex-style/` directory as its
+/// project, the trait's routes and two routes to `halloweenAction()`
+/// (`[$this, 'halloweenAction']` and `$this->halloweenAction(...)`), the
+/// `halloween` parameter, a `logger` and a `stdClass` service made by
+/// `[$this, 'createHalloween']`.
+struct FlexStyleMicroKernel {
+    project_dir: String,
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for FlexStyleMicroKernel {
+    fn class(&self) -> &'static str {
+        FLEX_STYLE_KERNEL
+    }
+
+    fn file_name(&self) -> Option<String> {
+        Some(format!("{}/src/FlexStyleMicroKernel.php", self.project_dir))
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    /// `config/bundles.php`: `[FrameworkBundle::class => ['all' => true]]`.
+    fn bundles_file(&self, path: &str) -> Option<PhpArray> {
+        path.ends_with("/config/bundles.php").then(|| {
+            php_array![
+                "Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle" => php_array!["all" => true],
+            ]
+        })
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["createHalloween".to_owned()]
+    }
+
+    /// `createHalloween(LoggerInterface $logger, string $halloween)`: a
+    /// `stdClass` with both.
+    fn call_method(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("createHalloween") {
+            return None;
+        }
+        let argument = |i: usize| arguments.get(i).cloned().unwrap_or_default();
+        Some(Ok(StdClass::object(php_array![
+            "logger" => argument(0),
+            "halloween" => argument(1),
+        ])))
+    }
+
+    fn configure_container(
+        &self,
+        kernel: &MicroAppKernel<Self>,
+        c: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        c.parameters().set("halloween", "Have a great day!")?;
+
+        let this = kernel.to_value()?;
+        c.services()?
+            .set(Some("logger"), Some("Psr\\Log\\NullLogger"))?
+            .set(Some("stdClass"), Some("stdClass"))?
+            .autowire(true)?
+            .factory(php_array![this, "createHalloween"])?
+            .arg("$halloween", "%halloween%")?;
+
+        c.extension("framework", PhpArray::new(), false)?;
+        Ok(())
+    }
+
+    fn configure_routes(
+        &self,
+        kernel: &MicroAppKernel<Self>,
+        routes: &RoutingConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        symfony_framework_bundle::kernel::micro::configure_routes(self, kernel, routes)?;
+
+        let this = kernel
+            .to_value()
+            .map_err(|e| symfony_config::Error::new(symfony_config::Class::Error, e.message()))?;
+        let callable = Value::Array(php_array![this.clone(), "halloweenAction"]);
+        routes.add("halloween", "/")?.controller(callable.clone())?;
+        let halloween = program::current()
+            .classes
+            .controller(&callable)
+            .ok_or_else(|| {
+                symfony_config::Error::new(symfony_config::Class::Error, "no halloweenAction")
+            })?;
+        let closure = ClosureObject::new(
+            "halloweenAction",
+            Some(FLEX_STYLE_KERNEL.to_owned()),
+            false,
+            Vec::<String>::new(),
+            halloween,
+        )
+        .with_this(this);
+        routes
+            .add("halloween2", "/h")?
+            .controller(closure.object())?;
+        Ok(())
+    }
+}
+
+/// `class FlexStyleMicroKernel extends Kernel { use MicroKernelTrait; }`:
+/// the members the container and the route loaders reflect.
+fn flex_style_kernel_class() -> ClassMetadata {
+    let mut easter = method("easterAction", None, vec![]);
+    easter.attributes = vec![AttributeMetadata {
+        class: "Symfony\\Component\\Routing\\Attribute\\Route".to_owned(),
+        arguments: php_array!["/easter"],
+    }];
+    let mut class = ClassMetadata::class(FLEX_STYLE_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel")
+        .with_method(method(
+            "halloweenAction",
+            None,
+            vec![ParameterMetadata::new("o", Some("stdClass"))],
+        ))
+        .with_method(easter)
+        .with_method(method(
+            "createHalloween",
+            None,
+            vec![
+                ParameterMetadata::new("logger", Some("Psr\\Log\\LoggerInterface")),
+                ParameterMetadata::new("halloween", Some("string")),
+            ],
+        ));
+    class.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    class
+}
+
+/// `FlexStyleMicroKernel`'s program: `halloweenAction(\stdClass $o)` is
+/// `new Response($o->halloween)`, `easterAction()` `new
+/// Response('easter')`.
+fn flex_style_kernel_program() -> Program {
+    let unbound = |name: &str| {
+        let message =
+            format!("Non-static method {FLEX_STYLE_KERNEL}::{name}() cannot be called statically");
+        Controller::new(move |_| {
+            Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+        })
+        .with_name(format!("{FLEX_STYLE_KERNEL}::{name}"))
+    };
+    let respond = |content: PhpString| {
+        let response = Response::new(Some(content), 200, ResponseHeaderBag::empty())
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        Ok(ControllerResult::Response(Handle::new(response)))
+    };
+    let mut classes = HttpClassRegistry::new();
+    classes
+        .declare_class(
+            Class::new(FLEX_STYLE_KERNEL)
+                .with_method(
+                    Method::new(
+                        "halloweenAction",
+                        unbound("halloweenAction").with_parameters([
+                            symfony_http_kernel::controller::Parameter::new("o").typed("stdClass"),
+                        ]),
+                    )
+                    .with_this(move |_, arguments| {
+                        let halloween = arguments
+                            .first()
+                            .and_then(|o| match o {
+                                Value::Object(o) => o.property(b"halloween"),
+                                _ => None,
+                            })
+                            .and_then(|v| v.to_php_string())
+                            .unwrap_or_default();
+                        respond(halloween)
+                    }),
+                )
+                .with_method(
+                    Method::new("easterAction", unbound("easterAction"))
+                        .with_this(move |_, _| respond(PhpString::from("easter"))),
+                ),
+        )
+        .unwrap();
+    Program::new(classes, Registry::default())
+}
+
+#[test]
+fn testFlexStyle() {
+    let Some(framework_bundle) = framework_bundle_dir() else {
+        return;
+    };
+    let dir = TempDir::new("sf_flex_kernel");
+    program::declare(flex_style_kernel_program());
+    let subclass = FlexStyleMicroKernel {
+        project_dir: format!("{framework_bundle}/Tests/Kernel/flex-style"),
+        cache_dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&[flex_style_kernel_class()])),
+    };
+    let kernel = kernel("test", subclass, &[]);
+    kernel.boot().unwrap();
+
+    let content = |path: &str| {
+        let request: RequestHandle = Handle::new(Request::create(path).unwrap());
+        let response = kernel
+            .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, true)
+            .unwrap();
+        response.with(|r| r.get_content().cloned())
+    };
+
+    assert_eq!(Some(PhpString::from("Have a great day!")), content("/"));
+
+    assert_eq!(Some(PhpString::from("Have a great day!")), content("/h"));
+
+    assert_eq!(Some(PhpString::from("easter")), content("/easter"));
 }
