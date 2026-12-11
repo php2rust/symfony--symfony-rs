@@ -55,6 +55,10 @@ pub enum Class {
     Validator,
     /// What user code or the engine threw, as it was thrown.
     Php(Thrown),
+    /// An exception of another component that passes through (an HTTP
+    /// client's), with the fully qualified classes and interfaces it is an
+    /// instance of besides its own class.
+    Foreign(Thrown, Vec<String>),
 }
 
 impl Class {
@@ -77,7 +81,7 @@ impl Class {
             Self::UnsupportedMetadata => "UnsupportedMetadataException",
             Self::ValidationFailed(_) => "ValidationFailedException",
             Self::Validator => "ValidatorException",
-            Self::Php(thrown) => return thrown.class.clone(),
+            Self::Php(thrown) | Self::Foreign(thrown, _) => return thrown.class.clone(),
         };
         format!("{NAMESPACE}{short}")
     }
@@ -134,7 +138,7 @@ impl Class {
                 "\\Exception",
             ],
             Self::Validator => &[],
-            Self::Php(thrown) => return php_ancestry(&thrown.class),
+            Self::Php(thrown) | Self::Foreign(thrown, _) => return php_ancestry(&thrown.class),
         };
         let mut classes = own.to_vec();
         let extends_validator = matches!(
@@ -258,6 +262,11 @@ impl Error {
         if class.eq_ignore_ascii_case(&self.class.name()) {
             return true;
         }
+        if let Class::Foreign(_, instance_of) = &self.class
+            && instance_of.iter().any(|c| c.eq_ignore_ascii_case(class))
+        {
+            return true;
+        }
         self.class.ancestry().iter().any(|ancestor| {
             let full = match ancestor.strip_prefix('\\') {
                 Some(global) => global.to_owned(),
@@ -269,7 +278,7 @@ impl Error {
 
     /// The exception as PHP code sees it.
     pub fn to_thrown(&self) -> Thrown {
-        if let Class::Php(thrown) = &self.class {
+        if let Class::Php(thrown) | Class::Foreign(thrown, _) = &self.class {
             return thrown.clone();
         }
         let mut thrown = Thrown::new(self.class.name(), self.message.as_str(), 0);

@@ -97,6 +97,7 @@ $testFileClasses = [
     'Constraints/NegativeOrZeroTest.php' => ['NegativeOrZeroDummy'],
     'Constraints/NegativeTest.php' => ['NegativeDummy'],
     'Constraints/NotBlankTest.php' => ['NotBlankDummy'],
+    'Constraints/NotCompromisedPasswordTest.php' => ['NotCompromisedPasswordDummy'],
     'Constraints/NotEqualToTest.php' => ['NotEqualToDummy'],
     'Constraints/NotIdenticalToTest.php' => ['NotIdenticalToDummy'],
     'Constraints/PositiveOrZeroTest.php' => ['PositiveOrZeroDummy'],

@@ -1,6 +1,6 @@
 //! Upstream's test fixtures as Rust constraints and objects.
 //!
-//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php Tests/Fixtures/ConstraintWithRequiredArgument.php Tests/Mapping/Loader/Fixtures/ConstraintWithNamedArguments.php Tests/Mapping/Loader/Fixtures/ConstraintWithoutValueWithNamedArguments.php
+//! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php Tests/Fixtures/ConstraintWithRequiredArgument.php Tests/Mapping/Loader/Fixtures/ConstraintWithNamedArguments.php Tests/Mapping/Loader/Fixtures/ConstraintWithoutValueWithNamedArguments.php Tests/Fixtures/DummyCompoundConstraint.php
 
 use php_value::{PhpArray, Value};
 use symfony_validator::ConstraintRef;
@@ -427,4 +427,35 @@ impl symfony_validator::constraint_validator::ConstraintValidatorInterface
             .map_or_else(String::new, |c| c.message.clone());
         context.add_violation(message.as_str(), PhpArray::new())
     }
+}
+
+/// `new DummyCompoundConstraint()` (Tests/Fixtures/DummyCompoundConstraint.php).
+pub fn dummy_compound_constraint()
+-> Result<symfony_validator::constraints::compound::Compound, symfony_validator::exception::Error> {
+    use symfony_validator::constraints::Common;
+    use symfony_validator::constraints::compound::Compound;
+    use symfony_validator::constraints::length::{Length, LengthOptions};
+    use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+    use symfony_validator::constraints::regex::{Regex, RegexOptions};
+
+    let regex = |pattern: &str| {
+        Regex::new(RegexOptions {
+            pattern: Some(pattern.to_owned()),
+            ..RegexOptions::default()
+        })
+    };
+    let constraints: Vec<ConstraintRef> = vec![
+        std::sync::Arc::new(NotBlank::new(NotBlankOptions::default())),
+        std::sync::Arc::new(Length::new(LengthOptions {
+            max: Some(3),
+            ..LengthOptions::default()
+        })?),
+        std::sync::Arc::new(regex("/[a-z]+/")?),
+        std::sync::Arc::new(regex("/[0-9]+/")?),
+    ];
+    Compound::new(
+        "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraint",
+        constraints,
+        Common::default(),
+    )
 }

@@ -12,6 +12,8 @@
 //!
 //! Upstream: symfony/validator Test/ConstraintValidatorTestCase.php
 
+pub mod compound_constraint_test_case;
+
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 

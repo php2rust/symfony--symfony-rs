@@ -103,6 +103,11 @@ impl ConstraintBase {
         *self.groups.write().unwrap_or_else(PoisonError::into_inner) = Some(groups);
     }
 
+    /// `unset($constraint->groups)`: the next read gives `['Default']`.
+    pub fn unset_groups(&self) {
+        *self.groups.write().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
     /// `addImplicitGroupName()`: adds `group` when the constraint is in the
     /// Default group.
     pub fn add_implicit_group_name(&self, group: &str) {
