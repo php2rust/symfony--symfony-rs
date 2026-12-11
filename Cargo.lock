@@ -3165,6 +3165,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-security-csrf"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "php2rust-value",
+ "symfony-http-foundation",
+ "twox-hash",
+]
+
+[[package]]
 name = "symfony-stopwatch"
 version = "0.1.0"
 dependencies = [
