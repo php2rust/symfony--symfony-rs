@@ -113,7 +113,9 @@ impl HttpClientTrait {
             self.merge_default_options(options, default_options, allow_extra_options)?;
         let mut headers = take_array(&mut options, "normalized_headers");
 
+        // `$options['buffer'] ?? true`: null is true too.
         let buffer = get(&options, "buffer")
+            .filter(|v| !matches!(v, Value::Null))
             .cloned()
             .unwrap_or(Value::Bool(true));
         match &buffer {

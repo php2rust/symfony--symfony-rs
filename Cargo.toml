@@ -75,6 +75,10 @@ guzzle = { git = "https://github.com/php2rust/guzzle--guzzle-rs", rev = "088d883
 guzzle-promises = { git = "https://github.com/php2rust/guzzle--promises-rs", rev = "4c49accd11b3545cc07e2314604f2e01d1279edd" }
 guzzle-psr7 = { git = "https://github.com/php2rust/guzzle--psr7-rs", rev = "8363ed0f15c58386190751c3f9de85563d9dd445" }
 psr-http-message = { git = "https://github.com/php2rust/php-fig--http-message-rs", rev = "694d4cb4baef6f97af84a2f501cdb6e2d936621d" }
+# php-http/httplug and php-http/promise (php2rust/php-http--httplug-rs,
+# php-http--promise-rs), for symfony/http-client's HttplugClient.
+php-http-httplug = { git = "https://github.com/php2rust/php-http--httplug-rs", rev = "ef4f084cb5da6fd754f1c9ad6cee886a84090314" }
+php-http-promise = { git = "https://github.com/php2rust/php-http--promise-rs", rev = "d2b89a2ea03e0c82e9cc06995cb28b2e193956b2" }
 # nyholm/psr7, psr/http-factory and psr/http-client (php2rust/nyholm--psr7-rs,
 # php-fig--http-factory-rs, php-fig--http-client-rs), for symfony/http-client's
 # Psr18Client.

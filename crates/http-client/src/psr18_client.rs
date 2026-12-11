@@ -153,8 +153,9 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, 
     }
 }
 
-/// `$headers` of `sendRequest()`: `getHeaders()` as a PHP array.
-fn headers_array(request: &dyn RequestInterface) -> PhpArray {
+/// `$headers` of `sendRequest()` (and `HttplugClient::sendPsr7Request()`):
+/// `getHeaders()` as a PHP array.
+pub(crate) fn headers_array(request: &dyn RequestInterface) -> PhpArray {
     let mut headers = PhpArray::new();
     for (name, values) in request.get_headers() {
         headers.insert(
@@ -167,7 +168,10 @@ fn headers_array(request: &dyn RequestInterface) -> PhpArray {
 
 /// The `body` option of `sendRequest()`, and the `Content-Length` header it
 /// adds.
-fn request_body(request: &dyn RequestInterface, headers: &mut PhpArray) -> Result<Value> {
+pub(crate) fn request_body(
+    request: &dyn RequestInterface,
+    headers: &mut PhpArray,
+) -> Result<Value> {
     let body = request.get_body();
     let zero = Value::Int(0);
     let less = |a: &Value, b: &Value| compare(a, b).is_lt();

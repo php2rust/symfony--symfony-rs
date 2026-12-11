@@ -593,20 +593,20 @@ Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBasic	ported	crates/http-c
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBearer	ported	crates/http-client/tests/http_options_test.rs::testSetAuthBearer
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetHeader	ported	crates/http-client/tests/http_options_test.rs::testSetHeader
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetMaxConnectDuration	ported	crates/http-client/tests/http_options_test.rs::testSetMaxConnectDuration
-Tests/HttplugClientTest.php	HttplugClientTest::testAsyncNetworkException	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testAutoUpgradeHttpVersion	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testInvalidHeaderResponse	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testNetworkException	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testPostRequest	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testRequestException	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testResponseReasonPhrase	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testRetry404	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testRetryEarlierError	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testRetryNetworkError	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testSendAsyncRequest	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testSendRequest	pending	
-Tests/HttplugClientTest.php	HttplugClientTest::testWait	pending	
+Tests/HttplugClientTest.php	HttplugClientTest::testAsyncNetworkException	ported	crates/http-client/tests/httplug_client_test.rs::testAsyncNetworkException
+Tests/HttplugClientTest.php	HttplugClientTest::testAutoUpgradeHttpVersion	ported	crates/http-client/tests/httplug_client_test.rs::testAutoUpgradeHttpVersion
+Tests/HttplugClientTest.php	HttplugClientTest::testInvalidHeaderResponse	ported	crates/http-client/tests/httplug_client_test.rs::testInvalidHeaderResponse
+Tests/HttplugClientTest.php	HttplugClientTest::testNetworkException	ported	crates/http-client/tests/httplug_client_test.rs::testNetworkException
+Tests/HttplugClientTest.php	HttplugClientTest::testPostRequest	ported	crates/http-client/tests/httplug_client_test.rs::testPostRequest
+Tests/HttplugClientTest.php	HttplugClientTest::testRequestException	ported	crates/http-client/tests/httplug_client_test.rs::testRequestException
+Tests/HttplugClientTest.php	HttplugClientTest::testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody	ported	crates/http-client/tests/httplug_client_test.rs::testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody
+Tests/HttplugClientTest.php	HttplugClientTest::testResponseReasonPhrase	ported	crates/http-client/tests/httplug_client_test.rs::testResponseReasonPhrase
+Tests/HttplugClientTest.php	HttplugClientTest::testRetry404	ported	crates/http-client/tests/httplug_client_test.rs::testRetry404
+Tests/HttplugClientTest.php	HttplugClientTest::testRetryEarlierError	ported	crates/http-client/tests/httplug_client_test.rs::testRetryEarlierError
+Tests/HttplugClientTest.php	HttplugClientTest::testRetryNetworkError	ported	crates/http-client/tests/httplug_client_test.rs::testRetryNetworkError
+Tests/HttplugClientTest.php	HttplugClientTest::testSendAsyncRequest	ported	crates/http-client/tests/httplug_client_test.rs::testSendAsyncRequest
+Tests/HttplugClientTest.php	HttplugClientTest::testSendRequest	ported	crates/http-client/tests/httplug_client_test.rs::testSendRequest
+Tests/HttplugClientTest.php	HttplugClientTest::testWait	ported	crates/http-client/tests/httplug_client_test.rs::testWait
 Tests/Internal/CurlClientStateTest.php	CurlClientStateTest::testOriginKeyFormat	ported	crates/http-client/tests/curl_client_state_test.rs::testOriginKeyFormat
 Tests/Internal/CurlClientStateTest.php	CurlClientStateTest::testResetClearsNtlmRequiresFreshConnection	ported	crates/http-client/tests/curl_client_state_test.rs::testResetClearsNtlmRequiresFreshConnection
 Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunk	ported	crates/http-client/tests/dechunker_test.rs::testDechunk
@@ -863,7 +863,7 @@ Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testGettingTheContentTwi
 Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testReplacingTheResponseByAConsumedOneRearmsTheConsumptionGuard	ported	crates/http-client/tests/async_response_test.rs::testReplacingTheResponseByAConsumedOneRearmsTheConsumptionGuard
 Tests/Response/AsyncResponseTest.php	AsyncResponseTest::testStreamingAConsumedResponseWithoutPassthruHitsTheConsumptionGuard	ported	crates/http-client/tests/async_response_test.rs::testStreamingAConsumedResponseWithoutPassthruHitsTheConsumptionGuard
 Tests/Response/CurlResponseTest.php	CurlResponseTest::testSelectCapsTheTimeoutCurlAccepts	ported	crates/http-client/tests/curl_response_test.rs::testSelectCapsTheTimeoutCurlAccepts
-Tests/Response/HttplugPromiseTest.php	HttplugPromiseTest::testComplexNesting	pending	
+Tests/Response/HttplugPromiseTest.php	HttplugPromiseTest::testComplexNesting	ported	crates/http-client/tests/httplug_promise_test.rs::testComplexNesting
 Tests/Response/JsonMockResponseTest.php	JsonMockResponseTest::testDefaults	ported	crates/http-client/tests/json_mock_response_test.rs::testDefaults
 Tests/Response/JsonMockResponseTest.php	JsonMockResponseTest::testFromFile	ported	crates/http-client/tests/json_mock_response_test.rs::testFromFile
 Tests/Response/JsonMockResponseTest.php	JsonMockResponseTest::testFromFileWithInvalidJson	ported	crates/http-client/tests/json_mock_response_test.rs::testFromFileWithInvalidJson

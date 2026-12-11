@@ -32,6 +32,9 @@ getrandom = "0.4.3"
 guzzle = { workspace = true }
 guzzle-promises = { workspace = true }
 guzzle-psr7 = { workspace = true }
+# HttplugClient: the HTTPlug interfaces, exceptions and promises.
+php-http-httplug = { workspace = true }
+php-http-promise = { workspace = true }
 # Psr18Client: its default PSR-17 factory (upstream falls back to Nyholm's)
 # and the PSR-17 and PSR-18 interfaces.
 nyholm-psr7 = { workspace = true }

@@ -29,7 +29,7 @@ GuzzleHttpHandler.php	GuzzleHttpHandler	447	ported	crates/http-client/src/guzzle
 HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
 HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
-HttplugClient.php	HttplugClient	207	pending	
+HttplugClient.php	HttplugClient	207	ported	crates/http-client/src/httplug_client.rs
 Internal/AmpBody.php	AmpBody	108	pending	
 Internal/AmpClientState.php	AmpClientState	154	pending	
 Internal/AmpListener.php	AmpListener	175	pending	
@@ -55,7 +55,7 @@ Response/AsyncContext.php	AsyncContext	115	ported	crates/http-client/src/respons
 Response/AsyncResponse.php	AsyncResponse	379	ported	crates/http-client/src/response/async_response.rs
 Response/CommonResponseTrait.php	CommonResponseTrait	132	ported	crates/http-client/src/response/transport.rs
 Response/CurlResponse.php	CurlResponse	383	ported	crates/http-client/src/response/curl_response.rs
-Response/HttplugPromise.php	HttplugPromise	42	pending	
+Response/HttplugPromise.php	HttplugPromise	42	ported	crates/http-client/src/response/httplug_promise.rs
 Response/JsonMockResponse.php	JsonMockResponse	26	ported	crates/http-client/src/response/json_mock_response.rs
 Response/MockResponse.php	MockResponse	232	ported	crates/http-client/src/response/mock_response.rs
 Response/NativeResponse.php	NativeResponse	263	ported	crates/http-client/src/response/native_response.rs
