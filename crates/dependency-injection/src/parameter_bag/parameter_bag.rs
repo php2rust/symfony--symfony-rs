@@ -178,8 +178,9 @@ impl ParameterBag {
         self.parent_get_bytes(name_bytes)
     }
 
-    /// `ParameterBag::get($name)`.
-    pub(super) fn parent_get(&self, name: &str) -> Result<Value> {
+    /// `ParameterBag::get($name)`: for an `EnvPlaceholderParameterBag`,
+    /// the value itself and not its env placeholder.
+    pub fn parent_get(&self, name: &str) -> Result<Value> {
         self.parent_get_bytes(name.as_bytes())
     }
 

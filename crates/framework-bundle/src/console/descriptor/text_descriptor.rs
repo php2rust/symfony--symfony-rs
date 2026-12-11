@@ -21,6 +21,7 @@ use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::{Row, Table};
 use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
 use symfony_console::style::symfony_style::SymfonyStyle;
@@ -38,7 +39,7 @@ use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerGetter, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    ContainerEnvVar, ContainerGetter, DescribeOptions, Descriptor, DescriptorOutput, Factory,
     ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
     deprecation_of, di_error, factory_of, find_definitions_by_tag, format_parameter, format_value,
     get_class_description, get_decoration_stack, get_reverse_aliases, get_service_edges,
@@ -970,6 +971,132 @@ impl Descriptor for TextDescriptor {
         )
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "upstream's describeContainerEnvVars()"
+    )]
+    fn describe_container_env_vars(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        envs: &[ContainerEnvVar],
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut dump = Dumper::new(output.output());
+        let io = io(output)?;
+        io.title("Symfony Container Environment Variables")?;
+
+        if let Some(name) = options.name {
+            io.comment(&[&format!(
+                "Displaying detailed environment variable usage matching {name}"
+            )])?;
+
+            let needle = name.to_ascii_lowercase();
+            let mut matches = false;
+            for env in envs {
+                if name == env.name || env.name.to_ascii_lowercase().contains(&needle) {
+                    matches = true;
+                    io.section(&format!("%env({}:{})%", env.processor, env.name))?;
+                    let processed = if env.default_available || env.runtime_available {
+                        dump.dump(&env.processed_value)
+                    } else {
+                        "n/a".to_owned()
+                    };
+                    io.table(
+                        Vec::new(),
+                        vec![
+                            Row::cells([
+                                cell("<info>Default value</>"),
+                                cell(available_dump(
+                                    &mut dump,
+                                    env.default_available,
+                                    &env.default_value,
+                                )),
+                            ]),
+                            Row::cells([
+                                cell("<info>Real value</>"),
+                                cell(available_dump(
+                                    &mut dump,
+                                    env.runtime_available,
+                                    &env.runtime_value,
+                                )),
+                            ]),
+                            Row::cells([cell("<info>Processed value</>"), cell(processed)]),
+                        ],
+                    )?;
+                }
+            }
+
+            if matches {
+                io.comment(&["Note real values might be different between web and CLI."])?;
+            } else {
+                io.block(
+                    &["None of the environment variables match this name."],
+                    None,
+                    None,
+                    " ",
+                    false,
+                    true,
+                )?;
+            }
+
+            return Ok(());
+        }
+
+        if envs.is_empty() {
+            return io.block(
+                &["No environment variables are being used."],
+                None,
+                None,
+                " ",
+                false,
+                true,
+            );
+        }
+
+        let mut names: Vec<&str> = Vec::new();
+        let mut rows = Vec::new();
+        let mut missing: Vec<&str> = Vec::new();
+        for env in envs {
+            if names.contains(&env.name.as_str()) {
+                continue;
+            }
+            names.push(&env.name);
+
+            rows.push(Row::cells([
+                cell(env.name.as_str()),
+                cell(available_dump(
+                    &mut dump,
+                    env.default_available,
+                    &env.default_value,
+                )),
+                cell(available_dump(
+                    &mut dump,
+                    env.runtime_available,
+                    &env.runtime_value,
+                )),
+            ]));
+            if !env.default_available
+                && !env.runtime_available
+                && !missing.contains(&env.name.as_str())
+            {
+                missing.push(&env.name);
+            }
+        }
+
+        io.table(
+            vec![cell("Name"), cell("Default value"), cell("Real value")],
+            rows,
+        )?;
+        io.comment(&["Note real values might be different between web and CLI."])?;
+
+        if !missing.is_empty() {
+            io.warning(&["The following variables are missing:"])?;
+            io.listing(&missing)?;
+        }
+
+        Ok(())
+    }
+
     fn describe_container_parameter(
         &mut self,
         output: &mut DescriptorOutput<'_, '_>,
@@ -988,6 +1115,15 @@ impl Descriptor for TextDescriptor {
         }
 
         io(output)?.table(vec![cell("Parameter"), cell("Value")], rows)
+    }
+}
+
+/// `$dump($value)` when the value is available, else `n/a`.
+fn available_dump(dump: &mut Dumper, available: bool, value: &Value) -> String {
+    if available {
+        dump.dump(value)
+    } else {
+        "n/a".to_owned()
     }
 }
 

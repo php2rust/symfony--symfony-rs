@@ -421,6 +421,7 @@ crates/console/src/formatter/output_formatter_style.rs	symfony/console	Formatter
 crates/console/src/formatter/output_formatter_style.rs	symfony/console	Formatter/OutputFormatterStyleInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/formatter/output_formatter_style_stack.rs	symfony/console	Formatter/OutputFormatterStyleStack.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/descriptor_helper.rs	symfony/console	Helper/DescriptorHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/dumper.rs	symfony/console	Helper/Dumper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/formatter_helper.rs	symfony/console	Helper/FormatterHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper.rs	symfony/console	Helper/Helper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperSet.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -493,6 +494,8 @@ crates/console/tests/descriptor/re_structured_text_descriptor.rs	symfony/console
 crates/console/tests/descriptor/text_descriptor.rs	symfony/console	Tests/Descriptor/TextDescriptorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/descriptor/xml_descriptor.rs	symfony/console	Tests/Descriptor/XmlDescriptorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/descriptor_helper.rs	symfony/console	Tests/Helper/DescriptorHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperNativeFallbackTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/error_listener.rs	symfony/console	Tests/EventListener/ErrorListenerTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/factory_command_loader.rs	symfony/console	Tests/CommandLoader/FactoryCommandLoaderTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -1436,6 +1439,7 @@ crates/framework-bundle/src/command/cache_pool_prune_command.rs	symfony/framewor
 crates/framework-bundle/src/command/cache_warmup_command.rs	symfony/framework-bundle	Command/CacheWarmupCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/config_debug_command.rs	symfony/framework-bundle	Command/ConfigDebugCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/config_dump_reference_command.rs	symfony/framework-bundle	Command/ConfigDumpReferenceCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/command/container_debug_command.rs	symfony/framework-bundle	Command/ContainerDebugCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/router_debug_command.rs	symfony/framework-bundle	Command/RouterDebugCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/application.rs	symfony/framework-bundle	Console/Application.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/descriptor/descriptor.rs	symfony/framework-bundle	Console/Descriptor/Descriptor.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1591,6 +1595,7 @@ crates/framework-bundle/tests/config_debug_command_test.rs	symfony/framework-bun
 crates/framework-bundle/tests/config_dump_reference_command_test.rs	symfony/framework-bundle	Tests/Functional/ConfigDumpReferenceCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/configuration_test.rs	symfony/framework-bundle	Tests/DependencyInjection/ConfigurationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/console_application_test.rs	symfony/framework-bundle	Tests/Console/ApplicationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/container_debug_command_test.rs	symfony/framework-bundle	Tests/Functional/ContainerDebugCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/deprecate_json_streamer_value_transformer_tag_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/DeprecateJsonStreamerValueTransformerTagPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/descriptor/json_descriptor.rs	symfony/framework-bundle	Tests/Console/Descriptor/JsonDescriptorTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/descriptor/markdown_descriptor.rs	symfony/framework-bundle	Tests/Console/Descriptor/MarkdownDescriptorTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3

@@ -97,7 +97,7 @@ Formatter/OutputFormatterStyleStack.php	OutputFormatterStyleStack	53	ported	crat
 Formatter/WrappableOutputFormatterInterface.php	WrappableOutputFormatterInterface	5	ported	crates/console/src/formatter/output_formatter.rs
 Helper/DebugFormatterHelper.php	DebugFormatterHelper	56	pending	
 Helper/DescriptorHelper.php	DescriptorHelper	48	ported	crates/console/src/helper/descriptor_helper.rs
-Helper/Dumper.php	Dumper	34	pending	
+Helper/Dumper.php	Dumper	34	ported	crates/console/src/helper/dumper.rs
 Helper/FileInputHelper.php	FileInputHelper	178	pending	
 Helper/FormatterHelper.php	FormatterHelper	45	ported	crates/console/src/helper/formatter_helper.rs
 Helper/Helper.php	Helper	113	ported	crates/console/src/helper/helper.rs

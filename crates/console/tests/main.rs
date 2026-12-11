@@ -19,6 +19,7 @@ mod console_output;
 mod cursor;
 mod descriptor;
 mod descriptor_helper;
+mod dumper;
 mod error_listener;
 mod factory_command_loader;
 mod formatter;
