@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/cache CacheItem.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_date::DateTimeImmutable;
 use php_value::date_interval::DateInterval;
@@ -24,6 +24,35 @@ use crate::exception::Exception;
 /// A clock a pool and its items share (`?ClockInterface $clock`).
 pub type SharedPsrClock = Arc<dyn PsrClockInterface>;
 
+/// The `metadata` of a [`CacheItem`] and of its clones: one PHP object
+/// that the pools and the caller hold.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct SharedMetadata(Arc<Mutex<PhpArray>>);
+
+impl SharedMetadata {
+    /// A copy of the metadata.
+    pub(crate) fn get(&self) -> PhpArray {
+        self.lock().clone()
+    }
+
+    /// Replaces the metadata, for every clone of the item.
+    pub(crate) fn set(&self, metadata: PhpArray) {
+        *self.lock() = metadata;
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, PhpArray> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+impl From<PhpArray> for SharedMetadata {
+    fn from(metadata: PhpArray) -> Self {
+        Self(Arc::new(Mutex::new(metadata)))
+    }
+}
+
 /// `Symfony\Component\Cache\CacheItem`.
 #[derive(Debug, Clone, Default)]
 #[expect(
@@ -36,7 +65,10 @@ pub struct CacheItem {
     pub(crate) is_hit: bool,
     /// The Unix time the item expires at; `None` is the pool's default.
     pub(crate) expiry: Option<f64>,
-    pub(crate) metadata: PhpArray,
+    /// `metadata`: shared by the clones of the item, as PHP's pools and
+    /// the caller share one `CacheItem` object (`TagAwareAdapter::commit()`
+    /// sets the metadata of the items it saves).
+    pub(crate) metadata: SharedMetadata,
     pub(crate) new_metadata: PhpArray,
     pub(crate) is_taggable: bool,
     pub(crate) clock: Option<SharedPsrClock>,
@@ -297,6 +329,6 @@ impl ItemInterface for CacheItem {
     }
 
     fn get_metadata(&self) -> PhpArray {
-        self.metadata.clone()
+        self.metadata.get()
     }
 }

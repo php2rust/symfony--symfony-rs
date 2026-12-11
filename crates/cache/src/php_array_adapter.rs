@@ -603,6 +603,20 @@ impl<P: AdapterInterface> AdapterInterface for PhpArrayAdapter<P> {
         values_cache().remove(&self.file);
         self.pool.clear_prefix(prefix) && cleared
     }
+
+    fn debug_type(&self) -> String {
+        Self::CLASS.to_owned()
+    }
+
+    /// `prune()` (ProxyTrait): the fallback pool's, `false` when it cannot
+    /// prune.
+    fn prune_pool(&self) -> Option<bool> {
+        Some(self.pool.prune_pool().unwrap_or(false))
+    }
+
+    fn reset_pool(&self) {
+        self.pool.reset_pool();
+    }
 }
 
 impl<P> CacheInterface for PhpArrayAdapter<P>

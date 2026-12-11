@@ -1,7 +1,7 @@
 //! Port of Symfony\Component\Cache\Adapter\AbstractAdapter.php, with the
 //! traits it uses: `AbstractAdapterTrait` (ids, namespaces and their
 //! versions, deferred items, the PSR-6 methods) and `ContractsTrait`
-//! (`get()` with its metadata).
+//! (`get()` with its metadata, in [`crate::contracts_trait`]).
 //!
 //! A storage is a [`Backend`] (the abstract `doFetch()`, `doHave()`,
 //! `doClear()`, `doDelete()` and `doSave()`); [`AbstractAdapter`] holds one.
@@ -9,9 +9,7 @@
 //! methods. `doSave()` gives a boolean (the ported backends never give
 //! the list of failed ids). `createSystemCache()` gives the
 //! `PhpFilesAdapter`: `APCu` is a PHP extension this port does not have, so
-//! upstream's `ApcuAdapter::isSupported()` is false. `get()` calls the
-//! callback directly, as upstream does on the command line, where no
-//! `LockRegistry` wraps it. Keys are checked as upstream checks them with
+//! upstream's `ApcuAdapter::isSupported()` is false. Keys are checked as upstream checks them with
 //! assertions enabled (`zend.assertions = 1`, the test setting).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -26,15 +24,14 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::{
-    CacheInterface, Callback, METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS,
-    NamespacedPoolInterface,
+    CacheInterface, Callback, METADATA_CTIME, METADATA_EXPIRY, NamespacedPoolInterface,
 };
 
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::Exception;
 use crate::php_files_adapter::PhpFiles;
 use crate::value_wrapper::{Packed, ValueWrapper};
-use crate::{PruneableInterface, ResettableInterface};
+use crate::{PruneableInterface, ResettableInterface, contracts_trait};
 
 /// `AbstractAdapter::class`.
 pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\AbstractAdapter";
@@ -72,6 +69,12 @@ pub trait Backend: Send + Sync + Sized {
 
     /// `doSave($values, $lifetime)`: `true` when every value was saved.
     fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable>;
+
+    /// `prune()` when the storage implements `PruneableInterface`, else
+    /// `None`.
+    fn prune_storage(&self) -> Option<bool> {
+        None
+    }
 
     /// The copy `clone` makes (`withSubNamespace()`).
     #[must_use]
@@ -126,12 +129,6 @@ fn mt_rand() -> i64 {
         return php_value::clock::time() & 0x7fff_ffff;
     }
     i64::from(u32::from_le_bytes(buf) & 0x7fff_ffff)
-}
-
-/// What `get()`'s `$setMetadata` did to `$metadata`.
-enum MetadataChange {
-    Set { expiry: f64, ctime: i64 },
-    Unset,
 }
 
 impl AbstractAdapter<PhpFiles> {
@@ -341,12 +338,12 @@ impl<B: Backend> AbstractAdapter<B> {
             None => {}
             Some(Packed::Wrapped(wrapper)) => {
                 item.value = wrapper.value;
-                item.metadata = wrapper.metadata;
+                item.metadata = wrapper.metadata.into();
             }
             Some(Packed::Value(value)) => {
                 if let Some((value, metadata)) = unpack_legacy(&value) {
                     item.value = value;
-                    item.metadata = metadata;
+                    item.metadata = metadata.into();
                 } else {
                     item.value = value;
                 }
@@ -529,22 +526,6 @@ impl<B: Backend> AbstractAdapter<B> {
                 );
                 false
             }
-        }
-    }
-
-    /// `$setMetadata($item, $startTime, $metadata)`.
-    fn set_metadata(item: &mut CacheItem, start_time: f64) -> MetadataChange {
-        let end_time = microtime();
-        match item.expiry {
-            Some(expiry) if expiry > end_time => {
-                #[expect(clippy::cast_possible_truncation, reason = "PHP's (int) ceil()")]
-                let ctime = (1000.0 * (end_time - start_time)).ceil() as i64;
-                item.new_metadata
-                    .insert(METADATA_EXPIRY, Value::Float(expiry));
-                item.new_metadata.insert(METADATA_CTIME, Value::Int(ctime));
-                MetadataChange::Set { expiry, ctime }
-            }
-            _ => MetadataChange::Unset,
         }
     }
 }
@@ -762,18 +743,38 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
     }
 }
 
-impl<B: Backend> crate::AdapterInterface for AbstractAdapter<B> {
+impl<B: Backend + 'static> crate::AdapterInterface for AbstractAdapter<B> {
     fn clear_prefix(&self, prefix: &[u8]) -> bool {
         self.clear_with_prefix(prefix)
+    }
+
+    fn debug_type(&self) -> String {
+        B::CLASS.to_owned()
+    }
+
+    fn prune_pool(&self) -> Option<bool> {
+        self.backend.prune_storage()
+    }
+
+    fn reset_pool(&self) {
+        ResettableInterface::reset(self);
+    }
+
+    fn with_sub_namespace_pool(
+        &self,
+        namespace: &[u8],
+    ) -> Option<Result<Arc<dyn crate::AdapterInterface>, Throwable>> {
+        Some(
+            self.with_sub_namespace(namespace)
+                .map(|pool| Arc::new(pool) as Arc<dyn crate::AdapterInterface>),
+        )
     }
 }
 
 impl<B: Backend> CacheInterface for AbstractAdapter<B> {
     type Item = CacheItem;
 
-    /// `get()` (`ContractsTrait::doGet()`): a recursive `get()` of a key
-    /// being computed is neither wrapped nor saved; a computed item that
-    /// expires gets its expiry and computation time as metadata.
+    /// `get()` (`ContractsTrait::doGet()`).
     fn get(
         &self,
         key: &[u8],
@@ -781,51 +782,17 @@ impl<B: Backend> CacheInterface for AbstractAdapter<B> {
         beta: Option<f64>,
         metadata: &mut PhpArray,
     ) -> Result<Value, Throwable> {
-        let beta = beta.unwrap_or(1.0);
-        if 0.0 > beta {
-            return Err(Exception::invalid_argument(
-                symfony_cache_contracts::invalid_beta_message(B::CLASS, beta),
-            ));
-        }
-        let mut change = None;
-        let mut wrapped = |item: &mut CacheItem, save: &mut bool| -> Result<Value, Throwable> {
-            // don't wrap nor save recursive calls
-            if lock(&self.computing).contains(key) {
-                let value = callback(item, save)?;
-                *save = false;
-                return Ok(value);
-            }
-            lock(&self.computing).insert(key.to_vec());
-            let start_time = microtime();
-            let result = callback(item, save);
-            lock(&self.computing).remove(key);
-            let value = result?;
-            change = Some(Self::set_metadata(item, start_time));
-            Ok(value)
-        };
         let logger = lock(&self.logger).clone();
-        let value = symfony_cache_contracts::do_get(
+        contracts_trait::do_get(
             self,
             B::CLASS,
-            key,
-            &mut wrapped,
-            Some(beta),
-            metadata,
+            &self.computing,
             logger.as_deref(),
-        )?;
-        match change {
-            Some(MetadataChange::Set { expiry, ctime }) => {
-                metadata.insert(METADATA_EXPIRY, Value::Float(expiry));
-                metadata.insert(METADATA_CTIME, Value::Int(ctime));
-            }
-            Some(MetadataChange::Unset) => {
-                for name in [METADATA_EXPIRY, METADATA_CTIME, METADATA_TAGS] {
-                    metadata.remove(&Key::from(name));
-                }
-            }
-            None => {}
-        }
-        Ok(value)
+            key,
+            callback,
+            beta,
+            metadata,
+        )
     }
 
     fn delete(&self, key: &[u8]) -> Result<bool, Throwable> {

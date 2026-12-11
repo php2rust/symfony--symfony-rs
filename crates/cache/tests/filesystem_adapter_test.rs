@@ -1,12 +1,12 @@
 //! FilesystemAdapterTest.php at symfony/cache: `new FilesystemAdapter('',
 //! $defaultLifetime)`, with the AdapterTestCase.php tests it inherits
-//! (`php_files_adapter_cases`). Upstream skips the two SQL tests; they are
+//! (`adapter_test_case`). Upstream skips the two SQL tests; they are
 //! `n/a` in the parity manifest. `isPruned()` checks the item's file, as
 //! upstream's does through `getFile()`.
 //!
 //! Upstream: symfony/cache Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use crate::php_files_adapter_cases as cases;
+use crate::adapter_test_case as cases;
 
 type Case = cases::FilesystemCase;
 

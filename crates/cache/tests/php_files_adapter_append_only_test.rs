@@ -1,12 +1,12 @@
 //! PhpFilesAdapterAppendOnlyTest.php at symfony/cache: `new PhpFilesAdapter('sf-cache', 0, null,
-//! true)`, with the tests it inherits (`php_files_adapter_cases`).
+//! true)`, with the tests it inherits (`adapter_test_case`).
 //! Upstream skips `testDefaultLifeTime`, `testExpiration` (`"PhpFilesAdapter in
 //! append-only mode does not expiration."`) and the two SQL tests; they are
 //! `n/a` in the parity manifest.
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php Tests/Adapter/PhpFilesAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use crate::php_files_adapter_cases as cases;
+use crate::adapter_test_case as cases;
 
 type Case = cases::PhpFilesCase<true>;
 
