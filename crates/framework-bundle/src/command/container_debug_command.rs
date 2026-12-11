@@ -2,11 +2,11 @@
 //! `debug:container`, which displays the services, tags, parameters and
 //! env vars of the application's container.
 //!
-//! The container is built again by [`BuildDebugContainer`] (no dumped
-//! container is read). The style of the error output (`getErrorStyle()`)
-//! is a new style on the same output for the questions asked before the
-//! description, and another one after it: what the first one wrote
-//! before is not seen by the second one when it adds its blank lines.
+//! The container is built again by [`BuildDebugContainer`]. The style of
+//! the error output (`getErrorStyle()`) is a new one for the questions
+//! asked before the description, and another one after it: what the
+//! first one wrote is not seen by the second one when it adds its blank
+//! lines.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -140,7 +140,7 @@ fn find_proper_service_name(
     }
 
     let matching_services = natsort(matching_services);
-    let mut io = SymfonyStyle::new(input, output)?;
+    let mut io = SymfonyStyle::new(input, output)?.get_error_style()?;
     choose(
         &mut io,
         "Select one of the following services to display its information",
@@ -171,7 +171,7 @@ fn find_proper_tag_name(
     }
 
     let matching_tags = natsort(matching_tags);
-    let mut io = SymfonyStyle::new(input, output)?;
+    let mut io = SymfonyStyle::new(input, output)?.get_error_style()?;
     choose(
         &mut io,
         "Select one of the following tags to display its information",
