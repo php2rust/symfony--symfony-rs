@@ -46,6 +46,7 @@ pub mod response_listener;
 pub mod router_listener;
 pub mod service_value_resolver;
 pub mod services;
+pub mod session_listener;
 pub mod throwable_object;
 pub mod user_exception;
 pub mod validate_request_listener;

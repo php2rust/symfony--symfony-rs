@@ -231,8 +231,7 @@ impl BundleSubclass for TestBundle {
 }
 
 /// `AnnotatedController::class`.
-pub const ANNOTATED_CONTROLLER: &str =
-    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\AnnotatedController";
+pub const ANNOTATED_CONTROLLER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\AnnotatedController";
 
 /// `Request::class`.
 const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";

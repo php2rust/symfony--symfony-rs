@@ -25,7 +25,10 @@ const TEST_CASE_APP: &str = "AnnotatedController";
 
 /// `getRoutes()`.
 const ROUTES: [(&str, &str); 6] = [
-    ("/null_request", "Symfony\\Component\\HttpFoundation\\Request"),
+    (
+        "/null_request",
+        "Symfony\\Component\\HttpFoundation\\Request",
+    ),
     ("/null_argument", ""),
     ("/null_argument_with_route_param", ""),
     ("/null_argument_with_route_param/value", "value"),
@@ -47,15 +50,18 @@ fn annotated_controller(name: &str, path: &str) -> Option<(i64, String, String)>
             .expect("createClient");
         let (status, content) = client.with_mut(|browser| {
             browser
-                .request("GET", &format!("/annotated{path}"), RequestOptions::default())
+                .request(
+                    "GET",
+                    &format!("/annotated{path}"),
+                    RequestOptions::default(),
+                )
                 .expect("request");
             let response = browser.get_response().expect("getResponse");
             response.with(|r| {
                 (
                     r.get_status_code(),
                     r.get_content()
-                        .map(|c| c.to_string_lossy().into_owned())
-                        .unwrap_or_default(),
+                        .map_or_default(|c| c.to_string_lossy().into_owned()),
                 )
             })
         });
