@@ -6947,6 +6947,157 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\NotCompromisedPasswordDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/NotCompromisedPasswordTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\NotCompromisedPasswordDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\NotCompromisedPasswordDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\NotCompromisedPasswordDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotCompromisedPassword",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotCompromisedPassword",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlNZXNzYWdl"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dGhyZXNob2xk"
+                                    ],
+                                    [
+                                        "int",
+                                        42
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2tpcE9uRXJyb3I="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotCompromisedPassword",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\NotEqualToDummy",
         "kind": "class",
         "abstract": false,

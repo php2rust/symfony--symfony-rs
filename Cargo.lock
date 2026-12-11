@@ -3339,6 +3339,7 @@ dependencies = [
 name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
+ "encoding_rs",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-intl",
@@ -3347,10 +3348,12 @@ dependencies = [
  "php2rust-value",
  "psr-container",
  "serde_json",
+ "sha1",
  "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-expression-language",
+ "symfony-http-client",
  "symfony-http-foundation",
  "symfony-intl",
  "symfony-mime",
