@@ -153,8 +153,11 @@ pub struct Duplicate {
 pub type Factory = Rc<dyn Fn(Parameters) -> Result<Request>>;
 
 /// `setSessionFactory()`'s callable: `Ok(None)` is a factory that returns
-/// `null`, which `setSession()`'s parameter type refuses.
-pub type SessionFactory = Arc<dyn Fn() -> Result<Option<Arc<dyn SessionInterface>>> + Send + Sync>;
+/// `null`, which `setSession()`'s parameter type refuses. It gets the
+/// request whose `getSession()` calls it (a PHP closure captures the
+/// request it needs; here the request is borrowed while the factory runs).
+pub type SessionFactory =
+    Arc<dyn Fn(&Request) -> Result<Option<Arc<dyn SessionInterface>>> + Send + Sync>;
 
 /// `Request::$session`.
 #[derive(Clone, Default)]
@@ -1929,7 +1932,8 @@ impl Request {
                 "Session has not been set.",
             )),
             SessionSlot::Factory(factory) => {
-                let session = factory()?.ok_or_else(|| {
+                let factory = Arc::clone(factory);
+                let session = factory(self)?.ok_or_else(|| {
                     Error::new(
                         Class::PhpTypeError,
                         "Symfony\\Component\\HttpFoundation\\Request::setSession(): Argument #1 ($session) must be of type Symfony\\Component\\HttpFoundation\\Session\\SessionInterface, null given",

@@ -63,9 +63,15 @@ static MIME_TYPE: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/MimeType.json")
 });
 
+/// What PHP gave for the test case `AnnotatedController`.
+static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/AnnotatedController.json"))
+        .expect("data/functional/AnnotatedController.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 2] = ["TestServiceContainer", "MimeType"];
+const TEST_CASES: [&str; 3] = ["TestServiceContainer", "MimeType", "AnnotatedController"];
 
 /// What PHP gave for the test case `test_case`
 /// (`data/functional/<test case>.json`), if it was recorded.
@@ -73,6 +79,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
     match test_case {
         "TestServiceContainer" => Some(&TEST_SERVICE_CONTAINER),
         "MimeType" => Some(&MIME_TYPE),
+        "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         _ => None,
     }
 }

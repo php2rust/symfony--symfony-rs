@@ -7,7 +7,9 @@
 //! Upstream: symfony/http-kernel EventListener/LocaleAwareListener.php
 //!
 //! The services are PHP objects (`LocaleAwareInterface`): their
-//! `setLocale()` and `getLocale()` are called by name. `spl_object_id()`
+//! `setLocale()` and `getLocale()` are called by name. `$localeAwareServices`
+//! is an iterable, read at each use as PHP's `foreach` does: a list, or
+//! a function that gives the services (a container's tagged iterator). `spl_object_id()`
 //! of a request is the request handle's identity.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -37,9 +39,13 @@ struct State {
     initialized_services: Vec<Key>,
 }
 
+/// The services of `$localeAwareServices`, with their keys, each time
+/// they are iterated.
+type Services = dyn Fn() -> Result<Vec<(Key, Value)>, Throwable> + Send + Sync;
+
 /// `LocaleAwareListener`.
 pub struct LocaleAwareListener {
-    locale_aware_services: Vec<(Key, Value)>,
+    locale_aware_services: Box<Services>,
     request_stack: RequestStack,
     state: Mutex<State>,
 }
@@ -47,8 +53,17 @@ pub struct LocaleAwareListener {
 impl LocaleAwareListener {
     /// `new LocaleAwareListener($localeAwareServices, $requestStack)`.
     pub fn new(locale_aware_services: Vec<(Key, Value)>, request_stack: RequestStack) -> Self {
+        Self::with_iterable(move || Ok(locale_aware_services.clone()), request_stack)
+    }
+
+    /// `new LocaleAwareListener($localeAwareServices, $requestStack)` with
+    /// an iterable that `services` iterates at each use.
+    pub fn with_iterable(
+        services: impl Fn() -> Result<Vec<(Key, Value)>, Throwable> + Send + Sync + 'static,
+        request_stack: RequestStack,
+    ) -> Self {
         Self {
-            locale_aware_services,
+            locale_aware_services: Box::new(services),
             request_stack,
             state: Mutex::new(State::default()),
         }
@@ -70,7 +85,7 @@ impl LocaleAwareListener {
         if !event.is_main_request() {
             let mut locales = Vec::new();
 
-            for (key, service) in &self.locale_aware_services {
+            for (key, service) in &(self.locale_aware_services)()? {
                 // a service the listener never set can hold no locale to restore
                 if self.state().initialized_services.contains(key) {
                     locales.push((key.clone(), call(service, "getLocale", &[])?));
@@ -114,7 +129,7 @@ impl LocaleAwareListener {
 
         let Some(parent_request) = self.request_stack.get_parent_request() else {
             let default_locale = request.with(Request::get_default_locale);
-            for (_, service) in &self.locale_aware_services {
+            for (_, service) in &(self.locale_aware_services)()? {
                 call(
                     service,
                     "setLocale",
@@ -151,7 +166,7 @@ impl LocaleAwareListener {
         default_locale: &PhpString,
         stored_locales: &[(Key, Value)],
     ) -> Result<(), Throwable> {
-        for (key, service) in &self.locale_aware_services {
+        for (key, service) in &(self.locale_aware_services)()? {
             let locale = stored_locales
                 .iter()
                 .find(|(k, v)| k == key && !v.is_null())

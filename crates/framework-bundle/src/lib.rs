@@ -30,6 +30,7 @@ pub mod request_services;
 pub mod resources;
 pub mod routing;
 pub mod secrets;
+pub mod string_services;
 pub mod test;
 
 pub use framework_bundle::FrameworkBundle;
@@ -64,7 +65,8 @@ fn php_error(message: String) -> Error {
 /// property-access, property-info and validator services (their compiler passes and the services of
 /// `property_info.php` and `validator.php`; `property_info.cache`, a
 /// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
-/// `mime_types` service and `AddMimeTypeGuesserPass`.
+/// `mime_types` service and `AddMimeTypeGuesserPass`, and the `slugger`
+/// service's locale (`string_services`).
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -97,6 +99,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_validator::dependency_injection::register_classes(&mut registry);
     register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);
+    string_services::register_classes(&mut registry);
     registry
 }
 

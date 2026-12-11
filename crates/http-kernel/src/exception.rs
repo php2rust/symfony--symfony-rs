@@ -117,6 +117,8 @@ pub enum PhpClass {
     NearMissValueResolverException,
     /// `Symfony\Component\HttpKernel\Exception\ResolverNotFoundException`.
     ResolverNotFoundException,
+    /// `Symfony\Component\HttpKernel\Exception\UnexpectedSessionUsageException`.
+    UnexpectedSessionUsageException,
 }
 
 impl PhpClass {
@@ -159,6 +161,12 @@ impl PhpClass {
             Self::ResolverNotFoundException => &[
                 "Symfony\\Component\\HttpKernel\\Exception\\ResolverNotFoundException",
                 "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::UnexpectedSessionUsageException => &[
+                "Symfony\\Component\\HttpKernel\\Exception\\UnexpectedSessionUsageException",
+                "LogicException",
                 "Exception",
                 "Throwable",
             ],

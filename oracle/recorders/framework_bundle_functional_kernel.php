@@ -21,7 +21,12 @@
 //   key "config.yml debug");
 // - "MimeType" (MimeTypeGuesserBootTest): symfony/mime installed too, var
 //   directory "FBMimeTypeGuesserBootTest", config.yml without debug
-//   (environment "fbmimetypeguesserboottestmimetype").
+//   (environment "fbmimetypeguesserboottestmimetype");
+// - "AnnotatedController" (AnnotatedControllerTest): symfony/browser-kit
+//   installed too (the test client), config.yml without debug, and the
+//   requests of AbstractAttributeRoutingTestCase. (Psr4RoutingTest's case
+//   loads every TestBundle controller, which needs symfony/uid, not in
+//   upstream/.)
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -48,8 +53,9 @@
 // - "kernels": for each root config, getContainerClass() and the services
 //   the booted container holds, public ($services) then private
 //   ($privates), in creation order, whether it has test.service_container
-//   and (MimeType) the MIME type MimeTypes::getDefault() guessed for a file
-//   once the kernel booted.
+//   (MimeType) the MIME type MimeTypes::getDefault() guessed for a file
+//   once the kernel booted, and (requests) each path's response status and
+//   content and the URL the router generated.
 //
 // Paths are written from ROOT: upstream/ is ROOT/vendor, the copied app
 // directory ROOT/project, the kernels' var directory ROOT/var.
@@ -66,6 +72,15 @@ use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Mime\MimeTypes;
 
+// AbstractAttributeRoutingTestCase::getRoutes(), under /annotated.
+$attributeRoutes = [
+    '/annotated/null_request',
+    '/annotated/null_argument',
+    '/annotated/null_argument_with_route_param',
+    '/annotated/null_argument_with_route_param/value',
+    '/annotated/argument_with_route_param_and_default',
+    '/annotated/argument_with_route_param_and_default/custom',
+];
 $cases = [
     'TestServiceContainer' => [
         'requires' => [],
@@ -82,6 +97,14 @@ $cases = [
         'kernels' => [
             'config.yml' => ['config.yml', 'fbmimetypeguesserboottestmimetype', false],
         ],
+    ],
+    'AnnotatedController' => [
+        'requires' => ['symfony/browser-kit'],
+        'var_dir' => 'FBAnnotatedControllerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbannotatedcontrollertestannotatedcontroller', false],
+        ],
+        'requests' => $attributeRoutes,
     ],
 ];
 $testCase = $argv[1] ?? '';
@@ -116,6 +139,18 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         'booted' => ['services' => $property('services'), 'privates' => $property('privates')],
         'has_test_service_container' => $container->has('test.service_container'),
     ];
+    // createClient(): a request per path to the test client, each in a
+    // fresh kernel (KernelBrowser reboots it between requests), then the
+    // router's URL for AnnotatedController::createTransaction().
+    if (isset($case['requests'])) {
+        $client = $container->get('test.client');
+        foreach ($case['requests'] as $path) {
+            $client->request('GET', $path);
+            $response = $client->getResponse();
+            $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
+        }
+        $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate('symfony_framework_tests_functional_test_annotated_createtransaction');
+    }
     if (class_exists(MimeTypes::class)) {
         $kernels[$key]['guessed_mime_type'] = MimeTypes::getDefault()->guessMimeType(__FILE__);
     }

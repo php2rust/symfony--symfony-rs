@@ -82,7 +82,7 @@ fn factory(
     let sessions = Arc::clone(sessions);
     let calls = Arc::clone(calls);
     let same: Mutex<Option<Arc<dyn SessionInterface>>> = Mutex::new(None);
-    Arc::new(move || {
+    Arc::new(move |_| {
         if let Some(count) = calls
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
