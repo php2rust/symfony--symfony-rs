@@ -1,7 +1,9 @@
 //! The class metadata a container creates the system cache pools from:
 //! `AbstractAdapter::createSystemCache()` (the factory of `FrameworkBundle`'s
 //! `cache.adapter.system`) and `new PhpFilesAdapter(...)`, giving a
-//! [`PhpFilesAdapterObject`], `new ArrayAdapter(...)`, and
+//! [`PhpFilesAdapterObject`], `new ArrayAdapter(...)`, `new
+//! FilesystemAdapter(...)` (with a [`MarshallerObject`] from `new
+//! DefaultMarshaller(...)`), giving a [`FilesystemAdapterObject`], and
 //! `PhpArrayAdapter::create($file, $fallbackPool)` (the factory of
 //! `validator.mapping.cache.adapter`), giving a [`PhpArrayAdapterObject`]
 //! over one of those pools. A logger argument is a container object:
@@ -12,44 +14,20 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use psr_log::LoggerInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
-use crate::abstract_adapter::{self, AbstractAdapter};
+use crate::abstract_adapter::{self, AbstractAdapter, ObjectLogger};
 use crate::adapter::{AdapterInterface, SharedAdapter};
 use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
 use crate::exception::Exception;
+use crate::filesystem_adapter::{self, FilesystemAdapter, FilesystemAdapterObject};
+use crate::marshaller::{
+    DEFAULT_MARSHALLER, DefaultMarshaller, MARSHALLER_INTERFACE, MarshallerObject,
+};
 use crate::php_array_adapter::{PhpArrayAdapter, PhpArrayAdapterObject};
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
-
-/// A logger the container gives: its `log($level, $message, $context)`.
-struct ObjectLogger(php_value::value::Object);
-
-impl LoggerInterface for ObjectLogger {
-    fn log(&self, level: LogLevel, message: &str, context: Context) {
-        let context: PhpArray = context
-            .into_iter()
-            .map(|(k, v)| {
-                let value = match v {
-                    ContextValue::String(s) => Value::from(s),
-                    ContextValue::Value(v) => v,
-                    ContextValue::Exception(e) => Value::from(e.to_string()),
-                };
-                (Key::from(k.as_str()), value)
-            })
-            .collect();
-        // a logger that throws is not the pool's failure
-        let _ = self.0.call_method(
-            "log",
-            &[
-                Value::from(level.to_string()),
-                Value::from(message),
-                Value::Array(context),
-            ],
-        );
-    }
-}
 
 fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
     arguments
@@ -115,6 +93,46 @@ fn new_php_files_adapter(arguments: &PhpArray) -> Result<Value> {
     Ok(object(adapter))
 }
 
+/// `new FilesystemAdapter(string $namespace = '', int $defaultLifetime =
+/// 0, ?string $directory = null, ?MarshallerInterface $marshaller =
+/// null)`: a marshaller made here, else the default one.
+fn new_filesystem_adapter(arguments: &PhpArray) -> Result<Value> {
+    let marshaller = argument(arguments, 3, "marshaller").and_then(|value| {
+        value
+            .as_object()?
+            .downcast_ref::<MarshallerObject>()
+            .map(|m| Arc::clone(&m.0))
+    });
+    let directory = argument(arguments, 2, "directory")
+        .filter(|v| !v.is_null())
+        .and_then(|v| v.to_php_string())
+        .map(|s| s.as_bytes().to_vec());
+    let adapter = FilesystemAdapter::create(
+        &string_argument(arguments, 0, "namespace", b""),
+        int_argument(arguments, 1, "defaultLifetime"),
+        directory.as_deref(),
+        marshaller,
+    )
+    .map_err(|e| error(&e))?;
+    Ok(Value::new_object(FilesystemAdapterObject(Arc::new(
+        adapter,
+    ))))
+}
+
+/// `new DefaultMarshaller(?bool $useIgbinarySerialize = null, bool
+/// $throwOnSerializationFailure = false)`.
+fn new_default_marshaller(arguments: &PhpArray) -> Result<Value> {
+    let use_igbinary = argument(arguments, 0, "useIgbinarySerialize")
+        .filter(|v| !v.is_null())
+        .map(|v| v.is_truthy());
+    let marshaller = DefaultMarshaller::new(
+        use_igbinary,
+        argument(arguments, 1, "throwOnSerializationFailure").is_some_and(|v| v.is_truthy()),
+    )
+    .map_err(|e| error(&e))?;
+    Ok(Value::new_object(MarshallerObject(Arc::new(marshaller))))
+}
+
 /// `new ArrayAdapter(int $defaultLifetime = 0, bool $storeSerialized =
 /// true, float $maxLifetime = 0, int $maxItems = 0, ?ClockInterface $clock
 /// = null)`; a clock service is not ported.
@@ -144,6 +162,9 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     }
     if let Some(pool) = object.downcast_ref::<ArrayAdapterObject>() {
         return Some(Arc::new(pool.0.clone()));
+    }
+    if let Some(pool) = object.downcast_ref::<FilesystemAdapterObject>() {
+        return Some(pool.0.clone());
     }
     object
         .downcast_ref::<PhpArrayAdapterObject>()
@@ -216,6 +237,28 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
         .with_constructor(new_array_adapter);
     registry.add_class(array);
+
+    let filesystem = registry
+        .class(filesystem_adapter::CLASS)
+        .map_or_else(
+            || {
+                ClassMetadata::class(filesystem_adapter::CLASS)
+                    .with_parent(abstract_adapter::CLASS)
+                    .with_interfaces(&[super::PRUNEABLE_INTERFACE])
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(new_filesystem_adapter);
+    registry.add_class(filesystem);
+
+    let marshaller = registry
+        .class(DEFAULT_MARSHALLER)
+        .map_or_else(
+            || ClassMetadata::class(DEFAULT_MARSHALLER).with_interfaces(&[MARSHALLER_INTERFACE]),
+            |c| (*c).clone(),
+        )
+        .with_constructor(new_default_marshaller);
+    registry.add_class(marshaller);
 
     let class = PhpArrayAdapter::<SharedAdapter>::CLASS;
     let mut php_array = registry.class(class).map_or_else(
