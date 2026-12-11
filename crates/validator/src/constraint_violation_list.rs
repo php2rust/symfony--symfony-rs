@@ -182,3 +182,80 @@ impl<'a> IntoIterator for &'a ConstraintViolationList {
         Box::new(self.iter())
     }
 }
+
+/// `ConstraintViolationList::class`.
+pub const CLASS: &str = "Symfony\\Component\\Validator\\ConstraintViolationList";
+
+/// A list as a PHP object (what a normalizer receives): `foreach` gives
+/// the violations as [`ViolationObject`]s by offset, `count()` their
+/// number, and `(string)` its `__toString()`. [`ListObject::of`] gives
+/// the list back.
+///
+/// [`ViolationObject`]: crate::constraint_violation::ViolationObject
+#[derive(Debug, Clone)]
+pub struct ListObject(pub ConstraintViolationList);
+
+impl ListObject {
+    /// The list as a PHP value.
+    pub fn value(list: ConstraintViolationList) -> Value {
+        Value::new_object(Self(list))
+    }
+
+    /// The list a PHP value holds ([`ListObject::value`]).
+    pub fn of(value: &Value) -> Option<&ConstraintViolationList> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| &object.0)
+    }
+}
+
+impl php_value::PhpObject for ListObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            CLASS,
+            "Symfony\\Component\\Validator\\ConstraintViolationListInterface",
+            "Traversable",
+            "IteratorAggregate",
+            "Countable",
+            "ArrayAccess",
+            "Stringable",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(self.0.to_php_string())
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn php_count(&self) -> Option<Result<i64, php_value::Thrown>> {
+        Some(Ok(i64::try_from(self.0.count()).unwrap_or(i64::MAX)))
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+        Some(Ok(self
+            .0
+            .entries()
+            .map(|(offset, violation)| {
+                (
+                    Value::Int(offset),
+                    crate::constraint_violation::ViolationObject::value(Arc::clone(violation)),
+                )
+            })
+            .collect()))
+    }
+}

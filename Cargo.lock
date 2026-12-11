@@ -3226,6 +3226,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
+ "symfony-validator",
  "symfony-yaml",
  "twox-hash",
 ]
