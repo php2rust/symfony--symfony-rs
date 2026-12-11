@@ -1,0 +1,101 @@
+//! Port of Symfony\Component\HttpClient\Tests\Fixtures\UnknownSizeStream.php:
+//! a stream whose size is unknown, seekable or not, for
+//! `Psr18ClientTest` and `HttplugClientTest`.
+//!
+//! Upstream: symfony/http-client Tests/Fixtures/UnknownSizeStream.php
+
+use std::sync::Arc;
+
+use nyholm_psr7::Stream;
+use php_value::stream::Resource;
+use php_value::{PhpString, Thrown, Value};
+use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
+
+/// `Tests\Fixtures\UnknownSizeStream`: a stream whose size is unknown,
+/// seekable or not, over a Nyholm stream.
+pub struct UnknownSizeStream {
+    inner: PsrStream,
+    seekable: bool,
+}
+
+impl UnknownSizeStream {
+    pub fn new(content: &str, seekable: bool) -> Arc<Self> {
+        Arc::new(Self {
+            inner: Stream::create(content),
+            seekable,
+        })
+    }
+}
+
+impl StreamInterface for UnknownSizeStream {
+    fn to_php_string(&self) -> PhpString {
+        self.inner.to_php_string()
+    }
+
+    fn close(&self) {
+        self.inner.close();
+    }
+
+    fn detach(&self) -> Option<Resource> {
+        self.inner.detach()
+    }
+
+    fn get_size(&self) -> Option<i64> {
+        None
+    }
+
+    fn tell(&self) -> Result<i64, Thrown> {
+        self.inner.tell()
+    }
+
+    fn eof(&self) -> bool {
+        self.inner.eof()
+    }
+
+    fn is_seekable(&self) -> bool {
+        self.seekable
+    }
+
+    fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
+        if !self.seekable {
+            return Err(Thrown::new(
+                "RuntimeException",
+                "Stream is not seekable.",
+                0,
+            ));
+        }
+        self.inner.seek(offset, whence)
+    }
+
+    fn rewind(&self) -> Result<(), Thrown> {
+        self.seek(0, Whence::Set)
+    }
+
+    fn is_writable(&self) -> bool {
+        false
+    }
+
+    fn write(&self, _string: &[u8]) -> Result<i64, Thrown> {
+        Err(Thrown::new(
+            "RuntimeException",
+            "Stream is not writable.",
+            0,
+        ))
+    }
+
+    fn is_readable(&self) -> bool {
+        true
+    }
+
+    fn read(&self, length: i64) -> Result<PhpString, Thrown> {
+        self.inner.read(length)
+    }
+
+    fn get_contents(&self) -> Result<PhpString, Thrown> {
+        self.inner.get_contents()
+    }
+
+    fn get_metadata(&self, key: Option<&[u8]>) -> Value {
+        self.inner.get_metadata(key)
+    }
+}

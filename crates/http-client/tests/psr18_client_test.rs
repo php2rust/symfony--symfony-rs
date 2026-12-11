@@ -6,21 +6,18 @@
 //! [`Psr18Client::new`]; the factory is Nyholm's [`Psr17Factory`].
 //! `expectException(Psr18NetworkException::class)` matches the
 //! [`Psr18Exception`] variant. The fixture `UnknownSizeStream` is
-//! [`UnknownSizeStream`] here. The `ob_gzhandler()` function that
+//! [`UnknownSizeStream`](crate::unknown_size_stream::UnknownSizeStream) here. The `ob_gzhandler()` function that
 //! `testSendRequest` requires is there (the test server compresses).
 //!
-//! Upstream: symfony/http-client Tests/Psr18ClientTest.php Tests/Fixtures/UnknownSizeStream.php
+//! Upstream: symfony/http-client Tests/Psr18ClientTest.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use nyholm_psr7::{Psr17Factory, Stream};
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use nyholm_psr7::Psr17Factory;
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
-use psr_http_message::{
-    MessageInterface, ResponseInterface as _, Stream as PsrStream, StreamInterface, Whence,
-};
+use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface};
 use symfony_http_client::http_client_trait::{BodyCallback, CHUNK_SIZE};
 use symfony_http_client::{
     MockHttpClient, MockResponse, NativeHttpClient, Psr18Client, Psr18Exception, ResponseFactory,
@@ -28,6 +25,7 @@ use symfony_http_client::{
 };
 
 use crate::http_client_test_case::{port_8058, set_up};
+use crate::unknown_size_stream::UnknownSizeStream;
 
 fn native() -> NativeHttpClient {
     NativeHttpClient::new(PhpArray::new(), 6).unwrap()
@@ -35,95 +33,6 @@ fn native() -> NativeHttpClient {
 
 fn json(body: &PhpString) -> serde_json::Value {
     serde_json::from_slice(body.as_bytes()).unwrap()
-}
-
-/// `Tests\Fixtures\UnknownSizeStream`: a stream whose size is unknown,
-/// seekable or not, over a Nyholm stream.
-struct UnknownSizeStream {
-    inner: PsrStream,
-    seekable: bool,
-}
-
-impl UnknownSizeStream {
-    fn new(content: &str, seekable: bool) -> Arc<Self> {
-        Arc::new(Self {
-            inner: Stream::create(content),
-            seekable,
-        })
-    }
-}
-
-impl StreamInterface for UnknownSizeStream {
-    fn to_php_string(&self) -> PhpString {
-        self.inner.to_php_string()
-    }
-
-    fn close(&self) {
-        self.inner.close();
-    }
-
-    fn detach(&self) -> Option<Resource> {
-        self.inner.detach()
-    }
-
-    fn get_size(&self) -> Option<i64> {
-        None
-    }
-
-    fn tell(&self) -> Result<i64, Thrown> {
-        self.inner.tell()
-    }
-
-    fn eof(&self) -> bool {
-        self.inner.eof()
-    }
-
-    fn is_seekable(&self) -> bool {
-        self.seekable
-    }
-
-    fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
-        if !self.seekable {
-            return Err(Thrown::new(
-                "RuntimeException",
-                "Stream is not seekable.",
-                0,
-            ));
-        }
-        self.inner.seek(offset, whence)
-    }
-
-    fn rewind(&self) -> Result<(), Thrown> {
-        self.seek(0, Whence::Set)
-    }
-
-    fn is_writable(&self) -> bool {
-        false
-    }
-
-    fn write(&self, _string: &[u8]) -> Result<i64, Thrown> {
-        Err(Thrown::new(
-            "RuntimeException",
-            "Stream is not writable.",
-            0,
-        ))
-    }
-
-    fn is_readable(&self) -> bool {
-        true
-    }
-
-    fn read(&self, length: i64) -> Result<PhpString, Thrown> {
-        self.inner.read(length)
-    }
-
-    fn get_contents(&self) -> Result<PhpString, Thrown> {
-        self.inner.get_contents()
-    }
-
-    fn get_metadata(&self, key: Option<&[u8]>) -> Value {
-        self.inner.get_metadata(key)
-    }
 }
 
 fn option<'a>(options: &'a PhpArray, key: &str) -> Option<&'a Value> {

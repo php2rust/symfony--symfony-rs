@@ -5,6 +5,7 @@
 pub mod async_context;
 pub mod async_response;
 pub mod curl_response;
+pub mod httplug_promise;
 pub mod json_mock_response;
 pub mod mock_response;
 pub mod native_response;

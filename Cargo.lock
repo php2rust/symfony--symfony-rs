@@ -1819,6 +1819,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "php-http-httplug"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-http--httplug-rs?rev=ef4f084cb5da6fd754f1c9ad6cee886a84090314#ef4f084cb5da6fd754f1c9ad6cee886a84090314"
+dependencies = [
+ "php-http-promise",
+ "php2rust-value",
+ "psr-http-client",
+ "psr-http-message",
+]
+
+[[package]]
+name = "php-http-promise"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-http--promise-rs?rev=d2b89a2ea03e0c82e9cc06995cb28b2e193956b2#d2b89a2ea03e0c82e9cc06995cb28b2e193956b2"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "php2rust-date"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
@@ -2944,6 +2963,8 @@ dependencies = [
  "idna",
  "md-5",
  "nyholm-psr7",
+ "php-http-httplug",
+ "php-http-promise",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
