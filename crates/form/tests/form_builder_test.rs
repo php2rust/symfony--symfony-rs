@@ -9,12 +9,13 @@ use std::sync::Arc;
 use php_value::PhpArray;
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::TextType;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use symfony_form::extension::core::types::{TextType, submit_type};
+use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface, FormBuilderRef};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
+use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
-use symfony_form::{Form, FormBuilder, FormFactory, FormRegistry};
+use symfony_form::{ButtonBuilder, Form, FormBuilder, FormFactory, FormRegistry};
 
 use crate::common::assert_exception;
 
@@ -209,6 +210,39 @@ fn testGetFormConfigErasesReferences() -> Result<(), Error> {
     assert_eq!(
         Some((Vec::new(), Vec::new())),
         copy.map(FormBuilder::child_names)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAddButton() -> Result<(), Error> {
+    let builder = builder()?;
+    let reset: FormBuilderRef = Arc::new(ButtonBuilder::new(Some("reset"), PhpArray::new())?);
+    let submit: FormBuilderRef = Arc::new(ButtonBuilder::submit(Some("submit"), PhpArray::new())?);
+    builder.add(BuilderChild::Builder(reset), None, PhpArray::new())?;
+    builder.add(BuilderChild::Builder(submit), None, PhpArray::new())?;
+
+    assert_eq!(2, builder.all()?.len());
+    Ok(())
+}
+
+#[test]
+fn testGetButtonBuilderBeforeExplicitlyResolvingAllChildren() -> Result<(), Error> {
+    let builder = FormBuilder::new(
+        Some("name"),
+        None,
+        Arc::new(EventDispatcher::new()),
+        FormFactoryBuilder::new(false).get_form_factory(),
+        PhpArray::new(),
+    )?;
+    add(&builder, "submit", Some(submit_type::CLASS))?;
+
+    assert!(
+        builder
+            .get("submit")?
+            .as_any()
+            .downcast_ref::<ButtonBuilder>()
+            .is_some()
     );
     Ok(())
 }

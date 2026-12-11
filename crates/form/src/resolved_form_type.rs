@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Form\ResolvedFormType.php.
 //!
-//! Button and form flow builders are not ported yet: every type gets a
+//! Form flow builders are not ported yet: a flow type gets a
 //! `FormBuilder`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,6 +14,7 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_options_resolver::OptionsResolver;
 
+use crate::button_builder::ButtonBuilder;
 use crate::exception::Error;
 use crate::form_builder::FormBuilder;
 use crate::form_builder_interface::{FormBuilderInterface, FormBuilderRef};
@@ -71,7 +72,6 @@ impl ResolvedFormType {
     /// # Errors
     ///
     /// What creating the builder throws.
-    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
     pub fn new_builder(
         &self,
         name: &str,
@@ -79,6 +79,12 @@ impl ResolvedFormType {
         factory: &FormFactoryRef,
         options: PhpArray,
     ) -> Result<FormBuilderRef, Error> {
+        if self.inner_type.is_button_type() {
+            return Ok(Arc::new(ButtonBuilder::new(Some(name), options)?));
+        }
+        if self.inner_type.is_submit_button_type() {
+            return Ok(Arc::new(ButtonBuilder::submit(Some(name), options)?));
+        }
         Ok(FormBuilder::new(
             Some(name),
             data_class,

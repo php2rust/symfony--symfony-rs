@@ -79,7 +79,7 @@ fn testGetRequestHandlerCreatesNativeRequestHandlerIfNotSet() -> Result<(), Erro
     let config = config_builder("name")?.get_form_config()?;
     assert!(
         config
-            .get_request_handler()
+            .get_request_handler()?
             .as_any()
             .is::<NativeRequestHandler>()
     );
@@ -91,8 +91,8 @@ fn testGetRequestHandlerReusesNativeRequestHandlerInstance() -> Result<(), Error
     let config1 = config_builder("name")?.get_form_config()?;
     let config2 = config_builder("name")?.get_form_config()?;
     assert!(Arc::ptr_eq(
-        &config1.get_request_handler(),
-        &config2.get_request_handler()
+        &config1.get_request_handler()?,
+        &config2.get_request_handler()?
     ));
     Ok(())
 }
@@ -101,7 +101,7 @@ fn testGetRequestHandlerReusesNativeRequestHandlerInstance() -> Result<(), Error
 fn set_method(method: &str) -> Result<(), Error> {
     let builder = config_builder("name")?;
     builder.set_method(method)?;
-    assert_eq!(method, builder.get_method());
+    assert_eq!(method, builder.get_method()?);
     Ok(())
 }
 

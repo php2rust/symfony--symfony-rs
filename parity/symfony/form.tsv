@@ -1,11 +1,11 @@
 # symfony/form at 999df9a88cb78ee5027f2e2cc7dc2c92aea1348e: upstream test	method	status	rust test
 Tests/AbstractExtensionTest.php	AbstractExtensionTest::testGetType	ported	crates/form/tests/abstract_extension_test.rs::testGetType
 Tests/AbstractExtensionTest.php	AbstractExtensionTest::testHasType	ported	crates/form/tests/abstract_extension_test.rs::testHasType
-Tests/ButtonBuilderTest.php	ButtonBuilderTest::testInvalidNames	pending	
-Tests/ButtonBuilderTest.php	ButtonBuilderTest::testNameContainingIllegalCharacters	pending	
-Tests/ButtonBuilderTest.php	ButtonBuilderTest::testValidNames	pending	
-Tests/ButtonTest.php	ButtonTest::testDisabledIfParentIsDisabled	pending	
-Tests/ButtonTest.php	ButtonTest::testSetParentOnSubmittedButton	pending	
+Tests/ButtonBuilderTest.php	ButtonBuilderTest::testInvalidNames	ported	crates/form/tests/button_builder_test.rs::testInvalidNames
+Tests/ButtonBuilderTest.php	ButtonBuilderTest::testNameContainingIllegalCharacters	ported	crates/form/tests/button_builder_test.rs::testNameContainingIllegalCharacters
+Tests/ButtonBuilderTest.php	ButtonBuilderTest::testValidNames	ported	crates/form/tests/button_builder_test.rs::testValidNames
+Tests/ButtonTest.php	ButtonTest::testDisabledIfParentIsDisabled	ported	crates/form/tests/button_test.rs::testDisabledIfParentIsDisabled
+Tests/ButtonTest.php	ButtonTest::testSetParentOnSubmittedButton	ported	crates/form/tests/button_test.rs::testSetParentOnSubmittedButton
 Tests/CallbackTransformerTest.php	CallbackTransformerTest::testTransform	ported	crates/form/tests/callback_transformer_test.rs::testTransform
 Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testCompareChoicesByIdentityByDefault	ported	crates/form/tests/choice_list/array_choice_list_test.rs::testCompareChoicesByIdentityByDefault
 Tests/ChoiceList/ArrayChoiceListTest.php	ArrayChoiceListTest::testCreateChoiceListWithGroupedChoices	ported	crates/form/tests/choice_list/array_choice_list_test.rs::testCreateChoiceListWithGroupedChoices
@@ -204,13 +204,13 @@ Tests/CompoundFormTest.php	CompoundFormTest::testClearErrors	ported	crates/form/
 Tests/CompoundFormTest.php	CompoundFormTest::testClearErrorsDeep	ported	crates/form/tests/compound_form_test.rs::testClearErrorsDeep
 Tests/CompoundFormTest.php	CompoundFormTest::testClearErrorsShallow	ported	crates/form/tests/compound_form_test.rs::testClearErrorsShallow
 Tests/CompoundFormTest.php	CompoundFormTest::testClearMissingFlagIsForwarded	ported	crates/form/tests/compound_form_test.rs::testClearMissingFlagIsForwarded
-Tests/CompoundFormTest.php	CompoundFormTest::testClickedButton	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testClickedButtonFromNestedForm	pending	
-Tests/CompoundFormTest.php	CompoundFormTest::testClickedButtonFromParentForm	pending	
+Tests/CompoundFormTest.php	CompoundFormTest::testClickedButton	ported	crates/form/tests/compound_form_test.rs::testClickedButton
+Tests/CompoundFormTest.php	CompoundFormTest::testClickedButtonFromNestedForm	ported	crates/form/tests/compound_form_test.rs::testClickedButtonFromNestedForm
+Tests/CompoundFormTest.php	CompoundFormTest::testClickedButtonFromParentForm	ported	crates/form/tests/compound_form_test.rs::testClickedButtonFromParentForm
 Tests/CompoundFormTest.php	CompoundFormTest::testCloneChildren	ported	crates/form/tests/compound_form_test.rs::testCloneChildren
 Tests/CompoundFormTest.php	CompoundFormTest::testCountable	ported	crates/form/tests/compound_form_test.rs::testCountable
 Tests/CompoundFormTest.php	CompoundFormTest::testCreateViewWithChildren	ported	crates/form/tests/compound_form_test.rs::testCreateViewWithChildren
-Tests/CompoundFormTest.php	CompoundFormTest::testDisabledButtonIsNotSubmitted	pending	
+Tests/CompoundFormTest.php	CompoundFormTest::testDisabledButtonIsNotSubmitted	ported	crates/form/tests/compound_form_test.rs::testDisabledButtonIsNotSubmitted
 Tests/CompoundFormTest.php	CompoundFormTest::testDisabledFormsValidEvenIfChildrenInvalid	ported	crates/form/tests/compound_form_test.rs::testDisabledFormsValidEvenIfChildrenInvalid
 Tests/CompoundFormTest.php	CompoundFormTest::testFileUpload	pending	
 Tests/CompoundFormTest.php	CompoundFormTest::testGetErrors	ported	crates/form/tests/compound_form_test.rs::testGetErrors
@@ -221,7 +221,7 @@ Tests/CompoundFormTest.php	CompoundFormTest::testIterator	ported	crates/form/tes
 Tests/CompoundFormTest.php	CompoundFormTest::testIteratorKeys	ported	crates/form/tests/compound_form_test.rs::testIteratorKeys
 Tests/CompoundFormTest.php	CompoundFormTest::testMapDateTimeObjectsWithEmptyArrayDataUsingDataMapper	pending	
 Tests/CompoundFormTest.php	CompoundFormTest::testMapFormsToDataIsNotInvokedIfInheritData	ported	crates/form/tests/compound_form_test.rs::testMapFormsToDataIsNotInvokedIfInheritData
-Tests/CompoundFormTest.php	CompoundFormTest::testNoClickedButton	pending	
+Tests/CompoundFormTest.php	CompoundFormTest::testNoClickedButton	ported	crates/form/tests/compound_form_test.rs::testNoClickedButton
 Tests/CompoundFormTest.php	CompoundFormTest::testNoClickedButtonBeforeSubmission	ported	crates/form/tests/compound_form_test.rs::testNoClickedButtonBeforeSubmission
 Tests/CompoundFormTest.php	CompoundFormTest::testNotEmptyIfChildNotEmpty	ported	crates/form/tests/compound_form_test.rs::testNotEmptyIfChildNotEmpty
 Tests/CompoundFormTest.php	CompoundFormTest::testRemove	ported	crates/form/tests/compound_form_test.rs::testRemove
@@ -757,31 +757,31 @@ Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearErrorsB
 Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYears	pending	
 Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearsOption	pending	
 Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testCreateButtonInstances	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrAsBoolWithNoId	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrAsStringWithNoId	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrOnChild	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrOnRoot	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testCreateButtonInstances	ported	crates/form/tests/extension/core/types/button_type_test.rs::testCreateButtonInstances
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/button_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrAsBoolWithNoId	ported	crates/form/tests/extension/core/types/button_type_test.rs::testFormAttrAsBoolWithNoId
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrAsStringWithNoId	ported	crates/form/tests/extension/core/types/button_type_test.rs::testFormAttrAsStringWithNoId
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrOnChild	ported	crates/form/tests/extension/core/types/button_type_test.rs::testFormAttrOnChild
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testFormAttrOnRoot	ported	crates/form/tests/extension/core/types/button_type_test.rs::testFormAttrOnRoot
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/button_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/button_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/button_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/button_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/button_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/button_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testCheckedIfDataTrue	pending	
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testCheckedIfDataTrueWithEmptyValue	pending	
 Tests/Extension/Core/Type/CheckboxTypeTest.php	CheckboxTypeTest::testCustomFalseValues	pending	
@@ -1670,38 +1670,38 @@ Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNull	
 Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullForTextTypeWithEmptyDataOptionSetToEmptyString	pending	
 Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
 Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitUnequal	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithEmptyString	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithUnemptyString	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testCreateButtonInstances	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testCreateSubmitButtonInstances	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrAsBoolWithNoId	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrAsStringWithNoId	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrOnChild	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrOnRoot	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormNoValidate	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testNotClickedByDefault	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testNotClickedIfSubmittedWithNull	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitCanBeAddedToForm	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithEmptyString	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testClickedIfSubmittedWithEmptyString
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithUnemptyString	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testClickedIfSubmittedWithUnemptyString
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testCreateButtonInstances	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testCreateButtonInstances
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testCreateSubmitButtonInstances	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testCreateSubmitButtonInstances
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrAsBoolWithNoId	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testFormAttrAsBoolWithNoId
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrAsStringWithNoId	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testFormAttrAsStringWithNoId
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrOnChild	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testFormAttrOnChild
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormAttrOnRoot	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testFormAttrOnRoot
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testFormNoValidate	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testFormNoValidate
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testNotClickedByDefault	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testNotClickedByDefault
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testNotClickedIfSubmittedWithNull	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testNotClickedIfSubmittedWithNull
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitCanBeAddedToForm	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testSubmitCanBeAddedToForm
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultAttrTranslationParameters
 Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultLabelTranslationParameters
 Tests/Extension/Core/Type/TextTypeTest.php	TextTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/text_type_test.rs::testDefaultTranslationDomain
@@ -2496,13 +2496,13 @@ Tests/Flow/FormFlowTest.php	FormFlowTest::testWholeStepsFlow	pending
 Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testDefaultOptionsDoNotIncludeReset	pending	
 Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testWithResetOptionAddsResetButton	pending	
 Tests/FormBuilderTest.php	FormBuilderTest::testAdd	ported	crates/form/tests/form_builder_test.rs::testAdd
-Tests/FormBuilderTest.php	FormBuilderTest::testAddButton	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testAddButton	ported	crates/form/tests/form_builder_test.rs::testAddButton
 Tests/FormBuilderTest.php	FormBuilderTest::testAddIntegerName	ported	crates/form/tests/form_builder_test.rs::testAddIntegerName
 Tests/FormBuilderTest.php	FormBuilderTest::testAddIsFluent	pending	
 Tests/FormBuilderTest.php	FormBuilderTest::testAddWithGuessFluent	pending	
 Tests/FormBuilderTest.php	FormBuilderTest::testAll	ported	crates/form/tests/form_builder_test.rs::testAll
 Tests/FormBuilderTest.php	FormBuilderTest::testCreateNoTypeNo	ported	crates/form/tests/form_builder_test.rs::testCreateNoTypeNo
-Tests/FormBuilderTest.php	FormBuilderTest::testGetButtonBuilderBeforeExplicitlyResolvingAllChildren	pending	
+Tests/FormBuilderTest.php	FormBuilderTest::testGetButtonBuilderBeforeExplicitlyResolvingAllChildren	ported	crates/form/tests/form_builder_test.rs::testGetButtonBuilderBeforeExplicitlyResolvingAllChildren
 Tests/FormBuilderTest.php	FormBuilderTest::testGetExplicitType	ported	crates/form/tests/form_builder_test.rs::testGetExplicitType
 Tests/FormBuilderTest.php	FormBuilderTest::testGetFormConfigErasesReferences	ported	crates/form/tests/form_builder_test.rs::testGetFormConfigErasesReferences
 Tests/FormBuilderTest.php	FormBuilderTest::testGetGuessedType	ported	crates/form/tests/form_builder_test.rs::testGetGuessedType

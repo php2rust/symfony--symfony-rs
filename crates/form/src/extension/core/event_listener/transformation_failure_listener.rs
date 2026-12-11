@@ -132,8 +132,7 @@ impl TransformationFailureListener {
             message_parameters,
             None,
             failure.to_value(),
-        ));
-        Ok(())
+        ))
     }
 }
 

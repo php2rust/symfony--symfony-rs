@@ -1,6 +1,6 @@
 //! Port of CompoundFormTest.php.
 //!
-//! The tests with `FileType`, `DateType`, buttons or
+//! The tests with `FileType`, `DateType` or
 //! `HttpFoundationRequestHandler` wait for those classes.
 //!
 //! Upstream: symfony/form Tests/CompoundFormTest.php
@@ -12,7 +12,7 @@ use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperRef;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{TextType, text_type};
+use symfony_form::extension::core::types::{TextType, submit_type, text_type};
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_error_iterator::ErrorItem;
@@ -22,7 +22,8 @@ use symfony_form::form_interface::{Child, FormRef};
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
 use symfony_form::{
-    FormBuilder, FormError, FormErrorRef, FormFactory, FormRegistry, FormView, form_events,
+    ButtonBuilder, FormBuilder, FormError, FormErrorRef, FormFactory, FormRegistry, FormView,
+    form_events,
 };
 
 use crate::common::{assert_exception, assert_same};
@@ -143,7 +144,7 @@ fn testInvalidIfChildIsInvalid() -> Result<(), Error> {
     )?;
 
     form.get("lastName")?
-        .add_error(FormError::message("Invalid"));
+        .add_error(FormError::message("Invalid"))?;
 
     assert!(!form.is_valid()?);
     Ok(())
@@ -162,7 +163,7 @@ fn testDisabledFormsValidEvenIfChildrenInvalid() -> Result<(), Error> {
 
     form.submit(Value::from(arr!["name" => "Jacques Doe"]), true)?;
 
-    form.get("name")?.add_error(FormError::message("Invalid"));
+    form.get("name")?.add_error(FormError::message("Invalid"))?;
 
     assert!(form.is_valid()?);
     Ok(())
@@ -691,9 +692,9 @@ fn is_error(item: &ErrorItem, error: &FormErrorRef) -> bool {
 fn testGetErrors() -> Result<(), Error> {
     let form = create_form()?;
     let first_error = FormError::message("Error 1");
-    form.add_error(Arc::clone(&first_error));
+    form.add_error(Arc::clone(&first_error))?;
     let second_error = FormError::message("Error 2");
-    form.add_error(Arc::clone(&second_error));
+    form.add_error(Arc::clone(&second_error))?;
 
     let errors = form.get_errors(false, true)?;
 
@@ -710,13 +711,13 @@ fn testGetErrors() -> Result<(), Error> {
 fn form_with_nested_errors() -> Result<(FormRef, [FormErrorRef; 3]), Error> {
     let form = create_form()?;
     let first_error = FormError::message("Error 1");
-    form.add_error(Arc::clone(&first_error));
+    form.add_error(Arc::clone(&first_error))?;
     let second_error = FormError::message("Error 2");
-    form.add_error(Arc::clone(&second_error));
+    form.add_error(Arc::clone(&second_error))?;
 
     let child_form = builder("Child")?.get_form()?;
     let nested_error = FormError::message("Nested Error");
-    child_form.add_error(Arc::clone(&nested_error));
+    child_form.add_error(Arc::clone(&nested_error))?;
     add(&form, &child_form)?;
     Ok((form, [first_error, second_error, nested_error]))
 }
@@ -769,8 +770,8 @@ fn testGetErrorsDeepRecursive() -> Result<(), Error> {
 #[test]
 fn testClearErrors() -> Result<(), Error> {
     let form = create_form()?;
-    form.add_error(FormError::message("Error 1"));
-    form.add_error(FormError::message("Error 2"));
+    form.add_error(FormError::message("Error 1"))?;
+    form.add_error(FormError::message("Error 2"))?;
 
     assert_eq!(2, form.get_errors(false, true)?.count());
 
@@ -853,6 +854,94 @@ fn testCreateViewWithChildren() -> Result<(), Error> {
 #[test]
 fn testNoClickedButtonBeforeSubmission() -> Result<(), Error> {
     assert!(create_form()?.get_clicked_button().is_none());
+    Ok(())
+}
+
+/// `$this->factory->create(SubmitType::class)`.
+fn submit_button() -> Result<FormRef, Error> {
+    factory().create(submit_type::CLASS, Value::Null, PhpArray::new())
+}
+
+/// Whether `$actual` is the form `$expected` (`assertSame`).
+#[track_caller]
+fn assert_same_form(expected: &FormRef, actual: Option<FormRef>) {
+    assert!(
+        actual.is_some_and(|actual| Arc::ptr_eq(expected, &actual)),
+        "not the same form"
+    );
+}
+
+#[test]
+fn testNoClickedButton() -> Result<(), Error> {
+    let form = create_form()?;
+    let parent_form = builder("parent")?.get_form()?;
+    let nested_form = builder("nested")?.get_form()?;
+
+    form.set_parent(Some(&parent_form))?;
+    add(&form, &submit_button()?)?;
+    add(&form, &nested_form)?;
+    form.submit(Value::from(PhpArray::new()), true)?;
+
+    assert!(form.get_clicked_button().is_none());
+    Ok(())
+}
+
+#[test]
+fn testClickedButton() -> Result<(), Error> {
+    let form = create_form()?;
+    let button = submit_button()?;
+
+    add(&form, &button)?;
+    form.submit(Value::from(arr!["submit" => ""]), true)?;
+
+    assert_same_form(&button, form.get_clicked_button());
+    Ok(())
+}
+
+#[test]
+fn testClickedButtonFromNestedForm() -> Result<(), Error> {
+    let form = create_form()?;
+    let button = submit_button()?;
+
+    let nested_form = create_form_with("nested", true)?;
+    add(&nested_form, &button)?;
+
+    add(&form, &nested_form)?;
+    form.submit(Value::from(arr!["nested" => arr!["submit" => ""]]), true)?;
+
+    assert_same_form(&button, form.get_clicked_button());
+    Ok(())
+}
+
+#[test]
+fn testClickedButtonFromParentForm() -> Result<(), Error> {
+    let form = create_form()?;
+    let button = submit_button()?;
+
+    let parent_form = create_form_with("", true)?;
+    add(&parent_form, &form)?;
+    add(&parent_form, &button)?;
+    parent_form.submit(Value::from(arr!["submit" => ""]), true)?;
+
+    assert_same_form(&button, form.get_clicked_button());
+    Ok(())
+}
+
+#[test]
+fn testDisabledButtonIsNotSubmitted() -> Result<(), Error> {
+    let button = ButtonBuilder::submit(Some("submit"), PhpArray::new())?;
+    button.set_disabled(true)?;
+    let submit = button.get_form()?;
+
+    let form = create_form_with("name", true)?;
+    add(&form, &create_form_with("text", false)?)?;
+    add(&form, &submit)?;
+
+    form.submit(Value::from(arr!["text" => "", "submit" => ""]), true)?;
+
+    assert!(submit.is_disabled());
+    assert_eq!(Some(false), submit.is_clicked());
+    assert!(!submit.is_submitted());
     Ok(())
 }
 

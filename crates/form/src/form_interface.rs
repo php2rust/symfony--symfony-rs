@@ -195,7 +195,11 @@ pub trait FormInterface: Any + Send + Sync {
     fn get_property_path(&self) -> Option<PropertyPath>;
 
     /// `addError($error)`.
-    fn add_error(&self, error: FormErrorRef);
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn add_error(&self, error: FormErrorRef) -> Result<(), Error>;
 
     /// `isValid()`.
     ///
@@ -288,6 +292,9 @@ pub trait FormInterface: Any + Send + Sync {
     fn as_any(&self) -> &dyn Any;
 }
 
+/// `ClickableInterface::class`.
+pub const CLICKABLE_INTERFACE: &str = "Symfony\\Component\\Form\\ClickableInterface";
+
 /// The form as a PHP object, for callables that take a form.
 #[derive(Clone)]
 pub struct FormObject(pub FormRef);
@@ -309,8 +316,17 @@ impl PhpObject for FormObject {
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
-        class.eq_ignore_ascii_case(self.0.class())
+        let own = self.0.class();
+        let parents: &[&str] = if own == crate::button::SUBMIT_CLASS {
+            &[crate::button::CLASS, CLICKABLE_INTERFACE]
+        } else {
+            &[]
+        };
+        class.eq_ignore_ascii_case(own)
             || class.eq_ignore_ascii_case("Symfony\\Component\\Form\\FormInterface")
+            || parents
+                .iter()
+                .any(|parent| class.eq_ignore_ascii_case(parent))
     }
 }
 

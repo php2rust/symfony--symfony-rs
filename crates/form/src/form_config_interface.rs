@@ -30,7 +30,11 @@ pub type FormConfigRef = Arc<dyn FormConfigInterface>;
 /// return copies (arrays) or shared objects, as PHP's do.
 pub trait FormConfigInterface: Any + Send + Sync {
     /// `getEventDispatcher()`.
-    fn get_event_dispatcher(&self) -> DispatcherRef;
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn get_event_dispatcher(&self) -> Result<DispatcherRef, Error>;
     /// `getName()`.
     fn get_name(&self) -> String;
     /// `getPropertyPath()`.
@@ -82,12 +86,24 @@ pub trait FormConfigInterface: Any + Send + Sync {
     /// `BadMethodCallException` when no factory was set.
     fn get_form_factory(&self) -> Result<FormFactoryRef, Error>;
     /// `getAction()`.
-    fn get_action(&self) -> String;
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn get_action(&self) -> Result<String, Error>;
     /// `getMethod()`.
-    fn get_method(&self) -> String;
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn get_method(&self) -> Result<String, Error>;
     /// `getRequestHandler()`: a shared `NativeRequestHandler` when none
     /// was set.
-    fn get_request_handler(&self) -> RequestHandlerRef;
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn get_request_handler(&self) -> Result<RequestHandlerRef, Error>;
     /// `getAutoInitialize()`.
     fn get_auto_initialize(&self) -> bool;
     /// `getOptions()`.
@@ -97,7 +113,11 @@ pub trait FormConfigInterface: Any + Send + Sync {
     /// `getOption($name, $default)`.
     fn get_option(&self, name: &str, default: Value) -> Value;
     /// `getIsEmptyCallback()`.
-    fn get_is_empty_callback(&self) -> Option<Callable>;
+    ///
+    /// # Errors
+    ///
+    /// `BadMethodCallException` for a button.
+    fn get_is_empty_callback(&self) -> Result<Option<Callable>, Error>;
     /// The configuration as `Any`, for `instanceof`.
     fn as_any(&self) -> &dyn Any;
 }
