@@ -279,6 +279,20 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.do_get_kernel_parameters()
     }
 
+    /// `getContainerClass()`.
+    fn get_container_class(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        kernel.do_get_container_class()
+    }
+
+    /// `$this` as the container's extension, for a kernel that implements
+    /// `ExtensionInterface` (`getContainerBuilder()` registers it).
+    fn extension(
+        &self,
+        _kernel: &AbstractKernel<Self>,
+    ) -> Option<Arc<dyn crate::extension::ExtensionInterface>> {
+        None
+    }
+
     /// The bundle classes `config/bundles.php` and `#[RequiredBundle]`
     /// name.
     fn bundle_classes(&self) -> &BundleClasses {
