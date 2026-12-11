@@ -126,4 +126,8 @@ impl OutputInterface for ConsoleOutput {
     fn get_error_output(&mut self) -> Option<&mut dyn OutputInterface> {
         Some(&mut *self.stderr)
     }
+
+    fn has_error_output(&self) -> bool {
+        true
+    }
 }

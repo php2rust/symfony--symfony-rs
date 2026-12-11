@@ -20,6 +20,8 @@ getrandom = "0.4"
 hmac = "0.13.0"
 md-5 = { version = "0.11.0", default-features = false }
 php-value = { workspace = true }
+# StopWorkerOnRestartSignalListener reads the restart request from a PSR-6 pool.
+psr-cache = { workspace = true }
 # HandleMessageMiddleware's and the listeners' logger.
 psr-log = { workspace = true }
 # ErrorDetailsStamp's FlattenException, and the \Throwable getters.
@@ -35,6 +37,8 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }
 # TraceableMiddleware times the middleware.
 symfony-stopwatch = { path = "../stopwatch" }
+# The commands (feature `console`).
+symfony-console = { workspace = true, optional = true }
 # ValidationMiddleware and ValidationFailedException (feature `validator`).
 symfony-validator = { path = "../validator", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
@@ -44,6 +48,8 @@ subtle = { version = "2.6.1", default-features = false }
 [features]
 # ValidationMiddleware (symfony/validator is in upstream's require-dev only).
 validator = ["dep:symfony-validator"]
+# The console commands (symfony/console is in upstream's require-dev only).
+console = ["dep:symfony-console"]
 
 [lints]
 workspace = true
@@ -51,4 +57,6 @@ workspace = true
 [dev-dependencies]
 # Reads the recorded vectors of tests/data/signing.json.
 serde_json = "1.0.154"
-symfony-messenger = { path = ".", features = ["validator"] }
+# The DateTimeImmutable of psr-cache's CacheItemInterface mock.
+php-date = { workspace = true }
+symfony-messenger = { path = ".", features = ["console", "validator"] }

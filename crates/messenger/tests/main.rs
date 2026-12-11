@@ -38,6 +38,8 @@ mod simple_middleware_test;
 mod single_message_receiver_test;
 mod stamp_test;
 mod stop_worker_listeners_test;
+mod stop_worker_on_restart_signal_listener_test;
+mod stop_workers_command_test;
 mod support;
 mod sync_message_execution_strategy_test;
 mod sync_transport_test;

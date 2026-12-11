@@ -26,7 +26,7 @@ refer to the symfony-rs plan, where this crate came from.
 | SymfonyStyle: blocks (success, error, warning, note, info, caution, comment, custom), outline blocks, title, section, listing, text, table, horizontal table, definition list, new lines and the blank lines it puts between them | `Style/SymfonyStyle.php`, `Style/OutputStyle.php`, `Output/TrimmedBufferOutput.php` | SymfonyStyleTest (6 of 22, 2 `n/a`) and 27 of its 28 output fixtures |
 | GitHub Actions annotations | `CI/GithubActionReporter.php` | GithubActionReporterTest (2 of 2) |
 | Event names and `ConsoleEvents::ALIASES`; `#[AsTargetedValueResolver]` (its name) | `ConsoleEvents.php`, `Attribute/AsTargetedValueResolver.php` | Through symfony-console-dependency-injection's ConsoleBundle cases (ConsoleEventsTest needs the compiled container, not ported yet) |
-| CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
+| CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream), `capture_stderr_separately` (`set_capture_stderr_separately()`: a ConsoleOutput over memory streams, `getErrorOutput()`); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
 | Questions: plain, choice (single and multiple, associative, the default validator and its errors) and confirmation questions, defaults, validators and attempts, normalizers, trimming, hidden answers, multi-line answers (up to Ctrl+D), timeouts on a terminal, autocompletion with `stty` (arrows, Tab, backspace, escape sequences, multi-byte characters); the Symfony style's prompts and error blocks; `SymfonyStyle::ask()`, `askHidden()`, `confirm()`, `choice()`, `askQuestion()` | `Helper/QuestionHelper.php`, `Helper/SymfonyQuestionHelper.php`, `Helper/TerminalInputHelper.php`, `Question/Question.php`, `Question/ChoiceQuestion.php`, `Question/ConfirmationQuestion.php`, `Input/StreamableInputInterface.php`, `Exception/MissingInputException.php` | QuestionHelperTest (40 of 46, 1 `n/a`), SymfonyQuestionHelperTest (12 of 12), QuestionTest (26 of 26), ChoiceQuestionTest (4 of 4), ConfirmationQuestionTest (1 of 1); the autocomplete tests need `stty` (a terminal), as upstream's do |
 | Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
 | `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
@@ -95,7 +95,7 @@ refer to the symfony-rs plan, where this crate came from.
   `SingleCommandApplication`, invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
   `#[Interact]`), an invokable subclass of Command,
-  `capture_stderr_separately` in CommandTester, and the `_complete` and
+  and the `_complete` and
   `completion` commands' work: they are registered with their names,
   definitions and help, but running one is refused, and their suggestion
   closures are not ported.

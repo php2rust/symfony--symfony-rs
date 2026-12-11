@@ -13,6 +13,7 @@ mod reset_services;
 mod send_failed_message_for_retry;
 mod send_failed_message_to_failure_transport;
 mod stop_worker;
+mod stop_worker_on_restart_signal;
 
 pub use add_error_details_stamp::AddErrorDetailsStampListener;
 pub use reset_services::ResetServicesListener;
@@ -22,6 +23,9 @@ pub use stop_worker::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
     StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
     StopWorkerOnTimeLimitListener,
+};
+pub use stop_worker_on_restart_signal::{
+    CacheException, RestartSignalPool, StopWorkerOnRestartSignalListener,
 };
 use symfony_event_dispatcher::EventObject;
 
