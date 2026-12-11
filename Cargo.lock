@@ -3112,6 +3112,7 @@ dependencies = [
  "regex",
  "serde_json",
  "symfony-finder",
+ "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",

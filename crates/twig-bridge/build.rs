@@ -1,4 +1,8 @@
-//! Compiles the templates of the `service` tests
+//! Compiles the bridge's form themes (`resources/views/Form`, with the
+//! form and translation extensions: [`form_definition`],
+//! [`translation_definition`]) for `symfony_twig_bridge::form::templates`,
+//! the templates of the form engine tests (`tests/fixtures/form`), and
+//! the templates of the `service` tests
 //! (`tests/fixtures/service`), as an application compiles the templates
 //! its container's `twig` service loads: the files under `templates/`
 //! (main namespace) and `other/` (`@Other`), and the strings the tests
@@ -21,8 +25,111 @@ use std::path::Path;
 use std::rc::Rc;
 use std::{env, fs};
 
+use twig::compiler::Compiler;
 use twig::extension::Extension;
-use twig::{Environment, TwigCallable, compiler};
+use twig::token_parser::TokenParser;
+use twig::{Environment, Error, Node, TwigCallable, compiler};
+
+#[path = "src/extension/form_extension/definition.rs"]
+mod form_definition;
+#[path = "src/extension/translation_extension/definition.rs"]
+mod translation_definition;
+
+/// `FormExtension`, as the compiler sees it.
+struct FormExtension;
+
+impl Extension for FormExtension {
+    fn name(&self) -> &'static str {
+        form_definition::CLASS
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        form_definition::token_parsers()
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        form_definition::functions()
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        form_definition::filters()
+    }
+
+    fn tests(&self) -> Vec<TwigCallable> {
+        form_definition::tests()
+    }
+
+    fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
+        form_definition::compile_statement(compiler, node)
+    }
+}
+
+/// `TranslationExtension`, as the compiler sees it.
+struct TranslationExtension;
+
+impl Extension for TranslationExtension {
+    fn name(&self) -> &'static str {
+        translation_definition::CLASS
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        translation_definition::functions()
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        translation_definition::filters()
+    }
+}
+
+/// An environment with the form and translation extensions.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn form_environment() -> Environment {
+    Environment::new(vec![Rc::new(FormExtension), Rc::new(TranslationExtension)]).unwrap()
+}
+
+/// Compiles `templates` with the form environment into `OUT_DIR/{file}`.
+fn compile_form_set(templates: &[(Vec<u8>, Vec<u8>)], file: &str) {
+    let module = compiler::compile_set(&form_environment(), templates)
+        .unwrap_or_else(|e| panic!("{file}: {e}"));
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join(file), module).unwrap();
+}
+
+/// The form themes, and the template sets of the form engine tests
+/// (`engine.json`: set name, then template name to code).
+fn compile_form_templates() {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let themes = manifest.join("resources/views/Form");
+    println!("cargo:rerun-if-changed={}", themes.display());
+    let mut sources = Vec::new();
+    templates(&themes, "", &mut sources);
+    compile_form_set(&sources, "form_themes.rs");
+
+    let fixtures = manifest.join("tests/fixtures/form");
+    println!("cargo:rerun-if-changed={}", fixtures.display());
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(fixtures.join("engine.json")).unwrap()).unwrap();
+    for (set, templates) in json.as_object().unwrap() {
+        let sources: Vec<(Vec<u8>, Vec<u8>)> = templates
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(name, code)| {
+                (
+                    name.as_bytes().to_vec(),
+                    code.as_str().unwrap().as_bytes().to_vec(),
+                )
+            })
+            .collect();
+        compile_form_set(&sources, &format!("form_engine_{set}.rs"));
+    }
+}
 
 /// The tests' extension, as the compiler sees it: `runtime_value()`.
 struct ServiceTestExtension;
@@ -63,6 +170,8 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
+    compile_form_templates();
+
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());
     println!("cargo:rerun-if-changed=build.rs");

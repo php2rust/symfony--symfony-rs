@@ -171,3 +171,63 @@ impl PartialEq for FormError {
             && same_origin
     }
 }
+
+/// The getters of `FormError` that templates call.
+const ERROR_METHODS: [&str; 5] = [
+    "getMessage",
+    "getMessageTemplate",
+    "getMessageParameters",
+    "getMessagePluralization",
+    "getCause",
+];
+
+/// A form error as a PHP object (an item of `$view->vars['errors']`).
+#[derive(Debug, Clone)]
+pub struct FormErrorObject(pub FormErrorRef);
+
+impl FormErrorObject {
+    /// The error as a PHP value.
+    #[must_use]
+    pub fn value(error: &FormErrorRef) -> Value {
+        Value::new_object(Self(Arc::clone(error)))
+    }
+}
+
+impl php_value::PhpObject for FormErrorObject {
+    fn class(&self) -> &'static str {
+        self.0.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(CLASS) || class.eq_ignore_ascii_case(self.0.class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ERROR_METHODS.iter().map(|&m| m.to_owned()).collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        let method = ERROR_METHODS
+            .iter()
+            .find(|m| m.eq_ignore_ascii_case(name))?;
+        let error = &self.0;
+        Some(Ok(match *method {
+            "getMessage" => Value::from(error.get_message()),
+            "getMessageTemplate" => Value::from(error.get_message_template()),
+            "getMessageParameters" => Value::from(error.get_message_parameters().clone()),
+            "getMessagePluralization" => error
+                .get_message_pluralization()
+                .map_or(Value::Null, Value::Int),
+            _ => error.get_cause().clone(),
+        }))
+    }
+}

@@ -249,6 +249,25 @@ impl php_value::PhpObject for FormErrorIteratorObject {
     fn to_php_string(&self) -> Option<php_value::PhpString> {
         Some(php_value::PhpString::from(self.0.to_string()))
     }
+
+    /// `foreach`: the errors and nested iterators, by position.
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+        Some(Ok(self
+            .0
+            .iter()
+            .enumerate()
+            .map(|(position, item)| {
+                let value = match item {
+                    ErrorItem::Error(error) => crate::form_error::FormErrorObject::value(error),
+                    ErrorItem::Iterator(iterator) => iterator.to_value(),
+                };
+                (
+                    Value::Int(i64::try_from(position).unwrap_or(i64::MAX)),
+                    value,
+                )
+            })
+            .collect()))
+    }
 }
 
 impl FormErrorIterator {

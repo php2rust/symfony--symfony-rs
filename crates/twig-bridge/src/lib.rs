@@ -11,8 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+// The compiled form themes (`form::templates`) name this crate's
+// functions `::symfony_twig_bridge::`, as other crates' templates do.
+extern crate self as symfony_twig_bridge;
+
 pub mod app_variable;
 pub mod extension;
+pub mod form;
 mod php;
 pub mod service;
 pub mod undefined_callable_handler;

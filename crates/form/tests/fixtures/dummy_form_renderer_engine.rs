@@ -26,6 +26,8 @@ impl Default for DummyFormRendererEngine {
 struct Loader;
 
 impl ResourceLoader<()> for Loader {
+    type Error = Error;
+
     fn load_resource_for_block_name(
         &self,
         _engine: &AbstractRendererEngine<()>,
@@ -39,6 +41,7 @@ impl ResourceLoader<()> for Loader {
 
 impl FormRendererEngineInterface for DummyFormRendererEngine {
     type Resource = ();
+    type Error = Error;
 
     fn set_theme(
         &self,
