@@ -8,6 +8,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use php_value::reflection::ClassInfo;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{Result as MessengerResult, Throwable, ThrowableInterface};
 use symfony_messenger::handler::HandlerFn;
@@ -18,7 +19,8 @@ use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::transport::serialization::SerializerInterface;
-use symfony_messenger::{Envelope, MessageBusInterface};
+use symfony_messenger::worker::WorkerOptions;
+use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
 pub const DUMMY_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
 pub const DUMMY_MESSAGE_INTERFACE: &str =
@@ -574,4 +576,66 @@ impl ReceiverInterface for MockReceiver {
         self.rejected.lock().unwrap().push(envelope.clone());
         Ok(())
     }
+}
+
+/// `createMock(LoggerInterface::class)`: records every call.
+#[derive(Default)]
+pub struct RecordingLogger {
+    pub records: Mutex<Vec<(LogLevel, String, Context)>>,
+}
+
+impl RecordingLogger {
+    pub fn records(&self) -> Vec<(LogLevel, String, Context)> {
+        self.records.lock().unwrap().clone()
+    }
+
+    /// The records of one level: message and context.
+    pub fn at(&self, level: LogLevel) -> Vec<(String, Context)> {
+        self.records()
+            .into_iter()
+            .filter(|(l, _, _)| *l == level)
+            .map(|(_, message, context)| (message, context))
+            .collect()
+    }
+
+    /// How often a worker logging here was stopped.
+    pub fn stops(&self) -> usize {
+        self.records()
+            .iter()
+            .filter(|(_, message, _)| message == "Stopping worker.")
+            .count()
+    }
+}
+
+impl LoggerInterface for RecordingLogger {
+    fn log(&self, level: LogLevel, message: &str, context: Context) {
+        self.records
+            .lock()
+            .unwrap()
+            .push((level, message.to_owned(), context));
+    }
+}
+
+/// `createMock(Worker::class)` for its `stop()` calls: a worker without
+/// receivers whose logger counts them.
+pub fn stop_counting_worker() -> (Worker, Arc<RecordingLogger>) {
+    let logger = Arc::new(RecordingLogger::default());
+    let worker = Worker::new(
+        Vec::new(),
+        Arc::new(MessageBus::new(Vec::new())),
+        WorkerOptions {
+            logger: Some(Arc::clone(&logger) as Arc<dyn LoggerInterface>),
+            ..WorkerOptions::default()
+        },
+    );
+    (worker, logger)
+}
+
+/// `new Worker([], new MessageBus())`.
+pub fn plain_worker() -> Worker {
+    Worker::new(
+        Vec::new(),
+        Arc::new(MessageBus::new(Vec::new())),
+        WorkerOptions::default(),
+    )
 }

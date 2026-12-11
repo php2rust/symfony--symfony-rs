@@ -20,7 +20,7 @@ use super::handler_descriptor::{HandlerDescriptor, HandlerFn};
 use crate::exception::{Result, thrown};
 
 /// `BatchHandlerInterface`.
-pub trait BatchHandlerInterface: Send + Sync {
+pub trait BatchHandlerInterface: std::any::Any + Send + Sync {
     /// `flush($force)`: flushes the pending jobs; without `force` only
     /// when the batch is full or idle.
     ///

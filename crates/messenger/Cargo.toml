@@ -24,7 +24,10 @@ symfony-error-handler = { path = "../error-handler" }
 # Acknowledger, BatchHandlerTrait, DelayStamp and RedeliveryStamp read the clock.
 symfony-clock = { path = "../clock" }
 # The events of SendMessageMiddleware and the worker.
+symfony-deprecation-contracts = { workspace = true }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-rate-limiter = { path = "../rate-limiter" }
 
 [lints]
 workspace = true

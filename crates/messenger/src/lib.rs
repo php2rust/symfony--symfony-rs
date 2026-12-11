@@ -12,7 +12,9 @@
 pub mod container;
 pub mod envelope;
 pub mod event;
+pub mod event_listener;
 pub mod exception;
+pub mod execution;
 pub mod handle_trait;
 pub mod handler;
 pub mod message_bus;
@@ -21,11 +23,13 @@ pub mod retry;
 pub mod routable_message_bus;
 pub mod stamp;
 pub mod transport;
+pub mod worker;
 
 pub use envelope::Envelope;
 pub use handle_trait::HandleTrait;
 pub use message_bus::{MessageBus, MessageBusInterface};
 pub use routable_message_bus::{BusLocator, RoutableMessageBus};
+pub use worker::{Worker, WorkerMetadata};
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]

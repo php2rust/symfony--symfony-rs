@@ -13,18 +13,18 @@ Command/StopWorkersCommand.php	StopWorkersCommand	45	pending
 DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	pending	
 DependencyInjection/MessengerPass.php	MessengerPass	364	pending	
 Envelope.php	Envelope	79	ported	crates/messenger/src/envelope.rs
-Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	pending	
+Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	ported	crates/messenger/src/event/worker.rs
 Event/MessageSentToTransportsEvent.php	MessageSentToTransportsEvent	19	ported	crates/messenger/src/event/send.rs
 Event/SendMessageToTransportsEvent.php	SendMessageToTransportsEvent	23	ported	crates/messenger/src/event/send.rs
-Event/WorkerMessageFailedEvent.php	WorkerMessageFailedEvent	24	pending	
-Event/WorkerMessageHandledEvent.php	WorkerMessageHandledEvent	4	pending	
-Event/WorkerMessageReceivedEvent.php	WorkerMessageReceivedEvent	12	pending	
-Event/WorkerMessageRetriedEvent.php	WorkerMessageRetriedEvent	4	pending	
-Event/WorkerMessageSkipEvent.php	WorkerMessageSkipEvent	4	pending	
-Event/WorkerRateLimitedEvent.php	WorkerRateLimitedEvent	16	pending	
-Event/WorkerRunningEvent.php	WorkerRunningEvent	18	pending	
-Event/WorkerStartedEvent.php	WorkerStartedEvent	23	pending	
-Event/WorkerStoppedEvent.php	WorkerStoppedEvent	13	pending	
+Event/WorkerMessageFailedEvent.php	WorkerMessageFailedEvent	24	ported	crates/messenger/src/event/worker.rs
+Event/WorkerMessageHandledEvent.php	WorkerMessageHandledEvent	4	ported	crates/messenger/src/event/worker.rs
+Event/WorkerMessageReceivedEvent.php	WorkerMessageReceivedEvent	12	ported	crates/messenger/src/event/worker.rs
+Event/WorkerMessageRetriedEvent.php	WorkerMessageRetriedEvent	4	ported	crates/messenger/src/event/worker.rs
+Event/WorkerMessageSkipEvent.php	WorkerMessageSkipEvent	4	ported	crates/messenger/src/event/worker.rs
+Event/WorkerRateLimitedEvent.php	WorkerRateLimitedEvent	16	ported	crates/messenger/src/event/worker.rs
+Event/WorkerRunningEvent.php	WorkerRunningEvent	18	ported	crates/messenger/src/event/worker.rs
+Event/WorkerStartedEvent.php	WorkerStartedEvent	23	ported	crates/messenger/src/event/worker.rs
+Event/WorkerStoppedEvent.php	WorkerStoppedEvent	13	ported	crates/messenger/src/event/worker.rs
 EventListener/AddErrorDetailsStampListener.php	AddErrorDetailsStampListener	21	pending	
 EventListener/DispatchPcntlSignalListener.php	DispatchPcntlSignalListener	22	pending	
 EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	30	pending	
@@ -32,12 +32,12 @@ EventListener/ResetMemoryUsageListener.php	ResetMemoryUsageListener	27	pending
 EventListener/ResetServicesListener.php	ResetServicesListener	38	pending	
 EventListener/SendFailedMessageForRetryListener.php	SendFailedMessageForRetryListener	137	pending	
 EventListener/SendFailedMessageToFailureTransportListener.php	SendFailedMessageToFailureTransportListener	66	pending	
-EventListener/StopWorkerOnCustomStopExceptionListener.php	StopWorkerOnCustomStopExceptionListener	38	pending	
-EventListener/StopWorkerOnFailureLimitListener.php	StopWorkerOnFailureLimitListener	37	pending	
-EventListener/StopWorkerOnMemoryLimitListener.php	StopWorkerOnMemoryLimitListener	31	pending	
-EventListener/StopWorkerOnMessageLimitListener.php	StopWorkerOnMessageLimitListener	31	pending	
+EventListener/StopWorkerOnCustomStopExceptionListener.php	StopWorkerOnCustomStopExceptionListener	38	ported	crates/messenger/src/event_listener/stop_worker.rs
+EventListener/StopWorkerOnFailureLimitListener.php	StopWorkerOnFailureLimitListener	37	ported	crates/messenger/src/event_listener/stop_worker.rs
+EventListener/StopWorkerOnMemoryLimitListener.php	StopWorkerOnMemoryLimitListener	31	ported	crates/messenger/src/event_listener/stop_worker.rs
+EventListener/StopWorkerOnMessageLimitListener.php	StopWorkerOnMessageLimitListener	31	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnRestartSignalListener.php	StopWorkerOnRestartSignalListener	42	pending	
-EventListener/StopWorkerOnTimeLimitListener.php	StopWorkerOnTimeLimitListener	38	pending	
+EventListener/StopWorkerOnTimeLimitListener.php	StopWorkerOnTimeLimitListener	38	ported	crates/messenger/src/event_listener/stop_worker.rs
 Exception/DelayedMessageHandlingException.php	DelayedMessageHandlingException	23	ported	crates/messenger/src/exception/wrapped.rs
 Exception/EnvelopeAwareExceptionInterface.php	EnvelopeAwareExceptionInterface	6	ported	crates/messenger/src/exception/wrapped.rs
 Exception/EnvelopeAwareExceptionTrait.php	EnvelopeAwareExceptionTrait	10	ported	crates/messenger/src/exception/wrapped.rs
@@ -61,11 +61,11 @@ Exception/UnrecoverableMessageHandlingException.php	UnrecoverableMessageHandling
 Exception/ValidationFailedException.php	ValidationFailedException	23	pending	
 Exception/WrappedExceptionsInterface.php	WrappedExceptionsInterface	5	ported	crates/messenger/src/exception/wrapped.rs
 Exception/WrappedExceptionsTrait.php	WrappedExceptionsTrait	24	ported	crates/messenger/src/exception/wrapped.rs
-Execution/DeferredBatchMessageQueue.php	DeferredBatchMessageQueue	87	pending	
-Execution/Message/DeferredBatchMessage.php	DeferredBatchMessage	14	pending	
-Execution/MessageExecutionCallback.php	MessageExecutionCallback	18	pending	
-Execution/MessageExecutionStrategyInterface.php	MessageExecutionStrategyInterface	10	pending	
-Execution/SyncMessageExecutionStrategy.php	SyncMessageExecutionStrategy	119	pending	
+Execution/DeferredBatchMessageQueue.php	DeferredBatchMessageQueue	87	ported	crates/messenger/src/execution/deferred_batch_message_queue.rs
+Execution/Message/DeferredBatchMessage.php	DeferredBatchMessage	14	ported	crates/messenger/src/execution/deferred_batch_message_queue.rs
+Execution/MessageExecutionCallback.php	MessageExecutionCallback	18	ported	crates/messenger/src/execution/mod.rs
+Execution/MessageExecutionStrategyInterface.php	MessageExecutionStrategyInterface	10	ported	crates/messenger/src/execution/mod.rs
+Execution/SyncMessageExecutionStrategy.php	SyncMessageExecutionStrategy	119	ported	crates/messenger/src/execution/sync_message_execution_strategy.rs
 HandleTrait.php	HandleTrait	24	ported	crates/messenger/src/handle_trait.rs
 Handler/Acknowledger.php	Acknowledger	55	ported	crates/messenger/src/handler/acknowledger.rs
 Handler/BatchHandlerInterface.php	BatchHandlerInterface	5	ported	crates/messenger/src/handler/batch_handler.rs
@@ -148,5 +148,5 @@ Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	20	ported	crates/me
 Transport/TransportFactory.php	TransportFactory	42	ported	crates/messenger/src/transport/mod.rs
 Transport/TransportFactoryInterface.php	TransportFactoryInterface	7	ported	crates/messenger/src/transport/mod.rs
 Transport/TransportInterface.php	TransportInterface	6	ported	crates/messenger/src/transport/mod.rs
-Worker.php	Worker	374	pending	
-WorkerMetadata.php	WorkerMetadata	20	pending	
+Worker.php	Worker	374	ported	crates/messenger/src/worker.rs
+WorkerMetadata.php	WorkerMetadata	20	ported	crates/messenger/src/worker.rs

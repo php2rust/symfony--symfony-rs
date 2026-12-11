@@ -18,8 +18,8 @@ pub use throwable::{
     thrown,
 };
 pub use wrapped::{
-    DelayedMessageHandlingException, HandlerFailedException, WrappedExceptions, envelope_of,
-    wrapped_exceptions,
+    DelayedMessageHandlingException, HandlerFailedException, WrappedExceptions, WrappedList,
+    envelope_of, wrapped_exceptions,
 };
 
 /// `Result<T, \Throwable>`.

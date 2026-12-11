@@ -46,7 +46,11 @@ pub trait SetupableTransportInterface: Send + Sync {
 /// `CloseableTransportInterface`.
 pub trait CloseableTransportInterface: Send + Sync {
     /// `close()`.
-    fn close(&self);
+    ///
+    /// # Errors
+    ///
+    /// What the transport throws.
+    fn close(&self) -> Result<()>;
 }
 
 /// `TransportFactoryInterface`.

@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Value;
 
+use super::{CloseableTransportInterface, SetupableTransportInterface};
 use crate::Envelope;
 use crate::exception::Result;
 
@@ -34,6 +35,36 @@ pub trait ReceiverInterface: Send + Sync {
     ///
     /// A `TransportException` when the transport fails.
     fn reject(&self, envelope: &Envelope) -> Result<()>;
+
+    /// `$receiver instanceof QueueReceiverInterface`, as one.
+    fn as_queue_receiver(&self) -> Option<&dyn QueueReceiverInterface> {
+        None
+    }
+
+    /// `$receiver instanceof KeepaliveReceiverInterface`, as one.
+    fn as_keepalive_receiver(&self) -> Option<&dyn KeepaliveReceiverInterface> {
+        None
+    }
+
+    /// `$receiver instanceof ListableReceiverInterface`, as one.
+    fn as_listable_receiver(&self) -> Option<&dyn ListableReceiverInterface> {
+        None
+    }
+
+    /// `$receiver instanceof MessageCountAwareInterface`, as one.
+    fn as_message_count_aware(&self) -> Option<&dyn MessageCountAwareInterface> {
+        None
+    }
+
+    /// `$receiver instanceof CloseableTransportInterface`, as one.
+    fn as_closeable(&self) -> Option<&dyn CloseableTransportInterface> {
+        None
+    }
+
+    /// `$receiver instanceof SetupableTransportInterface`, as one.
+    fn as_setupable(&self) -> Option<&dyn SetupableTransportInterface> {
+        None
+    }
 }
 
 /// A shared receiver.
