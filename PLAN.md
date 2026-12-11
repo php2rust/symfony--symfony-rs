@@ -1183,8 +1183,10 @@ Stack rows (searched November 19):
 - [ ] Messenger (`symfony-messenger`, December 11, v8.1.12): in progress.
       First part: Envelope, stamps, exceptions, handlers (descriptor,
       locator, acknowledger, batch handlers), MessageBus, StackMiddleware,
-      HandleMessageMiddleware and DispatchAfterCurrentBusMiddleware, 73
-      upstream tests. Messages and stamps are php-value objects; handlers
+      HandleMessageMiddleware and DispatchAfterCurrentBusMiddleware;
+      then HandleTrait, RoutableMessageBus, three small middleware and
+      MultiplierRetryStrategy (`getrandom`, decision 15): 94 upstream
+      tests. Messages and stamps are php-value objects; handlers
       are closures named by their caller (crate README, "Differences").
       Next: transports (sync, in memory), the worker and its listeners,
       serializers, commands, the DI pass.

@@ -9,13 +9,13 @@ use std::sync::{Arc, LazyLock, Mutex};
 use php_value::reflection::ClassInfo;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
-use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result as MessengerResult, Throwable, ThrowableInterface};
 use symfony_messenger::handler::HandlerFn;
 use symfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
 use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
+use symfony_messenger::{Envelope, MessageBusInterface};
 
 pub const DUMMY_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
 pub const DUMMY_MESSAGE_INTERFACE: &str =
@@ -342,4 +342,31 @@ impl RecordingHandler {
 /// `$a === $b` for two objects passed as values.
 pub fn same_object(a: &Value, b: &Object) -> bool {
     matches!(a, Value::Object(a) if Arc::ptr_eq(a, b))
+}
+
+/// `createMock(MessageBusInterface::class)`: records its calls and
+/// answers with `answer`.
+pub struct MockBus {
+    pub calls: Mutex<Vec<(Object, Vec<Stamp>)>>,
+    pub answer: Box<dyn Fn() -> MessengerResult<Envelope> + Send + Sync>,
+}
+
+impl MockBus {
+    pub fn returning(envelope: Envelope) -> Arc<Self> {
+        Arc::new(Self {
+            calls: Mutex::default(),
+            answer: Box::new(move || Ok(envelope.clone())),
+        })
+    }
+
+    pub fn calls(&self) -> usize {
+        self.calls.lock().unwrap().len()
+    }
+}
+
+impl MessageBusInterface for MockBus {
+    fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> MessengerResult<Envelope> {
+        self.calls.lock().unwrap().push((message, stamps));
+        (self.answer)()
+    }
 }

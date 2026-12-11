@@ -14,6 +14,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# random_int() of MultiplierRetryStrategy (PLAN.md decision 15: the OS CSPRNG).
+getrandom = "0.4"
 php-value = { workspace = true }
 # HandleMessageMiddleware's and the listeners' logger.
 psr-log = { workspace = true }

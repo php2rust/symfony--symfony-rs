@@ -66,7 +66,7 @@ Execution/Message/DeferredBatchMessage.php	DeferredBatchMessage	14	pending
 Execution/MessageExecutionCallback.php	MessageExecutionCallback	18	pending	
 Execution/MessageExecutionStrategyInterface.php	MessageExecutionStrategyInterface	10	pending	
 Execution/SyncMessageExecutionStrategy.php	SyncMessageExecutionStrategy	119	pending	
-HandleTrait.php	HandleTrait	24	pending	
+HandleTrait.php	HandleTrait	24	ported	crates/messenger/src/handle_trait.rs
 Handler/Acknowledger.php	Acknowledger	55	ported	crates/messenger/src/handler/acknowledger.rs
 Handler/BatchHandlerInterface.php	BatchHandlerInterface	5	ported	crates/messenger/src/handler/batch_handler.rs
 Handler/BatchHandlerTrait.php	BatchHandlerTrait	68	ported	crates/messenger/src/handler/batch_handler.rs
@@ -78,13 +78,13 @@ Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	pend
 Message/RedispatchMessage.php	RedispatchMessage	15	pending	
 MessageBus.php	MessageBus	41	ported	crates/messenger/src/message_bus.rs
 MessageBusInterface.php	MessageBusInterface	7	ported	crates/messenger/src/message_bus.rs
-Middleware/ActivationMiddleware.php	ActivationMiddleware	19	pending	
-Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	pending	
+Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messenger/src/middleware/simple.rs
+Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	pending	
 Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	52	pending	
 Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	39	pending	
 Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	75	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
-Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	14	pending	
+Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	14	ported	crates/messenger/src/middleware/simple.rs
 Middleware/HandleMessageMiddleware.php	HandleMessageMiddleware	121	ported	crates/messenger/src/middleware/handle_message_middleware.rs
 Middleware/MiddlewareInterface.php	MiddlewareInterface	7	ported	crates/messenger/src/middleware/mod.rs
 Middleware/RejectRedeliveredMessageMiddleware.php	RejectRedeliveredMessageMiddleware	14	pending	
@@ -94,9 +94,9 @@ Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middl
 Middleware/StackMiddleware.php	StackMiddleware MiddlewareStack	54	ported	crates/messenger/src/middleware/stack_middleware.rs
 Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	pending	
 Middleware/ValidationMiddleware.php	ValidationMiddleware	22	pending	
-Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	pending	
-Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	pending	
-RoutableMessageBus.php	RoutableMessageBus	33	pending	
+Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	ported	crates/messenger/src/retry/mod.rs
+Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	ported	crates/messenger/src/retry/mod.rs
+RoutableMessageBus.php	RoutableMessageBus	33	ported	crates/messenger/src/routable_message_bus.rs
 Stamp/AckStamp.php	AckStamp	13	ported	crates/messenger/src/stamp/ack_stamp.rs
 Stamp/BusNameStamp.php	BusNameStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ConsumedByWorkerStamp.php	ConsumedByWorkerStamp	4	ported	crates/messenger/src/stamp/simple.rs

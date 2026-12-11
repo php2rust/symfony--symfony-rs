@@ -3072,6 +3072,7 @@ dependencies = [
 name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.3",
  "php2rust-value",
  "psr-log",
  "symfony-clock",

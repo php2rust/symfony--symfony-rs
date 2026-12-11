@@ -13,8 +13,12 @@
 mod dispatch_after_current_bus_middleware_test;
 mod envelope_test;
 mod handle_message_middleware_test;
+mod handle_trait_test;
 mod handler_failed_exception_test;
 mod handler_test;
 mod message_bus_test;
+mod retry_test;
+mod routable_message_bus_test;
+mod simple_middleware_test;
 mod stamp_test;
 mod support;
