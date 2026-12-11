@@ -158,8 +158,8 @@ Constraints/Week.php	Week	42	ported	crates/validator/src/constraints/week.rs
 Constraints/WeekValidator.php	WeekValidator	56	ported	crates/validator/src/constraints/week.rs
 Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
 Constraints/WhenValidator.php	WhenValidator	42	ported	crates/validator/src/constraints/when.rs
-Constraints/WordCount.php	WordCount	40	pending	
-Constraints/WordCountValidator.php	WordCountValidator	42	pending	
+Constraints/WordCount.php	WordCount	40	ported	crates/validator/src/constraints/word_count.rs
+Constraints/WordCountValidator.php	WordCountValidator	42	ported	crates/validator/src/constraints/word_count.rs
 Constraints/Xml.php	Xml	48	ported	crates/validator/src/constraints/xml.rs
 Constraints/XmlValidator.php	XmlValidator	65	ported	crates/validator/src/constraints/xml.rs
 Constraints/Yaml.php	Yaml	23	ported	crates/validator/src/constraints/yaml.rs

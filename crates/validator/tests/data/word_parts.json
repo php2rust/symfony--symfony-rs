@@ -1,0 +1,4389 @@
+{
+    "php": "8.4.27",
+    "icu": "78.3",
+    "default_locale": "en_US_POSIX",
+    "cases": [
+        {
+            "locale": null,
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZQ==",
+                "Lg==",
+                "Y29t"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VQ==",
+                "Lg==",
+                "Uw==",
+                "Lg==",
+                "QQ==",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZQ==",
+                "Lg==",
+                "Y29t",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": null,
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": null,
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "bXkgYXNjaWkgc3RyaW5n",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "ICAgd2l0aCBhCm5ld2xpbmU=",
+            "parts": [
+                "ICAg",
+                "d2l0aA==",
+                "IA==",
+                "YQ==",
+                "Cg==",
+                "bmV3bGluZQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "55qG44GV44KT44CB44GT44KT44Gr44Gh44Gv44CC",
+            "parts": [
+                "55qG44GV44KT",
+                "44CB",
+                "44GT44KT44Gr44Gh44Gv",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "5L2g5aW977yM5LiW55WM77yB6L+Z5piv5LiA5Liq5rWL6K+V44CC",
+            "parts": [
+                "5L2g5aW9",
+                "77yM",
+                "5LiW55WM",
+                "77yB",
+                "6L+Z",
+                "5piv",
+                "5LiA5Liq",
+                "5rWL6K+V",
+                "44CC"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "bXkgw7t0ZiA4",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "w7t0Zg==",
+                "IA==",
+                "OA=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "TXkgU3RyaW5nIDA=",
+            "parts": [
+                "TXk=",
+                "IA==",
+                "U3RyaW5n",
+                "IA==",
+                "MA=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "bXkgYmVhdXRpZnVsIGFzY2lpIHN0cmluZw==",
+            "parts": [
+                "bXk=",
+                "IA==",
+                "YmVhdXRpZnVs",
+                "IA==",
+                "YXNjaWk=",
+                "IA==",
+                "c3RyaW5n"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "ZG9uJ3Qgc3RvcA==",
+            "parts": [
+                "ZG9uJ3Q=",
+                "IA==",
+                "c3RvcA=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "ZS1tYWlsIG1lIGF0IGZvb0BleGFtcGxlLmNvbQ==",
+            "parts": [
+                "ZQ==",
+                "LQ==",
+                "bWFpbA==",
+                "IA==",
+                "bWU=",
+                "IA==",
+                "YXQ=",
+                "IA==",
+                "Zm9v",
+                "QA==",
+                "ZXhhbXBsZS5jb20="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "dmVyc2lvbiAzLjE0IGFuZCAxLDAwMCBpdGVtcw==",
+            "parts": [
+                "dmVyc2lvbg==",
+                "IA==",
+                "My4xNA==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "MSwwMDA=",
+                "IA==",
+                "aXRlbXM="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "VS5TLkEuIGlzIGJpZw==",
+            "parts": [
+                "VS5TLkE=",
+                "Lg==",
+                "IA==",
+                "aXM=",
+                "IA==",
+                "Ymln"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "aGVsbG8uLi53b3JsZA==",
+            "parts": [
+                "aGVsbG8=",
+                "Lg==",
+                "Lg==",
+                "Lg==",
+                "d29ybGQ="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "InF1b3RlZCIgKHdvcmRzKSBbaGVyZV0=",
+            "parts": [
+                "Ig==",
+                "cXVvdGVk",
+                "Ig==",
+                "IA==",
+                "KA==",
+                "d29yZHM=",
+                "KQ==",
+                "IA==",
+                "Ww==",
+                "aGVyZQ==",
+                "XQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "dGFicwlhbmQNCmxpbmVz",
+            "parts": [
+                "dGFicw==",
+                "CQ==",
+                "YW5k",
+                "DQo=",
+                "bGluZXM="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "c25ha2VfY2FzZSBhbmQgY2FtZWxDYXNl",
+            "parts": [
+                "c25ha2VfY2FzZQ==",
+                "IA==",
+                "YW5k",
+                "IA==",
+                "Y2FtZWxDYXNl"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "I2hhc2ggQHVzZXI=",
+            "parts": [
+                "Iw==",
+                "aGFzaA==",
+                "IA==",
+                "QA==",
+                "dXNlcg=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "Y2Fmw6kgbmHDr3ZlIGZhw6dhZGU=",
+            "parts": [
+                "Y2Fmw6k=",
+                "IA==",
+                "bmHDr3Zl",
+                "IA==",
+                "ZmHDp2FkZQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "U3RyYcOfZSDDvGJlcg==",
+            "parts": [
+                "U3RyYcOfZQ==",
+                "IA==",
+                "w7xiZXI="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "76yBbmFuY2lhbA==",
+            "parts": [
+                "76yBbmFuY2lhbA=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "wr0gwrwgM8Ky",
+            "parts": [
+                "wr0=",
+                "IA==",
+                "wrw=",
+                "IA==",
+                "Mw==",
+                "wrI="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "ICA=",
+            "parts": [
+                "ICA="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "wqBuYnNwwqA=",
+            "parts": [
+                "wqA=",
+                "bmJzcA==",
+                "wqA="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "YS9iXGM=",
+            "parts": [
+                "YQ==",
+                "Lw==",
+                "Yg==",
+                "XA==",
+                "Yw=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "aHR0cDovL2V4YW1wbGUuY29tL3BhdGg/eD0x",
+            "parts": [
+                "aHR0cA==",
+                "Og==",
+                "Lw==",
+                "Lw==",
+                "ZXhhbXBsZS5jb20=",
+                "Lw==",
+                "cGF0aA==",
+                "Pw==",
+                "eA==",
+                "PQ==",
+                "MQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "JDEwMCDigqw1MCDCpTIw",
+            "parts": [
+                "JA==",
+                "MTAw",
+                "IA==",
+                "4oKs",
+                "NTA=",
+                "IA==",
+                "wqU=",
+                "MjA="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "MjAyNC0wMS0wMlQwMzowNDowNQ==",
+            "parts": [
+                "MjAyNA==",
+                "LQ==",
+                "MDE=",
+                "LQ==",
+                "MDJUMDM=",
+                "Og==",
+                "MDQ=",
+                "Og==",
+                "MDU="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+            "parts": [
+                "5pel5pys6Kqe",
+                "44Gu",
+                "44OG44Kt44K544OI",
+                "44Gn44GZ"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4LiaIOC4ouC4tOC4meC4lOC4teC4leC5ieC4reC4meC4o+C4seC4mg==",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia",
+                "IA==",
+                "4Lii4Li04LiZ4LiU4Li1",
+                "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4Lqe4Lqy4Lqq4Lqy4Lql4Lqy4Lqn",
+            "parts": [
+                "4Lqe4Lqy4Lqq4Lqy",
+                "4Lql4Lqy4Lqn"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
+            "parts": [
+                "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
+            "parts": [
+                "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "7JWI64WV7ZWY7IS47JqUIOyEuOqzhA==",
+            "parts": [
+                "7JWI64WV7ZWY7IS47JqU",
+                "IA==",
+                "7IS46rOE"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+            "parts": [
+                "0J/RgNC40LLQtdGC",
+                "LA==",
+                "IA==",
+                "0LzQuNGA",
+                "IQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+            "parts": [
+                "2YXYsdit2KjYpw==",
+                "IA==",
+                "2KjYp9mE2LnYp9mE2YU="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "16nXnNeV150g16LXldec150=",
+            "parts": [
+                "16nXnNeV150=",
+                "IA==",
+                "16LXldec150="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "zpPOtc65zqwgz4POv8+FIM6az4zPg868zrU=",
+            "parts": [
+                "zpPOtc65zqw=",
+                "IA==",
+                "z4POv8+F",
+                "IA==",
+                "zprPjM+DzrzOtQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4KSo4KSu4KS44KWN4KSk4KWHIOCkpuClgeCkqOCkv+Ckr+Ckvg==",
+            "parts": [
+                "4KSo4KSu4KS44KWN4KSk4KWH",
+                "IA==",
+                "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "44Kr44K/44Kr44OKIOOBsuOCieOBjOOBqiDmvKLlrZc=",
+            "parts": [
+                "44Kr44K/44Kr44OK",
+                "IA==",
+                "44Gy",
+                "44KJ",
+                "44GM",
+                "44Gq",
+                "IA==",
+                "5ryi5a2X"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "5Lit5paH5ZKMRW5nbGlzaOa3t+WQiDEyMw==",
+            "parts": [
+                "5Lit5paH",
+                "5ZKM",
+                "RW5nbGlzaA==",
+                "5re35ZCI",
+                "MTIz"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "8J+YgCBlbW9qaSDwn5GN8J+PvSB0ZXN0",
+            "parts": [
+                "8J+YgA==",
+                "IA==",
+                "ZW1vamk=",
+                "IA==",
+                "8J+RjfCfj70=",
+                "IA==",
+                "dGVzdA=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "ZcyBY29sZQ==",
+            "parts": [
+                "ZcyBY29sZQ=="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "77yh77yi77yj44CA5YWo6KeS",
+            "parts": [
+                "77yh77yi77yj",
+                "44CA",
+                "5YWo6KeS"
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "YWL/Y2QgZWY=",
+            "parts": [
+                "YWI=",
+                "/w==",
+                "Y2Q=",
+                "IA==",
+                "ZWY="
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "eMMgeeKC",
+            "parts": [
+                "eA==",
+                "ww==",
+                "IA==",
+                "eQ==",
+                "4oI="
+            ]
+        }
+    ]
+}

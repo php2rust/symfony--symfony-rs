@@ -22,8 +22,8 @@ use crate::constraints::{
     existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false, is_null,
     is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address, not_blank,
     not_compromised_password, not_null, password_strength, range, regex, sequentially, time,
-    timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video, week, when, xml,
-    yaml,
+    timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video, week, when,
+    word_count, xml, yaml,
 };
 use crate::exception::{Class, Error};
 
@@ -1387,6 +1387,31 @@ pub fn built_in(class: &str) -> Option<Factory> {
                         values,
                         otherwise,
                         common,
+                    },
+                )?))
+            }
+        ),
+        "wordcount" => factory!(
+            "WordCount",
+            [
+                "min",
+                "max",
+                "locale",
+                "minMessage",
+                "maxMessage",
+                "groups",
+                "payload"
+            ],
+            0,
+            |b: &mut Bound| {
+                Ok(shared(word_count::WordCount::new(
+                    word_count::WordCountOptions {
+                        min: b.int("min")?,
+                        max: b.int("max")?,
+                        locale: b.string("locale")?,
+                        min_message: b.string("minMessage")?,
+                        max_message: b.string("maxMessage")?,
+                        common: b.common()?,
                     },
                 )?))
             }

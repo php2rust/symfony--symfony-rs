@@ -300,6 +300,8 @@ pub struct ConstraintValidatorTestCase {
     expected_violations: Shared<Vec<ConstraintViolationList>>,
     call: Shared<usize>,
     expectations: Shared<Expectations>,
+    /// The default locale before `setUp()` set `en`.
+    default_locale: String,
 }
 
 impl ConstraintValidatorTestCase {
@@ -309,6 +311,8 @@ impl ConstraintValidatorTestCase {
         let expected_violations = Arc::new(Mutex::new(Vec::new()));
         let call = Arc::new(Mutex::new(0));
         let expectations = Arc::new(Mutex::new(Expectations::new()));
+        let default_locale = php_intl::Locale::get_default();
+        php_intl::Locale::set_default("en");
         let mut test = Self {
             context: placeholder_context(),
             validator: create_validator(),
@@ -323,6 +327,7 @@ impl ConstraintValidatorTestCase {
             expected_violations,
             call,
             expectations,
+            default_locale,
         };
         test.context = test.create_context();
         test
@@ -582,6 +587,7 @@ fn list_check(constraints: Vec<ConstraintRef>) -> ConstraintsCheck {
 /// `tearDown()` and `__destruct()`: every expected nested call was made.
 impl Drop for ConstraintValidatorTestCase {
     fn drop(&mut self) {
+        php_intl::Locale::set_default(&self.default_locale);
         if std::thread::panicking() {
             return;
         }

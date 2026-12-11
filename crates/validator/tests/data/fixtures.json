@@ -9435,6 +9435,141 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\WordCountDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/WordCountTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\WordCountDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\WordCountDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\WordCountDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\WordCount",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWlu"
+                                    ],
+                                    [
+                                        "int",
+                                        1
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\WordCount",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWlu"
+                                    ],
+                                    [
+                                        "int",
+                                        2
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWF4"
+                                    ],
+                                    [
+                                        "int",
+                                        5
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\WordCount",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWlu"
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bG9jYWxl"
+                                    ],
+                                    [
+                                        "string",
+                                        "ZW4="
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\XmlDummy",
         "kind": "class",
         "abstract": false,

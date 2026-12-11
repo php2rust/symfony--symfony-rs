@@ -3222,6 +3222,8 @@ crates/validator/src/constraints/week.rs	symfony/validator	Constraints/Week.php	
 crates/validator/src/constraints/week.rs	symfony/validator	Constraints/WeekValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/when.rs	symfony/validator	Constraints/When.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/when.rs	symfony/validator	Constraints/WhenValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/word_count.rs	symfony/validator	Constraints/WordCount.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/word_count.rs	symfony/validator	Constraints/WordCountValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/xml.rs	symfony/validator	Constraints/Xml.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/xml.rs	symfony/validator	Constraints/XmlValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/yaml.rs	symfony/validator	Constraints/Yaml.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3446,6 +3448,8 @@ crates/validator/tests/constraints/week_validator_test.rs	symfony/validator	Test
 crates/validator/tests/constraints/when_test.rs	symfony/validator	Tests/Constraints/WhenTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/when_validator_test.rs	symfony/validator	Tests/Constraints/WhenValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/when_without_expression_language_test.rs	symfony/validator	Tests/Constraints/WhenWithoutExpressionLanguageTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/word_count_test.rs	symfony/validator	Tests/Constraints/WordCountTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/word_count_validator_test.rs	symfony/validator	Tests/Constraints/WordCountValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/xml_test.rs	symfony/validator	Tests/Constraints/XmlTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/xml_validator_test.rs	symfony/validator	Tests/Constraints/XmlValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/yaml_test.rs	symfony/validator	Tests/Constraints/YamlTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
