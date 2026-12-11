@@ -1,0 +1,64 @@
+//! Port of Symfony\Component\Serializer\Mapping\Loader\LoaderInterface.php
+//! and LoaderChain.php: what fills a class's metadata.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/serializer Mapping/Loader/LoaderInterface.php Mapping/Loader/LoaderChain.php
+
+pub(crate) mod accessor_collision_resolver;
+mod attribute_loader;
+
+use std::fmt;
+use std::sync::Arc;
+
+pub use attribute_loader::AttributeLoader;
+
+use crate::Result;
+use crate::mapping::ClassMetadata;
+
+/// `LoaderInterface`.
+pub trait LoaderInterface: Send + Sync {
+    /// `loadClassMetadata($classMetadata)`: whether the loader found
+    /// anything.
+    ///
+    /// # Errors
+    ///
+    /// `MappingException` for invalid mapping, and what the class's
+    /// attributes throw.
+    fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool>;
+}
+
+/// `LoaderChain`: runs every loader.
+pub struct LoaderChain {
+    loaders: Vec<Arc<dyn LoaderInterface>>,
+}
+
+impl fmt::Debug for LoaderChain {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LoaderChain")
+            .field("loaders", &self.loaders.len())
+            .finish()
+    }
+}
+
+impl LoaderChain {
+    /// `new LoaderChain($loaders)`.
+    pub fn new(loaders: Vec<Arc<dyn LoaderInterface>>) -> Self {
+        Self { loaders }
+    }
+
+    /// `getLoaders()`.
+    pub fn get_loaders(&self) -> &[Arc<dyn LoaderInterface>] {
+        &self.loaders
+    }
+}
+
+impl LoaderInterface for LoaderChain {
+    fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
+        let mut success = false;
+        for loader in &self.loaders {
+            success = loader.load_class_metadata(class_metadata)? || success;
+        }
+        Ok(success)
+    }
+}

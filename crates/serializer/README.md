@@ -1,0 +1,77 @@
+# Symfony Serializer
+
+Private workspace crate: a port of `symfony/serializer` v8.1.13
+(`64876a1e`). MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+This first part holds what the Symfony UX live components use: the
+`Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, the JSON encoder,
+the class metadata with its `AttributeLoader`, and the name converters.
+
+```rust
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use symfony_serializer::encoder::JsonEncoder;
+use symfony_serializer::serializer::Serializer;
+use symfony_serializer::{Component, SerializerInterface};
+
+let serializer = Serializer::new(
+    Vec::new(),
+    vec![Arc::new(JsonEncoder::default()) as Component],
+    PhpArray::new(),
+)?;
+let json = serializer.serialize(&Value::from("a"), "json", &PhpArray::new())?;
+assert_eq!(json.to_string_lossy(), "\"a\"");
+# Ok::<(), symfony_serializer::Error>(())
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The attributes (`Context`, `DiscriminatorMap`, `Groups`, `MaxDepth`, `SerializedName`, `SerializedPath`, `Ignore`) with upstream's argument checks and messages | `Attribute/*.php` | ContextTest, DiscriminatorMapTest, GroupsTest, MaxDepthTest, SerializedNameTest, SerializedPathTest |
+| The name converters: camel case to snake case and back, with `require_snake_case_properties` | `NameConverter/*.php` | CamelCaseToSnakeCaseNameConverterTest, SnakeCaseToCamelCaseNameConverterTest |
+| `JsonEncode`, `JsonDecode`, `JsonEncoder`, `ChainEncoder`, `ChainDecoder` (encoders cached per format unless context aware) | `Encoder/*.php` | JsonEncodeTest, JsonDecodeTest, JsonEncoderTest, ChainEncoderTest, ChainDecoderTest |
+| `ArrayDenormalizer`: `Foo[]` through the nested denormalizer, key types, `object_to_populate` per item | `Normalizer/ArrayDenormalizer.php` | ArrayDenormalizerTest |
+| `DateTimeNormalizer` (formats, time zones, `datetime_cast`, the loose constructor's deprecation) and `DateTimeZoneNormalizer`, over php-date's `DateTimeImmutable` and `\DateTime` objects | `Normalizer/DateTime*Normalizer.php` | DateTimeNormalizerTest, DateTimeZoneNormalizerTest |
+| `BackedEnumNormalizer` (`allow_invalid_values`; enums declared with `php::register_enum`), `JsonSerializableNormalizer` (circular references) and `UnwrappingDenormalizer` (`unwrap_path`) | `Normalizer/BackedEnumNormalizer.php`, `Normalizer/JsonSerializableNormalizer.php`, `Normalizer/UnwrappingDenormalizer.php` | BackedEnumNormalizerTest, JsonSerializableNormalizerTest, UnwrappingDenormalizerTest |
+| `ProblemNormalizer`: a `FlattenException` as an RFC 7807 problem, with the violations of a `PartialDenormalizationException` in an HTTP exception (`ErrorObject`) | `Normalizer/ProblemNormalizer.php` | ProblemNormalizerTest (the two validation failure tests wait for `ConstraintViolationListNormalizer`) |
+| `TranslatableNormalizer`: a translatable object's `trans($translator, $locale)` | `Normalizer/TranslatableNormalizer.php` | TranslatableNormalizerTest |
+| `CsvEncoder`: dotted headers for nested arrays, formulas escaping, BOM, the depth and size limits; `fgetcsv()`/`fputcsv()` in `php::csv` | `Encoder/CsvEncoder.php` | CsvEncoderTest; `tests/php/csv_test.rs` (recorded `fgetcsv()`/`fputcsv()`) |
+| `XmlEncoder`: elements and `@` attributes, `#` text, `#comment`, CDATA wrapping, numeric keys as `item`, namespaces, `DOMNode` and `SimpleXMLElement` values; a `DOMDocument` model with libxml's `saveXML()` (`php::dom`, from probes of PHP 8.4.27 on libxml 2.9.14) and php-dom's `loadXML()` for decoding | `Encoder/XmlEncoder.php` | XmlEncoderTest |
+| `CustomNormalizer`: an object's own `normalize()`/`denormalize()`, called with the serializer as a `ComponentObject` | `Normalizer/CustomNormalizer.php` | CustomNormalizerTest |
+| `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
+| `AttributeMetadata`, `ClassMetadata`, `ClassDiscriminatorMapping` | `Mapping/*.php` | AttributeMetadataTest, ClassMetadataTest |
+| `SerializerPass` (feature `dependency-injection`): normalizers and encoders by tag and priority, named serializers and their child definitions, default context bindings, debug wrappers | `DependencyInjection/SerializerPass.php` | SerializerPassTest (24) |
+| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `BackedEnumNormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonSerializableNormalizer`, `ProblemNormalizer`, `TranslatableNormalizer`, `UnwrappingDenormalizer`, `CustomNormalizer`, `JsonEncoder`, `CsvEncoder`, `XmlEncoder`, `YamlEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
+| `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
+
+How the Rust form differs from PHP's:
+
+- A normalizer, encoder or serializer is a `SerializerComponent`; its
+  `as_*` methods answer `instanceof` for the component's interfaces.
+- A `Serializer` gives itself to its normalizers as a weak link (PHP
+  collects the cycle; Rust does not).
+- `ObjectNormalizer` keeps its readable/writable attribute caches per
+  instance (PHP keeps some of them static).
+- `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
+  it throws upstream's `UnsupportedException`.
+- `DateTimeNormalizer` knows only `DateTimeImmutable` and `DateTime`:
+  a user class that extends them gives a `LogicException` (the tests
+  with `DateTimeChild` and `DateTimeImmutableChild` are pending).
+- PHP finds an enum's cases from its class name; Rust needs them
+  registered: `php::register_enum` declares the enum in the class table
+  and keeps its case objects for `BackedEnumNormalizer`.
+- `ProblemNormalizer` reads the classes of other components as PHP
+  objects (`FlattenException` getters, `HttpExceptionInterface`,
+  `getPrevious()`, `getViolations()`, a translator's `trans()`), so the
+  serializer needs no error-handler or kernel dependency.
+- `YamlEncoder`'s parser creates `stdClass` objects for `!php/object`
+  (PHP creates any declared class).
+- `XmlEncoder` saves only without an encoding or in UTF-8 (libxml
+  converts other encodings through iconv: refused), and loads only with
+  `LIBXML_NONET`, `LIBXML_NOBLANKS` and `LIBXML_COMPACT` (other load
+  options are refused). Decoding parses the data twice: php-dom's
+  `loadXML()` for libxml's errors, its `Dom\XMLDocument` for the tree.
+- The other normalizers (constraint violations, form errors, number,
+  data URI, UID, date interval, MIME message), the PSR-6 metadata cache
+  and the debug (traceable) classes are not ported yet.
