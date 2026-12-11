@@ -3,6 +3,8 @@
 //!
 //! Upstream: symfony/cache Adapter/NullAdapter.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{
@@ -78,6 +80,17 @@ impl CacheItemPoolInterface for NullAdapter {
 impl AdapterInterface for NullAdapter {
     fn clear_prefix(&self, _: &[u8]) -> bool {
         true
+    }
+
+    fn debug_type(&self) -> String {
+        Self::CLASS.to_owned()
+    }
+
+    fn with_sub_namespace_pool(
+        &self,
+        _: &[u8],
+    ) -> Option<Result<Arc<dyn AdapterInterface>, Throwable>> {
+        Some(Ok(Arc::new(*self)))
     }
 }
 

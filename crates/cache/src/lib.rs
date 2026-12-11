@@ -1,6 +1,6 @@
 //! Port of symfony/cache: [`CacheItem`], the component's exceptions, the
 //! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], [`PhpArrayAdapter`],
-//! [`PhpFilesAdapter`], [`FilesystemAdapter`] with [`DefaultMarshaller`], and the
+//! [`PhpFilesAdapter`], [`FilesystemAdapter`] with [`DefaultMarshaller`], [`TagAwareAdapter`], and the
 //! `ResettableInterface` and
 //! `PruneableInterface` markers.
 //!
@@ -17,6 +17,7 @@ pub mod abstract_adapter;
 pub mod adapter;
 pub mod array_adapter;
 pub mod cache_item;
+mod contracts_trait;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
@@ -26,6 +27,7 @@ pub mod marshaller;
 pub mod null_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
+pub mod tag_aware_adapter;
 pub mod value_wrapper;
 
 pub use abstract_adapter::AbstractAdapter;
@@ -38,6 +40,7 @@ pub use marshaller::{DefaultMarshaller, MarshallerInterface};
 pub use null_adapter::NullAdapter;
 pub use php_array_adapter::PhpArrayAdapter;
 pub use php_files_adapter::PhpFilesAdapter;
+pub use tag_aware_adapter::TagAwareAdapter;
 
 /// `ResettableInterface` (symfony/service-contracts' `ResetInterface`):
 /// a pool that can be reset to its initial state.

@@ -168,6 +168,7 @@ crates/cache/src/adapter.rs	symfony/cache	Adapter/AdapterInterface.php	385f37a95
 crates/cache/src/adapter.rs	symfony/cache	Adapter/TagAwareAdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/contracts_trait.rs	symfony/cache	Traits/ContractsTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_collector_pass.rs	symfony/cache	DependencyInjection/CacheCollectorPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs	symfony/cache	DependencyInjection/CachePoolClearerPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_pool_pass.rs	symfony/cache	DependencyInjection/CachePoolPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -188,7 +189,9 @@ crates/cache/src/php_array_adapter.rs	symfony/cache	Adapter/PhpArrayAdapter.php	
 crates/cache/src/php_files_adapter.rs	symfony/cache	Adapter/PhpFilesAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/FilesystemCommonTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/CachedValueInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/tag_aware_adapter.rs	symfony/cache	Adapter/TagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/value_wrapper.rs	symfony/cache	Traits/ValueWrapper.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/adapter_test_case.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/ArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_collector_pass_test.rs	symfony/cache	Tests/DependencyInjection/CacheCollectorPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -204,9 +207,12 @@ crates/cache/tests/php_array_adapter_test.rs	symfony/cache	Tests/Adapter/PhpArra
 crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_files_adapter_append_only_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
-crates/cache/tests/php_files_adapter_cases.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_files_adapter_test.rs	symfony/cache	Tests/Adapter/PhpFilesAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_files_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/TagAwareAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/TagAwareTestTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/tag_aware_test_trait.rs	symfony/cache	Tests/Adapter/TagAwareTestTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/clock/src/clock.rs	symfony/clock	Clock.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_aware_trait.rs	symfony/clock	ClockAwareTrait.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_interface.rs	symfony/clock	ClockInterface.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
