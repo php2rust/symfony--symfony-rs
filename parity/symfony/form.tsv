@@ -2556,8 +2556,8 @@ Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeAfterLoadingFromExtensio
 Tests/FormRegistryTest.php	FormRegistryTest::testHasTypeIfFQCN	ported	crates/form/tests/form_registry_test.rs::testHasTypeIfFQCN
 Tests/FormRegistryTest.php	FormRegistryTest::testLoadUnregisteredType	ported	crates/form/tests/form_registry_test.rs::testLoadUnregisteredType
 Tests/FormRegistryTest.php	FormRegistryTest::testRecursiveFormDependencies	ported	crates/form/tests/form_registry_test.rs::testRecursiveFormDependencies
-Tests/FormRendererTest.php	FormRendererTest::testHumanize	pending	
-Tests/FormRendererTest.php	FormRendererTest::testRenderARenderedField	pending	
+Tests/FormRendererTest.php	FormRendererTest::testHumanize	ported	crates/form/tests/form_renderer_test.rs::testHumanize
+Tests/FormRendererTest.php	FormRendererTest::testRenderARenderedField	ported	crates/form/tests/form_renderer_test.rs::testRenderARenderedField
 Tests/Guess/GuessTest.php	GuessTest::testGetBestGuessReturnsGuessWithHighestConfidence	ported	crates/form/tests/guess/guess_test.rs::testGetBestGuessReturnsGuessWithHighestConfidence
 Tests/Guess/GuessTest.php	GuessTest::testGuessExpectsValidConfidence	ported	crates/form/tests/guess/guess_test.rs::testGuessExpectsValidConfidence
 Tests/MissingDataHandlerTest.php	MissingDataHandlerTest::testEmptyArrayRoundTripsWhenNoChildSynthesises	pending	

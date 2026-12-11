@@ -8,6 +8,7 @@ pub mod choice_sub_type;
 pub mod choice_type_extensions;
 pub mod collection_types;
 pub mod custom_array_object;
+pub mod dummy_form_renderer_engine;
 pub mod extension_types;
 pub mod fixed_data_transformer;
 pub mod fixed_filter_listener;
