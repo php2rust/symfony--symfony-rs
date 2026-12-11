@@ -42,7 +42,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | Crate | Package | Contract |
 |---|---|---|
 | [`symfony-http-foundation`](crates/http-foundation/README.md) | `symfony/http-foundation` (+ PHP request parsing) | Query, cookie and multipart parsing; ParameterBag, InputBag, ServerBag, HeaderBag, HeaderUtils, Cookie, IpUtils, AcceptHeader; File, UploadedFile and FileBag; Request; Response, JsonResponse, RedirectResponse; PHP-FPM's superglobals, uploads and output (`sapi`) |
-| [`symfony-routing`](crates/routing/README.md) | `symfony/routing` | Route, CompiledRoute, RouteCompiler, RouteCollection, UrlMatcher, CompiledUrlMatcher and its dumper, UrlGenerator, CompiledUrlGenerator, Router, the route loaders (PHP-file ports, YAML, glob, directory, object, container, closure) and the routing configurators; typed registrations, URL escaping |
+| [`symfony-routing`](crates/routing/README.md) | `symfony/routing` | Route, CompiledRoute, RouteCompiler, RouteCollection, UrlMatcher, CompiledUrlMatcher and its dumper, UrlGenerator, CompiledUrlGenerator, Router, the route loaders (PHP-file ports, YAML, glob, directory, object, container, closure, #[Route] attribute class, file, directory, PSR-4 and services loaders) and the routing configurators; typed registrations, URL escaping |
 | [`symfony-http-kernel`](crates/http-kernel/README.md) | `symfony/http-kernel` | HttpKernel's lifecycle on Request and Response (events, exceptions, terminate), the HttpException family, RouterListener, the ArgumentResolver, the ControllerResolver, ErrorListener and ErrorController; the typed Axum hook subset; Logger, DebugHandlersListener |
 | [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | HttpKernelRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic) |
@@ -288,7 +288,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
-| symfony/routing | 896 | 707 | 3 | 186 |
+| symfony/routing | 896 | 728 | 3 | 165 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
 | symfony/security-core | 158 | 0 | 0 | 158 |
@@ -307,7 +307,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **21,406** | **10,530** | **347** | **10,529** |
+| **Total** | **21,406** | **10,551** | **347** | **10,508** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

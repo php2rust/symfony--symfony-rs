@@ -79,29 +79,44 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeFileLoader<S> {
 
         let mut collection = RouteCollection::new();
         if let Some(class) = find_class_in(&path).map_err(cfg)? {
-            let class_name = String::from_utf8_lossy(&class).into_owned();
-            let reflected = self
-                .loader
-                .classes()
-                .reflect(&class_name)
-                .map_err(|message| cfg(Error::new(Class::PhpError, message)))?
-                .ok_or_else(|| {
-                    ConfigError::new(
-                        ConfigClass::Other {
-                            class: "ReflectionException".to_owned(),
-                            exception: true,
-                        },
-                        format!("Class \"{class_name}\" does not exist"),
-                    )
-                })?;
-            if reflected.is_abstract {
-                return Ok(None);
+            match class_routes(&self.loader, &class, r#type)? {
+                Some(loaded) => collection.add_collection(loaded),
+                None => return Ok(None),
             }
-            let loaded = self.loader.load_class_typed(&class, r#type).map_err(cfg)?;
-            collection.add_collection(loaded);
         }
         Ok(Some(collection))
     }
+}
+
+/// The routes of a class `findClass()` found: `None` for an abstract
+/// class (`new \ReflectionClass($class)` first, which throws for a
+/// class that does not exist).
+pub(crate) fn class_routes<S: AttributeClassLoaderSubclass + 'static>(
+    loader: &AttributeClassLoader<S>,
+    class: &[u8],
+    r#type: Option<&[u8]>,
+) -> Result<Option<RouteCollection>, ConfigError> {
+    let class_name = String::from_utf8_lossy(class).into_owned();
+    let reflected = loader
+        .classes()
+        .reflect(&class_name)
+        .map_err(|message| cfg(Error::new(Class::PhpError, message)))?
+        .ok_or_else(|| {
+            ConfigError::new(
+                ConfigClass::Other {
+                    class: "ReflectionException".to_owned(),
+                    exception: true,
+                },
+                format!("Class \"{class_name}\" does not exist"),
+            )
+        })?;
+    if reflected.is_abstract {
+        return Ok(None);
+    }
+    loader
+        .load_class_typed(class, r#type)
+        .map_err(cfg)
+        .map(Some)
 }
 
 /// `findClass($file)` of the file at `path`.

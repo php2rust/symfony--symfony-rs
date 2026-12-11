@@ -124,3 +124,27 @@ impl AttributeClassLoaderSubclass for Traceable {
 pub fn traceable(env: Option<&str>) -> Arc<AttributeClassLoader<Traceable>> {
     AttributeClassLoader::with_constructors(Traceable::default(), env, classes(), constructors())
 }
+
+/// The tests' anonymous `AttributeClassLoader`: `_controller` is
+/// `Class::method`.
+pub struct ControllerLoader;
+
+impl AttributeClassLoaderSubclass for ControllerLoader {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Routing\\Loader\\AttributeClassLoader@anonymous"
+    }
+
+    fn configure_route(
+        &self,
+        route: &mut Route,
+        class: &ClassMetadata,
+        method: &MethodMetadata,
+        _attr: &RouteAttribute,
+    ) -> Result<(), Error> {
+        route.set_default(
+            b"_controller",
+            Value::string(format!("{}::{}", class.name, method.name)),
+        )?;
+        Ok(())
+    }
+}

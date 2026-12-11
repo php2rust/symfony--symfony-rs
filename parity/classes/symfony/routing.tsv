@@ -25,9 +25,9 @@ Generator/Dumper/GeneratorDumperInterface.php	GeneratorDumperInterface	7	pending
 Generator/UrlGenerator.php	UrlGenerator	243	ported	crates/routing/src/generator.rs crates/routing/src/lib.rs crates/routing/src/url_generator.rs
 Generator/UrlGeneratorInterface.php	UrlGeneratorInterface	13	ported	crates/routing/src/url_generator.rs
 Loader/AttributeClassLoader.php	AttributeClassLoader	262	ported	crates/routing/src/loader/attribute_class_loader.rs
-Loader/AttributeDirectoryLoader.php	AttributeDirectoryLoader	52	pending	
+Loader/AttributeDirectoryLoader.php	AttributeDirectoryLoader	52	ported	crates/routing/src/loader/attribute_directory_loader.rs
 Loader/AttributeFileLoader.php	AttributeFileLoader	86	ported	crates/routing/src/loader/attribute_file_loader.rs
-Loader/AttributeServicesLoader.php	AttributeServicesLoader	22	pending	
+Loader/AttributeServicesLoader.php	AttributeServicesLoader	22	ported	crates/routing/src/loader/attribute_services_loader.rs
 Loader/ClosureLoader.php	ClosureLoader	14	ported	crates/routing/src/loader/closure_loader.rs
 Loader/Configurator/AliasConfigurator.php	AliasConfigurator	15	ported	crates/routing/src/loader/configurator/alias_configurator.rs
 Loader/Configurator/CollectionConfigurator.php	CollectionConfigurator	84	ported	crates/routing/src/loader/configurator/collection_configurator.rs
@@ -46,7 +46,7 @@ Loader/DirectoryLoader.php	DirectoryLoader	31	ported	crates/routing/src/loader/d
 Loader/GlobFileLoader.php	GlobFileLoader	19	ported	crates/routing/src/loader/glob_file_loader.rs
 Loader/ObjectLoader.php	ObjectLoader	35	ported	crates/routing/src/loader/object_loader.rs
 Loader/PhpFileLoader.php	PhpFileLoader	47	ported	crates/routing/src/loader/php_file_loader.rs
-Loader/Psr4DirectoryLoader.php	Psr4DirectoryLoader	66	pending	
+Loader/Psr4DirectoryLoader.php	Psr4DirectoryLoader	66	ported	crates/routing/src/loader/psr4_directory_loader.rs
 Loader/YamlFileLoader.php	YamlFileLoader	58	ported	crates/routing/src/loader/yaml_file_loader.rs
 Matcher/CompiledUrlMatcher.php	CompiledUrlMatcher	12	ported	crates/routing/src/compiled_url_matcher.rs
 Matcher/Dumper/CompiledUrlMatcherDumper.php	CompiledUrlMatcherDumper	376	ported	crates/routing/src/compiled_url_matcher_dumper.rs
