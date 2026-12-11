@@ -40,7 +40,7 @@ Internal/CurlClientState.php	CurlClientState	117	ported	crates/http-client/src/i
 Internal/Dechunker.php	Dechunker	82	ported	crates/http-client/src/internal/dechunker.rs
 Internal/DnsCache.php	DnsCache	7	ported	crates/http-client/src/internal/curl_client_state.rs
 Internal/FollowRedirectsTrait.php	FollowRedirectsTrait	56	ported	crates/http-client/src/internal/follow_redirects_trait.rs
-Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	pending	
+Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	ported	crates/http-client/src/internal/httplug_wait_loop.rs
 Internal/NativeClientState.php	NativeClientState	20	ported	crates/http-client/src/internal/native_client_state.rs
 Internal/OutgoingRequest.php	OutgoingRequest	9	pending	
 Internal/PushedResponse.php	PushedResponse	12	pending	
@@ -49,7 +49,7 @@ Messenger/PingWebhookMessageHandler.php	PingWebhookMessageHandler	16	pending
 MockHttpClient.php	MockHttpClient	74	ported	crates/http-client/src/mock_http_client.rs
 NativeHttpClient.php	NativeHttpClient	361	ported	crates/http-client/src/native_http_client.rs
 NoPrivateNetworkHttpClient.php	NoPrivateNetworkHttpClient	130	ported	crates/http-client/src/no_private_network_http_client.rs
-Psr18Client.php	Psr18Client Psr18NetworkException Psr18RequestException	187	pending	
+Psr18Client.php	Psr18Client Psr18NetworkException Psr18RequestException	187	ported	crates/http-client/src/psr18_client.rs
 Response/AmpResponse.php	AmpResponse	352	pending	
 Response/AsyncContext.php	AsyncContext	115	ported	crates/http-client/src/response/async_context.rs
 Response/AsyncResponse.php	AsyncResponse	379	ported	crates/http-client/src/response/async_response.rs

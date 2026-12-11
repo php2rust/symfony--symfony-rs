@@ -75,6 +75,12 @@ guzzle = { git = "https://github.com/php2rust/guzzle--guzzle-rs", rev = "088d883
 guzzle-promises = { git = "https://github.com/php2rust/guzzle--promises-rs", rev = "4c49accd11b3545cc07e2314604f2e01d1279edd" }
 guzzle-psr7 = { git = "https://github.com/php2rust/guzzle--psr7-rs", rev = "8363ed0f15c58386190751c3f9de85563d9dd445" }
 psr-http-message = { git = "https://github.com/php2rust/php-fig--http-message-rs", rev = "694d4cb4baef6f97af84a2f501cdb6e2d936621d" }
+# nyholm/psr7, psr/http-factory and psr/http-client (php2rust/nyholm--psr7-rs,
+# php-fig--http-factory-rs, php-fig--http-client-rs), for symfony/http-client's
+# Psr18Client.
+nyholm-psr7 = { git = "https://github.com/php2rust/nyholm--psr7-rs", rev = "32e5d341b87621a65426f7fda8d858c7a64d450b" }
+psr-http-client = { git = "https://github.com/php2rust/php-fig--http-client-rs", rev = "a148c5f465a4502189ad100e65c503bb9a1c4de9" }
+psr-http-factory = { git = "https://github.com/php2rust/php-fig--http-factory-rs", rev = "f0b120c47a994442007602e49f17e260afd7c5be" }
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "292d8dde742a39692745186d04c6701511151e15" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2500d62562f51db2ab017a89f4e5fd404abbce73" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }

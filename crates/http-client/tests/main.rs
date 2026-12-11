@@ -37,6 +37,7 @@ mod native_http_client_test;
 mod native_wrapper_test;
 mod no_private_network_http_client_test;
 mod php;
+mod psr18_client_test;
 mod retryable_http_client_test;
 mod scoping_http_client_test;
 mod server_sent_event_test;

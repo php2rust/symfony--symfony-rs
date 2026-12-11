@@ -1586,6 +1586,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "nyholm-psr7"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/nyholm--psr7-rs?rev=32e5d341b87621a65426f7fda8d858c7a64d450b#32e5d341b87621a65426f7fda8d858c7a64d450b"
+dependencies = [
+ "php2rust-value",
+ "psr-http-factory",
+ "psr-http-message",
+]
+
+[[package]]
 name = "objc2-core-foundation"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2049,6 +2059,23 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/php-fig--container-rs?rev=2500d62562f51db2ab017a89f4e5fd404abbce73#2500d62562f51db2ab017a89f4e5fd404abbce73"
 dependencies = [
  "php2rust-value",
+]
+
+[[package]]
+name = "psr-http-client"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--http-client-rs?rev=a148c5f465a4502189ad100e65c503bb9a1c4de9#a148c5f465a4502189ad100e65c503bb9a1c4de9"
+dependencies = [
+ "psr-http-message",
+]
+
+[[package]]
+name = "psr-http-factory"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--http-factory-rs?rev=f0b120c47a994442007602e49f17e260afd7c5be#f0b120c47a994442007602e49f17e260afd7c5be"
+dependencies = [
+ "php2rust-value",
+ "psr-http-message",
 ]
 
 [[package]]
@@ -2916,11 +2943,14 @@ dependencies = [
  "guzzle-psr7",
  "idna",
  "md-5",
+ "nyholm-psr7",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
+ "psr-http-client",
+ "psr-http-factory",
  "psr-http-message",
  "psr-log",
  "rustls",
