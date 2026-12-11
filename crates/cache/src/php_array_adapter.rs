@@ -658,3 +658,79 @@ impl<P: AdapterInterface + ResettableInterface> ResettableInterface for PhpArray
         self.pool.reset();
     }
 }
+
+/// The interfaces of `PhpArrayAdapter`.
+pub const PHP_ARRAY_ADAPTER_TYPES: &[&str] = &[
+    "Symfony\\Component\\Cache\\Adapter\\PhpArrayAdapter",
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// A `PhpArrayAdapter` over a shared fallback pool as a PHP object (a
+/// container service): `clear()`, `commit()`, `hasItem()`, `deleteItem()`,
+/// `prune()` and `reset()` can be called by name.
+#[derive(Debug, Clone)]
+pub struct PhpArrayAdapterObject(pub Arc<PhpArrayAdapter<crate::adapter::SharedAdapter>>);
+
+impl php_value::PhpObject for PhpArrayAdapterObject {
+    fn class(&self) -> &str {
+        PhpArrayAdapter::<crate::adapter::SharedAdapter>::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        PHP_ARRAY_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["clear", "commit", "deleteItem", "hasItem", "prune", "reset"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        let string = |i: usize| -> Vec<u8> {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+        };
+        let thrown = |e: Throwable| {
+            let (class, message) = Exception::of(&*e).map_or_else(
+                || ("Exception".to_owned(), e.to_string()),
+                |e| (e.class().to_owned(), e.message.clone()),
+            );
+            php_value::value::Thrown::new(class, message, 0)
+        };
+        Some(match name.to_ascii_lowercase().as_str() {
+            "clear" => Ok(Value::Bool(self.0.clear_prefix(&string(0)))),
+            "commit" => Ok(Value::Bool(self.0.commit())),
+            "prune" => Ok(Value::Bool(self.0.prune_pool().unwrap_or(false))),
+            "reset" => {
+                self.0.reset_pool();
+                Ok(Value::Null)
+            }
+            "hasitem" => self.0.has_item(&string(0)).map(Value::Bool).map_err(thrown),
+            "deleteitem" => self
+                .0
+                .delete_item(&string(0))
+                .map(Value::Bool)
+                .map_err(thrown),
+            _ => return None,
+        })
+    }
+}
