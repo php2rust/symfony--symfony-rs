@@ -421,6 +421,7 @@ crates/console/src/formatter/output_formatter_style.rs	symfony/console	Formatter
 crates/console/src/formatter/output_formatter_style.rs	symfony/console	Formatter/OutputFormatterStyleInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/formatter/output_formatter_style_stack.rs	symfony/console	Formatter/OutputFormatterStyleStack.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/descriptor_helper.rs	symfony/console	Helper/DescriptorHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/dumper.rs	symfony/console	Helper/Dumper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/formatter_helper.rs	symfony/console	Helper/FormatterHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper.rs	symfony/console	Helper/Helper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperSet.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -493,6 +494,8 @@ crates/console/tests/descriptor/re_structured_text_descriptor.rs	symfony/console
 crates/console/tests/descriptor/text_descriptor.rs	symfony/console	Tests/Descriptor/TextDescriptorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/descriptor/xml_descriptor.rs	symfony/console	Tests/Descriptor/XmlDescriptorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/descriptor_helper.rs	symfony/console	Tests/Helper/DescriptorHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperNativeFallbackTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/error_listener.rs	symfony/console	Tests/EventListener/ErrorListenerTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/factory_command_loader.rs	symfony/console	Tests/CommandLoader/FactoryCommandLoaderTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157

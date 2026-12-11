@@ -513,8 +513,8 @@ Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testRedefineStyle	p
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleEscaping	ported	crates/console/tests/formatter.rs::testStyleEscaping
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleMatchingNotGreedy	ported	crates/console/tests/formatter.rs::testStyleMatchingNotGreedy
 Tests/Helper/DescriptorHelperTest.php	DescriptorHelperTest::testGetFormats	ported	crates/console/tests/descriptor_helper.rs::testGetFormats
-Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	pending	
-Tests/Helper/DumperTest.php	DumperTest::testInvoke	pending	
+Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	ported	crates/console/tests/dumper.rs::native_fallback_testInvoke
+Tests/Helper/DumperTest.php	DumperTest::testInvoke	ported	crates/console/tests/dumper.rs::testInvoke
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileEscapesFormatterMetaCharactersInPath	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileStripsControlCharactersReassembledAfterAFirstPass	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileStripsTerminalControlCharactersFromName	pending	

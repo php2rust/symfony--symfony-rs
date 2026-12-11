@@ -1896,6 +1896,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
  "symfony-string",
+ "symfony-var-dumper",
 ]
 
 [[package]]
