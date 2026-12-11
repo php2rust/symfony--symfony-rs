@@ -1,8 +1,8 @@
 //! Port of Symfony\Component\Form\Extension\Core\CoreExtension.php.
 //!
 //! It loads the core types that are ported: `FormType`, `TextType`,
-//! `PasswordType`, `RangeType`, `ButtonType`, `SubmitType` and
-//! `ResetType`. The other types join as they are ported.
+//! `TextareaType`, `PasswordType`, `RangeType`, `ButtonType`, `SubmitType`,
+//! `ResetType` and `CollectionType`. The other types join as they are ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -22,8 +22,8 @@ use crate::choice_list::factory::property_access_decorator::{
 };
 use crate::exception::Error;
 use crate::extension::core::types::{
-    ButtonType, FormType, PasswordType, RangeType, ResetType, SubmitType, TextType,
-    TransformationFailureExtension,
+    ButtonType, CollectionType, FormType, PasswordType, RangeType, ResetType, SubmitType, TextType,
+    TextareaType, TransformationFailureExtension,
 };
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 use crate::form_type_interface::FormTypeRef;
@@ -84,6 +84,8 @@ impl ExtensionLoader for CoreLoader {
             Arc::new(ButtonType),
             Arc::new(SubmitType),
             Arc::new(ResetType),
+            Arc::new(CollectionType),
+            Arc::new(TextareaType),
         ])
     }
 

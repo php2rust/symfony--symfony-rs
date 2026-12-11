@@ -138,6 +138,17 @@ impl FormView {
         }
     }
 
+    /// `$view->vars[$name] = $child` for a view that this view keeps alive
+    /// (`CollectionType`'s `prototype`): the child stops keeping this view
+    /// alive, so the two do not form a cycle.
+    pub fn set_view_var(&self, name: &str, child: &FormViewRef) {
+        self.adopt(child);
+        self.set_var(
+            name,
+            Value::new_object(FormViewObject(Holder::Strong(Arc::clone(child)))),
+        );
+    }
+
     /// `$view->children[$name] = $child`.
     pub fn set_child(&self, name: &str, child: FormViewRef) {
         self.adopt(&child);
@@ -223,15 +234,26 @@ impl FormView {
     }
 }
 
-/// The view as a PHP object (`$view->vars['form']`): it holds the view
-/// weakly, as a view's own variables hold it.
+/// The view as a PHP object. As `$view->vars['form']` it holds the view
+/// weakly, as a view's own variables hold it; a view that another view's
+/// variable keeps alive (`CollectionType`'s `prototype`) is held strongly.
 #[derive(Debug, Clone)]
-pub struct FormViewObject(Weak<FormView>);
+pub struct FormViewObject(Holder);
+
+/// How a [`FormViewObject`] holds its view.
+#[derive(Debug, Clone)]
+enum Holder {
+    Weak(Weak<FormView>),
+    Strong(FormViewRef),
+}
 
 impl FormViewObject {
     /// The view, while it lives.
     pub fn view(&self) -> Option<FormViewRef> {
-        self.0.upgrade()
+        match &self.0 {
+            Holder::Weak(view) => view.upgrade(),
+            Holder::Strong(view) => Some(Arc::clone(view)),
+        }
     }
 }
 
@@ -260,7 +282,7 @@ impl php_value::PhpObject for FormViewObject {
 
 /// `$view` as a PHP value ([`FormViewObject`]).
 pub fn view_object(view: &FormViewRef) -> Value {
-    Value::new_object(FormViewObject(Arc::downgrade(view)))
+    Value::new_object(FormViewObject(Holder::Weak(Arc::downgrade(view))))
 }
 
 /// The view a PHP value holds ([`view_object`]).

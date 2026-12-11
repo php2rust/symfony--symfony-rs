@@ -4,15 +4,18 @@
 
 pub mod base_type;
 pub mod button_type;
+pub mod collection_type;
 pub mod form_type;
 pub mod password_type;
 pub mod range_type;
 pub mod reset_type;
 pub mod submit_type;
 pub mod text_type;
+pub mod textarea_type;
 pub mod transformation_failure_extension;
 
 pub use button_type::ButtonType;
+pub use collection_type::CollectionType;
 pub use form_type::FormType;
 pub use password_type::PasswordType;
 use php_value::{Key, PhpArray, Thrown, Value};
@@ -21,6 +24,7 @@ pub use reset_type::ResetType;
 pub use submit_type::SubmitType;
 use symfony_options_resolver::exception::Error as ResolverError;
 pub use text_type::TextType;
+pub use textarea_type::TextareaType;
 pub use transformation_failure_extension::TransformationFailureExtension;
 
 use crate::exception::Error;
