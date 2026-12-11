@@ -1575,6 +1575,7 @@ crates/http-client/src/exception.rs	symfony/http-client	Exception/ClientExceptio
 crates/http-client/src/exception.rs	symfony/http-client	Exception/RedirectionException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/ServerException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/HttpExceptionTrait.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/guzzle_http_handler.rs	symfony/http-client	GuzzleHttpHandler.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_client.rs	symfony/http-client	HttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_client_trait.rs	symfony/http-client	HttpClientTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_options.rs	symfony/http-client	HttpOptions.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1615,6 +1616,7 @@ crates/http-client/tests/dechunker_test.rs	symfony/http-client	Tests/Internal/De
 crates/http-client/tests/dns_resolving_http_client_test.rs	symfony/http-client	Tests/DnsResolvingHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/event_source_http_client_test.rs	symfony/http-client	Tests/EventSourceHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/generic_retry_strategy_test.rs	symfony/http-client	Tests/Retry/GenericRetryStrategyTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/guzzle_http_handler_test.rs	symfony/http-client	Tests/GuzzleHttpHandlerTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/har_file_response_factory_test.rs	symfony/http-client	Tests/Test/HarFileResponseFactoryTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_data_collector_test.rs	symfony/http-client	Tests/DataCollector/HttpClientDataCollectorTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_pass_test.rs	symfony/http-client	Tests/DependencyInjection/HttpClientPassTest.php	f892301df77ac25613b19fc2450139c950d1368a

@@ -778,6 +778,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "guzzle"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/guzzle--guzzle-rs?rev=088d8837679b5cf932077ceec3b53aafc13507bb#088d8837679b5cf932077ceec3b53aafc13507bb"
+dependencies = [
+ "guzzle-promises",
+ "guzzle-psr7",
+ "php2rust-value",
+ "psr-http-message",
+]
+
+[[package]]
+name = "guzzle-promises"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/guzzle--promises-rs?rev=4c49accd11b3545cc07e2314604f2e01d1279edd#4c49accd11b3545cc07e2314604f2e01d1279edd"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+]
+
+[[package]]
+name = "guzzle-psr7"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/guzzle--psr7-rs?rev=8363ed0f15c58386190751c3f9de85563d9dd445#8363ed0f15c58386190751c3f9de85563d9dd445"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "psr-http-message",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2022,6 +2052,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "psr-http-message"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--http-message-rs?rev=694d4cb4baef6f97af84a2f501cdb6e2d936621d#694d4cb4baef6f97af84a2f501cdb6e2d936621d"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "psr-log"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c#c57d971657cf942ac05d0a09cc379371640c5c9c"
@@ -2870,6 +2908,9 @@ dependencies = [
  "curl-sys",
  "flate2",
  "getrandom 0.4.3",
+ "guzzle",
+ "guzzle-promises",
+ "guzzle-psr7",
  "idna",
  "md-5",
  "php2rust-date",
@@ -2877,6 +2918,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
+ "psr-http-message",
  "psr-log",
  "rustls",
  "rustls-native-certs",

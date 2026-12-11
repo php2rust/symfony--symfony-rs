@@ -27,6 +27,11 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 curl = { version = "0.4.51", default-features = false, features = ["ssl", "static-curl", "http2", "ntlm"] }
 curl-sys = { version = "0.4.91", default-features = false }
 getrandom = "0.4.3"
+# GuzzleHttpHandler: the Guzzle request, response, stream, promise and
+# exception types it maps to and from.
+guzzle = { workspace = true }
+guzzle-promises = { workspace = true }
+guzzle-psr7 = { workspace = true }
 # idn_to_ascii() with UTS #46 (PLAN.md stack row "HttpClient").
 idna = "1.1.0"
 # NativeHttpClient's https:// and fingerprints (PLAN.md stack row "Wire and TLS for HttpClient").
@@ -37,6 +42,7 @@ php-pcre = { workspace = true }
 php-value = { workspace = true }
 # CachingHttpClient's cache items.
 psr-cache = { workspace = true }
+psr-http-message = { workspace = true }
 # RetryableHttpClient's logger.
 psr-log = { workspace = true }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }

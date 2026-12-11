@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php_value::{Key, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_client_contracts::exception::ExceptionInterface;
 
 use crate::contracts::Response;
@@ -58,6 +58,26 @@ impl Kind {
             Self::Client => "ClientException",
             Self::Redirection => "RedirectionException",
             Self::Server => "ServerException",
+            Self::Other(_) => return None,
+        })
+    }
+
+    /// The fully qualified class name of the component's classes.
+    const fn full_name(&self) -> Option<&'static str> {
+        Some(match self {
+            Self::InvalidArgument => {
+                "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException"
+            }
+            Self::Transport => "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+            Self::Timeout => "Symfony\\Component\\HttpClient\\Exception\\TimeoutException",
+            Self::ChunkCacheItemNotFound => {
+                "Symfony\\Component\\HttpClient\\Exception\\ChunkCacheItemNotFoundException"
+            }
+            Self::Json => "Symfony\\Component\\HttpClient\\Exception\\JsonException",
+            Self::EventSource => "Symfony\\Component\\HttpClient\\Exception\\EventSourceException",
+            Self::Client => "Symfony\\Component\\HttpClient\\Exception\\ClientException",
+            Self::Redirection => "Symfony\\Component\\HttpClient\\Exception\\RedirectionException",
+            Self::Server => "Symfony\\Component\\HttpClient\\Exception\\ServerException",
             Self::Other(_) => return None,
         })
     }
@@ -390,5 +410,56 @@ impl From<Thrown> for Exception {
             exception = exception.with_previous(Self::from(*previous));
         }
         exception
+    }
+}
+
+/// The exception as a PHP object, for code that passes exceptions around
+/// as values (a promise rejected with it, the `$previous` of another
+/// exception).
+impl PhpObject for Exception {
+    fn class(&self) -> &str {
+        match &self.kind {
+            Kind::Other(class) => class,
+            kind => kind.full_name().unwrap_or_default(),
+        }
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.is_a(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["getMessage", "getCode", "getPrevious"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        match name.to_ascii_lowercase().as_str() {
+            "getmessage" => Some(Ok(Value::String(self.message.clone()))),
+            "getcode" => Some(Ok(Value::Int(self.code))),
+            "getprevious" => Some(Ok(self
+                .previous
+                .as_deref()
+                .map_or(Value::Null, |p| p.clone().into_value()))),
+            _ => None,
+        }
+    }
+}
+
+impl Exception {
+    /// The exception as a PHP object.
+    pub fn into_value(self) -> Value {
+        Value::new_object(self)
+    }
+
+    /// The exception a PHP object holds, if it is one.
+    pub fn from_value(value: &Value) -> Option<&Self> {
+        value.as_object()?.downcast_ref()
     }
 }
