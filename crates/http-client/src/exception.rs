@@ -1,6 +1,6 @@
 //! Port of the exceptions of symfony/http-client: `InvalidArgumentException`,
 //! `TransportException`, `TimeoutException`, `JsonException`,
-//! `EventSourceException`, and `ClientException`, `RedirectionException`
+//! `EventSourceException`, `ChunkCacheItemNotFoundException`, and `ClientException`, `RedirectionException`
 //! and `ServerException` with `HttpExceptionTrait`'s message.
 //!
 //! An [`Exception`] is a concrete class (its [`Kind`]), a message, a code,
@@ -8,7 +8,7 @@
 //! throwables (a `\RuntimeException` that a mock body throws, a PHP
 //! engine error) are [`Kind::Other`] with their class name.
 //!
-//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php Exception/TimeoutException.php Exception/JsonException.php Exception/EventSourceException.php Exception/ClientException.php Exception/RedirectionException.php Exception/ServerException.php Exception/HttpExceptionTrait.php
+//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php Exception/TimeoutException.php Exception/JsonException.php Exception/EventSourceException.php Exception/ChunkCacheItemNotFoundException.php Exception/ClientException.php Exception/RedirectionException.php Exception/ServerException.php Exception/HttpExceptionTrait.php
 
 use std::fmt;
 
@@ -26,6 +26,9 @@ pub enum Kind {
     Transport,
     /// `TimeoutException` (extends `TransportException`).
     Timeout,
+    /// `ChunkCacheItemNotFoundException` (extends `TransportException`):
+    /// `CachingHttpClient` misses a cached chunk of a response.
+    ChunkCacheItemNotFound,
     /// `JsonException` (extends `\JsonException`).
     Json,
     /// `EventSourceException` (extends `\RuntimeException`).
@@ -49,6 +52,7 @@ impl Kind {
             Self::InvalidArgument => "InvalidArgumentException",
             Self::Transport => "TransportException",
             Self::Timeout => "TimeoutException",
+            Self::ChunkCacheItemNotFound => "ChunkCacheItemNotFoundException",
             Self::Json => "JsonException",
             Self::EventSource => "EventSourceException",
             Self::Client => "ClientException",
@@ -70,7 +74,9 @@ impl Kind {
     /// The contract interface the class implements.
     pub const fn interface(&self) -> Option<ExceptionInterface> {
         Some(match self {
-            Self::InvalidArgument | Self::Transport => ExceptionInterface::Transport,
+            Self::InvalidArgument | Self::Transport | Self::ChunkCacheItemNotFound => {
+                ExceptionInterface::Transport
+            }
             Self::Timeout => ExceptionInterface::Timeout,
             Self::Json | Self::EventSource => ExceptionInterface::Decoding,
             Self::Client => ExceptionInterface::Client,
@@ -89,7 +95,7 @@ impl Kind {
             | Self::Client
             | Self::Redirection
             | Self::Server => &["RuntimeException", "Exception"],
-            Self::Timeout => &[
+            Self::Timeout | Self::ChunkCacheItemNotFound => &[
                 "Symfony\\Component\\HttpClient\\Exception\\TransportException",
                 "RuntimeException",
                 "Exception",

@@ -35,6 +35,8 @@ md-5 = "0.11.0"
 php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
+# CachingHttpClient's cache items.
+psr-cache = { workspace = true }
 # RetryableHttpClient's logger.
 psr-log = { workspace = true }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
@@ -45,6 +47,10 @@ sha1 = "0.11.0"
 sha2 = "0.11.2"
 # Decoding gzip answers (PLAN.md stack row "gzip and deflate for HttpClient").
 flate2 = "1.1.11"
+# CachingHttpClient's TagAwareCacheInterface.
+symfony-cache-contracts = { path = "../cache-contracts" }
+# CachingHttpClient's deprecation of a null $maxTtl.
+symfony-deprecation-contracts = { workspace = true }
 symfony-http-client-contracts = { path = "../http-client-contracts" }
 # IpUtils for NoPrivateNetworkHttpClient, as upstream requires symfony/http-foundation.
 symfony-http-foundation = { path = "../http-foundation" }
@@ -57,6 +63,8 @@ symfony-var-dumper = { path = "../var-dumper", optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
+# CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
+symfony-cache = { path = "../cache" }
 symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-http-kernel = { path = "../http-kernel" }

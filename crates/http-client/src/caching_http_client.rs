@@ -1,0 +1,1927 @@
+//! Port of Symfony\Component\HttpClient\CachingHttpClient.php: a decorator
+//! that caches responses as RFC 9111 allows, in a tag-aware cache.
+//!
+//! A cached response is stored as upstream stores it: a metadata array
+//! (`status_code`, `headers`, `initial_age`, `stored_at`, `expires_at`,
+//! `next_chunk`) and a chain of chunk arrays (`content`, `next_chunk`),
+//! tagged with the URL's hash, the metadata key and the attempt's key.
+//!
+//! PHP's `request()` gives `new AsyncResponse($this, ...)` with
+//! `$isInnerRequest` set, so the response's requests go to the decorated
+//! client and its `stream()` calls come back to this class, which streams
+//! `MockResponse`s (the cached ones), `AsyncResponse`s and the decorated
+//! client's responses apart. Here that client is a [`Streamer`], shared by
+//! the responses of one `CachingHttpClient`. The passthru keeps the
+//! attempt tag and chunk keys of PHP's `static` variables, and the
+//! metadata key it captures by reference, in one state per request.
+//! Times come from php-value's clock (`time()`, which phpunit-bridge's
+//! `ClockMock` mocks in upstream's tests).
+//!
+//! Upstream: symfony/http-client CachingHttpClient.php
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use php_date::{DateTimeImmutable, DateTimeZone};
+use php_value::clock::time;
+use php_value::numeric::int_cast;
+use php_value::{Key, PhpArray, PhpString, Value, base64, ops};
+use psr_cache::{CacheItemInterface, Throwable};
+use psr_log::LoggerInterface;
+use sha2::{Digest, Sha256};
+use symfony_cache_contracts::{ItemInterface, TagAwareCacheInterface};
+
+use crate::caching::Freshness;
+use crate::chunk::ErrorChunk;
+use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
+use crate::exception::{Exception, Kind, Result};
+use crate::http_client_trait::HttpClientTrait;
+use crate::internal::generator::{Co, Generator};
+use crate::response::async_response::AsyncResponse;
+use crate::response::mock_response::{BodyPiece, MockBody, MockResponse};
+use crate::response::{AsyncContext, ChunkIter, Passthru};
+
+const CLASS: &str = "Symfony\\Component\\HttpClient\\CachingHttpClient";
+
+const DEFAULT_CACHEABLE_STATUS_CODES: [i64; 11] =
+    [200, 203, 204, 300, 301, 308, 404, 405, 410, 414, 501];
+const CACHEABLE_METHODS: [&str; 2] = ["GET", "HEAD"];
+const SAFE_METHODS: [&str; 4] = ["GET", "HEAD", "OPTIONS", "TRACE"];
+const RESPONSE_INFLUENCING_HEADERS: [&str; 9] = [
+    "accept",
+    "accept-charset",
+    "accept-encoding",
+    "accept-language",
+    "authorization",
+    "cookie",
+    "expect",
+    "host",
+    "user-agent",
+];
+const EXCLUDED_HEADERS: [&str; 9] = [
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authentication-info",
+    "proxy-authorization",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
+];
+const MAX_HEURISTIC_FRESHNESS_TTL: i64 = 86400;
+const HEURISTIC_FRESHNESS_FRACTION: f64 = 0.1;
+
+/// A directive of a parsed `Cache-Control` header: a name alone (`true`
+/// in PHP) or with a value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Directive {
+    Flag,
+    Value(Vec<u8>),
+}
+
+/// `parseCacheControlHeader()`'s array: the directives by name, in order.
+#[derive(Debug, Default)]
+struct CacheControl(Vec<(Vec<u8>, Directive)>);
+
+impl CacheControl {
+    fn get(&self, name: &[u8]) -> Option<&Directive> {
+        self.0.iter().find(|(n, _)| n == name).map(|(_, d)| d)
+    }
+
+    fn contains_key(&self, name: &[u8]) -> bool {
+        self.get(name).is_some()
+    }
+
+    fn insert(&mut self, name: Vec<u8>, directive: Directive) {
+        match self.0.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, d)) => *d = directive,
+            None => self.0.push((name, directive)),
+        }
+    }
+}
+
+/// A cache callback: `callable(ItemInterface $item, bool &$save)`.
+type ItemCallback<'a, I> =
+    dyn FnMut(&mut I, &mut bool) -> std::result::Result<Value, Throwable> + 'a;
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A cache error as the component's exception: the exception itself when
+/// it is one (a callback threw it through the cache), else its message.
+fn from_cache(error: &Throwable) -> Exception {
+    let error: &(dyn std::error::Error + 'static) = &**error;
+    match error.downcast_ref::<Exception>() {
+        Some(e) => e.clone(),
+        None => Exception::other("Psr\\Cache\\CacheException", error.to_string()),
+    }
+}
+
+/// The component's exception thrown through a cache callback.
+fn to_cache(error: Exception) -> Throwable {
+    Throwable::from(Box::new(error) as Box<dyn std::error::Error + Send + Sync>)
+}
+
+fn bytes(value: impl Into<Vec<u8>>) -> Value {
+    Value::String(PhpString::from(value.into()))
+}
+
+/// `(string) $value`.
+fn string_bytes(value: &Value) -> Vec<u8> {
+    value
+        .to_php_string()
+        .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+}
+
+/// `$array[$name] ?? null`.
+fn get<'a>(array: &'a PhpArray, name: &str) -> Option<&'a Value> {
+    array.get(&Key::from(name)).filter(|v| !v.is_null())
+}
+
+/// `$array[$name]` as an array (`[]` when missing).
+fn array(array: &PhpArray, name: &str) -> PhpArray {
+    match get(array, name) {
+        Some(Value::Array(values)) => values.clone(),
+        _ => PhpArray::new(),
+    }
+}
+
+/// `$headers[$name] ?? []`: the lines of a header, as strings.
+fn lines(headers: &PhpArray, name: &str) -> Vec<Vec<u8>> {
+    match get(headers, name) {
+        Some(Value::Array(values)) => values.values().map(string_bytes).collect(),
+        Some(other) => vec![string_bytes(other)],
+        None => Vec::new(),
+    }
+}
+
+/// `isset($array[$name])`.
+fn isset(array: &PhpArray, name: &str) -> bool {
+    get(array, name).is_some()
+}
+
+/// `$array[$name]` as an int (`null` is `None`).
+fn int_of(array: &PhpArray, name: &str) -> Option<i64> {
+    get(array, name).map(int_cast)
+}
+
+/// PHP's `trim()` of whitespace and NUL.
+fn trim(text: &[u8]) -> &[u8] {
+    let ws = |b: &u8| b" \t\n\r\0\x0B".contains(b);
+    let start = text.iter().position(|b| !ws(b)).unwrap_or(text.len());
+    let end = text.iter().rposition(|b| !ws(b)).map_or(start, |i| i + 1);
+    &text[start..end]
+}
+
+/// `substr($text, $start)`.
+fn substr(text: &[u8], start: usize) -> &[u8] {
+    text.get(start..).unwrap_or_default()
+}
+
+/// `strtotime($text)`, relative to `time()`; `None` is PHP's `false`.
+///
+/// Where php-value cannot parse the text yet, a run of letters that PHP
+/// does not know as a date word still makes PHP give `false`: timelib
+/// reads such a run as a time zone and fails. PHP 8.4 gives `false` for
+/// "not-a-date", "next foo", "1 day bogus" and "Wed, 21 Oct 2015 07:28:00
+/// XYZ", and parses "first day of next month".
+fn strtotime(text: &[u8]) -> Result<Option<i64>> {
+    let now = time();
+    php_value::dateparse::strtotime(text, now).or_else(|e| {
+        let unknown_word = text
+            .split(|b| !b.is_ascii_alphabetic())
+            .filter(|word| !word.is_empty())
+            .any(|word| matches!(php_value::dateparse::strtotime(word, now), Ok(None)));
+        if unknown_word {
+            return Ok(None);
+        }
+        Err(Exception::other(
+            "LogicException",
+            format!("strtotime() cannot parse this date yet: {e:?}"),
+        ))
+    })
+}
+
+/// `self::hash($toHash)`: the URL-safe base64 of the SHA-256 digest, with
+/// `/` as `_`.
+fn hash(to_hash: &[u8]) -> Vec<u8> {
+    let digest = Sha256::digest(to_hash);
+    base64::encode(digest.as_slice())
+        .as_bytes()
+        .iter()
+        .map(|&b| if b == b'/' { b'_' } else { b })
+        .collect()
+}
+
+/// `self::generateChunkKey()`.
+fn generate_chunk_key() -> Result<Vec<u8>> {
+    let mut random = [0u8; 6];
+    getrandom::fill(&mut random)
+        .map_err(|e| Exception::other("Random\\RandomException", e.to_string()))?;
+    Ok(base64::encode(&random)
+        .as_bytes()
+        .iter()
+        .map(|&b| if b == b'/' { b'_' } else { b })
+        .collect())
+}
+
+/// `self::getMetadataKey($requestHash, $normalizedHeaders, $varyFields)`.
+fn get_metadata_key(request_hash: &[u8], headers: &PhpArray, vary_fields: &[Vec<u8>]) -> Vec<u8> {
+    let variant_key = hash(&build_variant_key(headers, vary_fields));
+    [b"metadata_", request_hash, b"_", &variant_key[..]].concat()
+}
+
+/// `self::buildVariantKey($normalizedHeaders, $varyFields)`.
+fn build_variant_key(headers: &PhpArray, vary_fields: &[Vec<u8>]) -> Vec<u8> {
+    let mut parts = PhpArray::new();
+    for field in vary_fields {
+        let lower = field.to_ascii_lowercase();
+        let name = String::from_utf8_lossy(&lower).into_owned();
+        let mut part = lower.clone();
+        part.push(b'=');
+        if isset(headers, &name) {
+            let encoded: Vec<Vec<u8>> = lines(headers, &name)
+                .iter()
+                .map(|line| php_value::url::rawurlencode(line))
+                .collect();
+            part.extend_from_slice(&encoded.join(&b","[..]));
+        }
+        parts.insert(Key::from_bytes(&lower), bytes(part));
+    }
+    parts.ksort();
+    let parts: Vec<Vec<u8>> = parts.values().map(string_bytes).collect();
+    parts.join(&b"&"[..])
+}
+
+/// `self::parseCacheControlHeader($header)`.
+fn parse_cache_control_header(header: &[Vec<u8>]) -> CacheControl {
+    let mut parsed = CacheControl::default();
+    for line in header {
+        for directive in line.split(|&b| b == b',') {
+            let (name, value) = match directive.iter().position(|&b| b == b'=') {
+                Some(at) => (
+                    trim(&directive[..at]).to_ascii_lowercase(),
+                    Directive::Value(unquote_cache_control_value(trim(&directive[at + 1..]))),
+                ),
+                None => (trim(directive).to_ascii_lowercase(), Directive::Flag),
+            };
+
+            if name.is_empty() {
+                continue;
+            }
+
+            if parsed.contains_key(&name) {
+                // Duplicate directive values are ambiguous; make value-based checks fail closed.
+                parsed.insert(name, Directive::Value(Vec::new()));
+
+                continue;
+            }
+
+            parsed.insert(name, value);
+        }
+    }
+
+    parsed
+}
+
+/// `self::unquoteCacheControlValue($value)`.
+fn unquote_cache_control_value(value: &[u8]) -> Vec<u8> {
+    if 2 <= value.len() && value[0] == b'"' && value[value.len() - 1] == b'"' {
+        return value[1..value.len() - 1].to_vec();
+    }
+
+    value.to_vec()
+}
+
+/// `self::parseDeltaSeconds($value)`: digits only, as PHP's `(int)` reads
+/// them (saturating at `PHP_INT_MAX`).
+fn parse_delta_seconds(value: Option<&Directive>) -> Option<i64> {
+    let Some(Directive::Value(value)) = value else {
+        return None;
+    };
+    if value.is_empty() || !value.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+
+    Some(value.iter().fold(0_i64, |n, &d| {
+        n.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+    }))
+}
+
+fn has(cache_control: &CacheControl, name: &str) -> bool {
+    cache_control.contains_key(name.as_bytes())
+}
+
+fn directive<'a>(cache_control: &'a CacheControl, name: &str) -> Option<&'a Directive> {
+    cache_control.get(name.as_bytes())
+}
+
+/// `self::getExcludedHeaders($headers)`.
+fn get_excluded_headers(headers: &PhpArray) -> Vec<Vec<u8>> {
+    let mut excluded: Vec<Vec<u8>> = EXCLUDED_HEADERS
+        .iter()
+        .map(|h| h.as_bytes().to_vec())
+        .collect();
+
+    for connection_header in lines(headers, "connection") {
+        for header_name in connection_header.split(|&b| b == b',') {
+            let header_name = trim(header_name).to_ascii_lowercase();
+
+            if !header_name.is_empty() && !excluded.contains(&header_name) {
+                excluded.push(header_name);
+            }
+        }
+    }
+
+    excluded
+}
+
+/// `self::filterStorableHeaders($headers, $excludedHeaders)`.
+fn filter_storable_headers(headers: &PhpArray, excluded: Option<&[Vec<u8>]>) -> PhpArray {
+    let computed;
+    let excluded = if let Some(excluded) = excluded {
+        excluded
+    } else {
+        computed = get_excluded_headers(headers);
+        &computed
+    };
+
+    headers
+        .iter()
+        .filter(|(name, _)| !excluded.contains(&key_bytes(name)))
+        .map(|(name, value)| (name.clone(), value.clone()))
+        .collect()
+}
+
+fn key_bytes(key: &Key) -> Vec<u8> {
+    match key {
+        Key::Int(i) => i.to_string().into_bytes(),
+        Key::Str(s) => s.as_bytes().to_vec(),
+    }
+}
+
+/// `self::stripWeakPrefix($etag)`.
+fn strip_weak_prefix(etag: &[u8]) -> &[u8] {
+    etag.strip_prefix(b"W/").unwrap_or(etag)
+}
+
+/// `self::isWeakEtag($etag)`.
+fn is_weak_etag(etag: &[u8]) -> bool {
+    etag.starts_with(b"W/")
+}
+
+/// `self::notModifiedResponseMatchesCachedResponse($headers, $cachedData)`.
+fn not_modified_response_matches_cached_response(
+    headers: &PhpArray,
+    cached_data: &PhpArray,
+) -> bool {
+    let cached_headers = array(cached_data, "headers");
+    if isset(headers, "etag") {
+        let etags = lines(headers, "etag");
+        let cached_etags = lines(&cached_headers, "etag");
+
+        for etag in &etags {
+            if !is_weak_etag(etag) {
+                for cached_etag in &cached_etags {
+                    if !is_weak_etag(cached_etag) && etag == cached_etag {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        for etag in &etags {
+            for cached_etag in &cached_etags {
+                if strip_weak_prefix(etag) == strip_weak_prefix(cached_etag) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    if let Some(last_modified) = lines(headers, "last-modified").first() {
+        return lines(&cached_headers, "last-modified").contains(last_modified);
+    }
+
+    !isset(&cached_headers, "etag") && !isset(&cached_headers, "last-modified")
+}
+
+/// `self::clientValidatorMatchesCachedResponse($requestHeaders,
+/// $cachedData)`.
+fn client_validator_matches_cached_response(
+    request_headers: &PhpArray,
+    cached_data: &PhpArray,
+) -> Result<bool> {
+    let cached_headers = array(cached_data, "headers");
+    if isset(request_headers, "if-none-match") {
+        let cached_etags = lines(&cached_headers, "etag");
+
+        for if_none_match in lines(request_headers, "if-none-match") {
+            let if_none_match = substr(&if_none_match, 15);
+
+            for etag in if_none_match.split(|&b| b == b',') {
+                let etag = trim(etag);
+
+                if etag == b"*" && !cached_etags.is_empty() {
+                    return Ok(true);
+                }
+
+                for cached_etag in &cached_etags {
+                    if strip_weak_prefix(etag) == strip_weak_prefix(cached_etag) {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+
+        return Ok(false);
+    }
+
+    let cached_last_modified = lines(&cached_headers, "last-modified");
+    let Some(cached_last_modified) = cached_last_modified.first() else {
+        return Ok(false);
+    };
+    if !isset(request_headers, "if-modified-since") {
+        return Ok(false);
+    }
+
+    let Some(last_modified) = strtotime(cached_last_modified)? else {
+        return Ok(false);
+    };
+
+    for if_modified_since in lines(request_headers, "if-modified-since") {
+        let if_modified_since = substr(&if_modified_since, 19);
+
+        if let Some(modified_since) = strtotime(if_modified_since)? {
+            return Ok(last_modified <= modified_since);
+        }
+    }
+
+    Ok(false)
+}
+
+/// `self::parseRequestCacheControlHeader($header)`.
+fn parse_request_cache_control_header(header: &[Vec<u8>]) -> CacheControl {
+    // Strip the "Cache-Control: " prefix added by normalizeHeaders(); response headers contain values only.
+    let lines: Vec<Vec<u8>> = header
+        .iter()
+        .map(|line| substr(line, 15).to_vec())
+        .collect();
+
+    parse_cache_control_header(&lines)
+}
+
+/// `self::getCurrentAge($headers)`.
+fn get_current_age(headers: &PhpArray) -> i64 {
+    match get(headers, "age") {
+        Some(Value::Array(values)) => values.values().next().map_or(0, int_cast),
+        _ => 0,
+    }
+}
+
+/// `self::getDateHeaderTimestamp($headers)`.
+fn get_date_header_timestamp(headers: &PhpArray) -> Result<Option<i64>> {
+    for date in lines(headers, "date") {
+        if let Some(timestamp) = strtotime(&date)? {
+            return Ok(Some(timestamp));
+        }
+    }
+
+    Ok(None)
+}
+
+/// `self::getCorrectedInitialAge($headers, $requestTime, $responseTime)`.
+fn get_corrected_initial_age(
+    headers: &PhpArray,
+    request_time: i64,
+    response_time: i64,
+) -> Result<i64> {
+    let age_value = get_current_age(headers);
+    let date_value = get_date_header_timestamp(headers)?;
+    let apparent_age = date_value.map_or(0, |date| 0.max(response_time - date));
+    let response_delay = 0.max(response_time - request_time);
+    let corrected_age_value = age_value.saturating_add(response_delay);
+
+    Ok(apparent_age.max(corrected_age_value))
+}
+
+/// `self::calculateExpiresAt($maxAge)`.
+fn calculate_expires_at(max_age: Option<i64>) -> Value {
+    max_age.map_or(Value::Null, |max_age| {
+        Value::Int(time().saturating_add(max_age))
+    })
+}
+
+/// `self::hasValidSharedMaxAge($cacheControl)`.
+fn has_valid_shared_max_age(cache_control: &CacheControl) -> bool {
+    parse_delta_seconds(directive(cache_control, "s-maxage")).is_some()
+}
+
+/// `self::isStatusCodeExcludedFromStorage($statusCode)`.
+fn is_status_code_excluded_from_storage(status_code: i64) -> bool {
+    // 206 is only cacheable for range requests, which this client does not store.
+    206 == status_code || 304 == status_code
+}
+
+/// An RFC 9110 token: `preg_match()` of upstream's `/^[...]+$/D`, the
+/// characters below.
+fn is_token(field: &[u8]) -> bool {
+    !field.is_empty()
+        && field
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(b))
+}
+
+/// PHP's `sort()` of strings.
+fn sort(fields: &mut [Vec<u8>]) {
+    fields.sort_by(|a, b| ops::compare(&bytes(a.clone()), &bytes(b.clone())));
+}
+
+/// A list of strings as a PHP list.
+fn list(values: &[Vec<u8>]) -> Value {
+    Value::Array(
+        values
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (i64::try_from(i).unwrap_or(i64::MAX), bytes(v.clone())))
+            .collect(),
+    )
+}
+
+/// A PHP list of strings (anything else is `[]`).
+fn strings(value: &Value) -> Vec<Vec<u8>> {
+    match value {
+        Value::Array(values) => values.values().map(string_bytes).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// `DateTimeImmutable::createFromFormat('U', $timestamp)`.
+fn at(timestamp: i64) -> DateTimeImmutable {
+    DateTimeImmutable::from_parts(timestamp, 0, DateTimeZone::utc())
+}
+
+/// `self::createGatewayTimeoutResponse($method, $url, $options)`.
+fn create_gateway_timeout_response(
+    method: &str,
+    url: &[u8],
+    options: &PhpArray,
+) -> Result<Response> {
+    let mut info = PhpArray::new();
+    info.insert("http_code", Value::Int(504));
+    Ok(MockResponse::from_request(
+        method,
+        url,
+        options.clone(),
+        MockResponse::new("", info),
+    )?)
+}
+
+/// `self::createNotModifiedResponse($method, $url, $options, $headers)`.
+fn create_not_modified_response(
+    method: &str,
+    url: &[u8],
+    options: &PhpArray,
+    headers: &PhpArray,
+) -> Result<Response> {
+    let excluded: Vec<Vec<u8>> = EXCLUDED_HEADERS
+        .iter()
+        .map(|h| h.as_bytes().to_vec())
+        .collect();
+    let mut info = PhpArray::new();
+    info.insert("http_code", Value::Int(304));
+    info.insert(
+        "response_headers",
+        Value::Array(filter_storable_headers(headers, Some(&excluded))),
+    );
+    Ok(MockResponse::from_request(
+        method,
+        url,
+        options.clone(),
+        MockResponse::new("", info),
+    )?)
+}
+
+/// The decorated client as the responses of a [`CachingHttpClient`] see
+/// it: PHP's `$this` with `$isInnerRequest` set. Requests go to the
+/// decorated client; `stream()` is `CachingHttpClient::stream()`.
+pub struct Streamer<C> {
+    client: Arc<C>,
+}
+
+impl<C: HttpClientInterface + 'static> Streamer<C> {
+    /// `CachingHttpClient::stream($responses, $timeout)`: mock, async and
+    /// the decorated client's responses each through their own stream.
+    fn stream_responses(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        let mut mock_responses = Vec::new();
+        let mut async_responses = Vec::new();
+        let mut client_responses = Vec::new();
+
+        for response in responses {
+            if let Ok(mock) = Arc::clone(&response).into_any().downcast::<MockResponse>() {
+                mock_responses.push(mock);
+            } else if let Ok(response) =
+                Arc::clone(&response).into_any().downcast::<AsyncResponse>()
+            {
+                async_responses.push(response);
+            } else {
+                client_responses.push(response);
+            }
+        }
+
+        if mock_responses.is_empty() && client_responses.is_empty() {
+            return Box::new(AsyncResponse::stream(
+                async_responses,
+                timeout,
+                Some(CLASS.to_owned()),
+            ));
+        }
+
+        if async_responses.is_empty() && client_responses.is_empty() {
+            return Box::new(MockResponse::stream(mock_responses, timeout));
+        }
+
+        if mock_responses.is_empty() && async_responses.is_empty() {
+            return self.client.stream(client_responses, timeout);
+        }
+
+        let mut stream: ResponseStream = Box::new(std::iter::empty());
+        if !mock_responses.is_empty() {
+            stream = Box::new(stream.chain(MockResponse::stream(mock_responses, timeout)));
+        }
+        if !client_responses.is_empty() {
+            let client = Arc::clone(&self.client);
+            let mut pending = Some(client_responses);
+            stream = Box::new(stream.chain(LazyStream::new(move || {
+                client.stream(pending.take().unwrap_or_default(), timeout)
+            })));
+        }
+        if !async_responses.is_empty() {
+            stream = Box::new(stream.chain(AsyncResponse::stream(
+                async_responses,
+                timeout,
+                Some(CLASS.to_owned()),
+            )));
+        }
+
+        stream
+    }
+}
+
+/// A stream started when it is first read, as `yield from` starts it.
+struct LazyStream<F> {
+    start: Option<F>,
+    stream: Option<ResponseStream>,
+}
+
+impl<F: FnOnce() -> ResponseStream> LazyStream<F> {
+    const fn new(start: F) -> Self {
+        Self {
+            start: Some(start),
+            stream: None,
+        }
+    }
+}
+
+impl<F: FnOnce() -> ResponseStream> Iterator for LazyStream<F> {
+    type Item = Result<(Response, Chunk)>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(start) = self.start.take() {
+            self.stream = Some(start());
+        }
+        self.stream.as_mut()?.next()
+    }
+}
+
+impl<C: HttpClientInterface + 'static> HttpClientInterface for Streamer<C> {
+    fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
+        self.client.request(method, url, options)
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        self.stream_responses(responses, timeout)
+    }
+
+    fn with_options(&self, options: PhpArray) -> Result<Self> {
+        Ok(Self {
+            client: Arc::new(self.client.with_options(options)?),
+        })
+    }
+
+    fn reset(&self) {
+        self.client.reset();
+    }
+}
+
+/// What the responses of a [`CachingHttpClient`] need of it: the cache
+/// and the caching rules.
+struct Policy<T> {
+    cache: Arc<T>,
+    shared_cache: bool,
+    logger: Option<Arc<dyn LoggerInterface>>,
+}
+
+impl<T> Policy<T>
+where
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    /// `$this->cache->get($key, $callback, $beta)`.
+    fn cache_get(
+        &self,
+        key: &[u8],
+        callback: &mut ItemCallback<'_, T::Item>,
+        beta: f64,
+    ) -> Result<Value> {
+        let mut metadata = PhpArray::new();
+        self.cache
+            .get(key, callback, Some(beta), &mut metadata)
+            .map_err(|e| from_cache(&e))
+    }
+
+    /// `$this->cache->get($key, static fn ($item, &$save): array =>
+    /// ($save = false) ?: [], 0)`.
+    fn lookup(&self, key: &[u8]) -> Result<Value> {
+        self.cache_get(
+            key,
+            &mut |_, save| {
+                *save = false;
+                Ok(Value::Array(PhpArray::new()))
+            },
+            0.0,
+        )
+    }
+
+    /// `$this->cache->get($key, static function (ItemInterface $item) use
+    /// (...): array { $item->tag($tags)->expiresAt($expiresAt); return
+    /// $value; }, \INF)`: stores the value.
+    fn store(&self, key: &[u8], tags: &[&[u8]], expires_at: i64, value: Value) -> Result<Value> {
+        let tags = list(&tags.iter().map(|t| t.to_vec()).collect::<Vec<_>>());
+        let mut value = Some(value);
+        self.cache_get(
+            key,
+            &mut |item, _| {
+                item.tag(&tags)?.expires_at(Some(&at(expires_at)));
+                Ok(value.take().unwrap_or(Value::Null))
+            },
+            f64::INFINITY,
+        )
+    }
+
+    /// `$this->cache->invalidateTags($tags)`.
+    fn invalidate_tags(&self, tags: &[&[u8]]) -> Result<bool> {
+        self.cache.invalidate_tags(tags).map_err(|e| from_cache(&e))
+    }
+
+    /// `$this->evaluateCacheFreshness($data)`.
+    fn evaluate_cache_freshness(&self, data: &PhpArray) -> Freshness {
+        let cache_control =
+            parse_cache_control_header(&lines(&array(data, "headers"), "cache-control"));
+
+        if has(&cache_control, "no-cache") {
+            return Freshness::Stale;
+        }
+
+        let now = time();
+        let expires = int_of(data, "expires_at");
+
+        if expires.is_some_and(|expires| now < expires) {
+            return Freshness::Fresh;
+        }
+
+        if has(&cache_control, "must-revalidate")
+            || (self.shared_cache
+                && (has(&cache_control, "proxy-revalidate")
+                    || has_valid_shared_max_age(&cache_control)))
+        {
+            return Freshness::MustRevalidate;
+        }
+
+        if let Some(stale_if_error) =
+            parse_delta_seconds(directive(&cache_control, "stale-if-error"))
+            && now.saturating_sub(expires.unwrap_or(0)) <= stale_if_error
+        {
+            return Freshness::StaleButUsable;
+        }
+
+        Freshness::Stale
+    }
+
+    /// `$this->determineMaxAge($headers, $cacheControl,
+    /// $correctedInitialAge, $requestTime, $responseTime)`.
+    fn determine_max_age(
+        &self,
+        headers: &PhpArray,
+        cache_control: &CacheControl,
+        corrected_initial_age: i64,
+        request_time: i64,
+        response_time: i64,
+    ) -> Result<Option<i64>> {
+        let age = corrected_initial_age;
+
+        if self.shared_cache && has(cache_control, "s-maxage") {
+            let Some(shared_max_age) = parse_delta_seconds(directive(cache_control, "s-maxage"))
+            else {
+                return Ok(None);
+            };
+
+            return Ok(Some(0.max(shared_max_age.saturating_sub(age))));
+        }
+
+        if has(cache_control, "max-age") {
+            let Some(max_age) = parse_delta_seconds(directive(cache_control, "max-age")) else {
+                return Ok(None);
+            };
+
+            return Ok(Some(0.max(max_age.saturating_sub(age))));
+        }
+
+        for expire in lines(headers, "expires") {
+            if let Some(expiration_timestamp) = strtotime(&expire)? {
+                let date_timestamp = get_date_header_timestamp(headers)?.unwrap_or(response_time);
+                let time_until_expiration = expiration_timestamp - date_timestamp - age;
+
+                return Ok(Some(time_until_expiration.max(0)));
+            }
+        }
+
+        if let Some(heuristic_freshness_lifetime) =
+            self.determine_heuristic_freshness_lifetime(headers, cache_control, request_time)?
+        {
+            return Ok(Some(0.max(heuristic_freshness_lifetime - age)));
+        }
+
+        Ok(None)
+    }
+
+    /// `$this->determineHeuristicFreshnessLifetime($headers, $cacheControl,
+    /// $requestTime)`.
+    fn determine_heuristic_freshness_lifetime(
+        &self,
+        headers: &PhpArray,
+        cache_control: &CacheControl,
+        request_time: i64,
+    ) -> Result<Option<i64>> {
+        if !self.allows_heuristic_freshness(headers, cache_control) {
+            return Ok(None);
+        }
+
+        for last_modified in lines(headers, "last-modified") {
+            let Some(last_modified_timestamp) = strtotime(&last_modified)? else {
+                continue;
+            };
+
+            let seconds_since_last_modified = request_time - last_modified_timestamp;
+
+            if 0 >= seconds_since_last_modified {
+                continue;
+            }
+
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_precision_loss,
+                reason = "PHP's (int) ($seconds * 0.1)"
+            )]
+            let heuristic_freshness_lifetime =
+                (seconds_since_last_modified as f64 * HEURISTIC_FRESHNESS_FRACTION) as i64;
+
+            return Ok(Some(
+                heuristic_freshness_lifetime.min(MAX_HEURISTIC_FRESHNESS_TTL),
+            ));
+        }
+
+        Ok(None)
+    }
+
+    /// `$this->isCachedResponseAcceptable($cachedData,
+    /// $requestCacheControl, $freshness)`.
+    fn is_cached_response_acceptable(
+        cached_data: &PhpArray,
+        request_cache_control: &CacheControl,
+        freshness: Freshness,
+    ) -> bool {
+        if Freshness::Fresh != freshness || has(request_cache_control, "no-cache") {
+            return false;
+        }
+
+        if !has(request_cache_control, "max-age") {
+            return true;
+        }
+
+        let Some(max_age) = parse_delta_seconds(directive(request_cache_control, "max-age")) else {
+            return true;
+        };
+
+        if 0 == max_age {
+            return false;
+        }
+
+        get_cached_response_age(cached_data) <= max_age
+    }
+
+    /// `$this->requestCacheControlRequiresRevalidation($cachedData,
+    /// $requestCacheControl)`.
+    fn request_cache_control_requires_revalidation(
+        cached_data: &PhpArray,
+        request_cache_control: &CacheControl,
+    ) -> bool {
+        if has(request_cache_control, "no-cache") {
+            return true;
+        }
+
+        let Some(max_age) = parse_delta_seconds(directive(request_cache_control, "max-age")) else {
+            return false;
+        };
+
+        get_cached_response_age(cached_data) > max_age
+    }
+
+    /// `$this->parseVaryFields($varyHeaders)`.
+    fn parse_vary_fields(&self, vary_headers: &[Vec<u8>]) -> Vec<Vec<u8>> {
+        let mut vary_fields = Vec::new();
+        for vary in vary_headers {
+            for field in vary.split(|&b| b == b',') {
+                let mut field = trim(field).to_ascii_lowercase();
+                let is_star = if field == b"cookie" {
+                    self.shared_cache
+                } else {
+                    !is_token(&field)
+                };
+                if is_star {
+                    field = b"*".to_vec();
+                }
+                vary_fields.push(field);
+            }
+        }
+
+        sort(&mut vary_fields);
+
+        vary_fields
+    }
+
+    /// `$this->isServerResponseCacheable($statusCode, $requestHeaders,
+    /// $responseHeaders, $cacheControl)`.
+    fn is_server_response_cacheable(
+        &self,
+        status_code: i64,
+        request_headers: &PhpArray,
+        response_headers: &PhpArray,
+        cache_control: &CacheControl,
+    ) -> Result<bool> {
+        // Only final status codes are cacheable by RFC 9111 Section 3.
+        if !(200..=599).contains(&status_code) || is_status_code_excluded_from_storage(status_code)
+        {
+            return Ok(false);
+        }
+
+        // no-store => skip caching
+        if has(cache_control, "no-store") {
+            return Ok(false);
+        }
+
+        if self.shared_cache {
+            if !has(cache_control, "public")
+                && !has_valid_shared_max_age(cache_control)
+                && !has(cache_control, "must-revalidate")
+                && isset(request_headers, "authorization")
+            {
+                return Ok(false);
+            }
+
+            if has(cache_control, "private") {
+                return Ok(false);
+            }
+
+            if isset(response_headers, "authentication-info")
+                || isset(response_headers, "set-cookie")
+                || isset(response_headers, "www-authenticate")
+            {
+                return Ok(false);
+            }
+        }
+
+        if DEFAULT_CACHEABLE_STATUS_CODES.contains(&status_code) {
+            return Ok(true);
+        }
+
+        if self.has_explicit_freshness(response_headers, cache_control)? {
+            return Ok(true);
+        }
+
+        Ok(self.allows_heuristic_freshness_for_non_default_status(response_headers, cache_control))
+    }
+
+    /// `$this->hasExplicitFreshness($headers, $cacheControl)`.
+    fn has_explicit_freshness(
+        &self,
+        headers: &PhpArray,
+        cache_control: &CacheControl,
+    ) -> Result<bool> {
+        if (self.shared_cache && has_valid_shared_max_age(cache_control))
+            || parse_delta_seconds(directive(cache_control, "max-age")).is_some()
+        {
+            return Ok(true);
+        }
+
+        for expires in lines(headers, "expires") {
+            if strtotime(&expires)?.is_some() {
+                return Ok(true);
+            }
+        }
+
+        Ok(false)
+    }
+
+    /// `$this->allowsHeuristicFreshnessForNonDefaultStatus($headers,
+    /// $cacheControl)`.
+    fn allows_heuristic_freshness_for_non_default_status(
+        &self,
+        headers: &PhpArray,
+        cache_control: &CacheControl,
+    ) -> bool {
+        has(cache_control, "public") && self.allows_heuristic_freshness(headers, cache_control)
+    }
+
+    /// `$this->allowsHeuristicFreshness($headers, $cacheControl)`.
+    #[expect(clippy::unused_self, reason = "an instance method upstream")]
+    fn allows_heuristic_freshness(&self, headers: &PhpArray, cache_control: &CacheControl) -> bool {
+        !has(cache_control, "no-cache")
+            && !has(cache_control, "no-store")
+            && isset(headers, "last-modified")
+    }
+
+    /// `$this->createResponseFromCache($cachedData, $method, $url,
+    /// $options, $metadataKey, $newExpiresAt)`: a `MockResponse` whose body
+    /// reads the cached chunks as it is streamed; `new_expires_at` also
+    /// moves their expiry.
+    fn create_response_from_cache(
+        self: &Arc<Self>,
+        cached_data: &PhpArray,
+        method: &str,
+        url: &[u8],
+        options: &PhpArray,
+        metadata_key: &[u8],
+        new_expires_at: Option<i64>,
+    ) -> Result<Response> {
+        let body = CachedBody {
+            policy: Arc::clone(self),
+            cached_data: cached_data.clone(),
+            metadata_key: metadata_key.to_vec(),
+            new_expires_at,
+            done: false,
+        };
+
+        let mut response_headers = PhpArray::new();
+        response_headers.insert("age", Value::Int(get_cached_response_age(cached_data)));
+        for (name, value) in array(cached_data, "headers").iter() {
+            if response_headers.get(name).is_none() {
+                response_headers.insert(name.clone(), value.clone());
+            }
+        }
+
+        let mut info = PhpArray::new();
+        info.insert(
+            "http_code",
+            get(cached_data, "status_code")
+                .cloned()
+                .unwrap_or(Value::Null),
+        );
+        info.insert("response_headers", Value::Array(response_headers));
+
+        Ok(MockResponse::from_request(
+            method,
+            url,
+            options.clone(),
+            MockResponse::new(MockBody::iter(body), info),
+        )?)
+    }
+}
+
+/// `$this->getCachedResponseAge($cachedData)`.
+fn get_cached_response_age(cached_data: &PhpArray) -> i64 {
+    int_of(cached_data, "initial_age")
+        .unwrap_or(0)
+        .saturating_add(time().saturating_sub(int_of(cached_data, "stored_at").unwrap_or(0)))
+}
+
+/// The body generator of `createResponseFromCache()`: follows the
+/// `next_chunk` keys through the cache.
+struct CachedBody<T> {
+    policy: Arc<Policy<T>>,
+    cached_data: PhpArray,
+    metadata_key: Vec<u8>,
+    new_expires_at: Option<i64>,
+    done: bool,
+}
+
+impl<T> CachedBody<T>
+where
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    /// `$cache->get($cachedData['next_chunk'], $callback, $beta)`.
+    fn fetch(&self, key: &[u8]) -> Result<Value> {
+        let policy = &self.policy;
+        let metadata_key = self.metadata_key.as_slice();
+        let missing = |item: &T::Item| -> Throwable {
+            if let Err(e) = policy.invalidate_tags(&[metadata_key]) {
+                return to_cache(e);
+            }
+
+            to_cache(Exception::new(
+                Kind::ChunkCacheItemNotFound,
+                format!(
+                    "Missing cache item for chunk with key \"{}\". This indicates an internal cache inconsistency.",
+                    String::from_utf8_lossy(item.get_key())
+                ),
+            ))
+        };
+
+        match self.new_expires_at {
+            None => policy.cache_get(key, &mut |item, _| Err(missing(item)), 0.0),
+            Some(new_expires_at) => policy.cache_get(
+                key,
+                &mut |item, _| {
+                    if !item.is_hit() {
+                        return Err(missing(item));
+                    }
+
+                    item.expires_at(Some(&at(new_expires_at)));
+
+                    Ok(item.get())
+                },
+                f64::INFINITY,
+            ),
+        }
+    }
+}
+
+impl<T> Iterator for CachedBody<T>
+where
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    type Item = BodyPiece;
+
+    fn next(&mut self) -> Option<BodyPiece> {
+        while !self.done {
+            let Some(next_chunk) = get(&self.cached_data, "next_chunk").cloned() else {
+                self.done = true;
+                return None;
+            };
+            let key = string_bytes(&next_chunk);
+            match self.fetch(&key) {
+                Ok(Value::Array(data)) => self.cached_data = data,
+                Ok(_) => self.cached_data = PhpArray::new(),
+                Err(e) => {
+                    self.done = true;
+                    return Some(Err(e));
+                }
+            }
+
+            let content = get(&self.cached_data, "content").map_or_else(Vec::new, string_bytes);
+            if !content.is_empty() {
+                return Some(Ok(content));
+            }
+        }
+
+        None
+    }
+}
+
+/// `class CachingHttpClient`.
+pub struct CachingHttpClient<C, T> {
+    streamer: Arc<Streamer<C>>,
+    policy: Arc<Policy<T>>,
+    default_options: PhpArray,
+    max_ttl: Option<i64>,
+    trait_: HttpClientTrait,
+}
+
+impl<C, T> CachingHttpClient<C, T>
+where
+    C: HttpClientInterface + 'static,
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    /// `new CachingHttpClient($client, $cache, $defaultOptions,
+    /// $sharedCache, $maxTtl)`; `None` for `max_ttl` is deprecated (a
+    /// day, as upstream).
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` for invalid default options.
+    pub fn new(
+        client: C,
+        cache: Arc<T>,
+        default_options: PhpArray,
+        shared_cache: bool,
+        max_ttl: Option<i64>,
+    ) -> Result<Self> {
+        if max_ttl.is_none() {
+            symfony_deprecation_contracts::trigger_deprecation(
+                b"symfony/http-client",
+                b"8.1",
+                format!("Passing null as \"$maxTtl\" to \"{CLASS}::__construct()\" is deprecated, pass a positive integer instead.").as_bytes(),
+            );
+        }
+
+        let trait_ = HttpClientTrait::new(CLASS);
+        let mut defaults = symfony_http_client_contracts::options_defaults();
+        if !default_options.is_empty() {
+            let (_, prepared) =
+                trait_.prepare_request(None, None, default_options, &defaults, false)?;
+            defaults = prepared;
+        }
+
+        Ok(Self {
+            streamer: Arc::new(Streamer {
+                client: Arc::new(client),
+            }),
+            policy: Arc::new(Policy {
+                cache,
+                shared_cache,
+                logger: None,
+            }),
+            default_options: defaults,
+            max_ttl,
+            trait_,
+        })
+    }
+
+    /// `setLogger($logger)`.
+    pub fn set_logger(&mut self, logger: Arc<dyn LoggerInterface>) {
+        self.policy = Arc::new(Policy {
+            cache: Arc::clone(&self.policy.cache),
+            shared_cache: self.policy.shared_cache,
+            logger: Some(logger),
+        });
+    }
+
+    /// `new AsyncResponse($this, $method, $url, $options, $passthru)`.
+    fn async_response(
+        &self,
+        method: &str,
+        url: &[u8],
+        options: PhpArray,
+        passthru: Passthru,
+    ) -> Result<Response> {
+        let client = Arc::clone(&self.streamer) as Arc<dyn HttpClientInterface>;
+
+        Ok(AsyncResponse::new(
+            client,
+            method,
+            url,
+            options,
+            Some(passthru),
+        )?)
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one PHP method, kept whole to follow upstream"
+    )]
+    fn do_request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
+        let (full_url, mut options) = self.trait_.prepare_request(
+            Some(method.as_bytes()),
+            Some(url),
+            options,
+            &self.default_options,
+            false,
+        )?;
+
+        let full_url = full_url.unwrap_or_default().implode();
+        let full_url_tag = hash(&full_url);
+        let normalized_headers = array(&options, "normalized_headers");
+        let request_cache_control =
+            parse_request_cache_control_header(&lines(&normalized_headers, "cache-control"));
+
+        let no_cache = get(&options, "extra")
+            .and_then(|extra| match extra {
+                Value::Array(extra) => get(extra, "no_cache").cloned(),
+                _ => None,
+            })
+            .is_some_and(|v| v.is_truthy());
+        let has_body = !get(&options, "body").is_some_and(|body| body.identical(&Value::from("")));
+        if has_body
+            || no_cache
+            || isset(&normalized_headers, "range")
+            || !CACHEABLE_METHODS.contains(&method)
+        {
+            if has(&request_cache_control, "only-if-cached") {
+                return create_gateway_timeout_response(method, url, &options);
+            }
+
+            let policy = Arc::clone(&self.policy);
+            let method_owned = method.to_owned();
+            let passthru: Passthru = Arc::new(move |chunk: Chunk, context: AsyncContext| {
+                let policy = Arc::clone(&policy);
+                let method = method_owned.clone();
+                let full_url_tag = full_url_tag.clone();
+                let body: ChunkIter = Box::new(Generator::new(move |co| async move {
+                    if chunk.get_error().is_some() || chunk.is_timeout()? || !chunk.is_first()? {
+                        co.yield_(chunk).await;
+
+                        return Ok(());
+                    }
+
+                    let status_code = context.get_status_code();
+                    if (200..400).contains(&status_code) && !SAFE_METHODS.contains(&method.as_str())
+                    {
+                        policy.invalidate_tags(&[&full_url_tag])?;
+                    }
+
+                    context.passthru(None);
+
+                    co.yield_(chunk).await;
+
+                    Ok(())
+                }));
+                Ok(Some(body))
+            });
+
+            return self.async_response(method, url, options, passthru);
+        }
+
+        if has(&request_cache_control, "no-store") {
+            let client = Arc::clone(&self.streamer.client) as Arc<dyn HttpClientInterface>;
+
+            return Ok(AsyncResponse::new(client, method, url, options, None)?);
+        }
+
+        let influencing: PhpArray = normalized_headers
+            .iter()
+            .filter(|(name, _)| {
+                RESPONSE_INFLUENCING_HEADERS
+                    .iter()
+                    .any(|h| key_bytes(name) == h.as_bytes())
+            })
+            .map(|(name, value)| (name.clone(), value.clone()))
+            .collect();
+        let serialized = php_value::serialize::serialize(&Value::Array(influencing));
+        let request_hash = hash(&[method.as_bytes(), &full_url, serialized.as_bytes()].concat());
+        let vary_key = [b"vary_", &request_hash[..]].concat();
+        let vary_fields = strings(&self.policy.lookup(&vary_key)?);
+
+        let metadata_key = get_metadata_key(&request_hash, &normalized_headers, &vary_fields);
+        let cached_data = match self.policy.lookup(&metadata_key)? {
+            Value::Array(data) => data,
+            _ => PhpArray::new(),
+        };
+        let has_client_conditional_validator = isset(&normalized_headers, "if-none-match")
+            || isset(&normalized_headers, "if-modified-since");
+        let mut sent_cache_validator = false;
+        let mut allow_stale_fallback = true;
+
+        let mut freshness = None;
+        if !cached_data.is_empty() {
+            let evaluated = self.policy.evaluate_cache_freshness(&cached_data);
+            freshness = Some(evaluated);
+            let cached_response_acceptable = Policy::<T>::is_cached_response_acceptable(
+                &cached_data,
+                &request_cache_control,
+                evaluated,
+            );
+            allow_stale_fallback = cached_response_acceptable
+                || !Policy::<T>::request_cache_control_requires_revalidation(
+                    &cached_data,
+                    &request_cache_control,
+                );
+
+            if cached_response_acceptable {
+                if has_client_conditional_validator
+                    && client_validator_matches_cached_response(&normalized_headers, &cached_data)?
+                {
+                    return create_not_modified_response(
+                        method,
+                        url,
+                        &options,
+                        &array(&cached_data, "headers"),
+                    );
+                }
+
+                return self.policy.create_response_from_cache(
+                    &cached_data,
+                    method,
+                    url,
+                    &options,
+                    &metadata_key,
+                    None,
+                );
+            }
+
+            if has(&request_cache_control, "only-if-cached") {
+                return create_gateway_timeout_response(method, url, &options);
+            }
+
+            if !has_client_conditional_validator {
+                let cached_headers = array(&cached_data, "headers");
+                let mut headers = array(&options, "headers");
+                if isset(&cached_headers, "etag") {
+                    let etags = lines(&cached_headers, "etag");
+                    headers.insert("If-None-Match", bytes(etags.join(&b", "[..])));
+                    sent_cache_validator = true;
+                }
+
+                if let Some(last_modified) = lines(&cached_headers, "last-modified").first() {
+                    headers.insert("If-Modified-Since", bytes(last_modified.clone()));
+                    sent_cache_validator = true;
+                }
+                options.insert("headers", Value::Array(headers));
+            }
+        }
+
+        if has(&request_cache_control, "only-if-cached") {
+            return create_gateway_timeout_response(method, url, &options);
+        }
+
+        let request_time = time();
+
+        // consistent expiration time for all items
+        let expires_at = time().saturating_add(self.max_ttl.unwrap_or(86400));
+
+        let request = Arc::new(CachedRequest {
+            policy: Arc::clone(&self.policy),
+            expires_at,
+            full_url_tag,
+            request_hash,
+            vary_key,
+            vary_fields,
+            metadata_key: Mutex::new(metadata_key),
+            cached_data,
+            freshness,
+            url: url.to_vec(),
+            method: method.to_owned(),
+            options: options.clone(),
+            has_client_conditional_validator,
+            sent_cache_validator,
+            allow_stale_fallback,
+            request_time,
+            keys: Mutex::default(),
+        });
+        let passthru: Passthru = Arc::new(move |chunk: Chunk, context: AsyncContext| {
+            let request = Arc::clone(&request);
+            let body: ChunkIter = Box::new(Generator::new(move |co| async move {
+                on_chunk(co, chunk, context, request).await
+            }));
+            Ok(Some(body))
+        });
+
+        self.async_response(method, url, options, passthru)
+    }
+}
+
+/// The passthru's `static` variables.
+#[derive(Default)]
+struct Keys {
+    attempt_tag: Option<Vec<u8>>,
+    first_chunk_key: Option<Vec<u8>>,
+    chunk_key: Option<Vec<u8>>,
+}
+
+/// What the passthru of a cacheable request captures.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the flags upstream's closure captures"
+)]
+struct CachedRequest<T> {
+    policy: Arc<Policy<T>>,
+    expires_at: i64,
+    full_url_tag: Vec<u8>,
+    request_hash: Vec<u8>,
+    vary_key: Vec<u8>,
+    vary_fields: Vec<Vec<u8>>,
+    /// `&$metadataKey`.
+    metadata_key: Mutex<Vec<u8>>,
+    cached_data: PhpArray,
+    freshness: Option<Freshness>,
+    url: Vec<u8>,
+    method: String,
+    options: PhpArray,
+    has_client_conditional_validator: bool,
+    sent_cache_validator: bool,
+    allow_stale_fallback: bool,
+    request_time: i64,
+    keys: Mutex<Keys>,
+}
+
+impl<T> CachedRequest<T>
+where
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    fn metadata_key(&self) -> Vec<u8> {
+        lock(&self.metadata_key).clone()
+    }
+
+    /// `$this->createResponseFromCache($cachedData, $method, $url,
+    /// $options, $metadataKey, $newExpiresAt)` of the passthru.
+    fn response_from_cache(
+        &self,
+        cached_data: &PhpArray,
+        new_expires_at: Option<i64>,
+    ) -> Result<Response> {
+        self.policy.create_response_from_cache(
+            cached_data,
+            &self.method,
+            &self.url,
+            &self.options,
+            &self.metadata_key(),
+            new_expires_at,
+        )
+    }
+
+    fn info(&self, message: &str, pairs: Vec<(&str, Value)>) {
+        if let Some(logger) = &self.policy.logger {
+            logger.info(message, psr_log::context(pairs));
+        }
+    }
+}
+
+/// The passthru of a cacheable request, for one chunk.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one PHP closure, kept whole to follow upstream"
+)]
+async fn on_chunk<T>(
+    co: Co<Chunk>,
+    chunk: Chunk,
+    context: AsyncContext,
+    request: Arc<CachedRequest<T>>,
+) -> Result<()>
+where
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    let policy = &request.policy;
+    let error = chunk.get_error();
+    if error.is_some() || chunk.is_timeout()? {
+        let attempt_tag = lock(&request.keys).attempt_tag.clone();
+        if let Some(attempt_tag) = attempt_tag {
+            policy.invalidate_tags(&[&attempt_tag])?;
+        }
+
+        let error_chunk = chunk.as_any().downcast_ref::<ErrorChunk>();
+
+        if request.allow_stale_fallback && Some(Freshness::StaleButUsable) == request.freshness {
+            request.info(
+                "Serving stale cached response for \"{method} {url}\" because the upstream call failed: {error}.",
+                vec![
+                    ("method", Value::from(request.method.clone())),
+                    ("url", bytes(request.url.clone())),
+                    (
+                        "error",
+                        match (error_chunk, &error) {
+                            (Some(_), Some(error)) => Value::String(error.clone()),
+                            _ => Value::from("timeout"),
+                        },
+                    ),
+                ],
+            );
+            // avoid throwing exception in ErrorChunk#__destruct()
+            if let Some(error_chunk) = error_chunk {
+                error_chunk.did_throw(Some(true));
+            }
+            context.passthru(None);
+            context.replace_response(request.response_from_cache(&request.cached_data, None)?);
+
+            return Ok(());
+        }
+
+        if Some(Freshness::MustRevalidate) == request.freshness {
+            // avoid throwing exception in ErrorChunk#__destruct()
+            if let Some(error_chunk) = error_chunk {
+                error_chunk.did_throw(Some(true));
+            }
+            context.passthru(None);
+            context.replace_response(create_gateway_timeout_response(
+                &request.method,
+                &request.url,
+                &request.options,
+            )?);
+
+            return Ok(());
+        }
+
+        co.yield_(chunk).await;
+
+        return Ok(());
+    }
+
+    let headers = context.get_headers();
+
+    if chunk.is_first()? {
+        let status_code = context.get_status_code();
+
+        let attempt_tag = generate_chunk_key()?;
+        lock(&request.keys).attempt_tag = Some(attempt_tag);
+
+        if 304 == status_code && request.freshness.is_some() {
+            let cached_data = &request.cached_data;
+            let should_update_cached_metadata = (request.sent_cache_validator
+                || request.has_client_conditional_validator)
+                && not_modified_response_matches_cached_response(&headers, cached_data);
+
+            if !should_update_cached_metadata {
+                context.passthru(None);
+
+                co.yield_(chunk).await;
+
+                return Ok(());
+            }
+
+            let response_time = time();
+            let corrected_initial_age =
+                get_corrected_initial_age(&headers, request.request_time, response_time)?;
+            // array_merge($cachedData['headers'], $headers)
+            let mut merged = array(cached_data, "headers");
+            for (name, value) in headers.iter() {
+                merged.insert(name.clone(), value.clone());
+            }
+            let excluded = get_excluded_headers(&headers);
+            let updated_headers = filter_storable_headers(&merged, Some(&excluded));
+            let mut updated_cached_data = cached_data.clone();
+            updated_cached_data.insert("stored_at", Value::Int(response_time));
+            updated_cached_data.insert("initial_age", Value::Int(corrected_initial_age));
+            updated_cached_data.insert("headers", Value::Array(updated_headers.clone()));
+
+            let updated_cache_control =
+                parse_cache_control_header(&lines(&updated_headers, "cache-control"));
+            let max_age = policy.determine_max_age(
+                &updated_headers,
+                &updated_cache_control,
+                corrected_initial_age,
+                request.request_time,
+                response_time,
+            )?;
+            updated_cached_data.insert("expires_at", calculate_expires_at(max_age));
+
+            let new_vary_fields = policy.parse_vary_fields(&lines(&updated_headers, "vary"));
+            let updated_metadata_is_cacheable = !new_vary_fields.iter().any(|f| f == b"*")
+                && request.vary_fields == new_vary_fields
+                && policy.is_server_response_cacheable(
+                    int_of(cached_data, "status_code").unwrap_or(0),
+                    &array(&request.options, "normalized_headers"),
+                    &updated_headers,
+                    &updated_cache_control,
+                )?;
+
+            let metadata_key = request.metadata_key();
+            if !updated_metadata_is_cacheable {
+                policy
+                    .cache
+                    .delete(&metadata_key)
+                    .map_err(|e| from_cache(&e))?;
+
+                context.passthru(None);
+
+                if !request.has_client_conditional_validator {
+                    context.replace_response(
+                        request
+                            .response_from_cache(&updated_cached_data, Some(request.expires_at))?,
+                    );
+                }
+
+                return Ok(());
+            }
+
+            let updated_cached_data = match policy.store(
+                &metadata_key,
+                &[&request.full_url_tag, &metadata_key],
+                request.expires_at,
+                Value::Array(updated_cached_data),
+            )? {
+                Value::Array(data) => data,
+                _ => PhpArray::new(),
+            };
+
+            context.passthru(None);
+
+            if !request.has_client_conditional_validator {
+                context.replace_response(
+                    request.response_from_cache(&updated_cached_data, Some(request.expires_at))?,
+                );
+            }
+
+            return Ok(());
+        }
+
+        if (500..600).contains(&status_code) {
+            if request.allow_stale_fallback && Some(Freshness::StaleButUsable) == request.freshness
+            {
+                request.info(
+                    "Serving stale cached response for \"{method} {url}\" because the upstream returned a server error (HTTP {status}).",
+                    vec![
+                        ("method", Value::from(request.method.clone())),
+                        ("url", bytes(request.url.clone())),
+                        ("status", Value::Int(status_code)),
+                    ],
+                );
+                context.passthru(None);
+                context.replace_response(request.response_from_cache(&request.cached_data, None)?);
+
+                return Ok(());
+            }
+
+            if Some(Freshness::MustRevalidate) == request.freshness {
+                context.passthru(None);
+                context.replace_response(create_gateway_timeout_response(
+                    &request.method,
+                    &request.url,
+                    &request.options,
+                )?);
+
+                return Ok(());
+            }
+        }
+
+        let cache_control = parse_cache_control_header(&lines(&headers, "cache-control"));
+
+        if !policy.is_server_response_cacheable(
+            status_code,
+            &array(&request.options, "normalized_headers"),
+            &headers,
+            &cache_control,
+        )? {
+            context.passthru(None);
+
+            co.yield_(chunk).await;
+
+            return Ok(());
+        }
+
+        // recomputing vary fields in case it changed or for first request
+        let mut new_vary_fields = policy.parse_vary_fields(&lines(&headers, "vary"));
+
+        if new_vary_fields.iter().any(|f| f == b"*") {
+            context.passthru(None);
+
+            co.yield_(chunk).await;
+
+            return Ok(());
+        }
+
+        sort(&mut new_vary_fields);
+
+        if request.vary_fields != new_vary_fields {
+            policy.invalidate_tags(&[&request.full_url_tag])?;
+
+            *lock(&request.metadata_key) = get_metadata_key(
+                &request.request_hash,
+                &array(&request.options, "normalized_headers"),
+                &new_vary_fields,
+            );
+        }
+
+        policy.store(
+            &request.vary_key,
+            &[&request.full_url_tag],
+            request.expires_at,
+            list(&new_vary_fields),
+        )?;
+
+        let chunk_key = generate_chunk_key()?;
+        {
+            let mut keys = lock(&request.keys);
+            keys.first_chunk_key = Some(chunk_key.clone());
+            keys.chunk_key = Some(chunk_key);
+        }
+
+        co.yield_(chunk).await;
+
+        return Ok(());
+    }
+
+    let (attempt_tag, first_chunk_key, chunk_key) = {
+        let keys = lock(&request.keys);
+        (
+            keys.attempt_tag.clone().unwrap_or_default(),
+            keys.first_chunk_key.clone(),
+            keys.chunk_key.clone(),
+        )
+    };
+    let Some(chunk_key) = chunk_key else {
+        // informational chunks
+        co.yield_(chunk).await;
+
+        return Ok(());
+    };
+
+    let metadata_key = request.metadata_key();
+    let tags: [&[u8]; 3] = [&request.full_url_tag, &metadata_key, &attempt_tag];
+
+    if chunk.is_last()? {
+        let mut data = PhpArray::new();
+        data.insert("content", Value::String(chunk.get_content()?));
+        data.insert("next_chunk", Value::Null);
+        policy.store(&chunk_key, &tags, request.expires_at, Value::Array(data))?;
+
+        let response_time = time();
+        let corrected_initial_age =
+            get_corrected_initial_age(&headers, request.request_time, response_time)?;
+        let max_age = policy.determine_max_age(
+            &headers,
+            &parse_cache_control_header(&lines(&headers, "cache-control")),
+            corrected_initial_age,
+            request.request_time,
+            response_time,
+        )?;
+        let mut metadata = PhpArray::new();
+        metadata.insert("status_code", Value::Int(context.get_status_code()));
+        metadata.insert(
+            "headers",
+            Value::Array(filter_storable_headers(&headers, None)),
+        );
+        metadata.insert("initial_age", Value::Int(corrected_initial_age));
+        metadata.insert("stored_at", Value::Int(response_time));
+        metadata.insert("expires_at", calculate_expires_at(max_age));
+        metadata.insert("next_chunk", first_chunk_key.map_or(Value::Null, bytes));
+        policy.store(
+            &metadata_key,
+            &tags,
+            request.expires_at,
+            Value::Array(metadata),
+        )?;
+
+        co.yield_(chunk).await;
+
+        return Ok(());
+    }
+
+    let next_chunk_key = generate_chunk_key()?;
+    let mut data = PhpArray::new();
+    data.insert("content", Value::String(chunk.get_content()?));
+    data.insert("next_chunk", bytes(next_chunk_key.clone()));
+    policy.store(&chunk_key, &tags, request.expires_at, Value::Array(data))?;
+    lock(&request.keys).chunk_key = Some(next_chunk_key);
+
+    co.yield_(chunk).await;
+
+    Ok(())
+}
+
+impl<C, T> HttpClientInterface for CachingHttpClient<C, T>
+where
+    C: HttpClientInterface + 'static,
+    T: TagAwareCacheInterface + 'static,
+    T::Item: ItemInterface,
+{
+    fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
+        self.do_request(method, url, options)
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        self.streamer.stream_responses(responses, timeout)
+    }
+
+    /// `withOptions($options)` (`AsyncDecoratorTrait`): a copy over the
+    /// decorated client's `withOptions()`.
+    fn with_options(&self, options: PhpArray) -> Result<Self> {
+        Ok(Self {
+            streamer: Arc::new(self.streamer.with_options(options)?),
+            policy: Arc::clone(&self.policy),
+            default_options: self.default_options.clone(),
+            max_ttl: self.max_ttl,
+            trait_: HttpClientTrait::new(CLASS),
+        })
+    }
+
+    /// `reset()`.
+    fn reset(&self) {
+        self.streamer.reset();
+    }
+}
+
+impl<C, T> CachingHttpClient<C, T> {
+    /// `CachingHttpClient::class`.
+    pub const CLASS: &'static str = CLASS;
+}
+
+#[cfg(test)]
+mod tests {
+    use php_value::clock::mock;
+
+    use super::strtotime;
+
+    /// `strtotime($text, 1700000000)` as PHP 8.4.27 gives it in UTC.
+    #[test]
+    fn strtotime_gives_false_for_unknown_words() {
+        let _clock = mock(1_700_000_000);
+        for (text, expected) in [
+            ("not-a-date", None),
+            ("next foo", None),
+            ("1 day bogus", None),
+            ("Wed, 21 Oct 2015 07:28:00 XYZ", None),
+            ("Wed, 21 Oct 2015 foo", None),
+            ("Wed, 21 Oct 2015 07:28:00 GMT", Some(1_445_412_480)),
+        ] {
+            assert_eq!(expected, strtotime(text.as_bytes()).unwrap(), "{text}");
+        }
+    }
+}

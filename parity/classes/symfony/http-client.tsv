@@ -1,8 +1,8 @@
 # symfony/http-client at f892301df77ac25613b19fc2450139c950d1368a: upstream file	classes	code lines	status	rust files
 AmpHttpClient.php	AmpHttpClient	111	pending	
 AsyncDecoratorTrait.php	AsyncDecoratorTrait	17	ported	crates/http-client/src/async_decorator_trait.rs
-Caching/Freshness.php	Freshness	8	pending	
-CachingHttpClient.php	CachingHttpClient	776	pending	
+Caching/Freshness.php	Freshness	8	ported	crates/http-client/src/caching.rs
+CachingHttpClient.php	CachingHttpClient	776	ported	crates/http-client/src/caching_http_client.rs
 Chunk/DataChunk.php	DataChunk	38	ported	crates/http-client/src/chunk.rs
 Chunk/ErrorChunk.php	ErrorChunk	79	ported	crates/http-client/src/chunk.rs
 Chunk/FirstChunk.php	FirstChunk	8	ported	crates/http-client/src/chunk.rs
@@ -15,7 +15,7 @@ DecoratorTrait.php	DecoratorTrait	33	pending
 DependencyInjection/HttpClientPass.php	HttpClientPass	23	ported	crates/http-client/src/dependency_injection/http_client_pass.rs
 DnsResolvingHttpClient.php	DnsResolvingHttpClient	52	ported	crates/http-client/src/dns_resolving_http_client.rs
 EventSourceHttpClient.php	EventSourceHttpClient	122	ported	crates/http-client/src/event_source_http_client.rs
-Exception/ChunkCacheItemNotFoundException.php	ChunkCacheItemNotFoundException	4	pending	
+Exception/ChunkCacheItemNotFoundException.php	ChunkCacheItemNotFoundException	4	ported	crates/http-client/src/exception.rs
 Exception/ClientException.php	ClientException	6	ported	crates/http-client/src/exception.rs
 Exception/EventSourceException.php	EventSourceException	5	ported	crates/http-client/src/exception.rs
 Exception/HttpExceptionTrait.php	HttpExceptionTrait	47	ported	crates/http-client/src/exception.rs

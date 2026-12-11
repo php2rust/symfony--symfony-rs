@@ -1,7 +1,7 @@
 //! Port of the symfony/http-client component: the request checks every
 //! client shares (`HttpClientTrait`), `HttpOptions`, the chunks, the
 //! transport response event loop, `MockHttpClient` with `MockResponse` and
-//! `JsonMockResponse`, `NativeHttpClient` on PHP's `http://` stream
+//! `JsonMockResponse`, `CachingHttpClient`, `NativeHttpClient` on PHP's `http://` stream
 //! wrapper, `ScopingHttpClient`, the `HttpClient` factory, and the
 //! exceptions.
 //!
@@ -12,6 +12,8 @@
 #![forbid(unsafe_code)]
 
 pub mod async_decorator_trait;
+pub mod caching;
+pub mod caching_http_client;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;
@@ -38,6 +40,7 @@ pub mod test;
 pub mod traceable_http_client;
 pub mod uri_template_http_client;
 
+pub use caching_http_client::CachingHttpClient;
 pub use contracts::{
     Chunk, ChunkInterface, HttpClientInterface, Response, ResponseInterface, ResponseStream,
 };
