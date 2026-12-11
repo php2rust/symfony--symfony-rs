@@ -66,3 +66,16 @@ impl<T: ?Sized + Send + Sync> ContainerInterface<T> for ServiceMap<T> {
             .map(|(_, service)| Arc::clone(service))
     }
 }
+
+/// `Symfony\Contracts\Service\ServiceProviderInterface` for services of
+/// type `T`: a container that lists its ids.
+pub trait ServiceProviderInterface<T: ?Sized>: ContainerInterface<T> {
+    /// The keys of `getProvidedServices()`, in order.
+    fn get_provided_services(&self) -> Vec<String>;
+}
+
+impl<T: ?Sized + Send + Sync> ServiceProviderInterface<T> for ServiceMap<T> {
+    fn get_provided_services(&self) -> Vec<String> {
+        self.0.iter().map(|(id, _)| id.clone()).collect()
+    }
+}

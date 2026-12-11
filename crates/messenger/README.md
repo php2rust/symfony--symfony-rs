@@ -45,6 +45,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | `ValidationMiddleware` (feature `validator`): the message validated with the groups of the last `ValidationStamp` (names or a `GroupSequence`), `ValidationFailedException` with the violations and the envelope; `ValidationStamp` with a `GroupSequence` through `serialize()` | `Middleware/ValidationMiddleware.php`, `Exception/ValidationFailedException.php`, `Stamp/ValidationStamp.php` | ValidationMiddlewareTest, ValidationStampTest, plus PHP's serialized stamps (tests/data/error_details.json) |
 | `StopWorkerOnRestartSignalListener` (stops the worker when the restart timestamp in a PSR-6 pool is later than its start; PHP's `float < mixed` comparison), `messenger:stop-workers` (feature `console`: writes `microtime(true)` to the pool, its error on the error output) | `EventListener/StopWorkerOnRestartSignalListener.php`, `Command/StopWorkersCommand.php` | StopWorkerOnRestartSignalListenerTest, StopWorkersCommandTest |
 | `messenger:setup-transports` (sets up one transport or every transport that implements `SetupableTransportInterface`), `debug:messenger` (handlers per bus with their options and the first doc-comment line of each class; the caller gives the bus mapping and the doc comments, as `MessengerPass` and reflection do in PHP), `messenger:stats` (message counts per transport in text or JSON; warnings on the error output) | `Command/SetupTransportsCommand.php`, `Command/DebugCommand.php`, `Command/StatsCommand.php` | SetupTransportsCommandTest, DebugCommandTest, StatsCommandTest |
+| `messenger:failed:show` (list, per-class stats, one message; `-vv` dumps the message and the `FlattenException` with VarDumper), `messenger:failed:remove` (by id, by class filter or `--all`, with confirmation); the failure transports are a `ServiceProviderInterface` | `Command/AbstractFailedMessagesCommand.php`, `Command/FailedMessagesShowCommand.php`, `Command/FailedMessagesRemoveCommand.php` | FailedMessagesShowCommandTest 18 of 19, FailedMessagesRemoveCommandTest |
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
@@ -76,6 +77,12 @@ assert_eq!(&Value::from("done"), handled.get_result());
   that RustCrypto gives here (`md5`, `sha1`, `sha224`, `sha256`,
   `sha384`, `sha512/224`, `sha512/256`, `sha512`); another name throws
   the `\ValueError` PHP throws for an unknown algorithm.
+- **Dump of a failed message's exception.** symfony-var-dumper has no
+  `TraceStub` caster yet, so the `trace` of the exception that
+  `messenger:failed:show -vv` dumps is the plain array of frames
+  (FailedMessagesShowCommandTest
+  `testVeryVerboseOutputForSingleMessageContainsExceptionWithTraceWithServiceLocator`
+  stays pending).
 - **Not yet ported.** The other transports, the other retry strategies,
-  the `Serializer` (symfony/serializer), the failed-messages and consume commands and the DI pass are
+  the `Serializer` (symfony/serializer), `messenger:failed:retry`, `messenger:consume` and the DI pass are
   pending (`parity/symfony/messenger.tsv`).
