@@ -2,6 +2,8 @@
 //!
 //! Upstream: none
 
+pub mod form_type_http_foundation_extension;
 pub mod http_foundation_request_handler;
 
+pub use form_type_http_foundation_extension::FormTypeHttpFoundationExtension;
 pub use http_foundation_request_handler::HttpFoundationRequestHandler;

@@ -1,6 +1,4 @@
-//! Port of Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationRequestHandler.php,
-//! in part: `isFileUpload()` and `getUploadFileError()`.
-//! `handleRequest()` is not ported yet and fails.
+//! Port of Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationRequestHandler.php.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,13 +6,15 @@
 
 use std::any::Any;
 
-use php_value::Value;
+use php_value::{Key, PhpArray, Thrown, Value};
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_http_foundation::{file, request_object};
 
-use crate::exception::{Class, Error};
+use crate::exception::Error;
 use crate::form_interface::FormRef;
 use crate::request_handler_interface::RequestHandlerInterface;
+use crate::request_handling;
 use crate::util::server_params::ServerParams;
 
 /// `HttpFoundationRequestHandler`: submits forms from a `Request`.
@@ -45,17 +45,78 @@ impl HttpFoundationRequestHandler {
 
 impl RequestHandlerInterface for HttpFoundationRequestHandler {
     fn handle_request(&self, form: &FormRef, request: &Value) -> Result<(), Error> {
-        let is_request = request
-            .as_object()
-            .is_some_and(|object| object.instance_of(request_object::CLASS));
-        if !is_request {
+        let Some(request) = RequestObject::handle(request) else {
             return Err(Error::unexpected_type(request, request_object::CLASS));
+        };
+
+        let name = form.get_name();
+        let config = form.get_config();
+        let method = config.get_method()?;
+
+        let request_method = request
+            .with_mut(symfony_http_foundation::request::Request::get_method)
+            .map_err(|error| {
+                Error::php(Thrown::new(
+                    error.class().name(),
+                    error.message().clone(),
+                    0,
+                ))
+            })?;
+        if request_method.as_bytes() != method.as_bytes() {
+            return Ok(());
         }
-        let _ = form;
-        Err(Error::new(
-            Class::Runtime,
-            "HttpFoundationRequestHandler::handleRequest() is not ported yet.",
-        ))
+
+        // For request methods that must not have a request body we fetch data
+        // from the query string. Otherwise we look for data in the request body.
+        let data = if request_handling::reads_query(&method) {
+            let query = request.with(|request| request.query().all().clone());
+            let Some(data) = request_handling::query_data(form, &query) else {
+                return Ok(());
+            };
+            data
+        } else {
+            if request_handling::post_max_size_exceeded(form, &self.server_params)? {
+                return Ok(());
+            }
+
+            let (params, files) = request.with(|request| {
+                let post = request.request();
+                let files = request.files();
+                if name.is_empty() {
+                    (
+                        Some(Value::Array(post.all().clone())),
+                        Value::Array(files.all().clone()),
+                    )
+                } else if post.has(&name) || files.has(&name) {
+                    let default = if config.get_compound() {
+                        Value::Array(PhpArray::new())
+                    } else {
+                        Value::Null
+                    };
+                    let params = post
+                        .all()
+                        .get(&Key::from(name.as_str()))
+                        .filter(|value| !matches!(value, Value::Null))
+                        .cloned()
+                        .unwrap_or_else(|| default.clone());
+                    (Some(params), files.get(&name, default))
+                } else {
+                    (None, Value::Null)
+                }
+            });
+
+            let Some(data) = request_handling::body_data(form, &method, params, files) else {
+                return Ok(());
+            };
+            data
+        };
+
+        // Don't auto-submit the form unless at least one field is present.
+        if name.is_empty() && !request_handling::nameless_form_in_data(form, &data) {
+            return Ok(());
+        }
+
+        form.submit(data, method != "PATCH")
     }
 
     /// `$data instanceof File`.
