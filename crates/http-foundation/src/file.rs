@@ -104,6 +104,69 @@ impl php_value::PhpObject for File {
     fn instance_of(&self, class: &str) -> bool {
         is_a_file(class)
     }
+
+    fn to_php_string(&self) -> Option<php_value::PhpString> {
+        Some(php_value::PhpString::from(self.pathname.clone()))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        FILE_METHODS.iter().map(|m| (*m).to_owned()).collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[php_value::Value],
+    ) -> Option<std::result::Result<php_value::Value, php_value::Thrown>> {
+        call_file_method(self, name)
+    }
+}
+
+/// The methods [`File`]'s PHP object answers by name.
+pub(crate) const FILE_METHODS: &[&str] = &[
+    "getPathname",
+    "getFilename",
+    "getBasename",
+    "getExtension",
+    "getSize",
+    "isReadable",
+    "getMimeType",
+    "guessExtension",
+    "getContent",
+    "__toString",
+];
+
+/// A method of [`FILE_METHODS`], called by name (case-insensitive, as
+/// PHP's); `None` for another name.
+pub(crate) fn call_file_method(
+    file: &File,
+    name: &str,
+) -> Option<std::result::Result<php_value::Value, php_value::Thrown>> {
+    use php_value::Value;
+
+    let bytes = |b: &[u8]| Ok(Value::String(php_value::PhpString::from(b.to_vec())));
+    let optional = |s: Result<Option<String>>| match s {
+        Ok(s) => Ok(s.map_or(Value::Null, |s| Value::from(s.as_str()))),
+        Err(e) => Err(crate::request_object::thrown(&e)),
+    };
+    Some(match name.to_ascii_lowercase().as_str() {
+        "getpathname" | "__tostring" => bytes(file.get_pathname()),
+        "getfilename" => bytes(file.get_filename()),
+        "getbasename" => bytes(file.get_basename()),
+        "getextension" => bytes(file.get_extension()),
+        "getsize" => match file.get_size() {
+            Ok(size) => Ok(size.map_or(Value::Bool(false), Value::Int)),
+            Err(e) => Err(crate::request_object::thrown(&e)),
+        },
+        "isreadable" => Ok(Value::Bool(file.is_readable())),
+        "getmimetype" => optional(file.get_mime_type()),
+        "guessextension" => optional(file.guess_extension()),
+        "getcontent" => match file.get_content() {
+            Ok(content) => bytes(&content),
+            Err(e) => Err(crate::request_object::thrown(&e)),
+        },
+        _ => return None,
+    })
 }
 
 impl FileLike for File {

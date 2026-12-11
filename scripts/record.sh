@@ -28,6 +28,7 @@
 #   scripts/record.sh validator-filter-domain crates/validator/tests/data/filter_domain.json (filter_var() FILTER_VALIDATE_DOMAIN)
 #   scripts/record.sh validator-filter-ip crates/validator/tests/data/filter_ip.json (filter_var() FILTER_VALIDATE_IP with family and range flags)
 #   scripts/record.sh validator-filter-mac crates/validator/tests/data/filter_mac.json (filter_var() FILTER_VALIDATE_MAC)
+#   scripts/record.sh validator-getimagesize crates/validator/tests/data/getimagesize.json (getimagesize() on image headers)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
@@ -492,6 +493,16 @@ validator_filter_mac() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "filter_var() FILTER_VALIDATE_MAC answers written to $out"
+}
+
+validator_getimagesize() {
+    local out=crates/validator/tests/data/getimagesize.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_getimagesize.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "getimagesize() answers written to $out"
 }
 
 asset_mapper() {
@@ -1596,6 +1607,7 @@ case "${1:-}" in
     validator-filter-domain) validator_filter_domain ;;
     validator-filter-ip) validator_filter_ip ;;
     validator-filter-mac) validator_filter_mac ;;
+    validator-getimagesize) validator_getimagesize ;;
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;

@@ -170,7 +170,7 @@ crate::constraint!(Length {
 });
 
 /// A charset this port can check and count in.
-enum Charset {
+pub(crate) enum Charset {
     Utf8,
     /// A charset of one byte per character that accepts every byte.
     SingleByte,
@@ -180,7 +180,7 @@ enum Charset {
 
 impl Charset {
     /// The charset mbstring means by `name`, if this port knows it.
-    fn from_name(name: &str) -> Option<Self> {
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
         let lower = name.to_ascii_lowercase();
         match lower.as_str() {
             "utf-8" | "utf8" => Some(Self::Utf8),
@@ -191,7 +191,7 @@ impl Charset {
     }
 
     /// `mb_check_encoding($s, $charset)`.
-    fn check(&self, s: &[u8]) -> bool {
+    pub(crate) fn check(&self, s: &[u8]) -> bool {
         match self {
             Self::Utf8 => std::str::from_utf8(s).is_ok(),
             Self::Ascii => s.is_ascii(),
@@ -200,7 +200,7 @@ impl Charset {
     }
 
     /// `mb_strlen($s, $charset)` of a string [`Self::check`] accepts.
-    fn strlen(&self, s: &[u8]) -> usize {
+    pub(crate) fn strlen(&self, s: &[u8]) -> usize {
         match self {
             Self::Utf8 => std::str::from_utf8(s).map_or(0, mb::strlen),
             Self::Ascii | Self::SingleByte => s.len(),

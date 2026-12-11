@@ -30,10 +30,12 @@ pub mod existence;
 pub mod expression;
 pub mod expression_syntax;
 pub mod factories;
+pub mod file;
 pub mod group_sequence;
 pub mod group_sequence_provider;
 pub mod hostname;
 pub mod iban;
+pub mod image;
 pub mod intl_code;
 pub mod ip;
 pub mod is_false;
@@ -130,6 +132,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "ExpressionSyntaxValidator" => {
             Arc::new(expression_syntax::ExpressionSyntaxValidator::default())
         }
+        "FileValidator" => Arc::new(file::FileValidator),
         "GreaterThanOrEqualValidator" => {
             Arc::new(comparisons::GreaterThanOrEqualValidator::default())
         }
@@ -137,6 +140,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "HostnameValidator" => Arc::new(hostname::HostnameValidator),
         "IbanValidator" => Arc::new(iban::IbanValidator),
         "IdenticalToValidator" => Arc::new(comparisons::IdenticalToValidator::default()),
+        "ImageValidator" => Arc::new(image::ImageValidator),
         "IpValidator" => Arc::new(ip::IpValidator),
         "IsFalseValidator" => Arc::new(is_false::IsFalseValidator),
         "IsNullValidator" => Arc::new(is_null::IsNullValidator),

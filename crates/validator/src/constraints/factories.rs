@@ -19,10 +19,10 @@ use crate::constraints::length::CountUnit;
 use crate::constraints::{
     Names, all, at_least_one_of, auto_mapping, bic, blank, callback, card_scheme, cascade, choice,
     cidr, collection, comparisons, count, country, css_color, currency, date, divisible_by, email,
-    existence, expression, expression_syntax, hostname, iban, ip, is_false, is_null, is_true, isbn,
-    isin, issn, json, language, length, locale, luhn, mac_address, not_blank, not_null, range,
-    regex, sequentially, time, timezone, traverse, type_constraint, ulid, unique, url, uuid, valid,
-    week, when,
+    existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false, is_null,
+    is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address, not_blank,
+    not_null, range, regex, sequentially, time, timezone, traverse, type_constraint, ulid, unique,
+    url, uuid, valid, week, when,
 };
 use crate::exception::{Class, Error};
 
@@ -55,6 +55,38 @@ fn callable(bound: &mut Bound, name: &str) -> Result<Option<(Option<Value>, Stri
             ),
         )),
     }
+}
+
+/// The named arguments of `File` (and of `Image` and `Video`, which
+/// extend it), but the `options` array.
+pub(crate) fn file_options(b: &mut Bound) -> Result<file::FileOptions, Error> {
+    let given = |value: Value| (!value.is_null()).then_some(value);
+    Ok(file::FileOptions {
+        max_size: given(b.take("maxSize")),
+        binary_format: b.bool("binaryFormat")?,
+        mime_types: given(b.take("mimeTypes")),
+        filename_max_length: b.int("filenameMaxLength")?,
+        not_found_message: b.string("notFoundMessage")?,
+        not_readable_message: b.string("notReadableMessage")?,
+        max_size_message: b.string("maxSizeMessage")?,
+        mime_types_message: b.string("mimeTypesMessage")?,
+        disallow_empty_message: b.string("disallowEmptyMessage")?,
+        filename_too_long_message: b.string("filenameTooLongMessage")?,
+        upload_ini_size_error_message: b.string("uploadIniSizeErrorMessage")?,
+        upload_form_size_error_message: b.string("uploadFormSizeErrorMessage")?,
+        upload_partial_error_message: b.string("uploadPartialErrorMessage")?,
+        upload_no_file_error_message: b.string("uploadNoFileErrorMessage")?,
+        upload_no_tmp_dir_error_message: b.string("uploadNoTmpDirErrorMessage")?,
+        upload_cant_write_error_message: b.string("uploadCantWriteErrorMessage")?,
+        upload_extension_error_message: b.string("uploadExtensionErrorMessage")?,
+        upload_error_message: b.string("uploadErrorMessage")?,
+        extensions: given(b.take("extensions")),
+        extensions_message: b.string("extensionsMessage")?,
+        filename_charset: b.string("filenameCharset")?,
+        filename_count_unit: b.string("filenameCountUnit")?,
+        filename_charset_message: b.string("filenameCharsetMessage")?,
+        common: b.common()?,
+    })
 }
 
 /// The `string|array` names of `Type`.
@@ -733,6 +765,42 @@ pub fn built_in(class: &str) -> Option<Factory> {
                 )))
             }
         ),
+        "file" => factory!(
+            "File",
+            [
+                "options",
+                "maxSize",
+                "binaryFormat",
+                "mimeTypes",
+                "filenameMaxLength",
+                "notFoundMessage",
+                "notReadableMessage",
+                "maxSizeMessage",
+                "mimeTypesMessage",
+                "disallowEmptyMessage",
+                "filenameTooLongMessage",
+                "uploadIniSizeErrorMessage",
+                "uploadFormSizeErrorMessage",
+                "uploadPartialErrorMessage",
+                "uploadNoFileErrorMessage",
+                "uploadNoTmpDirErrorMessage",
+                "uploadCantWriteErrorMessage",
+                "uploadExtensionErrorMessage",
+                "uploadErrorMessage",
+                "groups",
+                "payload",
+                "extensions",
+                "extensionsMessage",
+                "filenameCharset",
+                "filenameCountUnit",
+                "filenameCharsetMessage"
+            ],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(file::File::new(file_options(b)?)?))
+            }
+        ),
         "greaterthan" => comparison!("GreaterThan", comparisons::GreaterThan),
         "greaterthanorequal" => comparison!("GreaterThanOrEqual", comparisons::GreaterThanOrEqual),
         "hostname" => factory!(
@@ -750,6 +818,94 @@ pub fn built_in(class: &str) -> Option<Factory> {
         ),
         "iban" => message_only!("Iban", iban::Iban),
         "identicalto" => comparison!("IdenticalTo", comparisons::IdenticalTo),
+        "image" => factory!(
+            "Image",
+            [
+                "options",
+                "maxSize",
+                "binaryFormat",
+                "mimeTypes",
+                "filenameMaxLength",
+                "minWidth",
+                "maxWidth",
+                "maxHeight",
+                "minHeight",
+                "maxRatio",
+                "minRatio",
+                "minPixels",
+                "maxPixels",
+                "allowSquare",
+                "allowLandscape",
+                "allowPortrait",
+                "detectCorrupted",
+                "notFoundMessage",
+                "notReadableMessage",
+                "maxSizeMessage",
+                "mimeTypesMessage",
+                "disallowEmptyMessage",
+                "filenameTooLongMessage",
+                "uploadIniSizeErrorMessage",
+                "uploadFormSizeErrorMessage",
+                "uploadPartialErrorMessage",
+                "uploadNoFileErrorMessage",
+                "uploadNoTmpDirErrorMessage",
+                "uploadCantWriteErrorMessage",
+                "uploadExtensionErrorMessage",
+                "uploadErrorMessage",
+                "sizeNotDetectedMessage",
+                "maxWidthMessage",
+                "minWidthMessage",
+                "maxHeightMessage",
+                "minHeightMessage",
+                "minPixelsMessage",
+                "maxPixelsMessage",
+                "maxRatioMessage",
+                "minRatioMessage",
+                "allowSquareMessage",
+                "allowLandscapeMessage",
+                "allowPortraitMessage",
+                "corruptedMessage",
+                "groups",
+                "payload",
+                "extensions",
+                "extensionsMessage",
+                "filenameCharset",
+                "filenameCountUnit",
+                "filenameCharsetMessage"
+            ],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(image::Image::new(image::ImageOptions {
+                    min_width: b.int("minWidth")?,
+                    max_width: b.int("maxWidth")?,
+                    max_height: b.int("maxHeight")?,
+                    min_height: b.int("minHeight")?,
+                    max_ratio: b.number("maxRatio")?,
+                    min_ratio: b.number("minRatio")?,
+                    min_pixels: b.number("minPixels")?,
+                    max_pixels: b.number("maxPixels")?,
+                    allow_square: b.bool("allowSquare")?,
+                    allow_landscape: b.bool("allowLandscape")?,
+                    allow_portrait: b.bool("allowPortrait")?,
+                    detect_corrupted: b.bool("detectCorrupted")?,
+                    size_not_detected_message: b.string("sizeNotDetectedMessage")?,
+                    max_width_message: b.string("maxWidthMessage")?,
+                    min_width_message: b.string("minWidthMessage")?,
+                    max_height_message: b.string("maxHeightMessage")?,
+                    min_height_message: b.string("minHeightMessage")?,
+                    min_pixels_message: b.string("minPixelsMessage")?,
+                    max_pixels_message: b.string("maxPixelsMessage")?,
+                    max_ratio_message: b.string("maxRatioMessage")?,
+                    min_ratio_message: b.string("minRatioMessage")?,
+                    allow_square_message: b.string("allowSquareMessage")?,
+                    allow_landscape_message: b.string("allowLandscapeMessage")?,
+                    allow_portrait_message: b.string("allowPortraitMessage")?,
+                    corrupted_message: b.string("corruptedMessage")?,
+                    file: file_options(b)?,
+                })?))
+            }
+        ),
         "ip" => factory!(
             "Ip",
             [
