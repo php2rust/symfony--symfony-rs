@@ -35,13 +35,34 @@ use crate::service_object::call_method;
 
 impl ContainerBuilder {
     /// `createService($definition, $inlineServices, $isConstructorArgument, $id)`.
-    #[expect(clippy::too_many_lines, reason = "one upstream method")]
     pub(super) fn create_service(
         &mut self,
         definition: &Definition,
         inline_services: &mut InlineServices,
         is_constructor_argument: bool,
         id: Option<&str>,
+    ) -> Result<Value> {
+        self.create_service_or_proxy(
+            definition,
+            inline_services,
+            is_constructor_argument,
+            id,
+            true,
+        )
+    }
+
+    /// `createService(..., $tryProxy)`: with `try_proxy`, a lazy
+    /// service is a lazy proxy whose initializer creates the service
+    /// through the shared builder.
+    #[expect(clippy::too_many_lines, reason = "one upstream method")]
+    #[expect(clippy::fn_params_excessive_bools, reason = "upstream's signature")]
+    pub(super) fn create_service_or_proxy(
+        &mut self,
+        definition: &Definition,
+        inline_services: &mut InlineServices,
+        is_constructor_argument: bool,
+        id: Option<&str>,
+        try_proxy: bool,
     ) -> Result<Value> {
         // `"\0".spl_object_id($definition)`
         let inline_key = match definition.to_value() {
@@ -123,10 +144,34 @@ impl ContainerBuilder {
                 }
             }
         }
-        if definition.is_lazy() {
-            return Err(object_creation_error(&format!(
-                "Creating the lazy service \"{shown}\" (a proxy)"
-            )));
+        if definition.is_lazy() && !from_callable {
+            if !try_proxy {
+                // the proxy's initializer: the real service
+            } else if let Some(shared) = self.shared.clone() {
+                let class = class_name.clone().unwrap_or_default();
+                let real = definition.clone();
+                let real_id = id.map(str::to_owned);
+                let proxy = self
+                    .creator()
+                    .lazy_proxy(id.unwrap_or(&class), &class, move || {
+                        let builder = lazy::upgrade(&shared)?;
+                        let mut builder = lazy::lock(&builder)?;
+                        let mut inline = InlineServices::new();
+                        builder.create_service_or_proxy(
+                            &real,
+                            &mut inline,
+                            true,
+                            real_id.as_deref(),
+                            false,
+                        )
+                    })?;
+                self.share_service(definition, &proxy, id, &inline_key, inline_services);
+                return Ok(proxy);
+            } else {
+                return Err(object_creation_error(&format!(
+                    "Creating the lazy service \"{shown}\" (a proxy) of a builder that is not shared"
+                )));
+            }
         }
 
         let factory = match &factory {

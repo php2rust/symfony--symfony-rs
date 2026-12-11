@@ -427,6 +427,12 @@ fn resolved_listener(service: &Value) -> Option<Object> {
 /// The object a listener calls: the service's, or one that gives PHP's
 /// error for a service that has no such method.
 fn object_of(service: &Value) -> Object {
+    // a lazy service's proxy: its real instance, made now
+    let service =
+        &match symfony_dependency_injection::service_object::initialize_lazy_object(service) {
+            Ok(real) => real,
+            Err(e) => return Arc::new(Failed(Thrown::new(e.class(), e.message(), e.code()))),
+        };
     callable_of(service)
         .or_else(|| resolved_listener(service))
         .unwrap_or_else(|| {
