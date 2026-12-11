@@ -33,8 +33,8 @@ DataCollector/SerializerDataCollector.php	SerializerDataCollector	193	pending
 Debug/TraceableEncoder.php	TraceableEncoder	71	pending	
 Debug/TraceableNormalizer.php	TraceableNormalizer	86	pending	
 Debug/TraceableSerializer.php	TraceableSerializer	120	pending	
-DependencyInjection/AttributeMetadataPass.php	AttributeMetadataPass	102	pending	
-DependencyInjection/NamedSerializerNestedNormalizersPass.php	NamedSerializerNestedNormalizersPass	149	pending	
+DependencyInjection/AttributeMetadataPass.php	AttributeMetadataPass	102	ported	crates/serializer/src/dependency_injection/attribute_metadata_pass.rs
+DependencyInjection/NamedSerializerNestedNormalizersPass.php	NamedSerializerNestedNormalizersPass	149	ported	crates/serializer/src/dependency_injection/named_serializer_nested_normalizers_pass.rs
 DependencyInjection/SerializerPass.php	SerializerPass	228	ported	crates/serializer/src/dependency_injection/serializer_pass.rs
 Encoder/ChainDecoder.php	ChainDecoder	42	ported	crates/serializer/src/encoder.rs
 Encoder/ChainEncoder.php	ChainEncoder	57	ported	crates/serializer/src/encoder.rs

@@ -1,15 +1,22 @@
 //! SerializerPassTest.php at symfony/serializer.
 //!
-//! The tests that compile and dump a container with
-//! `NamedSerializerNestedNormalizersPass` (not ported yet) stay pending.
+//! The tests that compile a container, dump it and normalize with the
+//! named serializers stay pending (the dumper and the `DeepObjectPopulate`
+//! normalizer fixtures are not ported). The container's class registry
+//! holds the serializer classes the named serializer tests reflect.
 //!
 //! Upstream: symfony/serializer Tests/DependencyInjection/SerializerPassTest.php
 
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::BoundArgument;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveChildDefinitionsPass};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_serializer::dependency_injection::SerializerPass;
+use symfony_serializer::dependency_injection::{
+    NamedSerializerNestedNormalizersPass, SerializerPass,
+};
 
 const OBJECT_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\ObjectNormalizer";
 const TRACEABLE_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableNormalizer";
@@ -1216,4 +1223,477 @@ fn testNamedSerializerNameConverterIsInjectedIntoChildDefinitions() {
     );
     assert_loose_eq(&name_converter, &argument_1("n.appended.api"));
     assert_loose_eq(&metadata_aware(), &argument_1("n.inherited"));
+}
+
+const PROPERTY_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\PropertyNormalizer";
+const ARRAY_DENORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\ArrayDenormalizer";
+const SERIALIZER: &str = "Symfony\\Component\\Serializer\\Serializer";
+
+/// The serializer classes the named serializer tests reflect, as
+/// `ReflectionClass` sees them: their parents, interfaces and
+/// constructors.
+fn serializer_classes() -> std::sync::Arc<ClassRegistry> {
+    const NS: &str = "Symfony\\Component\\Serializer\\";
+    let name = |short: &str| format!("{NS}{short}");
+    let mut registry = ClassRegistry::new();
+    for interface in [
+        "SerializerInterface",
+        "SerializerAwareInterface",
+        "Normalizer\\NormalizerInterface",
+        "Normalizer\\DenormalizerInterface",
+        "Normalizer\\NormalizerAwareInterface",
+        "Normalizer\\DenormalizerAwareInterface",
+        "Encoder\\ContextAwareEncoderInterface",
+        "Encoder\\ContextAwareDecoderInterface",
+    ] {
+        registry.add_class(ClassMetadata::interface(&name(interface)));
+    }
+    let nullable = |parameter: &str, ty: &str| {
+        ParameterMetadata::new(parameter, Some(ty)).with_default(Value::Null)
+    };
+    let object_normalizer_constructor = |property_type_extractor: &str| {
+        MethodMetadata::public("__construct").with_parameters(vec![
+            nullable(
+                "classMetadataFactory",
+                "?Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
+            ),
+            nullable(
+                "nameConverter",
+                "?Symfony\\Component\\Serializer\\NameConverter\\NameConverterInterface",
+            ),
+            nullable(property_type_extractor, "?object"),
+            nullable(
+                "classDiscriminatorResolver",
+                "?Symfony\\Component\\Serializer\\Mapping\\ClassDiscriminatorResolverInterface",
+            ),
+            nullable("objectClassResolver", "?callable"),
+            ParameterMetadata::new("defaultContext", Some("array"))
+                .with_default(Value::Array(PhpArray::new())),
+        ])
+    };
+    registry.add_class(
+        ClassMetadata::class(&name("Normalizer\\AbstractNormalizer"))
+            .with_abstract(true)
+            .with_interfaces(&[
+                &name("Normalizer\\NormalizerInterface"),
+                &name("Normalizer\\DenormalizerInterface"),
+                &name("SerializerAwareInterface"),
+            ]),
+    );
+    registry.add_class(
+        ClassMetadata::class(&name("Normalizer\\AbstractObjectNormalizer"))
+            .with_abstract(true)
+            .with_parent(&name("Normalizer\\AbstractNormalizer"))
+            .with_method(object_normalizer_constructor("propertyTypeExtractor")),
+    );
+    registry.add_class(
+        ClassMetadata::class(PROPERTY_NORMALIZER)
+            .with_parent(&name("Normalizer\\AbstractObjectNormalizer"))
+            .with_method(object_normalizer_constructor("propertyTypeExtractor")),
+    );
+    registry.add_class(ClassMetadata::class(ARRAY_DENORMALIZER).with_interfaces(&[
+        &name("Normalizer\\DenormalizerInterface"),
+        &name("Normalizer\\DenormalizerAwareInterface"),
+    ]));
+    registry.add_class(
+        ClassMetadata::class(TRACEABLE_NORMALIZER)
+            .with_interfaces(&[
+                &name("Normalizer\\NormalizerInterface"),
+                &name("Normalizer\\DenormalizerInterface"),
+                &name("SerializerAwareInterface"),
+                &name("Normalizer\\NormalizerAwareInterface"),
+                &name("Normalizer\\DenormalizerAwareInterface"),
+            ])
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("normalizer", Some("object")),
+                ParameterMetadata::new(
+                    "dataCollector",
+                    Some("Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector"),
+                ),
+                ParameterMetadata::new("serializerName", Some("string"))
+                    .with_default(Value::from("default")),
+            ])),
+    );
+    registry.add_class(
+        ClassMetadata::class(SERIALIZER)
+            .with_interfaces(&[
+                &name("SerializerInterface"),
+                &name("Normalizer\\NormalizerInterface"),
+                &name("Normalizer\\DenormalizerInterface"),
+                &name("Encoder\\ContextAwareEncoderInterface"),
+                &name("Encoder\\ContextAwareDecoderInterface"),
+            ])
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("normalizers", Some("array"))
+                    .with_default(Value::Array(PhpArray::new())),
+                ParameterMetadata::new("encoders", Some("array"))
+                    .with_default(Value::Array(PhpArray::new())),
+                ParameterMetadata::new("defaultContext", Some("array"))
+                    .with_default(Value::Array(PhpArray::new())),
+            ])),
+    );
+    std::sync::Arc::new(registry)
+}
+
+/// `new ContainerBuilder()` with `kernel.debug` false, the serializer
+/// classes and `.serializer.named_serializers`.
+fn named_container(named_serializers: PhpArray) -> ContainerBuilder {
+    let mut container = container(false);
+    container.set_class_registry(serializer_classes());
+    container
+        .set_parameter(".serializer.named_serializers", named_serializers)
+        .unwrap();
+    container
+}
+
+/// `processNamedSerializers($container)`.
+fn process_named_serializers(container: &mut ContainerBuilder) {
+    SerializerPass::new().process(container).unwrap();
+    ResolveChildDefinitionsPass::new()
+        .process(container)
+        .unwrap();
+    NamedSerializerNestedNormalizersPass::new()
+        .process(container)
+        .unwrap();
+}
+
+/// `$container->register('n')->setArguments($arguments)` tagged for
+/// every serializer.
+fn register_n(container: &mut ContainerBuilder, arguments: PhpArray) {
+    register(container, "n")
+        .set_arguments(arguments)
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"])
+        .add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+}
+
+fn definition(container: &ContainerBuilder, id: &str) -> Definition {
+    container.get_definition(id).unwrap()
+}
+
+#[test]
+fn testNamedSerializerNormalizersGetTheirOwnInstanceOfTheNormalizersTheyDependOn() {
+    let mut container =
+        named_container(php_array!["api" => php_array!["name_converter" => "some.converter"]]);
+
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    register(
+        &mut container,
+        "serializer.name_converter.metadata_aware.abstract",
+    );
+    container
+        .register("serializer.normalizer.property", Some(PROPERTY_NORMALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            Value::Null,
+            reference("serializer.name_converter.metadata_aware")
+        ]);
+    register_n(
+        &mut container,
+        php_array![reference("serializer.normalizer.property")],
+    );
+
+    process_named_serializers(&mut container);
+
+    assert_loose_eq(
+        &reference("serializer.normalizer.property"),
+        &argument(&definition(&container, "n"), 0),
+    );
+    assert_loose_eq(
+        &reference("serializer.normalizer.property.api"),
+        &argument(&definition(&container, "n.api"), 0),
+    );
+    assert_loose_eq(
+        &Value::Array(php_array![reference("n.api")]),
+        &argument(&definition(&container, "serializer.api"), 0),
+    );
+
+    let name_converter = reference(&format!(
+        "serializer.name_converter.metadata_aware.{}",
+        ContainerBuilder::hash(&Value::from("some.converter"))
+    ));
+    assert_loose_eq(
+        &name_converter,
+        &argument(
+            &definition(&container, "serializer.normalizer.property.api"),
+            1,
+        ),
+    );
+}
+
+#[test]
+fn testNamedSerializerNormalizersShareTheNormalizersTheyDependOnWithTheNamedSerializer() {
+    for priority in [10, -10] {
+        let mut container = named_container(
+            php_array!["api" => php_array!["default_context" => php_array!["foo" => "bar"]]],
+        );
+
+        register(&mut container, "serializer").set_arguments(null_args_and_context());
+        container
+            .register("serializer.normalizer.property", Some(PROPERTY_NORMALIZER))
+            .unwrap()
+            .add_tag(
+                "serializer.normalizer",
+                php_array!["serializer" => "*", "priority" => priority],
+            )
+            .add_tag(
+                "serializer.encoder",
+                php_array!["serializer" => "*", "priority" => priority],
+            );
+        register_n(
+            &mut container,
+            php_array![reference("serializer.normalizer.property")],
+        );
+
+        process_named_serializers(&mut container);
+
+        assert_loose_eq(
+            &reference("serializer.normalizer.property.api"),
+            &argument(&definition(&container, "n.api"), 0),
+        );
+        let normalizers = loose(&argument(&definition(&container, "serializer.api"), 0));
+        assert!(
+            normalizers
+                .as_array()
+                .unwrap()
+                .values()
+                .any(|n| *n == Value::from("serializer.normalizer.property.api")),
+            "{normalizers:?}"
+        );
+
+        assert_default_context_binding(
+            &definition(&container, "serializer.normalizer.property.api"),
+            &php_array!["foo" => "bar"],
+        );
+    }
+}
+
+#[test]
+fn testNamedSerializerDefaultContextIsSetOnTheNormalizersItsNormalizersDependOn() {
+    let mut container = named_container(
+        php_array!["api" => php_array!["default_context" => php_array!["foo" => "api"]]],
+    );
+
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    let bindings = php_array![
+        "array $defaultContext" => BoundArgument::new(
+            Value::Array(php_array!["foo" => "default"]),
+            false,
+            0,
+            None,
+        )
+        .to_value()
+    ];
+    container
+        .register("serializer.normalizer.property", Some(PROPERTY_NORMALIZER))
+        .unwrap()
+        .set_bindings(&bindings);
+    register_n(
+        &mut container,
+        php_array![reference("serializer.normalizer.property")],
+    );
+
+    process_named_serializers(&mut container);
+
+    assert_default_context_binding(
+        &definition(&container, "serializer.normalizer.property"),
+        &php_array!["foo" => "default"],
+    );
+    assert_eq!(
+        PhpArray::new(),
+        definition(&container, "serializer.normalizer.property").arguments()
+    );
+    assert_eq!(
+        php_array![
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            php_array!["foo" => "api"]
+        ],
+        definition(&container, "serializer.normalizer.property.api").arguments()
+    );
+}
+
+#[test]
+fn testNamedSerializerKeepsTheExplicitDefaultContextOfTheNormalizersItsNormalizersDependOn() {
+    let mut container = named_container(
+        php_array!["api" => php_array!["default_context" => php_array!["foo" => "api"]]],
+    );
+
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    let bindings = php_array![
+        "array $defaultContext" => BoundArgument::new(
+            Value::Array(php_array!["foo" => "default"]),
+            false,
+            0,
+            None,
+        )
+        .to_value()
+    ];
+    container
+        .register("serializer.normalizer.property", Some(PROPERTY_NORMALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            php_array!["foo" => "explicit"]
+        ])
+        .set_bindings(&bindings);
+    register_n(
+        &mut container,
+        php_array![reference("serializer.normalizer.property")],
+    );
+
+    process_named_serializers(&mut container);
+
+    assert_eq!(
+        Value::Array(php_array!["foo" => "explicit"]),
+        argument(
+            &definition(&container, "serializer.normalizer.property.api"),
+            5
+        )
+    );
+}
+
+#[test]
+fn testNamedSerializerNormalizersKeepReferencesToSerializers() {
+    let mut container = named_container(php_array!["api" => PhpArray::new()]);
+
+    container
+        .register("serializer", Some(SERIALIZER))
+        .unwrap()
+        .set_arguments(null_args_and_context());
+    container
+        .register("app.serializer", Some(SERIALIZER))
+        .unwrap();
+    register_n(
+        &mut container,
+        php_array![reference("serializer"), reference("app.serializer")],
+    );
+
+    process_named_serializers(&mut container);
+
+    assert_loose_eq(
+        &Value::Array(php_array![
+            reference("serializer"),
+            reference("app.serializer")
+        ]),
+        &Value::Array(definition(&container, "n.api").arguments()),
+    );
+    assert!(!container.has_definition("serializer.api.api"));
+    assert!(!container.has_definition("app.serializer.api"));
+}
+
+#[test]
+fn testNamedSerializerNormalizersKeepTheBehaviorOfReferencesToSharedDependencies() {
+    use symfony_dependency_injection::InvalidBehavior;
+
+    let mut container = named_container(php_array!["api" => PhpArray::new()]);
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    container
+        .register("dependency", Some(PROPERTY_NORMALIZER))
+        .unwrap();
+    let with = |behavior| Value::from(Reference::with_behavior("dependency", behavior));
+    register_n(
+        &mut container,
+        php_array![
+            with(InvalidBehavior::IgnoreUninitialized),
+            with(InvalidBehavior::Null),
+            reference("dependency"),
+        ],
+    );
+
+    process_named_serializers(&mut container);
+
+    let arguments: Vec<Reference> = definition(&container, "n.api")
+        .arguments()
+        .values()
+        .map(|argument| Reference::from_value(argument).unwrap().clone())
+        .collect();
+    assert_eq!(
+        InvalidBehavior::IgnoreUninitialized,
+        arguments[0].invalid_behavior()
+    );
+    assert_eq!(InvalidBehavior::Null, arguments[1].invalid_behavior());
+    assert_eq!(InvalidBehavior::Exception, arguments[2].invalid_behavior());
+    assert_eq!(
+        vec!["dependency.api", "dependency.api", "dependency.api"],
+        arguments.iter().map(Reference::id).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn testNamedSerializerIsSetOnItsCopiesOfTheNormalizersItDoesNotIncludeThroughTheirAwareInterfaces()
+{
+    let mut container = named_container(php_array!["api" => PhpArray::new()]);
+
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    container
+        .register("dependency", Some(TRACEABLE_NORMALIZER))
+        .unwrap();
+    container
+        .register("denormalizer", Some(ARRAY_DENORMALIZER))
+        .unwrap();
+    register_n(
+        &mut container,
+        php_array![reference("dependency"), reference("denormalizer")],
+    );
+
+    process_named_serializers(&mut container);
+
+    let serializer = reference("serializer.api");
+    assert_loose_eq(
+        &Value::Array(php_array![
+            php_array!["setSerializer", php_array![serializer.clone()]],
+            php_array!["setDenormalizer", php_array![serializer.clone()]],
+            php_array!["setNormalizer", php_array![serializer.clone()]],
+        ]),
+        &Value::Array(definition(&container, "dependency.api").method_calls()),
+    );
+    assert_loose_eq(
+        &Value::Array(php_array![php_array![
+            "setDenormalizer",
+            php_array![serializer]
+        ]]),
+        &Value::Array(definition(&container, "denormalizer.api").method_calls()),
+    );
+    assert_eq!(
+        PhpArray::new(),
+        definition(&container, "n.api").method_calls()
+    );
+    assert_eq!(
+        PhpArray::new(),
+        definition(&container, "dependency").method_calls()
+    );
+}
+
+#[test]
+fn testCircularParentDefinitionsAreLeftToResolveChildDefinitionsPass() {
+    let mut container = named_container(php_array!["api" => PhpArray::new()]);
+
+    register(&mut container, "serializer").set_arguments(null_args_and_context());
+    container
+        .set_definition("n1", Definition::child("n2"))
+        .unwrap()
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"])
+        .add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+    container
+        .set_definition("n2", Definition::child("n1"))
+        .unwrap();
+
+    process(&mut container).unwrap();
+
+    let error = ResolveChildDefinitionsPass::new()
+        .process(&mut container)
+        .unwrap_err();
+    assert!(
+        error.instance_of(
+            "Symfony\\Component\\DependencyInjection\\Exception\\ServiceCircularReferenceException"
+        ),
+        "{error:?}"
+    );
 }

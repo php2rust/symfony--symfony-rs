@@ -3,9 +3,13 @@
 //!
 //! Upstream: none
 
+mod attribute_metadata_pass;
+mod named_serializer_nested_normalizers_pass;
 mod serializer_pass;
 pub mod service_objects;
 
+pub use attribute_metadata_pass::AttributeMetadataPass;
+pub use named_serializer_nested_normalizers_pass::NamedSerializerNestedNormalizersPass;
 use php_value::{PhpArray, Value};
 pub use serializer_pass::SerializerPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -52,8 +56,10 @@ fn array_unique(values: Vec<String>) -> Vec<String> {
     unique
 }
 
-/// Gives `registry` the constructor of [`SerializerPass`], which
-/// `FrameworkBundle::build()` creates by class name (`new $class()`), and
+/// Gives `registry` the constructors of [`SerializerPass`],
+/// [`NamedSerializerNestedNormalizersPass`] and [`AttributeMetadataPass`],
+/// which `FrameworkBundle::build()` creates by class name
+/// (`new $class()`), and
 /// of the serializer services ([`service_objects`]). A class the registry
 /// already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -65,6 +71,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_interfaces(&[COMPILER_PASS_INTERFACE])
             .with_file("vendor://symfony/serializer/DependencyInjection/SerializerPass.php")
             .with_constructor(|_| Ok(Pass::new(SerializerPass::new()).to_value())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(NamedSerializerNestedNormalizersPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_file(
+                "vendor://symfony/serializer/DependencyInjection/NamedSerializerNestedNormalizersPass.php",
+            )
+            .with_constructor(|_| {
+                Ok(Pass::new(NamedSerializerNestedNormalizersPass::new()).to_value())
+            }),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(AttributeMetadataPass::CLASS)
+            .with_interfaces(&[COMPILER_PASS_INTERFACE])
+            .with_file("vendor://symfony/serializer/DependencyInjection/AttributeMetadataPass.php")
+            .with_constructor(|_| Ok(Pass::new(AttributeMetadataPass::new()).to_value())),
     );
     service_objects::register_classes(registry);
 }
