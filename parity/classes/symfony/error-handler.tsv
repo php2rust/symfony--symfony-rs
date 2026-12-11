@@ -18,7 +18,7 @@ ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	26	pending
 ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	ported	crates/error-handler/src/error_renderer/mod.rs
 ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-handler/src/error_renderer/file_link_formatter.rs
 ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
-ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	pending	
+ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	ported	crates/framework-bundle/src/serializer_error_renderer.rs
 Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
 Exception/SilencedErrorContext.php	SilencedErrorContext	40	pending	
 Internal/TentativeTypes.php	TentativeTypes	1626	pending	

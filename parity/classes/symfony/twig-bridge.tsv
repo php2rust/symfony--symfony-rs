@@ -23,8 +23,8 @@ Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	pending
 Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Extension/RoutingExtension.php	RoutingExtension	41	ported	crates/twig-bridge/src/extension/routing_extension.rs
 Extension/SecurityExtension.php	SecurityExtension	117	pending	
-Extension/SerializerExtension.php	SerializerExtension	12	pending	
-Extension/SerializerRuntime.php	SerializerRuntime	14	pending	
+Extension/SerializerExtension.php	SerializerExtension	12	ported	crates/twig-bridge/src/extension/serializer_extension.rs
+Extension/SerializerRuntime.php	SerializerRuntime	14	ported	crates/twig-bridge/src/extension/serializer_extension.rs
 Extension/StopwatchExtension.php	StopwatchExtension	23	pending	
 Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs crates/twig-bridge/src/extension/translation_extension/definition.rs
 Extension/WebLinkExtension.php	WebLinkExtension	57	pending	

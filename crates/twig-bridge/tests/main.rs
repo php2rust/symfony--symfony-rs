@@ -18,6 +18,7 @@ mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod node;
 mod routing_extension_test;
+mod serializer_extension_test;
 mod service_test;
 mod token_parser;
 mod translation_extension_recorded;
