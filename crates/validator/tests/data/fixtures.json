@@ -9435,6 +9435,322 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\XmlDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/XmlTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\XmlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\XmlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\XmlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Xml",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Xml",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Zm9ybWF0TWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlNZXNzYWdl"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NoZW1hTWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlTY2hlbWFNZXNzYWdl"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NoZW1hRmxhZ3M="
+                                    ],
+                                    [
+                                        "int",
+                                        2048
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Xml",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\YamlDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/YamlTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\YamlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\YamlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\YamlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "d",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\YamlDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Yaml",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Yaml",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlNZXNzYWdl"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Yaml",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "d",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Yaml",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "ZmxhZ3M="
+                                    ],
+                                    [
+                                        "int",
+                                        768
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\DependencyInjection\\_AttrMeta_BadSource",
         "kind": "class",
         "abstract": false,

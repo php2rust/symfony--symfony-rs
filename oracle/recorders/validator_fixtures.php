@@ -15,6 +15,7 @@ spl_autoload_register(static function (string $class) use ($root): void {
     foreach ([
         'Symfony\\Component\\Validator\\' => 'validator',
         'Symfony\\Contracts\\Translation\\' => 'translation-contracts',
+        'Symfony\\Component\\Yaml\\' => 'yaml',
     ] as $prefix => $dir) {
         if (str_starts_with($class, $prefix)) {
             $file = $root.'/'.$dir.'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
@@ -115,6 +116,8 @@ $testFileClasses = [
     'Constraints/ValidTest.php' => ['ValidDummy'],
     'Constraints/ValidValidatorTest.php' => ['Foo', 'FooBar', 'FooBarBaz'],
     'Constraints/WeekTest.php' => ['WeekDummy'],
+    'Constraints/XmlTest.php' => ['XmlDummy'],
+    'Constraints/YamlTest.php' => ['YamlDummy'],
     'DependencyInjection/AttributeMetadataPassTest.php' => ['_AttrMeta_Source', '_AttrMeta_Target', '_AttrMeta_BadSource', '_AttrMeta_PublicProperty', '_AttrMeta_PrivateProperty', '_AttrMeta_PrivatePromotedProperty', '_AttrMeta_PrivateCallback', '_AttrMeta_NoConstraint', '_AttrMeta_NotAutoconfigured', '_AttrMeta_IgnoredAttributes', '_AttrMeta_PrivatePropertyFromTrait'],
     'Mapping/Loader/AttributeLoaderTest.php' => ['_AttrMap_Target', '_AttrMap_Source', '_AttrMap_TargetWithOwnConstraints', '_AttrMap_ExtensionForTargetWithOwnConstraints', '_AttrMap_ClassLevelSource'],
 ];
