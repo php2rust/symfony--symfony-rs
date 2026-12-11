@@ -1,0 +1,25 @@
+[package]
+name = "symfony-security-csrf"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/security-csrf component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# random_bytes(): the OS CSPRNG (PLAN.md decision 15).
+getrandom = "0.4.3"
+# base64_encode()/base64_decode().
+php-value = { workspace = true }
+# RequestStack, sessions and PHP's native session for the token storages.
+symfony-http-foundation = { path = "../http-foundation" }
+# hash('xxh128') in the randomized tokens.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+
+[lints]
+workspace = true
