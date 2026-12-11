@@ -44,13 +44,19 @@ symfony-intl = { path = "../intl" }
 php-date = { workspace = true }
 # \IntlTimeZone, for TimezoneType's "intltimezone" input.
 php-intl = { workspace = true }
+# The validator extension: the Form constraint, its validator and the
+# violations the ViolationMapper maps onto forms.
+symfony-validator = { path = "../validator" }
+# The validator's class table: the Form class and its interfaces, which
+# the validator reads the Form constraint's metadata for.
+symfony-type-info = { path = "../type-info" }
+# TranslatableMessage labels in violation messages (ViolationMapper).
+symfony-translation = { path = "../translation" }
 # The container FormPass changes.
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
-# TranslatableMessage, for the labels of choice views.
-symfony-translation = { path = "../translation" }
 # FormPassTest's container.
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-form = { path = ".", features = ["dependency-injection"] }

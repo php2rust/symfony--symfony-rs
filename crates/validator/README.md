@@ -22,7 +22,7 @@ assert_eq!(test.context.get_violations().count(), 1);
 | Contract | Source | Evidence |
 |---|---|---|
 | `Constraint`: lazy `groups` (`['Default']` on first read), `payload`, `addImplicitGroupName()`, `validatedBy()`, `getTargets()`, `getErrorName()` | `Constraint.php` | ConstraintTest (4 of 8) |
-| `ConstraintViolation`: getters, `__toString()`, a string or `\Stringable` message | `ConstraintViolation.php`, `ConstraintViolationInterface.php` | ConstraintViolationTest (9) |
+| `ConstraintViolation`: getters, `__toString()`, a string or `\Stringable` message; `ViolationObject`, a violation as a PHP object (the cause of a form error); `assertEquals()` compares causes by value | `ConstraintViolation.php`, `ConstraintViolationInterface.php` | ConstraintViolationTest (9) |
 | `ConstraintViolationList`: PHP array offsets, `addAll()`, `findByCodes()`, `createFromMessage()`, `__toString()` | `ConstraintViolationList.php`, `ConstraintViolationListInterface.php` | ConstraintViolationListTest (9) |
 | `ConstraintViolationBuilder`: paths, parameters, plural, code, cause, translation domain or none | `Violation/*.php` | ConstraintViolationBuilderTest (6) |
 | `ExecutionContext` and its factory: the node, groups, constraint, the validated-objects caches, object cache keys | `Context/*.php` | the constraint validator tests below |

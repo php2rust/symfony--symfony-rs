@@ -390,6 +390,19 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
     }
 }
 
+/// `FormRendererInterface`, as far as code outside the renderer calls it
+/// through the interface: the `ViolationMapper` humanizes labels.
+pub trait FormRendererInterface: Send + Sync {
+    /// `humanize($text)`.
+    fn humanize(&self, text: &str) -> String;
+}
+
+impl<E: FormRendererEngineInterface + Send + Sync> FormRendererInterface for FormRenderer<E> {
+    fn humanize(&self, text: &str) -> String {
+        humanize(text)
+    }
+}
+
 /// `ucfirst(strtolower(trim(preg_replace(['/([A-Z])/', '/[_\s]+/'],
 /// ['_$1', ' '], $text))))`.
 pub fn humanize(text: &str) -> String {

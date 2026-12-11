@@ -1,0 +1,20 @@
+//! The tests of the validator type extensions.
+//!
+//! Upstream: none
+
+mod base_validator_extension_test_case;
+mod checkbox_type_validator_extension_test;
+mod choice_type_validator_extension_test;
+mod collection_type_validator_extension_test;
+mod country_type_validator_extension_test;
+mod currency_type_validator_extension_test;
+mod file_type_validator_extension_test;
+mod form_type_validator_extension_test;
+mod language_type_validator_extension_test;
+mod locale_type_validator_extension_test;
+mod password_type_validator_extension_test;
+mod radio_type_validator_extension_test;
+mod range_type_validator_extension_test;
+mod submit_type_validator_extension_test;
+mod timezone_type_validator_extension_test;
+mod upload_validator_extension_test;
