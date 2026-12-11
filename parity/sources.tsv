@@ -1782,14 +1782,10 @@ crates/http-foundation/src/session/flash/flash_bag.rs	symfony/http-foundation	Se
 crates/http-foundation/src/session/flash/flash_bag_interface.rs	symfony/http-foundation	Session/Flash/FlashBagInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/flash_bag_aware_session_interface.rs	symfony/http-foundation	Session/FlashBagAwareSessionInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/mod.rs	symfony/http-foundation	Session/Session.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
-crates/http-foundation/src/session/mod.rs	symfony/http-foundation	Session/Session.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
-crates/http-foundation/src/session/mod.rs	symfony/http-foundation	Session/Session.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_bag_interface.rs	symfony/http-foundation	Session/SessionBagInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_bag_proxy.rs	symfony/http-foundation	Session/SessionBagProxy.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_factory.rs	symfony/http-foundation	Session/SessionFactory.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_factory_interface.rs	symfony/http-foundation	Session/SessionFactoryInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
-crates/http-foundation/src/session/session_interface.rs	symfony/http-foundation	Session/SessionInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
-crates/http-foundation/src/session/session_interface.rs	symfony/http-foundation	Session/SessionInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_interface.rs	symfony/http-foundation	Session/SessionInterface.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/session_utils.rs	symfony/http-foundation	Session/SessionUtils.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/abstract_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/AbstractSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
