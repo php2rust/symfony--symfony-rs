@@ -14,6 +14,8 @@
 //! Upstream: symfony/serializer SerializerInterface.php SerializerAwareInterface.php SerializerAwareTrait.php
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod encoder;
 pub mod exception;
 pub mod mapping;

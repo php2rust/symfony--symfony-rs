@@ -12,6 +12,7 @@
 )]
 
 mod attribute;
+mod dependency_injection;
 mod encoder;
 mod mapping;
 mod name_converter;

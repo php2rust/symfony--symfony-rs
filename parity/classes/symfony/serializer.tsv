@@ -35,7 +35,7 @@ Debug/TraceableNormalizer.php	TraceableNormalizer	86	pending
 Debug/TraceableSerializer.php	TraceableSerializer	120	pending	
 DependencyInjection/AttributeMetadataPass.php	AttributeMetadataPass	102	pending	
 DependencyInjection/NamedSerializerNestedNormalizersPass.php	NamedSerializerNestedNormalizersPass	149	pending	
-DependencyInjection/SerializerPass.php	SerializerPass	228	pending	
+DependencyInjection/SerializerPass.php	SerializerPass	228	ported	crates/serializer/src/dependency_injection/serializer_pass.rs
 Encoder/ChainDecoder.php	ChainDecoder	42	ported	crates/serializer/src/encoder.rs
 Encoder/ChainEncoder.php	ChainEncoder	57	ported	crates/serializer/src/encoder.rs
 Encoder/ContextAwareDecoderInterface.php	ContextAwareDecoderInterface	5	ported	crates/serializer/src/encoder.rs

@@ -2344,6 +2344,7 @@ crates/serializer/src/attribute.rs	symfony/serializer	Attribute/Ignore.php	64876
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/MaxDepth.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/SerializedName.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/SerializedPath.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/src/dependency_injection/serializer_pass.rs	symfony/serializer	DependencyInjection/SerializerPass.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/encoder.rs	symfony/serializer	Encoder/EncoderInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/encoder.rs	symfony/serializer	Encoder/DecoderInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/encoder.rs	symfony/serializer	Encoder/ContextAwareEncoderInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
@@ -2409,6 +2410,7 @@ crates/serializer/tests/attribute/groups_test.rs	symfony/serializer	Tests/Attrib
 crates/serializer/tests/attribute/max_depth_test.rs	symfony/serializer	Tests/Attribute/MaxDepthTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/attribute/serialized_name_test.rs	symfony/serializer	Tests/Attribute/SerializedNameTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/attribute/serialized_path_test.rs	symfony/serializer	Tests/Attribute/SerializedPathTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/dependency_injection/serializer_pass_test.rs	symfony/serializer	Tests/DependencyInjection/SerializerPassTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/encoder/chain_decoder_test.rs	symfony/serializer	Tests/Encoder/ChainDecoderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/encoder/chain_encoder_test.rs	symfony/serializer	Tests/Encoder/ChainEncoderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/encoder/json_decode_test.rs	symfony/serializer	Tests/Encoder/JsonDecodeTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
