@@ -342,9 +342,18 @@ fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
     {
         let object = object.clone();
         let method = method.to_string_lossy().into_owned();
-        return Ok(crate::closure::Closure::object(move |arguments| {
-            call_method(&object, &method, arguments)
-        }));
+        return Ok(Value::new_object(crate::closure::Closure::from_callable(
+            callable.clone(),
+            move |arguments| call_method(&object, &method, arguments),
+        )));
+    }
+    if let Value::Object(_) = &callable {
+        // an invokable object: its `__invoke()`
+        let object = callable.clone();
+        return Ok(Value::new_object(crate::closure::Closure::from_callable(
+            callable,
+            move |arguments| call_method(&object, "__invoke", arguments),
+        )));
     }
     Err(object_creation_error(&format!(
         "Creating the closure service \"{shown}\" (Closure::fromCallable() of a function or a static method)"
