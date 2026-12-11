@@ -6,6 +6,7 @@
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
 mod class_def;
+mod command;
 mod common;
 mod constraint_test;
 mod constraint_validator_factory_test;

@@ -6,6 +6,8 @@
 //! Upstream: none
 
 pub mod attribute;
+#[cfg(feature = "console")]
+pub mod command;
 pub mod constraint;
 pub mod constraint_validator;
 pub mod constraint_validator_factory;

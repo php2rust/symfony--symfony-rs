@@ -37,6 +37,9 @@ http-client = ["dep:symfony-http-client"]
 # collector (symfony/http-kernel and symfony/var-dumper are in upstream's
 # require-dev only).
 data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
+# Command/DebugCommand.php (symfony/console and symfony/finder are in
+# upstream's require-dev only); the options are dumped with var-dumper.
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder"]
 
 [dependencies]
 # Values under validation, objects and their reflection.
@@ -80,6 +83,8 @@ psr-container = { workspace = true, optional = true }
 symfony-http-client = { path = "../http-client", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-var-dumper = { path = "../var-dumper", optional = true }
+symfony-console = { workspace = true, optional = true }
+symfony-finder = { path = "../finder", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
 sha1 = "0.11.0"
@@ -87,7 +92,7 @@ encoding_rs = "0.8.44"
 
 [dev-dependencies]
 # The tests cover the YAML and XML loaders too.
-symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector"] }
+symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector", "console"] }
 php2rust-test-support = { workspace = true }
 # The containers of the compiler pass and ContainerConstraintValidatorFactory tests.
 symfony-dependency-injection = { path = "../dependency-injection" }

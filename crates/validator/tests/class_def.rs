@@ -180,6 +180,18 @@ fn declare() {
         class_table::declare(info, kind);
         attribute::declare(&name, attributes(&class["attributes"]));
     }
+
+    // The component's own interfaces that the fixtures implement, as
+    // PHP's autoloader finds them.
+    for class in &classes {
+        for interface in list(class, "interfaces").iter().filter_map(Json::as_str) {
+            if interface.starts_with("Symfony\\Component\\Validator\\")
+                && !class_table::exists(interface)
+            {
+                class_table::declare_interface(interface, &[]);
+            }
+        }
+    }
 }
 
 /// A recorded attribute argument (`oracle/recorders/lib/attributes.php`).

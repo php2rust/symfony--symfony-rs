@@ -10202,6 +10202,267 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne",
+        "kind": "class",
+        "abstract": false,
+        "file": "Dummy/DummyClassOne.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "code",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "email",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "dummyClassTwo",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Expression",
+                    "arguments": [
+                        [
+                            [
+                                "string",
+                                "ZXhwcmVzc2lvbg=="
+                            ],
+                            [
+                                "string",
+                                "MSArIDEgPSAy"
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "code",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "email",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Email",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "dummyClassTwo",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassTwo",
+        "kind": "class",
+        "abstract": false,
+        "file": "Dummy/DummyClassTwo.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "code",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassTwo",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "email",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassTwo",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "dummyClassOne",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassTwo",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Expression",
+                    "arguments": [
+                        [
+                            [
+                                "string",
+                                "ZXhwcmVzc2lvbg=="
+                            ],
+                            [
+                                "string",
+                                "MSArIDEgPSAy"
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "code",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "email",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Email",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "dummyClassOne",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DisableAutoMapping",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyGroupProvider",
+        "kind": "class",
+        "abstract": false,
+        "file": "Dummy/DummyGroupProvider.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\GroupProviderInterface"
+        ],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "getGroups",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyGroupProvider",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\TraitPass",
+        "kind": "trait",
+        "abstract": false,
+        "file": "Dummy/TraitPass.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\AbstractPropertyGetter",
         "kind": "class",
         "abstract": true,
