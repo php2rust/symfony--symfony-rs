@@ -16,18 +16,35 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{PoisonError, RwLock};
 
+use php_value::array::Key;
+use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
-use symfony_console::exception::Result;
+use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::{Row, Table};
-use symfony_console::helper::table_cell::Cell;
+use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
+use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_dependency_injection::argument::{
+    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
+    ServiceLocatorArgument,
+};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::parameter_bag::ParameterBag;
+use symfony_dependency_injection::reference::Reference;
+use symfony_dependency_injection::{Alias, Definition};
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
 use symfony_http_kernel::controller_resolver::ClosureObject;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerGetter, DescribeOptions, Descriptor, DescriptorOutput, aliases_of, compile,
-    format_value, get_reverse_aliases, invalid_argument, key_string, ksort, route_class, string,
+    ContainerGetter, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
+    deprecation_of, di_error, factory_of, find_definitions_by_tag, format_parameter, format_value,
+    get_class_description, get_decoration_stack, get_reverse_aliases, get_service_edges,
+    invalid_argument, is_hidden, key_string, ksort, log_count, log_field, method_calls,
+    object_class, resolve_priority_service_tags, resolve_service_definition, route_class,
+    sort_by_priority, sort_parameters, sort_service_ids, sort_tagged_services_by_priority, string,
     strings,
 };
 
@@ -454,5 +471,630 @@ impl Descriptor for TextDescriptor {
             .set_headers(table_headers)
             .set_rows(table_rows)
             .render()
+    }
+
+    fn describe_container_parameters(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameters: &ParameterBag,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let table_headers = vec![cell("Parameter"), cell("Value")];
+
+        let deprecated_parameters = all_deprecated(parameters);
+
+        let mut table_rows = Vec::new();
+        for (parameter, value) in sort_parameters(parameters) {
+            let parameter = key_string(&parameter);
+            table_rows.push(Row::cells([
+                cell(parameter.as_str()),
+                cell(format_parameter(&value)),
+            ]));
+
+            if let Some(deprecation) = deprecation_of(&deprecated_parameters, &parameter) {
+                table_rows.push(deprecation_row(deprecation)?);
+            }
+        }
+
+        let io = io(output)?;
+        io.title("Symfony Container Parameters")?;
+        io.table(table_headers, table_rows)
+    }
+
+    fn describe_container_tags(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let show_hidden = options.show_hidden;
+
+        let io = io(output)?;
+        if show_hidden {
+            io.title("Symfony Container Hidden Tags")?;
+        } else {
+            io.title("Symfony Container Tags")?;
+        }
+
+        for (tag, definitions) in find_definitions_by_tag(container, show_hidden)? {
+            io.section(&format!("\"{tag}\" tag"))?;
+            let ids: Vec<&str> = definitions.iter().map(|(id, _)| id.as_str()).collect();
+            io.listing(&ids)?;
+        }
+        Ok(())
+    }
+
+    fn describe_container_service(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        service: &Service,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        let Some(id) = options.id else {
+            return Err(invalid_argument(
+                "An \"id\" option must be provided.".to_owned(),
+            ));
+        };
+
+        match service {
+            Service::Alias(alias) => {
+                self.describe_container_alias(output, alias, options, container)
+            }
+            Service::Definition(definition) => {
+                self.describe_container_definition(output, definition, options, container)
+            }
+            Service::Object(object) => {
+                let io = io(output)?;
+                io.title(&format!("Information for Service \"<info>{id}</info>\""))?;
+                io.table(
+                    vec![cell("Service ID"), cell("Class")],
+                    vec![Row::cells([cell(id), cell(object_class(object))])],
+                )
+            }
+        }
+    }
+
+    #[expect(clippy::too_many_lines, reason = "upstream's method, step by step")]
+    fn describe_container_services(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let show_hidden = options.show_hidden;
+        let show_tag = options.tag.filter(|tag| truthy(tag));
+
+        let mut title = if show_hidden {
+            "Symfony Container Hidden Services".to_owned()
+        } else {
+            "Symfony Container Services".to_owned()
+        };
+
+        if let Some(tag) = show_tag {
+            let _ = write!(title, " Tagged with \"{tag}\" Tag");
+        }
+
+        io(output)?.title(&title)?;
+
+        let mut services: Vec<(String, PhpArray)> = Vec::new();
+        let mut service_ids = if let Some(tag) = show_tag {
+            let ids: Vec<String> = container
+                .find_tagged_service_ids(tag, false)
+                .map_err(|e| di_error(&e))?
+                .keys()
+                .map(ToString::to_string)
+                .collect();
+            for service_id in ids {
+                let definition = container
+                    .get_definition(&service_id)
+                    .map_err(|e| di_error(&e))?;
+                let tags = resolve_priority_service_tags(container, &definition, Some(tag))?;
+                services.push((service_id, tags));
+            }
+            sort_tagged_services_by_priority(&services)
+        } else {
+            sort_service_ids(container.get_service_ids())
+        };
+        // the tag attribute names, in the order they come
+        let mut max_tags: Vec<String> = Vec::new();
+
+        if let Some(filter) = options.filter {
+            service_ids.retain(|id| filter(id));
+        }
+
+        let tags_of = |services: &[(String, PhpArray)], id: &str| -> PhpArray {
+            services
+                .iter()
+                .find(|(s, _)| s == id)
+                .map_or_default(|(_, tags)| tags.clone())
+        };
+
+        let mut kept = Vec::new();
+        for service_id in service_ids {
+            let definition = resolve_service_definition(container, &service_id)?;
+
+            // filter out hidden services unless shown explicitly
+            if show_hidden ^ is_hidden(&service_id) {
+                continue;
+            }
+
+            if let Service::Definition(definition) = &definition {
+                if definition.has_tag("container.excluded") {
+                    continue;
+                }
+                if show_tag.is_some() {
+                    for tag in tags_of(&services, &service_id).values() {
+                        if let Value::Array(tag) = tag {
+                            for key in tag.keys() {
+                                let key = key_string(key);
+                                if !max_tags.contains(&key) {
+                                    max_tags.push(key);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            kept.push(service_id);
+        }
+
+        let tags_count = max_tags.len();
+
+        let mut table_headers = vec![cell("Service ID")];
+        table_headers.extend(max_tags.iter().map(|name| cell(name.as_str())));
+        table_headers.push(cell("Class name"));
+        let mut table_rows = Vec::new();
+        let raw_output = options.raw_text;
+        for service_id in kept {
+            let definition = resolve_service_definition(container, &service_id)?;
+
+            let styled_service_id = if raw_output {
+                service_id.clone()
+            } else {
+                format!(
+                    "<fg=cyan>{}</fg=cyan>",
+                    OutputFormatter::escape(&service_id)
+                )
+            };
+            match &definition {
+                Service::Definition(definition) => {
+                    if show_tag.is_some() {
+                        let tags = sort_by_priority(&tags_of(&services, &service_id));
+                        for (key, tag) in &tags {
+                            let mut row = Vec::new();
+                            if *key == Key::Int(0) {
+                                row.push(cell(service_id.as_str()));
+                            } else {
+                                row.push(cell(" (same service as previous, another tag)"));
+                            }
+                            for tag_name in &max_tags {
+                                let tag_value = match tag {
+                                    Value::Array(tag) => tag
+                                        .get(&Key::from(tag_name.as_str()))
+                                        .cloned()
+                                        .unwrap_or_else(|| Value::from("")),
+                                    _ => Value::from(""),
+                                };
+                                row.push(match tag_value {
+                                    Value::Array(_) => cell(format_parameter(&tag_value)),
+                                    other => Cell::Value(other),
+                                });
+                            }
+                            if *key == Key::Int(0) {
+                                row.push(class_cell(definition.class()));
+                            } else {
+                                row.push(cell(""));
+                            }
+                            table_rows.push(Row::cells(row));
+                        }
+                    } else {
+                        table_rows.push(Row::cells([
+                            cell(styled_service_id),
+                            class_cell(definition.class()),
+                        ]));
+                    }
+                }
+                Service::Alias(alias) => {
+                    let mut row = vec![
+                        cell(styled_service_id),
+                        cell(format!("alias for \"{}\"", alias.id())),
+                    ];
+                    row.extend((0..tags_count).map(|_| cell("")));
+                    table_rows.push(Row::cells(row));
+                }
+                Service::Object(object) => {
+                    let mut row = vec![cell(styled_service_id), cell(object_class(object))];
+                    row.extend((0..tags_count).map(|_| cell("")));
+                    table_rows.push(Row::cells(row));
+                }
+            }
+        }
+
+        io(output)?.table(table_headers, table_rows)
+    }
+
+    #[expect(clippy::too_many_lines, reason = "upstream's method, step by step")]
+    fn describe_container_definition(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        definition: &Definition,
+        options: &DescribeOptions<'_>,
+        mut container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        if let Some(id) = options.id {
+            io(output)?.title(&format!("Information for Service \"<info>{id}</info>\""))?;
+        }
+
+        let class = definition.class();
+        let class_description = get_class_description(
+            class.as_deref().unwrap_or_default(),
+            container
+                .as_deref()
+                .map(ContainerBuilder::class_registry)
+                .as_deref(),
+        );
+        if !class_description.is_empty() {
+            io(output)?.text(&[&format!("{class_description}\n")])?;
+        }
+
+        let table_headers = vec![cell("Option"), cell("Value")];
+
+        let mut table_rows = vec![
+            Row::cells([cell("Service ID"), cell(options.id.unwrap_or("-"))]),
+            Row::cells([
+                cell("Class"),
+                cell(class.as_deref().filter(|c| truthy(c)).unwrap_or("-")),
+            ]),
+        ];
+
+        let tags = if options.omit_tags {
+            PhpArray::new()
+        } else if let Some(container) = container.as_deref_mut() {
+            resolve_priority_service_tags(container, definition, None)?
+        } else {
+            definition.tags()
+        };
+        let tag_information = if tags.is_empty() {
+            "-".to_owned()
+        } else {
+            let mut tag_information = Vec::new();
+            for (tag_name, tag_data) in &tags {
+                let tag_name = key_string(tag_name);
+                let Value::Array(tag_data) = tag_data else {
+                    continue;
+                };
+                for tag_parameters in tag_data.values() {
+                    let parameters: Vec<String> = match tag_parameters {
+                        Value::Array(parameters) => parameters
+                            .iter()
+                            .map(|(key, value)| {
+                                let value = match value {
+                                    Value::Array(_) => format_parameter(value),
+                                    other => string(other),
+                                };
+                                format!("<info>{}</info>: {value}", key_string(key))
+                            })
+                            .collect(),
+                        _ => Vec::new(),
+                    };
+                    let parameters = parameters.join(", ");
+
+                    if parameters.is_empty() {
+                        tag_information.push(tag_name.clone());
+                    } else {
+                        tag_information.push(format!("{tag_name} ({parameters})"));
+                    }
+                }
+            }
+            tag_information.join("\n")
+        };
+        table_rows.push(Row::cells([cell("Tags"), cell(tag_information)]));
+
+        let calls = method_calls(definition);
+        if !calls.is_empty() {
+            let call_information: Vec<String> =
+                calls.into_iter().map(|(method, _)| method).collect();
+            table_rows.push(Row::cells([
+                cell("Calls"),
+                cell(call_information.join(", ")),
+            ]));
+        }
+
+        let yes_no = |b: bool| cell(if b { "yes" } else { "no" });
+        table_rows.push(Row::cells([cell("Public"), yes_no(definition.is_public())]));
+        table_rows.push(Row::cells([
+            cell("Synthetic"),
+            yes_no(definition.is_synthetic()),
+        ]));
+        table_rows.push(Row::cells([cell("Lazy"), yes_no(definition.is_lazy())]));
+        table_rows.push(Row::cells([cell("Shared"), yes_no(definition.is_shared())]));
+        table_rows.push(Row::cells([
+            cell("Abstract"),
+            yes_no(definition.is_abstract()),
+        ]));
+        table_rows.push(Row::cells([
+            cell("Autowired"),
+            yes_no(definition.is_autowired()),
+        ]));
+        table_rows.push(Row::cells([
+            cell("Autoconfigured"),
+            yes_no(definition.is_autoconfigured()),
+        ]));
+
+        if let Some(file) = definition.file().filter(|f| truthy(f)) {
+            table_rows.push(Row::cells([cell("Required File"), cell(file)]));
+        }
+
+        match factory_of(definition) {
+            Some(Factory::Service(service, method)) => {
+                table_rows.push(Row::cells([cell("Factory Service"), cell(service)]));
+                table_rows.push(Row::cells([cell("Factory Method"), cell(method)]));
+            }
+            Some(Factory::InlineService(class, method)) => {
+                table_rows.push(Row::cells([
+                    cell("Factory Service"),
+                    cell(format!(
+                        "inline factory service ({})",
+                        class.as_deref().unwrap_or("class not configured")
+                    )),
+                ]));
+                table_rows.push(Row::cells([cell("Factory Method"), cell(method)]));
+            }
+            Some(Factory::Class(class, method)) => {
+                table_rows.push(Row::cells([cell("Factory Class"), cell(class)]));
+                table_rows.push(Row::cells([cell("Factory Method"), cell(method)]));
+            }
+            Some(Factory::Function(function)) => {
+                table_rows.push(Row::cells([cell("Factory Function"), cell(function)]));
+            }
+            None => {}
+        }
+
+        let arguments = definition.arguments();
+        if !arguments.is_empty() {
+            let mut arguments_information = Vec::new();
+            for argument in arguments.values() {
+                arguments_information.extend(argument_information(argument, options.is_debug));
+            }
+
+            table_rows.push(Row::cells([
+                cell("Arguments"),
+                cell(arguments_information.join("\n")),
+            ]));
+        }
+
+        let in_edges = match (container.as_deref_mut(), options.id) {
+            (Some(container), Some(id)) => get_service_edges(container, id),
+            _ => Vec::new(),
+        };
+        table_rows.push(Row::cells([
+            cell("Usages"),
+            cell(if in_edges.is_empty() {
+                "none".to_owned()
+            } else {
+                in_edges.join("\n")
+            }),
+        ]));
+
+        io(output)?.table(table_headers, table_rows)?;
+
+        if let (Some(id), Some(container)) = (options.id, container) {
+            let stack = get_decoration_stack(container, id);
+
+            if stack.len() > 1 {
+                let io = io(output)?;
+                io.section("Decoration Stack")?;
+                io.table(
+                    vec![cell("ID"), cell("Class"), cell("Priority")],
+                    stack
+                        .into_iter()
+                        .map(|item| {
+                            Row::cells([
+                                cell(item.id),
+                                class_cell(item.class),
+                                Cell::Value(Value::Int(item.priority)),
+                            ])
+                        })
+                        .collect(),
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    fn describe_container_deprecations(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let Some(logs) = deprecation_logs(container)? else {
+            return io(output)?.warning(&[
+                "The deprecation file does not exist, please try warming the cache first.",
+            ]);
+        };
+        if logs.is_empty() {
+            return io(output)?.success(&["There are no deprecations in the logs!"]);
+        }
+
+        let mut formatted_logs = Vec::new();
+        let mut remaining_count = 0;
+        for log in &logs {
+            formatted_logs.push(format!(
+                "{}x: {}\n      in {}:{}",
+                log_field(log, "count"),
+                log_field(log, "message"),
+                log_field(log, "file"),
+                log_field(log, "line")
+            ));
+            remaining_count += log_count(log);
+        }
+        let io = io(output)?;
+        io.title(&format!("Remaining deprecations ({remaining_count})"))?;
+        let formatted_logs: Vec<&str> = formatted_logs.iter().map(String::as_str).collect();
+        io.listing(&formatted_logs)
+    }
+
+    fn describe_container_alias(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        alias: &Alias,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        let id = alias.id();
+        if alias.is_public() {
+            io(output)?.comment(&[&format!(
+                "This service is a <info>public</info> alias for the service <info>{id}</info>"
+            )])?;
+        } else {
+            io(output)?.comment(&[&format!(
+                "This service is a <comment>private</comment> alias for the service <info>{id}</info>"
+            )])?;
+        }
+
+        let Some(container) = container else {
+            return Ok(());
+        };
+
+        let definition = container.get_definition(&id).map_err(|e| di_error(&e))?;
+        self.describe_container_definition(
+            output,
+            &definition,
+            &DescribeOptions {
+                id: Some(&id),
+                ..*options
+            },
+            Some(container),
+        )
+    }
+
+    fn describe_container_parameter(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameter: &Value,
+        deprecation: Option<&ParameterDeprecationText>,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let parameter_name = options.parameter.unwrap_or_default();
+        let mut rows = vec![Row::cells([
+            cell(parameter_name),
+            cell(format_parameter(parameter)),
+        ])];
+
+        if let Some(deprecation) = deprecation {
+            rows.push(deprecation_row(deprecation)?);
+        }
+
+        io(output)?.table(vec![cell("Parameter"), cell("Value")], rows)
+    }
+}
+
+/// `$options['output']`: the `SymfonyStyle` the `txt` format writes the
+/// container with.
+fn io<'o, 's>(output: &'o mut DescriptorOutput<'_, 's>) -> Result<&'o mut SymfonyStyle<'s>> {
+    output.style().ok_or_else(|| {
+        ConsoleError::Thrown(Thrown::new(
+            "Error",
+            "Call to a member function table() on null".to_owned(),
+            0,
+        ))
+    })
+}
+
+/// A PHP truthy string: not `''` and not `'0'`.
+fn truthy(s: &str) -> bool {
+    !s.is_empty() && s != "0"
+}
+
+/// A class name cell: `null` when the definition has no class.
+fn class_cell(class: Option<String>) -> Cell {
+    class.map_or_else(Cell::null, cell)
+}
+
+/// The row `new TableCell('<comment>(Since …)</comment>', ['colspan' => 2])`.
+fn deprecation_row(deprecation: &ParameterDeprecationText) -> Result<Row> {
+    let deprecation = TableCell::with_options(
+        format!("<comment>({})</comment>", deprecation.since()),
+        &[("colspan", CellOption::Int(2))],
+    )?;
+    Ok(Row::cells([Cell::Table(deprecation)]))
+}
+
+/// The lines `describeContainerDefinition()` gives an argument.
+fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
+    let argument = match ServiceClosureArgument::from_value(argument) {
+        Some(closure) => closure
+            .values()
+            .values()
+            .next()
+            .cloned()
+            .unwrap_or(Value::Null),
+        None => argument.clone(),
+    };
+
+    if let Some(reference) = Reference::from_value(&argument) {
+        return vec![format!("Service({})", reference.id())];
+    }
+    if let Some(iterator) = IteratorArgument::from_value(&argument) {
+        let values = iterator.values();
+        let mut lines = vec![if let Some(tag) = iterator.tag() {
+            format!(
+                "Tagged Iterator for \"{tag}\"{}",
+                if is_debug {
+                    String::new()
+                } else {
+                    format!(" ({} element(s))", values.len())
+                }
+            )
+        } else {
+            format!("Iterator ({} element(s))", values.len())
+        }];
+
+        for reference in values.values() {
+            let reference = Reference::from_value(reference)
+                .map_or_else(|| string(reference), |r| r.id().to_owned());
+            lines.push(format!("- Service({reference})"));
+        }
+        return lines;
+    }
+    if let Some(locator) = ServiceLocatorArgument::from_value(&argument) {
+        return vec![format!(
+            "Service locator ({} element(s))",
+            locator.values().len()
+        )];
+    }
+    if let Some(env_closure) = EnvClosureArgument::from_value(&argument) {
+        let default = env_closure.default_value();
+        return vec![format!(
+            "{} ({}{})",
+            if env_closure.is_stringable() {
+                "Stringable env closure"
+            } else {
+                "Env closure"
+            },
+            env_closure.value(),
+            if default.is_null() {
+                String::new()
+            } else {
+                format!(", default: {}", format_parameter(default))
+            }
+        )];
+    }
+    if Definition::from_value(&argument).is_some() {
+        return vec!["Inlined Service".to_owned()];
+    }
+    if let Value::Object(object) = &argument
+        && object.instance_of("UnitEnum")
+    {
+        return vec![format_value(&argument)];
+    }
+    if let Some(abstract_argument) = AbstractArgument::from_value(&argument) {
+        return vec![format!("Abstract argument ({})", abstract_argument.text())];
+    }
+    match &argument {
+        Value::Array(array) => vec![format!("Array ({} element(s))", array.len())],
+        other => vec![string(other)],
     }
 }

@@ -1,4 +1,4 @@
-//! `XmlDescriptorTest` (route tests).
+//! `XmlDescriptorTest` (route and container tests).
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/XmlDescriptorTest.php
 
@@ -55,4 +55,69 @@ fn testDescribeRoute() {
             raw_text(),
         );
     }
+}
+
+/// `assertDescription()`: the trimmed texts.
+fn assert_description(expected: &str, object: Describable<'_>, options: DescribeOptions<'_>) {
+    assert_text_description(&mut XmlDescriptor, FORMAT, expected, object, options);
+}
+
+#[test]
+fn testDescribeContainerParameters() {
+    super::describe_container_parameters(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerBuilder() {
+    super::describe_container_builder(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerExistingClassDefinition() {
+    super::describe_container_existing_class_definition(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerDefinition() {
+    super::describe_container_definition(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerDefinitionWithArgumentsShown() {
+    super::describe_container_definition_with_arguments_shown(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerAlias() {
+    super::describe_container_alias(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerDefinitionWhichIsAnAlias() {
+    super::describe_container_definition_which_is_an_alias(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerParameter() {
+    super::describe_container_parameter(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerBuilderWithPriorityTags() {
+    super::describe_container_builder_with_priority_tags(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerBuilderWithTaggedItemPriorityTags() {
+    super::describe_container_builder_with_tagged_item_priority_tags(FORMAT, assert_description);
+}
+
+#[test]
+fn testGetDeprecations() {
+    super::get_deprecations(FORMAT, assert_description);
+}
+
+#[test]
+fn testGetClassDescription() {
+    super::get_class_description();
 }

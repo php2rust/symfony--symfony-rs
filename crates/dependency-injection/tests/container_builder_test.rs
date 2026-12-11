@@ -3120,6 +3120,11 @@ fn testCreateLazyProxy() {
     let real = symfony_dependency_injection::service_object::initialize_lazy_object(&foo1).unwrap();
     assert!(instance_of(&real, "Bar\\FooClass"));
     assert!(!symfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1));
+    assert!(!real.identical(&foo1), "The real instance is not the proxy");
+    assert!(
+        foo1.identical(&get(&mut builder.lock().unwrap(), "foo1")),
+        "The container keeps the proxy"
+    );
 }
 
 #[test]
