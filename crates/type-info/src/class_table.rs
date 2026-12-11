@@ -368,3 +368,27 @@ pub fn enum_backing_type(class: &str) -> Option<TypeIdentifier> {
         _ => None,
     }
 }
+
+thread_local! {
+    /// The values assigned to static properties, by declaring class and
+    /// property name. A thread is one PHP program run: each test thread
+    /// has its own statics, as each PHP process has.
+    static STATIC_VALUES: std::cell::RefCell<HashMap<(String, String), php_value::Value>> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+/// `$class::$name = $value` for a static property that `class` declares.
+pub fn set_static_property(class: &str, name: &str, value: php_value::Value) {
+    STATIC_VALUES.with(|values| {
+        values
+            .borrow_mut()
+            .insert((key(class), name.to_owned()), value);
+    });
+}
+
+/// The value assigned to the static property `name` of `class` (its
+/// declaring class), if one was; its default otherwise lives in the
+/// declaration.
+pub fn static_property(class: &str, name: &str) -> Option<php_value::Value> {
+    STATIC_VALUES.with(|values| values.borrow().get(&(key(class), name.to_owned())).cloned())
+}

@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/validator Mapping/MemberMetadata.php Mapping/PropertyMetadata.php Mapping/GetterMetadata.php Mapping/PropertyMetadataInterface.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
 use php_value::{Thrown, Value};
 use symfony_type_info::class_table;
 
@@ -279,6 +279,13 @@ impl MemberMetadata {
                 .map_err(Error::php),
             MemberKind::Property => {
                 let property = self.reflection_member_property(object.class())?;
+                if property.kind == PropertyKind::Static {
+                    // The value assigned, else the default; an uninitialized
+                    // typed static property reads as null, as above.
+                    return Ok(class_table::static_property(&property.class, &self.name)
+                        .or(property.default)
+                        .unwrap_or(Value::Null));
+                }
                 let has_get_hook = property.hooks.has_get();
                 let initialized = object
                     .property_store()

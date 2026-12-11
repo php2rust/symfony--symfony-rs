@@ -3,3 +3,4 @@
 //! Upstream: none
 
 mod compound_constraint_test_case_test;
+mod constraint_validator_test_case_test;
