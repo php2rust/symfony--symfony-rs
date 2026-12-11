@@ -608,3 +608,171 @@ fn testValidateTraverseNestedArrayByDefaultIfConstrainedWithoutCascading() -> Te
     assert!(constraint.is_some_and(|c| c.downcast_ref::<Type>().is_some()));
     Ok(())
 }
+
+#[test]
+fn testAccessCurrentObject() -> TestResult {
+    use php_value::Key;
+    use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+    use symfony_validator::constraints::expression::{Expression, ExpressionOptions};
+
+    let test = set_up();
+    let called = Arc::new(AtomicUsize::new(0));
+    let entity = new_entity();
+    set(&entity, "firstName", Value::from("Bernhard"));
+    set(
+        &entity,
+        "data",
+        array([("firstName", Value::from("Bernhard"))]),
+    );
+
+    let Value::Object(entity_object) = &entity else {
+        return Err(Error::new(Class::InvalidArgument, "an object").into());
+    };
+    let expected = Arc::as_ptr(entity_object).cast::<()>() as usize;
+    let callback_target = || {
+        let called = Arc::clone(&called);
+        CallbackTarget::closure(move |_, context, _| {
+            called.fetch_add(1, Ordering::SeqCst);
+            assert_eq!(
+                context
+                    .get_object()
+                    .map(|o| Arc::as_ptr(o).cast::<()>() as usize),
+                Some(expected)
+            );
+            Ok(())
+        })
+    };
+
+    test.metadata()
+        .add_constraint(callback(callback_target()))?;
+    test.metadata()
+        .add_property_constraint("firstName", callback(callback_target()))?;
+    let expression: symfony_validator::ConstraintRef =
+        shared(Expression::new(ExpressionOptions {
+            expression: Some("value == this.firstName".into()),
+            ..ExpressionOptions::default()
+        })?);
+    test.metadata().add_property_constraint(
+        "data",
+        shared(Collection::new(
+            Some(vec![(Key::from("firstName"), Field::from(expression))]),
+            CollectionOptions::default(),
+        )?),
+    )?;
+
+    test.validate(&entity, None, None)?;
+
+    assert!(called.load(Ordering::SeqCst) > 0);
+    Ok(())
+}
+
+/// `new CascadingEntity()` with `requiredChild` (and `optionalChild`
+/// when asked) set, the `children` given, and `CascadingEntity::$staticChild`
+/// set to a new `CascadedChild`.
+fn cascading_entity_with(optional_child: bool, children: Vec<Value>) -> Result<Value, Error> {
+    let entity = cascading_entity().value(&[])?;
+    set(&entity, "requiredChild", cascaded_child().value(&[])?);
+    if optional_child {
+        set(&entity, "optionalChild", cascaded_child().value(&[])?);
+    }
+    set(&entity, "children", Value::Array(PhpArray::list(children)));
+    symfony_type_info::class_table::set_static_property(
+        &fixture("CascadingEntity"),
+        "staticChild",
+        cascaded_child().value(&[])?,
+    );
+    Ok(entity)
+}
+
+/// `CascadingEntity::$staticChild = null`.
+fn reset_static_child() {
+    symfony_type_info::class_table::set_static_property(
+        &fixture("CascadingEntity"),
+        "staticChild",
+        Value::Null,
+    );
+}
+
+/// The three `NotNull` violations at `requiredChild.name`,
+/// `staticChild.name` and `children[0].name`.
+fn assert_cascaded_violations(
+    violations: &symfony_validator::constraint_violation_list::ConstraintViolationList,
+) -> TestResult {
+    assert_eq!(violations.count(), 3);
+    for i in 0..3 {
+        let constraint = violations.get(i)?.get_constraint();
+        assert!(constraint.is_some_and(|c| c.downcast_ref::<NotNull>().is_some()));
+    }
+    assert_eq!(violations.get(0)?.get_property_path(), "requiredChild.name");
+    assert_eq!(violations.get(1)?.get_property_path(), "staticChild.name");
+    assert_eq!(violations.get(2)?.get_property_path(), "children[0].name");
+    Ok(())
+}
+
+fn cascaded_child_metadata() -> Result<Arc<SharedClassMetadata>, Error> {
+    let mut metadata = ClassMetadata::new(&fixture("CascadedChild"));
+    metadata.add_property_constraint("name", shared(NotNull::new(None, Common::default())))?;
+    Ok(SharedClassMetadata::new(metadata))
+}
+
+#[test]
+fn testValidateDoNotCascadeNestedObjectsAndArraysByDefault() -> TestResult {
+    let test = set_up();
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(ClassMetadata::new(&fixture(
+            "CascadingEntity",
+        ))));
+    test.metadata_factory
+        .add_metadata(&cascaded_child_metadata()?);
+
+    let entity = cascading_entity_with(true, vec![cascaded_child().value(&[])?])?;
+
+    let violations = test.validate(&entity, None, None)?;
+
+    assert_eq!(violations.count(), 0);
+
+    reset_static_child();
+    Ok(())
+}
+
+#[test]
+fn testValidateCascadeWithValid() -> TestResult {
+    let test = set_up();
+    let mut cascading_metadata = ClassMetadata::new(&fixture("CascadingEntity"));
+    for property in ["requiredChild", "optionalChild", "staticChild", "children"] {
+        cascading_metadata.add_property_constraint(property, valid())?;
+    }
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(cascading_metadata));
+    test.metadata_factory
+        .add_metadata(&cascaded_child_metadata()?);
+
+    let entity = cascading_entity_with(false, vec![cascaded_child().value(&[])?, Value::Null])?;
+
+    let violations = test.validate(&entity, None, None)?;
+
+    assert_cascaded_violations(&violations)?;
+
+    reset_static_child();
+    Ok(())
+}
+
+#[test]
+fn testValidateWithExplicitCascade() -> TestResult {
+    let test = set_up();
+    let mut cascading_metadata = ClassMetadata::new(&fixture("CascadingEntity"));
+    cascading_metadata.add_constraint(shared(Cascade::new(Vec::new())))?;
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(cascading_metadata));
+    test.metadata_factory
+        .add_metadata(&cascaded_child_metadata()?);
+
+    let entity = cascading_entity_with(false, vec![cascaded_child().value(&[])?, Value::Null])?;
+
+    let violations = test.validate(&entity, None, None)?;
+
+    assert_cascaded_violations(&violations)?;
+
+    reset_static_child();
+    Ok(())
+}
