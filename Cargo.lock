@@ -3221,15 +3221,18 @@ dependencies = [
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
+ "php2rust-intl",
  "php2rust-twig",
  "php2rust-value",
  "regex",
  "serde_json",
+ "symfony-dom-crawler",
  "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-stopwatch",
  "symfony-translation",
  "symfony-translation-contracts",
