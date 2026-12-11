@@ -390,3 +390,19 @@ fn the_form_error_uid_property_and_mime_message_normalizers_have_constructors() 
         construct(&registry, MIME_MESSAGE_NORMALIZER, &php_array![Value::Null]).unwrap_err();
     assert!(error.contains("MimeMessageNormalizer"), "{error}");
 }
+
+#[test]
+fn the_data_uri_normalizer_has_a_constructor() {
+    use symfony_serializer::dependency_injection::service_objects::DATA_URI_NORMALIZER;
+
+    let registry = registry();
+    let service = construct(&registry, DATA_URI_NORMALIZER, &php_array![Value::Null]).unwrap();
+    let denormalizer = ComponentObject::of(&service).unwrap();
+    assert!(
+        denormalizer
+            .as_denormalizer()
+            .unwrap()
+            .supports_denormalization(&Value::Null, "SplFileObject", None, &PhpArray::new())
+            .unwrap()
+    );
+}
