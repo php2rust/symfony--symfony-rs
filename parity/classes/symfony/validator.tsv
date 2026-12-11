@@ -124,8 +124,8 @@ Constraints/NotIdenticalToValidator.php	NotIdenticalToValidator	12	ported	crates
 Constraints/NotNull.php	NotNull	20	ported	crates/validator/src/constraints/not_null.rs
 Constraints/NotNullValidator.php	NotNullValidator	19	ported	crates/validator/src/constraints/not_null.rs
 Constraints/Optional.php	Optional	4	ported	crates/validator/src/constraints/existence.rs
-Constraints/PasswordStrength.php	PasswordStrength	32	pending	
-Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	pending	
+Constraints/PasswordStrength.php	PasswordStrength	32	ported	crates/validator/src/constraints/password_strength.rs
+Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	ported	crates/validator/src/constraints/password_strength.rs
 Constraints/Positive.php	Positive	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/PositiveOrZero.php	PositiveOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Range.php	Range	73	ported	crates/validator/src/constraints/range.rs

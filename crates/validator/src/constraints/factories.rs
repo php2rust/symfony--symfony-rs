@@ -21,8 +21,8 @@ use crate::constraints::{
     cidr, collection, comparisons, count, country, css_color, currency, date, divisible_by, email,
     existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false, is_null,
     is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address, not_blank,
-    not_compromised_password, not_null, range, regex, sequentially, time, timezone, traverse,
-    type_constraint, ulid, unique, url, uuid, valid, video, week, when,
+    not_compromised_password, not_null, password_strength, range, regex, sequentially, time,
+    timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video, week, when,
 };
 use crate::exception::{Class, Error};
 
@@ -500,6 +500,21 @@ pub fn built_in(class: &str) -> Option<Factory> {
             |b: &mut Bound| {
                 let constraints = b.nested("constraints");
                 Ok(shared(existence::Optional::new(constraints, b.common()?)?))
+            }
+        ),
+        "passwordstrength" => factory!(
+            "PasswordStrength",
+            ["options", "minScore", "groups", "payload", "message"],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(password_strength::PasswordStrength::new(
+                    password_strength::PasswordStrengthOptions {
+                        min_score: b.int("minScore")?,
+                        common: b.common()?,
+                        message: b.string("message")?,
+                    },
+                )?))
             }
         ),
         "range" => factory!(
