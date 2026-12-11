@@ -12,8 +12,8 @@
 //!
 //! Not ported: the translator of the types (a `translator` service must
 //! be absent), `UploadValidatorExtension` (it needs a translator), the
-//! CSRF, HTML sanitizer and data collector extensions, `ColorType`, the
-//! type guessers other than the validator's, and form flows. Their
+//! CSRF, HTML sanitizer and data collector extensions, the type guessers
+//! other than the validator's, and form flows. Their
 //! classes have no constructor here.
 //!
 //! Upstream: none
@@ -39,7 +39,7 @@ use crate::choice_list::factory::{
 };
 use crate::exception::{Class, Error};
 use crate::extension::core::types::{
-    ChoiceType, FileType, FormType, TransformationFailureExtension,
+    ChoiceType, ColorType, FileType, FormType, TransformationFailureExtension,
 };
 use crate::extension::dependency_injection::{
     DependencyInjectionExtension, Services, TypeContainer,
@@ -869,6 +869,19 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 0,
             )?;
             Ok(form_type_value(Arc::new(FileType::new(None))))
+        },
+    );
+
+    add(
+        registry,
+        crate::extension::core::types::color_type::CLASS,
+        |arguments| {
+            no_translator(
+                crate::extension::core::types::color_type::CLASS,
+                arguments,
+                0,
+            )?;
+            Ok(form_type_value(Arc::new(ColorType::new(None))))
         },
     );
 

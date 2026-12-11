@@ -98,7 +98,7 @@ Extension/Core/DataTransformer/UlidToStringTransformer.php	UlidToStringTransform
 Extension/Core/DataTransformer/UuidToStringTransformer.php	UuidToStringTransformer	34	pending	
 Extension/Core/DataTransformer/ValueToDuplicatesTransformer.php	ValueToDuplicatesTransformer	42	ported	crates/form/src/extension/core/data_transformer/value_to_duplicates_transformer.rs
 Extension/Core/DataTransformer/WeekToArrayTransformer.php	WeekToArrayTransformer	53	pending	
-Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	pending	
+Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	ported	crates/form/src/extension/core/event_listener/fix_url_protocol_listener.rs
 Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	ported	crates/form/src/extension/core/event_listener/merge_collection_listener.rs
 Extension/Core/EventListener/ResizeFormListener.php	ResizeFormListener	144	ported	crates/form/src/extension/core/event_listener/resize_form_listener.rs
 Extension/Core/EventListener/TransformationFailureListener.php	TransformationFailureListener	40	ported	crates/form/src/extension/core/event_listener/transformation_failure_listener.rs
@@ -109,17 +109,17 @@ Extension/Core/Type/ButtonType.php	ButtonType	19	ported	crates/form/src/extensio
 Extension/Core/Type/CheckboxType.php	CheckboxType	39	ported	crates/form/src/extension/core/types/checkbox_type.rs
 Extension/Core/Type/ChoiceType.php	ChoiceType	350	ported	crates/form/src/extension/core/types/choice_type.rs
 Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/extension/core/types/collection_type.rs
-Extension/Core/Type/ColorType.php	ColorType	54	pending	
+Extension/Core/Type/ColorType.php	ColorType	54	ported	crates/form/src/extension/core/types/color_type.rs
 Extension/Core/Type/CountryType.php	CountryType	39	ported	crates/form/src/extension/core/types/country_type.rs
 Extension/Core/Type/CurrencyType.php	CurrencyType	85	ported	crates/form/src/extension/core/types/currency_type.rs
 Extension/Core/Type/DateIntervalType.php	DateIntervalType	229	pending	
 Extension/Core/Type/DateTimeType.php	DateTimeType	301	pending	
 Extension/Core/Type/DateType.php	DateType	335	pending	
-Extension/Core/Type/EmailType.php	EmailType	20	pending	
+Extension/Core/Type/EmailType.php	EmailType	20	ported	crates/form/src/extension/core/types/email_type.rs
 Extension/Core/Type/EnumType.php	EnumType	40	pending	
 Extension/Core/Type/FileType.php	FileType	158	ported	crates/form/src/extension/core/types/file_type.rs
 Extension/Core/Type/FormType.php	FormType	160	ported	crates/form/src/extension/core/types/form_type.rs
-Extension/Core/Type/HiddenType.php	HiddenType	19	pending	
+Extension/Core/Type/HiddenType.php	HiddenType	19	ported	crates/form/src/extension/core/types/hidden_type.rs
 Extension/Core/Type/IntegerType.php	IntegerType	42	pending	
 Extension/Core/Type/LanguageType.php	LanguageType	62	ported	crates/form/src/extension/core/types/language_type.rs
 Extension/Core/Type/LocaleType.php	LocaleType	36	ported	crates/form/src/extension/core/types/locale_type.rs
@@ -129,18 +129,18 @@ Extension/Core/Type/PasswordType.php	PasswordType	30	ported	crates/form/src/exte
 Extension/Core/Type/PercentType.php	PercentType	58	pending	
 Extension/Core/Type/RadioType.php	RadioType	20	ported	crates/form/src/extension/core/types/radio_type.rs
 Extension/Core/Type/RangeType.php	RangeType	20	ported	crates/form/src/extension/core/types/range_type.rs
-Extension/Core/Type/RepeatedType.php	RepeatedType	45	pending	
+Extension/Core/Type/RepeatedType.php	RepeatedType	45	ported	crates/form/src/extension/core/types/repeated_type.rs
 Extension/Core/Type/ResetType.php	ResetType	14	ported	crates/form/src/extension/core/types/reset_type.rs
-Extension/Core/Type/SearchType.php	SearchType	20	pending	
+Extension/Core/Type/SearchType.php	SearchType	20	ported	crates/form/src/extension/core/types/search_type.rs
 Extension/Core/Type/SubmitType.php	SubmitType	29	ported	crates/form/src/extension/core/types/submit_type.rs
-Extension/Core/Type/TelType.php	TelType	20	pending	
+Extension/Core/Type/TelType.php	TelType	20	ported	crates/form/src/extension/core/types/tel_type.rs
 Extension/Core/Type/TextType.php	TextType	32	ported	crates/form/src/extension/core/types/text_type.rs
 Extension/Core/Type/TextareaType.php	TextareaType	44	ported	crates/form/src/extension/core/types/textarea_type.rs
 Extension/Core/Type/TimeType.php	TimeType	319	pending	
 Extension/Core/Type/TimezoneType.php	TimezoneType	91	ported	crates/form/src/extension/core/types/timezone_type.rs
 Extension/Core/Type/TransformationFailureExtension.php	TransformationFailureExtension	22	ported	crates/form/src/extension/core/types/transformation_failure_extension.rs
 Extension/Core/Type/UlidType.php	UlidType	21	pending	
-Extension/Core/Type/UrlType.php	UrlType	39	pending	
+Extension/Core/Type/UrlType.php	UrlType	39	ported	crates/form/src/extension/core/types/url_type.rs
 Extension/Core/Type/UuidType.php	UuidType	21	pending	
 Extension/Core/Type/WeekType.php	WeekType	128	pending	
 Extension/Csrf/CsrfExtension.php	CsrfExtension	19	pending	
