@@ -32,9 +32,10 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | The name converters: camel case to snake case and back, with `require_snake_case_properties` | `NameConverter/*.php` | CamelCaseToSnakeCaseNameConverterTest, SnakeCaseToCamelCaseNameConverterTest |
 | `JsonEncode`, `JsonDecode`, `JsonEncoder`, `ChainEncoder`, `ChainDecoder` (encoders cached per format unless context aware) | `Encoder/*.php` | JsonEncodeTest, JsonDecodeTest, JsonEncoderTest, ChainEncoderTest, ChainDecoderTest |
 | `ArrayDenormalizer`: `Foo[]` through the nested denormalizer, key types, `object_to_populate` per item | `Normalizer/ArrayDenormalizer.php` | ArrayDenormalizerTest |
+| `DateTimeNormalizer` (formats, time zones, `datetime_cast`, the loose constructor's deprecation) and `DateTimeZoneNormalizer`, over php-date's `DateTimeImmutable` and `\DateTime` objects | `Normalizer/DateTime*Normalizer.php` | DateTimeNormalizerTest, DateTimeZoneNormalizerTest |
 | `AttributeMetadata`, `ClassMetadata`, `ClassDiscriminatorMapping` | `Mapping/*.php` | AttributeMetadataTest, ClassMetadataTest |
 | `SerializerPass` (feature `dependency-injection`): normalizers and encoders by tag and priority, named serializers and their child definitions, default context bindings, debug wrappers | `DependencyInjection/SerializerPass.php` | SerializerPassTest (24) |
-| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `JsonEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
+| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
 | `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
 
 How the Rust form differs from PHP's:
@@ -47,6 +48,9 @@ How the Rust form differs from PHP's:
   instance (PHP keeps some of them static).
 - `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
   it throws upstream's `UnsupportedException`.
+- `DateTimeNormalizer` knows only `DateTimeImmutable` and `DateTime`:
+  a user class that extends them gives a `LogicException` (the tests
+  with `DateTimeChild` and `DateTimeImmutableChild` are pending).
 - `CustomNormalizer`, the other normalizers and encoders (XML, CSV,
   YAML), the PSR-6 metadata cache and the debug (traceable) classes are
   not ported yet.

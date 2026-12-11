@@ -9,11 +9,15 @@
 pub mod abstract_normalizer;
 pub mod abstract_object_normalizer;
 pub mod array_denormalizer;
+pub mod date_time_normalizer;
+pub mod date_time_zone_normalizer;
 pub mod object_normalizer;
 
 pub use abstract_normalizer::AbstractNormalizer;
 pub use abstract_object_normalizer::{AbstractObjectNormalizer, ObjectNormalizerBehavior};
 pub use array_denormalizer::ArrayDenormalizer;
+pub use date_time_normalizer::DateTimeNormalizer;
+pub use date_time_zone_normalizer::DateTimeZoneNormalizer;
 pub use object_normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
 use php_value::Value;
 

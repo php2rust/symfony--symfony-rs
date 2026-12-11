@@ -97,8 +97,8 @@ Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormaliz
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	pending	
 Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	pending	
-Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	pending	
-Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	pending	
+Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
+Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	ported	crates/serializer/src/normalizer/date_time_zone_normalizer.rs
 Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	pending	
 Normalizer/DenormalizerAwareInterface.php	DenormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
 Normalizer/DenormalizerAwareTrait.php	DenormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs

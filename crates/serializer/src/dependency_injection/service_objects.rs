@@ -29,7 +29,10 @@ use crate::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
     SnakeCaseToCamelCaseNameConverter,
 };
-use crate::normalizer::{ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs};
+use crate::normalizer::{
+    ArrayDenormalizer, DateTimeNormalizer, DateTimeZoneNormalizer, ObjectNormalizer,
+    ObjectNormalizerArgs,
+};
 use crate::serializer::Serializer;
 
 const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
@@ -41,6 +44,12 @@ pub const OBJECT_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\
 /// `Symfony\Component\Serializer\Normalizer\ArrayDenormalizer`.
 pub const ARRAY_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\ArrayDenormalizer";
+/// `Symfony\Component\Serializer\Normalizer\DateTimeNormalizer`.
+pub const DATE_TIME_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\DateTimeZoneNormalizer`.
+pub const DATE_TIME_ZONE_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\DateTimeZoneNormalizer";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
 pub const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder";
 /// `Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory`.
@@ -340,6 +349,23 @@ fn construct_array_denormalizer(_: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new DateTimeNormalizer($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_date_time_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(DateTimeNormalizer::new(&default_context)) as Component,
+    ))
+}
+
+/// `new DateTimeZoneNormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_date_time_zone_normalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(DateTimeZoneNormalizer) as Component
+    ))
+}
+
 /// `new JsonEncoder($encodingImpl, $decodingImpl, $defaultContext)`:
 /// only the default `JsonEncode` and `JsonDecode`.
 fn construct_json_encoder(arguments: &PhpArray) -> Result<Value> {
@@ -481,6 +507,11 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (SERIALIZER, construct_serializer),
     (OBJECT_NORMALIZER, construct_object_normalizer),
     (ARRAY_DENORMALIZER, construct_array_denormalizer),
+    (DATE_TIME_NORMALIZER, construct_date_time_normalizer),
+    (
+        DATE_TIME_ZONE_NORMALIZER,
+        construct_date_time_zone_normalizer,
+    ),
     (JSON_ENCODER, construct_json_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
     (LOADER_CHAIN, construct_loader_chain),

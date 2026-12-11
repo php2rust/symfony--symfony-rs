@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -12,8 +14,8 @@ use symfony_property_access::dependency_injection as property_access_dependency_
 use symfony_serializer::dependency_injection::register_classes;
 use symfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
-    CLASS_METADATA_FACTORY, ComponentObject, JSON_ENCODER, LOADER_CHAIN,
-    METADATA_AWARE_NAME_CONVERTER, OBJECT_NORMALIZER, SERIALIZER,
+    CLASS_METADATA_FACTORY, ComponentObject, DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER,
+    JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER, OBJECT_NORMALIZER, SERIALIZER,
 };
 
 fn registry() -> ClassRegistry {
@@ -154,5 +156,45 @@ fn a_normalizer_that_is_not_ported_is_refused() {
     assert!(
         error.contains("takes no stdClass as $normalizers"),
         "{error}"
+    );
+}
+
+#[test]
+fn the_date_time_normalizers_take_their_default_context() {
+    let registry = registry();
+    let service = construct(
+        &registry,
+        DATE_TIME_NORMALIZER,
+        &php_array!["$defaultContext" => php_array!["datetime_format" => "Y-m-d"]],
+    )
+    .unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let normalizer = component.as_normalizer().unwrap();
+    let timezone = DateTimeZone::new("UTC").unwrap();
+    let date =
+        DateTime::object(DateTimeImmutable::new("2016-01-01 12:00:00", Some(&timezone)).unwrap());
+    assert_eq!(
+        normalizer.normalize(&date, None, &PhpArray::new()).unwrap(),
+        Value::from("2016-01-01")
+    );
+
+    let service = construct(&registry, DATE_TIME_ZONE_NORMALIZER, &PhpArray::new()).unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let denormalizer = component.as_denormalizer().unwrap();
+    let zone = denormalizer
+        .denormalize(
+            Value::from("Europe/Paris"),
+            "DateTimeZone",
+            None,
+            &PhpArray::new(),
+        )
+        .unwrap();
+    assert_eq!(
+        component
+            .as_normalizer()
+            .unwrap()
+            .normalize(&zone, None, &PhpArray::new())
+            .unwrap(),
+        Value::from("Europe/Paris")
     );
 }
