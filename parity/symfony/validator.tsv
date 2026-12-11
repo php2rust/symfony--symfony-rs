@@ -1,7 +1,7 @@
 # symfony/validator at 020b0f92a34367a36ffad5956501f971545a3b9b: upstream test	method	status	rust test
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithClassArgument	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithInvalidClassArgument	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithPathArgument	pending	
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithClassArgument	ported	crates/validator/tests/command/debug_command_test.rs::testOutputWithClassArgument
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithInvalidClassArgument	ported	crates/validator/tests/command/debug_command_test.rs::testOutputWithInvalidClassArgument
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testOutputWithPathArgument	ported	crates/validator/tests/command/debug_command_test.rs::testOutputWithPathArgument
 Tests/ConstraintTest.php	ConstraintTest::testAddDefaultGroupAddsGroup	ported	crates/validator/tests/constraint_test.rs::testAddDefaultGroupAddsGroup
 Tests/ConstraintTest.php	ConstraintTest::testChildConstraintCanSatisfyRequiredOptionsOfParent	pending	
 Tests/ConstraintTest.php	ConstraintTest::testGetErrorNameForUnknownCode	ported	crates/validator/tests/constraint_test.rs::testGetErrorNameForUnknownCode
