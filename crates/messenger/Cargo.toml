@@ -20,6 +20,8 @@ getrandom = "0.4"
 hmac = "0.13.0"
 md-5 = { version = "0.11.0", default-features = false }
 php-value = { workspace = true }
+# preg_grep() of the receiver patterns of messenger:consume.
+php-pcre = { workspace = true, optional = true }
 # StopWorkerOnRestartSignalListener reads the restart request from a PSR-6 pool.
 psr-cache = { workspace = true }
 # HandleMessageMiddleware's and the listeners' logger.
@@ -51,7 +53,7 @@ subtle = { version = "2.6.1", default-features = false }
 # ValidationMiddleware (symfony/validator is in upstream's require-dev only).
 validator = ["dep:symfony-validator"]
 # The console commands (symfony/console is in upstream's require-dev only).
-console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
+console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 
 [lints]
 workspace = true

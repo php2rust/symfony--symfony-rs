@@ -2,7 +2,7 @@
 Attribute/AsMessage.php	AsMessage	10	ported	crates/messenger/src/transport/sender.rs
 Attribute/AsMessageHandler.php	AsMessageHandler	14	pending	
 Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	ported	crates/messenger/src/command/abstract_failed_messages_command.rs
-Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	pending	
+Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	ported	crates/messenger/src/command/consume_messages_command.rs
 Command/DebugCommand.php	DebugCommand	112	ported	crates/messenger/src/command/debug_command.rs
 Command/FailedMessagesRemoveCommand.php	FailedMessagesRemoveCommand	140	ported	crates/messenger/src/command/failed_messages_remove_command.rs
 Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	238	ported	crates/messenger/src/command/failed_messages_retry_command.rs

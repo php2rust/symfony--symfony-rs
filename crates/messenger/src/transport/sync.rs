@@ -38,6 +38,10 @@ fn invalid_argument(message: &str) -> crate::exception::Throwable {
 }
 
 impl ReceiverInterface for SyncTransport {
+    fn is_sync_transport(&self) -> bool {
+        true
+    }
+
     fn get(&self, _fetch_size: Option<i64>) -> Result<Vec<Envelope>> {
         Err(invalid_argument(
             "You cannot receive messages from the Messenger SyncTransport.",

@@ -32,7 +32,7 @@ pub mod worker;
 pub use envelope::Envelope;
 pub use handle_trait::HandleTrait;
 pub use message_bus::{MessageBus, MessageBusInterface};
-pub use routable_message_bus::{BusLocator, RoutableMessageBus};
+pub use routable_message_bus::{BusLocator, RoutableMessageBus, RoutableMessageBusInterface};
 pub use traceable_message_bus::TraceableMessageBus;
 pub use worker::{Worker, WorkerMetadata};
 
