@@ -1112,26 +1112,26 @@ Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testNonStri
 Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooLong	pending	
 Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooShort	pending	
 Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testValidWordCount	pending	
-Tests/Constraints/XmlTest.php	XmlTest::testAttributes	pending	
-Tests/Constraints/XmlTest.php	XmlTest::testConstructorAlwaysSetsLibxmlNoNet	pending	
-Tests/Constraints/XmlTest.php	XmlTest::testInvalidSchemaPath	pending	
-Tests/Constraints/XmlTest.php	XmlTest::testSchemaFlagsRejectsDtdLoad	pending	
-Tests/Constraints/XmlTest.php	XmlTest::testSchemaFlagsRejectsNoEnt	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidSchemaThrowsException	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidXmlFormatValue	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidXmlSchema	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testNonPositiveMaxSizeIsRejected	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testPayloadAtLimitIsValidated	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testTooLargePayloadRaisesViolation	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlFormatValue	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlSchema	pending	
-Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testXmlSchemaWithFlags	pending	
-Tests/Constraints/YamlTest.php	YamlTest::testAttributes	pending	
+Tests/Constraints/XmlTest.php	XmlTest::testAttributes	ported	crates/validator/tests/constraints/xml_test.rs::testAttributes
+Tests/Constraints/XmlTest.php	XmlTest::testConstructorAlwaysSetsLibxmlNoNet	ported	crates/validator/tests/constraints/xml_test.rs::testConstructorAlwaysSetsLibxmlNoNet
+Tests/Constraints/XmlTest.php	XmlTest::testInvalidSchemaPath	ported	crates/validator/tests/constraints/xml_test.rs::testInvalidSchemaPath
+Tests/Constraints/XmlTest.php	XmlTest::testSchemaFlagsRejectsDtdLoad	ported	crates/validator/tests/constraints/xml_test.rs::testSchemaFlagsRejectsDtdLoad
+Tests/Constraints/XmlTest.php	XmlTest::testSchemaFlagsRejectsNoEnt	ported	crates/validator/tests/constraints/xml_test.rs::testSchemaFlagsRejectsNoEnt
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidSchemaThrowsException	ported	crates/validator/tests/constraints/xml_validator_test.rs::testInvalidSchemaThrowsException
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidXmlFormatValue	ported	crates/validator/tests/constraints/xml_validator_test.rs::testInvalidXmlFormatValue
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testInvalidXmlSchema	ported	crates/validator/tests/constraints/xml_validator_test.rs::testInvalidXmlSchema
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testNonPositiveMaxSizeIsRejected	ported	crates/validator/tests/constraints/xml_validator_test.rs::testNonPositiveMaxSizeIsRejected
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testPayloadAtLimitIsValidated	ported	crates/validator/tests/constraints/xml_validator_test.rs::testPayloadAtLimitIsValidated
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testTooLargePayloadRaisesViolation	ported	crates/validator/tests/constraints/xml_validator_test.rs::testTooLargePayloadRaisesViolation
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlFormatValue	ported	crates/validator/tests/constraints/xml_validator_test.rs::testValidXmlFormatValue
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlSchema	ported	crates/validator/tests/constraints/xml_validator_test.rs::testValidXmlSchema
+Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testXmlSchemaWithFlags	ported	crates/validator/tests/constraints/xml_validator_test.rs::testXmlSchemaWithFlags
+Tests/Constraints/YamlTest.php	YamlTest::testAttributes	ported	crates/validator/tests/constraints/yaml_test.rs::testAttributes
 Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testDeprecationTriggersParseException	pending	
-Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidFlags	pending	
-Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidValues	pending	
-Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testYamlIsValid	pending	
-Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testYamlWithFlags	pending	
+Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidFlags	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testInvalidFlags
+Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testInvalidValues
+Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testYamlIsValid	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testYamlIsValid
+Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testYamlWithFlags	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testYamlWithFlags
 Tests/ContainerConstraintValidatorFactoryTest.php	ContainerConstraintValidatorFactoryTest::testGetInstanceCreatesValidator	ported	crates/validator/tests/container_constraint_validator_factory_test.rs::testGetInstanceCreatesValidator
 Tests/ContainerConstraintValidatorFactoryTest.php	ContainerConstraintValidatorFactoryTest::testGetInstanceInvalidValidatorClass	ported	crates/validator/tests/container_constraint_validator_factory_test.rs::testGetInstanceInvalidValidatorClass
 Tests/ContainerConstraintValidatorFactoryTest.php	ContainerConstraintValidatorFactoryTest::testGetInstanceReturnsExistingValidator	ported	crates/validator/tests/container_constraint_validator_factory_test.rs::testGetInstanceReturnsExistingValidator
