@@ -163,6 +163,11 @@ impl MemberMetadata {
         Ok(())
     }
 
+    /// Puts `new` where `old` is ([`GenericMetadata::replace_constraint`]).
+    pub fn replace_constraint(&mut self, old: &ConstraintRef, new: &ConstraintRef) {
+        self.generic.replace_constraint(old, new);
+    }
+
     /// `getName()`: the property or the method.
     pub fn get_name(&self) -> &str {
         &self.name

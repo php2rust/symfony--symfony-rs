@@ -118,6 +118,18 @@ impl ClassMetadata {
         Arc::make_mut(&mut self.arena[id.0])
     }
 
+    /// Puts `new` where the constraint object `old` is, in the class's
+    /// constraints and its members': what setting a property of a
+    /// constraint object the metadata holds does in PHP.
+    pub fn replace_constraint(&mut self, old: &ConstraintRef, new: &ConstraintRef) {
+        self.generic.replace_constraint(old, new);
+        for member in &mut self.arena {
+            if member.get_constraints().iter().any(|c| Arc::ptr_eq(c, old)) {
+                Arc::make_mut(member).replace_constraint(old, new);
+            }
+        }
+    }
+
     /// `addConstraint($constraint)`.
     pub fn add_constraint(&mut self, constraint: ConstraintRef) -> Result<&mut Self, Error> {
         check_constraint(&*constraint)?;
