@@ -23,6 +23,7 @@ mod form_config_test;
 mod form_factory_builder_test;
 mod form_factory_test;
 mod form_registry_test;
+mod form_renderer_test;
 mod guess;
 mod mocks;
 mod native_request_handler_test;

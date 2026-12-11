@@ -1,0 +1,420 @@
+//! Port of Symfony\Component\Form\FormRenderer.php and
+//! FormRendererInterface.php.
+//!
+//! symfony/security-csrf is not ported, so a renderer has no CSRF token
+//! manager: `renderCsrfToken()` throws the `BadMethodCallException` that
+//! upstream throws without one. `encodeCurrency()` (an internal helper of
+//! the Twig bridge's `MoneyType` blocks) belongs to the Twig bridge here.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form FormRenderer.php FormRendererInterface.php
+
+use std::collections::HashMap;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use php_value::{Key, PhpArray, Value};
+
+use crate::exception::{Class, Error};
+use crate::form_renderer_engine_interface::FormRendererEngineInterface;
+use crate::form_view::FormViewRef;
+use crate::php;
+
+/// `FormRenderer::CACHE_KEY_VAR`.
+pub const CACHE_KEY_VAR: &str = "unique_block_prefix";
+
+/// The state of a renderer's recursive calls.
+#[derive(Debug, Default)]
+struct State {
+    block_name_hierarchy_map: HashMap<String, Vec<String>>,
+    hierarchy_level_map: HashMap<String, usize>,
+    variable_stack: HashMap<String, Vec<PhpArray>>,
+}
+
+/// `FormRenderer`: renders form views with a renderer engine.
+#[derive(Debug)]
+pub struct FormRenderer<E> {
+    engine: E,
+    state: Mutex<State>,
+}
+
+/// `$view->vars[$name]` as a string.
+fn string_var(view: &FormViewRef, name: &str) -> Result<String, Error> {
+    Ok(php::string_cast(&view.var(name))?
+        .to_string_lossy()
+        .into_owned())
+}
+
+/// `$view->vars['block_prefixes']` as strings.
+fn block_prefixes(view: &FormViewRef) -> Result<Vec<String>, Error> {
+    let Value::Array(prefixes) = view.var("block_prefixes") else {
+        return Ok(Vec::new());
+    };
+    prefixes
+        .values()
+        .map(|prefix| Ok(php::string_cast(prefix)?.to_string_lossy().into_owned()))
+        .collect()
+}
+
+/// Merges the passed with the existing `attr` and `label_attr`, then
+/// `array_replace($scopeVariables, $variables)`.
+fn merge_variables(scope_variables: &PhpArray, mut variables: PhpArray) -> PhpArray {
+    for name in ["attr", "label_attr"] {
+        let key = Key::from(name);
+        // Merge the passed with the existing attributes
+        if let (Some(Value::Array(scope)), Some(Value::Array(passed))) =
+            (scope_variables.get(&key), variables.get(&key))
+        {
+            let merged = php::array_replace(scope, &[passed]);
+            variables.insert(key, Value::from(merged));
+        }
+    }
+
+    // Do not use array_replace_recursive(), otherwise array variables
+    // cannot be overwritten
+    php::array_replace(scope_variables, &[&variables])
+}
+
+impl<E: FormRendererEngineInterface> FormRenderer<E> {
+    /// `new FormRenderer($engine)`.
+    pub fn new(engine: E) -> Self {
+        Self {
+            engine,
+            state: Mutex::new(State::default()),
+        }
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `getEngine()`.
+    pub const fn get_engine(&self) -> &E {
+        &self.engine
+    }
+
+    /// `setTheme($view, $themes, $useDefaultThemes)`.
+    ///
+    /// # Errors
+    ///
+    /// What the engine throws.
+    pub fn set_theme(
+        &self,
+        view: &FormViewRef,
+        themes: Value,
+        use_default_themes: bool,
+    ) -> Result<(), Error> {
+        self.engine.set_theme(view, themes, use_default_themes)
+    }
+
+    /// `renderCsrfToken($tokenId)`: no CSRF token manager is ported.
+    ///
+    /// # Errors
+    ///
+    /// Always the `BadMethodCallException` of a renderer without a CSRF
+    /// token manager.
+    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
+    pub fn render_csrf_token(&self, token_id: &str) -> Result<String, Error> {
+        let _ = token_id;
+        Err(Error::new(
+            Class::BadMethodCall,
+            "CSRF tokens can only be generated if a CsrfTokenManagerInterface is injected in FormRenderer::__construct(). Try running \"composer require symfony/security-csrf\".",
+        ))
+    }
+
+    /// The variables of a block of `view`: the current scope of the view
+    /// (its variables on the first call) merged with `variables`. Also
+    /// whether this call opened the scope.
+    fn enter_scope(
+        &self,
+        view_cache_key: &str,
+        view: &FormViewRef,
+        variables: PhpArray,
+    ) -> (PhpArray, bool) {
+        let mut state = self.state();
+        // The variables are cached globally for a view (instead of for the
+        // current suffix)
+        let (scope_variables, var_init) = match state.variable_stack.get(view_cache_key) {
+            // Reuse the current scope and merge it with the explicitly passed variables
+            Some(stack) => (stack.last().cloned().unwrap_or_default(), false),
+            None => {
+                // The default variable scope contains all view variables, merged with
+                // the variables passed explicitly to the helper
+                (view.vars(), true)
+            }
+        };
+        let variables = merge_variables(&scope_variables, variables);
+        state
+            .variable_stack
+            .entry(view_cache_key.to_owned())
+            .or_default()
+            .push(variables.clone());
+        (variables, var_init)
+    }
+
+    /// Clears the stack of a view after a block.
+    fn leave_scope(&self, view_cache_key: &str, var_init: bool) {
+        let mut state = self.state();
+        if let Some(stack) = state.variable_stack.get_mut(view_cache_key) {
+            stack.pop();
+        }
+        if var_init {
+            state.variable_stack.remove(view_cache_key);
+        }
+    }
+
+    /// `renderBlock($view, $blockName, $variables)`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` when no resource has the block, and what the
+    /// engine throws.
+    pub fn render_block(
+        &self,
+        view: &FormViewRef,
+        block_name: &str,
+        variables: PhpArray,
+    ) -> Result<String, Error> {
+        let Some(resource) = self.engine.get_resource_for_block_name(view, block_name)? else {
+            return Err(Error::new(
+                Class::Logic,
+                format!("No block \"{block_name}\" found while rendering the form."),
+            ));
+        };
+
+        let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
+        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables);
+
+        // Do the rendering
+        let html = self
+            .engine
+            .render_block(view, &resource, block_name, variables);
+
+        // Clear the stack
+        self.leave_scope(&view_cache_key, var_init);
+
+        html
+    }
+
+    /// `searchAndRenderBlock($view, $blockNameSuffix, $variables)`.
+    ///
+    /// # Errors
+    ///
+    /// A `BadMethodCallException` for a row or widget rendered before, a
+    /// `LogicException` when no block of the hierarchy exists, and what
+    /// the engine throws.
+    #[expect(
+        clippy::too_many_lines,
+        clippy::single_match_else,
+        reason = "one PHP method; the match keeps the upstream RECURSIVE/INITIAL CALL comments"
+    )]
+    pub fn search_and_render_block(
+        &self,
+        view: &FormViewRef,
+        block_name_suffix: &str,
+        variables: PhpArray,
+    ) -> Result<String, Error> {
+        let render_only_once = block_name_suffix == "row" || block_name_suffix == "widget";
+
+        if render_only_once && view.is_rendered() {
+            // This is not allowed, because it would result in rendering same IDs multiple times, which is not valid.
+            return Err(Error::new(
+                Class::BadMethodCall,
+                format!(
+                    "Field \"{}\" has already been rendered, save the result of previous render call to a variable and output that instead.",
+                    string_var(view, "name")?
+                ),
+            ));
+        }
+
+        // The cache key for storing the variables and types
+        let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
+        let view_and_suffix_cache_key = format!("{view_cache_key}{block_name_suffix}");
+
+        // The block hierarchies of the templates: see upstream's comment. A
+        // block that calls searchAndRenderBlock() again for the same view
+        // and suffix resumes with the parent type in the hierarchy.
+        let known = {
+            let state = self.state();
+            state
+                .block_name_hierarchy_map
+                .get(&view_and_suffix_cache_key)
+                .cloned()
+                .zip(
+                    state
+                        .hierarchy_level_map
+                        .get(&view_and_suffix_cache_key)
+                        .copied(),
+                )
+        };
+        let (block_name_hierarchy, hierarchy_level, hierarchy_init) = match known {
+            // RECURSIVE CALL
+            Some((hierarchy, level)) => {
+                let Some(level) = level.checked_sub(1) else {
+                    return Err(Error::new(
+                        Class::Logic,
+                        format!(
+                            "Unable to render the form as none of the following blocks exist: \"{}\".",
+                            hierarchy
+                                .iter()
+                                .rev()
+                                .cloned()
+                                .collect::<Vec<_>>()
+                                .join("\", \"")
+                        ),
+                    ));
+                };
+                (hierarchy, level, false)
+            }
+            // INITIAL CALL
+            // Calculate the hierarchy of template blocks and start on
+            // the bottom level of the hierarchy (= "_<id>_<section>" block)
+            None => {
+                let hierarchy: Vec<String> = block_prefixes(view)?
+                    .into_iter()
+                    .map(|prefix| format!("{prefix}_{block_name_suffix}"))
+                    .collect();
+                let Some(level) = hierarchy.len().checked_sub(1) else {
+                    return Err(Error::new(
+                        Class::Logic,
+                        "Unable to render the form as none of the following blocks exist: \"\".",
+                    ));
+                };
+                (hierarchy, level, true)
+            }
+        };
+
+        // Load the resource where this block can be found
+        let resource = self.engine.get_resource_for_block_name_hierarchy(
+            view,
+            &block_name_hierarchy,
+            hierarchy_level,
+        )?;
+
+        // Update the current hierarchy level to the one at which the resource was
+        // found. For example, if looking for "choice_widget", but only a resource
+        // is found for its parent "form_widget", then the level is updated here
+        // to the parent level.
+        let hierarchy_level = self
+            .engine
+            .get_resource_hierarchy_level(view, &block_name_hierarchy, hierarchy_level)?
+            // `$blockNameHierarchy[false]` is `$blockNameHierarchy[0]`.
+            .unwrap_or(0);
+
+        // The actually existing block name in $resource
+        let block_name = block_name_hierarchy[hierarchy_level].clone();
+
+        // Escape if no resource exists for this block
+        let Some(resource) = resource else {
+            let reversed = block_name_hierarchy
+                .iter()
+                .rev()
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\", \"");
+            let mut unique = block_name_hierarchy.clone();
+            unique.sort();
+            unique.dedup();
+            if unique.len() != block_name_hierarchy.len() {
+                return Err(Error::new(
+                    Class::Logic,
+                    format!(
+                        "Unable to render the form because the block names array contains duplicates: \"{reversed}\"."
+                    ),
+                ));
+            }
+
+            return Err(Error::new(
+                Class::Logic,
+                format!(
+                    "Unable to render the form as none of the following blocks exist: \"{reversed}\"."
+                ),
+            ));
+        };
+
+        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables);
+
+        // In order to make recursive calls possible, we need to store the block hierarchy,
+        // the current level of the hierarchy and the variables so that this method can
+        // resume rendering one level higher of the hierarchy when it is called recursively.
+        //
+        // We need to store these values in maps (associative arrays) because within a
+        // call to widget() another call to widget() can be made, but for a different view
+        // object. These nested calls should not override each other.
+        {
+            let mut state = self.state();
+            state
+                .block_name_hierarchy_map
+                .insert(view_and_suffix_cache_key.clone(), block_name_hierarchy);
+            state
+                .hierarchy_level_map
+                .insert(view_and_suffix_cache_key.clone(), hierarchy_level);
+        }
+
+        // Do the rendering
+        let html = self
+            .engine
+            .render_block(view, &resource, &block_name, variables);
+
+        // Clear the stack
+        self.leave_scope(&view_cache_key, var_init);
+
+        // Clear the caches if they were filled for the first time within
+        // this function call
+        if hierarchy_init {
+            let mut state = self.state();
+            state
+                .block_name_hierarchy_map
+                .remove(&view_and_suffix_cache_key);
+            state.hierarchy_level_map.remove(&view_and_suffix_cache_key);
+        }
+
+        let html = html?;
+
+        if render_only_once {
+            view.set_rendered();
+        }
+
+        Ok(html)
+    }
+
+    /// `humanize($text)`.
+    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
+    pub fn humanize(&self, text: &str) -> String {
+        humanize(text)
+    }
+}
+
+/// `ucfirst(strtolower(trim(preg_replace(['/([A-Z])/', '/[_\s]+/'],
+/// ['_$1', ' '], $text))))`.
+pub fn humanize(text: &str) -> String {
+    let mut underscored = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_ascii_uppercase() {
+            underscored.push('_');
+        }
+        underscored.push(c);
+    }
+    // PCRE's \s without the u flag: space, \t, \n, \v, \f and \r.
+    let is_separator =
+        |c: char| c == '_' || matches!(c, ' ' | '\t' | '\n' | '\x0B' | '\x0C' | '\r');
+    let mut spaced = String::with_capacity(underscored.len());
+    let mut after_separator = false;
+    for c in underscored.chars() {
+        if is_separator(c) {
+            if !after_separator {
+                spaced.push(' ');
+            }
+            after_separator = true;
+        } else {
+            spaced.push(c);
+            after_separator = false;
+        }
+    }
+    let trimmed = spaced.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B'));
+    let lower = trimmed.to_ascii_lowercase();
+    let mut chars = lower.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_ascii_uppercase().to_string() + chars.as_str()
+    })
+}

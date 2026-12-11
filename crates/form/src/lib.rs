@@ -6,6 +6,7 @@
 //! Upstream: none
 
 pub mod abstract_extension;
+pub mod abstract_renderer_engine;
 pub mod button;
 pub mod button_builder;
 pub mod callable;
@@ -32,6 +33,8 @@ pub mod form_factory_interface;
 pub mod form_interface;
 pub mod form_registry;
 pub mod form_registry_interface;
+pub mod form_renderer;
+pub mod form_renderer_engine_interface;
 pub mod form_type_extension_interface;
 pub mod form_type_guesser_chain;
 pub mod form_type_guesser_interface;

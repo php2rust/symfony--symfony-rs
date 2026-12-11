@@ -1094,6 +1094,7 @@ crates/finder/tests/recursive_directory_iterator.rs	symfony/finder	Tests/Iterato
 crates/finder/tests/sortable_iterator.rs	symfony/finder	Tests/Iterator/SortableIteratorTest.php	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43
 crates/finder/tests/vcs_ignored_filter_iterator.rs	symfony/finder	Tests/Iterator/VcsIgnoredFilterIteratorTest.php	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43
 crates/form/src/abstract_extension.rs	symfony/form	AbstractExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/abstract_renderer_engine.rs	symfony/form	AbstractRendererEngine.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/button.rs	symfony/form	Button.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/button.rs	symfony/form	SubmitButton.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/button.rs	symfony/form	ClickableInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1210,6 +1211,9 @@ crates/form/src/form_factory_interface.rs	symfony/form	FormFactoryInterface.php	
 crates/form/src/form_interface.rs	symfony/form	FormInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_registry.rs	symfony/form	FormRegistry.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_registry_interface.rs	symfony/form	FormRegistryInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/form_renderer.rs	symfony/form	FormRenderer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/form_renderer.rs	symfony/form	FormRendererInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/form_renderer_engine_interface.rs	symfony/form	FormRendererEngineInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_type_extension_interface.rs	symfony/form	FormTypeExtensionInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_type_guesser_chain.rs	symfony/form	FormTypeGuesserChain.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_type_guesser_interface.rs	symfony/form	FormTypeGuesserInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1300,6 +1304,7 @@ crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/Block
 crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/CollectionWithPreSetDataType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/CollectionWithRecursiveSetDataType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/custom_array_object.rs	symfony/form	Tests/Fixtures/CustomArrayObject.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/fixtures/dummy_form_renderer_engine.rs	symfony/form	Tests/Fixtures/DummyFormRendererEngine.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/extension_types.rs	symfony/form	Tests/Extension/Type/CheckboxCollectionEntryType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/extension_types.rs	symfony/form	Tests/Extension/Type/ItemFileType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/fixed_data_transformer.rs	symfony/form	Tests/Fixtures/FixedDataTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1321,6 +1326,7 @@ crates/form/tests/form_config_test.rs	symfony/form	Tests/FormConfigTest.php	999d
 crates/form/tests/form_factory_builder_test.rs	symfony/form	Tests/FormFactoryBuilderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_factory_test.rs	symfony/form	Tests/FormFactoryTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_registry_test.rs	symfony/form	Tests/FormRegistryTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/form_renderer_test.rs	symfony/form	Tests/FormRendererTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/guess/guess_test.rs	symfony/form	Tests/Guess/GuessTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/native_request_handler_test.rs	symfony/form	Tests/NativeRequestHandlerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/resolved_form_type_test.rs	symfony/form	Tests/ResolvedFormTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e

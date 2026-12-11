@@ -1,6 +1,6 @@
 # symfony/form at 999df9a88cb78ee5027f2e2cc7dc2c92aea1348e: upstream file	classes	code lines	status	rust files
 AbstractExtension.php	AbstractExtension	91	ported	crates/form/src/abstract_extension.rs
-AbstractRendererEngine.php	AbstractRendererEngine	100	pending	
+AbstractRendererEngine.php	AbstractRendererEngine	100	ported	crates/form/src/abstract_renderer_engine.rs
 AbstractType.php	AbstractType	27	pending	
 AbstractTypeExtension.php	AbstractTypeExtension	17	pending	
 Button.php	Button	177	ported	crates/form/src/button.rs
@@ -230,9 +230,9 @@ FormFactoryInterface.php	FormFactoryInterface	15	ported	crates/form/src/form_fac
 FormInterface.php	FormInterface	35	ported	crates/form/src/form_interface.rs
 FormRegistry.php	FormRegistry	99	ported	crates/form/src/form_registry.rs
 FormRegistryInterface.php	FormRegistryInterface	8	ported	crates/form/src/form_registry_interface.rs
-FormRenderer.php	FormRenderer	137	pending	
-FormRendererEngineInterface.php	FormRendererEngineInterface	9	pending	
-FormRendererInterface.php	FormRendererInterface	10	pending	
+FormRenderer.php	FormRenderer	137	ported	crates/form/src/form_renderer.rs
+FormRendererEngineInterface.php	FormRendererEngineInterface	9	ported	crates/form/src/form_renderer_engine_interface.rs
+FormRendererInterface.php	FormRendererInterface	10	ported	crates/form/src/form_renderer.rs
 FormTypeExtensionInterface.php	FormTypeExtensionInterface	10	ported	crates/form/src/form_type_extension_interface.rs
 FormTypeGuesserChain.php	FormTypeGuesserChain	50	ported	crates/form/src/form_type_guesser_chain.rs
 FormTypeGuesserInterface.php	FormTypeGuesserInterface	8	ported	crates/form/src/form_type_guesser_interface.rs
