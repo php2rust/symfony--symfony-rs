@@ -25,6 +25,8 @@ symfony-error-handler = { path = "../error-handler" }
 symfony-clock = { path = "../clock" }
 # The events of SendMessageMiddleware and the worker.
 symfony-deprecation-contracts = { workspace = true }
+# ResetServicesListener resets through a ServicesResetterInterface.
+symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }

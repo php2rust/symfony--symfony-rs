@@ -868,7 +868,7 @@ fn string_list(strings: Vec<String>) -> PhpArray {
 }
 
 /// `$envelope->last(TransportMessageIdStamp::class)?->getId()`.
-fn message_id(envelope: &Envelope) -> Value {
+pub(crate) fn message_id(envelope: &Envelope) -> Value {
     envelope
         .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
         .map_or(Value::Null, |stamp| stamp.get_id().clone())

@@ -198,6 +198,14 @@ impl MessengerException {
         Arc::new(self)
     }
 
+    /// `forceRetry()`, for the classes that have it.
+    pub const fn force_retry(&self) -> Option<bool> {
+        match self.class {
+            ExceptionClass::RecoverableMessageHandling { force_retry, .. } => Some(force_retry),
+            _ => None,
+        }
+    }
+
     /// `getRetryDelay()` of a `RecoverableExceptionInterface`.
     pub const fn retry_delay(&self) -> Option<i64> {
         match self.class {

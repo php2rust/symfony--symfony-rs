@@ -8,8 +8,12 @@
 //!
 //! Upstream: none
 
+mod reset_services;
+mod send_failed_message_for_retry;
 mod stop_worker;
 
+pub use reset_services::ResetServicesListener;
+pub use send_failed_message_for_retry::SendFailedMessageForRetryListener;
 pub use stop_worker::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
     StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
@@ -44,6 +48,25 @@ pub(crate) fn event_as<'a, T: EventObject>(
     })
 }
 
+/// What a listener method returns: nothing, or what it throws.
+pub(crate) trait ListenerResult {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable>;
+}
+
+impl ListenerResult for () {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable> {
+        Ok(())
+    }
+}
+
+impl ListenerResult for crate::exception::Result<()> {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable> {
+        self.map_err(|e| {
+            Box::new(crate::exception::ThrowableError(e)) as symfony_event_dispatcher::Throwable
+        })
+    }
+}
+
 /// Implements [`Callable`](symfony_event_dispatcher::Callable) and
 /// [`EventSubscriber`](symfony_event_dispatcher::EventSubscriber) for a
 /// listener: its PHP methods, each with its event type and Rust method.
@@ -70,8 +93,9 @@ macro_rules! subscriber {
                             let event = $crate::event_listener::event_as::<$event>(
                                 event, $class, $php, <$event>::CLASS,
                             )?;
-                            self.$method(event);
-                            std::result::Result::Ok(())
+                            $crate::event_listener::ListenerResult::into_listener_result(
+                                self.$method(event),
+                            )
                         }
                     )*
                     other => std::result::Result::Err(symfony_event_dispatcher::UndefinedMethod::error($class, other)),

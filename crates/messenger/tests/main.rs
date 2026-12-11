@@ -12,6 +12,7 @@
 
 mod deferred_batch_message_queue_test;
 mod dispatch_after_current_bus_middleware_test;
+mod dummy_receiver;
 mod envelope_test;
 mod handle_message_middleware_test;
 mod handle_trait_test;
@@ -20,8 +21,10 @@ mod handler_test;
 mod in_memory_transport_factory_test;
 mod in_memory_transport_test;
 mod message_bus_test;
+mod reset_services_listener_test;
 mod retry_test;
 mod routable_message_bus_test;
+mod send_failed_message_for_retry_listener_test;
 mod send_message_middleware_test;
 mod senders_locator_test;
 mod simple_middleware_test;
@@ -33,3 +36,4 @@ mod sync_message_execution_strategy_test;
 mod sync_transport_test;
 mod transport_factory_test;
 mod worker_metadata_test;
+mod worker_test;
