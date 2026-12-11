@@ -30,6 +30,8 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }
+# TraceableMiddleware times the middleware.
+symfony-stopwatch = { path = "../stopwatch" }
 
 [lints]
 workspace = true

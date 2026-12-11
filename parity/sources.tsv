@@ -2205,6 +2205,7 @@ crates/messenger/src/middleware/simple.rs	symfony/messenger	Middleware/Activatio
 crates/messenger/src/middleware/simple.rs	symfony/messenger	Middleware/AddBusNameStampMiddleware.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/middleware/simple.rs	symfony/messenger	Middleware/FailedMessageProcessingMiddleware.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/middleware/stack_middleware.rs	symfony/messenger	Middleware/StackMiddleware.php	68de0f2959fbdd2d4318f5523db073651a3075d9
+crates/messenger/src/middleware/traceable_middleware.rs	symfony/messenger	Middleware/TraceableMiddleware.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/retry/mod.rs	symfony/messenger	Retry/RetryStrategyInterface.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/retry/mod.rs	symfony/messenger	Retry/MultiplierRetryStrategy.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/routable_message_bus.rs	symfony/messenger	RoutableMessageBus.php	68de0f2959fbdd2d4318f5523db073651a3075d9
@@ -2310,6 +2311,7 @@ crates/messenger/tests/sync_transport_test.rs	symfony/messenger	Tests/Transport/
 crates/messenger/tests/sync_transport_test.rs	symfony/messenger	Tests/Transport/Sync/SyncTransportFactoryTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/tests/traceable_message_bus_test.rs	symfony/messenger	Tests/TraceableMessageBusTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/tests/traceable_message_bus_test.rs	symfony/messenger	Tests/Fixtures/TestTracesWithHandleTraitAction.php	68de0f2959fbdd2d4318f5523db073651a3075d9
+crates/messenger/tests/traceable_middleware_test.rs	symfony/messenger	Tests/Middleware/TraceableMiddlewareTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/tests/transport_factory_test.rs	symfony/messenger	Tests/Transport/TransportFactoryTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/tests/worker_metadata_test.rs	symfony/messenger	Tests/WorkerMetadataTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/tests/worker_test.rs	symfony/messenger	Tests/WorkerTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9

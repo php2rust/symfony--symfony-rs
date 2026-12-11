@@ -22,6 +22,10 @@ impl AddDefaultStampsMiddleware {
 }
 
 impl MiddlewareInterface for AddDefaultStampsMiddleware {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Messenger\\Middleware\\AddDefaultStampsMiddleware".to_owned()
+    }
+
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         if let Some(stamps) = default_stamps_of(envelope.get_message()) {
             for stamp in stamps {

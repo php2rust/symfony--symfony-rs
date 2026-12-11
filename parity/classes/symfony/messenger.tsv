@@ -92,7 +92,7 @@ Middleware/RouterContextMiddleware.php	RouterContextMiddleware	61	pending
 Middleware/SendMessageMiddleware.php	SendMessageMiddleware	55	ported	crates/messenger/src/middleware/send_message_middleware.rs
 Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middleware/mod.rs
 Middleware/StackMiddleware.php	StackMiddleware MiddlewareStack	54	ported	crates/messenger/src/middleware/stack_middleware.rs
-Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	pending	
+Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	ported	crates/messenger/src/middleware/traceable_middleware.rs
 Middleware/ValidationMiddleware.php	ValidationMiddleware	22	pending	
 Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	ported	crates/messenger/src/retry/mod.rs
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	ported	crates/messenger/src/retry/mod.rs

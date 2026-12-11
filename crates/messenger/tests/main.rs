@@ -36,6 +36,7 @@ mod support;
 mod sync_message_execution_strategy_test;
 mod sync_transport_test;
 mod traceable_message_bus_test;
+mod traceable_middleware_test;
 mod transport_factory_test;
 mod worker_metadata_test;
 mod worker_test;
