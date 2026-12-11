@@ -579,9 +579,9 @@ pub const PHP_FILES_ADAPTER_TYPES: &[&str] = &[
     "Symfony\\Component\\Cache\\PruneableInterface",
 ];
 
-/// A `PhpFilesAdapter` as a PHP object (a container service): `clear()`,
-/// `prune()`, `reset()`, `commit()`, `hasItem()`, `deleteItem()`,
-/// `deleteItems()` and `enableVersioning()` can be called by name.
+/// A `PhpFilesAdapter` as a PHP object (a container service): the methods
+/// of [`crate::abstract_adapter::call_object_method`] can be called by
+/// name.
 #[derive(Debug, Clone)]
 pub struct PhpFilesAdapterObject(pub Arc<PhpFilesAdapter>);
 
@@ -602,18 +602,7 @@ impl php_value::PhpObject for PhpFilesAdapterObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        [
-            "clear",
-            "commit",
-            "deleteItem",
-            "deleteItems",
-            "enableVersioning",
-            "hasItem",
-            "prune",
-            "reset",
-        ]
-        .map(str::to_owned)
-        .to_vec()
+        crate::abstract_adapter::object_methods()
     }
 
     fn call_method(
@@ -621,53 +610,6 @@ impl php_value::PhpObject for PhpFilesAdapterObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<Result<Value, php_value::value::Thrown>> {
-        use psr_cache::CacheItemPoolInterface as _;
-
-        use crate::ResettableInterface as _;
-
-        let string = |i: usize| -> Vec<u8> {
-            arguments
-                .get(i)
-                .and_then(Value::to_php_string)
-                .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
-        };
-        let thrown = |e: Throwable| {
-            let (class, message) = Exception::of(&*e).map_or_else(
-                || ("Exception".to_owned(), e.to_string()),
-                |e| (e.class().to_owned(), e.message.clone()),
-            );
-            php_value::value::Thrown::new(class, message, 0)
-        };
-        Some(match name.to_ascii_lowercase().as_str() {
-            "clear" => Ok(Value::Bool(self.0.clear_with_prefix(&string(0)))),
-            "commit" => Ok(Value::Bool(self.0.commit())),
-            "prune" => Ok(Value::Bool(self.0.prune())),
-            "reset" => {
-                self.0.reset();
-                Ok(Value::Null)
-            }
-            "enableversioning" => Ok(Value::Bool(
-                self.0
-                    .enable_versioning(arguments.first().is_none_or(Value::is_truthy)),
-            )),
-            "hasitem" => self.0.has_item(&string(0)).map(Value::Bool).map_err(thrown),
-            "deleteitem" => self
-                .0
-                .delete_item(&string(0))
-                .map(Value::Bool)
-                .map_err(thrown),
-            "deleteitems" => {
-                let keys: Vec<Vec<u8>> = match arguments.first() {
-                    Some(Value::Array(keys)) => keys
-                        .values()
-                        .map(|k| k.to_php_string().unwrap_or_default().as_bytes().to_vec())
-                        .collect(),
-                    _ => Vec::new(),
-                };
-                let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
-                self.0.delete_items(&keys).map(Value::Bool).map_err(thrown)
-            }
-            _ => return None,
-        })
+        crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

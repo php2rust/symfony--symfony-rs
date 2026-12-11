@@ -1,0 +1,35 @@
+[package]
+name = "symfony-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/messenger component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# random_int() of MultiplierRetryStrategy (PLAN.md decision 15: the OS CSPRNG).
+getrandom = "0.4"
+php-value = { workspace = true }
+# HandleMessageMiddleware's and the listeners' logger.
+psr-log = { workspace = true }
+# ErrorDetailsStamp's FlattenException, and the \Throwable getters.
+symfony-error-handler = { path = "../error-handler" }
+# Acknowledger, BatchHandlerTrait, DelayStamp and RedeliveryStamp read the clock.
+symfony-clock = { path = "../clock" }
+# The events of SendMessageMiddleware and the worker.
+symfony-deprecation-contracts = { workspace = true }
+# ResetServicesListener resets through a ServicesResetterInterface.
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-rate-limiter = { path = "../rate-limiter" }
+
+[lints]
+workspace = true

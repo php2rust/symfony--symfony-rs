@@ -222,3 +222,52 @@ impl PruneableInterface for Filesystem {
         pruned
     }
 }
+
+/// The interfaces and parent classes of `FilesystemAdapter`.
+pub const FILESYSTEM_ADAPTER_TYPES: &[&str] = &[
+    CLASS,
+    crate::abstract_adapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+];
+
+/// A `FilesystemAdapter` as a PHP object (a container service): the
+/// methods of [`crate::abstract_adapter::call_object_method`] can be
+/// called by name.
+#[derive(Debug, Clone)]
+pub struct FilesystemAdapterObject(pub Arc<FilesystemAdapter>);
+
+impl php_value::PhpObject for FilesystemAdapterObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        FILESYSTEM_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        crate::abstract_adapter::object_methods()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        crate::abstract_adapter::call_object_method(&self.0, name, arguments)
+    }
+}

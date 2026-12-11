@@ -16,8 +16,14 @@ path = "tests/main.rs"
 getrandom = "0.4.3"
 # base64_encode()/base64_decode().
 php-value = { workspace = true }
+# The loggers of SameOriginCsrfTokenManager.
+psr-log = { workspace = true }
+# The deprecated methods of SameOriginCsrfTokenManager.
+symfony-deprecation-contracts = { workspace = true }
 # RequestStack, sessions and PHP's native session for the token storages.
 symfony-http-foundation = { path = "../http-foundation" }
+# The ResponseEvent of SameOriginCsrfListener.
+symfony-http-kernel = { path = "../http-kernel" }
 # hash('xxh128') in the randomized tokens.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 

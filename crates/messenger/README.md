@@ -1,0 +1,66 @@
+# Symfony Messenger
+
+Private workspace crate: a port of `symfony/messenger` v8.1.12
+(`68de0f29`), in progress. MIT; Symfony source and tests copyright Fabien
+Potencier. No PHP source code is used. Unofficial, not affiliated with or
+endorsed by Symfony or PHP.
+
+```rust
+use std::sync::Arc;
+
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value};
+use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use symfony_messenger::middleware::HandleMessageMiddleware;
+use symfony_messenger::stamp::HandledStamp;
+use symfony_messenger::{MessageBus, MessageBusInterface};
+
+let locator = HandlersLocator::new(vec![(
+    "stdClass".to_owned(),
+    vec![HandlerDescriptor::closure(|_| Ok(Value::from("done")), PhpArray::new())],
+)]);
+let bus = MessageBus::new(vec![Arc::new(HandleMessageMiddleware::new(Arc::new(locator), false, None))]);
+let envelope = bus.dispatch(Arc::new(StdClass::default()), vec![]).unwrap();
+let handled = envelope.last_of::<HandledStamp>(HandledStamp::CLASS).unwrap();
+assert_eq!(&Value::from("done"), handled.get_result());
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `Envelope`: stamps filed by class in insertion order, `with()`, `withoutAll()`, `withoutStampsOfType()` (subclasses and interfaces), `last()`, `all()`, `wrap()` | `Envelope.php` | EnvelopeTest (12 of 16) |
+| `MessageBus` over a list or a lazy iterator, `StackMiddleware` (shared stack, `clone` = `fork()`, the array form that skips its first middleware as PHP's unstarted generator does) | `MessageBus.php`, `Middleware/StackMiddleware.php` | MessageBusTest, StackMiddlewareTest |
+| `HandleMessageMiddleware`: handled stamps, failures keyed by handler name, no-handler error, already handled messages, batch handlers with `AckStamp` / `NoAutoAckStamp` / `FlushBatchHandlersStamp`, `HandlerArgumentsStamp` | `Middleware/HandleMessageMiddleware.php` | HandleMessageMiddlewareTest (14) |
+| `DispatchAfterCurrentBusMiddleware`: queued messages, dropped queues on failure, `DelayedMessageHandlingException` | `Middleware/DispatchAfterCurrentBusMiddleware.php` | DispatchAfterCurrentBusMiddlewareTest (7) |
+| Handlers: `HandlerDescriptor` (name, `@alias`, options), `HandlersLocator` (class, parents, interfaces, `Ns\*` wildcards, `*`, `from_transport`), `Acknowledger`, `BatchHandlerTrait` | `Handler/*.php` | HandlersLocatorTest, HandlerDescriptorTest, AcknowledgerTest, BatchHandlerTest |
+| `HandleTrait` (one handled stamp, its messages for zero or several), `RoutableMessageBus` (by `BusNameStamp`, fallback bus) | `HandleTrait.php`, `RoutableMessageBus.php` | HandleTraitTest, RoutableMessageBusTest |
+| `ActivationMiddleware`, `AddBusNameStampMiddleware`, `FailedMessageProcessingMiddleware` | `Middleware/*.php` | ActivationMiddlewareTest, AddBusNameStampMiddlewareTest |
+| `SendersLocator` (`TransportNamesStamp`, class, parents, interfaces, wildcards, `*` fallback, `#[AsMessage]` from `AsMessageMap`, unknown sender error), `SendMessageMiddleware` (`SentStamp`, received messages skipped, `SendMessageToTransportsEvent` / `MessageSentToTransportsEvent`, `NoSenderForMessageException`, `allowNoSenders`) | `Transport/Sender/SendersLocator.php`, `Middleware/SendMessageMiddleware.php` | SendersLocatorTest, SendMessageMiddlewareTest |
+| Transports: `SyncTransport` (dispatch as received, alias from `SentStamp`), `InMemoryTransport` (ids, fetch size, delays in UTC from the clock, ack/reject, an optional serializer, `reset()`), their factories (`sync://`, `in-memory://?serialize=`), `TransportFactory` (package suggestions), `SingleMessageReceiver` | `Transport/**/*.php` | SyncTransportTest, SyncTransportFactoryTest, InMemoryTransportTest (16 of 17), InMemoryTransportFactoryTest, TransportFactoryTest (1 of 2), SingleMessageReceiverTest |
+| `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
+| Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
+| Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
+
+## Differences
+
+- **Handlers are closures.** A handler is a `HandlerFn` over the call's
+  arguments (message, acknowledger, extra arguments). PHP finds a handler's
+  name by reflection; here the caller gives it (`"Closure"` for
+  `HandlerDescriptor::closure`). `HandlerArgumentsStamp` arguments are
+  passed by position: a string key does not bind a named parameter.
+- **Containers.** Buses and senders come from a typed PSR-11 container
+  (`ContainerInterface<T>`, `ServiceMap<T>`), not one of PHP values.
+- **Attributes.** PHP reads `#[AsMessage]` by reflection; `SendersLocator`
+  reads the same data from an `AsMessageMap` given to it.
+- **Destructors.** `Acknowledger::__destruct()` throws in PHP when no one
+  called it. `HandleMessageMiddleware` calls `Acknowledger::destruct()`
+  where PHP drops the last reference to it; other owners call it
+  themselves.
+- **Optional arguments.** `ReceiverInterface::get()` takes the
+  `$fetchSize` that PHP reads with `func_get_arg()` as an `Option`.
+- **Exceptions as messages.** `MessageDecodingFailedException::wrap()` is
+  `MessengerException::wrap_decoding_failure()`; as a message object, the
+  exception shows the properties of its `__serialize()`.
+- **Not yet ported.** `Envelope::__wakeup()` (the checks on unserialized
+  envelopes) comes with the serializers; the other transports, the
+  worker, event listeners, the other retry strategies, serializers,
+  commands and the DI pass are pending (`parity/symfony/messenger.tsv`).
