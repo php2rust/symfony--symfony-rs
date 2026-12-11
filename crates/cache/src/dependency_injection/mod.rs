@@ -15,7 +15,7 @@ pub use cache_pool_clearer_pass::CachePoolClearerPass;
 pub use cache_pool_pass::CachePoolPass;
 pub use cache_pool_pruner_pass::CachePoolPrunerPass;
 use php_value::{Key, PhpArray, Value};
-pub use system_cache::register_classes;
+pub use system_cache::{pool_of, register_classes};
 
 /// `PruneableInterface::class`.
 pub(crate) const PRUNEABLE_INTERFACE: &str = "Symfony\\Component\\Cache\\PruneableInterface";

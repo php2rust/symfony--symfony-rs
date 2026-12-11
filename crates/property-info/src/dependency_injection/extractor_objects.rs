@@ -21,8 +21,8 @@ use crate::extractor::constructor_extractor::ConstructorExtractor;
 use crate::extractor::reflection_extractor::ReflectionExtractor;
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
-    PropertyDescriptionExtractor, PropertyInitializableExtractor, PropertyListExtractor,
-    PropertyTypeExtractor,
+    PropertyDescriptionExtractor, PropertyInfoExtractorInterface, PropertyInitializableExtractor,
+    PropertyListExtractor, PropertyTypeExtractor,
 };
 
 /// `Symfony\Component\PropertyInfo\PropertyInfoExtractor`.
@@ -199,22 +199,49 @@ impl PropertyInitializableExtractor for LazyPropertyInfoExtractor {
     }
 }
 
-/// The `property_info` service as a PHP object.
+/// A `PropertyInfoExtractorInterface` that is also a
+/// `PropertyInitializableExtractorInterface`, as the `property_info`
+/// service is (`PropertyInfoExtractor`, or the `PropertyInfoCacheExtractor`
+/// that decorates it).
+pub trait PropertyInfoService:
+    PropertyInfoExtractorInterface + PropertyInitializableExtractor + std::fmt::Debug
+{
+}
+
+impl<T> PropertyInfoService for T where
+    T: PropertyInfoExtractorInterface + PropertyInitializableExtractor + std::fmt::Debug
+{
+}
+
+/// The `property_info` service as a PHP object: a `PropertyInfoExtractor`
+/// or a `PropertyInfoCacheExtractor`.
 #[derive(Debug, Clone)]
-pub struct PropertyInfoExtractorObject(pub Arc<LazyPropertyInfoExtractor>);
+pub struct PropertyInfoExtractorObject {
+    class: &'static str,
+    extractor: Arc<dyn PropertyInfoService>,
+}
 
 impl PropertyInfoExtractorObject {
+    /// The `PropertyInfoExtractor` `extractor`.
+    #[must_use]
+    pub fn new(extractor: Arc<LazyPropertyInfoExtractor>) -> Self {
+        Self {
+            class: PROPERTY_INFO_EXTRACTOR,
+            extractor,
+        }
+    }
+
     /// The extractor of a value that holds a `PropertyInfoExtractorObject`.
     #[must_use]
-    pub fn of(value: &Value) -> Option<Arc<LazyPropertyInfoExtractor>> {
+    pub fn of(value: &Value) -> Option<Arc<dyn PropertyInfoService>> {
         let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.0))
+        Some(Arc::clone(&object.extractor))
     }
 }
 
 impl PhpObject for PropertyInfoExtractorObject {
     fn class(&self) -> &str {
-        PROPERTY_INFO_EXTRACTOR
+        self.class
     }
 
     fn properties(&self) -> PhpArray {
@@ -222,8 +249,111 @@ impl PhpObject for PropertyInfoExtractorObject {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        is_one_of(PROPERTY_INFO_TYPES, class)
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(self.class)
+            || is_one_of(&PROPERTY_INFO_TYPES[1..], class)
     }
+}
+
+/// The extractor `PropertyInfoCacheExtractor` decorates, shared.
+#[derive(Debug, Clone)]
+pub struct SharedPropertyInfo(pub Arc<dyn PropertyInfoService>);
+
+impl PropertyListExtractor for SharedPropertyInfo {
+    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+        self.0.get_properties(class, context)
+    }
+}
+
+impl PropertyDescriptionExtractor for SharedPropertyInfo {
+    fn get_short_description(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Option<String> {
+        self.0.get_short_description(class, property, context)
+    }
+
+    fn get_long_description(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Option<String> {
+        self.0.get_long_description(class, property, context)
+    }
+}
+
+impl PropertyTypeExtractor for SharedPropertyInfo {
+    fn get_type(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<Type>, Exception> {
+        self.0.get_type(class, property, context)
+    }
+}
+
+impl PropertyAccessExtractor for SharedPropertyInfo {
+    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.0.is_readable(class, property, context)
+    }
+
+    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.0.is_writable(class, property, context)
+    }
+}
+
+impl PropertyInitializableExtractor for SharedPropertyInfo {
+    fn is_initializable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.0.is_initializable(class, property, context)
+    }
+}
+
+/// `Symfony\Component\PropertyInfo\PropertyInfoCacheExtractor`.
+pub const PROPERTY_INFO_CACHE_EXTRACTOR: &str =
+    "Symfony\\Component\\PropertyInfo\\PropertyInfoCacheExtractor";
+
+/// `new PropertyInfoCacheExtractor($propertyInfoExtractor,
+/// $cacheItemPool)`: the pool is the one `pool_of` finds in the value the
+/// container gives.
+///
+/// # Errors
+///
+/// An extractor or a pool the port does not know.
+pub fn construct_property_info_cache_extractor<P>(
+    arguments: &PhpArray,
+    pool_of: impl Fn(&Value) -> Option<P>,
+) -> Result<Value>
+where
+    P: psr_cache::CacheItemPoolInterface + Send + Sync + 'static,
+{
+    let argument = |i: i64, name: &str| {
+        arguments
+            .get(&Key::Int(i))
+            .or_else(|| arguments.get(&Key::from(name)))
+            .cloned()
+            .unwrap_or_default()
+    };
+    let inner = argument(0, "propertyInfoExtractor");
+    let Some(extractor) = PropertyInfoExtractorObject::of(&inner) else {
+        return Err(unknown(&inner, "property info extractor"));
+    };
+    let pool = argument(1, "cacheItemPool");
+    let Some(pool) = pool_of(&pool) else {
+        return Err(Error::logic(format!(
+            "A cache pool of class \"{}\" is not ported for PropertyInfoCacheExtractor.",
+            pool.debug_type()
+        )));
+    };
+    let cache = crate::PropertyInfoCacheExtractor::new(SharedPropertyInfo(extractor), pool);
+    Ok(Value::new_object(PropertyInfoExtractorObject {
+        class: PROPERTY_INFO_CACHE_EXTRACTOR,
+        extractor: Arc::new(cache),
+    }))
 }
 
 /// `ConstructorExtractor` over the iterable the container gives.
@@ -343,7 +473,7 @@ pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
             |v| reflection(v, |e| e as Arc<dyn PropertyInitializableExtractor>),
         ),
     };
-    Value::new_object(PropertyInfoExtractorObject(Arc::new(extractor)))
+    Value::new_object(PropertyInfoExtractorObject::new(Arc::new(extractor)))
 }
 
 /// `new ConstructorExtractor($extractors)`.

@@ -272,8 +272,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/expression-language | 106 | 101 | 5 | 0 |
 | symfony/filesystem | 157 | 49 | 0 | 108 |
 | symfony/finder | 143 | 139 | 4 | 0 |
-| symfony/form | 2,734 | 1,588 | 3 | 1,143 |
-| symfony/framework-bundle | 1,089 | 159 | 3 | 927 |
+| symfony/form | 2,734 | 1,683 | 3 | 1,048 |
+| symfony/framework-bundle | 1,089 | 172 | 3 | 914 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 789 | 145 | 7 |
@@ -292,7 +292,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 0 | 0 | 323 |
 | symfony/security-core | 158 | 0 | 0 | 158 |
-| symfony/security-csrf | 109 | 0 | 0 | 109 |
+| symfony/security-csrf | 109 | 85 | 0 | 24 |
 | symfony/security-http | 503 | 0 | 0 | 503 |
 | symfony/serializer | 1,101 | 95 | 0 | 1,006 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
@@ -308,7 +308,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,507** | **10,891** | **346** | **11,270** |
+| **Total** | **22,507** | **11,084** | **346** | **11,077** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

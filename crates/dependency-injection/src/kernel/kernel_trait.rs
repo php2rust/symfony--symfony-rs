@@ -229,8 +229,13 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             .unwrap_or_default()
     }
 
-    /// `getContainerClass()`.
+    /// `getContainerClass()`: the subclass's.
     pub fn get_container_class(&self) -> Result<String> {
+        self.subclass().get_container_class(self)
+    }
+
+    /// `getContainerClass()` of `KernelTrait`.
+    pub fn do_get_container_class(&self) -> Result<String> {
         let mut environment = self.environment().to_owned();
         if let Some(first) = environment.get(..1) {
             let upper = first.to_ascii_uppercase();
@@ -345,6 +350,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         container.set_bundle_classes(self.subclass().bundle_classes().clone());
         let parameters = self.subclass().get_kernel_parameters(self)?;
         container.get_parameter_bag_mut().add(&parameters)?;
+        if let Some(extension) = self.subclass().extension(self) {
+            container.register_extension(extension);
+        }
 
         Ok(container)
     }

@@ -62,7 +62,8 @@ fn php_error(message: String) -> Error {
 /// vault, `LazyString::fromCallable()`, the test container, the form
 /// services (`FormPass` and the services of `form.php`), the
 /// property-access, property-info, serializer and validator services (their compiler passes and
-/// the services of `property_info.php`, `serializer.php` and `validator.php`).
+/// the services of `property_info.php`, `serializer.php` and `validator.php`; `property_info.cache`, a
+/// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache).
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -94,5 +95,29 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_property_info::dependency_injection::register_classes(&mut registry);
     symfony_serializer::dependency_injection::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
+    register_property_info_cache(&mut registry);
     registry
+}
+
+/// `new PropertyInfoCacheExtractor($propertyInfoExtractor,
+/// $cacheItemPool)` (`property_info.cache`, which decorates
+/// `property_info` when the kernel is not in debug mode), over the pools
+/// symfony/cache's services are.
+fn register_property_info_cache(
+    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
+) {
+    use symfony_property_info::dependency_injection::extractor_objects::{
+        PROPERTY_INFO_CACHE_EXTRACTOR, construct_property_info_cache_extractor,
+    };
+    registry.add_implementation(
+        symfony_dependency_injection::class_metadata::ClassMetadata::class(
+            PROPERTY_INFO_CACHE_EXTRACTOR,
+        )
+        .with_constructor(|arguments| {
+            construct_property_info_cache_extractor(arguments, |pool| {
+                symfony_cache::dependency_injection::pool_of(pool)
+                    .map(symfony_cache::adapter::SharedAdapter)
+            })
+        }),
+    );
 }

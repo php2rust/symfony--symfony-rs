@@ -36,6 +36,7 @@ members = [
     "crates/dom-crawler",
     "crates/error-handler",
     "crates/browser-kit",
+    "crates/security-csrf",
     "crates/options-resolver",
     "crates/password-hasher",
     "crates/finder",
