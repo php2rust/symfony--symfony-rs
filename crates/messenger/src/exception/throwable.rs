@@ -1,0 +1,125 @@
+//! [`ThrowableInterface`]: a PHP `\Throwable` as messenger passes it on:
+//! what a handler throws, what a middleware or a transport throws, and
+//! messenger's own exceptions. `instanceof` is [`ThrowableInterface::is_a`].
+//! [`php_value::Thrown`] is one, with PHP's own exception classes as its
+//! parents.
+//!
+//! Upstream: none
+
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
+
+use php_value::{PhpString, Thrown, Value};
+use symfony_error_handler::Throwable as FlattenThrowable;
+
+/// A PHP `\Throwable`.
+pub trait ThrowableInterface: Any + fmt::Debug + Send + Sync {
+    /// `$e::class`.
+    fn class(&self) -> String;
+
+    /// `getMessage()`.
+    fn message(&self) -> PhpString;
+
+    /// `getCode()`: an int, or a string (`PDOException`).
+    fn code(&self) -> Value {
+        Value::Int(0)
+    }
+
+    /// `getPrevious()`.
+    fn previous(&self) -> Option<Throwable> {
+        None
+    }
+
+    /// `$e instanceof $class` (classes and interfaces; a leading `\` is
+    /// ignored).
+    fn is_a(&self, class: &str) -> bool {
+        self.class() == class.trim_start_matches('\\')
+    }
+
+    /// The exception as `FlattenException::createFromThrowable()` reads it.
+    fn as_flatten_throwable(&self) -> &dyn FlattenThrowable;
+}
+
+/// A shared `\Throwable`.
+pub type Throwable = Arc<dyn ThrowableInterface>;
+
+/// The class of `throwable`, if it is a `T`.
+pub fn downcast<T: ThrowableInterface>(throwable: &Throwable) -> Option<&T> {
+    let any: &dyn Any = &**throwable;
+    any.downcast_ref::<T>()
+}
+
+/// PHP's own exception classes and their parents, nearest first.
+const BUILTIN_PARENTS: &[(&str, &[&str])] = &[
+    ("Exception", &[]),
+    ("Error", &[]),
+    ("ErrorException", &["Exception"]),
+    ("LogicException", &["Exception"]),
+    ("RuntimeException", &["Exception"]),
+    ("BadFunctionCallException", &["LogicException", "Exception"]),
+    (
+        "BadMethodCallException",
+        &["BadFunctionCallException", "LogicException", "Exception"],
+    ),
+    ("DomainException", &["LogicException", "Exception"]),
+    ("InvalidArgumentException", &["LogicException", "Exception"]),
+    ("LengthException", &["LogicException", "Exception"]),
+    ("OutOfRangeException", &["LogicException", "Exception"]),
+    ("OutOfBoundsException", &["RuntimeException", "Exception"]),
+    ("OverflowException", &["RuntimeException", "Exception"]),
+    ("RangeException", &["RuntimeException", "Exception"]),
+    ("UnderflowException", &["RuntimeException", "Exception"]),
+    (
+        "UnexpectedValueException",
+        &["RuntimeException", "Exception"],
+    ),
+    ("TypeError", &["Error"]),
+    ("ValueError", &["Error"]),
+    ("ArithmeticError", &["Error"]),
+    ("DivisionByZeroError", &["ArithmeticError", "Error"]),
+];
+
+/// `$class` is `$parent` or one of PHP's own exception classes under it
+/// (every one is a `Throwable`).
+pub fn builtin_is_a(class: &str, parent: &str) -> bool {
+    let parent = parent.trim_start_matches('\\');
+    class == parent
+        || parent == "Throwable"
+        || BUILTIN_PARENTS
+            .iter()
+            .any(|(name, parents)| *name == class && parents.contains(&parent))
+}
+
+impl ThrowableInterface for Thrown {
+    fn class(&self) -> String {
+        self.class.clone()
+    }
+
+    fn message(&self) -> PhpString {
+        self.message.clone()
+    }
+
+    fn code(&self) -> Value {
+        FlattenThrowable::code(self)
+    }
+
+    fn previous(&self) -> Option<Throwable> {
+        self.previous
+            .as_ref()
+            .map(|previous| Arc::new((**previous).clone()) as Throwable)
+    }
+
+    fn is_a(&self, class: &str) -> bool {
+        builtin_is_a(&self.class, class)
+    }
+
+    fn as_flatten_throwable(&self) -> &dyn FlattenThrowable {
+        self
+    }
+}
+
+/// `new $class($message)`: one of PHP's own exception classes.
+pub fn thrown(class: &str, message: impl Into<PhpString>) -> Throwable {
+    Arc::new(Thrown::new(class, message, 0))
+}

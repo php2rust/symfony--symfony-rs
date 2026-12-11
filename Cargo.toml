@@ -6,6 +6,7 @@ members = [
     "crates/event-dispatcher",
     "crates/stopwatch",
     "crates/rate-limiter",
+    "crates/messenger",
     "crates/clock",
     "crates/string",
     "crates/console",

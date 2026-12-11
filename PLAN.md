@@ -1180,6 +1180,14 @@ Stack rows (searched November 19):
       shortest decimal form (3,270 differ, from 7e13) and php2rust's
       `php-rt` `round()` (14,571 differ, from 2.35: it implements the
       pre-8.4 15-digit pre-rounding, a php2rust bug to report).
+- [ ] Messenger (`symfony-messenger`, December 11, v8.1.12): in progress.
+      First part: Envelope, stamps, exceptions, handlers (descriptor,
+      locator, acknowledger, batch handlers), MessageBus, StackMiddleware,
+      HandleMessageMiddleware and DispatchAfterCurrentBusMiddleware, 73
+      upstream tests. Messages and stamps are php-value objects; handlers
+      are closures named by their caller (crate README, "Differences").
+      Next: transports (sync, in memory), the worker and its listeners,
+      serializers, commands, the DI pass.
 - [x] RateLimiter (`symfony-rate-limiter`, December 11, v8.1.12): all 139
       upstream tests; in `parity/done.txt`. `time-sensitive` tests run on
       php-value's float mocked clock (`clock::mock_at`, `usleep`). Calendar
