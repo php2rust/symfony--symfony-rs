@@ -26,6 +26,8 @@ dependency-injection = [
 yaml = ["dep:symfony-yaml"]
 
 [dependencies]
+# base64_encode() of DataUriNormalizer (PLAN.md stack table).
+base64 = "0.23.1"
 php-date = { workspace = true }
 php-dom = { workspace = true }
 php-pcre = { workspace = true }

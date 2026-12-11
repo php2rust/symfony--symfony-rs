@@ -95,7 +95,7 @@ Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	ported	crates/serializer/
 Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	ported	crates/serializer/src/normalizer/backed_enum_normalizer.rs
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	ported	crates/serializer/src/normalizer/constraint_violation_list_normalizer.rs
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	ported	crates/serializer/src/normalizer/custom_normalizer.rs
-Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
+Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	ported	crates/serializer/src/normalizer/data_uri_normalizer.rs
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	ported	crates/serializer/src/normalizer/date_interval_normalizer.rs
 Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
 Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	ported	crates/serializer/src/normalizer/date_time_zone_normalizer.rs

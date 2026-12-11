@@ -874,4 +874,22 @@ impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
     fn get_log_dir(&self) -> Option<String> {
         self.subclass.get_log_dir(self).ok().flatten()
     }
+
+    fn as_extension(&self) -> Option<Arc<dyn crate::extension::ExtensionInterface>> {
+        self.subclass.extension(self)
+    }
+
+    fn initialize_bundles(&self) -> Option<Result<()>> {
+        Some(self.subclass.initialize_bundles(self))
+    }
+
+    /// The container reads env vars from the kernel's `$_ENV` and
+    /// `$_SERVER`, as a fresh `EnvVarProcessor` does.
+    fn build_container(&self) -> Option<Result<SharedContainer>> {
+        Some(Self::build_container(self).inspect(|container| {
+            crate::loader::lock(container).set_env_var_resolver(Arc::new(
+                crate::container_builder::GlobalsEnvVarResolver(self.globals_handle()),
+            ));
+        }))
+    }
 }
