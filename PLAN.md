@@ -1180,6 +1180,13 @@ Stack rows (searched November 19):
       shortest decimal form (3,270 differ, from 7e13) and php2rust's
       `php-rt` `round()` (14,571 differ, from 2.35: it implements the
       pre-8.4 15-digit pre-rounding, a php2rust bug to report).
+- [x] RateLimiter (`symfony-rate-limiter`, December 11, v8.1.12): all 139
+      upstream tests; in `parity/done.txt`. `time-sensitive` tests run on
+      php-value's float mocked clock (`clock::mock_at`, `usleep`). Calendar
+      windows use php-date's `add()`, `sub()` and `diff()`, learned from
+      recorded PHP answers (compatibility-tools PR 41). symfony/lock is not
+      ported, so limiters take no lock (crate README, "Differences").
+      `sha1` (already a dependency) keys the PSR-6 storage.
 - [x] Clock (`symfony-clock`): all 36 upstream tests; in
       `parity/done.txt`. Every file is ported, including `Resources/now.php`
       and `Test/ClockSensitiveTrait.php`. The crate has its own subset of

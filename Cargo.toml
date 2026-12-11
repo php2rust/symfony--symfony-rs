@@ -5,6 +5,7 @@ members = [
     "crates/cache",
     "crates/event-dispatcher",
     "crates/stopwatch",
+    "crates/rate-limiter",
     "crates/clock",
     "crates/string",
     "crates/console",
@@ -98,18 +99,18 @@ phpdocumentor-type-resolver = { git = "https://github.com/php2rust/phpdocumentor
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "09ef49ce82f0ccc860978029557b527bc5df34c0" }
 symfony-console = { package = "php2rust-symfony-console", path = "crates/console" }
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator
 # (symfony/intl).
-php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
 # Shared test helpers (recorded vectors, PHPUnit-style checks, locks); a
 # dev-dependency only, at a newer rev than the crates above: it depends on
 # no other compatibility-tools crate, so the two revs do not clash.
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", path = "crates/deprecation-contracts" }
 # twig/twig (php2rust/twigphp--Twig-rs; library name `twig`), for
@@ -130,13 +131,13 @@ twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--
 # GitHub redirects (301) to php2rust/compatibility-tools: it is the same
 # repository, not a copy.
 [patch."https://github.com/php2rust/compatibility-tools"]
-php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "8317e689d981fb300af270fd0b2cb87d0d306956" }
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "f3dd1386202c2d105c6a31294530d6bfd6efe24f" }
 
 [patch."https://github.com/php2rust/symfony--symfony-rs"]
 php2rust-symfony-deprecation-contracts = { path = "crates/deprecation-contracts" }

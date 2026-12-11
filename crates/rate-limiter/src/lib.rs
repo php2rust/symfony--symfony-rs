@@ -1,0 +1,35 @@
+//! Port of the symfony/rate-limiter component. See README.md for the
+//! contract.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+#![forbid(unsafe_code)]
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExample;
+
+pub mod compound_limiter;
+pub mod compound_rate_limiter_factory;
+pub mod exception;
+pub mod limiter_interface;
+pub mod php;
+pub mod policy;
+pub mod rate_limit;
+pub mod rate_limiter_factory;
+pub mod rate_limiter_factory_interface;
+pub mod reservation;
+pub mod state_classes;
+pub mod storage;
+pub mod util;
+
+pub use compound_limiter::CompoundLimiter;
+pub use compound_rate_limiter_factory::CompoundRateLimiterFactory;
+pub use exception::Error;
+pub use limiter_interface::{LimiterInterface, LimiterStateInterface, State};
+pub use rate_limit::RateLimit;
+pub use rate_limiter_factory::RateLimiterFactory;
+pub use rate_limiter_factory_interface::RateLimiterFactoryInterface;
+pub use reservation::Reservation;

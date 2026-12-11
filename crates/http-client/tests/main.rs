@@ -45,6 +45,7 @@ mod scoping_http_client_test;
 mod server_sent_event_test;
 mod test_logger;
 mod test_redirect_server;
+mod throttling_http_client_test;
 mod traceable_http_client_test;
 mod transport_response_trait_test;
 mod unknown_size_stream;
