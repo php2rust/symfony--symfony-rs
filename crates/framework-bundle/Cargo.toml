@@ -31,10 +31,16 @@ symfony-browser-kit = { path = "../browser-kit" }
 # WebTestCase's DomCrawler assertions.
 symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
-symfony-routing = { path = "../routing", features = ["dependency-injection", "yaml"] }
+symfony-routing = { path = "../routing", features = ["attribute", "dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
 symfony-form = { path = "../form", features = ["dependency-injection"] }
+# The validator's compiler passes and the constructors of its services.
+symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info"] }
+# The property-info compiler passes and the constructors of its services.
+symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
+# The constructors of the property-access services (`property_accessor`).
+symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }

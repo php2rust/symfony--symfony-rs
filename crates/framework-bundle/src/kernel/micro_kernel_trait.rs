@@ -17,9 +17,11 @@
 //! gives [`MicroKernelSubclass::configure_routes`] a `RoutingConfigurator`
 //! over the resolver's PHP-file loader. A kernel without a file
 //! ([`MicroKernelSubclass::file_name`] is `None`) skips the `attribute`
-//! import of its own file, and `loadRoutes()` does not rewrite the
-//! controllers that point to the kernel object (closures and
-//! `[$this, 'method']` arrays are not ported).
+//! import of its own file. `loadRoutes()` gives the routes whose
+//! controller is the kernel's class (an invokable kernel) to the `kernel`
+//! service; it does not rewrite the other controllers that point to the
+//! kernel object (closures and `[$this, 'method']` arrays are not
+//! ported).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -396,6 +398,37 @@ pub mod micro {
         }
         if let Some(error) = errors.take() {
             return Err(error);
+        }
+
+        // `$this::class === $controller && method_exists($this,
+        // '__invoke')`: the route's controller is the `kernel` service.
+        let class = subclass.class();
+        let invokable = subclass.class_registry().is_some_and(|classes| {
+            classes
+                .class(class)
+                .is_some_and(|metadata| classes.find_method(&metadata, "__invoke").is_some())
+        });
+        if invokable {
+            let mut routes = collection.lock();
+            let names: Vec<_> = routes
+                .all()
+                .into_iter()
+                .filter(|(_, route)| {
+                    matches!(route.default_value(b"_controller"),
+                        Some(Value::String(controller)) if controller.as_bytes() == class.as_bytes())
+                })
+                .map(|(name, _)| name.clone())
+                .collect();
+            for name in names {
+                if let Some(route) = routes
+                    .get_mut(name.as_bytes())
+                    .map_err(symfony_routing::loader::config_error)?
+                {
+                    route
+                        .set_default(b"_controller", Value::from("kernel"))
+                        .map_err(symfony_routing::loader::config_error)?;
+                }
+            }
         }
 
         Ok(collection)

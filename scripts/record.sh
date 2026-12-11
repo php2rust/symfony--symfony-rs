@@ -76,6 +76,7 @@
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
 #   scripts/record.sh framework-bundle-cache-warmup crates/framework-bundle/tests/data/cache_warmup.json (cache:warmup on a booted micro kernel)
 #   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
+#   scripts/record.sh framework-bundle-form-validation crates/framework-bundle/tests/data/form_validation.json (a kernel with forms and validation submits forms)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -1358,6 +1359,18 @@ framework_bundle_test_kernel() {
     echo "FrameworkBundle test kernel vectors written to $out"
 }
 
+framework_bundle_form_validation() {
+    local out=crates/framework-bundle/tests/data/form_validation.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    # The form's core types need intl: the php-icu78 image.
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php2rust-oracle:8.4.27-icu78.3 oracle/recorders/framework_bundle_form_validation.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle form validation vectors written to $out"
+}
+
 framework_bundle_extension() {
     local out=crates/framework-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1602,6 +1615,7 @@ case "${1:-}" in
     framework-bundle-kernel) framework_bundle_kernel ;;
     framework-bundle-cache-warmup) framework_bundle_cache_warmup ;;
     framework-bundle-test-kernel) framework_bundle_test_kernel ;;
+    framework-bundle-form-validation) framework_bundle_form_validation ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bridge-handler) twig_bridge_handler ;;

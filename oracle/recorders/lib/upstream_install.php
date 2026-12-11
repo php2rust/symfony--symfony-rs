@@ -8,9 +8,11 @@
 // those only the root's require-dev reaches).
 //
 // Recorders call upstream_install('symfony/asset-mapper') before loading
-// any class.
+// any class. A recorder that stands for an application gives its own
+// require-dev list instead of the root package's
+// (upstream_install('symfony/framework-bundle', ['symfony/form'])).
 
-function upstream_install(string $root): array
+function upstream_install(string $root, ?array $requireDev = null): array
 {
     $dirs = [];
     foreach (glob('/work/upstream/*/*/composer.json') as $json) {
@@ -40,7 +42,7 @@ function upstream_install(string $root): array
     };
     $rootComposer = $composer($root);
     $noDev = $closure([$root]);
-    $all = $closure(array_merge([$root], array_keys($rootComposer['require-dev'] ?? [])));
+    $all = $closure(array_merge([$root], $requireDev ?? array_keys($rootComposer['require-dev'] ?? [])));
 
     $maps = [];
     $classmap = [];

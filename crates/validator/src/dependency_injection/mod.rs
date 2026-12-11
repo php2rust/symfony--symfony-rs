@@ -10,6 +10,7 @@ mod add_constraint_validators_pass;
 mod add_validator_initializers_pass;
 mod attribute_metadata_pass;
 pub mod services;
+pub mod validator_services;
 
 pub use add_auto_mapping_configuration_pass::AddAutoMappingConfigurationPass;
 pub use add_constraint_validators_pass::AddConstraintValidatorsPass;

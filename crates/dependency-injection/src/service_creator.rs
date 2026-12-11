@@ -24,7 +24,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 pub use symfony_deprecation_contracts::trigger_deprecation;
 
-use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata, with_class_registry};
 use crate::container_builder::object_creation_error;
 use crate::exception::{Error, ErrorKind, Result};
 use crate::service_object::{ServiceObject, call_method, method_exists};
@@ -138,7 +138,9 @@ impl ServiceCreator {
         definition_is_deprecated: bool,
     ) -> Result<Value> {
         let reflected = self.reflect_for_creation(class)?;
-        let service = instantiate(class, reflected.as_deref(), arguments)?;
+        let service = with_class_registry(&self.classes, || {
+            instantiate(class, reflected.as_deref(), arguments)
+        })?;
         if !definition_is_deprecated
             && let Some(reflected) = reflected
             && is_deprecated_class(&reflected)
@@ -225,6 +227,10 @@ impl ServiceCreator {
 
     /// `$factory(...$arguments)`.
     pub fn call_factory(&self, factory: &Factory, arguments: &PhpArray) -> Result<Value> {
+        with_class_registry(&self.classes, || self.do_call_factory(factory, arguments))
+    }
+
+    fn do_call_factory(&self, factory: &Factory, arguments: &PhpArray) -> Result<Value> {
         match factory {
             Factory::Method(target @ Value::Object(object), method) => {
                 if !method_exists(target, method)

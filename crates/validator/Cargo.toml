@@ -22,7 +22,11 @@ yaml = ["dep:symfony-yaml"]
 xml = ["dep:symfony-config", "dep:php-dom"]
 # The compiler passes (DependencyInjection/*), ContainerConstraintValidatorFactory
 # and the constructors of the validator services of a container.
-dependency-injection = ["dep:symfony-dependency-injection", "dep:psr-container"]
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "dep:psr-container",
+    "symfony-property-info?/dependency-injection",
+]
 # Mapping/Loader/PropertyInfoLoader.php (symfony/property-info is in
 # upstream's require-dev only).
 property-info = ["dep:symfony-property-info"]

@@ -66,6 +66,13 @@ pub trait LoaderInterface: Send + Sync {
     fn as_directory_aware(&self) -> Option<&dyn DirectoryAwareLoaderInterface> {
         None
     }
+
+    /// `$loader instanceof SomeLoader`, for the loaders whose concrete
+    /// type another loader takes: the loader as `Any`, to downcast.
+    /// `None` for a loader that does not offer it.
+    fn into_any(self: Arc<Self>) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+        None
+    }
 }
 
 /// `LoaderResolverInterface`.

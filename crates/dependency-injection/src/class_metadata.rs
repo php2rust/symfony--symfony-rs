@@ -451,6 +451,31 @@ fn key(name: &str) -> String {
     name.trim_start_matches('\\').to_ascii_lowercase()
 }
 
+thread_local! {
+    static CURRENT: std::cell::RefCell<Vec<Arc<ClassRegistry>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The class registry of the service creation that runs on this thread:
+/// what a constructor that reflects PHP classes (as upstream's
+/// attribute route loaders do) reads, `None` outside a creation.
+pub fn current_class_registry() -> Option<Arc<ClassRegistry>> {
+    CURRENT.with(|current| current.borrow().last().cloned())
+}
+
+/// Runs `f` with `classes` as [`current_class_registry()`].
+pub fn with_class_registry<T>(classes: &Arc<ClassRegistry>, f: impl FnOnce() -> T) -> T {
+    struct Pop;
+    impl Drop for Pop {
+        fn drop(&mut self) {
+            CURRENT.with(|current| current.borrow_mut().pop());
+        }
+    }
+    CURRENT.with(|current| current.borrow_mut().push(Arc::clone(classes)));
+    let _pop = Pop;
+    f()
+}
+
 /// The classes and functions a build knows.
 #[derive(Debug, Clone, Default)]
 pub struct ClassRegistry {
@@ -484,7 +509,8 @@ impl ClassRegistry {
     }
 
     /// Gives the classes of this registry the Rust code `from` has for
-    /// them: the constructor and static method implementations they lack.
+    /// them: the constructor, and the static method implementations and
+    /// return values they lack.
     /// A class `from` has and this registry has not stays undeclared.
     pub fn adopt_implementations(&mut self, from: &Self) {
         for (name, source) in &from.classes {
@@ -497,23 +523,25 @@ impl ClassRegistry {
                 adopted.constructor.clone_from(&source.constructor);
             }
             for method in &source.methods {
-                let Some(implementation) = &method.implementation else {
+                if method.implementation.is_none() && method.returns.is_none() {
                     continue;
-                };
-                match adopted
+                }
+                if let Some(m) = adopted
                     .methods
                     .iter_mut()
                     .find(|m| m.name.eq_ignore_ascii_case(&method.name))
                 {
-                    Some(m) if m.implementation.is_none() => {
-                        m.implementation = Some(implementation.clone());
+                    if m.implementation.is_none() && method.implementation.is_some() {
+                        m.implementation.clone_from(&method.implementation);
                         changed = true;
                     }
-                    Some(_) => {}
-                    None => {
-                        adopted.methods.push(method.clone());
+                    if m.returns.is_none() && method.returns.is_some() {
+                        m.returns.clone_from(&method.returns);
                         changed = true;
                     }
+                } else {
+                    adopted.methods.push(method.clone());
+                    changed = true;
                 }
             }
             if changed {

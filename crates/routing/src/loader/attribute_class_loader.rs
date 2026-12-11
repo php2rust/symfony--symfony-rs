@@ -80,6 +80,17 @@ pub trait AttributeClassLoaderSubclass: Send + Sync {
     fn create_route(&self, path: PhpString, arguments: Arguments) -> Result<Route, Error> {
         Route::with(path, arguments)
     }
+
+    /// `getDefaultRouteName($class, $method)` of a subclass that calls the
+    /// parent's: `name` is what the parent gives. `name` by default.
+    fn default_route_name(
+        &self,
+        name: PhpString,
+        _class: &ClassMetadata,
+        _method: &MethodMetadata,
+    ) -> PhpString {
+        name
+    }
 }
 
 /// The routing globals of a class (`getGlobals()`).
@@ -590,7 +601,8 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeClassLoader<S> {
         if index > 0 {
             name = format!("{name}_{index}");
         }
-        PhpString::from(name)
+        self.subclass
+            .default_route_name(PhpString::from(name), class, method)
     }
 
     /// `getGlobals($class)`.
@@ -781,4 +793,8 @@ impl<S: AttributeClassLoaderSubclass + 'static> LoaderInterface for AttributeCla
     }
 
     fn set_resolver(&self, _resolver: Arc<dyn LoaderResolverInterface>) {}
+
+    fn into_any(self: Arc<Self>) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+        Some(self)
+    }
 }
