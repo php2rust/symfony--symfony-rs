@@ -1,0 +1,163 @@
+//! Port of Symfony\Component\Console\Attribute\Argument.php: the
+//! `#[Argument]` of a command's parameter, which defines a console
+//! `<argument>`.
+//!
+//! The interactive attributes (`#[Ask]`, `#[AskChoice]`) and properties
+//! (`#[MapInput]`) are not ported yet.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/console Attribute/Argument.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+
+use crate::attribute::reflection::reflection_member::ReflectionMember;
+use crate::exception::{ConsoleError, Result};
+use crate::input::SuggestedValues;
+use crate::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+
+/// `#[Argument]`.
+#[derive(Clone, Default)]
+pub struct Argument {
+    pub description: String,
+    pub name: String,
+    pub default: Value,
+    pub suggested_values: SuggestedValues,
+    /// `$typeName` (`@internal`).
+    pub type_name: String,
+    mode: Option<i64>,
+}
+
+impl Argument {
+    /// `Argument::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Console\\Attribute\\Argument";
+
+    /// `new Argument($description, $name, $suggestedValues)`.
+    pub fn new(description: &str, name: &str, suggested_values: SuggestedValues) -> Self {
+        Self {
+            description: description.to_owned(),
+            name: name.to_owned(),
+            suggested_values,
+            ..Self::default()
+        }
+    }
+
+    /// `#[Argument(name: $name)]`.
+    #[must_use]
+    pub fn named(name: &str) -> Self {
+        Self::new("", name, SuggestedValues::None)
+    }
+
+    /// `#[Argument(description: $description)]`.
+    #[must_use]
+    pub fn described(description: &str) -> Self {
+        Self::new(description, "", SuggestedValues::None)
+    }
+
+    /// `Argument::tryFrom($member)`: the attribute on the member,
+    /// completed from its declaration, or `None`.
+    pub fn try_from(member: &ReflectionMember<'_>) -> Result<Option<Self>> {
+        let Some(mut this) = member.argument_attribute() else {
+            return Ok(None);
+        };
+
+        let name = member.get_name();
+        let Some(type_name) = member.get_type_name() else {
+            return Err(ConsoleError::Logic(format!(
+                "The {} \"${name}\" of \"{}\" must have a named type. Untyped, Union or Intersection types are not supported for command arguments.",
+                member.get_member_name(),
+                member.get_source_name()
+            )));
+        };
+
+        type_name.clone_into(&mut this.type_name);
+
+        if this.name.is_empty() {
+            this.name = member.get_input_name();
+        }
+
+        this.default = if member.has_default_value() {
+            member.get_default_value()
+        } else {
+            Value::Null
+        };
+
+        let is_optional =
+            member.has_default_value() || member.is_nullable() || member.is_variadic();
+        let mut mode = if is_optional { OPTIONAL } else { REQUIRED };
+        if this.type_name == "array" || member.is_variadic() {
+            mode |= IS_ARRAY;
+        }
+        this.mode = Some(mode);
+
+        this.suggested_values = bind_suggested_values(this.suggested_values, member);
+
+        if this.suggested_values.is_empty()
+            && let Some(values) = crate::php::backed_enum_values(&this.type_name)
+        {
+            this.suggested_values = SuggestedValues::list(values);
+        }
+
+        Ok(Some(this))
+    }
+
+    /// `toInputArgument()`.
+    pub fn to_input_argument(&self) -> Result<InputArgument> {
+        InputArgument::new(
+            &self.name,
+            self.mode,
+            &self.description,
+            self.default.clone(),
+            self.suggested_values.clone(),
+        )
+    }
+
+    /// `isRequired()`.
+    pub fn is_required(&self) -> bool {
+        self.mode.is_some_and(|mode| mode & REQUIRED == REQUIRED)
+    }
+}
+
+/// `[Foo::class, 'method']` given as suggested values, when the member's
+/// callable runs on a `Foo` that has the method: the method of that
+/// object (upstream's "transform the callback on the fly into a
+/// non-static version").
+pub(crate) fn bind_suggested_values(
+    suggested_values: SuggestedValues,
+    member: &ReflectionMember<'_>,
+) -> SuggestedValues {
+    let SuggestedValues::List(values) = &suggested_values else {
+        return suggested_values;
+    };
+    let ([Value::String(class), Value::String(method)], Some(Value::Object(instance))) =
+        (values.as_slice(), member.get_source_this())
+    else {
+        return suggested_values;
+    };
+    let method = method.to_string_lossy().into_owned();
+    if instance.class() != class.to_string_lossy()
+        || !instance
+            .methods()
+            .iter()
+            .any(|m| m.eq_ignore_ascii_case(&method))
+    {
+        return suggested_values;
+    }
+    let instance = instance.clone();
+    SuggestedValues::Closure(Arc::new(move |input| {
+        let input = crate::completion::completion_input::completion_input_value(input);
+        php_value::reflection::engine::call(&instance, &method, &[input]).unwrap_or(Value::Null)
+    }))
+}
+
+impl std::fmt::Debug for Argument {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Argument")
+            .field("name", &self.name)
+            .field("type_name", &self.type_name)
+            .field("mode", &self.mode)
+            .finish_non_exhaustive()
+    }
+}

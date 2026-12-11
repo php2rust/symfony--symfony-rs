@@ -8,12 +8,12 @@
 //! receives the `Command` as PHP's `$this`.
 //!
 //! A callable (`new Command($name, $code)`, `setCode()`) is a `Code`: a
-//! closure, or an object's method with the attributes found on it and
-//! its class. Not ported (M7, with the rest of InvokableCommand):
-//! parameters resolved from `#[Argument]`, `#[Option]`, `#[MapInput]`
-//! and the interactive attributes, an invokable subclass of Command, and
-//! signals. PHP binds an unbound closure to the command (`$this`); a Rust
-//! closure captures what it uses instead.
+//! closure, an object's method with the attributes found on it and its
+//! class, or a declared callable whose parameters are resolved
+//! (`Code::Function`, see `invokable_command`). Not ported yet:
+//! `#[MapInput]` and the interactive attributes, an invokable subclass of
+//! Command, and signals. PHP binds an unbound closure to the command
+//! (`$this`); a Rust closure captures what it uses instead.
 //!
 //! The process title is kept (`get_process_title()`) but the process is
 //! not renamed: PHP's `cli_set_process_title()` has no safe Rust
@@ -27,6 +27,7 @@ use std::sync::Arc;
 
 use crate::application::ApplicationHandle;
 use crate::attribute::as_command::AsCommand;
+use crate::command::invokable_command::{Function, InvokableCommand};
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE,
 };
@@ -78,6 +79,15 @@ pub enum Code {
     Closure(CodeFn),
     /// A method of an object.
     Method(Box<Method>),
+    /// A declared callable whose parameters are resolved
+    /// (`InvokableCommand`).
+    Function(Arc<Function>),
+}
+
+impl From<Function> for Code {
+    fn from(function: Function) -> Self {
+        Self::Function(Arc::new(function))
+    }
 }
 
 impl From<Method> for Code {
@@ -93,10 +103,11 @@ impl Code {
         Self::Closure(Arc::new(f))
     }
 
-    fn call(&self) -> &CodeFn {
+    fn call(&self) -> Option<&CodeFn> {
         match self {
-            Self::Closure(f) => f,
-            Self::Method(m) => &m.call,
+            Self::Closure(f) => Some(f),
+            Self::Method(m) => Some(&m.call),
+            Self::Function(_) => None,
         }
     }
 }
@@ -133,6 +144,10 @@ impl std::fmt::Debug for Code {
         match self {
             Self::Closure(_) => f.write_str("Closure"),
             Self::Method(m) => write!(f, "{}::{}()", m.class, m.method),
+            Self::Function(function) => match &function.source.class {
+                Some(class) => write!(f, "{class}::{}()", function.source.name),
+                None => write!(f, "{}()", function.source.name),
+            },
         }
     }
 }
@@ -240,6 +255,8 @@ pub struct Command {
     synopsis_long: Option<String>,
     usages: Vec<String>,
     helper_set: Option<Arc<HelperSet>>,
+    /// What configuring the definition from the code threw.
+    code_error: Option<ConsoleError>,
 }
 
 impl std::fmt::Debug for Command {
@@ -289,6 +306,7 @@ impl Command {
             synopsis_long: None,
             usages: Vec::new(),
             helper_set: None,
+            code_error: None,
         };
         command.with_handler_mut(CommandHandler::before_construct)?;
 
@@ -416,6 +434,10 @@ impl Command {
 
     /// `run($input, $output)`.
     pub fn run(&mut self, input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        if let Some(e) = &self.code_error {
+            return Err(e.clone());
+        }
+
         // add the application arguments and options
         self.merge_application_definition(true)?;
 
@@ -448,7 +470,13 @@ impl Command {
         input.validate()?;
 
         if let Some(code) = self.code.clone() {
-            return (code.call())(input, output);
+            return match (&code, code.call()) {
+                (_, Some(call)) => call(input, output),
+                (Code::Function(function), None) => {
+                    InvokableCommand::new(function.clone(), None).invoke(self, input, output)
+                }
+                (_, None) => Ok(SUCCESS),
+            };
         }
 
         self.with_handler_mut(|h, c| h.execute(c, input, output))
@@ -490,9 +518,37 @@ impl Command {
     }
 
     /// `setCode($code)`.
+    ///
+    /// Upstream configures the definition from a callable's parameters
+    /// when `getNativeDefinition()` first finds it empty. Here a
+    /// [`Code::Function`] configures it when it is set, if it is empty
+    /// then; what that throws is kept and thrown by
+    /// [`Command::try_get_definition`] and [`Command::run`].
     pub fn set_code(&mut self, code: Code) -> &mut Self {
+        self.code_error = None;
+        if let Code::Function(function) = &code
+            && self.definition.get_arguments().is_empty()
+            && self.definition.get_options().is_empty()
+        {
+            let mut definition = self.definition.clone();
+            match InvokableCommand::new(function.clone(), None).configure(&mut definition) {
+                Ok(()) => {
+                    self.set_definition(definition);
+                }
+                Err(e) => self.code_error = Some(e),
+            }
+        }
         self.code = Some(code);
         self
+    }
+
+    /// `getDefinition()`, which throws what configuring it from the code
+    /// threw.
+    pub fn try_get_definition(&self) -> Result<&InputDefinition> {
+        match &self.code_error {
+            Some(e) => Err(e.clone()),
+            None => Ok(self.get_definition()),
+        }
     }
 
     /// `mergeApplicationDefinition($mergeArgs)`.
@@ -726,10 +782,24 @@ impl Command {
         let Some(code) = code else {
             return Ok(self.handler.as_ref().and_then(|h| h.attribute()));
         };
-        let Code::Method(method) = code else {
-            return Err(ConsoleError::InvalidArgument(format!(
-                "The command must be an instance of \"{COMMAND_CLASS}\", an invokable object or a method of an object."
-            )));
+        let function_method;
+        let method = match code {
+            Code::Method(method) => method.as_ref(),
+            Code::Function(function) if function.source.class.is_some() => {
+                function_method = Method {
+                    class: function.source.class.clone().unwrap_or_default(),
+                    method: function.source.name.clone(),
+                    class_attribute: function.class_attribute.clone(),
+                    method_attribute: function.method_attribute.clone(),
+                    call: Arc::new(|_, _| Ok(SUCCESS)),
+                };
+                &function_method
+            }
+            _ => {
+                return Err(ConsoleError::InvalidArgument(format!(
+                    "The command must be an instance of \"{COMMAND_CLASS}\", an invokable object or a method of an object."
+                )));
+            }
         };
 
         let mut attribute = method.method_attribute.clone();

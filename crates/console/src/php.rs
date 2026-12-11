@@ -349,3 +349,63 @@ fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
         }
     }
 }
+
+/// The enums the program declares, by lowercase class name: their cases
+/// in declaration order. PHP knows every enum it loads; here an enum a
+/// command's parameter uses is declared with [`register_enum`].
+static ENUMS: std::sync::Mutex<Vec<(String, Vec<php_value::object::EnumCase>)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// Declares `enum $class { case ...; }` (a backing value makes it a
+/// backed enum). Declaring a class again replaces its cases.
+pub fn register_enum(class: &str, cases: &[(&str, Option<php_value::Value>)]) {
+    let cases: Vec<(String, Option<php_value::Value>)> = cases
+        .iter()
+        .map(|(name, value)| ((*name).to_owned(), value.clone()))
+        .collect();
+    let declared = php_value::object::EnumCase::declare(class, &cases);
+    let key = class.trim_start_matches('\\').to_ascii_lowercase();
+    let mut enums = ENUMS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    enums.retain(|(name, _)| *name != key);
+    enums.push((key, declared));
+}
+
+/// `$class::cases()` of a declared enum.
+pub fn enum_cases(class: &str) -> Option<Vec<php_value::object::EnumCase>> {
+    let key = class.trim_start_matches('\\').to_ascii_lowercase();
+    ENUMS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, cases)| cases.clone())
+}
+
+/// `is_subclass_of($class, \BackedEnum::class)`.
+pub fn is_backed_enum(class: &str) -> bool {
+    enum_cases(class).is_some_and(|cases| cases.first().is_some_and(|c| c.value().is_some()))
+}
+
+/// `array_column($class::cases(), 'value')` of a declared backed enum.
+pub fn backed_enum_values(class: &str) -> Option<Vec<php_value::Value>> {
+    if !is_backed_enum(class) {
+        return None;
+    }
+    enum_cases(class).map(|cases| cases.iter().filter_map(|c| c.value().cloned()).collect())
+}
+
+/// `$value->value` of a backed enum case.
+pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
+    let php_value::Value::Object(object) = value else {
+        return None;
+    };
+    if !object.instance_of("BackedEnum") {
+        return None;
+    }
+    object
+        .properties()
+        .get(&php_value::Key::from("value"))
+        .cloned()
+}

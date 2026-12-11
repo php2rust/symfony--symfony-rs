@@ -28,6 +28,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Event names and `ConsoleEvents::ALIASES`; `#[AsTargetedValueResolver]` (its name) | `ConsoleEvents.php`, `Attribute/AsTargetedValueResolver.php` | Through symfony-console-dependency-injection's ConsoleBundle cases (ConsoleEventsTest needs the compiled container, not ported yet) |
 | CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream), `capture_stderr_separately` (`set_capture_stderr_separately()`: a ConsoleOutput over memory streams, `getErrorOutput()`); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
 | Questions: plain, choice (single and multiple, associative, the default validator and its errors) and confirmation questions, defaults, validators and attempts, normalizers, trimming, hidden answers, multi-line answers (up to Ctrl+D), timeouts on a terminal, autocompletion with `stty` (arrows, Tab, backspace, escape sequences, multi-byte characters); the Symfony style's prompts and error blocks; `SymfonyStyle::ask()`, `askHidden()`, `confirm()`, `choice()`, `askQuestion()` | `Helper/QuestionHelper.php`, `Helper/SymfonyQuestionHelper.php`, `Helper/TerminalInputHelper.php`, `Question/Question.php`, `Question/ChoiceQuestion.php`, `Question/ConfirmationQuestion.php`, `Input/StreamableInputInterface.php`, `Exception/MissingInputException.php` | QuestionHelperTest (40 of 46, 1 `n/a`), SymfonyQuestionHelperTest (12 of 12), QuestionTest (26 of 26), ChoiceQuestionTest (4 of 4), ConfirmationQuestionTest (1 of 1); the autocomplete tests need `stty` (a terminal), as upstream's do |
+| Invokable commands: a callable's parameters with `#[Argument]` and `#[Option]` become the definition (names from the parameter, kebab-case options, types, defaults, nullable and variadic parameters, backed enums, suggested values, all the definition errors); the input, output, `SymfonyStyle`, `Cursor`, Application and Command are injected; values pass PHP's weak-mode parameter coercion; a non-integer result is a TypeError. The ArgumentResolver with the backed enum, builtin type, default and variadic value resolvers; an Application can hold its own resolver | `Command/InvokableCommand.php`, `Attribute/{Argument,Option,ValueResolver}.php`, `Attribute/Reflection/ReflectionMember.php`, `ArgumentResolver/ArgumentResolver.php`, `ArgumentResolver/ValueResolver/{BackedEnum,BuiltinType,Default,Variadic}ValueResolver.php` | InvokableCommandTest (17 of 31), BackedEnumValueResolverTest (11 of 11), BuiltinTypeValueResolverTest (12 of 12), DefaultValueResolverTest (4 of 4), VariadicValueResolverTest (7 of 7) |
 | Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
 | `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
 | Describing arguments, options, definitions, commands and applications in the `txt`, `xml` (as `DOMDocument::saveXML()` formats it), `json`, `md` and `rst` formats; ApplicationDescription (sorting, namespaces, aliases, hidden commands); DescriptorHelper; the `list` and `help` commands with their completions; `doRun()` listing a namespace's commands | `Descriptor/*.php`, `Helper/DescriptorHelper.php`, `Command/ListCommand.php`, `Command/HelpCommand.php` | TextDescriptorTest (7 of 7), JsonDescriptorTest, MarkdownDescriptorTest, ReStructuredTextDescriptorTest and XmlDescriptorTest (5 of 5 each) with upstream's fixture files, ApplicationDescriptionTest (1 of 1), DescriptorHelperTest (1 of 1), ListCommandTest (7 of 7), HelpCommandTest (6 of 6), and the ApplicationTest tests that run `list` and `help` |
@@ -91,15 +92,19 @@ refer to the symfony-rs plan, where this crate came from.
 
 ## Differences
 
-- Not ported yet (M7): signals and alarms, the container and the
-  argument resolver in Application,
-  `SingleCommandApplication`, invokable commands' parameter
-  attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
-  `#[Interact]`), an invokable subclass of Command,
+- Not ported yet (M7): signals and alarms, the container in Application,
+  `SingleCommandApplication`, the `#[MapInput]`, `#[Ask]`, `#[AskChoice]`
+  and `#[Interact]` attributes, the date-time, Uid, input-file and service
+  value resolvers, the traceable resolvers, an invokable subclass of
+  Command (`__invoke`),
   and the `_complete` and
   `completion` commands' work: they are registered with their names,
   definitions and help, but running one is refused, and their suggestion
   closures are not ported.
+- Invokable commands: Rust has no reflection, so a `Function` declares
+  its parameters (name, type, default, variadic) and their attributes, and
+  a closure gets the resolved values in an `Invocation`. Enums are
+  declared with `php::register_enum`.
 - Descriptors: `UnicodeString::ascii()` (rst option descriptions) needs
   ICU's transliterators, so a non-ASCII option description is refused in
   the `rst` format. `createElement('usage', $usage)` parses entity
