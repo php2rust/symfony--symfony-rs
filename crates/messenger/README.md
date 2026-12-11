@@ -35,6 +35,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | `HandleTrait` (one handled stamp, its messages for zero or several), `RoutableMessageBus` (by `BusNameStamp`, fallback bus) | `HandleTrait.php`, `RoutableMessageBus.php` | HandleTraitTest, RoutableMessageBusTest |
 | `ActivationMiddleware`, `AddBusNameStampMiddleware`, `FailedMessageProcessingMiddleware` | `Middleware/*.php` | ActivationMiddlewareTest, AddBusNameStampMiddlewareTest |
 | `SendersLocator` (`TransportNamesStamp`, class, parents, interfaces, wildcards, `*` fallback, `#[AsMessage]` from `AsMessageMap`, unknown sender error), `SendMessageMiddleware` (`SentStamp`, received messages skipped, `SendMessageToTransportsEvent` / `MessageSentToTransportsEvent`, `NoSenderForMessageException`, `allowNoSenders`) | `Transport/Sender/SendersLocator.php`, `Middleware/SendMessageMiddleware.php` | SendersLocatorTest, SendMessageMiddlewareTest |
+| Transports: `SyncTransport` (dispatch as received, alias from `SentStamp`), `InMemoryTransport` (ids, fetch size, delays in UTC from the clock, ack/reject, an optional serializer, `reset()`), their factories (`sync://`, `in-memory://?serialize=`), `TransportFactory` (package suggestions), `SingleMessageReceiver` | `Transport/**/*.php` | SyncTransportTest, SyncTransportFactoryTest, InMemoryTransportTest (16 of 17), InMemoryTransportFactoryTest, TransportFactoryTest (1 of 2), SingleMessageReceiverTest |
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
@@ -54,7 +55,12 @@ assert_eq!(&Value::from("done"), handled.get_result());
   called it. `HandleMessageMiddleware` calls `Acknowledger::destruct()`
   where PHP drops the last reference to it; other owners call it
   themselves.
+- **Optional arguments.** `ReceiverInterface::get()` takes the
+  `$fetchSize` that PHP reads with `func_get_arg()` as an `Option`.
+- **Exceptions as messages.** `MessageDecodingFailedException::wrap()` is
+  `MessengerException::wrap_decoding_failure()`; as a message object, the
+  exception shows the properties of its `__serialize()`.
 - **Not yet ported.** `Envelope::__wakeup()` (the checks on unserialized
-  envelopes) comes with the serializers; transports, the worker, event
-  listeners, retry strategies, serializers, commands and the DI pass are
-  pending (`parity/symfony/messenger.tsv`).
+  envelopes) comes with the serializers; the other transports, the
+  worker, event listeners, the other retry strategies, serializers,
+  commands and the DI pass are pending (`parity/symfony/messenger.tsv`).

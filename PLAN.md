@@ -1186,10 +1186,11 @@ Stack rows (searched November 19):
       HandleMessageMiddleware and DispatchAfterCurrentBusMiddleware;
       then HandleTrait, RoutableMessageBus, three small middleware and
       MultiplierRetryStrategy (`getrandom`, decision 15); then
-      SendersLocator and SendMessageMiddleware: 112 upstream tests.
+      SendersLocator and SendMessageMiddleware; then the sync and
+      in-memory transports and their factories: 138 upstream tests.
       Messages and stamps are php-value objects; handlers
       are closures named by their caller (crate README, "Differences").
-      Next: transports (sync, in memory), the worker and its listeners,
+      Next: the worker and its listeners,
       serializers, commands, the DI pass.
 - [x] RateLimiter (`symfony-rate-limiter`, December 11, v8.1.12): all 139
       upstream tests; in `parity/done.txt`. `time-sensitive` tests run on

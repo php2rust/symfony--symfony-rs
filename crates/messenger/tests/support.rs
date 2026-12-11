@@ -15,7 +15,9 @@ use symfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
 use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
+use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_messenger::{Envelope, MessageBusInterface};
 
 pub const DUMMY_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
@@ -456,5 +458,120 @@ impl SenderInterface for MockSender {
 
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+}
+
+/// `assertSame($expected, $actual)` for envelopes: PHP keeps the same
+/// object, so the same message and the same stamps.
+pub fn same_envelope(expected: &Envelope, actual: &Envelope) -> bool {
+    Arc::ptr_eq(expected.get_message(), actual.get_message())
+        && expected.all().len() == actual.all().len()
+        && expected
+            .all()
+            .iter()
+            .zip(actual.all())
+            .all(|((a, sa), (b, sb))| {
+                a == b && sa.len() == sb.len() && sa.iter().zip(sb).all(|(x, y)| same_stamp(x, y))
+            })
+}
+
+/// `assertSame($expected, $actual)` for lists of envelopes.
+pub fn same_envelopes(expected: &[Envelope], actual: &[Envelope]) -> bool {
+    expected.len() == actual.len()
+        && expected
+            .iter()
+            .zip(actual)
+            .all(|(e, a)| same_envelope(e, a))
+}
+
+/// `assertEquals($expected, $actual)` for lists of envelopes.
+pub fn envelope_lists_equal(expected: &[Envelope], actual: &[Envelope]) -> bool {
+    expected.len() == actual.len()
+        && expected
+            .iter()
+            .zip(actual)
+            .all(|(e, a)| envelopes_equal(e, a))
+}
+
+type EncodeFn = Box<dyn Fn(&Envelope) -> MessengerResult<PhpArray> + Send + Sync>;
+type DecodeFn = Box<dyn Fn(&PhpArray) -> MessengerResult<Envelope> + Send + Sync>;
+
+/// `createStub(SerializerInterface::class)` / `createMock(...)`: its
+/// `encode()` and `decode()` callbacks, and how often each ran.
+pub struct StubSerializer {
+    pub encode: EncodeFn,
+    pub decode: DecodeFn,
+    pub encoded: AtomicUsize,
+    pub decoded: AtomicUsize,
+}
+
+impl StubSerializer {
+    pub fn new(
+        encode: impl Fn(&Envelope) -> MessengerResult<PhpArray> + Send + Sync + 'static,
+        decode: impl Fn(&PhpArray) -> MessengerResult<Envelope> + Send + Sync + 'static,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            encode: Box::new(encode),
+            decode: Box::new(decode),
+            encoded: AtomicUsize::new(0),
+            decoded: AtomicUsize::new(0),
+        })
+    }
+
+    /// A stub nobody configured: `encode()` gives `[]`; `decode()` is
+    /// not called.
+    pub fn unused() -> Arc<Self> {
+        Self::new(
+            |_| Ok(PhpArray::new()),
+            |_| panic!("decode() was not expected to be called"),
+        )
+    }
+
+    pub fn encoded(&self) -> usize {
+        self.encoded.load(Ordering::SeqCst)
+    }
+}
+
+impl SerializerInterface for StubSerializer {
+    fn decode(&self, encoded_envelope: &PhpArray) -> MessengerResult<Envelope> {
+        self.decoded.fetch_add(1, Ordering::SeqCst);
+        (self.decode)(encoded_envelope)
+    }
+
+    fn encode(&self, envelope: &Envelope) -> MessengerResult<PhpArray> {
+        self.encoded.fetch_add(1, Ordering::SeqCst);
+        (self.encode)(envelope)
+    }
+}
+
+/// A PHP array of string pairs: `['foo' => 'ba']`.
+pub fn string_array(pairs: &[(&str, &str)]) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (key, value) in pairs {
+        array.insert(*key, Value::from(*value));
+    }
+    array
+}
+
+/// `createMock(ReceiverInterface::class)`: records `ack()` and `reject()`.
+#[derive(Default)]
+pub struct MockReceiver {
+    pub acked: Mutex<Vec<Envelope>>,
+    pub rejected: Mutex<Vec<Envelope>>,
+}
+
+impl ReceiverInterface for MockReceiver {
+    fn get(&self, _fetch_size: Option<i64>) -> MessengerResult<Vec<Envelope>> {
+        Ok(Vec::new())
+    }
+
+    fn ack(&self, envelope: &Envelope) -> MessengerResult<()> {
+        self.acked.lock().unwrap().push(envelope.clone());
+        Ok(())
+    }
+
+    fn reject(&self, envelope: &Envelope) -> MessengerResult<()> {
+        self.rejected.lock().unwrap().push(envelope.clone());
+        Ok(())
     }
 }

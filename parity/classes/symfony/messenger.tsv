@@ -124,15 +124,15 @@ Stamp/TransportNamesStamp.php	TransportNamesStamp	13	ported	crates/messenger/src
 Stamp/ValidationStamp.php	ValidationStamp	13	ported	crates/messenger/src/stamp/simple.rs
 Test/Middleware/MiddlewareTestCase.php	MiddlewareTestCase	37	ported	crates/messenger/tests/handle_message_middleware_test.rs
 TraceableMessageBus.php	TraceableMessageBus	79	pending	
-Transport/CloseableTransportInterface.php	CloseableTransportInterface	5	pending	
-Transport/InMemory/InMemoryTransport.php	InMemoryTransport	107	pending	
-Transport/InMemory/InMemoryTransportFactory.php	InMemoryTransportFactory	39	pending	
-Transport/Receiver/KeepaliveReceiverInterface.php	KeepaliveReceiverInterface	7	pending	
-Transport/Receiver/ListableReceiverInterface.php	ListableReceiverInterface	7	pending	
-Transport/Receiver/MessageCountAwareInterface.php	MessageCountAwareInterface	5	pending	
-Transport/Receiver/QueueReceiverInterface.php	QueueReceiverInterface	6	pending	
-Transport/Receiver/ReceiverInterface.php	ReceiverInterface	9	pending	
-Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	27	pending	
+Transport/CloseableTransportInterface.php	CloseableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
+Transport/InMemory/InMemoryTransport.php	InMemoryTransport	107	ported	crates/messenger/src/transport/in_memory.rs
+Transport/InMemory/InMemoryTransportFactory.php	InMemoryTransportFactory	39	ported	crates/messenger/src/transport/in_memory.rs
+Transport/Receiver/KeepaliveReceiverInterface.php	KeepaliveReceiverInterface	7	ported	crates/messenger/src/transport/receiver.rs
+Transport/Receiver/ListableReceiverInterface.php	ListableReceiverInterface	7	ported	crates/messenger/src/transport/receiver.rs
+Transport/Receiver/MessageCountAwareInterface.php	MessageCountAwareInterface	5	ported	crates/messenger/src/transport/receiver.rs
+Transport/Receiver/QueueReceiverInterface.php	QueueReceiverInterface	6	ported	crates/messenger/src/transport/receiver.rs
+Transport/Receiver/ReceiverInterface.php	ReceiverInterface	9	ported	crates/messenger/src/transport/receiver.rs
+Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	27	ported	crates/messenger/src/transport/receiver.rs
 Transport/Sender/SenderInterface.php	SenderInterface	7	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/SendersLocator.php	SendersLocator	65	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/SendersLocatorInterface.php	SendersLocatorInterface	6	ported	crates/messenger/src/transport/sender.rs
@@ -140,13 +140,13 @@ Transport/Serialization/MessageTypeAwareSerializerInterface.php	MessageTypeAware
 Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExceptionNormalizer	79	pending	
 Transport/Serialization/PhpSerializer.php	PhpSerializer	309	pending	
 Transport/Serialization/Serializer.php	Serializer	245	pending	
-Transport/Serialization/SerializerInterface.php	SerializerInterface	8	pending	
+Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization.rs
 Transport/Serialization/SigningSerializer.php	SigningSerializer	118	pending	
-Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	pending	
-Transport/Sync/SyncTransport.php	SyncTransport	33	pending	
-Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	20	pending	
-Transport/TransportFactory.php	TransportFactory	42	pending	
-Transport/TransportFactoryInterface.php	TransportFactoryInterface	7	pending	
-Transport/TransportInterface.php	TransportInterface	6	pending	
+Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
+Transport/Sync/SyncTransport.php	SyncTransport	33	ported	crates/messenger/src/transport/sync.rs
+Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	20	ported	crates/messenger/src/transport/sync.rs
+Transport/TransportFactory.php	TransportFactory	42	ported	crates/messenger/src/transport/mod.rs
+Transport/TransportFactoryInterface.php	TransportFactoryInterface	7	ported	crates/messenger/src/transport/mod.rs
+Transport/TransportInterface.php	TransportInterface	6	ported	crates/messenger/src/transport/mod.rs
 Worker.php	Worker	374	pending	
 WorkerMetadata.php	WorkerMetadata	20	pending	

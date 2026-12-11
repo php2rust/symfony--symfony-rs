@@ -8,10 +8,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
 
 use super::throwable::{Throwable, ThrowableInterface, builtin_is_a};
+use crate::Envelope;
 
 const NS: &str = "Symfony\\Component\\Messenger\\Exception\\";
 
@@ -90,7 +91,32 @@ impl ExceptionClass {
 
     /// The fully qualified class name.
     pub fn class(&self) -> String {
-        format!("{NS}{}", self.short_name())
+        self.fqcn().to_owned()
+    }
+
+    /// The fully qualified class name, as a `&'static str`.
+    pub const fn fqcn(&self) -> &'static str {
+        macro_rules! fqcn {
+            ($short:literal) => {
+                concat!("Symfony\\Component\\Messenger\\Exception\\", $short)
+            };
+        }
+        match self {
+            Self::InvalidArgument => fqcn!("InvalidArgumentException"),
+            Self::InvalidMessageSignature => fqcn!("InvalidMessageSignatureException"),
+            Self::Logic => fqcn!("LogicException"),
+            Self::MessageDecodingFailed(_) => fqcn!("MessageDecodingFailedException"),
+            Self::NoHandlerForMessage => fqcn!("NoHandlerForMessageException"),
+            Self::NoSenderForMessage => fqcn!("NoSenderForMessageException"),
+            Self::RecoverableMessageHandling { .. } => {
+                fqcn!("RecoverableMessageHandlingException")
+            }
+            Self::RejectRedeliveredMessage => fqcn!("RejectRedeliveredMessageException"),
+            Self::Runtime => fqcn!("RuntimeException"),
+            Self::StopWorker => fqcn!("StopWorkerException"),
+            Self::Transport => fqcn!("TransportException"),
+            Self::UnrecoverableMessageHandling => fqcn!("UnrecoverableMessageHandlingException"),
+        }
     }
 
     /// `instanceof $class` for this class.
@@ -141,6 +167,27 @@ impl MessengerException {
         self
     }
 
+    /// `MessageDecodingFailedException::wrap($encodedEnvelope, $message)`:
+    /// an envelope around a new `MessageDecodingFailedException`.
+    pub fn wrap_decoding_failure(
+        encoded_envelope: PhpArray,
+        message: impl Into<PhpString>,
+    ) -> Envelope {
+        let exception = Self::new(
+            ExceptionClass::MessageDecodingFailed(encoded_envelope),
+            message,
+        );
+        Envelope::new(Arc::new(exception), Vec::new())
+    }
+
+    /// `$encodedEnvelope` of a `MessageDecodingFailedException`.
+    pub const fn encoded_envelope(&self) -> Option<&PhpArray> {
+        match &self.class {
+            ExceptionClass::MessageDecodingFailed(encoded) => Some(encoded),
+            _ => None,
+        }
+    }
+
     /// `new StopWorkerException()`: "Worker should stop.".
     pub fn stop_worker() -> Self {
         Self::new(ExceptionClass::StopWorker, "Worker should stop.")
@@ -163,6 +210,30 @@ impl MessengerException {
 impl From<MessengerException> for Throwable {
     fn from(exception: MessengerException) -> Self {
         exception.into_throwable()
+    }
+}
+
+/// The exception as a message object: its class, and the properties of
+/// `__serialize()` (`message`, `code`, and `encodedEnvelope` for a
+/// `MessageDecodingFailedException`). PHP's own exception properties
+/// (file, line, trace) have no Rust counterpart.
+impl PhpObject for MessengerException {
+    fn class(&self) -> &str {
+        self.class.fqcn()
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert("message", Value::String(self.message.clone()));
+        properties.insert("code", Value::Int(self.code));
+        if let Some(encoded) = self.encoded_envelope() {
+            properties.insert("encodedEnvelope", Value::Array(encoded.clone()));
+        }
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.class.is_a(class)
     }
 }
 
