@@ -124,6 +124,7 @@ $testFileClasses = [
     'Constraints/ValidTest.php' => ['ValidDummy'],
     'Constraints/ValidValidatorTest.php' => ['Foo', 'FooBar', 'FooBarBaz'],
     'Constraints/WeekTest.php' => ['WeekDummy'],
+    'Constraints/WordCountTest.php' => ['WordCountDummy'],
     'Constraints/XmlTest.php' => ['XmlDummy'],
     'Constraints/YamlTest.php' => ['YamlDummy'],
     'DependencyInjection/AttributeMetadataPassTest.php' => ['_AttrMeta_Source', '_AttrMeta_Target', '_AttrMeta_BadSource', '_AttrMeta_PublicProperty', '_AttrMeta_PrivateProperty', '_AttrMeta_PrivatePromotedProperty', '_AttrMeta_PrivateCallback', '_AttrMeta_NoConstraint', '_AttrMeta_NotAutoconfigured', '_AttrMeta_IgnoredAttributes', '_AttrMeta_PrivatePropertyFromTrait'],

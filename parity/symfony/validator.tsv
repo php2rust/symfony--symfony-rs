@@ -1097,21 +1097,21 @@ Tests/Constraints/WhenValidatorTest.php	WhenValidatorTest::testOtherwiseIsExecut
 Tests/Constraints/WhenValidatorTest.php	WhenValidatorTest::testOtherwiseIsExecutedWhenTrue	ported	crates/validator/tests/constraints/when_validator_test.rs::testOtherwiseIsExecutedWhenTrue
 Tests/Constraints/WhenWithoutExpressionLanguageTest.php	WhenWithoutExpressionLanguageTest::testClosureDoesNotRequireExpressionLanguage	ported	crates/validator/tests/constraints/when_without_expression_language_test.rs::testClosureDoesNotRequireExpressionLanguage
 Tests/Constraints/WhenWithoutExpressionLanguageTest.php	WhenWithoutExpressionLanguageTest::testStringExpressionRequiresExpressionLanguage	n/a: symfony-expression-language is always built in (upstream mocks class_exists() to remove it)
-Tests/Constraints/WordCountTest.php	WordCountTest::testAttributes	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testLocaleIsSet	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsLessThanMin	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsNegative	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsZero	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMinAndMaxAreEquals	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMinIsNegative	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testMinIsZero	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testNothingIsSet	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testOnlyMaxIsSet	pending	
-Tests/Constraints/WordCountTest.php	WordCountTest::testOnlyMinIsSet	pending	
-Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testNonStringValues	pending	
-Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooLong	pending	
-Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooShort	pending	
-Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testValidWordCount	pending	
+Tests/Constraints/WordCountTest.php	WordCountTest::testAttributes	ported	crates/validator/tests/constraints/word_count_test.rs::testAttributes
+Tests/Constraints/WordCountTest.php	WordCountTest::testLocaleIsSet	ported	crates/validator/tests/constraints/word_count_test.rs::testLocaleIsSet
+Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsLessThanMin	ported	crates/validator/tests/constraints/word_count_test.rs::testMaxIsLessThanMin
+Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsNegative	ported	crates/validator/tests/constraints/word_count_test.rs::testMaxIsNegative
+Tests/Constraints/WordCountTest.php	WordCountTest::testMaxIsZero	ported	crates/validator/tests/constraints/word_count_test.rs::testMaxIsZero
+Tests/Constraints/WordCountTest.php	WordCountTest::testMinAndMaxAreEquals	ported	crates/validator/tests/constraints/word_count_test.rs::testMinAndMaxAreEquals
+Tests/Constraints/WordCountTest.php	WordCountTest::testMinIsNegative	ported	crates/validator/tests/constraints/word_count_test.rs::testMinIsNegative
+Tests/Constraints/WordCountTest.php	WordCountTest::testMinIsZero	ported	crates/validator/tests/constraints/word_count_test.rs::testMinIsZero
+Tests/Constraints/WordCountTest.php	WordCountTest::testNothingIsSet	ported	crates/validator/tests/constraints/word_count_test.rs::testNothingIsSet
+Tests/Constraints/WordCountTest.php	WordCountTest::testOnlyMaxIsSet	ported	crates/validator/tests/constraints/word_count_test.rs::testOnlyMaxIsSet
+Tests/Constraints/WordCountTest.php	WordCountTest::testOnlyMinIsSet	ported	crates/validator/tests/constraints/word_count_test.rs::testOnlyMinIsSet
+Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testNonStringValues	ported	crates/validator/tests/constraints/word_count_validator_test.rs::testNonStringValues
+Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooLong	ported	crates/validator/tests/constraints/word_count_validator_test.rs::testTooLong
+Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testTooShort	ported	crates/validator/tests/constraints/word_count_validator_test.rs::testTooShort
+Tests/Constraints/WordCountValidatorTest.php	WordCountValidatorTest::testValidWordCount	ported	crates/validator/tests/constraints/word_count_validator_test.rs::testValidWordCount
 Tests/Constraints/XmlTest.php	XmlTest::testAttributes	ported	crates/validator/tests/constraints/xml_test.rs::testAttributes
 Tests/Constraints/XmlTest.php	XmlTest::testConstructorAlwaysSetsLibxmlNoNet	ported	crates/validator/tests/constraints/xml_test.rs::testConstructorAlwaysSetsLibxmlNoNet
 Tests/Constraints/XmlTest.php	XmlTest::testInvalidSchemaPath	ported	crates/validator/tests/constraints/xml_test.rs::testInvalidSchemaPath

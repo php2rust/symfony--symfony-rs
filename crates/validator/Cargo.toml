@@ -87,6 +87,10 @@ symfony-console = { workspace = true, optional = true }
 symfony-finder = { path = "../finder", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
+# WordCount: IntlBreakIterator's word boundaries (PLAN.md stack row "Word
+# boundaries for WordCount"); the same ICU4X line as php-intl's collator.
+icu_segmenter = "~2.3"
+icu_locale_core = "~2.3"
 sha1 = "0.11.0"
 encoding_rs = "0.8.44"
 
