@@ -4,6 +4,7 @@
 //! Upstream: none
 
 mod serializer_pass;
+pub mod service_objects;
 
 use php_value::{PhpArray, Value};
 pub use serializer_pass::SerializerPass;
@@ -52,8 +53,9 @@ fn array_unique(values: Vec<String>) -> Vec<String> {
 }
 
 /// Gives `registry` the constructor of [`SerializerPass`], which
-/// `FrameworkBundle::build()` creates by class name (`new $class()`). A
-/// class the registry already has keeps its metadata.
+/// `FrameworkBundle::build()` creates by class name (`new $class()`), and
+/// of the serializer services ([`service_objects`]). A class the registry
+/// already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
@@ -64,4 +66,5 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_file("vendor://symfony/serializer/DependencyInjection/SerializerPass.php")
             .with_constructor(|_| Ok(Pass::new(SerializerPass::new()).to_value())),
     );
+    service_objects::register_classes(registry);
 }

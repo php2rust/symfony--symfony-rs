@@ -16,7 +16,11 @@ path = "tests/main.rs"
 [features]
 # The compiler passes (symfony/dependency-injection is in upstream's
 # require-dev only).
-dependency-injection = ["dep:symfony-dependency-injection"]
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-property-access/dependency-injection",
+    "symfony-property-info/dependency-injection",
+]
 
 [dependencies]
 php-value = { workspace = true }

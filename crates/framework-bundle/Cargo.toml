@@ -39,6 +39,7 @@ symfony-form = { path = "../form", features = ["dependency-injection"] }
 symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info"] }
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
+symfony-serializer = { path = "../serializer", features = ["dependency-injection"] }
 # The constructors of the property-access services (`property_accessor`).
 symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 php-pcre = { workspace = true }

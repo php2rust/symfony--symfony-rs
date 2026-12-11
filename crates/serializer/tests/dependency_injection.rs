@@ -3,3 +3,4 @@
 //! Upstream: none
 
 mod serializer_pass_test;
+mod service_objects;

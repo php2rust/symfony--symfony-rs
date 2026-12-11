@@ -1,0 +1,158 @@
+//! The constructors of the serializer services
+//! ([`symfony_serializer::dependency_injection::service_objects`]), with
+//! the arguments `FrameworkBundle`'s `serializer.php` and the
+//! `SerializerPass` give them.
+//!
+//! Upstream: none
+
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_property_access::dependency_injection as property_access_dependency_injection;
+use symfony_serializer::dependency_injection::register_classes;
+use symfony_serializer::dependency_injection::service_objects::{
+    ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
+    CLASS_METADATA_FACTORY, ComponentObject, JSON_ENCODER, LOADER_CHAIN,
+    METADATA_AWARE_NAME_CONVERTER, OBJECT_NORMALIZER, SERIALIZER,
+};
+
+fn registry() -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    property_access_dependency_injection::register_classes(&mut registry);
+    register_classes(&mut registry);
+    registry
+}
+
+fn construct(registry: &ClassRegistry, class: &str, arguments: &PhpArray) -> Result<Value, String> {
+    registry
+        .class(class)
+        .unwrap()
+        .constructor
+        .as_ref()
+        .unwrap()
+        .call(arguments)
+        .map_err(|e| e.to_string())
+}
+
+/// The `serializer` service as `FrameworkBundle` wires it: the attribute
+/// loader in a loader chain, the metadata factory, the metadata aware
+/// name converter, the discriminator resolver, the object normalizer, the
+/// array denormalizer and the JSON encoder.
+fn serializer(registry: &ClassRegistry) -> Value {
+    let attribute_loader = construct(
+        registry,
+        ATTRIBUTE_LOADER,
+        &php_array![true, PhpArray::new()],
+    )
+    .unwrap();
+    let chain = construct(
+        registry,
+        LOADER_CHAIN,
+        &php_array![php_array![attribute_loader]],
+    )
+    .unwrap();
+    let factory = construct(registry, CLASS_METADATA_FACTORY, &php_array![chain]).unwrap();
+    let name_converter = construct(
+        registry,
+        METADATA_AWARE_NAME_CONVERTER,
+        &php_array![factory.clone()],
+    )
+    .unwrap();
+    let resolver = construct(
+        registry,
+        CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
+        &php_array![factory.clone()],
+    )
+    .unwrap();
+    let accessor = construct(
+        registry,
+        property_access_dependency_injection::CLASS,
+        &php_array![0 => 3, 1 => 2],
+    )
+    .unwrap();
+    let object = construct(
+        registry,
+        OBJECT_NORMALIZER,
+        &php_array![
+            factory,
+            name_converter,
+            accessor,
+            Value::Null,
+            resolver,
+            Value::Null,
+            PhpArray::new(),
+            Value::Null,
+        ],
+    )
+    .unwrap();
+    let array = construct(registry, ARRAY_DENORMALIZER, &PhpArray::new()).unwrap();
+    let json = construct(registry, JSON_ENCODER, &PhpArray::new()).unwrap();
+    construct(
+        registry,
+        SERIALIZER,
+        &php_array![php_array![array, object], php_array![json], PhpArray::new()],
+    )
+    .unwrap()
+}
+
+#[test]
+fn the_service_serializes_and_deserializes_objects() {
+    let registry = registry();
+    let service = serializer(&registry);
+    let object = service.as_object().unwrap();
+    assert!(object.instance_of("Symfony\\Component\\Serializer\\SerializerInterface"));
+    assert!(object.instance_of("Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface"));
+    assert!(object.instance_of("Symfony\\Component\\Serializer\\Encoder\\DecoderInterface"));
+
+    let component = ComponentObject::of(&service).unwrap();
+    let serializer = component.as_serializer().unwrap();
+    let data = StdClass::object(php_array!["foo" => "bar"]);
+    let json = serializer
+        .serialize(&data, "json", &PhpArray::new())
+        .unwrap();
+    assert_eq!(json.to_string_lossy(), r#"{"foo":"bar"}"#);
+
+    let list = serializer
+        .deserialize(
+            &Value::from(r#"[{"foo":"a"},{"foo":"b"}]"#),
+            "stdClass[]",
+            "json",
+            &PhpArray::new(),
+        )
+        .unwrap();
+    // As in PHP (checked with symfony/serializer 8.1.13): with a metadata
+    // factory, a stdClass has no allowed attributes, so the objects are
+    // empty.
+    let Value::Array(list) = list else {
+        panic!("an array");
+    };
+    let objects: Vec<(String, usize)> = list
+        .values()
+        .map(|item| {
+            let object = item.as_object().unwrap();
+            (object.class().to_owned(), object.properties().len())
+        })
+        .collect();
+    assert_eq!(
+        objects,
+        [("stdClass".to_owned(), 0), ("stdClass".to_owned(), 0)]
+    );
+}
+
+#[test]
+fn a_normalizer_that_is_not_ported_is_refused() {
+    let registry = registry();
+    let error = construct(
+        &registry,
+        SERIALIZER,
+        &php_array![
+            php_array![StdClass::object(PhpArray::new())],
+            PhpArray::new()
+        ],
+    )
+    .unwrap_err();
+    assert!(
+        error.contains("takes no stdClass as $normalizers"),
+        "{error}"
+    );
+}
