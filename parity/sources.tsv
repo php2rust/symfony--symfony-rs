@@ -3141,6 +3141,8 @@ crates/validator/src/constraints/uuid.rs	symfony/validator	Constraints/Uuid.php	
 crates/validator/src/constraints/uuid.rs	symfony/validator	Constraints/UuidValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/valid.rs	symfony/validator	Constraints/Valid.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/valid.rs	symfony/validator	Constraints/ValidValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/video.rs	symfony/validator	Constraints/Video.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/video.rs	symfony/validator	Constraints/VideoValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/week.rs	symfony/validator	Constraints/Week.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/week.rs	symfony/validator	Constraints/WeekValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/when.rs	symfony/validator	Constraints/When.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3345,6 +3347,8 @@ crates/validator/tests/constraints/uuid_test.rs	symfony/validator	Tests/Constrai
 crates/validator/tests/constraints/uuid_validator_test.rs	symfony/validator	Tests/Constraints/UuidValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/valid_test.rs	symfony/validator	Tests/Constraints/ValidTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/valid_validator_test.rs	symfony/validator	Tests/Constraints/ValidValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/video_test.rs	symfony/validator	Tests/Constraints/VideoTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/video_validator_test.rs	symfony/validator	Tests/Constraints/VideoValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/week_test.rs	symfony/validator	Tests/Constraints/WeekTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/week_validator_test.rs	symfony/validator	Tests/Constraints/WeekValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/when_test.rs	symfony/validator	Tests/Constraints/WhenTest.php	020b0f92a34367a36ffad5956501f971545a3b9b

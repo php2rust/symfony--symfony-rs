@@ -152,8 +152,8 @@ Constraints/Uuid.php	Uuid	70	ported	crates/validator/src/constraints/uuid.rs
 Constraints/UuidValidator.php	UuidValidator	138	ported	crates/validator/src/constraints/uuid.rs
 Constraints/Valid.php	Valid	29	ported	crates/validator/src/constraints/valid.rs
 Constraints/ValidValidator.php	ValidValidator	20	ported	crates/validator/src/constraints/valid.rs
-Constraints/Video.php	Video	205	pending	
-Constraints/VideoValidator.php	VideoValidator	208	pending	
+Constraints/Video.php	Video	205	ported	crates/validator/src/constraints/video.rs
+Constraints/VideoValidator.php	VideoValidator	208	ported	crates/validator/src/constraints/video.rs
 Constraints/Week.php	Week	42	ported	crates/validator/src/constraints/week.rs
 Constraints/WeekValidator.php	WeekValidator	56	ported	crates/validator/src/constraints/week.rs
 Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
