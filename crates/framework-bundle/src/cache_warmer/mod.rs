@@ -1,5 +1,6 @@
 //! Port of Symfony\Bundle\FrameworkBundle\CacheWarmer\RouterCacheWarmer.php,
-//! with `CachePoolClearerCacheWarmer`, `ValidatorCacheWarmer` and the
+//! with `CachePoolClearerCacheWarmer`, `ValidatorCacheWarmer`,
+//! `SerializerCacheWarmer` and the
 //! class metadata a container creates them from.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -8,6 +9,7 @@
 
 mod cache_pool_clearer_cache_warmer;
 mod router_cache_warmer;
+mod serializer_cache_warmer;
 mod validator_cache_warmer;
 
 pub use cache_pool_clearer_cache_warmer::{
@@ -16,6 +18,7 @@ pub use cache_pool_clearer_cache_warmer::{
 use php_value::Value;
 use php_value::array::Key;
 pub use router_cache_warmer::{ROUTER_CACHE_WARMER, RouterCacheWarmer};
+pub use serializer_cache_warmer::{SERIALIZER_CACHE_WARMER, SerializerCacheWarmer};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_kernel::cache_warmer::CACHE_WARMER_INTERFACE;
@@ -24,7 +27,8 @@ pub use validator_cache_warmer::{VALIDATOR_CACHE_WARMER, ValidatorCacheWarmer};
 /// The constructors of `FrameworkBundle`'s run-time classes this port has,
 /// for a container's class registry: `new RouterCacheWarmer($container)`
 /// `new CachePoolClearerCacheWarmer($poolClearer, $pools = [])` and
-/// `new ValidatorCacheWarmer($validatorBuilder, $phpArrayFile)`, by
+/// `new ValidatorCacheWarmer($validatorBuilder, $phpArrayFile)` and
+/// `new SerializerCacheWarmer($loaders, $phpArrayFile)`, by
 /// position or by name. The metadata the registry already has
 /// (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -95,18 +99,40 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         });
     registry.add_class(class);
 
+    add_php_file_warmer(
+        registry,
+        VALIDATOR_CACHE_WARMER,
+        "validatorBuilder",
+        |first, file| Value::new_object(ValidatorCacheWarmer::new(first, file)),
+    );
+    add_php_file_warmer(
+        registry,
+        SERIALIZER_CACHE_WARMER,
+        "loaders",
+        |first, file| Value::new_object(SerializerCacheWarmer::new(first, file)),
+    );
+}
+
+/// The constructor of a final `AbstractPhpFileCacheWarmer` taking
+/// (`$first`, `$phpArrayFile`), by position or by name.
+fn add_php_file_warmer(
+    registry: &mut ClassRegistry,
+    class_name: &'static str,
+    first: &'static str,
+    make: fn(Value, String) -> Value,
+) {
     let class = registry
-        .class(VALIDATOR_CACHE_WARMER)
+        .class(class_name)
         .map_or_else(
             || {
-                let mut class = ClassMetadata::class(VALIDATOR_CACHE_WARMER)
-                    .with_interfaces(&[CACHE_WARMER_INTERFACE]);
+                let mut class =
+                    ClassMetadata::class(class_name).with_interfaces(&[CACHE_WARMER_INTERFACE]);
                 class.is_final = true;
                 class
             },
             |c| (*c).clone(),
         )
-        .with_constructor(|arguments| {
+        .with_constructor(move |arguments| {
             let argument = |i: i64, name: &str| {
                 arguments
                     .get(&Key::Int(i))
@@ -117,10 +143,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             let file = argument(1, "phpArrayFile")
                 .to_php_string()
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
-            Ok(Value::new_object(ValidatorCacheWarmer::new(
-                argument(0, "validatorBuilder"),
-                file,
-            )))
+            Ok(make(argument(0, first), file))
         });
     registry.add_class(class);
 }

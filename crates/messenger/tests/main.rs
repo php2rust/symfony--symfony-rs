@@ -22,6 +22,7 @@ mod handler_test;
 mod in_memory_transport_factory_test;
 mod in_memory_transport_test;
 mod message_bus_test;
+mod php_serializer_test;
 mod reset_services_listener_test;
 mod retry_test;
 mod routable_message_bus_test;

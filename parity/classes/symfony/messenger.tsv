@@ -136,11 +136,11 @@ Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	27	ported	cra
 Transport/Sender/SenderInterface.php	SenderInterface	7	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/SendersLocator.php	SendersLocator	65	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/SendersLocatorInterface.php	SendersLocatorInterface	6	ported	crates/messenger/src/transport/sender.rs
-Transport/Serialization/MessageTypeAwareSerializerInterface.php	MessageTypeAwareSerializerInterface	5	pending	
+Transport/Serialization/MessageTypeAwareSerializerInterface.php	MessageTypeAwareSerializerInterface	5	ported	crates/messenger/src/transport/serialization/mod.rs
 Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExceptionNormalizer	79	pending	
-Transport/Serialization/PhpSerializer.php	PhpSerializer	309	pending	
+Transport/Serialization/PhpSerializer.php	PhpSerializer	309	ported	crates/messenger/src/transport/serialization/php_serializer.rs
 Transport/Serialization/Serializer.php	Serializer	245	pending	
-Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization.rs
+Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization/mod.rs
 Transport/Serialization/SigningSerializer.php	SigningSerializer	118	pending	
 Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
 Transport/Sync/SyncTransport.php	SyncTransport	33	ported	crates/messenger/src/transport/sync.rs
