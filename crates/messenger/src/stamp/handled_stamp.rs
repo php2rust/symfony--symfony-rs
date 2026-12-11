@@ -5,10 +5,12 @@
 //!
 //! Upstream: symfony/messenger Stamp/HandledStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 
+use super::simple::assign;
 use super::{StampInterface, private_properties, stamp_instance_of};
 use crate::handler::HandlerDescriptor;
+use crate::transport::serialization::classes::{declared, uninitialized};
 
 /// `HandledStamp`.
 #[derive(Debug, Clone, PartialEq)]
@@ -41,6 +43,31 @@ impl HandledStamp {
     /// `getHandlerName()`.
     pub fn get_handler_name(&self) -> &str {
         &self.handler_name
+    }
+}
+
+impl HandledStamp {
+    /// The stamp `unserialize()` rebuilds: `mixed $result`,
+    /// `string $handlerName`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `TypeError`, or an `Error` when the data did not set one.
+    pub fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        let (mut result, mut handler_name) = (None, None);
+        for (name, value) in declared(properties, Self::CLASS) {
+            match name.as_str() {
+                "result" => result = Some(value),
+                "handlerName" => {
+                    handler_name = Some(assign::<String>(Self::CLASS, "handlerName", &value)?);
+                }
+                _ => {}
+            }
+        }
+        Ok(Self::new(
+            result.ok_or_else(|| uninitialized(Self::CLASS, "result"))?,
+            handler_name.ok_or_else(|| uninitialized(Self::CLASS, "handlerName"))?,
+        ))
     }
 }
 

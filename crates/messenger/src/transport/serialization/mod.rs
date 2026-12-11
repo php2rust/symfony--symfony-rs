@@ -2,8 +2,12 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Transport/Serialization/SerializerInterface.php
+//! Upstream: symfony/messenger Transport/Serialization/SerializerInterface.php Transport/Serialization/MessageTypeAwareSerializerInterface.php
 
+pub mod classes;
+pub mod php_serializer;
+
+pub use php_serializer::PhpSerializer;
 use php_value::PhpArray;
 
 use crate::Envelope;
@@ -25,4 +29,13 @@ pub trait SerializerInterface: Send + Sync {
     ///
     /// What the serializer throws.
     fn encode(&self, envelope: &Envelope) -> Result<PhpArray>;
+}
+
+/// `MessageTypeAwareSerializerInterface`: a serializer that can tell the
+/// class of the carried message from the encoded envelope, without making
+/// the payload.
+pub trait MessageTypeAwareSerializerInterface: SerializerInterface {
+    /// `getMessageType($encodedEnvelope)`: the FQCN of the message, or
+    /// `None` when the envelope is not recognizable.
+    fn get_message_type(&self, encoded_envelope: &PhpArray) -> Option<String>;
 }
