@@ -31,6 +31,7 @@ pub mod http_client_trait;
 pub mod http_options;
 pub mod httplug_client;
 pub mod internal;
+pub mod messenger;
 pub mod mock_http_client;
 pub mod native_http_client;
 pub mod no_private_network_http_client;

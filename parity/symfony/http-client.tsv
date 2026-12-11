@@ -613,9 +613,9 @@ Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunk	ported	crates/http-c
 Tests/Internal/DechunkerTest.php	DechunkerTest::testDechunkByteByByte	ported	crates/http-client/tests/dechunker_test.rs::testDechunkByteByByte
 Tests/Internal/DechunkerTest.php	DechunkerTest::testInvalidData	ported	crates/http-client/tests/dechunker_test.rs::testInvalidData
 Tests/Internal/DechunkerTest.php	DechunkerTest::testTruncatedData	ported	crates/http-client/tests/dechunker_test.rs::testTruncatedData
-Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorDoesNotThrowException	pending	
-Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorThrowsException	pending	
-Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testSuccessfulPing	pending	
+Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorDoesNotThrowException	ported	crates/http-client/tests/ping_webhook_message_handler_test.rs::testPingErrorDoesNotThrowException
+Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testPingErrorThrowsException	ported	crates/http-client/tests/ping_webhook_message_handler_test.rs::testPingErrorThrowsException
+Tests/Messenger/PingWebhookMessageHandlerTest.php	PingWebhookMessageHandlerTest::testSuccessfulPing	ported	crates/http-client/tests/ping_webhook_message_handler_test.rs::testSuccessfulPing
 Tests/MockHttpClientTest.php	MockHttpClientTest::test304	ported	crates/http-client/tests/mock_http_client_test.rs::test304
 Tests/MockHttpClientTest.php	MockHttpClientTest::testAcceptHeader	ported	crates/http-client/tests/mock_http_client_test.rs::testAcceptHeader
 Tests/MockHttpClientTest.php	MockHttpClientTest::testAddToStream	ported	crates/http-client/tests/mock_http_client_test.rs::testAddToStream

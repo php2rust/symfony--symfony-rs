@@ -1610,6 +1610,8 @@ crates/http-client/src/internal/dechunker.rs	symfony/http-client	Internal/Dechun
 crates/http-client/src/internal/follow_redirects_trait.rs	symfony/http-client	Internal/FollowRedirectsTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/internal/httplug_wait_loop.rs	symfony/http-client	Internal/HttplugWaitLoop.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/internal/native_client_state.rs	symfony/http-client	Internal/NativeClientState.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/messenger/ping_webhook_message.rs	symfony/http-client	Messenger/PingWebhookMessage.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/messenger/ping_webhook_message_handler.rs	symfony/http-client	Messenger/PingWebhookMessageHandler.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/mock_http_client.rs	symfony/http-client	MockHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/native_http_client.rs	symfony/http-client	NativeHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/no_private_network_http_client.rs	symfony/http-client	NoPrivateNetworkHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1659,6 +1661,7 @@ crates/http-client/tests/mock_http_client_test.rs	symfony/http-client	Tests/Mock
 crates/http-client/tests/mock_response_test.rs	symfony/http-client	Tests/Response/MockResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/native_http_client_test.rs	symfony/http-client	Tests/NativeHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/no_private_network_http_client_test.rs	symfony/http-client	Tests/NoPrivateNetworkHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/ping_webhook_message_handler_test.rs	symfony/http-client	Tests/Messenger/PingWebhookMessageHandlerTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/psr18_client_test.rs	symfony/http-client	Tests/Psr18ClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/retryable_http_client_test.rs	symfony/http-client	Tests/RetryableHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/scoping_http_client_test.rs	symfony/http-client	Tests/ScopingHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a

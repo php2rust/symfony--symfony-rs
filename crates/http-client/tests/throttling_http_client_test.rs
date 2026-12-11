@@ -2,8 +2,7 @@
 
 use std::sync::Arc;
 
-use php_value::clock;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, clock};
 use symfony_http_client::callback::Callback;
 use symfony_http_client::throttling_http_client::ThrottlingHttpClient;
 use symfony_http_client::{HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory};

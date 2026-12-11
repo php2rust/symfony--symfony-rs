@@ -44,8 +44,8 @@ Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	ported	crates/http-client/src/i
 Internal/NativeClientState.php	NativeClientState	20	ported	crates/http-client/src/internal/native_client_state.rs
 Internal/OutgoingRequest.php	OutgoingRequest	9	pending	
 Internal/PushedResponse.php	PushedResponse	12	pending	
-Messenger/PingWebhookMessage.php	PingWebhookMessage	15	pending	
-Messenger/PingWebhookMessageHandler.php	PingWebhookMessageHandler	16	pending	
+Messenger/PingWebhookMessage.php	PingWebhookMessage	15	ported	crates/http-client/src/messenger/ping_webhook_message.rs
+Messenger/PingWebhookMessageHandler.php	PingWebhookMessageHandler	16	ported	crates/http-client/src/messenger/ping_webhook_message_handler.rs
 MockHttpClient.php	MockHttpClient	74	ported	crates/http-client/src/mock_http_client.rs
 NativeHttpClient.php	NativeHttpClient	361	ported	crates/http-client/src/native_http_client.rs
 NoPrivateNetworkHttpClient.php	NoPrivateNetworkHttpClient	130	ported	crates/http-client/src/no_private_network_http_client.rs
