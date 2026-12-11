@@ -42,7 +42,8 @@ const GETTERS: &[&str] = &[
     "isXmlHttpRequest",
 ];
 
-fn thrown(error: &Error) -> Thrown {
+/// A thrown PHP exception of an http-foundation error.
+pub(crate) fn thrown(error: &Error) -> Thrown {
     Thrown::new(error.class().name(), error.message().clone(), 0)
 }
 
