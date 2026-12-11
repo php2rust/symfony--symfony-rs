@@ -54,6 +54,7 @@ pub mod mac_address;
 pub mod not_blank;
 pub mod not_compromised_password;
 pub mod not_null;
+pub mod password_strength;
 pub mod range;
 pub mod regex;
 pub mod sequentially;
@@ -167,6 +168,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
+        "PasswordStrengthValidator" => {
+            Arc::new(password_strength::PasswordStrengthValidator::default())
+        }
         "RangeValidator" => Arc::new(range::RangeValidator::default()),
         "RegexValidator" => Arc::new(regex::RegexValidator),
         "SequentiallyValidator" => Arc::new(sequentially::SequentiallyValidator),
