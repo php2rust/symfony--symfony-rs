@@ -64,7 +64,7 @@ impl Handler {
     fn request_handler(self) -> RequestHandlerRef {
         match self {
             Self::HttpFoundation => Arc::new(HttpFoundationRequestHandler::default()),
-            Self::Native => Arc::new(NativeRequestHandler),
+            Self::Native => Arc::new(NativeRequestHandler::default()),
         }
     }
 

@@ -10,6 +10,7 @@
 mod common;
 
 mod abstract_extension_test;
+mod abstract_request_handler_test_case;
 mod button_builder_test;
 mod button_test;
 mod callback_transformer_test;
@@ -24,6 +25,7 @@ mod form_factory_test;
 mod form_registry_test;
 mod guess;
 mod mocks;
+mod native_request_handler_test;
 mod resolved_form_type_test;
 mod simple_form_test;
 mod util;

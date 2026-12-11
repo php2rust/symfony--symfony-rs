@@ -1,32 +1,36 @@
 //! Port of CompoundFormTest.php.
 //!
-//! The tests with `FileType`, `DateType` or
-//! `HttpFoundationRequestHandler` wait for those classes.
+//! The test with `DateType` waits for it.
 //!
 //! Upstream: symfony/form Tests/CompoundFormTest.php
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperRef;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
 use symfony_form::extension::core::types::{TextType, submit_type, text_type};
+use symfony_form::extension::http_foundation::HttpFoundationRequestHandler;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_error_iterator::ErrorItem;
 use symfony_form::form_event::listener;
-use symfony_form::form_factory_interface::FormFactoryRef;
+use symfony_form::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
 use symfony_form::form_interface::{Child, FormRef};
+use symfony_form::request_handler_interface::RequestHandlerRef;
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
 use symfony_form::{
     ButtonBuilder, FormBuilder, FormError, FormErrorRef, FormFactory, FormRegistry, FormView,
-    form_events,
+    form_events, forms,
 };
+use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::uploaded_file::UploadedFile;
 
-use crate::common::{assert_exception, assert_same};
+use crate::common::{assert_equals, assert_exception, assert_same};
 use crate::fixtures::fixed_data_transformer::FixedDataTransformer;
 use crate::fixtures::map::Map;
 use crate::mocks::MockType;
@@ -969,6 +973,300 @@ fn testArrayTransformationFailureOnSubmit() -> Result<(), Error> {
                 .as_ref()
                 .map(|e| e.message.as_str())
         );
+    }
+    Ok(())
+}
+
+// The tests that submit requests.
+
+/// `requestMethodProvider()`.
+const REQUEST_METHODS: [&str; 4] = ["POST", "PUT", "DELETE", "PATCH"];
+
+/// `UPLOAD_ERR_OK`.
+const UPLOAD_ERR_OK: i64 = 0;
+
+/// `new Request($query, $request, [], [], $files, $server)` as a value.
+fn request(query: PhpArray, request: PhpArray, files: PhpArray, method: &str) -> Value {
+    let request = Request::new(Parameters {
+        query,
+        request,
+        files,
+        server: arr!["REQUEST_METHOD" => method],
+        ..Parameters::default()
+    })
+    .unwrap_or_else(|error| panic!("request: {error:?}"));
+    RequestObject::value(Handle::new(request))
+}
+
+/// `tempnam(sys_get_temp_dir(), 'sf')` with the content `zaza`; the file
+/// is removed when the value is dropped (`unlink($path)`).
+struct TempFile(std::path::PathBuf);
+
+impl TempFile {
+    fn new(name: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("sf-form-{}-{name}", std::process::id()));
+        std::fs::write(&path, "zaza").unwrap_or_else(|error| panic!("tempnam: {error}"));
+        Self(path)
+    }
+
+    fn path(&self) -> String {
+        self.0.to_string_lossy().into_owned()
+    }
+}
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// `assertEquals(new UploadedFile($path, 'upload.png', 'image/png',
+/// UPLOAD_ERR_OK), $actual)`.
+#[track_caller]
+fn assert_uploaded_file(path: &str, actual: &Value) {
+    let file = actual
+        .as_object()
+        .and_then(|object| object.downcast_ref::<UploadedFile>());
+    let Some(file) = file else {
+        panic!("{actual:?} is not an UploadedFile");
+    };
+    assert_eq!(path.as_bytes(), file.get_pathname());
+    assert_eq!(b"upload.png", file.get_client_original_name().as_bytes());
+    assert_eq!(b"image/png", file.get_client_mime_type().as_bytes());
+    assert_eq!(UPLOAD_ERR_OK, file.get_error());
+}
+
+/// `getBuilder($name)->setMethod($method)->setCompound(true)
+/// ->setDataMapper(new DataMapper())->setRequestHandler(new
+/// HttpFoundationRequestHandler())->getForm()` with simple children.
+fn request_form(name: &str, method: &str, children: &[&str]) -> Result<FormRef, Error> {
+    let builder = compound(builder(name)?)?;
+    builder.set_method(method)?;
+    builder.set_request_handler(Arc::new(HttpFoundationRequestHandler::default()))?;
+    let form = builder.get_form()?;
+    for child in children {
+        add(
+            &form,
+            &builder_with(child, None, PhpArray::new())?.get_form()?,
+        )?;
+    }
+    Ok(form)
+}
+
+#[test]
+fn testFileUpload() -> Result<(), Error> {
+    let form = create_form()?;
+    let req_handler: RequestHandlerRef = Arc::new(HttpFoundationRequestHandler::default());
+    for name in ["foo", "bar"] {
+        let child = builder(name)?;
+        child.set_request_handler(Arc::clone(&req_handler))?;
+        add(&form, &child.get_form()?)?;
+    }
+
+    let file = UploadedFile::new(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/tests/compound_form_test.rs"),
+        "upload.png",
+        Some(PhpString::from("image/png")),
+        Some(UPLOAD_ERR_OK),
+        false,
+    )
+    .unwrap_or_else(|error| panic!("uploaded file: {error:?}"));
+    form.submit(
+        Value::from(arr!["foo" => "Foo", "bar" => Value::new_object(file)]),
+        true,
+    )?;
+
+    let failure = form.get("bar")?.get_transformation_failure();
+    assert_eq!(
+        Some("Submitted data was expected to be text or number, file upload given."),
+        failure.as_ref().map(|failure| failure.message.as_str())
+    );
+    assert!(matches!(form.get("bar")?.get_data()?, Value::Null));
+    Ok(())
+}
+
+#[test]
+fn testSubmitDoesNotAddExtraFieldForNullValues() -> Result<(), Error> {
+    let form = create_form()?;
+    let factory = forms::create_form_factory_builder().get_form_factory();
+
+    let child = factory.create_named(
+        "file",
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\FileType",
+        Value::Null,
+        arr!["auto_initialize" => false],
+    )?;
+
+    add(&form, &child)?;
+    form.submit(Value::from(arr!["file" => Value::Null]), false)?;
+
+    assert_eq!(0, form.get_extra_data().len());
+    Ok(())
+}
+
+#[test]
+fn testSubmitGetRequest() -> Result<(), Error> {
+    let values = arr![
+        "author" => arr!["firstName" => "Bernhard", "lastName" => "Schussek"],
+    ];
+
+    let request = request(values, PhpArray::new(), PhpArray::new(), "GET");
+
+    let form = request_form("author", "GET", &["firstName", "lastName"])?;
+
+    form.handle_request(&request)?;
+
+    assert_equals(
+        &Value::from("Bernhard"),
+        &form.offset_get("firstName")?.get_data()?,
+    );
+    assert_equals(
+        &Value::from("Schussek"),
+        &form.offset_get("lastName")?.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testSubmitGetRequestWithEmptyRootFormName() -> Result<(), Error> {
+    let values = arr![
+        "firstName" => "Bernhard",
+        "lastName" => "Schussek",
+        "extra" => "data",
+    ];
+
+    let request = request(values, PhpArray::new(), PhpArray::new(), "GET");
+
+    let form = request_form("", "GET", &["firstName", "lastName"])?;
+
+    form.handle_request(&request)?;
+
+    assert_equals(
+        &Value::from("Bernhard"),
+        &form.offset_get("firstName")?.get_data()?,
+    );
+    assert_equals(
+        &Value::from("Schussek"),
+        &form.offset_get("lastName")?.get_data()?,
+    );
+    assert_equals(
+        &Value::from(arr!["extra" => "data"]),
+        &Value::from(form.get_extra_data()),
+    );
+    Ok(())
+}
+
+#[test]
+fn testSubmitPostOrPutRequest() -> Result<(), Error> {
+    for method in REQUEST_METHODS {
+        let path = TempFile::new(&format!("post-or-put-{method}"));
+        let values = arr![
+            "author" => arr![
+                "name" => "Bernhard",
+                "image" => arr!["filename" => "foobar.png"],
+            ],
+        ];
+
+        let files = arr![
+            "author" => arr![
+                "error" => arr!["image" => UPLOAD_ERR_OK],
+                "name" => arr!["image" => "upload.png"],
+                "size" => arr!["image" => Value::Null],
+                "tmp_name" => arr!["image" => path.path()],
+                "type" => arr!["image" => "image/png"],
+            ],
+        ];
+
+        let request = request(PhpArray::new(), values, files, method);
+
+        let form = request_form("author", method, &["name", "image"])?;
+
+        form.handle_request(&request)?;
+
+        assert_equals(
+            &Value::from("Bernhard"),
+            &form.offset_get("name")?.get_data()?,
+        );
+        assert_uploaded_file(&path.path(), &form.offset_get("image")?.get_data()?);
+    }
+    Ok(())
+}
+
+/// `$_FILES['image']` of an uploaded `upload.png` at `path`.
+fn image_files(path: &TempFile) -> PhpArray {
+    arr![
+        "image" => arr![
+            "error" => UPLOAD_ERR_OK,
+            "name" => "upload.png",
+            "size" => Value::Null,
+            "tmp_name" => path.path(),
+            "type" => "image/png",
+        ],
+    ]
+}
+
+#[test]
+fn testSubmitPostOrPutRequestWithEmptyRootFormName() -> Result<(), Error> {
+    for method in REQUEST_METHODS {
+        let path = TempFile::new(&format!("empty-root-{method}"));
+
+        let values = arr!["name" => "Bernhard", "extra" => "data"];
+
+        let request = request(PhpArray::new(), values, image_files(&path), method);
+
+        let form = request_form("", method, &["name", "image"])?;
+
+        form.handle_request(&request)?;
+
+        assert_equals(
+            &Value::from("Bernhard"),
+            &form.offset_get("name")?.get_data()?,
+        );
+        assert_uploaded_file(&path.path(), &form.offset_get("image")?.get_data()?);
+        assert_equals(
+            &Value::from(arr!["extra" => "data"]),
+            &Value::from(form.get_extra_data()),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testSubmitPostOrPutRequestWithSingleChildForm() -> Result<(), Error> {
+    for method in REQUEST_METHODS {
+        let path = TempFile::new(&format!("single-child-{method}"));
+
+        let request = request(PhpArray::new(), PhpArray::new(), image_files(&path), method);
+
+        let builder = builder_with("image", None, arr!["allow_file_upload" => true])?;
+        builder.set_method(method)?;
+        builder.set_request_handler(Arc::new(HttpFoundationRequestHandler::default()))?;
+        let form = builder.get_form()?;
+
+        form.handle_request(&request)?;
+
+        assert_uploaded_file(&path.path(), &form.get_data()?);
+    }
+    Ok(())
+}
+
+#[test]
+fn testSubmitPostOrPutRequestWithSingleChildFormUploadedFile() -> Result<(), Error> {
+    for method in REQUEST_METHODS {
+        let _path = TempFile::new(&format!("single-child-uploaded-{method}"));
+
+        let values = arr!["name" => "Bernhard"];
+
+        let request = request(PhpArray::new(), values, PhpArray::new(), method);
+
+        let builder = builder("name")?;
+        builder.set_method(method)?;
+        builder.set_request_handler(Arc::new(HttpFoundationRequestHandler::default()))?;
+        let form = builder.get_form()?;
+
+        form.handle_request(&request)?;
+
+        assert_equals(&Value::from("Bernhard"), &form.get_data()?);
     }
     Ok(())
 }
