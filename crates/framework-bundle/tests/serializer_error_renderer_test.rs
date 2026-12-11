@@ -1,0 +1,185 @@
+//! Port of Symfony\Component\ErrorHandler\Tests\ErrorRenderer\SerializerErrorRendererTest.php.
+//!
+//! `SerializerErrorRenderer` is ported in this crate (it needs
+//! symfony-serializer and http-kernel's service objects); a closure for
+//! `$format` is a `Format::Callable`. The service constructors are
+//! checked too.
+//!
+//! Upstream: symfony/error-handler Tests/ErrorRenderer/SerializerErrorRendererTest.php
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use symfony_dependency_injection::class_metadata::Implementation;
+use symfony_error_handler::ErrorRendererInterface;
+use symfony_framework_bundle::serializer_error_renderer::{CLASS, Format, SerializerErrorRenderer};
+use symfony_http_kernel::services::ErrorRendererObject;
+use symfony_serializer::Component;
+use symfony_serializer::component_object::ComponentObject;
+use symfony_serializer::encoder::JsonEncoder;
+use symfony_serializer::normalizer::ProblemNormalizer;
+use symfony_serializer::serializer::Serializer;
+
+fn as_string(renderer: &SerializerErrorRenderer, exception: &Thrown) -> String {
+    let flatten = renderer.render(exception).unwrap();
+    flatten.get_as_string().to_string_lossy().into_owned()
+}
+
+#[test]
+fn testDefaultContent() {
+    let serializer = Serializer::new(Vec::new(), Vec::new(), PhpArray::new()).unwrap();
+    let error_renderer = SerializerErrorRenderer::new(
+        serializer as Component,
+        Format::Fixed("html".to_owned()),
+        None,
+        symfony_error_handler::error_renderer::html_error_renderer::Debug::Bool(false),
+    );
+
+    assert!(
+        as_string(&error_renderer, &Thrown::new("RuntimeException", "", 0))
+            .contains("<h2>The server returned a \"500 Internal Server Error\".</h2>")
+    );
+}
+
+#[test]
+fn testSerializerContent() {
+    let exception = Thrown::new("RuntimeException", "Foo", 0);
+    let serializer = Serializer::new(
+        vec![Arc::new(ProblemNormalizer::new(false, PhpArray::new(), None)) as Component],
+        vec![Arc::new(JsonEncoder::default()) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let error_renderer = SerializerErrorRenderer::new(
+        serializer as Component,
+        Format::Callable(Arc::new(|_| Ok("json".to_owned()))),
+        None,
+        symfony_error_handler::error_renderer::html_error_renderer::Debug::Bool(false),
+    );
+
+    assert_eq!(
+        "{\"type\":\"https:\\/\\/tools.ietf.org\\/html\\/rfc2616#section-10\",\"title\":\"An error occurred\",\"status\":500,\"detail\":\"Internal Server Error\"}",
+        as_string(&error_renderer, &exception)
+    );
+}
+
+fn call(implementation: Option<&Implementation>, arguments: &PhpArray) -> Value {
+    implementation
+        .expect("an implementation")
+        .call(arguments)
+        .unwrap()
+}
+
+#[test]
+fn the_service_constructor_takes_the_preferred_format_closure_and_a_json_header() {
+    use symfony_http_foundation::request::Request;
+    use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+    use symfony_http_foundation::request_stack_object::RequestStackObject;
+
+    let registry = symfony_framework_bundle::run_time_classes();
+    let class = registry.class(CLASS).unwrap();
+    let stack = RequestStack::default();
+    let mut request = Request::create("/").unwrap();
+    request.set_request_format(Some(PhpString::from("json")));
+    stack.push(RequestHandle::new(request));
+    let get_preferred_format = class
+        .methods
+        .iter()
+        .find(|m| m.name == "getPreferredFormat")
+        .and_then(|m| m.implementation.as_ref());
+    let format = call(
+        get_preferred_format,
+        &php_array![RequestStackObject::value(stack)],
+    );
+    let serializer = Serializer::new(
+        vec![Arc::new(ProblemNormalizer::new(false, PhpArray::new(), None)) as Component],
+        vec![Arc::new(JsonEncoder::default()) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let renderer = call(
+        class.constructor.as_ref(),
+        &php_array![
+            ComponentObject::value(serializer as Component),
+            format,
+            Value::Null,
+            true
+        ],
+    );
+    let renderer = ErrorRendererObject::of(&renderer).unwrap();
+
+    let flatten = renderer
+        .render(&Thrown::new("RuntimeException", "Foo", 0))
+        .unwrap();
+    let headers = flatten.get_headers();
+    assert_eq!(
+        Some(&Value::from("application/json")),
+        headers.get(&"Content-Type".into())
+    );
+    assert_eq!(Some(&Value::from("Accept")), headers.get(&"Vary".into()));
+    assert_eq!(
+        Some(&Value::from("Foo")),
+        headers.get(&"X-Debug-Exception".into())
+    );
+    assert!(flatten.get_as_string().as_bytes().starts_with(b"{\"type\""));
+}
+
+/// `serializer.php`'s `error_handler.error_renderer.serializer`: its
+/// fallback is an inline lazy `Closure::fromCallable()` adapter of
+/// `error_renderer.default`, which renders when the format has no encoder.
+#[test]
+fn the_lazy_fallback_adapter_renders_through_the_default_renderer() {
+    use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
+    use symfony_http_kernel::services::{ERROR_RENDERER_INTERFACE, HTML_ERROR_RENDERER};
+
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(symfony_framework_bundle::run_time_classes()));
+    builder
+        .register("error_renderer.default", Some(HTML_ERROR_RENDERER))
+        .unwrap()
+        .set_arguments(php_array![false]);
+    builder
+        .register(
+            "serializer",
+            Some("Symfony\\Component\\Serializer\\Serializer"),
+        )
+        .unwrap();
+    let fallback = Definition::new(Some(ERROR_RENDERER_INTERFACE), PhpArray::new());
+    fallback
+        .set_factory(php_array!["Closure", "fromCallable"])
+        .set_lazy(true)
+        .set_arguments(php_array![php_array![
+            Reference::new("error_renderer.default"),
+            "render"
+        ]]);
+    builder
+        .register("error_renderer.serializer", Some(CLASS))
+        .unwrap()
+        .set_public(true)
+        .set_arguments(php_array![
+            Reference::new("serializer"),
+            "xml",
+            fallback.to_value(),
+            false
+        ]);
+    builder.compile(false).unwrap();
+    let shared = Arc::new(std::sync::Mutex::new(builder));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+
+    let renderer = shared
+        .lock()
+        .unwrap()
+        .get("error_renderer.serializer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let renderer = ErrorRendererObject::of(&renderer).unwrap();
+    let flatten = renderer
+        .render(&Thrown::new("RuntimeException", "Foo", 0))
+        .unwrap();
+    assert!(
+        flatten
+            .get_as_string()
+            .to_string_lossy()
+            .contains("<h2>The server returned a \"500 Internal Server Error\".</h2>")
+    );
+}
