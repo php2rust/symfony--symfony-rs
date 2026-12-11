@@ -738,7 +738,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCastEnv	pending
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCircularDynamicEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCircularDynamicEnv
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCircularSetterInjectionRetriesAfterFailure	ported	crates/dependency-injection/tests/container_builder_test.rs::testCircularSetterInjectionRetriesAfterFailure
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClassFromId	ported	crates/dependency-injection/tests/container_builder_test.rs::testClassFromId
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxy	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxy	ported	crates/dependency-injection/tests/container_builder_test.rs::testClosureProxy
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxyWithStaticMethod	pending	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithArrayAndAnotherResolveEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCompileWithArrayAndAnotherResolveEnv
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithArrayInStringResolveEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCompileWithArrayInStringResolveEnv
@@ -813,7 +813,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testHas	ported	crates/depen
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testIdCanBeAnObjectAsLongAsItCanBeCastToString	ported	crates/dependency-injection/tests/container_builder_test.rs::testIdCanBeAnObjectAsLongAsItCanBeCastToString
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInitializePropertiesBeforeMethodCalls	ported	crates/dependency-injection/tests/container_builder_test.rs::testInitializePropertiesBeforeMethodCalls
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInlinedDefinitions	ported	crates/dependency-injection/tests/container_builder_test.rs::testInlinedDefinitions
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyClosure	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyClosure	ported	crates/dependency-injection/tests/container_builder_test.rs::testLazyClosure
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyLoadedService	pending	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyWither	pending	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMerge	pending	

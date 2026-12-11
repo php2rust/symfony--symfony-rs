@@ -4,9 +4,10 @@
 //!
 //! Upstream: symfony/messenger Stamp/BusNameStamp.php Stamp/ConsumedByWorkerStamp.php Stamp/DispatchAfterCurrentBusStamp.php Stamp/FlushBatchHandlersStamp.php Stamp/HandlerArgumentsStamp.php Stamp/MessageDecodingFailedStamp.php Stamp/ReceivedStamp.php Stamp/RouterContextStamp.php Stamp/SentForRetryStamp.php Stamp/SentStamp.php Stamp/SentToFailureTransportStamp.php Stamp/SerializedMessageStamp.php Stamp/SerializerStamp.php Stamp/TransportMessageIdStamp.php Stamp/TransportNamesStamp.php Stamp/ValidationStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::{StampInterface, private_properties, stamp_instance_of};
+use crate::transport::serialization::classes::{declared, type_error, uninitialized};
 
 /// A property as a PHP value.
 trait ToValue {
@@ -57,6 +58,98 @@ impl ToValue for Vec<String> {
     }
 }
 
+/// A property from an unserialized PHP value, with its declared type:
+/// `None` where PHP's typed property refuses the value.
+pub(super) trait FromValue: Sized {
+    const TYPE: &'static str;
+    fn from_value(value: &Value) -> Option<Self>;
+}
+
+impl FromValue for String {
+    const TYPE: &'static str = "string";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::String(s) => Some(s.to_string_lossy().into_owned()),
+            _ => None,
+        }
+    }
+}
+
+impl FromValue for i64 {
+    const TYPE: &'static str = "int";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::Int(i) => Some(*i),
+            _ => None,
+        }
+    }
+}
+
+impl FromValue for bool {
+    const TYPE: &'static str = "bool";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::Bool(b) => Some(*b),
+            _ => None,
+        }
+    }
+}
+
+impl FromValue for PhpArray {
+    const TYPE: &'static str = "array";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::Array(a) => Some(a.clone()),
+            _ => None,
+        }
+    }
+}
+
+impl FromValue for Value {
+    const TYPE: &'static str = "mixed";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        Some(value.clone())
+    }
+}
+
+impl FromValue for Option<String> {
+    const TYPE: &'static str = "?string";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::Null => Some(None),
+            other => String::from_value(other).map(Some),
+        }
+    }
+}
+
+/// A list of names; an element that is not a string is refused, as the
+/// Rust type cannot hold it.
+impl FromValue for Vec<String> {
+    const TYPE: &'static str = "array";
+
+    fn from_value(value: &Value) -> Option<Self> {
+        match value {
+            Value::Array(a) => a.iter().map(|(_, v)| String::from_value(v)).collect(),
+            _ => None,
+        }
+    }
+}
+
+/// The property `property` of `class`, as `unserialize()` assigns it.
+pub(super) fn assign<T: FromValue>(
+    class: &str,
+    property: &str,
+    value: &Value,
+) -> Result<T, Thrown> {
+    T::from_value(value).ok_or_else(|| type_error(class, property, T::TYPE, value))
+}
+
 /// A stamp class: a struct of its private properties, their getters, and
 /// its `PhpObject` view.
 macro_rules! stamp_class {
@@ -81,6 +174,28 @@ macro_rules! stamp_class {
                     &self.$field
                 }
             )*
+        }
+
+        impl $name {
+            /// The stamp `unserialize()` rebuilds from its properties.
+            ///
+            /// # Errors
+            ///
+            /// PHP's `TypeError` for a property of another type, and an
+            /// `Error` for one the data did not set.
+            #[allow(unused_mut, unused_variables, reason = "a stamp without properties")]
+            pub fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+                $( let mut $field: Option<$ty> = None; )*
+                for (name, value) in declared(properties, Self::CLASS) {
+                    match name.as_str() {
+                        $( $php => $field = Some(assign(Self::CLASS, $php, &value)?), )*
+                        _ => {}
+                    }
+                }
+                Ok(Self {
+                    $( $field: $field.ok_or_else(|| uninitialized(Self::CLASS, $php))?, )*
+                })
+            }
         }
 
         impl PhpObject for $name {

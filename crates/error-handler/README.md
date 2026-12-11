@@ -37,7 +37,9 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 - The full page's documentation link uses the pinned http-kernel version
   (8.1); PHP reads it from Composer.
 - Not ported yet: `ErrorHandler`, `DebugClassLoader`, the error
-  enhancers, `CliErrorRenderer`, `SerializerErrorRenderer`,
-  `ErrorDumpCommand`. The FlattenException tests that throw http-kernel
+  enhancers, `CliErrorRenderer`, `ErrorDumpCommand`.
+  `SerializerErrorRenderer` is ported in symfony-framework-bundle
+  (`serializer_error_renderer.rs`, with its tests), since it needs
+  symfony-serializer. The FlattenException tests that throw http-kernel
   exceptions are in symfony-http-kernel's tests
   (`crates/http-kernel/tests/flatten_exception_test.rs`).

@@ -12,12 +12,14 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, Value};
 
+use crate::transport::serialization::classes::StampBuild;
+
 mod ack_stamp;
 mod delay_stamp;
 mod handled_stamp;
 mod no_auto_ack_stamp;
 mod redelivery_stamp;
-mod simple;
+pub(crate) mod simple;
 
 pub use ack_stamp::AckStamp;
 pub use delay_stamp::DelayStamp;
@@ -52,6 +54,84 @@ pub fn stamp_as<T: StampInterface>(stamp: &Stamp) -> Option<&T> {
 /// A stamp as an [`Arc`].
 pub fn stamp(stamp: impl StampInterface) -> Stamp {
     Arc::new(stamp)
+}
+
+/// Messenger's stamps that `unserialize()` rebuilds (all but the
+/// non-sendable `AckStamp` and `NoAutoAckStamp`, which hold closures).
+pub(crate) fn register_builtin_stamps(register: &mut dyn FnMut(&str, StampBuild)) {
+    register(
+        BusNameStamp::CLASS,
+        StampBuild::of(BusNameStamp::from_properties),
+    );
+    register(
+        ConsumedByWorkerStamp::CLASS,
+        StampBuild::of(ConsumedByWorkerStamp::from_properties),
+    );
+    register(
+        DispatchAfterCurrentBusStamp::CLASS,
+        StampBuild::of(DispatchAfterCurrentBusStamp::from_properties),
+    );
+    register(
+        FlushBatchHandlersStamp::CLASS,
+        StampBuild::of(FlushBatchHandlersStamp::from_properties),
+    );
+    register(
+        HandlerArgumentsStamp::CLASS,
+        StampBuild::of(HandlerArgumentsStamp::from_properties),
+    );
+    register(
+        MessageDecodingFailedStamp::CLASS,
+        StampBuild::of(MessageDecodingFailedStamp::from_properties),
+    );
+    register(
+        ReceivedStamp::CLASS,
+        StampBuild::of(ReceivedStamp::from_properties),
+    );
+    register(
+        RouterContextStamp::CLASS,
+        StampBuild::of(RouterContextStamp::from_properties),
+    );
+    register(
+        SentForRetryStamp::CLASS,
+        StampBuild::of(SentForRetryStamp::from_properties),
+    );
+    register(SentStamp::CLASS, StampBuild::of(SentStamp::from_properties));
+    register(
+        SentToFailureTransportStamp::CLASS,
+        StampBuild::of(SentToFailureTransportStamp::from_properties),
+    );
+    register(
+        SerializedMessageStamp::CLASS,
+        StampBuild::of(SerializedMessageStamp::from_properties),
+    );
+    register(
+        SerializerStamp::CLASS,
+        StampBuild::of(SerializerStamp::from_properties),
+    );
+    register(
+        TransportMessageIdStamp::CLASS,
+        StampBuild::of(TransportMessageIdStamp::from_properties),
+    );
+    register(
+        TransportNamesStamp::CLASS,
+        StampBuild::of(TransportNamesStamp::from_properties),
+    );
+    register(
+        ValidationStamp::CLASS,
+        StampBuild::of(ValidationStamp::from_properties),
+    );
+    register(
+        DelayStamp::CLASS,
+        StampBuild::of(DelayStamp::from_properties),
+    );
+    register(
+        HandledStamp::CLASS,
+        StampBuild::of(HandledStamp::from_properties),
+    );
+    register(
+        RedeliveryStamp::CLASS,
+        StampBuild::of(RedeliveryStamp::from_properties),
+    );
 }
 
 /// The private properties of an object of `class`, as `serialize()` names
