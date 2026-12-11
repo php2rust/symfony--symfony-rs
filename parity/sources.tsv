@@ -1461,6 +1461,8 @@ crates/http-client-contracts/src/test/test_http_server.rs	symfony/http-client-co
 crates/http-client-contracts/src/test/web.rs	symfony/http-client-contracts	Test/Fixtures/web/index.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/src/async_decorator_trait.rs	symfony/http-client	AsyncDecoratorTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/async_decorator_trait.rs	symfony/http-client	Response/ResponseStream.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/caching.rs	symfony/http-client	Caching/Freshness.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/caching_http_client.rs	symfony/http-client	CachingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/DataChunk.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/FirstChunk.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/chunk.rs	symfony/http-client	Chunk/LastChunk.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1481,6 +1483,7 @@ crates/http-client/src/exception.rs	symfony/http-client	Exception/TransportExcep
 crates/http-client/src/exception.rs	symfony/http-client	Exception/TimeoutException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/JsonException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/EventSourceException.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/exception.rs	symfony/http-client	Exception/ChunkCacheItemNotFoundException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/ClientException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/RedirectionException.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/exception.rs	symfony/http-client	Exception/ServerException.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -1516,6 +1519,7 @@ crates/http-client/src/traceable_http_client.rs	symfony/http-client	TraceableHtt
 crates/http-client/src/uri_template_http_client.rs	symfony/http-client	UriTemplateHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/async_decorator_trait_test.rs	symfony/http-client	Tests/AsyncDecoratorTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/async_response_test.rs	symfony/http-client	Tests/Response/AsyncResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/caching_http_client_test.rs	symfony/http-client	Tests/CachingHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/component_http_client_test_case.rs	symfony/http-client	Tests/HttpClientTestCase.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/curl_client_state_test.rs	symfony/http-client	Tests/Internal/CurlClientStateTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/curl_http_client_test.rs	symfony/http-client	Tests/CurlHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
