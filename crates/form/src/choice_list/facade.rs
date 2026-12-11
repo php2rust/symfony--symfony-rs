@@ -45,6 +45,27 @@ impl ChoiceList {
         Arc::new(ChoiceLoader::new(form_type, loader, vary))
     }
 
+    /// [`ChoiceList::loader`] for the form type with the id
+    /// `form_type_id`
+    /// ([`object_id`](crate::choice_list::factory::caching_factory_decorator::object_id)):
+    /// for an option closure, which cannot keep a reference to the type.
+    pub fn loader_for_id(
+        form_type_id: i64,
+        loader: ChoiceLoaderRef,
+        vary: &Value,
+    ) -> ChoiceLoaderRef {
+        Arc::new(ChoiceLoader::for_id(form_type_id, loader, vary))
+    }
+
+    /// [`ChoiceList::lazy`] for the form type with the id `form_type_id`.
+    pub fn lazy_for_id(form_type_id: i64, choices: Callable, vary: &Value) -> ChoiceLoaderRef {
+        Self::loader_for_id(
+            form_type_id,
+            Arc::new(CallbackChoiceLoader::new(choices)),
+            vary,
+        )
+    }
+
     /// `ChoiceList::value($formType, $value, $vary)`: a callable or an
     /// array.
     pub fn value<T: ?Sized>(form_type: &T, value: Value, vary: &Value) -> Value {

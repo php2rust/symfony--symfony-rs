@@ -87,9 +87,9 @@ Extension/Core/DataTransformer/DateTimeToLocalizedStringTransformer.php	DateTime
 Extension/Core/DataTransformer/DateTimeToRfc3339Transformer.php	DateTimeToRfc3339Transformer	43	pending	
 Extension/Core/DataTransformer/DateTimeToStringTransformer.php	DateTimeToStringTransformer	54	pending	
 Extension/Core/DataTransformer/DateTimeToTimestampTransformer.php	DateTimeToTimestampTransformer	35	pending	
-Extension/Core/DataTransformer/DateTimeZoneToStringTransformer.php	DateTimeZoneToStringTransformer	46	pending	
+Extension/Core/DataTransformer/DateTimeZoneToStringTransformer.php	DateTimeZoneToStringTransformer	46	ported	crates/form/src/extension/core/data_transformer/date_time_zone_to_string_transformer.rs
 Extension/Core/DataTransformer/IntegerToLocalizedStringTransformer.php	IntegerToLocalizedStringTransformer	22	pending	
-Extension/Core/DataTransformer/IntlTimeZoneToStringTransformer.php	IntlTimeZoneToStringTransformer	46	pending	
+Extension/Core/DataTransformer/IntlTimeZoneToStringTransformer.php	IntlTimeZoneToStringTransformer	46	ported	crates/form/src/extension/core/data_transformer/intl_time_zone_to_string_transformer.rs
 Extension/Core/DataTransformer/MoneyToLocalizedStringTransformer.php	MoneyToLocalizedStringTransformer	42	pending	
 Extension/Core/DataTransformer/NumberToLocalizedStringTransformer.php	NumberToLocalizedStringTransformer	128	pending	
 Extension/Core/DataTransformer/PercentToLocalizedStringTransformer.php	PercentToLocalizedStringTransformer	127	pending	
@@ -110,8 +110,8 @@ Extension/Core/Type/CheckboxType.php	CheckboxType	39	ported	crates/form/src/exte
 Extension/Core/Type/ChoiceType.php	ChoiceType	350	ported	crates/form/src/extension/core/types/choice_type.rs
 Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/extension/core/types/collection_type.rs
 Extension/Core/Type/ColorType.php	ColorType	54	pending	
-Extension/Core/Type/CountryType.php	CountryType	39	pending	
-Extension/Core/Type/CurrencyType.php	CurrencyType	85	pending	
+Extension/Core/Type/CountryType.php	CountryType	39	ported	crates/form/src/extension/core/types/country_type.rs
+Extension/Core/Type/CurrencyType.php	CurrencyType	85	ported	crates/form/src/extension/core/types/currency_type.rs
 Extension/Core/Type/DateIntervalType.php	DateIntervalType	229	pending	
 Extension/Core/Type/DateTimeType.php	DateTimeType	301	pending	
 Extension/Core/Type/DateType.php	DateType	335	pending	
@@ -121,8 +121,8 @@ Extension/Core/Type/FileType.php	FileType	158	ported	crates/form/src/extension/c
 Extension/Core/Type/FormType.php	FormType	160	ported	crates/form/src/extension/core/types/form_type.rs
 Extension/Core/Type/HiddenType.php	HiddenType	19	pending	
 Extension/Core/Type/IntegerType.php	IntegerType	42	pending	
-Extension/Core/Type/LanguageType.php	LanguageType	62	pending	
-Extension/Core/Type/LocaleType.php	LocaleType	36	pending	
+Extension/Core/Type/LanguageType.php	LanguageType	62	ported	crates/form/src/extension/core/types/language_type.rs
+Extension/Core/Type/LocaleType.php	LocaleType	36	ported	crates/form/src/extension/core/types/locale_type.rs
 Extension/Core/Type/MoneyType.php	MoneyType	102	pending	
 Extension/Core/Type/NumberType.php	NumberType	70	pending	
 Extension/Core/Type/PasswordType.php	PasswordType	30	ported	crates/form/src/extension/core/types/password_type.rs
@@ -137,7 +137,7 @@ Extension/Core/Type/TelType.php	TelType	20	pending
 Extension/Core/Type/TextType.php	TextType	32	ported	crates/form/src/extension/core/types/text_type.rs
 Extension/Core/Type/TextareaType.php	TextareaType	44	ported	crates/form/src/extension/core/types/textarea_type.rs
 Extension/Core/Type/TimeType.php	TimeType	319	pending	
-Extension/Core/Type/TimezoneType.php	TimezoneType	91	pending	
+Extension/Core/Type/TimezoneType.php	TimezoneType	91	ported	crates/form/src/extension/core/types/timezone_type.rs
 Extension/Core/Type/TransformationFailureExtension.php	TransformationFailureExtension	22	ported	crates/form/src/extension/core/types/transformation_failure_extension.rs
 Extension/Core/Type/UlidType.php	UlidType	21	pending	
 Extension/Core/Type/UrlType.php	UrlType	39	pending	
