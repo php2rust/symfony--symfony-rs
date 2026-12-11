@@ -62,8 +62,8 @@ fn php_error(message: String) -> Error {
 /// kernel's services use: the cache warmers and clearers, the secrets
 /// vault, `LazyString::fromCallable()`, the test container, the form
 /// services (`FormPass` and the services of `form.php`), the
-/// property-access, property-info and validator services (their compiler passes and the services of
-/// `property_info.php` and `validator.php`; `property_info.cache`, a
+/// property-access, property-info, serializer and validator services (their compiler passes and
+/// the services of `property_info.php`, `serializer.php` and `validator.php`; `property_info.cache`, a
 /// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
 /// `mime_types` service and `AddMimeTypeGuesserPass`, and the `slugger`
 /// service's locale (`string_services`).
@@ -96,6 +96,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_form::dependency_injection::register_classes(&mut registry);
     symfony_property_access::dependency_injection::register_classes(&mut registry);
     symfony_property_info::dependency_injection::register_classes(&mut registry);
+    symfony_serializer::dependency_injection::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
     register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);

@@ -17,7 +17,7 @@ mod property_write_info;
 pub mod util;
 
 use php_value::reflection::ClassInfo;
-pub use property_info_cache_extractor::PropertyInfoCacheExtractor;
+pub use property_info_cache_extractor::{PropertyInfoCacheExtractor, TypeValue};
 pub use property_info_extractor::{PropertyInfoExtractor, PropertyInfoExtractorInterface};
 pub use property_read_info::{PropertyReadInfo, ReadType};
 pub use property_write_info::{PropertyWriteInfo, WriteType};
