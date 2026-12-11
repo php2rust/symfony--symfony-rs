@@ -1,6 +1,6 @@
 //! Port of Symfony\Bundle\FrameworkBundle\CacheWarmer\RouterCacheWarmer.php,
-//! with `CachePoolClearerCacheWarmer` and the class metadata a container
-//! creates them from.
+//! with `CachePoolClearerCacheWarmer`, `ValidatorCacheWarmer` and the
+//! class metadata a container creates them from.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -8,6 +8,7 @@
 
 mod cache_pool_clearer_cache_warmer;
 mod router_cache_warmer;
+mod validator_cache_warmer;
 
 pub use cache_pool_clearer_cache_warmer::{
     CACHE_POOL_CLEARER_CACHE_WARMER, CachePoolClearerCacheWarmer,
@@ -18,10 +19,12 @@ pub use router_cache_warmer::{ROUTER_CACHE_WARMER, RouterCacheWarmer};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_kernel::cache_warmer::CACHE_WARMER_INTERFACE;
+pub use validator_cache_warmer::{VALIDATOR_CACHE_WARMER, ValidatorCacheWarmer};
 
 /// The constructors of `FrameworkBundle`'s run-time classes this port has,
 /// for a container's class registry: `new RouterCacheWarmer($container)`
-/// and `new CachePoolClearerCacheWarmer($poolClearer, $pools = [])`, by
+/// `new CachePoolClearerCacheWarmer($poolClearer, $pools = [])` and
+/// `new ValidatorCacheWarmer($validatorBuilder, $phpArrayFile)`, by
 /// position or by name. The metadata the registry already has
 /// (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -89,6 +92,35 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                         e.message.to_string_lossy().into_owned(),
                     )
                 })
+        });
+    registry.add_class(class);
+
+    let class = registry
+        .class(VALIDATOR_CACHE_WARMER)
+        .map_or_else(
+            || {
+                let mut class = ClassMetadata::class(VALIDATOR_CACHE_WARMER)
+                    .with_interfaces(&[CACHE_WARMER_INTERFACE]);
+                class.is_final = true;
+                class
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let argument = |i: i64, name: &str| {
+                arguments
+                    .get(&Key::Int(i))
+                    .or_else(|| arguments.get(&Key::from(name)))
+                    .cloned()
+                    .unwrap_or_default()
+            };
+            let file = argument(1, "phpArrayFile")
+                .to_php_string()
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+            Ok(Value::new_object(ValidatorCacheWarmer::new(
+                argument(0, "validatorBuilder"),
+                file,
+            )))
         });
     registry.add_class(class);
 }

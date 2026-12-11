@@ -18,6 +18,7 @@ mod deprecate_json_streamer_value_transformer_tag_pass;
 mod dump;
 mod error_logger_compiler_pass;
 mod extension_recorded;
+mod form_validation_recorded;
 mod framework_bundle;
 mod json_path_pass;
 mod kernel_browser_test;

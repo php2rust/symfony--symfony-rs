@@ -11,8 +11,9 @@
 //! else upstream's value.
 //!
 //! Not ported: the translator of the types (a `translator` service must
-//! be absent), the validator, CSRF, HTML sanitizer and data collector
-//! extensions, `ColorType`, the type guessers and form flows. Their
+//! be absent), `UploadValidatorExtension` (it needs a translator), the
+//! CSRF, HTML sanitizer and data collector extensions, `ColorType`, the
+//! type guessers other than the validator's, and form flows. Their
 //! classes have no constructor here.
 //!
 //! Upstream: none
@@ -28,6 +29,8 @@ use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{ErrorKind, Result as DiResult};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_validator::dependency_injection::validator_services::ValidatorObject;
+use symfony_validator::mapping::factory::MetadataFactoryInterface;
 
 use super::FormPass;
 use crate::choice_list::factory::{
@@ -44,11 +47,17 @@ use crate::extension::dependency_injection::{
 use crate::extension::http_foundation::{
     FormTypeHttpFoundationExtension, HttpFoundationRequestHandler,
 };
+use crate::extension::validator::types::{
+    FormTypeValidatorExtension, RepeatedTypeValidatorExtension, SubmitTypeValidatorExtension,
+};
+use crate::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
+use crate::extension::validator::violation_mapper::{ViolationMapper, ViolationMapperInterface};
 use crate::form_extension_interface::FormExtensionRef;
 use crate::form_factory::FormFactory;
 use crate::form_factory_interface::FormFactoryRef;
 use crate::form_registry::FormRegistry;
 use crate::form_registry_interface::FormRegistryRef;
+use crate::form_renderer::FormRendererInterface;
 use crate::form_type_extension_interface::{FormTypeExtensionInterface, FormTypeExtensionRef};
 use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
@@ -77,8 +86,6 @@ const COMPILER_PASS_INTERFACE: &str =
 
 const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType";
 const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
-const SUBMIT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\SubmitType";
-const REPEATED_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\RepeatedType";
 const FORM_FLOW_TYPE: &str = "Symfony\\Component\\Form\\Flow\\Type\\FormFlowType";
 
 /// The type extension classes of `form.php`, `form_csrf.php` and
@@ -92,18 +99,6 @@ const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
     (
         "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormFlowTypeSessionDataStorageExtension",
         FORM_FLOW_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\FormTypeValidatorExtension",
-        FORM_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\RepeatedTypeValidatorExtension",
-        REPEATED_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\SubmitTypeValidatorExtension",
-        SUBMIT_TYPE,
     ),
     (
         "Symfony\\Component\\Form\\Extension\\Validator\\Type\\UploadValidatorExtension",
@@ -476,6 +471,133 @@ fn add(
     registry.add_class(metadata);
 }
 
+const VIOLATION_MAPPER: &str =
+    "Symfony\\Component\\Form\\Extension\\Validator\\ViolationMapper\\ViolationMapper";
+const VALIDATOR_TYPE_GUESSER: &str =
+    "Symfony\\Component\\Form\\Extension\\Validator\\ValidatorTypeGuesser";
+const VIOLATION_MAPPER_INTERFACE: &[&str] =
+    &["Symfony\\Component\\Form\\Extension\\Validator\\ViolationMapper\\ViolationMapperInterface"];
+const FORM_RENDERER: &str = "Symfony\\Component\\Form\\FormRenderer";
+const FORM_RENDERER_INTERFACE: &str = "Symfony\\Component\\Form\\FormRendererInterface";
+
+/// A `FormRendererInterface` service (`twig.form.renderer`): the
+/// validator extensions call only its `humanize()`, which
+/// `FormRenderer` does not let its engine change.
+struct ServiceRenderer;
+
+impl FormRendererInterface for ServiceRenderer {
+    fn humanize(&self, text: &str) -> String {
+        crate::form_renderer::humanize(text)
+    }
+}
+
+/// The form renderer a value holds: a `FormRenderer` object.
+fn form_renderer_of(value: &Value) -> Option<Arc<dyn FormRendererInterface>> {
+    let object = value.as_object()?;
+    (object.class().eq_ignore_ascii_case(FORM_RENDERER)
+        || object.instance_of(FORM_RENDERER_INTERFACE))
+    .then(|| Arc::new(ServiceRenderer) as Arc<dyn FormRendererInterface>)
+}
+
+/// The violation mapper a value holds (`form.violation_mapper`).
+fn violation_mapper_of(value: &Value) -> Option<Arc<dyn ViolationMapperInterface>> {
+    ServiceObject::<dyn ViolationMapperInterface>::of(value)
+}
+
+/// The constructors of the validator extension services of `form.php`
+/// (`form.type_extension.form.validator`, `.repeated.validator`,
+/// `.submit.validator`, `form.type_guesser.validator`,
+/// `form.violation_mapper`). A translator service is not ported: the
+/// `translator` arguments must be absent.
+fn register_validator_classes(registry: &mut ClassRegistry) {
+    add(registry, VIOLATION_MAPPER, |arguments| {
+        let renderer = nullable(
+            arguments,
+            (
+                VIOLATION_MAPPER,
+                0,
+                "formRenderer",
+                "?Symfony\\Component\\Form\\FormRendererInterface",
+            ),
+            form_renderer_of,
+        )?;
+        no_translator(VIOLATION_MAPPER, arguments, 1)?;
+        let mapper: Arc<dyn ViolationMapperInterface> =
+            Arc::new(ViolationMapper::new(renderer, None));
+        Ok(ServiceObject::value(
+            VIOLATION_MAPPER,
+            VIOLATION_MAPPER_INTERFACE,
+            mapper,
+        ))
+    });
+    add(registry, FormTypeValidatorExtension::CLASS, |arguments| {
+        let class = FormTypeValidatorExtension::CLASS;
+        let validator = required(
+            arguments,
+            (
+                class,
+                0,
+                "validator",
+                "Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
+            ),
+            ValidatorObject::validator_of,
+        )?;
+        let mapper = nullable(
+            arguments,
+            (
+                class,
+                1,
+                "violationMapper",
+                "?Symfony\\Component\\Form\\Extension\\Validator\\ViolationMapper\\ViolationMapperInterface",
+            ),
+            violation_mapper_of,
+        )?;
+        let renderer = nullable(
+            arguments,
+            (
+                class,
+                2,
+                "formRenderer",
+                "?Symfony\\Component\\Form\\FormRendererInterface",
+            ),
+            form_renderer_of,
+        )?;
+        no_translator(class, arguments, 3)?;
+        // The `Form` class with its attributes, and the `Form`
+        // constraint, which PHP's autoloader gives the validator.
+        crate::extension::validator::validator_extension::register_classes();
+        Ok(form_type_extension_value(Arc::new(
+            FormTypeValidatorExtension::new(validator, mapper, renderer, None),
+        )))
+    });
+    add(registry, RepeatedTypeValidatorExtension::CLASS, |_| {
+        Ok(form_type_extension_value(Arc::new(
+            RepeatedTypeValidatorExtension,
+        )))
+    });
+    add(registry, SubmitTypeValidatorExtension::CLASS, |_| {
+        Ok(form_type_extension_value(Arc::new(
+            SubmitTypeValidatorExtension,
+        )))
+    });
+    add(registry, VALIDATOR_TYPE_GUESSER, |arguments| {
+        let factory = required(
+            arguments,
+            (
+                VALIDATOR_TYPE_GUESSER,
+                0,
+                "metadataFactory",
+                "Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface",
+            ),
+            |value| ValidatorObject::of(value).map(|v| v as Arc<dyn MetadataFactoryInterface>),
+        )?;
+        Ok(form_type_guesser_value(
+            VALIDATOR_TYPE_GUESSER,
+            Arc::new(ValidatorTypeGuesser::new(factory)),
+        ))
+    });
+}
+
 /// Declares the static `getExtendedTypes()` of the type extension class
 /// `class`, which returns `types`.
 fn extended_types(registry: &mut ClassRegistry, class: &str, types: &[String]) {
@@ -809,13 +931,24 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
 
-    let ported: [FormTypeExtensionRef; 2] = [
+    register_validator_classes(registry);
+
+    let ported: [FormTypeExtensionRef; 4] = [
         Arc::new(TransformationFailureExtension::new(None)),
         Arc::new(FormTypeHttpFoundationExtension::new(None)),
+        Arc::new(RepeatedTypeValidatorExtension),
+        Arc::new(SubmitTypeValidatorExtension),
     ];
     for extension in ported {
         extended_types(registry, extension.class(), &extension.get_extended_types());
     }
+    // `FormTypeValidatorExtension::getExtendedTypes()` (its instance
+    // needs a validator).
+    extended_types(
+        registry,
+        FormTypeValidatorExtension::CLASS,
+        &[FORM_TYPE.to_owned()],
+    );
     for (class, type_) in UNPORTED_TYPE_EXTENSIONS {
         extended_types(registry, class, &[(*type_).to_owned()]);
     }

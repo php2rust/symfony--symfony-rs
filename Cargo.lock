@@ -2858,8 +2858,11 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-property-access",
+ "symfony-property-info",
  "symfony-routing",
  "symfony-string",
+ "symfony-validator",
 ]
 
 [[package]]

@@ -484,7 +484,8 @@ impl ClassRegistry {
     }
 
     /// Gives the classes of this registry the Rust code `from` has for
-    /// them: the constructor and static method implementations they lack.
+    /// them: the constructor, and the static method implementations and
+    /// return values they lack.
     /// A class `from` has and this registry has not stays undeclared.
     pub fn adopt_implementations(&mut self, from: &Self) {
         for (name, source) in &from.classes {
@@ -497,23 +498,25 @@ impl ClassRegistry {
                 adopted.constructor.clone_from(&source.constructor);
             }
             for method in &source.methods {
-                let Some(implementation) = &method.implementation else {
+                if method.implementation.is_none() && method.returns.is_none() {
                     continue;
-                };
-                match adopted
+                }
+                if let Some(m) = adopted
                     .methods
                     .iter_mut()
                     .find(|m| m.name.eq_ignore_ascii_case(&method.name))
                 {
-                    Some(m) if m.implementation.is_none() => {
-                        m.implementation = Some(implementation.clone());
+                    if m.implementation.is_none() && method.implementation.is_some() {
+                        m.implementation.clone_from(&method.implementation);
                         changed = true;
                     }
-                    Some(_) => {}
-                    None => {
-                        adopted.methods.push(method.clone());
+                    if m.returns.is_none() && method.returns.is_some() {
+                        m.returns.clone_from(&method.returns);
                         changed = true;
                     }
+                } else {
+                    adopted.methods.push(method.clone());
+                    changed = true;
                 }
             }
             if changed {

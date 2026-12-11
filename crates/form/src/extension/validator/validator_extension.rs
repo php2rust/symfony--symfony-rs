@@ -13,10 +13,12 @@ use symfony_translation_contracts::TranslatorInterface;
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraints::Common;
+use symfony_validator::constraints::arguments::{self, Signature};
 use symfony_validator::constraints::traverse::Traverse;
 use symfony_validator::mapping::MetadataInterface;
 use symfony_validator::mapping::class_metadata::SharedClassMetadata;
 use symfony_validator::mapping::factory::MetadataFactoryInterface;
+use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 use symfony_validator::validator::ValidatorInterface;
 
 use super::constraints::{Form, FormValidator};
@@ -35,6 +37,7 @@ use crate::form_type_guesser_interface::FormTypeGuesserRef;
 pub const FORM_CLASS: &str = "Symfony\\Component\\Form\\Form";
 const FORM_INTERFACE: &str = "Symfony\\Component\\Form\\FormInterface";
 const CLEARABLE_ERRORS_INTERFACE: &str = "Symfony\\Component\\Form\\ClearableErrorsInterface";
+const TRAVERSE_CLASS: &str = "Symfony\\Component\\Validator\\Constraints\\Traverse";
 
 /// What `new ValidatorExtension(...)` loads: the validator type
 /// extensions and the [`ValidatorTypeGuesser`].
@@ -55,8 +58,9 @@ impl fmt::Debug for ValidatorLoader {
 pub type ValidatorExtension = AbstractExtension<ValidatorLoader>;
 
 /// Declares the classes PHP's autoloader would give the validator: the
-/// `Form` class and its interfaces (for its metadata), and the
-/// `FormValidator` of the [`Form`] constraint.
+/// `Form` class and its interfaces (for its metadata), with its
+/// attributes, and the [`Form`] constraint (`new Form(...)`) with its
+/// `FormValidator`.
 pub fn register_classes() {
     if !class_table::interface_exists(FORM_INTERFACE) {
         class_table::declare_interface(
@@ -85,6 +89,33 @@ pub fn register_classes() {
         &format!("{}Validator", Form::CLASS),
         FormValidator::create,
     );
+    // `#[AssertForm]` builds `new Form(...)`.
+    arguments::register(
+        Signature {
+            class: Form::CLASS,
+            parameters: &["options", "groups", "payload"],
+            required: 0,
+        },
+        |bound| {
+            bound.no_options("mixed")?;
+            let form: ConstraintRef = Arc::new(Form::new(bound.common()?));
+            Ok(form)
+        },
+    );
+    // `#[AssertForm] #[Traverse(false)] class Form`, for the attribute
+    // loader of a validator (FrameworkBundle maps the class).
+    if attribute::get(FORM_CLASS).is_none() {
+        attribute::declare(
+            FORM_CLASS,
+            ClassAttributes {
+                class: vec![
+                    Attribute::new(Form::CLASS),
+                    Attribute::new(TRAVERSE_CLASS).with(Argument::Value(Value::Bool(false))),
+                ],
+                ..ClassAttributes::default()
+            },
+        );
+    }
 }
 
 impl ValidatorLoader {
