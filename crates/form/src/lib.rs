@@ -15,6 +15,8 @@ pub mod choice_list;
 pub mod data_accessor_interface;
 pub mod data_mapper_interface;
 pub mod data_transformer_interface;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod extension;
 pub mod form;

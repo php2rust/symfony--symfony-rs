@@ -16,6 +16,7 @@ mod button_test;
 mod callback_transformer_test;
 mod choice_list;
 mod compound_form_test;
+mod dependency_injection;
 mod extension;
 mod fixtures;
 mod form_builder_test;
