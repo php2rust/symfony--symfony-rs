@@ -1,0 +1,654 @@
+//! DateTimeNormalizerTest.php at symfony/serializer.
+//!
+//! The tests with `DateTimeChild` and `DateTimeImmutableChild` (user
+//! subclasses of the date classes) and the two tests that read PHP's
+//! deprecation output stay pending.
+//!
+//! Upstream: symfony/serializer Tests/Normalizer/DateTimeNormalizerTest.php
+
+use php_date::object::{DateTime, date_of};
+use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
+use php_value::object::StdClass;
+use php_value::{PhpArray, Value, php_array};
+use symfony_serializer::exception::Class;
+use symfony_serializer::normalizer::date_time_normalizer::{
+    CAST_KEY, FORCE_TIMEZONE_KEY, FORMAT_KEY, TIMEZONE_KEY,
+};
+use symfony_serializer::normalizer::{
+    DateTimeNormalizer, DenormalizerInterface, NormalizerInterface,
+};
+
+fn zone(name: &str) -> DateTimeZone {
+    DateTimeZone::new(name).unwrap()
+}
+
+fn zone_value(name: &str) -> Value {
+    Value::new_object(zone(name))
+}
+
+/// `new \DateTimeImmutable($datetime, $timezone)`.
+fn immutable(datetime: &str, timezone: Option<&str>) -> DateTimeImmutable {
+    DateTimeImmutable::new(datetime, timezone.map(zone).as_ref()).unwrap()
+}
+
+fn immutable_value(datetime: &str, timezone: Option<&str>) -> Value {
+    Value::new_object(immutable(datetime, timezone))
+}
+
+/// `new \DateTime($datetime, $timezone)`.
+fn mutable_value(datetime: &str, timezone: Option<&str>) -> Value {
+    DateTime::object(immutable(datetime, timezone))
+}
+
+/// `$type::createFromFormat($format, $datetime, $timezone)`.
+fn from_format(format: &str, datetime: &str, timezone: Option<&str>) -> DateTimeImmutable {
+    match DateTimeImmutable::create_from_format(format, datetime, timezone.map(zone).as_ref()) {
+        Ok(date) => date,
+        Err(FormatError::Failed(_) | FormatError::Date(_)) => panic!("{format}: {datetime}"),
+    }
+}
+
+fn normalize(normalizer: &DateTimeNormalizer, data: &Value, context: &PhpArray) -> Value {
+    normalizer.normalize(data, None, context).unwrap()
+}
+
+fn denormalize(
+    normalizer: &DateTimeNormalizer,
+    data: Value,
+    ty: &str,
+    context: &PhpArray,
+) -> symfony_serializer::Result<DateTimeImmutable> {
+    normalizer
+        .denormalize(data, ty, None, context)
+        .map(|value| date_of(&value).unwrap())
+}
+
+fn is_unexpected_value(error: &symfony_serializer::Error) -> bool {
+    error.is_a("Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException")
+}
+
+#[test]
+fn testSupportsNormalization() {
+    let normalizer = DateTimeNormalizer::default();
+    let supports = |data: &Value| {
+        normalizer
+            .supports_normalization(data, None, &PhpArray::new())
+            .unwrap()
+    };
+    assert!(supports(&DateTime::object(DateTimeImmutable::now())));
+    assert!(supports(&Value::new_object(DateTimeImmutable::now())));
+    assert!(!supports(&StdClass::object(PhpArray::new())));
+}
+
+#[test]
+fn testNormalize() {
+    let normalizer = DateTimeNormalizer::default();
+    let empty = PhpArray::new();
+    assert_eq!(
+        normalize(
+            &normalizer,
+            &mutable_value("2016/01/01", Some("UTC")),
+            &empty
+        ),
+        Value::from("2016-01-01T00:00:00+00:00")
+    );
+    assert_eq!(
+        normalize(
+            &normalizer,
+            &immutable_value("2016/01/01", Some("UTC")),
+            &empty
+        ),
+        Value::from("2016-01-01T00:00:00+00:00")
+    );
+}
+
+#[test]
+fn testNormalizeUsingFormatPassedInContext() {
+    assert_eq!(
+        normalize(
+            &DateTimeNormalizer::default(),
+            &immutable_value("2016/01/01", None),
+            &php_array![FORMAT_KEY => "Y"]
+        ),
+        Value::from("2016")
+    );
+}
+
+#[test]
+fn testNormalizeUsingFormatPassedInConstructor() {
+    let normalizer = DateTimeNormalizer::new(&php_array![FORMAT_KEY => "y"]);
+    assert_eq!(
+        normalize(
+            &normalizer,
+            &immutable_value("2016/01/01", Some("UTC")),
+            &PhpArray::new()
+        ),
+        Value::from("16")
+    );
+}
+
+#[test]
+fn testNormalizeUsingTimeZonePassedInConstructor() {
+    let normalizer = DateTimeNormalizer::new(&php_array![TIMEZONE_KEY => zone_value("Asia/Tokyo")]);
+
+    assert_eq!(
+        normalize(
+            &normalizer,
+            &immutable_value("2016/12/01", Some("Asia/Tokyo")),
+            &PhpArray::new()
+        ),
+        Value::from("2016-12-01T00:00:00+09:00")
+    );
+    assert_eq!(
+        normalize(
+            &normalizer,
+            &immutable_value("2016/12/01", Some("UTC")),
+            &PhpArray::new()
+        ),
+        Value::from("2016-12-01T09:00:00+09:00")
+    );
+}
+
+#[test]
+fn testNormalizeUsingTimeZonePassedInContext() {
+    // normalizeUsingTimeZonePassedInContextProvider()
+    let cases = [
+        (
+            "2016-12-01T00:00:00+00:00",
+            immutable_value("2016/12/01", Some("UTC")),
+            Value::Null,
+        ),
+        (
+            "2016-12-01T00:00:00+09:00",
+            immutable_value("2016/12/01", Some("Asia/Tokyo")),
+            zone_value("Asia/Tokyo"),
+        ),
+        (
+            "2016-12-01T09:00:00+09:00",
+            immutable_value("2016/12/01", Some("UTC")),
+            zone_value("Asia/Tokyo"),
+        ),
+        (
+            "2016-12-01T09:00:00+09:00",
+            mutable_value("2016/12/01", Some("UTC")),
+            zone_value("Asia/Tokyo"),
+        ),
+    ];
+    let normalizer = DateTimeNormalizer::default();
+    for (expected, input, timezone) in cases {
+        assert_eq!(
+            normalize(&normalizer, &input, &php_array![TIMEZONE_KEY => timezone]),
+            Value::from(expected)
+        );
+    }
+}
+
+#[test]
+fn testNormalizeUsingTimeZonePassedInContextAndFormattedWithMicroseconds() {
+    let input = || from_format("Y-m-d\\TH:i:s.u", "2018-12-01T18:03:06.067634", Some("UTC"));
+    let kyiv = if DateTimeZone::new("Europe/Kyiv").is_ok() {
+        "Europe/Kyiv"
+    } else {
+        "Europe/Kiev"
+    };
+    // normalizeUsingTimeZonePassedInContextAndExpectedFormatWithMicrosecondsProvider()
+    let cases = [
+        (
+            "2018-12-01T18:03:06.067634",
+            "Y-m-d\\TH:i:s.u",
+            DateTime::object(input()),
+            Value::Null,
+        ),
+        (
+            "2018-12-01T18:03:06.067634",
+            "Y-m-d\\TH:i:s.u",
+            DateTime::object(input()),
+            zone_value("UTC"),
+        ),
+        (
+            "2018-12-01T19:03:06.067634+01:00",
+            "Y-m-d\\TH:i:s.uP",
+            Value::new_object(input()),
+            zone_value("Europe/Rome"),
+        ),
+        (
+            "2018-12-01T20:03:06.067634+02:00",
+            "Y-m-d\\TH:i:s.uP",
+            DateTime::object(input()),
+            zone_value(kyiv),
+        ),
+        (
+            "2018-12-01T19:03:06.067634",
+            "Y-m-d\\TH:i:s.u",
+            DateTime::object(input()),
+            zone_value("Europe/Berlin"),
+        ),
+    ];
+    let normalizer = DateTimeNormalizer::default();
+    for (expected, format, input, timezone) in cases {
+        assert_eq!(
+            normalize(
+                &normalizer,
+                &input,
+                &php_array![TIMEZONE_KEY => timezone, FORMAT_KEY => format]
+            ),
+            Value::from(expected)
+        );
+    }
+}
+
+/// `provideNormalizeUsingCastCases()`: value, format, cast, expected.
+fn normalize_using_cast_cases() -> Vec<(Value, &'static str, Value, Value)> {
+    let date =
+        |format: &str, datetime: &str| Value::new_object(from_format(format, datetime, None));
+    vec![
+        (
+            date("U", "1703071202"),
+            "Y",
+            Value::Null,
+            Value::from("2023"),
+        ),
+        (
+            date("U", "1703071202"),
+            "Y",
+            Value::from("int"),
+            Value::Int(2023),
+        ),
+        (
+            date("U", "1703071202"),
+            "Ymd",
+            Value::from("int"),
+            Value::Int(20_231_220),
+        ),
+        (
+            date("U", "1703071202"),
+            "Y",
+            Value::from("int"),
+            Value::Int(2023),
+        ),
+        (
+            date("U.v", "1703071202.388"),
+            "U.v",
+            Value::from("float"),
+            Value::Float(1_703_071_202.388),
+        ),
+        (
+            date("U.u", "1703071202.388811"),
+            "U.u",
+            Value::from("float"),
+            Value::Float(1_703_071_202.388_811),
+        ),
+    ]
+}
+
+#[test]
+fn testNormalizeUsingCastPassedInConstructor() {
+    for (value, format, cast, expected) in normalize_using_cast_cases() {
+        let normalizer = DateTimeNormalizer::new(&php_array![CAST_KEY => cast]);
+        assert_eq!(
+            normalize(&normalizer, &value, &php_array![FORMAT_KEY => format]),
+            expected
+        );
+    }
+}
+
+#[test]
+fn testNormalizeUsingCastPassedInContext() {
+    let normalizer = DateTimeNormalizer::default();
+    for (value, format, cast, expected) in normalize_using_cast_cases() {
+        assert_eq!(
+            normalize(
+                &normalizer,
+                &value,
+                &php_array![FORMAT_KEY => format, CAST_KEY => cast]
+            ),
+            expected
+        );
+    }
+}
+
+#[test]
+fn testNormalizeInvalidObjectThrowsException() {
+    let error = DateTimeNormalizer::default()
+        .normalize(&StdClass::object(PhpArray::new()), None, &PhpArray::new())
+        .unwrap_err();
+    assert_eq!(error.class, Class::InvalidArgument);
+    assert_eq!(
+        error.get_message(),
+        "The object must implement the \"\\DateTimeInterface\"."
+    );
+}
+
+#[test]
+fn testDenormalizeWithNullDefaultFormat() {
+    let normalizer = DateTimeNormalizer::new(&php_array![FORMAT_KEY => Value::Null]);
+    assert_eq!(
+        denormalize(
+            &normalizer,
+            Value::from("2016-01-01T00:00:00+00:00"),
+            "DateTimeImmutable",
+            &PhpArray::new()
+        )
+        .unwrap(),
+        immutable("2016-01-01T00:00:00+00:00", None)
+    );
+}
+
+#[test]
+fn testDenormalizeWithExplicitNullFormatSuppressesDeprecation() {
+    assert_eq!(
+        denormalize(
+            &DateTimeNormalizer::default(),
+            Value::from("  2016-01-01T00:00:00+00:00  "),
+            "DateTime",
+            &php_array![FORMAT_KEY => Value::Null]
+        )
+        .unwrap(),
+        immutable("2016/01/01", Some("UTC"))
+    );
+}
+
+#[test]
+fn testDenormalizeUsingTimezonePassedInConstructor() {
+    let normalizer = DateTimeNormalizer::new(&php_array![TIMEZONE_KEY => zone_value("Asia/Tokyo")]);
+    assert_eq!(
+        denormalize(
+            &normalizer,
+            Value::from("2016.12.01 17:35:00"),
+            "DateTimeImmutable",
+            &php_array![FORMAT_KEY => "Y.m.d H:i:s"]
+        )
+        .unwrap(),
+        immutable("2016/12/01 17:35:00", Some("Asia/Tokyo"))
+    );
+}
+
+#[test]
+fn testDenormalizeUsingFormatPassedInContext() {
+    let normalizer = DateTimeNormalizer::default();
+    for ty in ["DateTimeInterface", "DateTimeImmutable", "DateTime"] {
+        assert_eq!(
+            denormalize(
+                &normalizer,
+                Value::from("2016.01.01"),
+                ty,
+                &php_array![FORMAT_KEY => "Y.m.d|"]
+            )
+            .unwrap(),
+            immutable("2016/01/01", None)
+        );
+    }
+}
+
+#[test]
+fn testDenormalizeUsingTimezonePassedInContext() {
+    // denormalizeUsingTimezonePassedInContextProvider()
+    let cases = [
+        // with timezone
+        (
+            "2016/12/01 17:35:00",
+            immutable("2016/12/01 17:35:00", Some("Asia/Tokyo")),
+            zone_value("Asia/Tokyo"),
+            "Y/m/d H:i:s",
+        ),
+        // with timezone as string
+        (
+            "2016/12/01 17:35:00",
+            immutable("2016/12/01 17:35:00", Some("Asia/Tokyo")),
+            Value::from("Asia/Tokyo"),
+            "Y/m/d H:i:s",
+        ),
+        // with format without timezone information
+        (
+            "2016.12.01 17:35:00",
+            immutable("2016/12/01 17:35:00", Some("Asia/Tokyo")),
+            zone_value("Asia/Tokyo"),
+            "Y.m.d H:i:s",
+        ),
+        // ignored with format with timezone information
+        (
+            "2016-12-01T17:35:00Z",
+            immutable("2016/12/01 17:35:00", Some("UTC")),
+            Value::from("Europe/Paris"),
+            "Y-m-d\\TH:i:sP",
+        ),
+    ];
+    let normalizer = DateTimeNormalizer::default();
+    for (input, expected, timezone, format) in cases {
+        assert_eq!(
+            denormalize(
+                &normalizer,
+                Value::from(input),
+                "DateTimeInterface",
+                &php_array![TIMEZONE_KEY => timezone, FORMAT_KEY => format]
+            )
+            .unwrap(),
+            expected
+        );
+    }
+}
+
+/// The zone of a denormalized date: `$actual->getTimezone()`.
+fn denormalized_zone(normalizer: &DateTimeNormalizer, context: &PhpArray) -> DateTimeZone {
+    denormalize(
+        normalizer,
+        Value::from("2016-12-01T12:34:56+0000"),
+        "DateTimeInterface",
+        context,
+    )
+    .unwrap()
+    .get_timezone()
+}
+
+#[test]
+fn testDenormalizeUsingPreserveContextTimezoneAndFormatPassedInConstructor() {
+    let normalizer = DateTimeNormalizer::new(&php_array![
+        TIMEZONE_KEY => zone_value("Asia/Tokyo"),
+        FORMAT_KEY => "Y-m-d\\TH:i:sO",
+        FORCE_TIMEZONE_KEY => true,
+    ]);
+    assert_eq!(
+        denormalized_zone(&normalizer, &PhpArray::new()),
+        zone("Asia/Tokyo")
+    );
+}
+
+#[test]
+fn testDenormalizeUsingPreserveContextTimezoneAndFormatPassedInContext() {
+    assert_eq!(
+        denormalized_zone(
+            &DateTimeNormalizer::default(),
+            &php_array![
+                TIMEZONE_KEY => zone_value("Asia/Tokyo"),
+                FORMAT_KEY => "Y-m-d\\TH:i:sO",
+                FORCE_TIMEZONE_KEY => true,
+            ]
+        ),
+        zone("Asia/Tokyo")
+    );
+}
+
+#[test]
+fn testDenormalizeUsingPreserveContextTimezoneWithoutFormat() {
+    assert_eq!(
+        denormalized_zone(
+            &DateTimeNormalizer::default(),
+            &php_array![
+                TIMEZONE_KEY => zone_value("Asia/Tokyo"),
+                FORCE_TIMEZONE_KEY => true,
+            ]
+        ),
+        zone("Asia/Tokyo")
+    );
+}
+
+#[test]
+fn testDenormalizeUsingPreserveContextShouldBeIgnoredWithoutTimezoneInContext() {
+    assert_eq!(
+        denormalized_zone(
+            &DateTimeNormalizer::default(),
+            &php_array![FORCE_TIMEZONE_KEY => true]
+        ),
+        zone("+00:00")
+    );
+}
+
+#[test]
+fn testDenormalizeInvalidDataThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("invalid date"),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+}
+
+const NOT_A_STRING: &str = "The data is either not an string, an empty string, or null; you should pass a string that can be parsed with the passed format or a valid DateTime string.";
+
+#[test]
+fn testDenormalizeWrongTypeThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::Array(php_array![
+            "date" => "2023-03-03 00:00:00.000000",
+            "timezone_type" => 1,
+            "timezone" => "+01:00",
+        ]),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+    assert_eq!(error.get_message(), NOT_A_STRING);
+}
+
+#[test]
+fn testDenormalizeNullThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::Null,
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+    assert_eq!(error.get_message(), NOT_A_STRING);
+}
+
+#[test]
+fn testDenormalizeEmptyStringThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from(""),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+    assert_eq!(error.get_message(), NOT_A_STRING);
+}
+
+#[test]
+fn testDenormalizeStringWithSpacesOnlyThrowsAnException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("  "),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+    assert_eq!(error.get_message(), NOT_A_STRING);
+}
+
+#[test]
+fn testDenormalizeDateTimeStringWithSpacesUsingFormatPassedInContextThrowsAnException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("  2016.01.01  "),
+        "DateTime",
+        &php_array![FORMAT_KEY => "Y.m.d|"],
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+    assert!(error.get_message().contains(
+        "Parsing datetime string \"  2016.01.01  \" using format \"Y.m.d|\" resulted in 2 errors: \nat position 0: Unexpected data found.\nat position 12: Trailing data"
+    ));
+}
+
+#[test]
+fn testDenormalizeTimestampWithFormatInContext() {
+    let date = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::Int(1_698_202_249),
+        "DateTimeInterface",
+        &php_array![FORMAT_KEY => "U"],
+    )
+    .unwrap();
+    assert_eq!(date.format("Y-m-d H:i:s"), "2023-10-25 02:50:49");
+}
+
+#[test]
+fn testDenormalizeTimestampWithFormatInDefaultContext() {
+    let normalizer = DateTimeNormalizer::new(&php_array![FORMAT_KEY => "U"]);
+    let date = denormalize(
+        &normalizer,
+        Value::Int(1_698_202_249),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(date.format("Y-m-d H:i:s"), "2023-10-25 02:50:49");
+}
+
+#[test]
+fn testDenormalizeDateTimeStringWithDefaultContextFormat() {
+    let format = "d/m/Y";
+    let normalizer = DateTimeNormalizer::new(&php_array![FORMAT_KEY => format]);
+    let date = denormalize(
+        &normalizer,
+        Value::from("01/10/2018"),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(date.format(format), "01/10/2018");
+}
+
+#[test]
+fn testDenormalizeFormatMismatchThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("2016-01-01T00:00:00+00:00"),
+        "DateTimeInterface",
+        &php_array![FORMAT_KEY => "Y-m-d|"],
+    )
+    .unwrap_err();
+    assert!(is_unexpected_value(&error));
+}
+
+#[test]
+fn testDenormalizeNullByteThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("2016-01-01T00:00:00+00:00\0"),
+        "DateTimeInterface",
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+    assert!(matches!(error.class, Class::NotNormalizableValue(_)));
+}
+
+#[test]
+fn testDenormalizeNullByteUsingFormatPassedInContextThrowsException() {
+    let error = denormalize(
+        &DateTimeNormalizer::default(),
+        Value::from("2016-01-01\0"),
+        "DateTimeInterface",
+        &php_array![FORMAT_KEY => "Y-m-d"],
+    )
+    .unwrap_err();
+    assert!(matches!(error.class, Class::NotNormalizableValue(_)));
+}
