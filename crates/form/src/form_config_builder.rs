@@ -212,8 +212,8 @@ impl FormConfigBuilder {
 }
 
 impl FormConfigInterface for FormConfigBuilder {
-    fn get_event_dispatcher(&self) -> DispatcherRef {
-        Arc::clone(&self.config().dispatcher)
+    fn get_event_dispatcher(&self) -> Result<DispatcherRef, Error> {
+        Ok(Arc::clone(&self.config().dispatcher))
     }
 
     fn get_name(&self) -> String {
@@ -315,19 +315,20 @@ impl FormConfigInterface for FormConfigBuilder {
         })
     }
 
-    fn get_action(&self) -> String {
-        self.config().action.clone()
+    fn get_action(&self) -> Result<String, Error> {
+        Ok(self.config().action.clone())
     }
 
-    fn get_method(&self) -> String {
-        self.config().method.clone()
+    fn get_method(&self) -> Result<String, Error> {
+        Ok(self.config().method.clone())
     }
 
-    fn get_request_handler(&self) -> RequestHandlerRef {
-        self.config()
+    fn get_request_handler(&self) -> Result<RequestHandlerRef, Error> {
+        Ok(self
+            .config()
             .request_handler
             .get_or_insert_with(NativeRequestHandler::shared)
-            .clone()
+            .clone())
     }
 
     fn get_auto_initialize(&self) -> bool {
@@ -350,8 +351,8 @@ impl FormConfigInterface for FormConfigBuilder {
             .unwrap_or(default)
     }
 
-    fn get_is_empty_callback(&self) -> Option<Callable> {
-        self.config().is_empty_callback.clone()
+    fn get_is_empty_callback(&self) -> Result<Option<Callable>, Error> {
+        Ok(self.config().is_empty_callback.clone())
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -517,7 +518,10 @@ impl FormConfigBuilderInterface for FormConfigBuilder {
 macro_rules! extends_config_builder {
     ($type:ty, $field:ident) => {
         impl $crate::form_config_interface::FormConfigInterface for $type {
-            fn get_event_dispatcher(&self) -> $crate::form_config_interface::DispatcherRef {
+            fn get_event_dispatcher(
+                &self,
+            ) -> Result<$crate::form_config_interface::DispatcherRef, $crate::exception::Error>
+            {
                 self.$field.get_event_dispatcher()
             }
             fn get_name(&self) -> String {
@@ -595,13 +599,18 @@ macro_rules! extends_config_builder {
             {
                 self.$field.get_form_factory()
             }
-            fn get_action(&self) -> String {
+            fn get_action(&self) -> Result<String, $crate::exception::Error> {
                 self.$field.get_action()
             }
-            fn get_method(&self) -> String {
+            fn get_method(&self) -> Result<String, $crate::exception::Error> {
                 self.$field.get_method()
             }
-            fn get_request_handler(&self) -> $crate::request_handler_interface::RequestHandlerRef {
+            fn get_request_handler(
+                &self,
+            ) -> Result<
+                $crate::request_handler_interface::RequestHandlerRef,
+                $crate::exception::Error,
+            > {
                 self.$field.get_request_handler()
             }
             fn get_auto_initialize(&self) -> bool {
@@ -616,7 +625,9 @@ macro_rules! extends_config_builder {
             fn get_option(&self, name: &str, default: php_value::Value) -> php_value::Value {
                 self.$field.get_option(name, default)
             }
-            fn get_is_empty_callback(&self) -> Option<$crate::callable::Callable> {
+            fn get_is_empty_callback(
+                &self,
+            ) -> Result<Option<$crate::callable::Callable>, $crate::exception::Error> {
                 self.$field.get_is_empty_callback()
             }
             fn as_any(&self) -> &dyn std::any::Any {

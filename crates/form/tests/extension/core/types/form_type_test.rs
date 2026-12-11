@@ -757,7 +757,7 @@ fn testViewValidNotSubmitted() -> Result<(), Error> {
 fn testViewNotValidSubmitted() -> Result<(), Error> {
     let form = create(PhpArray::new())?;
     form.submit(Value::from(PhpArray::new()), true)?;
-    form.add_error(FormError::message("An error"));
+    form.add_error(FormError::message("An error"))?;
 
     assert_identical(&Value::from(false), &form.create_view(None)?.var("valid"));
     Ok(())
@@ -987,7 +987,7 @@ fn testErrorBubblingDoesNotSkipCompoundFieldsWithInheritDataConfigured() -> Resu
     let error = FormError::message("error message");
     form.get("inherit_data_type")?
         .get("child")?
-        .add_error(Arc::clone(&error));
+        .add_error(Arc::clone(&error))?;
 
     assert_eq!(0, form.get_errors(false, true)?.count());
     let inherit_data_type = form.get("inherit_data_type")?;

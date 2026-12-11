@@ -93,6 +93,16 @@ pub trait FormTypeInterface: Any + Send + Sync {
             .map_or_default(|prefix| prefix.to_string_lossy().into_owned())
     }
 
+    /// `$type instanceof ButtonTypeInterface`.
+    fn is_button_type(&self) -> bool {
+        false
+    }
+
+    /// `$type instanceof SubmitButtonTypeInterface`.
+    fn is_submit_button_type(&self) -> bool {
+        false
+    }
+
     /// The type as `Any`, for `instanceof`.
     fn as_any(&self) -> &dyn Any;
 }

@@ -285,7 +285,7 @@ impl Form {
     /// Dispatches a form event when it has listeners; the event's data
     /// afterwards.
     fn dispatch(&self, kind: Kind, name: &str, data: Value) -> Result<Value, Error> {
-        let dispatcher = self.config.get_event_dispatcher();
+        let dispatcher = self.config.get_event_dispatcher()?;
         if !dispatcher.has_listeners(Some(name)) {
             return Ok(data);
         }
@@ -747,16 +747,15 @@ impl FormInterface for Form {
         Some(path)
     }
 
-    fn add_error(&self, error: FormErrorRef) {
-        if !error.has_origin()
-            && let Ok(this) = self.this()
-        {
-            let _ = error.set_origin(&this);
+    fn add_error(&self, error: FormErrorRef) -> Result<(), Error> {
+        if !error.has_origin() {
+            error.set_origin(&self.this()?)?;
         }
         match self.get_parent() {
-            Some(parent) if self.config.get_error_bubbling() => parent.add_error(error),
+            Some(parent) if self.config.get_error_bubbling() => parent.add_error(error)?,
             _ => self.state().errors.push(error),
         }
+        Ok(())
     }
 
     fn is_valid(&self) -> Result<bool, Error> {
@@ -793,7 +792,7 @@ impl FormInterface for Form {
             }
         }
         let model_data = self.state().model_data.clone();
-        if let Some(callback) = self.config.get_is_empty_callback() {
+        if let Some(callback) = self.config.get_is_empty_callback()? {
             return Ok(callback.call(&[model_data])?.is_truthy());
         }
         Ok(FormUtil::is_empty(&model_data) || php::is_empty_collection(&model_data)?)
@@ -825,7 +824,7 @@ impl FormInterface for Form {
 
     fn handle_request(&self, request: &Value) -> Result<(), Error> {
         self.config
-            .get_request_handler()
+            .get_request_handler()?
             .handle_request(&self.this()?, request)
     }
 
@@ -867,7 +866,7 @@ impl FormInterface for Form {
             Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
                 Value::from(php::string_cast(&submitted_data)?)
             }
-            data if self.config.get_request_handler().is_file_upload(&data) => {
+            data if self.config.get_request_handler()?.is_file_upload(&data) => {
                 if self
                     .config
                     .get_option("allow_file_upload", Value::Null)

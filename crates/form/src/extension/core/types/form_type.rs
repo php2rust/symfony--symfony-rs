@@ -347,8 +347,8 @@ impl FormTypeInterface for FormType {
             Value::Array(help_translation_parameters),
         );
         set("compound", Value::Bool(form_config.get_compound()));
-        set("method", Value::from(form_config.get_method()));
-        set("action", Value::from(form_config.get_action()));
+        set("method", Value::from(form_config.get_method()?));
+        set("action", Value::from(form_config.get_action()?));
         set("submitted", Value::Bool(submitted));
         view.with_vars(|current| *current = php::array_replace(current, &[&vars]));
         Ok(())

@@ -3,8 +3,8 @@ AbstractExtension.php	AbstractExtension	91	ported	crates/form/src/abstract_exten
 AbstractRendererEngine.php	AbstractRendererEngine	100	pending	
 AbstractType.php	AbstractType	27	pending	
 AbstractTypeExtension.php	AbstractTypeExtension	17	pending	
-Button.php	Button	177	pending	
-ButtonBuilder.php	ButtonBuilder	300	pending	
+Button.php	Button	177	ported	crates/form/src/button.rs
+ButtonBuilder.php	ButtonBuilder	300	ported	crates/form/src/button_builder.rs
 ButtonTypeInterface.php	ButtonTypeInterface	4	pending	
 CallbackTransformer.php	CallbackTransformer	19	ported	crates/form/src/callback_transformer.rs
 ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	ported	crates/form/src/choice_list/array_choice_list.rs
@@ -35,7 +35,7 @@ ChoiceList/View/ChoiceGroupView.php	ChoiceGroupView	13	ported	crates/form/src/ch
 ChoiceList/View/ChoiceListView.php	ChoiceListView	18	ported	crates/form/src/choice_list/view/choice_list_view.rs
 ChoiceList/View/ChoiceView.php	ChoiceView	13	ported	crates/form/src/choice_list/view/choice_view.rs
 ClearableErrorsInterface.php	ClearableErrorsInterface	5	pending	
-ClickableInterface.php	ClickableInterface	5	pending	
+ClickableInterface.php	ClickableInterface	5	ported	crates/form/src/button.rs
 Command/DebugCommand.php	DebugCommand	227	pending	
 Console/Descriptor/Descriptor.php	Descriptor	150	pending	
 Console/Descriptor/JsonDescriptor.php	JsonDescriptor	101	pending	
@@ -105,7 +105,7 @@ Extension/Core/EventListener/TransformationFailureListener.php	TransformationFai
 Extension/Core/EventListener/TrimListener.php	TrimListener	20	ported	crates/form/src/extension/core/event_listener/trim_listener.rs
 Extension/Core/Type/BaseType.php	BaseType	111	ported	crates/form/src/extension/core/types/base_type.rs
 Extension/Core/Type/BirthdayType.php	BirthdayType	31	pending	
-Extension/Core/Type/ButtonType.php	ButtonType	19	pending	
+Extension/Core/Type/ButtonType.php	ButtonType	19	ported	crates/form/src/extension/core/types/button_type.rs
 Extension/Core/Type/CheckboxType.php	CheckboxType	39	pending	
 Extension/Core/Type/ChoiceType.php	ChoiceType	350	pending	
 Extension/Core/Type/CollectionType.php	CollectionType	98	pending	
@@ -130,9 +130,9 @@ Extension/Core/Type/PercentType.php	PercentType	58	pending
 Extension/Core/Type/RadioType.php	RadioType	20	pending	
 Extension/Core/Type/RangeType.php	RangeType	20	ported	crates/form/src/extension/core/types/range_type.rs
 Extension/Core/Type/RepeatedType.php	RepeatedType	45	pending	
-Extension/Core/Type/ResetType.php	ResetType	14	pending	
+Extension/Core/Type/ResetType.php	ResetType	14	ported	crates/form/src/extension/core/types/reset_type.rs
 Extension/Core/Type/SearchType.php	SearchType	20	pending	
-Extension/Core/Type/SubmitType.php	SubmitType	29	pending	
+Extension/Core/Type/SubmitType.php	SubmitType	29	ported	crates/form/src/extension/core/types/submit_type.rs
 Extension/Core/Type/TelType.php	TelType	20	pending	
 Extension/Core/Type/TextType.php	TextType	32	ported	crates/form/src/extension/core/types/text_type.rs
 Extension/Core/Type/TextareaType.php	TextareaType	44	pending	
@@ -251,8 +251,8 @@ ResolvedFormTypeFactory.php	ResolvedFormTypeFactory	8	ported	crates/form/src/res
 ResolvedFormTypeFactoryInterface.php	ResolvedFormTypeFactoryInterface	5	ported	crates/form/src/resolved_form_type_factory.rs
 ResolvedFormTypeInterface.php	ResolvedFormTypeInterface	15	ported	crates/form/src/resolved_form_type_interface.rs
 ReversedTransformer.php	ReversedTransformer	16	ported	crates/form/src/reversed_transformer.rs
-SubmitButton.php	SubmitButton	19	pending	
-SubmitButtonBuilder.php	SubmitButtonBuilder	8	pending	
+SubmitButton.php	SubmitButton	19	ported	crates/form/src/button.rs
+SubmitButtonBuilder.php	SubmitButtonBuilder	8	ported	crates/form/src/button_builder.rs
 SubmitButtonTypeInterface.php	SubmitButtonTypeInterface	4	pending	
 Test/FormBuilderInterface.php	FormBuilderInterface	5	pending	
 Test/FormIntegrationTestCase.php	FormIntegrationTestCase	37	ported	crates/form/tests/extension/core/types/base_type_test_case.rs

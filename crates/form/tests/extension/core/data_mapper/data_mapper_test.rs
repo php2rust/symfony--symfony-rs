@@ -170,8 +170,8 @@ impl FormInterface for SubmittedForm {
         self.inner.get_property_path()
     }
 
-    fn add_error(&self, error: FormErrorRef) {
-        self.inner.add_error(error);
+    fn add_error(&self, error: FormErrorRef) -> Result<(), Error> {
+        self.inner.add_error(error)
     }
 
     fn is_valid(&self) -> Result<bool, Error> {

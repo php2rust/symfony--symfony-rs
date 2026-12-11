@@ -37,16 +37,19 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
 }
 
 /// The core types that are ported, which `new $name()` can make.
-const BUILT_IN: [(&str, TypeConstructor); 4] = {
+const BUILT_IN: [(&str, TypeConstructor); 7] = {
     use crate::extension::core::types::{
-        FormType, PasswordType, RangeType, TextType, form_type, password_type, range_type,
-        text_type,
+        ButtonType, FormType, PasswordType, RangeType, ResetType, SubmitType, TextType,
+        button_type, form_type, password_type, range_type, reset_type, submit_type, text_type,
     };
     [
         (form_type::CLASS, || Arc::new(FormType::default())),
         (text_type::CLASS, || Arc::new(TextType)),
         (password_type::CLASS, || Arc::new(PasswordType)),
         (range_type::CLASS, || Arc::new(RangeType)),
+        (button_type::CLASS, || Arc::new(ButtonType)),
+        (submit_type::CLASS, || Arc::new(SubmitType)),
+        (reset_type::CLASS, || Arc::new(ResetType)),
     ]
 };
 
