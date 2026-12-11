@@ -2712,6 +2712,187 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\FileDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/FileTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FileDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FileDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FileDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\File",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\File",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4U2l6ZQ=="
+                                    ],
+                                    [
+                                        "int",
+                                        100
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bm90Rm91bmRNZXNzYWdl"
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlNZXNzYWdl"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\File",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4U2l6ZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "MTAwSw=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZmlsZW5hbWVNYXhMZW5ndGg="
+                                    ],
+                                    [
+                                        "int",
+                                        30
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZmlsZW5hbWVDaGFyc2V0"
+                                    ],
+                                    [
+                                        "string",
+                                        "SVNPLTg4NTktMTU="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZmlsZW5hbWVDb3VudFVuaXQ="
+                                    ],
+                                    [
+                                        "string",
+                                        "Y29kZXBvaW50cw=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\BicTypedDummy",
         "kind": "class",
         "abstract": false,
@@ -4353,6 +4534,177 @@
                                                 ]
                                             ]
                                         ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ImageDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/ImageTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ImageDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ImageDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\ImageDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Image",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Image",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWluV2lkdGg="
+                                    ],
+                                    [
+                                        "int",
+                                        50
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWF4V2lkdGg="
+                                    ],
+                                    [
+                                        "int",
+                                        200
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWluSGVpZ2h0"
+                                    ],
+                                    [
+                                        "int",
+                                        50
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWF4SGVpZ2h0"
+                                    ],
+                                    [
+                                        "int",
+                                        200
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Image",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4U2l6ZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "MTAwSw=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
                                     ]
                                 ]
                             ]
@@ -8639,6 +8991,177 @@
                         {
                             "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
                             "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\VideoDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/VideoTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\VideoDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\VideoDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\VideoDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Video",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Video",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWluV2lkdGg="
+                                    ],
+                                    [
+                                        "int",
+                                        50
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWF4V2lkdGg="
+                                    ],
+                                    [
+                                        "int",
+                                        200
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWluSGVpZ2h0"
+                                    ],
+                                    [
+                                        "int",
+                                        50
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWF4SGVpZ2h0"
+                                    ],
+                                    [
+                                        "int",
+                                        200
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Video",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWF4U2l6ZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "MTAwSw=="
+                                    ]
+                                ],
                                 [
                                     [
                                         "string",

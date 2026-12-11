@@ -30,6 +30,7 @@ pub mod existence;
 pub mod expression;
 pub mod expression_syntax;
 pub mod factories;
+pub mod file;
 pub mod group_sequence;
 pub mod group_sequence_provider;
 pub mod hostname;
@@ -130,6 +131,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "ExpressionSyntaxValidator" => {
             Arc::new(expression_syntax::ExpressionSyntaxValidator::default())
         }
+        "FileValidator" => Arc::new(file::FileValidator),
         "GreaterThanOrEqualValidator" => {
             Arc::new(comparisons::GreaterThanOrEqualValidator::default())
         }
