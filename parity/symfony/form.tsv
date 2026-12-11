@@ -607,8 +607,8 @@ Tests/Extension/Core/DataTransformer/WeekToArrayTransformerTest.php	WeekToArrayT
 Tests/Extension/Core/DataTransformer/WeekToArrayTransformerTest.php	WeekToArrayTransformerTest::testTransform	pending	
 Tests/Extension/Core/DataTransformer/WeekToArrayTransformerTest.php	WeekToArrayTransformerTest::testTransformEmpty	pending	
 Tests/Extension/Core/DataTransformer/WeekToArrayTransformerTest.php	WeekToArrayTransformerTest::testTransformationFailures	pending	
-Tests/Extension/Core/EventListener/FixUrlProtocolListenerTest.php	FixUrlProtocolListenerTest::testFixUrl	pending	
-Tests/Extension/Core/EventListener/FixUrlProtocolListenerTest.php	FixUrlProtocolListenerTest::testSkipUrl	pending	
+Tests/Extension/Core/EventListener/FixUrlProtocolListenerTest.php	FixUrlProtocolListenerTest::testFixUrl	ported	crates/form/tests/extension/core/event_listener/fix_url_protocol_listener_test.rs::testFixUrl
+Tests/Extension/Core/EventListener/FixUrlProtocolListenerTest.php	FixUrlProtocolListenerTest::testSkipUrl	ported	crates/form/tests/extension/core/event_listener/fix_url_protocol_listener_test.rs::testSkipUrl
 Tests/Extension/Core/EventListener/MergeCollectionListenerArrayObjectTest.php	MergeCollectionListenerArrayObjectTest::testAddExtraEntriesIfAllowAdd	ported	crates/form/tests/extension/core/event_listener/merge_collection_listener_array_object_test.rs::testAddExtraEntriesIfAllowAdd
 Tests/Extension/Core/EventListener/MergeCollectionListenerArrayObjectTest.php	MergeCollectionListenerArrayObjectTest::testAddExtraEntriesIfAllowAddDontOverwriteExistingIndices	ported	crates/form/tests/extension/core/event_listener/merge_collection_listener_array_object_test.rs::testAddExtraEntriesIfAllowAddDontOverwriteExistingIndices
 Tests/Extension/Core/EventListener/MergeCollectionListenerArrayObjectTest.php	MergeCollectionListenerArrayObjectTest::testDealWithNullData	ported	crates/form/tests/extension/core/event_listener/merge_collection_listener_array_object_test.rs::testDealWithNullData
@@ -1019,28 +1019,28 @@ Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testSetData
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testSubmitNull
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testThrowsExceptionIfObjectIsNotTraversable	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testThrowsExceptionIfObjectIsNotTraversable
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldFail	pending	
-Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldPass	pending	
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/color_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/color_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/color_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/color_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/color_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/color_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/color_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/color_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/color_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldFail	ported	crates/form/tests/extension/core/types/color_type_test.rs::testValidationShouldFail
+Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldPass	ported	crates/form/tests/extension/core/types/color_type_test.rs::testValidationShouldPass
 Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testAlpha3Option	ported	crates/form/tests/extension/core/types/country_type_test.rs::testAlpha3Option
 Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleAndAlpha3Option	ported	crates/form/tests/extension/core/types/country_type_test.rs::testChoiceTranslationLocaleAndAlpha3Option
 Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleOption	ported	crates/form/tests/extension/core/types/country_type_test.rs::testChoiceTranslationLocaleOption
@@ -1634,42 +1634,42 @@ Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testHtml5EnablesS
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testSubmitWithRoundingMode	pending	
 Tests/Extension/Core/Type/PercentTypeTest.php	PercentTypeTest::testSubmitWithoutRoundingMode	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testMappedOverridesDefault	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testNotMappedInnerIsOverridden	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetData	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingIndividually	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingToFalse	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingToTrue	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidFirstOptions	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidOptions	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidSecondOptions	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptions	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptionsPerChild	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptionsPerChildAndOverwrite	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetRequired	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitEqual	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullForTextTypeWithEmptyDataOptionSetToEmptyString	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitUnequal	pending	
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testMappedOverridesDefault	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testMappedOverridesDefault
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testNotMappedInnerIsOverridden	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testNotMappedInnerIsOverridden
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetData	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetData
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingIndividually	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetErrorBubblingIndividually
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingToFalse	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetErrorBubblingToFalse
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetErrorBubblingToTrue	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetErrorBubblingToTrue
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidFirstOptions	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetInvalidFirstOptions
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidOptions	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetInvalidOptions
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetInvalidSecondOptions	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetInvalidSecondOptions
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptions	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetOptions
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptionsPerChild	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetOptionsPerChild
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetOptionsPerChildAndOverwrite	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetOptionsPerChildAndOverwrite
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSetRequired	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSetRequired
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitEqual	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSubmitEqual
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullForTextTypeWithEmptyDataOptionSetToEmptyString	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSubmitNullForTextTypeWithEmptyDataOptionSetToEmptyString
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/RepeatedTypeTest.php	RepeatedTypeTest::testSubmitUnequal	ported	crates/form/tests/extension/core/types/repeated_type_test.rs::testSubmitUnequal
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithEmptyString	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testClickedIfSubmittedWithEmptyString
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testClickedIfSubmittedWithUnemptyString	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testClickedIfSubmittedWithUnemptyString
 Tests/Extension/Core/Type/SubmitTypeTest.php	SubmitTypeTest::testCreateButtonInstances	ported	crates/form/tests/extension/core/types/submit_type_test.rs::testCreateButtonInstances
@@ -1895,33 +1895,33 @@ Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnLabelTrans
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnTranslationDomain	pending	
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNull	pending	
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSetDataThroughParamsWithZero	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfAlreadyIncluded	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfEmpty	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfNull	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfSetToNull	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullReturnsNullWithEmptyDataAsString	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testThrowExceptionIfDefaultProtocolIsInvalid	pending	
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/url_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/url_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/url_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/url_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSetDataThroughParamsWithZero	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSetDataThroughParamsWithZero
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfAlreadyIncluded	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitAddsNoDefaultProtocolIfAlreadyIncluded
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfEmpty	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitAddsNoDefaultProtocolIfEmpty
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfNull	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitAddsNoDefaultProtocolIfNull
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitAddsNoDefaultProtocolIfSetToNull	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitAddsNoDefaultProtocolIfSetToNull
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullReturnsNullWithEmptyDataAsString	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitNullReturnsNullWithEmptyDataAsString
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testThrowExceptionIfDefaultProtocolIsInvalid	ported	crates/form/tests/extension/core/types/url_type_test.rs::testThrowExceptionIfDefaultProtocolIsInvalid
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultAttrTranslationParameters	pending	
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultLabelTranslationParameters	pending	
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultTranslationDomain	pending	
@@ -2159,14 +2159,14 @@ Tests/Extension/Validator/Type/CollectionTypeValidatorExtensionTest.php	Collecti
 Tests/Extension/Validator/Type/CollectionTypeValidatorExtensionTest.php	CollectionTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/collection_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
 Tests/Extension/Validator/Type/CollectionTypeValidatorExtensionTest.php	CollectionTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/collection_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
 Tests/Extension/Validator/Type/CollectionTypeValidatorExtensionTest.php	CollectionTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/collection_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	ColorTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/CountryTypeValidatorExtensionTest.php	CountryTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/country_type_validator_extension_test.rs::testInvalidMessage
 Tests/Extension/Validator/Type/CountryTypeValidatorExtensionTest.php	CountryTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/country_type_validator_extension_test.rs::testValidationGroupNullByDefault
 Tests/Extension/Validator/Type/CountryTypeValidatorExtensionTest.php	CountryTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/country_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
@@ -2207,14 +2207,14 @@ Tests/Extension/Validator/Type/DateTypeValidatorExtensionTest.php	DateTypeValida
 Tests/Extension/Validator/Type/DateTypeValidatorExtensionTest.php	DateTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
 Tests/Extension/Validator/Type/DateTypeValidatorExtensionTest.php	DateTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
 Tests/Extension/Validator/Type/DateTypeValidatorExtensionTest.php	DateTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	EmailTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/FileTypeValidatorExtensionTest.php	FileTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/file_type_validator_extension_test.rs::testInvalidMessage
 Tests/Extension/Validator/Type/FileTypeValidatorExtensionTest.php	FileTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/file_type_validator_extension_test.rs::testValidationGroupNullByDefault
 Tests/Extension/Validator/Type/FileTypeValidatorExtensionTest.php	FileTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/file_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
@@ -2239,14 +2239,14 @@ Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php	FormTypeValida
 Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php	FormTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/form_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
 Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php	FormTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/form_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
 Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php	FormTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/form_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/HiddenTypeValidatorExtensionTest.php	HiddenTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/hidden_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/IntegerTypeValidatorExtensionTest.php	IntegerTypeValidatorExtensionTest::testInvalidMessage	pending	
 Tests/Extension/Validator/Type/IntegerTypeValidatorExtensionTest.php	IntegerTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
 Tests/Extension/Validator/Type/IntegerTypeValidatorExtensionTest.php	IntegerTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
@@ -2319,22 +2319,22 @@ Tests/Extension/Validator/Type/RangeTypeValidatorExtensionTest.php	RangeTypeVali
 Tests/Extension/Validator/Type/RangeTypeValidatorExtensionTest.php	RangeTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/range_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
 Tests/Extension/Validator/Type/RangeTypeValidatorExtensionTest.php	RangeTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/range_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
 Tests/Extension/Validator/Type/RangeTypeValidatorExtensionTest.php	RangeTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/range_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/RepeatedTypeValidatorExtensionTest.php	RepeatedTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/repeated_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/SearchTypeValidatorExtensionTest.php	SearchTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/search_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupNullByDefault
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
@@ -2342,14 +2342,14 @@ Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeVa
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
 Tests/Extension/Validator/Type/SubmitTypeValidatorExtensionTest.php	SubmitTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/submit_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/TelTypeValidatorExtensionTest.php	TelTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/tel_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/TimeTypeValidatorExtensionTest.php	TimeTypeValidatorExtensionTest::testInvalidMessage	pending	
 Tests/Extension/Validator/Type/TimeTypeValidatorExtensionTest.php	TimeTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
 Tests/Extension/Validator/Type/TimeTypeValidatorExtensionTest.php	TimeTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
@@ -2368,14 +2368,14 @@ Tests/Extension/Validator/Type/TimezoneTypeValidatorExtensionTest.php	TimezoneTy
 Tests/Extension/Validator/Type/TimezoneTypeValidatorExtensionTest.php	TimezoneTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/timezone_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/Type/UploadValidatorExtensionTest.php	UploadValidatorExtensionTest::testPostMaxSizeTranslation	ported	crates/form/tests/extension/validator/types/upload_validator_extension_test.rs::testPostMaxSizeTranslation
 Tests/Extension/Validator/Type/UploadValidatorExtensionTest.php	UploadValidatorExtensionTest::testPostMaxSizeTranslationIsDeferred	ported	crates/form/tests/extension/validator/types/upload_validator_extension_test.rs::testPostMaxSizeTranslationIsDeferred
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testInvalidMessage	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupNullByDefault	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	pending	
-Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	pending	
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testInvalidMessage	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testInvalidMessage
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupNullByDefault	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupNullByDefault
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToArray	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsCanBeSetToArray
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToCallback	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsCanBeSetToCallback
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToClosure	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsCanBeSetToClosure
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToFalse	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsCanBeSetToFalse
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsCanBeSetToGroupSequence	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsCanBeSetToGroupSequence
+Tests/Extension/Validator/Type/UrlTypeValidatorExtensionTest.php	UrlTypeValidatorExtensionTest::testValidationGroupsTransformedToArray	ported	crates/form/tests/extension/validator/types/url_type_validator_extension_test.rs::testValidationGroupsTransformedToArray
 Tests/Extension/Validator/ValidatorExtensionTest.php	ValidatorExtensionTest::test2Dot5ValidationApi	ported	crates/form/tests/extension/validator/validator_extension_test.rs::test2Dot5ValidationApi
 Tests/Extension/Validator/ValidatorExtensionTest.php	ValidatorExtensionTest::testNoDoubleConstraintWhenInstantiatedTwice	ported	crates/form/tests/extension/validator/validator_extension_test.rs::testNoDoubleConstraintWhenInstantiatedTwice
 Tests/Extension/Validator/ValidatorExtensionTest.php	ValidatorExtensionTest::testPropertiesInitializedWithEarlyReturn	ported	crates/form/tests/extension/validator/validator_extension_test.rs::testPropertiesInitializedWithEarlyReturn

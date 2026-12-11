@@ -1,9 +1,10 @@
 //! Port of the form type fixtures: Tests/Fixtures/FooType.php,
 //! FooSubType.php, FormWithSameParentType.php, `RecursiveFormType*.php`,
 //! ConfigurableFormType.php, FooTypeBarExtension.php,
-//! FooTypeBazExtension.php, NullFormTypeGuesser.php and TestExtension.php.
+//! FooTypeBazExtension.php, NullFormTypeGuesser.php, TestExtension.php and
+//! NotMappedType.php.
 //!
-//! Upstream: symfony/form Tests/Fixtures/FooType.php Tests/Fixtures/FooSubType.php Tests/Fixtures/FormWithSameParentType.php Tests/Fixtures/RecursiveFormTypeFoo.php Tests/Fixtures/RecursiveFormTypeBar.php Tests/Fixtures/RecursiveFormTypeBaz.php Tests/Fixtures/ConfigurableFormType.php Tests/Fixtures/FooTypeBarExtension.php Tests/Fixtures/FooTypeBazExtension.php Tests/Fixtures/NullFormTypeGuesser.php Tests/Fixtures/TestExtension.php
+//! Upstream: symfony/form Tests/Fixtures/FooType.php Tests/Fixtures/FooSubType.php Tests/Fixtures/FormWithSameParentType.php Tests/Fixtures/RecursiveFormTypeFoo.php Tests/Fixtures/RecursiveFormTypeBar.php Tests/Fixtures/RecursiveFormTypeBaz.php Tests/Fixtures/ConfigurableFormType.php Tests/Fixtures/FooTypeBarExtension.php Tests/Fixtures/FooTypeBazExtension.php Tests/Fixtures/NullFormTypeGuesser.php Tests/Fixtures/TestExtension.php Tests/Fixtures/NotMappedType.php
 
 use std::any::Any;
 use std::sync::{Arc, Mutex};
@@ -71,8 +72,40 @@ simple_type!(
     Some(RecursiveFormTypeFoo::CLASS)
 );
 
+/// `NotMappedType`: not mapped by default.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NotMappedType;
+
+impl NotMappedType {
+    pub const CLASS: &'static str = "Symfony\\Component\\Form\\Tests\\Fixtures\\NotMappedType";
+}
+
+impl FormTypeInterface for NotMappedType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        resolver
+            .set_default("mapped", Value::from(false))
+            .map(drop)
+            .map_err(|e| {
+                Error::php(php_value::Thrown::new(
+                    e.class().name(),
+                    e.message().clone(),
+                    0,
+                ))
+            })
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
 /// Registers the fixture types for `new $name()`.
 pub fn register_types() {
+    symfony_form::form_registry::register_type(NotMappedType::CLASS, || Arc::new(NotMappedType));
     symfony_form::form_registry::register_type(FooType::CLASS, || Arc::new(FooType));
     symfony_form::form_registry::register_type(FooSubType::CLASS, || Arc::new(FooSubType));
 }
