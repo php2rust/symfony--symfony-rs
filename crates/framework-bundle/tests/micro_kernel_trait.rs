@@ -4,9 +4,10 @@
 //! this port has, and handles requests with the controllers of the
 //! declared program (`symfony_http_kernel::program`). The kernel is its
 //! own `kernel.exception` subscriber through
-//! `MicroKernelSubclass::call_listener`. The tests that boot a debug
-//! kernel, load `#[Route]` attribute routes or use closure controllers
-//! are pending.
+//! `MicroKernelSubclass::call_listener`. `SimpleKernel`'s `#[Route]`
+//! attribute route is read from its declared class. The tests that boot
+//! a debug kernel or use closure or `[$this, 'method']` controllers are
+//! pending.
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
 
@@ -16,7 +17,7 @@ use php_value::constants::Registry;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
@@ -1205,6 +1206,148 @@ fn testDefaultKernel() {
 
     assert_eq!(
         Some(PhpString::from("OK")),
+        response.with(|r| r.get_content().cloned())
+    );
+}
+
+const MINIMAL_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\MinimalKernel";
+const SIMPLE_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\SimpleKernel";
+
+/// `SimpleKernel extends MinimalKernel`: the trait's defaults, its cache
+/// and log directory under the temporary one, and `__invoke()` as its
+/// `#[Route('/')]` controller. Its project is upstream's framework-bundle
+/// directory (the first one above its file with a `composer.json`).
+struct SimpleKernel {
+    file: String,
+    project_dir: String,
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for SimpleKernel {
+    fn class(&self) -> &'static str {
+        SIMPLE_KERNEL
+    }
+
+    fn file_name(&self) -> Option<String> {
+        Some(self.file.clone())
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+/// `abstract class MinimalKernel extends Kernel { use MicroKernelTrait; }`
+/// and `final class SimpleKernel extends MinimalKernel`, with
+/// `#[Route('/')] public function __invoke(UrlGeneratorInterface
+/// $urlGenerator): Response`.
+fn simple_kernel_classes() -> [ClassMetadata; 2] {
+    let mut minimal = ClassMetadata::class(MINIMAL_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel")
+        .with_abstract(true);
+    minimal.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    let mut invoke = method(
+        "__invoke",
+        Some("Symfony\\Component\\HttpFoundation\\Response"),
+        vec![ParameterMetadata::new(
+            "urlGenerator",
+            Some("Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface"),
+        )],
+    );
+    invoke.attributes = vec![AttributeMetadata {
+        class: "Symfony\\Component\\Routing\\Attribute\\Route".to_owned(),
+        arguments: php_array!["/"],
+    }];
+    let simple = ClassMetadata::class(SIMPLE_KERNEL)
+        .with_parent(MINIMAL_KERNEL)
+        .with_method(invoke);
+    [minimal, simple]
+}
+
+/// `SimpleKernel`'s program: `__invoke()` is `new Response('Hello
+/// World!')`.
+fn simple_kernel_program() -> Program {
+    let mut classes = HttpClassRegistry::new();
+    let unbound = Controller::new(|_| {
+        Err(PhpException::new(
+            PhpClass::Error,
+            format!("Non-static method {SIMPLE_KERNEL}::__invoke() cannot be called statically"),
+        )
+        .throwable())
+    })
+    .with_name(format!("{SIMPLE_KERNEL}::__invoke"))
+    .with_parameters([
+        symfony_http_kernel::controller::Parameter::new("urlGenerator")
+            .typed("Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface"),
+    ]);
+    classes
+        .declare_class(Class::new(SIMPLE_KERNEL).with_method(
+            Method::new("__invoke", unbound).with_this(|_, _| {
+                let response = Response::new(
+                    Some(PhpString::from("Hello World!")),
+                    200,
+                    ResponseHeaderBag::empty(),
+                )
+                .map_err(|e| Arc::new(e) as Throwable)?;
+                Ok(ControllerResult::Response(Handle::new(response)))
+            }),
+        ))
+        .unwrap();
+    Program::new(classes, Registry::default())
+}
+
+#[test]
+fn testSimpleKernel() {
+    let project_dir = format!(
+        "{}/../../upstream/symfony/framework-bundle",
+        env!("CARGO_MANIFEST_DIR")
+    )
+    .replace('\\', "/");
+    let file = format!("{project_dir}/Tests/Kernel/SimpleKernel.php");
+    if !std::path::Path::new(&file).is_file() {
+        eprintln!("skipped: upstream/ is not fetched ({file})");
+        return;
+    }
+    let dir = TempDir::new("simple_kernel");
+    program::declare(simple_kernel_program());
+    let subclass = SimpleKernel {
+        file,
+        project_dir,
+        cache_dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&simple_kernel_classes())),
+    };
+    let kernel = kernel("test", subclass, &[]);
+    kernel.boot().unwrap();
+
+    let request: RequestHandle = Handle::new(Request::create("/").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, false)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("Hello World!")),
         response.with(|r| r.get_content().cloned())
     );
 }

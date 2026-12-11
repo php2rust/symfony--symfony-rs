@@ -7,9 +7,8 @@
 //! [`RequestContextObject`], [`RouterObject`].
 //!
 //! The attribute loaders (`routing.loader.attribute*`, `psr4`) read PHP
-//! classes through reflection, which is not ported: their services are
-//! loaders with upstream's `supports()`, whose `load()` refuses. A kernel
-//! with routes in attributes cannot be loaded.
+//! classes from the class registry of the container that creates them
+//! (`current_class_registry()`), as PHP reflects them.
 //!
 //! Upstream: none
 
@@ -18,21 +17,23 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::file_locator_object::FileLocatorObject;
-use symfony_config::loader::{
-    LoaderInterface, LoaderObject, LoaderResolver, LoaderResolverInterface, LoaderResolverObject,
+use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolver, LoaderResolverObject};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, current_class_registry,
 };
-use symfony_config::{Class as ConfigClass, Error as ConfigError};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error, ErrorKind};
 use symfony_routing::loader::{
-    ContainerLoader, DirectoryLoader, GlobFileLoader, PhpFileLoader, YamlFileLoader,
+    AttributeClassLoader, AttributeDirectoryLoader, AttributeFileLoader, AttributeServicesLoader,
+    ContainerLoader, DirectoryLoader, GlobFileLoader, PhpFileLoader, Psr4DirectoryLoader,
+    YamlFileLoader,
 };
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::{self, RequestContextObject};
 
+use super::attribute_route_controller_loader::{self, AttributeRouteControllerLoader};
 use super::request_context_resetter::{self, RequestContextResetter};
 use super::router::{self, RouterContainer};
 use super::router_object::RouterObject;
@@ -172,134 +173,86 @@ fn register_request_context(registry: &mut ClassRegistry) {
     registry.add_class(metadata);
 }
 
-/// A loader whose class reads PHP classes through reflection: upstream's
-/// `supports()`, a `load()` that refuses.
-struct ReflectionLoader {
-    class: &'static str,
-    supports: fn(&Self, &Value, Option<&[u8]>) -> bool,
-    locator: Option<Arc<dyn FileLocatorInterface>>,
+/// The `AttributeRouteControllerLoader` the attribute file and directory
+/// loaders read classes with.
+type ControllerLoader = AttributeClassLoader<AttributeRouteControllerLoader>;
+
+/// The class registry of the container that creates the service: what
+/// PHP reflects.
+fn classes() -> Arc<ClassRegistry> {
+    current_class_registry().unwrap_or_default()
 }
 
-impl LoaderInterface for ReflectionLoader {
-    fn class(&self) -> &str {
-        self.class
-    }
-
-    fn load(&self, _resource: &Value, _type: Option<&[u8]>) -> Result<Value, ConfigError> {
-        Err(ConfigError::new(
-            ConfigClass::Other {
-                class: "LogicException".to_owned(),
-                exception: true,
-            },
-            format!(
-                "{}::load() reads PHP classes through reflection, which the Rust port does not have.",
-                self.class
-            ),
-        ))
-    }
-
-    fn supports(&self, resource: &Value, r#type: Option<&[u8]>) -> bool {
-        (self.supports)(self, resource, r#type)
-    }
-
-    fn get_resolver(&self) -> Result<Arc<dyn LoaderResolverInterface>, ConfigError> {
-        Err(ConfigError::new(
-            ConfigClass::Error,
-            format!("{}::getResolver() is not available", self.class),
-        ))
-    }
-
-    fn set_resolver(&self, _resolver: Arc<dyn LoaderResolverInterface>) {}
+/// A `AttributeClassLoader $loader` argument.
+fn class_loader(
+    arguments: &PhpArray,
+    class: &str,
+) -> symfony_dependency_injection::Result<Arc<ControllerLoader>> {
+    let value = argument(arguments, 1, "loader").unwrap_or_default();
+    LoaderObject::of(&value)
+        .and_then(LoaderInterface::into_any)
+        .and_then(|loader| loader.downcast::<ControllerLoader>().ok())
+        .ok_or_else(|| {
+            type_error(
+                class,
+                1,
+                "loader",
+                symfony_routing::loader::attribute_class_loader::CLASS,
+                &value,
+            )
+        })
 }
 
-/// `AttributeClassLoader::supports()`.
-fn class_supports(_: &ReflectionLoader, resource: &Value, r#type: Option<&[u8]>) -> bool {
-    let Value::String(resource) = resource else {
-        return false;
-    };
-    let is_name_byte = |b: u8| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f;
-    let segments_ok = resource
-        .as_bytes()
-        .split(|&b| b == b'\\')
-        .enumerate()
-        .all(|(i, segment)| {
-            (i == 0 && segment.is_empty())
-                || segment
-                    .first()
-                    .is_some_and(|&b| !b.is_ascii_digit() && is_name_byte(b))
-                    && segment.iter().all(|&b| is_name_byte(b))
-        });
-    !resource.as_bytes().is_empty()
-        && segments_ok
-        && r#type.is_none_or(|t| t.is_empty() || t == b"attribute")
-}
-
-/// `AttributeFileLoader::supports()`.
-fn file_supports(_: &ReflectionLoader, resource: &Value, r#type: Option<&[u8]>) -> bool {
-    let Value::String(resource) = resource else {
-        return false;
-    };
-    php_value::path::pathinfo_extension(resource.as_bytes()) == b"php"
-        && r#type.is_none_or(|t| t.is_empty() || t == b"attribute")
-}
-
-/// `AttributeDirectoryLoader::supports()`.
-fn directory_supports(loader: &ReflectionLoader, resource: &Value, r#type: Option<&[u8]>) -> bool {
-    let Value::String(resource) = resource else {
-        return false;
-    };
-    match r#type {
-        Some(b"attribute") => return true,
-        Some(t) if !t.is_empty() => return false,
-        _ => {}
-    }
-    loader.locator.as_ref().is_some_and(|locator| {
-        locator
-            .locate(resource.as_bytes(), None, true)
-            .ok()
-            .and_then(|located| match located {
-                symfony_config::Located::Path(path) => Some(path),
-                symfony_config::Located::Paths(paths) => paths.into_iter().next(),
-            })
-            .is_some_and(|path| symfony_finder::fs::is_dir(&path))
-    })
-}
-
-/// `AttributeServicesLoader::supports()`.
-fn services_supports(_: &ReflectionLoader, resource: &Value, _: Option<&[u8]>) -> bool {
-    matches!(resource, Value::String(s) if s.as_bytes() == b"routing.controllers")
-}
-
-/// `Psr4DirectoryLoader::supports()`.
-fn psr4_supports(_: &ReflectionLoader, resource: &Value, r#type: Option<&[u8]>) -> bool {
-    r#type == Some(b"attribute".as_slice())
-        && matches!(resource, Value::Array(a)
-            if a.get(&Key::from("path")).is_some_and(|v| !v.is_null())
-                && a.get(&Key::from("namespace")).is_some_and(|v| !v.is_null()))
-}
-
-fn add_reflection_loader(
-    registry: &mut ClassRegistry,
-    class: &'static str,
-    supports: fn(&ReflectionLoader, &Value, Option<&[u8]>) -> bool,
-    with_locator: bool,
-) {
-    add(registry, class, &[LOADER_INTERFACE], move |arguments| {
-        let locator = if with_locator {
-            Some(locator(arguments, class)?)
-        } else {
-            None
-        };
-        Ok(LoaderObject::value(Arc::new(ReflectionLoader {
-            class,
-            supports,
+/// The attribute loaders (`routing.loader.attribute*`, `psr4`).
+fn register_attribute_loaders(registry: &mut ClassRegistry) {
+    add(
+        registry,
+        attribute_route_controller_loader::CLASS,
+        &[LOADER_INTERFACE],
+        |arguments| {
+            let env = string(arguments, 0, "env");
+            let loader = AttributeRouteControllerLoader::new(env.as_deref(), classes());
+            Ok(LoaderObject::value(loader))
+        },
+    );
+    add(
+        registry,
+        "Symfony\\Component\\Routing\\Loader\\AttributeServicesLoader",
+        &[LOADER_INTERFACE],
+        |arguments| {
+            let tagged = match argument(arguments, 0, "taggedClasses") {
+                Some(Value::Array(classes)) => classes.values().cloned().collect(),
+                _ => Vec::new(),
+            };
+            Ok(LoaderObject::value(AttributeServicesLoader::new(tagged)))
+        },
+    );
+    let directory = "Symfony\\Component\\Routing\\Loader\\AttributeDirectoryLoader";
+    add(registry, directory, &[LOADER_INTERFACE], move |arguments| {
+        let locator = locator(arguments, directory)?;
+        let loader = class_loader(arguments, directory)?;
+        Ok(LoaderObject::value(AttributeDirectoryLoader::new(
+            locator, loader,
+        )))
+    });
+    let file = "Symfony\\Component\\Routing\\Loader\\AttributeFileLoader";
+    add(registry, file, &[LOADER_INTERFACE], move |arguments| {
+        let locator = locator(arguments, file)?;
+        let loader = class_loader(arguments, file)?;
+        Ok(LoaderObject::value(AttributeFileLoader::new(
+            locator, loader,
+        )))
+    });
+    let psr4 = "Symfony\\Component\\Routing\\Loader\\Psr4DirectoryLoader";
+    add(registry, psr4, &[LOADER_INTERFACE], move |arguments| {
+        let locator = locator(arguments, psr4)?;
+        Ok(LoaderObject::value(Psr4DirectoryLoader::new(
             locator,
-        })))
+            classes(),
+        )))
     });
 }
 
-/// The container a router is given: a Symfony container, a service
-/// locator, or another object with `get()` and `has()`.
 fn router_container(value: &Value) -> Option<RouterContainer> {
     if let Some(container) = symfony_dependency_injection::container_builder::container_of(value) {
         let container: Arc<dyn ContainerInterface> = container;
@@ -413,7 +366,6 @@ fn new_router(arguments: &PhpArray) -> symfony_dependency_injection::Result<Valu
 }
 
 /// Registers the constructors of the routing services' classes.
-#[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_request_context(registry);
     add(registry, request_context_resetter::CLASS, &[], |_| {
@@ -478,36 +430,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(LoaderObject::value(loader))
         },
     );
-    add_reflection_loader(
-        registry,
-        "Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader",
-        class_supports,
-        false,
-    );
-    add_reflection_loader(
-        registry,
-        "Symfony\\Component\\Routing\\Loader\\AttributeServicesLoader",
-        services_supports,
-        false,
-    );
-    add_reflection_loader(
-        registry,
-        "Symfony\\Component\\Routing\\Loader\\AttributeDirectoryLoader",
-        directory_supports,
-        true,
-    );
-    add_reflection_loader(
-        registry,
-        "Symfony\\Component\\Routing\\Loader\\AttributeFileLoader",
-        file_supports,
-        true,
-    );
-    add_reflection_loader(
-        registry,
-        "Symfony\\Component\\Routing\\Loader\\Psr4DirectoryLoader",
-        psr4_supports,
-        true,
-    );
+    register_attribute_loaders(registry);
     add(
         registry,
         delegating_loader::CLASS,

@@ -28,6 +28,7 @@ mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;
 mod router_cache_warmer_test;
+mod routing_attribute_route_controller_loader_test;
 mod routing_delegating_loader_test;
 mod routing_redirectable_compiled_url_matcher_test;
 mod routing_router_test;
