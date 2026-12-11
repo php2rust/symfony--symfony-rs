@@ -39,6 +39,8 @@ use symfony_dependency_injection::kernel::{
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer};
 use symfony_dependency_injection::services_resetter::ServicesResetter;
+use symfony_event_dispatcher::dependency_injection::register_listener_resolver;
+use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 
@@ -365,11 +367,71 @@ impl<K: KernelSubclass> Kernel<K> {
     /// The `AbstractKernel` subclass for the application kernel
     /// `subclass` (for `AbstractKernel::with_globals()`).
     pub fn wrap(subclass: K) -> Self {
+        register_listener_resolver(kernel_listener::<K>);
         Self {
             subclass,
             state: Mutex::new(State::default()),
         }
     }
+}
+
+/// The `kernel` service as the object of its container's listeners
+/// (`[$kernel, 'onKernelException']`): calls go to
+/// [`KernelSubclass::call_listener`]. It holds the kernel weakly: the
+/// kernel's container holds the listener.
+struct KernelListener<K: KernelSubclass> {
+    class: &'static str,
+    kernel: std::sync::Weak<AppKernel<K>>,
+}
+
+impl<K: KernelSubclass> Callable for KernelListener<K> {
+    fn class(&self) -> &'static str {
+        self.class
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> std::result::Result<(), symfony_event_dispatcher::Throwable> {
+        let Some(kernel) = self.kernel.upgrade() else {
+            return Err(UndefinedMethod::error(self.class, method));
+        };
+        match kernel
+            .subclass()
+            .subclass()
+            .call_listener(&kernel, method, event, event_name)
+        {
+            Some(result) => result.map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable),
+            None => Err(UndefinedMethod::error(self.class, method)),
+        }
+    }
+}
+
+/// The listener object of a `kernel` service of type `AppKernel<K>`.
+fn kernel_listener<K: KernelSubclass>(service: &Value) -> Option<symfony_event_dispatcher::Object> {
+    let kernel = service.as_object()?.downcast_ref::<AppKernel<K>>()?;
+    let kernel = kernel.arc().ok()?;
+    let class = intern(kernel.subclass().subclass().class());
+    Some(Arc::new(KernelListener {
+        class,
+        kernel: Arc::downgrade(&kernel),
+    }))
+}
+
+/// `name` as a `&'static str`, allocated once per distinct name.
+fn intern(name: &str) -> &'static str {
+    static NAMES: Mutex<std::collections::BTreeSet<&'static str>> =
+        Mutex::new(std::collections::BTreeSet::new());
+    let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(interned) = names.get(name) {
+        return interned;
+    }
+    let interned: &'static str = Box::leak(name.to_owned().into_boxed_str());
+    names.insert(interned);
+    interned
 }
 
 /// The methods an application kernel may override; each defaults to
@@ -405,6 +467,20 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         _name: &str,
         _arguments: &[Value],
     ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        None
+    }
+
+    /// `$kernel->$method($event, $eventName, $dispatcher)` for a kernel
+    /// that is one of its container's event listeners (a kernel that
+    /// implements `EventSubscriberInterface`); `None` for a method it
+    /// does not have.
+    fn call_listener(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+    ) -> Option<std::result::Result<(), Throwable>> {
         None
     }
 
