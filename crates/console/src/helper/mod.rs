@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod descriptor_helper;
+pub mod dumper;
 pub mod formatter_helper;
 #[allow(clippy::module_inception)]
 pub mod helper;

@@ -18,7 +18,7 @@ Command/CachePoolPruneCommand.php	CachePoolPruneCommand	43	ported	crates/framewo
 Command/CacheWarmupCommand.php	CacheWarmupCommand	54	ported	crates/framework-bundle/src/command/cache_warmup_command.rs
 Command/ConfigDebugCommand.php	ConfigDebugCommand	221	ported	crates/framework-bundle/src/command/config_debug_command.rs
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	ported	crates/framework-bundle/src/command/config_dump_reference_command.rs
-Command/ContainerDebugCommand.php	ContainerDebugCommand	301	pending	
+Command/ContainerDebugCommand.php	ContainerDebugCommand	301	ported	crates/framework-bundle/src/command/container_debug_command.rs
 Command/ContainerLintCommand.php	ContainerLintCommand	91	pending	
 Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	pending	
 Command/EventDispatcherDebugCommand.php	EventDispatcherDebugCommand	121	pending	

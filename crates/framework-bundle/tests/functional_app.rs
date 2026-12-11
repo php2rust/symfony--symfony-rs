@@ -34,7 +34,7 @@ use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
-    BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
+    AbstractKernel, BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
 };
 use symfony_dependency_injection::loader::{SharedContainer, from_config_error};
 use symfony_dependency_injection::recorded_classes;
@@ -95,9 +95,15 @@ static CONFIG_DUMP: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ConfigDump.json")
 });
 
+/// What PHP gave for the test case `ContainerDebug`.
+static CONTAINER_DEBUG: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ContainerDebug.json"))
+        .expect("data/functional/ContainerDebug.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 7] = [
+const TEST_CASES: [&str; 8] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -105,6 +111,7 @@ const TEST_CASES: [&str; 7] = [
     "CachePools",
     "RouterDebug",
     "ConfigDump",
+    "ContainerDebug",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -118,6 +125,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "CachePools" => Some(&CACHE_POOLS),
         "RouterDebug" => Some(&ROUTER_DEBUG),
         "ConfigDump" => Some(&CONFIG_DUMP),
+        "ContainerDebug" => Some(&CONTAINER_DEBUG),
         _ => None,
     }
 }
@@ -621,11 +629,7 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
         Ok(self.kernel_class.to_owned())
     }
 
-    fn create_kernel(
-        &self,
-        _test: &KernelTestCase<Self>,
-        options: &PhpArray,
-    ) -> Result<TestKernel> {
+    fn create_kernel(&self, test: &KernelTestCase<Self>, options: &PhpArray) -> Result<TestKernel> {
         let option = |name: &str| {
             options
                 .get(&php_value::Key::from(name))
@@ -646,11 +650,16 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
         let debug = options
             .get(&php_value::Key::from("debug"))
             .is_some_and(Value::is_truthy);
-        let kernel: TestKernel = Kernel::create(
+        // The kernel reads the test's `$_ENV`, `$_SERVER` and `getenv()`:
+        // PHP's process has one of each.
+        let kernel: TestKernel = AbstractKernel::with_globals(
             &environment,
             debug,
-            AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?
-                .subclass(self.kernel_class, self.build.clone()),
+            Kernel::wrap(
+                AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?
+                    .subclass(self.kernel_class, self.build.clone()),
+            ),
+            test.globals_handle(),
         )?;
         Ok(kernel)
     }

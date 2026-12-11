@@ -36,6 +36,9 @@
 //   (ConfigDebugCommandTest, without and with debug): symfony/console
 //   installed too, and the command runs and completions that need no
 //   intl.
+// - "ContainerDebug" (ContainerDebugCommandTest): symfony/console
+//   installed too, config.yml without and with debug, no_dump.yml with
+//   debug, and debug:container's runs and completions that need no intl.
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -227,6 +230,51 @@ $cases = [
             'config:dump-reference' => [[''], ['--format', '']],
         ],
     ],
+    'ContainerDebug' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBContainerDebugCommandTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbcontainerdebugcommandtestcontainerdebug', false],
+            'config.yml debug' => ['config.yml', 'fbcontainerdebugcommandtestcontainerdebug', true],
+            'no_dump.yml debug' => ['no_dump.yml', 'fbcontainerdebugcommandtestcontainerdebug', true],
+        ],
+        // ContainerDebugCommandTest's runs in the formats that render no
+        // title, table or block (those need intl's Normalizer, see above;
+        // so not interactive: the last comment is a block), a few more
+        // services, and its completions.
+        'commands' => [
+            'container' => [
+                [null, ['name' => 'original_service', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'original_service', '--format' => 'xml'], ['interactive' => false]],
+                [null, ['name' => 'original_service', '--format' => 'md'], ['interactive' => false]],
+                [null, ['name' => 'decorator_2', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'env', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'env_closure', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'env_closure', '--format' => 'xml'], ['interactive' => false]],
+                [null, ['name' => 'deprecated', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'deprecated_alias', '--format' => 'md'], ['interactive' => false]],
+                [null, ['name' => 'abstract_definition', '--format' => 'xml'], ['interactive' => false]],
+                [null, ['name' => 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\BackslashClass', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => '\\Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\BackslashClass', '--format' => 'md'], ['interactive' => false]],
+                [null, ['name' => 'FixturesBackslashClass', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => '@public', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\ClassAliasExampleClass', '--format' => 'json'], ['interactive' => false]],
+                [null, ['--parameter' => 'kernel.debug', '--format' => 'json'], ['interactive' => false]],
+                [null, ['--parameter' => 'env(JSON)', '--format' => 'xml'], ['interactive' => false]],
+                [null, ['--parameter' => '.unknown', '--format' => 'json'], ['interactive' => false]],
+                [null, ['--tag' => 'kernel.locale_aware', '--format' => 'json'], ['interactive' => false]],
+                [null, ['--tag' => 'container.excluded', '--format' => 'md', '--show-hidden' => true], ['interactive' => false]],
+                [null, ['--env-vars' => true, '--format' => 'json'], ['interactive' => false]],
+                [null, ['--env-var' => 'js', '--format' => 'xml'], ['interactive' => false]],
+                [null, ['--env-vars' => true, '--format' => 'md'], ['interactive' => false]],
+                [null, ['--tags' => true, '--tag' => 'kernel.reset'], ['interactive' => false]],
+                [null, ['name' => 'public', '--parameter' => 'kernel.debug'], ['interactive' => false]],
+            ],
+        ],
+        'completions' => [
+            'debug:container' => [[''], ['--show-hidden', ''], ['--show-hidden', 'console'], ['--tags', ''], ['--tag', ''], ['--parameter', ''], ['--format', '']],
+        ],
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -279,7 +327,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         foreach ($runs as $run) {
             [$poolNames, $input] = $run;
             $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
-            if ('router' === $name || 'config' === $name) {
+            if ('router' === $name || 'config' === $name || 'container' === $name) {
                 $command = $application->get('debug:'.$name);
             } elseif ('reference' === $name) {
                 $command = $application->get('config:dump-reference');

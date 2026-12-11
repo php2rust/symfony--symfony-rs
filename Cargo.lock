@@ -1896,6 +1896,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
  "symfony-string",
+ "symfony-var-dumper",
 ]
 
 [[package]]
@@ -2953,6 +2954,7 @@ dependencies = [
  "symfony-serializer",
  "symfony-string",
  "symfony-validator",
+ "symfony-var-dumper",
  "symfony-yaml",
 ]
 

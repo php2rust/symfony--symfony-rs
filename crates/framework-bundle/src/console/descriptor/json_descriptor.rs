@@ -23,13 +23,13 @@ use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    DescribeOptions, Descriptor, DescriptorOutput, Factory, ParameterDeprecationText, Service,
-    aliases_of, all_deprecated, compile, deprecation_logs, deprecation_message, di_error,
-    factory_of, find_definitions_by_tag, get_class_description, get_decoration_stack,
-    get_reverse_aliases, get_service_edges, invalid_argument, is_hidden, key_string, log_count,
-    method_calls, object_class, resolve_priority_service_tags, resolve_service_definition,
-    route_class, sort_parameters, sort_service_ids, sort_tagged_services_by_priority,
-    sort_tags_by_priority, strings,
+    ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
+    deprecation_message, di_error, factory_of, find_definitions_by_tag, get_class_description,
+    get_decoration_stack, get_reverse_aliases, get_service_edges, invalid_argument, is_hidden,
+    key_string, log_count, method_calls, object_class, resolve_priority_service_tags,
+    resolve_service_definition, route_class, sort_parameters, sort_service_ids,
+    sort_tagged_services_by_priority, sort_tags_by_priority, strings,
 };
 
 /// `JsonDescriptor`.
@@ -390,6 +390,17 @@ impl Descriptor for JsonDescriptor {
         data.insert("remainingCount", Value::Int(remaining_count));
         data.insert("deprecations", Value::Array(PhpArray::list(formatted_logs)));
         write_data(output, data, options)
+    }
+
+    fn describe_container_env_vars(
+        &mut self,
+        _output: &mut DescriptorOutput<'_, '_>,
+        _envs: &[ContainerEnvVar],
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        Err(ConsoleError::Logic(
+            "Using the JSON format to debug environment variables is not supported.".to_owned(),
+        ))
     }
 
     fn describe_container_parameter(

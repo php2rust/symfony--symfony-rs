@@ -23,8 +23,15 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 # ErrorListener's logger.
 psr-log = { workspace = true }
 fancy-regex = "0.20.2"
+# Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
+symfony-var-dumper = { path = "../var-dumper", optional = true }
+
+[features]
+var-dumper = ["dep:symfony-var-dumper"]
 
 [dev-dependencies]
+# DumperTest's VarDumperTestTrait.
+symfony-var-dumper = { path = "../var-dumper" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
