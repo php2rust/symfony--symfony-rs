@@ -548,34 +548,34 @@ Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testThr
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testThrowsOnInvalidStringDates	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testThrowsOnInvalidStringDates
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testValidComparisonToPropertyPath	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testValidComparisonToPropertyPath
 Tests/Constraints/IdenticalToValidatorTest.php	IdenticalToValidatorTest::testValidComparisonToValue	ported	crates/validator/tests/constraints/identical_to_validator_test.rs::testValidComparisonToValue
-Tests/Constraints/ImageTest.php	ImageTest::testAttributes	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testCorrupted	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionAutodetectMimeTypesInvalid	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionInvalid	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionValid	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testFileNotFound	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testHeightTooBig	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testHeightTooSmall	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testInvalidMimeType	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testInvalidMimeTypeWithNarrowedSet	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testLandscapeNotAllowed	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMaxRatioUsesInputMoreDecimals	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMaxRatioUsesTwoDecimalsOnly	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMinRatioUsesInputMoreDecimals	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testNullIsValid	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPixelsTooFew	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPixelsTooMany	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPortraitNotAllowed	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testRatioTooBig	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testRatioTooSmall	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSquareNotAllowed	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSvgWithViolation	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSvgWithoutViolation	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidImage	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidSize	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooBig	pending	
-Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooSmall	pending	
+Tests/Constraints/ImageTest.php	ImageTest::testAttributes	ported	crates/validator/tests/constraints/image_test.rs::testAttributes
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testCorrupted	n/a: upstream skips it without GD; the PHP oracle has no GD, so detectCorrupted is upstream's LogicException (detect_corrupted_without_gd)	
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/image_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionAutodetectMimeTypesInvalid	ported	crates/validator/tests/constraints/image_validator_test.rs::testExtensionAutodetectMimeTypesInvalid
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionInvalid	ported	crates/validator/tests/constraints/image_validator_test.rs::testExtensionInvalid
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testExtensionValid	ported	crates/validator/tests/constraints/image_validator_test.rs::testExtensionValid
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testFileNotFound	ported	crates/validator/tests/constraints/image_validator_test.rs::testFileNotFound
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testHeightTooBig	ported	crates/validator/tests/constraints/image_validator_test.rs::testHeightTooBig
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testHeightTooSmall	ported	crates/validator/tests/constraints/image_validator_test.rs::testHeightTooSmall
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testInvalidMimeType	ported	crates/validator/tests/constraints/image_validator_test.rs::testInvalidMimeType
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testInvalidMimeTypeWithNarrowedSet	ported	crates/validator/tests/constraints/image_validator_test.rs::testInvalidMimeTypeWithNarrowedSet
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testLandscapeNotAllowed	ported	crates/validator/tests/constraints/image_validator_test.rs::testLandscapeNotAllowed
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMaxRatioUsesInputMoreDecimals	ported	crates/validator/tests/constraints/image_validator_test.rs::testMaxRatioUsesInputMoreDecimals
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMaxRatioUsesTwoDecimalsOnly	ported	crates/validator/tests/constraints/image_validator_test.rs::testMaxRatioUsesTwoDecimalsOnly
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testMinRatioUsesInputMoreDecimals	ported	crates/validator/tests/constraints/image_validator_test.rs::testMinRatioUsesInputMoreDecimals
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/image_validator_test.rs::testNullIsValid
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPixelsTooFew	ported	crates/validator/tests/constraints/image_validator_test.rs::testPixelsTooFew
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPixelsTooMany	ported	crates/validator/tests/constraints/image_validator_test.rs::testPixelsTooMany
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testPortraitNotAllowed	ported	crates/validator/tests/constraints/image_validator_test.rs::testPortraitNotAllowed
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testRatioTooBig	ported	crates/validator/tests/constraints/image_validator_test.rs::testRatioTooBig
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testRatioTooSmall	ported	crates/validator/tests/constraints/image_validator_test.rs::testRatioTooSmall
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSquareNotAllowed	ported	crates/validator/tests/constraints/image_validator_test.rs::testSquareNotAllowed
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSvgWithViolation	ported	crates/validator/tests/constraints/image_validator_test.rs::testSvgWithViolation
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testSvgWithoutViolation	ported	crates/validator/tests/constraints/image_validator_test.rs::testSvgWithoutViolation
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidImage	ported	crates/validator/tests/constraints/image_validator_test.rs::testValidImage
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testValidSize	ported	crates/validator/tests/constraints/image_validator_test.rs::testValidSize
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooBig	ported	crates/validator/tests/constraints/image_validator_test.rs::testWidthTooBig
+Tests/Constraints/ImageValidatorTest.php	ImageValidatorTest::testWidthTooSmall	ported	crates/validator/tests/constraints/image_validator_test.rs::testWidthTooSmall
 Tests/Constraints/IpTest.php	IpTest::testAttributes	ported	crates/validator/tests/constraints/ip_test.rs::testAttributes
 Tests/Constraints/IpTest.php	IpTest::testNormalizerCanBeSet	ported	crates/validator/tests/constraints/ip_test.rs::testNormalizerCanBeSet
 Tests/Constraints/IpValidatorTest.php	IpValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/ip_validator_test.rs::testEmptyStringIsValid
