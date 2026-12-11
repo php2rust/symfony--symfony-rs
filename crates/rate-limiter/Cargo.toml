@@ -1,0 +1,25 @@
+[package]
+name = "symfony-rate-limiter"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/rate-limiter component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-date = { workspace = true }
+php-value = { workspace = true }
+# CacheStorage stores the limiter states in a PSR-6 pool.
+psr-cache = { workspace = true }
+sha1 = "0.11.0"
+symfony-options-resolver = { path = "../options-resolver" }
+
+[lints]
+workspace = true

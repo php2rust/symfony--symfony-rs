@@ -34,6 +34,7 @@ symfony/http-foundation	v8.1.11	30fa3efe6e736b0d06f5331cc6abe813582c0a26	https:/
 symfony/http-kernel	v8.1.11	460658504e26a2794aa614b4fbe6cf9bac2076fe	https://github.com/symfony/http-kernel.git
 symfony/intl	v8.1.5	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02	https://github.com/symfony/intl.git
 symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
+symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
 symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://github.com/symfony/monolog-bridge.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
@@ -41,6 +42,7 @@ symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://
 symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.com/symfony/process.git
 symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
+symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.9	8670c7b20dacb5b1bcc07891dc35546376685af1	https://github.com/symfony/runtime.git
 symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
