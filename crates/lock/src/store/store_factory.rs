@@ -1,0 +1,109 @@
+//! `StoreFactory::createStore()` for DSN strings.
+//!
+//! The stores of this port are made from their DSNs (`flock`,
+//! `flock://<dir>`, `semaphore`, `in-memory`, `null`). The DSNs of the
+//! stores that need a server or a PHP extension (Redis, Memcached,
+//! `MongoDB`, PDO, Doctrine DBAL, `PostgreSQL`, `ZooKeeper`, `DynamoDB`) are
+//! recognised, but their stores are not ported: they throw a
+//! `LogicException` that names the store class, never the DSN. Connection
+//! objects (`\Redis`, `\PDO`, ...) have no Rust counterpart here.
+//!
+//! Upstream: symfony/lock Store/StoreFactory.php
+
+use std::sync::Arc;
+
+use crate::exception::{Exception, ExceptionClass, Result};
+use crate::lock::Store;
+use crate::store::flock_store::FlockStore;
+use crate::store::in_memory_store::InMemoryStore;
+use crate::store::null_store::NullStore;
+use crate::store::semaphore_store::SemaphoreStore;
+
+/// `StoreFactory`.
+#[derive(Clone, Copy, Debug)]
+pub struct StoreFactory;
+
+const NAMESPACE: &str = "Symfony\\Component\\Lock\\Store\\";
+
+impl StoreFactory {
+    /// `StoreFactory::createStore($connection)` for a DSN string.
+    pub fn create_store(connection: &str) -> Result<Store> {
+        let starts = |prefixes: &[&str]| prefixes.iter().any(|p| connection.starts_with(p));
+        if connection == "flock" {
+            return Ok(Arc::new(FlockStore::new(None)?));
+        }
+        if let Some(dir) = connection.strip_prefix("flock://") {
+            return Ok(Arc::new(FlockStore::new(Some(dir))?));
+        }
+        if connection == "semaphore" {
+            return Err(semaphore(""));
+        }
+        if let Some(project_id) = connection.strip_prefix("semaphore://") {
+            let project_id = php_value::url::rawurldecode(project_id.as_bytes());
+            return Err(semaphore(&String::from_utf8_lossy(&project_id)));
+        }
+        if starts(&["dynamodb://"]) {
+            return Err(Exception::new(
+                ExceptionClass::logic(),
+                "Class \"Symfony\\Component\\Lock\\Bridge\\DynamoDb\\Store\\DynamoDbStore\" is missing. Try running \"composer require symfony/amazon-dynamo-db-lock\" to install the lock store package.",
+            ));
+        }
+        let unported = if starts(&["redis:", "rediss:", "valkey:", "valkeys:"]) {
+            "RedisStore"
+        } else if starts(&["memcached:"]) {
+            "MemcachedStore"
+        } else if starts(&["mongodb"]) {
+            "MongoDbStore"
+        } else if starts(&[
+            "mssql://",
+            "mysql://",
+            "mysql2://",
+            "oci8://",
+            "pdo_oci://",
+            "pgsql://",
+            "postgres://",
+            "postgresql://",
+            "sqlite://",
+            "sqlite3://",
+        ]) {
+            "DoctrineDbalStore"
+        } else if starts(&["mysql:", "oci:", "pgsql:", "sqlsrv:", "sqlite:"])
+            && !starts(&["pgsql+advisory:"])
+        {
+            "PdoStore"
+        } else if starts(&[
+            "pgsql+advisory://",
+            "postgres+advisory://",
+            "postgresql+advisory://",
+        ]) {
+            "DoctrineDbalPostgreSqlStore"
+        } else if starts(&["pgsql+advisory:"]) {
+            "PostgreSqlStore"
+        } else if starts(&["zookeeper://"]) {
+            "ZookeeperStore"
+        } else if connection == "in-memory" {
+            return Ok(Arc::new(InMemoryStore::new()));
+        } else if connection == "null" {
+            return Ok(Arc::new(NullStore::new()));
+        } else {
+            return Err(Exception::invalid_argument(
+                "No lock store supports the given DSN.",
+            ));
+        };
+        Err(Exception::new(
+            ExceptionClass::logic(),
+            format!("The \"{NAMESPACE}{unported}\" lock store is not ported."),
+        ))
+    }
+}
+
+/// `new SemaphoreStore($projectId)`, which throws without ext-sysvsem.
+fn semaphore(project_id: &str) -> Exception {
+    match SemaphoreStore::new(project_id) {
+        Err(e) => e,
+        Ok(_) => Exception::new(
+            ExceptionClass::logic(),
+            format!("The \"{NAMESPACE}SemaphoreStore\" lock store is not ported."),
+        ),
+    }
+}

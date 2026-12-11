@@ -1,0 +1,33 @@
+[package]
+name = "symfony-lock"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/lock component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# `random_bytes()` and `random_int()` (PLAN.md decision 15).
+getrandom = "0.4.3"
+php-value = { workspace = true }
+psr-log = { workspace = true }
+# `hash('sha256', ..., true)` of FlockStore's file names.
+sha2 = "0.11.2"
+# LockKeyNormalizer (symfony/serializer is in upstream's require-dev only).
+symfony-serializer = { path = "../serializer", optional = true }
+
+[features]
+serializer = ["dep:symfony-serializer"]
+
+[dev-dependencies]
+symfony-lock = { path = ".", features = ["serializer"] }
+
+[lints]
+workspace = true

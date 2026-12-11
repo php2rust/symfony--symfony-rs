@@ -1,0 +1,41 @@
+# symfony/lock at 2af660644c6a52d5fbb65b459b55f63c13c37066: upstream file	classes	code lines	status	rust files
+BlockingSharedLockStoreInterface.php	BlockingSharedLockStoreInterface	6	ported	crates/lock/src/persisting_store_interface.rs
+BlockingStoreInterface.php	BlockingStoreInterface	6	ported	crates/lock/src/persisting_store_interface.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/lock/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/lock/src/exception.rs
+Exception/InvalidTtlException.php	InvalidTtlException	4	ported	crates/lock/src/exception.rs
+Exception/LockAcquiringException.php	LockAcquiringException	4	ported	crates/lock/src/exception.rs
+Exception/LockConflictedException.php	LockConflictedException	5	ported	crates/lock/src/exception.rs
+Exception/LockExpiredException.php	LockExpiredException	4	ported	crates/lock/src/exception.rs
+Exception/LockReleasingException.php	LockReleasingException	4	ported	crates/lock/src/exception.rs
+Exception/LockStorageException.php	LockStorageException	4	ported	crates/lock/src/exception.rs
+Exception/UnserializableKeyException.php	UnserializableKeyException	4	ported	crates/lock/src/exception.rs
+Key.php	Key	75	ported	crates/lock/src/key.rs
+Lock.php	Lock	185	ported	crates/lock/src/lock.rs
+LockFactory.php	LockFactory	23	ported	crates/lock/src/lock_factory.rs
+LockInterface.php	LockInterface	13	ported	crates/lock/src/lock_interface.rs
+NoLock.php	NoLock	30	ported	crates/lock/src/no_lock.rs
+PersistingStoreInterface.php	PersistingStoreInterface	11	ported	crates/lock/src/persisting_store_interface.rs
+Serializer/LockKeyNormalizer.php	LockKeyNormalizer	35	ported	crates/lock/src/serializer.rs
+SharedLockInterface.php	SharedLockInterface	7	ported	crates/lock/src/lock_interface.rs
+SharedLockStoreInterface.php	SharedLockStoreInterface	6	ported	crates/lock/src/persisting_store_interface.rs
+Store/CombinedStore.php	CombinedStore	144	ported	crates/lock/src/store/combined_store.rs
+Store/DatabaseTableTrait.php	DatabaseTableTrait	47	pending	
+Store/DoctrineDbalPostgreSqlStore.php	DoctrineDbalPostgreSqlStore	208	pending	
+Store/DoctrineDbalStore.php	DoctrineDbalStore	230	pending	
+Store/ExpiringStoreTrait.php	ExpiringStoreTrait	16	ported	crates/lock/src/store/expiring_store_trait.rs
+Store/FlockStore.php	FlockStore	95	ported	crates/lock/src/store/flock_store.rs
+Store/InMemoryStore.php	InMemoryStore	74	ported	crates/lock/src/store/in_memory_store.rs
+Store/MemcachedStore.php	MemcachedStore	115	pending	
+Store/MongoDbStore.php	MongoDbStore	235	pending	
+Store/NullStore.php	NullStore	25	ported	crates/lock/src/store/null_store.rs
+Store/PdoStore.php	PdoStore	196	pending	
+Store/PostgreSqlStore.php	PostgreSqlStore	203	pending	
+Store/RedisStore.php	RedisStore	302	pending	
+Store/SemaphoreStore.php	SemaphoreStore	61	ported	crates/lock/src/store/semaphore_store.rs
+Store/StoreFactory.php	StoreFactory	97	ported	crates/lock/src/store/store_factory.rs
+Store/ZookeeperStore.php	ZookeeperStore	99	pending	
+Strategy/ConsensusStrategy.php	ConsensusStrategy	12	ported	crates/lock/src/strategy/mod.rs
+Strategy/StrategyInterface.php	StrategyInterface	6	ported	crates/lock/src/strategy/mod.rs
+Strategy/UnanimousStrategy.php	UnanimousStrategy	12	ported	crates/lock/src/strategy/mod.rs
+Test/AbstractStoreTestCase.php	AbstractStoreTestCase	84	ported	crates/lock/tests/abstract_store_test_case.rs

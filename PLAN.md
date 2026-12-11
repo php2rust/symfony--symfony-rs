@@ -1206,6 +1206,13 @@ Stack rows (searched November 19):
       are closures named by their caller (crate README, "Differences").
       Next: the worker and its listeners,
       serializers, commands, the DI pass.
+- [ ] Lock (`symfony-lock`, December 11, v8.1.12): 90 upstream tests
+      ported, 11 n/a (ext-sysvsem), 285 pending (stores that need a
+      server). Keys, locks, the factory, the in-memory, flock, combined
+      and null stores, `LockKeyNormalizer` (feature `serializer`). Uses
+      `getrandom` (decision 15) for tokens and retry jitter, and `sha2`
+      (already a dependency) for FlockStore's file names; `flock()` is
+      std's `File::lock()`. Messenger's deduplication uses it.
 - [x] RateLimiter (`symfony-rate-limiter`, December 11, v8.1.12): all 139
       upstream tests; in `parity/done.txt`. `time-sensitive` tests run on
       php-value's float mocked clock (`clock::mock_at`, `usleep`). Calendar
