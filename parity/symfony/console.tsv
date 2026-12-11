@@ -513,8 +513,8 @@ Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testRedefineStyle	p
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleEscaping	ported	crates/console/tests/formatter.rs::testStyleEscaping
 Tests/Formatter/OutputFormatterTest.php	OutputFormatterTest::testStyleMatchingNotGreedy	ported	crates/console/tests/formatter.rs::testStyleMatchingNotGreedy
 Tests/Helper/DescriptorHelperTest.php	DescriptorHelperTest::testGetFormats	ported	crates/console/tests/descriptor_helper.rs::testGetFormats
-Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	pending	
-Tests/Helper/DumperTest.php	DumperTest::testInvoke	pending	
+Tests/Helper/DumperNativeFallbackTest.php	DumperNativeFallbackTest::testInvoke	ported	crates/console/tests/dumper.rs::native_fallback_testInvoke
+Tests/Helper/DumperTest.php	DumperTest::testInvoke	ported	crates/console/tests/dumper.rs::testInvoke
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileEscapesFormatterMetaCharactersInPath	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileStripsControlCharactersReassembledAfterAFirstPass	pending	
 Tests/Helper/FileInputHelperTest.php	FileInputHelperTest::testDisplayFileStripsTerminalControlCharactersFromName	pending	
@@ -1042,7 +1042,7 @@ Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithArray	pendi
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithConsoleOutput	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithIterable	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testErrorWithMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyle	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyle	ported	crates/console/tests/symfony_style.rs::testGetErrorStyle
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable	ported	crates/console/tests/symfony_style.rs::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testInteractiveOutputs	pending	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testMemoryConsumption	n/a: measures memory_get_usage(), which has no Rust equivalent	

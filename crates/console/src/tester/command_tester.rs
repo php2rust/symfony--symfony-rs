@@ -3,12 +3,17 @@
 //!
 //! The output is a `StreamOutput` over memory (`php://memory`); the
 //! inputs `setInputs()` gives are a `php://memory` stream the input reads
-//! questions' answers from. Not ported: `capture_stderr_separately` (`ConsoleOutput`), `run()` with
-//! `ExecutionResult`, and the PHPUnit constraints.
+//! questions' answers from. With `capture_stderr_separately`, the output
+//! is a `ConsoleOutput` whose standard and error streams are both in
+//! memory. Not ported: `run()` with `ExecutionResult`, and the PHPUnit
+//! constraints.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Tester/CommandTester.php Tester/TesterTrait.php
+
+use std::io::Write;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value, stream};
 
@@ -18,6 +23,7 @@ use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::input::input::Input;
 use crate::input::input_stream::InputStream;
+use crate::output::console_output::ConsoleOutput;
 use crate::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 
 /// `execute()`'s options.
@@ -31,13 +37,48 @@ pub struct ExecuteOptions {
     pub verbosity: Option<i64>,
 }
 
+/// A `php://memory` stream that the tester reads after the run.
+#[derive(Debug, Clone, Default)]
+struct MemoryStream(Arc<Mutex<Vec<u8>>>);
+
+impl MemoryStream {
+    fn contents(&self) -> Vec<u8> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Write for MemoryStream {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
 /// `CommandTester`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the options of TesterTrait, one property each"
+)]
 pub struct CommandTester {
     command: SharedCommand,
     interactive: Option<bool>,
     decorated: bool,
     verbosity: i64,
     output: Option<StreamOutput<Vec<u8>>>,
+    /// The standard and error streams of a `capture_stderr_separately`
+    /// run.
+    captured: Option<(MemoryStream, MemoryStream)>,
+    capture_stderr_separately: bool,
     input: Option<Input>,
     status_code: Option<i64>,
     inputs: Vec<String>,
@@ -52,6 +93,8 @@ impl CommandTester {
             decorated: false,
             verbosity: VERBOSITY_NORMAL,
             output: None,
+            captured: None,
+            capture_stderr_separately: false,
             input: None,
             status_code: None,
             inputs: Vec::new(),
@@ -104,6 +147,13 @@ impl CommandTester {
         Ok(stream)
     }
 
+    /// The `capture_stderr_separately` option of the next `execute()`
+    /// calls (kept apart from [`ExecuteOptions`], whose fields callers
+    /// name one by one).
+    pub fn set_capture_stderr_separately(&mut self, capture: bool) {
+        self.capture_stderr_separately = capture;
+    }
+
     /// `setDecorated($decorated)`.
     pub fn set_decorated(&mut self, decorated: bool) {
         self.decorated = decorated;
@@ -117,6 +167,26 @@ impl CommandTester {
     /// `execute($input, $options)`.
     pub fn execute(&mut self, input: PhpArray, options: ExecuteOptions) -> Result<i64> {
         let mut input = self.create_input(input, options.interactive.or(self.interactive))?;
+
+        if self.capture_stderr_separately {
+            // initOutput(): a ConsoleOutput whose stream and error output
+            // are php://memory streams.
+            let (stdout, stderr) = (MemoryStream::default(), MemoryStream::default());
+            let mut output = ConsoleOutput::with_streams(
+                (Box::new(stdout.clone()), false),
+                (Box::new(stderr.clone()), false),
+                options.verbosity.unwrap_or(VERBOSITY_NORMAL),
+                options.decorated,
+                None,
+            );
+            let result = self.command.lock().run(&mut input, &mut output);
+            self.output = None;
+            self.captured = Some((stdout, stderr));
+            self.input = Some(input);
+            let status = result?;
+            self.status_code = Some(status);
+            return Ok(status);
+        }
 
         // initOutput(): a StreamOutput over php://memory, then
         // setDecorated() and setVerbosity() when given.
@@ -134,6 +204,7 @@ impl CommandTester {
 
         let result = self.command.lock().run(&mut input, &mut output);
         self.output = Some(output);
+        self.captured = None;
         self.input = Some(input);
         let status = result?;
         self.status_code = Some(status);
@@ -181,6 +252,9 @@ impl CommandTester {
     /// `getDisplay($normalize)`. `PHP_EOL` is `"\n"`, so normalizing
     /// changes nothing.
     pub fn get_display(&mut self, _normalize: bool) -> Result<String> {
+        if let Some((stdout, _)) = &self.captured {
+            return Ok(String::from_utf8_lossy(&stdout.contents()).into_owned());
+        }
         let output = self.output.as_mut().ok_or_else(|| ConsoleError::Other {
             class: "RuntimeException".to_owned(),
             message:
@@ -188,6 +262,16 @@ impl CommandTester {
                     .to_owned(),
         })?;
         Ok(String::from_utf8_lossy(output.get_stream()).into_owned())
+    }
+
+    /// `getErrorOutput($normalize)`: what the command wrote to the error
+    /// output, when the run captured it separately.
+    pub fn get_error_output(&self, _normalize: bool) -> Result<String> {
+        let (_, stderr) = self.captured.as_ref().ok_or_else(|| ConsoleError::Other {
+            class: "LogicException".to_owned(),
+            message: "The error output is not available when the tester is run without \"capture_stderr_separately\" option set.".to_owned(),
+        })?;
+        Ok(String::from_utf8_lossy(&stderr.contents()).into_owned())
     }
 
     /// `getInput()`.

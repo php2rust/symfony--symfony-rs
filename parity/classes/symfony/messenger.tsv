@@ -9,7 +9,7 @@ Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	238	pending
 Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	pending	
 Command/SetupTransportsCommand.php	SetupTransportsCommand	68	pending	
 Command/StatsCommand.php	StatsCommand	116	pending	
-Command/StopWorkersCommand.php	StopWorkersCommand	45	pending	
+Command/StopWorkersCommand.php	StopWorkersCommand	45	ported	crates/messenger/src/command/stop_workers_command.rs
 DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	pending	
 DependencyInjection/MessengerPass.php	MessengerPass	364	pending	
 Envelope.php	Envelope	79	ported	crates/messenger/src/envelope.rs
@@ -36,7 +36,7 @@ EventListener/StopWorkerOnCustomStopExceptionListener.php	StopWorkerOnCustomStop
 EventListener/StopWorkerOnFailureLimitListener.php	StopWorkerOnFailureLimitListener	37	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnMemoryLimitListener.php	StopWorkerOnMemoryLimitListener	31	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnMessageLimitListener.php	StopWorkerOnMessageLimitListener	31	ported	crates/messenger/src/event_listener/stop_worker.rs
-EventListener/StopWorkerOnRestartSignalListener.php	StopWorkerOnRestartSignalListener	42	pending	
+EventListener/StopWorkerOnRestartSignalListener.php	StopWorkerOnRestartSignalListener	42	ported	crates/messenger/src/event_listener/stop_worker_on_restart_signal.rs
 EventListener/StopWorkerOnTimeLimitListener.php	StopWorkerOnTimeLimitListener	38	ported	crates/messenger/src/event_listener/stop_worker.rs
 Exception/DelayedMessageHandlingException.php	DelayedMessageHandlingException	23	ported	crates/messenger/src/exception/wrapped.rs
 Exception/EnvelopeAwareExceptionInterface.php	EnvelopeAwareExceptionInterface	6	ported	crates/messenger/src/exception/wrapped.rs

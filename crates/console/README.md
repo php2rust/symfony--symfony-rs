@@ -26,11 +26,12 @@ refer to the symfony-rs plan, where this crate came from.
 | SymfonyStyle: blocks (success, error, warning, note, info, caution, comment, custom), outline blocks, title, section, listing, text, table, horizontal table, definition list, new lines and the blank lines it puts between them | `Style/SymfonyStyle.php`, `Style/OutputStyle.php`, `Output/TrimmedBufferOutput.php` | SymfonyStyleTest (6 of 22, 2 `n/a`) and 27 of its 28 output fixtures |
 | GitHub Actions annotations | `CI/GithubActionReporter.php` | GithubActionReporterTest (2 of 2) |
 | Event names and `ConsoleEvents::ALIASES`; `#[AsTargetedValueResolver]` (its name) | `ConsoleEvents.php`, `Attribute/AsTargetedValueResolver.php` | Through symfony-console-dependency-injection's ConsoleBundle cases (ConsoleEventsTest needs the compiled container, not ported yet) |
-| CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
+| CommandTester's `execute()` and display, `setInputs()` (an in-memory input stream), `capture_stderr_separately` (`set_capture_stderr_separately()`: a ConsoleOutput over memory streams, `getErrorOutput()`); CommandCompletionTester | `Tester/CommandTester.php`, `Tester/TesterTrait.php`, `Tester/CommandCompletionTester.php` | CommandTesterTest (6 of 36: the `setInputs()` tests) and through CommandTest |
 | Questions: plain, choice (single and multiple, associative, the default validator and its errors) and confirmation questions, defaults, validators and attempts, normalizers, trimming, hidden answers, multi-line answers (up to Ctrl+D), timeouts on a terminal, autocompletion with `stty` (arrows, Tab, backspace, escape sequences, multi-byte characters); the Symfony style's prompts and error blocks; `SymfonyStyle::ask()`, `askHidden()`, `confirm()`, `choice()`, `askQuestion()` | `Helper/QuestionHelper.php`, `Helper/SymfonyQuestionHelper.php`, `Helper/TerminalInputHelper.php`, `Question/Question.php`, `Question/ChoiceQuestion.php`, `Question/ConfirmationQuestion.php`, `Input/StreamableInputInterface.php`, `Exception/MissingInputException.php` | QuestionHelperTest (40 of 46, 1 `n/a`), SymfonyQuestionHelperTest (12 of 12), QuestionTest (26 of 26), ChoiceQuestionTest (4 of 4), ConfirmationQuestionTest (1 of 1); the autocomplete tests need `stty` (a terminal), as upstream's do |
 | Cursor movements, clearing, saving and restoring, the current position | `Cursor.php` | CursorTest (17 of 17) |
 | `Terminal::hasSttyAvailable()` | `Terminal.php` | Through QuestionHelperTest |
 | Describing arguments, options, definitions, commands and applications in the `txt`, `xml` (as `DOMDocument::saveXML()` formats it), `json`, `md` and `rst` formats; ApplicationDescription (sorting, namespaces, aliases, hidden commands); DescriptorHelper; the `list` and `help` commands with their completions; `doRun()` listing a namespace's commands | `Descriptor/*.php`, `Helper/DescriptorHelper.php`, `Command/ListCommand.php`, `Command/HelpCommand.php` | TextDescriptorTest (7 of 7), JsonDescriptorTest, MarkdownDescriptorTest, ReStructuredTextDescriptorTest and XmlDescriptorTest (5 of 5 each) with upstream's fixture files, ApplicationDescriptionTest (1 of 1), DescriptorHelperTest (1 of 1), ListCommandTest (7 of 7), HelpCommandTest (6 of 6), and the ApplicationTest tests that run `list` and `help` |
+| `Helper\Dumper`: a value as `CliDumper` dumps it (light arrays, comma separators, colours when the output is decorated) with the `var-dumper` feature, else the `print_r()` fallback | `Helper/Dumper.php` | DumperTest (1 of 1), DumperNativeFallbackTest (1 of 1) |
 
 ## Rust shape
 
@@ -95,7 +96,7 @@ refer to the symfony-rs plan, where this crate came from.
   `SingleCommandApplication`, invokable commands' parameter
   attributes (`#[Argument]`, `#[Option]`, `#[MapInput]`, `#[Ask]`,
   `#[Interact]`), an invokable subclass of Command,
-  `capture_stderr_separately` in CommandTester, and the `_complete` and
+  and the `_complete` and
   `completion` commands' work: they are registered with their names,
   definitions and help, but running one is refused, and their suggestion
   closures are not ported.

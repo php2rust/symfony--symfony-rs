@@ -24,6 +24,7 @@ mod config_dump_reference_command_test;
 mod configuration_recorded;
 mod configuration_test;
 mod console_application_test;
+mod container_debug_command_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
 mod descriptor;
 mod dump;

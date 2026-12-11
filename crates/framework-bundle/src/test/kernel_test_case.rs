@@ -158,6 +158,13 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
         self.globals.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// The globals of [`Self::globals`], to share with the kernels the
+    /// test creates (PHP's process has one `$_ENV`, `$_SERVER` and
+    /// environment).
+    pub fn globals_handle(&self) -> Arc<Mutex<Globals>> {
+        Arc::clone(&self.globals)
+    }
+
     /// `$_ENV[$name] ?? $_SERVER[$name]`.
     fn env_or_server(&self, name: &str) -> Option<Value> {
         let globals = self.globals.lock().unwrap_or_else(PoisonError::into_inner);

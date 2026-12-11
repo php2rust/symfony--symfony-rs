@@ -2,10 +2,10 @@
 //! the dispatch on the described object, and the helpers the formats
 //! share.
 //!
-//! Routes, route collections, the container, its parameters,
-//! definitions and aliases are ported. The event dispatcher, callables
-//! and env vars are not describable yet, so [`Describable`] has no
-//! variant for them.
+//! Routes, route collections, the container, its parameters, env vars,
+//! definitions and aliases are ported. The event dispatcher and
+//! callables are not describable yet, so [`Describable`] has no variant
+//! for them.
 //!
 //! PHP reflection is the class registry of the container
 //! (`getReflectionClass()`), or, for a definition described alone, the
@@ -20,7 +20,8 @@
 //! Upstream: symfony/framework-bundle Console/Descriptor/Descriptor.php
 
 use std::cmp::Ordering;
-use std::sync::Arc;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::array::Key;
 use php_value::ops::compare;
@@ -52,6 +53,9 @@ pub enum Describable<'a> {
     ParameterBag(&'a ParameterBag),
     /// `ContainerBuilder`: the options say what of it.
     ContainerBuilder(&'a mut ContainerBuilder),
+    /// `ContainerBuilder`, as a kernel shares it: locked only while it is
+    /// read, as its env vars (`env-vars`) are read one by one.
+    SharedContainerBuilder(&'a Mutex<ContainerBuilder>),
     /// `Definition`.
     Definition(&'a Definition),
     /// `Alias`.
@@ -117,6 +121,31 @@ pub struct DescribeOptions<'a> {
     pub filter: Option<&'a dyn Fn(&str) -> bool>,
     /// `is_debug`.
     pub is_debug: bool,
+    /// `env-vars`.
+    pub env_vars: bool,
+}
+
+/// An env var of `getContainerEnvVars()`.
+#[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's env var array, with its flags"
+)]
+pub struct ContainerEnvVar {
+    /// `name`.
+    pub name: String,
+    /// `processor`.
+    pub processor: String,
+    /// `default_available`.
+    pub default_available: bool,
+    /// `default_value`.
+    pub default_value: Value,
+    /// `runtime_available`.
+    pub runtime_available: bool,
+    /// `runtime_value`.
+    pub runtime_value: Value,
+    /// `processed_value`.
+    pub processed_value: Value,
 }
 
 /// The output a descriptor writes to, and the `output` option.
@@ -243,6 +272,14 @@ pub trait Descriptor {
         deprecation: Option<&ParameterDeprecationText>,
         options: &DescribeOptions<'_>,
     ) -> Result<()>;
+
+    /// `describeContainerEnvVars($envs, $options)`.
+    fn describe_container_env_vars(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        envs: &[ContainerEnvVar],
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
 }
 
 /// `describe($output, $object, $options)`.
@@ -270,6 +307,19 @@ pub fn describe<D: Descriptor + ?Sized>(
         Describable::Alias(alias) => {
             descriptor.describe_container_alias(output, alias, options, None)
         }
+        Describable::SharedContainerBuilder(container) if options.env_vars => {
+            let envs = get_container_env_vars(container)?;
+            descriptor.describe_container_env_vars(output, &envs, options)
+        }
+        Describable::SharedContainerBuilder(container) => {
+            let mut container = container.lock().unwrap_or_else(PoisonError::into_inner);
+            describe(
+                descriptor,
+                output,
+                Describable::ContainerBuilder(&mut container),
+                options,
+            )
+        }
         Describable::ContainerBuilder(container) => {
             AnalyzeServiceReferencesPass::new(false, false)
                 .process(container)
@@ -284,6 +334,122 @@ pub fn describe<D: Descriptor + ?Sized>(
             result
         }
     }
+}
+
+/// `getContainerEnvVars($container)`: the env vars of the dumped
+/// container (`debug.container.dump`), with their default, run-time and
+/// processed values.
+pub fn get_container_env_vars(container: &Mutex<ContainerBuilder>) -> Result<Vec<ContainerEnvVar>> {
+    let found = {
+        let builder = container.lock().unwrap_or_else(PoisonError::into_inner);
+        if !builder.has_parameter("debug.container.dump") {
+            return Ok(Vec::new());
+        }
+        let file = builder
+            .get_parameter("debug.container.dump")
+            .map_err(|e| di_error(&e))?;
+        if !file.is_truthy() {
+            return Ok(Vec::new());
+        }
+        let file = string(&file);
+        if !std::path::Path::new(&file).is_file() {
+            return Ok(Vec::new());
+        }
+        let Ok(contents) = std::fs::read(&file) else {
+            return Ok(Vec::new());
+        };
+        let mut found: Vec<String> = Vec::new();
+        for env in env_placeholders(&contents) {
+            if !found.contains(&env) {
+                found.push(env);
+            }
+        }
+        found
+    };
+
+    let mut envs = BTreeMap::new();
+    for env in found {
+        let (name, processor) = match env.rfind(':') {
+            Some(i) => (env[i + 1..].to_owned(), env[..i].to_owned()),
+            None => (env.clone(), "string".to_owned()),
+        };
+        let (has_default, default_value) = {
+            let builder = container.lock().unwrap_or_else(PoisonError::into_inner);
+            let parameter = format!("env({name})");
+            if builder.has_parameter(&parameter) {
+                let value = builder
+                    .get_parameter_bag()
+                    .parent_get(&parameter)
+                    .map_err(|e| di_error(&e))?;
+                (true, value)
+            } else {
+                (false, Value::Null)
+            }
+        };
+        // $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name)
+        let runtime_value = symfony_console::env::env(&name)
+            .or_else(|| symfony_console::env::server(&name))
+            .or_else(|| symfony_console::env::getenv(&name))
+            .map_or(Value::Null, Value::from);
+        let has_runtime = !runtime_value.is_null();
+        let processed_value = if has_runtime || has_default {
+            // `getEnv()` through the builder's env var resolver: a
+            // kernel's reads the kernel's `$_ENV`, `$_SERVER` and
+            // `getenv()`.
+            container
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .get_env(&env)
+                .map_err(|e| di_error(&e))?
+        } else {
+            Value::Null
+        };
+        envs.insert(
+            format!("{name}{processor}"),
+            ContainerEnvVar {
+                name,
+                processor,
+                default_available: has_default,
+                default_value,
+                runtime_available: has_runtime,
+                runtime_value,
+                processed_value,
+            },
+        );
+    }
+
+    Ok(envs.into_values().collect())
+}
+
+/// `preg_match_all('{%env\(((?:\w++:)*+\w++)\)%}', $file)`: the names
+/// in the `%env()%` placeholders of `contents`.
+fn env_placeholders(contents: &[u8]) -> Vec<String> {
+    const OPEN: &[u8] = b"%env(";
+    let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let mut names = Vec::new();
+    let mut i = 0;
+    while let Some(start) = contents[i..]
+        .windows(OPEN.len())
+        .position(|w| w == OPEN)
+        .map(|p| i + p + OPEN.len())
+    {
+        let end = start
+            + contents[start..]
+                .iter()
+                .take_while(|&&b| is_word(b) || b == b':')
+                .count();
+        let name = &contents[start..end];
+        let valid = !name.is_empty()
+            && name.split(|&b| b == b':').all(|part| !part.is_empty())
+            && contents[end..].starts_with(b")%");
+        if valid {
+            names.push(String::from_utf8_lossy(name).into_owned());
+            i = end + 2;
+        } else {
+            i = start - OPEN.len() + 1;
+        }
+    }
+    names
 }
 
 /// `describe()` of a `ContainerBuilder`.
