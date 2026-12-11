@@ -5,3 +5,4 @@
 mod core;
 mod dependency_injection;
 mod http_foundation;
+mod validator;

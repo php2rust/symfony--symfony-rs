@@ -2828,6 +2828,8 @@ dependencies = [
  "symfony-property-access",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-type-info",
+ "symfony-validator",
 ]
 
 [[package]]

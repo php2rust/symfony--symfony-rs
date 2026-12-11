@@ -236,6 +236,136 @@ impl PartialEq for ConstraintViolation {
                 (None, None) => true,
                 _ => false,
             }
-            && self.cause == other.cause
+            // `assertEquals()` compares objects by their properties
+            && (self.cause == other.cause
+                || php_value::compare::loose_equals(&self.cause, &other.cause))
+    }
+}
+
+/// `ConstraintViolation::class`.
+pub const CLASS: &str = "Symfony\\Component\\Validator\\ConstraintViolation";
+
+/// A violation as a PHP object (the cause of a form error, for example):
+/// its getters, and [`ViolationObject::of`] gives it back.
+#[derive(Debug, Clone)]
+pub struct ViolationObject(pub crate::constraint_violation_list::ViolationRef);
+
+impl ViolationObject {
+    /// The violation as a PHP value.
+    pub fn value(violation: crate::constraint_violation_list::ViolationRef) -> Value {
+        Value::new_object(Self(violation))
+    }
+
+    /// The violation a PHP value holds ([`ViolationObject::value`]).
+    pub fn of(value: &Value) -> Option<crate::constraint_violation_list::ViolationRef> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| std::sync::Arc::clone(&object.0))
+    }
+}
+
+impl php_value::PhpObject for ViolationObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    /// The properties in their declaration order (`assertEquals()`
+    /// compares them).
+    fn properties(&self) -> PhpArray {
+        let violation = &self.0;
+        let mut properties = PhpArray::new();
+        properties.insert("message", violation.message.to_value());
+        properties.insert(
+            "messageTemplate",
+            violation
+                .message_template
+                .clone()
+                .map_or(Value::Null, Value::String),
+        );
+        properties.insert("parameters", Value::Array(violation.parameters.clone()));
+        properties.insert("plural", violation.plural.map_or(Value::Null, Value::Int));
+        properties.insert("root", violation.root.clone());
+        properties.insert(
+            "propertyPath",
+            violation
+                .property_path
+                .as_deref()
+                .map_or(Value::Null, Value::from),
+        );
+        properties.insert("invalidValue", violation.invalid_value.clone());
+        properties.insert(
+            "constraint",
+            violation
+                .constraint
+                .clone()
+                .map_or(Value::Null, |constraint| {
+                    crate::validator::ConstraintObject::value(constraint)
+                }),
+        );
+        properties.insert(
+            "code",
+            violation.code.as_deref().map_or(Value::Null, Value::from),
+        );
+        properties.insert("cause", violation.cause.clone());
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(CLASS)
+            || class
+                .eq_ignore_ascii_case("Symfony\\Component\\Validator\\ConstraintViolationInterface")
+            || class.eq_ignore_ascii_case("Stringable")
+    }
+
+    fn to_php_string(&self) -> Option<php_value::PhpString> {
+        self.0.to_php_string().ok()
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "getMessage",
+            "getMessageTemplate",
+            "getParameters",
+            "getPlural",
+            "getRoot",
+            "getPropertyPath",
+            "getInvalidValue",
+            "getConstraint",
+            "getCause",
+            "getCode",
+            "__toString",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let violation = &self.0;
+        let value = match name.to_ascii_lowercase().as_str() {
+            "getmessage" => violation.message.to_value(),
+            "getmessagetemplate" => Value::String(violation.get_message_template()),
+            "getparameters" => Value::Array(violation.parameters.clone()),
+            "getplural" => violation.plural.map_or(Value::Null, Value::Int),
+            "getroot" => violation.root.clone(),
+            "getpropertypath" => Value::from(violation.get_property_path()),
+            "getinvalidvalue" => violation.invalid_value.clone(),
+            "getconstraint" => violation
+                .constraint
+                .clone()
+                .map_or(Value::Null, |constraint| {
+                    crate::validator::ConstraintObject::value(constraint)
+                }),
+            "getcause" => violation.cause.clone(),
+            "getcode" => violation.code.as_deref().map_or(Value::Null, Value::from),
+            "__tostring" => return Some(violation.to_php_string().map(Value::String)),
+            _ => return None,
+        };
+        Some(Ok(value))
     }
 }

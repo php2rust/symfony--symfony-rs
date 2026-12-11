@@ -166,22 +166,22 @@ Extension/PasswordHasher/EventListener/PasswordHasherListener.php	PasswordHasher
 Extension/PasswordHasher/PasswordHasherExtension.php	PasswordHasherExtension	17	pending	
 Extension/PasswordHasher/Type/FormTypePasswordHasherExtension.php	FormTypePasswordHasherExtension	21	pending	
 Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtension.php	PasswordTypePasswordHasherExtension	33	pending	
-Extension/Validator/Constraints/Form.php	Form	22	pending	
-Extension/Validator/Constraints/FormValidator.php	FormValidator	183	pending	
-Extension/Validator/EventListener/ValidationListener.php	ValidationListener	29	pending	
-Extension/Validator/Type/BaseValidatorExtension.php	BaseValidatorExtension	30	pending	
-Extension/Validator/Type/FormTypeValidatorExtension.php	FormTypeValidatorExtension	51	pending	
-Extension/Validator/Type/RepeatedTypeValidatorExtension.php	RepeatedTypeValidatorExtension	19	pending	
-Extension/Validator/Type/SubmitTypeValidatorExtension.php	SubmitTypeValidatorExtension	9	pending	
-Extension/Validator/Type/UploadValidatorExtension.php	UploadValidatorExtension	24	pending	
-Extension/Validator/ValidatorExtension.php	ValidatorExtension	46	pending	
-Extension/Validator/ValidatorTypeGuesser.php	ValidatorTypeGuesser	213	pending	
-Extension/Validator/ViolationMapper/MappingRule.php	MappingRule	39	pending	
-Extension/Validator/ViolationMapper/RelativePath.php	RelativePath	16	pending	
-Extension/Validator/ViolationMapper/ViolationMapper.php	ViolationMapper	268	pending	
-Extension/Validator/ViolationMapper/ViolationMapperInterface.php	ViolationMapperInterface	7	pending	
-Extension/Validator/ViolationMapper/ViolationPath.php	ViolationPath	130	pending	
-Extension/Validator/ViolationMapper/ViolationPathIterator.php	ViolationPathIterator	13	pending	
+Extension/Validator/Constraints/Form.php	Form	22	ported	crates/form/src/extension/validator/constraints/form.rs
+Extension/Validator/Constraints/FormValidator.php	FormValidator	183	ported	crates/form/src/extension/validator/constraints/form_validator.rs
+Extension/Validator/EventListener/ValidationListener.php	ValidationListener	29	ported	crates/form/src/extension/validator/event_listener/validation_listener.rs
+Extension/Validator/Type/BaseValidatorExtension.php	BaseValidatorExtension	30	ported	crates/form/src/extension/validator/types/base_validator_extension.rs
+Extension/Validator/Type/FormTypeValidatorExtension.php	FormTypeValidatorExtension	51	ported	crates/form/src/extension/validator/types/form_type_validator_extension.rs
+Extension/Validator/Type/RepeatedTypeValidatorExtension.php	RepeatedTypeValidatorExtension	19	ported	crates/form/src/extension/validator/types/repeated_type_validator_extension.rs
+Extension/Validator/Type/SubmitTypeValidatorExtension.php	SubmitTypeValidatorExtension	9	ported	crates/form/src/extension/validator/types/submit_type_validator_extension.rs
+Extension/Validator/Type/UploadValidatorExtension.php	UploadValidatorExtension	24	ported	crates/form/src/extension/validator/types/upload_validator_extension.rs
+Extension/Validator/ValidatorExtension.php	ValidatorExtension	46	ported	crates/form/src/extension/validator/validator_extension.rs
+Extension/Validator/ValidatorTypeGuesser.php	ValidatorTypeGuesser	213	ported	crates/form/src/extension/validator/validator_type_guesser.rs
+Extension/Validator/ViolationMapper/MappingRule.php	MappingRule	39	ported	crates/form/src/extension/validator/violation_mapper/mapping_rule.rs
+Extension/Validator/ViolationMapper/RelativePath.php	RelativePath	16	ported	crates/form/src/extension/validator/violation_mapper/relative_path.rs
+Extension/Validator/ViolationMapper/ViolationMapper.php	ViolationMapper	268	ported	crates/form/src/extension/validator/violation_mapper/violation_mapper.rs
+Extension/Validator/ViolationMapper/ViolationMapperInterface.php	ViolationMapperInterface	7	ported	crates/form/src/extension/validator/violation_mapper/mod.rs
+Extension/Validator/ViolationMapper/ViolationPath.php	ViolationPath	130	ported	crates/form/src/extension/validator/violation_mapper/violation_path.rs
+Extension/Validator/ViolationMapper/ViolationPathIterator.php	ViolationPathIterator	13	ported	crates/form/src/extension/validator/violation_mapper/violation_path.rs
 FileUploadError.php	FileUploadError	4	ported	crates/form/src/form_error.rs
 Flow/AbstractButtonFlowType.php	AbstractButtonFlowType	10	pending	
 Flow/AbstractFlowType.php	AbstractFlowType	43	pending	

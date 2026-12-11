@@ -11,7 +11,7 @@
 //! Upstream: symfony/form FormInterface.php
 
 use std::any::Any;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, PhpObject, Value};
 use symfony_property_access::PropertyPath;
@@ -328,13 +328,84 @@ impl PhpObject for FormObject {
                 .iter()
                 .any(|parent| class.eq_ignore_ascii_case(parent))
     }
+
+    /// The getters an expression (`this.getParent().get("x").getData()`)
+    /// calls.
+    fn methods(&self) -> Vec<String> {
+        FORM_OBJECT_METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        let form = &self.0;
+        let thrown = |error: Error| error.to_thrown();
+        let name = name.to_ascii_lowercase();
+        Some(match name.as_str() {
+            "getparent" => Ok(form.get_parent().map_or(Value::Null, |p| form_object(&p))),
+            "getroot" => Ok(form_object(&form.get_root())),
+            "isroot" => Ok(Value::Bool(form.is_root())),
+            "get" | "has" => {
+                let child = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .unwrap_or_default();
+                let child = child.to_string_lossy();
+                if name == "has" {
+                    Ok(Value::Bool(form.has(&child)))
+                } else {
+                    form.get(&child).map(|c| form_object(&c)).map_err(thrown)
+                }
+            }
+            "getdata" => form.get_data().map_err(thrown),
+            "getnormdata" => form.get_norm_data().map_err(thrown),
+            "getviewdata" => form.get_view_data().map_err(thrown),
+            "getname" => Ok(Value::from(form.get_name())),
+            "issubmitted" => Ok(Value::Bool(form.is_submitted())),
+            "issynchronized" => Ok(Value::Bool(form.is_synchronized())),
+            _ => return None,
+        })
+    }
 }
 
-/// `$form` as a PHP value: the same form gives identical (`===`) values
-/// only through one `form_object()` call, so callables compare forms with
-/// [`form_of`] and [`Arc::ptr_eq`].
+/// The methods of [`FormObject`] that PHP code (expressions) calls.
+const FORM_OBJECT_METHODS: [&str; 11] = [
+    "getParent",
+    "getRoot",
+    "isRoot",
+    "get",
+    "has",
+    "getData",
+    "getNormData",
+    "getViewData",
+    "getName",
+    "isSubmitted",
+    "isSynchronized",
+];
+
+/// The PHP objects of the forms that are alive, by the address of the
+/// form: a form keeps one object while any value holds it.
+static FORM_OBJECTS: std::sync::LazyLock<
+    Mutex<std::collections::HashMap<usize, std::sync::Weak<dyn PhpObject>>>,
+> = std::sync::LazyLock::new(Default::default);
+
+/// `$form` as a PHP value: while a value of the form lives, the form
+/// gives that same (`===`) object, as PHP's form is one object.
 pub fn form_object(form: &FormRef) -> Value {
-    Value::new_object(FormObject(Arc::clone(form)))
+    let address = Arc::as_ptr(form).cast::<()>() as usize;
+    let mut objects = FORM_OBJECTS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // A live object holds its form, so the address is still that form's.
+    if let Some(object) = objects.get(&address).and_then(std::sync::Weak::upgrade) {
+        return Value::Object(object);
+    }
+    objects.retain(|_, object| object.strong_count() > 0);
+    let object: php_value::Object = php_value::value::new_object(FormObject(Arc::clone(form)));
+    objects.insert(address, Arc::downgrade(&object));
+    Value::Object(object)
 }
 
 /// The form a PHP value holds ([`form_object`]).

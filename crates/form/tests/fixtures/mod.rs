@@ -10,9 +10,11 @@ pub mod collection_types;
 pub mod custom_array_object;
 pub mod dummy_form_renderer_engine;
 pub mod extension_types;
+pub mod fake_metadata_factory;
 pub mod fixed_data_transformer;
 pub mod fixed_filter_listener;
 pub mod map;
+pub mod organization;
 pub mod types;
 
 /// An options resolver error, as a form error.
