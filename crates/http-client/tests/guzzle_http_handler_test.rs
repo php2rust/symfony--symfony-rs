@@ -1,0 +1,1628 @@
+//! The tests of GuzzleHttpHandlerTest.php at symfony/http-client
+//! f892301df77ac25613b19fc2450139c950d1368a.
+//!
+//! `$handler($request, $options)` is [`GuzzleHttpHandler::invoke`]; Guzzle
+//! requests and responses are the `guzzle-psr7` types, and a promise's
+//! value is a [`GuzzleResponseObject`]. The spy `\stdClass` of
+//! `makeHandler()` is a [`Spy`] behind a mutex. PHP closures that capture
+//! by reference capture an `Arc<Mutex<_>>`. The anonymous
+//! `DecoratorTrait` client of
+//! `testWaitingFromACallbackDoesNotConsumeASecondStream` is
+//! [`CountingClient`]. `\ReflectionMethod` on `buildSymfonyOptions` is
+//! [`GuzzleHttpHandler::build_symfony_options`]. The curl extension is
+//! always there (`CurlHttpClient` is ported), so the
+//! `#[RequiresPhpExtension('curl')]` tests run.
+//!
+//! Upstream: symfony/http-client Tests/GuzzleHttpHandlerTest.php
+
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::{env, fs, process, time};
+
+use guzzle::TransferStats;
+use guzzle::exception::{CONNECT_EXCEPTION, REQUEST_EXCEPTION, as_transfer_exception};
+use guzzle_promises::exception::{REJECTION_EXCEPTION, instance_of};
+use guzzle_promises::promise_interface::{PromiseRef, State, callback};
+use guzzle_psr7::pump_stream::PumpStream;
+use guzzle_psr7::utils::{self, StreamSource};
+use guzzle_psr7::{Request, Response as GuzzleResponse};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use psr_http_message::{MessageInterface, ResponseInterface as _};
+use symfony_http_client::callback::{self as http_callback, Callback};
+use symfony_http_client::guzzle_http_handler::{
+    GuzzleResponseObject, StreamObject, TransferStatsObject,
+};
+use symfony_http_client::{
+    Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
+    Response, ResponseFactory, ResponseStream, Returned,
+};
+use symfony_http_client_contracts::STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT;
+
+/// PHP's `CURLOPT_*` values used here.
+const CURLOPT_BUFFERSIZE: i64 = 98;
+const CURLOPT_CAINFO: i64 = 10065;
+const CURLOPT_SSL_VERIFYPEER: i64 = 64;
+const CURLOPT_LOW_SPEED_LIMIT: i64 = 19;
+const CURLOPT_VERBOSE: i64 = 41;
+const CURLOPT_MAXREDIRS: i64 = 68;
+const CURLOPT_SSL_CIPHER_LIST: i64 = 10083;
+const CURLOPT_REFERER: i64 = 10016;
+const CURLOPT_CERTINFO: i64 = 172;
+
+/// The spy `\stdClass`: the last request's method, URL and options.
+#[derive(Default)]
+struct Spy {
+    method: Option<String>,
+    url: Option<String>,
+    options: Option<PhpArray>,
+}
+
+type SharedSpy = Arc<Mutex<Spy>>;
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A response factory callable of `makeHandler()`.
+type Factory = fn() -> Arc<MockResponse>;
+
+fn default_response() -> Arc<MockResponse> {
+    MockResponse::new(
+        "{\"ok\":true}",
+        php_array![
+            "http_code" => 200,
+            "response_headers" => Value::Array(php_array!["content-type: application/json"]),
+        ],
+    )
+}
+
+/// `makeHandler($responseFactory)`: a handler on a spy `MockHttpClient`.
+fn make_handler(response_factory: Option<Factory>) -> (GuzzleHttpHandler, SharedSpy) {
+    let spy: SharedSpy = Arc::default();
+    let recorder = Arc::clone(&spy);
+    let client =
+        MockHttpClient::with_factory(ResponseFactory::callback(move |method, url, options| {
+            let mut spy = lock(&recorder);
+            spy.method = Some(method.to_owned());
+            spy.url = Some(String::from_utf8_lossy(url).into_owned());
+            spy.options = Some(options.clone());
+            Ok(Returned::from(
+                response_factory.map_or_else(default_response, |f| f()),
+            ))
+        }));
+    (handler(client), spy)
+}
+
+fn handler(client: impl HttpClientInterface + 'static) -> GuzzleHttpHandler {
+    GuzzleHttpHandler::new(Some(Arc::new(client)), true).unwrap()
+}
+
+fn mock(responses: Vec<Arc<MockResponse>>) -> MockHttpClient {
+    MockHttpClient::with_factory(ResponseFactory::sequence(
+        responses.into_iter().map(Into::into),
+    ))
+}
+
+fn mock_response(body: &str, info: PhpArray) -> Arc<MockResponse> {
+    MockResponse::new(body, info)
+}
+
+fn request(method: &str, uri: &str) -> Request {
+    Request::new(method.as_bytes(), uri, &PhpArray::new(), None, b"1.1").unwrap()
+}
+
+fn request_with(
+    uri: &str,
+    headers: &PhpArray,
+    body: Option<StreamSource>,
+    version: &[u8],
+) -> Request {
+    Request::new(b"GET", uri, headers, body, version).unwrap()
+}
+
+/// `$promise->wait()` of a fulfilled promise: the response.
+fn wait(promise: &PromiseRef) -> GuzzleResponse {
+    let value = promise.wait(true).unwrap();
+    GuzzleResponseObject::of(&value).unwrap().clone()
+}
+
+fn body(response: &GuzzleResponse) -> String {
+    String::from_utf8_lossy(response.get_body().to_php_string().as_bytes()).into_owned()
+}
+
+fn text(value: &Value) -> String {
+    value.to_php_string().map_or_else(String::new, |s| {
+        String::from_utf8_lossy(s.as_bytes()).into_owned()
+    })
+}
+
+/// `$spy->options[$key]`, or null.
+fn option(spy: &SharedSpy, key: &str) -> Value {
+    lock(spy)
+        .options
+        .as_ref()
+        .and_then(|o| o.get(&Key::from(key)).cloned())
+        .unwrap_or_default()
+}
+
+fn has_option(spy: &SharedSpy, key: &str) -> bool {
+    lock(spy)
+        .options
+        .as_ref()
+        .is_some_and(|o| o.contains_key(&Key::from(key)))
+}
+
+/// `$spy->options['normalized_headers'][$name] ?? []`, as strings.
+fn normalized(spy: &SharedSpy, name: &str) -> Vec<String> {
+    match option(spy, "normalized_headers") {
+        Value::Array(headers) => match headers.get(&Key::from(name)) {
+            Some(Value::Array(lines)) => lines.values().map(text).collect(),
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    }
+}
+
+fn has_normalized(spy: &SharedSpy, name: &str) -> bool {
+    match option(spy, "normalized_headers") {
+        Value::Array(headers) => headers.contains_key(&Key::from(name)),
+        _ => false,
+    }
+}
+
+/// `$spy->options['extra']['curl'] ?? []`.
+fn extra_curl(spy: &SharedSpy) -> PhpArray {
+    match option(spy, "extra") {
+        Value::Array(extra) => match extra.get(&Key::from("curl")) {
+            Some(Value::Array(curl)) => curl.clone(),
+            _ => PhpArray::new(),
+        },
+        _ => PhpArray::new(),
+    }
+}
+
+fn curl_options(entries: &[(i64, Value)]) -> PhpArray {
+    let mut curl = PhpArray::new();
+    for (key, value) in entries {
+        curl.insert(Key::Int(*key), value.clone());
+    }
+    php_array!["curl" => Value::Array(curl)]
+}
+
+/// Sends a GET request to `https://example.com/` with `options` and waits.
+fn send(handler: &GuzzleHttpHandler, options: &PhpArray) -> GuzzleResponse {
+    wait(
+        &handler
+            .invoke(&request("GET", "https://example.com/"), options)
+            .unwrap(),
+    )
+}
+
+fn temp_path(prefix: &str) -> std::path::PathBuf {
+    static COUNTER: AtomicI64 = AtomicI64::new(0);
+    env::temp_dir().join(format!(
+        "{prefix}{}-{}",
+        process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    ))
+}
+
+/// A PHP closure that records its calls.
+fn recorder() -> (Value, Arc<Mutex<Vec<Value>>>) {
+    let calls: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let record = Arc::clone(&calls);
+    let closure = Callback::object(move |arguments| {
+        lock(&record).push(arguments.first().cloned().unwrap_or_default());
+        Ok(Value::Null)
+    });
+    (closure, calls)
+}
+
+fn call_method(value: &Value, method: &str) -> Value {
+    value
+        .as_object()
+        .unwrap()
+        .call_method(method, &[])
+        .unwrap()
+        .unwrap()
+}
+
+fn same_value(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Object(a), Value::Object(b)) => php_value::value::same_object(a, b),
+        _ => false,
+    }
+}
+
+#[test]
+fn testBasicGetRequest() {
+    let (handler, _) = make_handler(None);
+    let promise = handler
+        .invoke(&request("GET", "https://example.com/foo"), &PhpArray::new())
+        .unwrap();
+
+    let response = promise.wait(true).unwrap();
+    let response = GuzzleResponseObject::of(&response).unwrap();
+    assert_eq!(200, response.get_status_code());
+}
+
+#[test]
+fn testMethodAndUrlAreForwarded() {
+    let (handler, spy) = make_handler(None);
+
+    wait(
+        &handler
+            .invoke(
+                &request("DELETE", "https://example.com/resource/42"),
+                &PhpArray::new(),
+            )
+            .unwrap(),
+    );
+
+    assert_eq!(Some("DELETE".to_owned()), lock(&spy).method);
+    assert_eq!(
+        Some("https://example.com/resource/42".to_owned()),
+        lock(&spy).url
+    );
+}
+
+#[test]
+fn testRequestHeadersAreForwarded() {
+    let (handler, spy) = make_handler(None);
+
+    let request = request_with(
+        "https://example.com/",
+        &php_array!["X-Custom-Header" => "my-value"],
+        None,
+        b"1.1",
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    // MockHttpClient normalises headers into normalized_headers as "Name: value" strings.
+    assert!(normalized(&spy, "x-custom-header").contains(&"X-Custom-Header: my-value".to_owned()));
+}
+
+#[test]
+fn testGuzzleHeadersOptionMergesWithRequestHeaders() {
+    let (handler, spy) = make_handler(None);
+
+    let request = request_with(
+        "https://example.com/",
+        &php_array!["X-From-Request" => "req"],
+        None,
+        b"1.1",
+    );
+    let options = php_array!["headers" => Value::Array(php_array!["X-From-Options" => "opt"])];
+    wait(&handler.invoke(&request, &options).unwrap());
+
+    assert!(normalized(&spy, "x-from-request").contains(&"X-From-Request: req".to_owned()));
+    assert!(normalized(&spy, "x-from-options").contains(&"X-From-Options: opt".to_owned()));
+}
+
+fn post(uri: &str, headers: &PhpArray, body: StreamSource) -> Request {
+    Request::new(b"POST", uri, headers, Some(body), b"1.1").unwrap()
+}
+
+#[test]
+fn testBodyIsForwarded() {
+    let (handler, spy) = make_handler(None);
+
+    let request = post(
+        "https://example.com/",
+        &php_array!["Content-Type" => "text/plain"],
+        StreamSource::from("hello body"),
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert_eq!(Value::from("hello body"), option(&spy, "body"));
+}
+
+#[test]
+fn testEmptyBodyIsNotSent() {
+    let (handler, spy) = make_handler(None);
+
+    let request = post(
+        "https://example.com/",
+        &PhpArray::new(),
+        StreamSource::from(""),
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert!(!has_option(&spy, "body"));
+}
+
+#[test]
+fn testKnownSizeBodySetsContentLengthHeader() {
+    let (handler, spy) = make_handler(None);
+
+    let request = post(
+        "https://example.com/",
+        &PhpArray::new(),
+        StreamSource::from("hello body"),
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert!(normalized(&spy, "content-length").contains(&"Content-Length: 10".to_owned()));
+}
+
+#[test]
+fn testBodyWithUnknownSizeIsStreamedAsGenerator() {
+    let (handler, spy) = make_handler(None);
+
+    // PumpStream has no known size (getSize() === null), triggering the streaming path.
+    let mut content = Some("streamed content");
+    let body = PumpStream::new(
+        Box::new(move |_| Ok(content.take().map(PhpString::from))),
+        &PhpArray::new(),
+    )
+    .unwrap();
+
+    let request = post(
+        "https://example.com/",
+        &PhpArray::new(),
+        StreamSource::Stream(body),
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert!(http_callback::is_callable(&option(&spy, "body")));
+}
+
+#[test]
+fn testAuthBasicOption() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["auth" => Value::Array(php_array!["user", "pass"])],
+    );
+
+    // auth_basic is merged into the Authorization header by prepareRequest().
+    let expected = format!(
+        "Authorization: Basic {}",
+        php_value::base64::encode(b"user:pass")
+    );
+    assert!(normalized(&spy, "authorization").contains(&expected));
+}
+
+#[test]
+fn testAuthBearerMappedWhenTypeIsBearer() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["auth" => Value::Array(php_array!["mytoken", "", "bearer"])],
+    );
+
+    assert!(
+        normalized(&spy, "authorization").contains(&"Authorization: Bearer mytoken".to_owned())
+    );
+}
+
+#[test]
+fn testAuthNtlmMapsToSymfonyOption() {
+    let handler = GuzzleHttpHandler::new(None, true).unwrap();
+
+    let options = handler
+        .build_symfony_options(
+            &request("GET", "https://example.com/"),
+            &php_array!["auth" => Value::Array(php_array!["user", "pass", "ntlm"])],
+        )
+        .unwrap();
+
+    assert_eq!(
+        Some(&Value::Array(php_array!["user", "pass"])),
+        options.get(&Key::from("auth_ntlm"))
+    );
+}
+
+#[test]
+fn testVerifyFalseMapsToVerifyPeerAndHost() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["verify" => false]);
+
+    assert_eq!(Value::Bool(false), option(&spy, "verify_peer"));
+    assert_eq!(Value::Bool(false), option(&spy, "verify_host"));
+}
+
+#[test]
+fn testVerifyStringCaFileMapsToSymfony() {
+    let (handler, spy) = make_handler(None);
+
+    let ca_bundle = temp_path("ca");
+    fs::write(&ca_bundle, "fake-cert").unwrap();
+    let ca_path = ca_bundle.to_string_lossy().into_owned();
+
+    send(&handler, &php_array!["verify" => ca_path.as_str()]);
+    let _ = fs::remove_file(&ca_bundle);
+    assert_eq!(Value::from(ca_path.as_str()), option(&spy, "cafile"));
+}
+
+#[test]
+fn testTimeoutMapsToMaxDuration() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["timeout" => 30.5]);
+
+    assert_eq!(Value::Float(30.5), option(&spy, "max_duration"));
+}
+
+#[test]
+fn testConnectTimeoutMapsToMaxConnectDuration() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["connect_timeout" => 5.0]);
+
+    assert_eq!(Value::Float(5.0), option(&spy, "max_connect_duration"));
+}
+
+#[test]
+fn testProxyStringIsForwarded() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["proxy" => "http://proxy.example.com:8080"],
+    );
+
+    assert_eq!(
+        Value::from("http://proxy.example.com:8080"),
+        option(&spy, "proxy")
+    );
+}
+
+#[test]
+fn testProxyArraySelectsSchemeSpecificProxy() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["proxy" => Value::Array(php_array![
+            "https" => "http://secure-proxy:8080",
+            "http" => "http://plain-proxy:8080",
+        ])],
+    );
+
+    assert_eq!(
+        Value::from("http://secure-proxy:8080"),
+        option(&spy, "proxy")
+    );
+}
+
+#[test]
+fn testProxyArrayWithNoProxyList() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["proxy" => Value::Array(php_array![
+            "https" => "http://proxy:8080",
+            "no" => Value::Array(php_array!["no-proxy.com", "internal.net"]),
+        ])],
+    );
+
+    assert_eq!(
+        Value::from("no-proxy.com,internal.net"),
+        option(&spy, "no_proxy")
+    );
+}
+
+#[test]
+fn testAllowRedirectsFalseSetsMaxRedirectsZero() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["allow_redirects" => false]);
+
+    assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testAllowRedirectsArrayMapsMaxField() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["allow_redirects" => Value::Array(php_array!["max" => 3])],
+    );
+
+    assert_eq!(Value::Int(3), option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testAllowRedirectsTrueLeavesSymfonyDefault() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["allow_redirects" => true]);
+
+    // We must not pass max_redirects when allow_redirects=true so Symfony keeps its own default.
+    assert!(!has_option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testBufferIsAlwaysFalse() {
+    // The handler always drives I/O via stream(), so buffer is always false
+    // regardless of the Guzzle 'stream' option.
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &PhpArray::new());
+
+    assert_eq!(Value::Bool(false), option(&spy, "buffer"));
+}
+
+#[test]
+fn testHttp10IsPreservedEvenWithAutoUpgrade() {
+    let (handler, spy) = make_handler(None);
+    let request = request_with("https://example.com/", &PhpArray::new(), None, b"1.0");
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    // 1.0 must never be silently upgraded — lock it regardless of autoUpgradeHttpVersion.
+    assert_eq!(Value::from("1.0"), option(&spy, "http_version"));
+}
+
+#[test]
+fn testHttp20NotForcedByDefault() {
+    let (handler, spy) = make_handler(None);
+    let request = request_with("https://example.com/", &PhpArray::new(), None, b"2.0");
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    // With autoUpgradeHttpVersion=true, Symfony picks the best version; don't override it.
+    assert_eq!(Value::Null, option(&spy, "http_version"));
+}
+
+#[test]
+fn testHttpVersionForwardedWhenAutoUpgradeIsDisabled() {
+    let spy: SharedSpy = Arc::default();
+    let recorder = Arc::clone(&spy);
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(move |_, _, options| {
+        lock(&recorder).options = Some(options.clone());
+        Ok(Returned::from(mock_response("", PhpArray::new())))
+    }));
+    let handler = GuzzleHttpHandler::new(Some(Arc::new(client)), false).unwrap();
+
+    let request = request_with("https://example.com/", &PhpArray::new(), None, b"2.0");
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert_eq!(Value::from("2.0"), option(&spy, "http_version"));
+}
+
+#[test]
+fn testDefaultHttpVersionNotOverridden() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &PhpArray::new());
+
+    // Protocol 1.1 should not force a version; prepareRequest() normalises '' -> null.
+    assert!(has_option(&spy, "http_version"));
+    assert_eq!(Value::Null, option(&spy, "http_version"));
+}
+
+#[test]
+fn testCryptoMethodIsForwarded() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["crypto_method" => STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT],
+    );
+
+    assert_eq!(
+        Value::Int(STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT),
+        option(&spy, "crypto_method")
+    );
+}
+
+#[test]
+fn testCertOptionWithPassword() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["cert" => Value::Array(php_array!["/path/to/cert.pem", "secret"])],
+    );
+
+    assert_eq!(Value::from("/path/to/cert.pem"), option(&spy, "local_cert"));
+    assert_eq!(Value::from("secret"), option(&spy, "passphrase"));
+}
+
+#[test]
+fn testSslKeyOptionWithPassword() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array!["ssl_key" => Value::Array(php_array!["/path/to/key.pem", "keypass"])],
+    );
+
+    assert_eq!(Value::from("/path/to/key.pem"), option(&spy, "local_pk"));
+    assert_eq!(Value::from("keypass"), option(&spy, "passphrase"));
+}
+
+#[test]
+fn testProgressCallbackIsWrapped() {
+    let (handler, spy) = make_handler(None);
+    let captured_args: Arc<Mutex<Option<Vec<Value>>>> = Arc::default();
+    let capture = Arc::clone(&captured_args);
+    let progress = Callback::object(move |arguments| {
+        *lock(&capture) = Some(arguments.to_vec());
+        Ok(Value::Null)
+    });
+
+    send(&handler, &php_array!["progress" => progress]);
+
+    let on_progress = option(&spy, "on_progress");
+    assert!(http_callback::is_callable(&on_progress));
+    // Invoke on_progress with known values and verify the argument mapping:
+    // Symfony: (dlNow, dlTotal, info)  →  Guzzle: (dlTotal, dlNow, ulTotal, ulNow)
+    http_callback::call(
+        &on_progress,
+        &[
+            Value::Int(42),
+            Value::Int(100),
+            Value::Array(php_array!["upload_content_length" => 200.0, "size_upload" => 30.0]),
+        ],
+    )
+    .unwrap();
+    assert_eq!(
+        Some(vec![
+            Value::Int(100),
+            Value::Int(42),
+            Value::Int(200),
+            Value::Int(30)
+        ]),
+        *lock(&captured_args)
+    );
+}
+
+#[test]
+fn testOnStatsIsCalledAfterSuccessfulResponse() {
+    let (handler, _) = make_handler(Some(|| {
+        mock_response("body", php_array!["http_code" => 201])
+    }));
+
+    let (on_stats, calls) = recorder();
+    let response = send(&handler, &php_array!["on_stats" => on_stats]);
+
+    let calls = lock(&calls);
+    assert_eq!(1, calls.len());
+    assert_eq!(201, response.get_status_code());
+    let stats: &TransferStats = TransferStatsObject::of(&calls[0]).unwrap();
+    assert_eq!(201, stats.get_response().unwrap().get_status_code());
+    // Transfer time and handler stats are populated from Symfony's on_progress info.
+    assert!(stats.get_transfer_time().is_some());
+    assert!(
+        stats
+            .get_handler_stats()
+            .contains_key(&Key::from("total_time"))
+    );
+}
+
+fn failing_client() -> MockHttpClient {
+    MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
+        Ok(Returned::from(mock_response(
+            "",
+            php_array!["error" => "Connection refused"],
+        )))
+    }))
+}
+
+#[test]
+fn testOnStatsIsCalledOnTransportError() {
+    let handler = handler(failing_client());
+
+    let (on_stats, calls) = recorder();
+    let promise = handler
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array!["on_stats" => on_stats],
+        )
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected ConnectException");
+    };
+    assert!(guzzle::exception::instance_of(&e, CONNECT_EXCEPTION));
+
+    let calls = lock(&calls);
+    assert_eq!(1, calls.len());
+    let stats = TransferStatsObject::of(&calls[0]).unwrap();
+    assert!(stats.get_response().is_none());
+    assert!(stats.get_transfer_time().is_some());
+}
+
+#[test]
+fn testTransportExceptionBecomesConnectException() {
+    let handler = handler(failing_client());
+
+    let Err(e) = handler
+        .invoke(&request("GET", "https://example.com/"), &PhpArray::new())
+        .unwrap()
+        .wait(true)
+    else {
+        panic!("Expected ConnectException");
+    };
+    assert!(guzzle::exception::instance_of(&e, CONNECT_EXCEPTION));
+}
+
+#[test]
+fn testWaitOnRejectedPromiseDoesNotBlockOtherResponses() {
+    let handler = handler(mock(vec![
+        mock_response("", php_array!["error" => "Connection refused"]),
+        mock_response("ok", php_array!["http_code" => 200]),
+    ]));
+
+    let p1 = handler
+        .invoke(
+            &request("GET", "https://example.com/fail"),
+            &PhpArray::new(),
+        )
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/ok"), &PhpArray::new())
+        .unwrap();
+
+    let Err(e) = p1.wait(true) else {
+        panic!("Expected ConnectException");
+    };
+    assert!(guzzle::exception::instance_of(&e, CONNECT_EXCEPTION));
+
+    // p2 must still resolve successfully after p1 was rejected.
+    let r2 = wait(&p2);
+    assert_eq!(200, r2.get_status_code());
+    assert_eq!("ok", body(&r2));
+}
+
+#[test]
+fn testDelayOptionPausesResponse() {
+    let (handler, _) = make_handler(None);
+
+    let start = time::Instant::now();
+    send(&handler, &php_array!["delay" => 50]);
+
+    let elapsed = start.elapsed().as_secs_f64() * 1000.0;
+    assert!(elapsed >= 40.0, "{elapsed}");
+}
+
+#[test]
+fn testResponseBodyAndStatusAreReturned() {
+    let (handler, _) = make_handler(Some(|| {
+        mock_response(
+            "{\"result\":\"ok\"}",
+            php_array![
+                "http_code" => 202,
+                "response_headers" => Value::Array(php_array!["content-type: application/json"]),
+            ],
+        )
+    }));
+
+    let response = send(&handler, &PhpArray::new());
+
+    assert_eq!(202, response.get_status_code());
+    assert_eq!("{\"result\":\"ok\"}", body(&response));
+    assert_eq!(
+        "application/json",
+        text(&Value::String(response.get_header_line(b"content-type")))
+    );
+}
+
+fn x_foo_response() -> Arc<MockResponse> {
+    mock_response(
+        "body",
+        php_array![
+            "http_code" => 200,
+            "response_headers" => Value::Array(php_array!["x-foo: bar"]),
+        ],
+    )
+}
+
+#[test]
+fn testOnHeadersCallbackIsInvoked() {
+    let (handler, _) = make_handler(Some(x_foo_response));
+
+    let (on_headers, calls) = recorder();
+    send(&handler, &php_array!["on_headers" => on_headers]);
+
+    let calls = lock(&calls);
+    assert_eq!(1, calls.len());
+    assert_eq!(
+        200,
+        GuzzleResponseObject::of(&calls[0])
+            .unwrap()
+            .get_status_code()
+    );
+}
+
+#[test]
+fn testOnHeadersReceivesSameResponseInstanceAsResolvedPromise() {
+    let (handler, _) = make_handler(Some(x_foo_response));
+
+    let (on_headers, calls) = recorder();
+    let resolved = handler
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array!["on_headers" => on_headers],
+        )
+        .unwrap()
+        .wait(true)
+        .unwrap();
+
+    assert!(same_value(&lock(&calls)[0], &resolved));
+    assert_eq!("body", body(GuzzleResponseObject::of(&resolved).unwrap()));
+}
+
+#[test]
+fn testOnHeadersExceptionRejectsWithRequestException() {
+    let (handler, _) = make_handler(Some(|| {
+        mock_response("body", php_array!["http_code" => 200])
+    }));
+    let stats_error: Arc<Mutex<Value>> = Arc::default();
+    let record = Arc::clone(&stats_error);
+
+    let promise = handler
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array![
+                "on_headers" => Callback::object(|_| Err(Exception::other("RuntimeException", "Abort!"))),
+                "on_stats" => Callback::object(move |arguments| {
+                    let stats = arguments.first().and_then(TransferStatsObject::of).unwrap();
+                    *lock(&record) = stats.get_handler_error_data().clone();
+                    Ok(Value::Null)
+                }),
+            ],
+        )
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RequestException");
+    };
+    let exception = as_transfer_exception(&e).unwrap();
+    assert!(guzzle::exception::instance_of(&e, REQUEST_EXCEPTION));
+    assert_eq!(
+        "An error was encountered during the on_headers event",
+        text(&Value::String(exception.get_message().clone()))
+    );
+    assert_eq!(
+        "Abort!",
+        text(&call_method(
+            exception.get_previous().unwrap(),
+            "getMessage"
+        ))
+    );
+    assert_eq!(200, exception.get_response().unwrap().get_status_code());
+    assert!(same_value(&e, &lock(&stats_error)));
+}
+
+#[test]
+fn testMidStreamTransportErrorRejectsWithRequestException() {
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
+        Ok(Returned::from(MockResponse::new(
+            MockBody::iter(
+                [
+                    Ok(b"partial body".to_vec()),
+                    Err(Exception::other(
+                        "RuntimeException",
+                        "Connection reset by peer",
+                    )),
+                ]
+                .into_iter(),
+            ),
+            php_array!["http_code" => 200],
+        )))
+    }));
+    let handler = handler(client);
+
+    let promise = handler
+        .invoke(&request("GET", "https://example.com/"), &PhpArray::new())
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RequestException");
+    };
+    let exception = as_transfer_exception(&e).unwrap();
+    assert!(guzzle::exception::instance_of(&e, REQUEST_EXCEPTION));
+    assert_eq!(
+        "Connection reset by peer",
+        text(&Value::String(exception.get_message().clone()))
+    );
+    assert_eq!(200, exception.get_response().unwrap().get_status_code());
+}
+
+// -- Async / concurrency --------------------------------------------------
+
+#[test]
+fn testInvokeReturnsPendingPromise() {
+    let (handler, _) = make_handler(None);
+
+    let promise = handler
+        .invoke(&request("GET", "https://example.com/"), &PhpArray::new())
+        .unwrap();
+
+    // Before wait() is called the promise must be PENDING, not already resolved.
+    assert_eq!(State::Pending, promise.get_state());
+}
+
+#[test]
+fn testConcurrentRequestsAreAllResolved() {
+    let handler = handler(mock(vec![
+        mock_response("one", php_array!["http_code" => 200]),
+        mock_response("two", php_array!["http_code" => 201]),
+        mock_response("three", php_array!["http_code" => 202]),
+    ]));
+
+    let invoke = |uri| {
+        handler
+            .invoke(&request("GET", uri), &PhpArray::new())
+            .unwrap()
+    };
+    let p1 = invoke("https://example.com/1");
+    let p2 = invoke("https://example.com/2");
+    let p3 = invoke("https://example.com/3");
+
+    // All three are pending before any wait().
+    assert_eq!(State::Pending, p1.get_state());
+    assert_eq!(State::Pending, p2.get_state());
+    assert_eq!(State::Pending, p3.get_state());
+
+    // Waiting on p1 should drive the shared event loop and resolve all queued promises.
+    let r1 = wait(&p1);
+
+    assert_eq!(State::Fulfilled, p1.get_state());
+    // p2 and p3 may be resolved as a side-effect of driving the loop for p1.
+    // At minimum they must resolve when individually waited on.
+    let r2 = wait(&p2);
+    let r3 = wait(&p3);
+
+    assert_eq!(200, r1.get_status_code());
+    assert_eq!("one", body(&r1));
+    assert_eq!(201, r2.get_status_code());
+    assert_eq!("two", body(&r2));
+    assert_eq!(202, r3.get_status_code());
+    assert_eq!("three", body(&r3));
+}
+
+#[test]
+fn testPromiseThenChainIsExecutedAsynchronously() {
+    let (handler, _) = make_handler(Some(|| {
+        mock_response("hello", php_array!["http_code" => 200])
+    }));
+
+    let captured_body: Arc<Mutex<Option<String>>> = Arc::default();
+    let capture = Arc::clone(&captured_body);
+
+    let promise = handler
+        .invoke(&request("GET", "https://example.com/"), &PhpArray::new())
+        .unwrap()
+        .then(
+            Some(callback(move |response| {
+                *lock(&capture) = Some(body(GuzzleResponseObject::of(&response).unwrap()));
+                Ok(response)
+            })),
+            None,
+        );
+
+    // The ->then() callback hasn't run yet.
+    assert!(lock(&captured_body).is_none());
+
+    promise.wait(true).unwrap();
+
+    assert_eq!(Some("hello".to_owned()), *lock(&captured_body));
+}
+
+#[test]
+fn testCancelRemovesPendingRequest() {
+    let handler = handler(mock(vec![
+        mock_response("first", php_array!["http_code" => 200]),
+        mock_response("second", php_array!["http_code" => 200]),
+    ]));
+
+    let p1 = handler
+        .invoke(&request("GET", "https://example.com/1"), &PhpArray::new())
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/2"), &PhpArray::new())
+        .unwrap();
+
+    p1.cancel();
+
+    assert_eq!(State::Rejected, p1.get_state());
+
+    // p2 must still be resolvable after p1 is cancelled.
+    let r2 = wait(&p2);
+    assert_eq!(State::Fulfilled, p2.get_state());
+    assert_eq!(200, r2.get_status_code());
+    assert_eq!("second", body(&r2));
+}
+
+// -- extra.curl pass-through ---
+
+#[test]
+fn testUnmappedCurlOptIsForwardedToExtraCurl() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(CURLOPT_BUFFERSIZE, Value::Int(65536))]),
+    );
+
+    assert_eq!(
+        Some(&Value::Int(65536)),
+        extra_curl(&spy).get(&Key::Int(CURLOPT_BUFFERSIZE))
+    );
+}
+
+#[test]
+fn testKnownCurlOptIsNotDuplicatedInExtraCurl() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[
+            (CURLOPT_CAINFO, Value::from("/path/to/ca.pem")), // mapped -> cafile
+            (CURLOPT_BUFFERSIZE, Value::Int(65536)),          // unmapped -> extra.curl
+        ]),
+    );
+
+    // Known opt: translated to the named Symfony option.
+    assert_eq!(Value::from("/path/to/ca.pem"), option(&spy, "cafile"));
+    // Known opt: must NOT appear in extra.curl (would be redundant / contradictory).
+    assert!(!extra_curl(&spy).contains_key(&Key::Int(CURLOPT_CAINFO)));
+    // Unknown opt: forwarded.
+    assert_eq!(
+        Some(&Value::Int(65536)),
+        extra_curl(&spy).get(&Key::Int(CURLOPT_BUFFERSIZE))
+    );
+}
+
+#[test]
+fn testKnownCurlOptWithFalsyValueIsNotForwardedToExtraCurl() {
+    // CURLOPT_SSL_VERIFYPEER => false maps to verify_peer=false.
+    // The mapping return value is (bool)false - must NOT be mistaken for
+    // "unmapped" and end up in extra.curl as well.
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(CURLOPT_SSL_VERIFYPEER, Value::Bool(false))]),
+    );
+
+    assert_eq!(Value::Bool(false), option(&spy, "verify_peer"));
+    assert!(!extra_curl(&spy).contains_key(&Key::Int(CURLOPT_SSL_VERIFYPEER)));
+}
+
+#[test]
+fn testExtraCurlIsMergedWithExistingExtras() {
+    // Multiple unmapped opts all end up in the same sub-array.
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[
+            (CURLOPT_LOW_SPEED_LIMIT, Value::Int(1024)),
+            (CURLOPT_BUFFERSIZE, Value::Int(32768)),
+        ]),
+    );
+
+    assert_eq!(
+        Some(&Value::Int(1024)),
+        extra_curl(&spy).get(&Key::Int(CURLOPT_LOW_SPEED_LIMIT))
+    );
+    assert_eq!(
+        Some(&Value::Int(32768)),
+        extra_curl(&spy).get(&Key::Int(CURLOPT_BUFFERSIZE))
+    );
+}
+
+#[test]
+fn testBlockedCurlOptIsDroppedSilently() {
+    // Options that CurlHttpClient rejects in extra.curl must be silently
+    // dropped rather than forwarded, to avoid a runtime exception.
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[
+            (CURLOPT_VERBOSE, Value::Bool(true)), // in $curloptsToCheck -> blocked
+            (CURLOPT_BUFFERSIZE, Value::Int(65536)), // safe unmapped -> forwarded
+        ]),
+    );
+
+    assert!(!extra_curl(&spy).contains_key(&Key::Int(CURLOPT_VERBOSE)));
+    assert_eq!(
+        Some(&Value::Int(65536)),
+        extra_curl(&spy).get(&Key::Int(CURLOPT_BUFFERSIZE))
+    );
+}
+
+#[test]
+fn testCurlOptMaxDirsIsMapped() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(CURLOPT_MAXREDIRS, Value::Int(3))]),
+    );
+
+    assert_eq!(Value::Int(3), option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testCurlOptSslCipherListIsMapped() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(
+            CURLOPT_SSL_CIPHER_LIST,
+            Value::from("ECDHE-RSA-AES256-GCM-SHA384"),
+        )]),
+    );
+
+    assert_eq!(
+        Value::from("ECDHE-RSA-AES256-GCM-SHA384"),
+        option(&spy, "ciphers")
+    );
+}
+
+#[test]
+fn testCurlOptRefererIsMapped() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(
+            CURLOPT_REFERER,
+            Value::from("https://referrer.example.com/"),
+        )]),
+    );
+
+    assert!(
+        normalized(&spy, "referer").contains(&"Referer: https://referrer.example.com/".to_owned())
+    );
+}
+
+#[test]
+fn testCurlOptCertInfoIsMapped() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &curl_options(&[(CURLOPT_CERTINFO, Value::Int(1))]),
+    );
+
+    assert_eq!(Value::Bool(true), option(&spy, "capture_peer_cert_chain"));
+}
+
+// --- sink ---
+
+#[test]
+fn testSinkAsFilePathWritesBodyToFile() {
+    let path = temp_path("guzzle_sink_");
+    fs::write(&path, "").unwrap();
+    let handler = handler(mock(vec![mock_response("hello sink", PhpArray::new())]));
+
+    send(
+        &handler,
+        &php_array!["sink" => path.to_string_lossy().as_ref()],
+    );
+
+    assert_eq!("hello sink", fs::read_to_string(&path).unwrap());
+    let _ = fs::remove_file(&path);
+}
+
+#[test]
+fn testSinkAsResourceWritesBodyToResource() {
+    let resource = php_value::stream::fopen(b"php://temp", b"rw+")
+        .unwrap()
+        .unwrap();
+    let handler = handler(mock(vec![mock_response("hello resource", PhpArray::new())]));
+
+    let response = send(
+        &handler,
+        &php_array!["sink" => Value::Resource(resource.clone())],
+    );
+
+    php_value::stream::rewind(&resource).unwrap();
+    let contents = php_value::stream::stream_get_contents(&resource, None, -1).unwrap();
+    assert_eq!(
+        "hello resource",
+        text(&contents.map_or(Value::Null, Value::String))
+    );
+    assert_eq!("hello resource", body(&response));
+}
+
+#[test]
+fn testSinkAsStreamInterfaceWritesBody() {
+    let resource = php_value::stream::fopen(b"php://temp", b"rw+")
+        .unwrap()
+        .unwrap();
+    let stream = utils::stream_for(StreamSource::from(resource), &PhpArray::new()).unwrap();
+    let handler = handler(mock(vec![mock_response("hello stream", PhpArray::new())]));
+
+    send(
+        &handler,
+        &php_array!["sink" => Value::new_object(StreamObject(Arc::clone(&stream)))],
+    );
+
+    stream.rewind().unwrap();
+    assert_eq!("hello stream", text(&Value::String(stream.to_php_string())));
+}
+
+// --- read_timeout ---
+
+#[test]
+fn testReadTimeoutIsMappedToTimeout() {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["read_timeout" => 4.5]);
+
+    assert_eq!(Value::Float(4.5), option(&spy, "timeout"));
+}
+
+// --- decode_content ---
+
+fn with_accept_encoding(encoding: &str) -> Request {
+    request_with(
+        "https://example.com/",
+        &php_array!["Accept-Encoding" => encoding],
+        None,
+        b"1.1",
+    )
+}
+
+#[test]
+fn testDecodeContentFalsePreservesExplicitAcceptEncoding() {
+    // Caller already chose an encoding: we must not override it.
+    let (handler, spy) = make_handler(None);
+
+    wait(
+        &handler
+            .invoke(
+                &with_accept_encoding("br"),
+                &php_array!["decode_content" => false],
+            )
+            .unwrap(),
+    );
+
+    assert!(normalized(&spy, "accept-encoding").contains(&"Accept-Encoding: br".to_owned()));
+}
+
+#[test]
+fn testDecodeContentFalseInjectsIdentityEncoding() {
+    // Without an explicit Accept-Encoding, Symfony would auto-decompress.
+    // Injecting 'identity' tells the server not to compress, which in turn
+    // prevents Symfony from decoding the body.
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["decode_content" => false]);
+
+    assert!(normalized(&spy, "accept-encoding").contains(&"Accept-Encoding: identity".to_owned()));
+}
+
+#[test]
+fn testDecodeContentTrueRemovesExplicitAcceptEncoding() {
+    let (handler, spy) = make_handler(None);
+
+    // Caller explicitly set Accept-Encoding; decode_content=true means Symfony
+    // should manage it, so we strip the caller's value.
+    wait(
+        &handler
+            .invoke(
+                &with_accept_encoding("gzip"),
+                &php_array!["decode_content" => true],
+            )
+            .unwrap(),
+    );
+
+    assert!(!has_normalized(&spy, "accept-encoding"));
+}
+
+#[test]
+fn testDecodeContentStringRemovesExplicitAcceptEncoding() {
+    // A string value (e.g. 'gzip') means "request this encoding and decode".
+    // We let Symfony manage Accept-Encoding by stripping any explicit value.
+    let (handler, spy) = make_handler(None);
+
+    wait(
+        &handler
+            .invoke(
+                &with_accept_encoding("br"),
+                &php_array!["decode_content" => "gzip"],
+            )
+            .unwrap(),
+    );
+
+    assert!(!has_normalized(&spy, "accept-encoding"));
+}
+
+// --- tick() ---
+
+#[test]
+fn testTickProgressesResponsesWithoutBlocking() {
+    let handler = handler(mock(vec![mock_response("tick body", PhpArray::new())]));
+
+    let promise = handler
+        .invoke(&request("GET", "https://example.com/"), &PhpArray::new())
+        .unwrap();
+
+    // tick() should make non-blocking progress and eventually resolve the response.
+    handler.tick(1.0).unwrap();
+
+    let response = wait(&promise);
+    assert_eq!(200, response.get_status_code());
+    assert_eq!("tick body", body(&response));
+}
+
+#[test]
+fn testTickProcessesMultipleConcurrentRequests() {
+    let handler = handler(mock(vec![
+        mock_response("first", PhpArray::new()),
+        mock_response("second", PhpArray::new()),
+    ]));
+
+    let p1 = handler
+        .invoke(&request("GET", "https://example.com/1"), &PhpArray::new())
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/2"), &PhpArray::new())
+        .unwrap();
+
+    // Drive all pending requests via tick + execute.
+    handler.execute().unwrap();
+
+    assert_eq!("first", body(&wait(&p1)));
+    assert_eq!("second", body(&wait(&p2)));
+}
+
+#[test]
+fn testTickBreaksAfterProcessingAvailableChunks() {
+    let handler = handler(mock(vec![
+        mock_response("one", PhpArray::new()),
+        mock_response("two", PhpArray::new()),
+    ]));
+
+    let p1 = handler
+        .invoke(&request("GET", "https://example.com/1"), &PhpArray::new())
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/2"), &PhpArray::new())
+        .unwrap();
+    let fulfilled = || {
+        i64::from(p1.get_state() == State::Fulfilled)
+            + i64::from(p2.get_state() == State::Fulfilled)
+    };
+
+    handler.tick(1.0).unwrap();
+    assert_eq!(0, fulfilled());
+
+    handler.tick(1.0).unwrap();
+    handler.tick(1.0).unwrap();
+    assert_eq!(1, fulfilled());
+
+    handler.tick(1.0).unwrap();
+    handler.tick(1.0).unwrap();
+    handler.tick(1.0).unwrap();
+    assert_eq!(2, fulfilled());
+    assert_eq!("one", body(&wait(&p1)));
+    assert_eq!("two", body(&wait(&p2)));
+}
+
+#[test]
+fn testNonStandardStatusCodeAbove599IsPreserved() {
+    // GuzzleResponse rejects status codes >= 600 in its constructor, so the
+    // handler must smuggle the real code through reflection.
+    let (handler, _) = make_handler(Some(|| {
+        mock_response("proprietary", php_array!["http_code" => 999])
+    }));
+
+    let response = send(&handler, &PhpArray::new());
+
+    assert_eq!(999, response.get_status_code());
+    assert_eq!("proprietary", body(&response));
+}
+
+/// The anonymous `DecoratorTrait` client of
+/// `testWaitingFromACallbackDoesNotConsumeASecondStream`: it counts the
+/// `stream()` iterators alive at once.
+struct CountingClient {
+    client: MockHttpClient,
+    live: Arc<AtomicI64>,
+    max_live: Arc<AtomicI64>,
+}
+
+/// The generator of `CountingClient::stream()`.
+struct CountingStream {
+    stream: ResponseStream,
+    live: Arc<AtomicI64>,
+    max_live: Arc<AtomicI64>,
+    started: bool,
+}
+
+impl Iterator for CountingStream {
+    type Item = symfony_http_client::Result<(Response, symfony_http_client::Chunk)>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if !self.started {
+            self.started = true;
+            let live = self.live.fetch_add(1, Ordering::SeqCst) + 1;
+            self.max_live.fetch_max(live, Ordering::SeqCst);
+        }
+        self.stream.next()
+    }
+}
+
+impl Drop for CountingStream {
+    fn drop(&mut self) {
+        if self.started {
+            self.live.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+}
+
+impl HttpClientInterface for CountingClient {
+    fn request(
+        &self,
+        method: &str,
+        url: &[u8],
+        options: PhpArray,
+    ) -> symfony_http_client::Result<Response> {
+        self.client.request(method, url, options)
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        Box::new(CountingStream {
+            stream: self.client.stream(responses, timeout),
+            live: Arc::clone(&self.live),
+            max_live: Arc::clone(&self.max_live),
+            started: false,
+        })
+    }
+
+    fn with_options(&self, options: PhpArray) -> symfony_http_client::Result<Self> {
+        Ok(Self {
+            client: self.client.with_options(options)?,
+            live: Arc::clone(&self.live),
+            max_live: Arc::clone(&self.max_live),
+        })
+    }
+}
+
+/// A `.then()` callback may wait on another promise, which drives the
+/// handler again. Two `stream()` iterators alive at once would consume the
+/// same responses out of band, so the handler must never start a second
+/// one, while still letting such a callback make progress.
+#[test]
+fn testWaitingFromACallbackDoesNotConsumeASecondStream() {
+    let max_live = Arc::new(AtomicI64::new(0));
+    let client = CountingClient {
+        client: mock(vec![
+            mock_response("one", PhpArray::new()),
+            mock_response("two", PhpArray::new()),
+        ]),
+        live: Arc::new(AtomicI64::new(0)),
+        max_live: Arc::clone(&max_live),
+    };
+
+    let handler = handler(client);
+
+    let p1 = handler
+        .invoke(&request("GET", "https://example.com/one"), &PhpArray::new())
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/two"), &PhpArray::new())
+        .unwrap();
+
+    let waited = Arc::clone(&p2);
+    p1.then(
+        Some(callback(move |_| {
+            waited.wait(true)?;
+            Ok(Value::Null)
+        })),
+        None,
+    );
+
+    assert_eq!("one", body(&wait(&p1)));
+    assert_eq!("two", body(&wait(&p2)));
+    assert_eq!(1, max_live.load(Ordering::SeqCst));
+}
+
+/// `on_headers` and `on_stats` run inline from the loop, as Guzzle's contract
+/// requires, so a promise waited on from there cannot make progress. The
+/// handler must say so and stay usable: the response whose promise got
+/// rejected is still tracked, and settling it again would throw.
+#[test]
+fn testWaitingFromAnInlineCallbackFailsWithoutStrandingTheHandler() {
+    let handler = handler(mock(vec![
+        mock_response("one", PhpArray::new()),
+        mock_response("two", PhpArray::new()),
+    ]));
+
+    let p2_slot: Arc<Mutex<Option<PromiseRef>>> = Arc::default();
+    let error: Arc<Mutex<Option<Value>>> = Arc::default();
+    let (slot, record) = (Arc::clone(&p2_slot), Arc::clone(&error));
+    let p1 = handler
+        .invoke(
+            &request("GET", "https://example.com/one"),
+            &php_array!["on_headers" => Callback::object(move |_| {
+                let p2 = lock(&slot).clone();
+                if let Some(p2) = p2
+                    && let Err(e) = p2.wait(true)
+                {
+                    *lock(&record) = Some(e);
+                }
+                Ok(Value::Null)
+            })],
+        )
+        .unwrap();
+    let p2 = handler
+        .invoke(&request("GET", "https://example.com/two"), &PhpArray::new())
+        .unwrap();
+    *lock(&p2_slot) = Some(Arc::clone(&p2));
+
+    assert_eq!("one", body(&wait(&p1)));
+    let error = lock(&error).clone().unwrap();
+    assert!(guzzle::exception::instance_of(&error, REQUEST_EXCEPTION));
+    assert_eq!(
+        "Cannot wait for a response from inside a callback of the same handler; the callback must return before the transfer can progress.",
+        text(&call_method(&error, "getMessage"))
+    );
+
+    handler.execute().unwrap();
+
+    assert_eq!(State::Rejected, p2.get_state());
+}
+
+#[test]
+fn testRunningTheEventLoopFromAnInlineCallbackIsRejected() {
+    let handler = handler(mock(vec![mock_response("one", PhpArray::new())]));
+
+    let error: Arc<Mutex<Option<Value>>> = Arc::default();
+    let record = Arc::clone(&error);
+    let inner = handler.clone();
+    let promise = handler
+        .invoke(
+            &request("GET", "https://example.com/one"),
+            &php_array!["on_headers" => Callback::object(move |_| {
+                if let Err(e) = inner.execute() {
+                    *lock(&record) = Some(e);
+                }
+                Ok(Value::Null)
+            })],
+        )
+        .unwrap();
+
+    assert_eq!("one", body(&wait(&promise)));
+    let error = lock(&error).clone().unwrap();
+    assert!(instance_of(&error, "LogicException"));
+    assert_eq!(
+        "Cannot run the event loop from inside a callback of the same handler; the callback must return before transfers can progress.",
+        text(&call_method(&error, "getMessage"))
+    );
+}
+
+#[test]
+fn testAPromiseGuzzleRejectedFromAnInlineCallbackIsNotResolvedAfterwards() {
+    let handler = handler(mock(vec![mock_response("one", PhpArray::new())]));
+
+    let slot: Arc<Mutex<Option<PromiseRef>>> = Arc::default();
+    let inner = Arc::clone(&slot);
+    let promise = handler
+        .invoke(
+            &request("GET", "https://example.com/one"),
+            &php_array!["on_stats" => Callback::object(move |_| {
+                // The wait callback has been consumed already, so Guzzle rejects the promise here
+                let promise = lock(&inner).clone();
+                if let Some(promise) = promise
+                    && let Err(e) = promise.wait(true)
+                {
+                    assert!(instance_of(&e, REJECTION_EXCEPTION));
+                }
+                Ok(Value::Null)
+            })],
+        )
+        .unwrap();
+    *lock(&slot) = Some(Arc::clone(&promise));
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RejectionException");
+    };
+    assert!(instance_of(&e, REJECTION_EXCEPTION));
+}
