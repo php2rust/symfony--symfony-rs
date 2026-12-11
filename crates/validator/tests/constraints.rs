@@ -95,6 +95,8 @@ mod negative_or_zero_test;
 mod negative_test;
 mod not_blank_test;
 mod not_blank_validator_test;
+mod not_compromised_password_test;
+mod not_compromised_password_validator_test;
 mod not_equal_to_test;
 mod not_equal_to_validator_test;
 mod not_identical_to_test;

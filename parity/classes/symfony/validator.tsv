@@ -115,8 +115,8 @@ Constraints/NoSuspiciousCharacters.php	NoSuspiciousCharacters	61	pending
 Constraints/NoSuspiciousCharactersValidator.php	NoSuspiciousCharactersValidator	69	pending	
 Constraints/NotBlank.php	NotBlank	27	ported	crates/validator/src/constraints/not_blank.rs
 Constraints/NotBlankValidator.php	NotBlankValidator	25	ported	crates/validator/src/constraints/not_blank.rs
-Constraints/NotCompromisedPassword.php	NotCompromisedPassword	30	pending	
-Constraints/NotCompromisedPasswordValidator.php	NotCompromisedPasswordValidator	69	pending	
+Constraints/NotCompromisedPassword.php	NotCompromisedPassword	30	ported	crates/validator/src/constraints/not_compromised_password.rs
+Constraints/NotCompromisedPasswordValidator.php	NotCompromisedPasswordValidator	69	ported	crates/validator/src/constraints/not_compromised_password.rs
 Constraints/NotEqualTo.php	NotEqualTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NotEqualToValidator.php	NotEqualToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NotIdenticalTo.php	NotIdenticalTo	10	ported	crates/validator/src/constraints/comparisons.rs

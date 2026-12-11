@@ -51,6 +51,7 @@ pub mod locale;
 pub mod luhn;
 pub mod mac_address;
 pub mod not_blank;
+pub mod not_compromised_password;
 pub mod not_null;
 pub mod range;
 pub mod regex;
@@ -158,6 +159,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LuhnValidator" => Arc::new(luhn::LuhnValidator),
         "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
+        "NotCompromisedPasswordValidator" => {
+            Arc::new(not_compromised_password::NotCompromisedPasswordValidator::default())
+        }
         "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),
