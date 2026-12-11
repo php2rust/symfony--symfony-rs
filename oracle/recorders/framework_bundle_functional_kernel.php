@@ -11,8 +11,10 @@
 // they register services this test case does not use. Test case
 // "TestServiceContainer", var directory "FBTestServiceContainerTest", no
 // debug, with the root configs config.yml (environment
-// "fbtestservicecontainertesttestservicecontainer") and test_disabled.yml
-// (environment "test_disabled").
+// "fbtestservicecontainertesttestservicecontainer"), test_disabled.yml
+// (environment "test_disabled"), and config.yml with debug (environment
+// "fbkerneltestcasefreshcachetesttestservicecontainer", key
+// "config.yml debug").
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -66,14 +68,15 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 
 $kernels = [];
 foreach ([
-    'config.yml' => strtolower($varDir.'TestServiceContainer'),
-    'test_disabled.yml' => 'test_disabled',
-] as $rootConfig => $environment) {
-    $kernel = new AppKernel($varDir, 'TestServiceContainer', $rootConfig, $environment, false);
+    'config.yml' => ['config.yml', strtolower($varDir.'TestServiceContainer'), false],
+    'test_disabled.yml' => ['test_disabled.yml', 'test_disabled', false],
+    'config.yml debug' => ['config.yml', 'fbkerneltestcasefreshcachetesttestservicecontainer', true],
+] as $key => [$rootConfig, $environment, $debug]) {
+    $kernel = new AppKernel($varDir, 'TestServiceContainer', $rootConfig, $environment, $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
     $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));
-    $kernels[$rootConfig] = [
+    $kernels[$key] = [
         'container_class' => (fn (): string => $this->getContainerClass())->call($kernel),
         'booted' => ['services' => $property('services'), 'privates' => $property('privates')],
         'has_test_service_container' => $container->has('test.service_container'),

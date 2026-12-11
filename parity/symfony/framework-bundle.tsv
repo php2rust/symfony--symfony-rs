@@ -889,7 +889,7 @@ Tests/Functional/HttpClientTest.php	HttpClientTest::testTransportDecoratorsKeepR
 Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testRead	pending	
 Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWarmupStreamableClasses	pending	
 Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWrite	pending	
-Tests/Functional/KernelTestCaseFreshCacheTest.php	KernelTestCaseFreshCacheTest::testContainerIsRebuiltWhenTrackedFileAppears	pending	
+Tests/Functional/KernelTestCaseFreshCacheTest.php	KernelTestCaseFreshCacheTest::testContainerIsRebuiltWhenTrackedFileAppears	ported	crates/framework-bundle/tests/kernel_test_case_fresh_cache_test.rs::testContainerIsRebuiltWhenTrackedFileAppears
 Tests/Functional/MailerTest.php	MailerTest::testEnvelopeListener	pending	
 Tests/Functional/MailerTest.php	MailerTest::testMailerAssertions	pending	
 Tests/Functional/MimeTypeGuesserBootTest.php	MimeTypeGuesserBootTest::testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup	pending	

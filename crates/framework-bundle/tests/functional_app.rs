@@ -286,9 +286,17 @@ impl ExtensionInterface for TestDumpExtension {
     }
 }
 
+/// What a subclass of `AppKernel` adds to `build()`, after
+/// `parent::build($container)`.
+pub type KernelBuild = Arc<dyn Fn(&mut ContainerBuilder) -> Result<()> + Send + Sync>;
+
 /// `class AppKernel extends Kernel implements ExtensionInterface,
-/// ConfigurationInterface`.
+/// ConfigurationInterface`, or a test's subclass of it.
 pub struct AppKernelSubclass {
+    /// The kernel's class: `AppKernel` or a test's subclass.
+    class: &'static str,
+    /// The subclass's `build()` steps.
+    build: Option<KernelBuild>,
     /// `sys_get_temp_dir().'/'.$varDir`, where the cache and logs go.
     var_dir: String,
     test_case: String,
@@ -320,6 +328,8 @@ impl AppKernelSubclass {
             }
         }
         Ok(Self {
+            class: APP_KERNEL,
+            build: None,
             var_dir: var_dir.to_owned(),
             test_case: test_case.to_owned(),
             root_config,
@@ -339,14 +349,26 @@ impl AppKernelSubclass {
     }
 }
 
+impl AppKernelSubclass {
+    /// The test's subclass `class` of `AppKernel`, whose `build()` also
+    /// runs `build`.
+    #[must_use]
+    pub fn subclass(mut self, class: &'static str, build: Option<KernelBuild>) -> Self {
+        self.class = class;
+        self.build = build;
+        self
+    }
+}
+
 impl KernelSubclass for AppKernelSubclass {
     fn class(&self) -> &'static str {
-        APP_KERNEL
+        self.class
     }
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         [
+            APP_KERNEL,
             "Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface",
             "Symfony\\Component\\Config\\Definition\\ConfigurationInterface",
         ]
@@ -412,6 +434,9 @@ impl KernelSubclass for AppKernelSubclass {
     fn build(&self, _kernel: &AppKernel<Self>, container: &mut ContainerBuilder) -> Result<()> {
         container.register("logger", Some("Psr\\Log\\NullLogger"))?;
         container.register_extension(Arc::new(TestDumpExtension));
+        if let Some(build) = &self.build {
+            build(container)?;
+        }
         Ok(())
     }
 
@@ -438,6 +463,10 @@ impl KernelSubclass for AppKernelSubclass {
 /// class `class` (`static::class`).
 pub struct AbstractWebTestCase {
     class: &'static str,
+    /// `getKernelClass()`, and the `build()` steps of that subclass of
+    /// `AppKernel`.
+    kernel_class: &'static str,
+    build: Option<KernelBuild>,
     /// Where `sys_get_temp_dir().'/'.static::getVarDir()` is here.
     var_dir: String,
 }
@@ -455,7 +484,7 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
     }
 
     fn get_kernel_class(&self, _test: &KernelTestCase<Self>) -> Result<String> {
-        Ok(APP_KERNEL.to_owned())
+        Ok(self.kernel_class.to_owned())
     }
 
     fn create_kernel(
@@ -486,11 +515,15 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
         let kernel: TestKernel = Kernel::create(
             &environment,
             debug,
-            AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?,
+            AppKernelSubclass::new(&self.var_dir, &test_case, &root_config)?
+                .subclass(self.kernel_class, self.build.clone()),
         )?;
         Ok(kernel)
     }
 }
+
+/// A test case of `AbstractWebTestCase`.
+pub type Case = WebTestCase<AbstractWebTestCase>;
 
 /// Serializes the tests that set the recorded install's versions.
 static INSTALL: Mutex<()> = Mutex::new(());
@@ -502,6 +535,19 @@ static INSTALL: Mutex<()> = Mutex::new(());
 pub fn with_test_case<R>(
     class: &'static str,
     name: &str,
+    test: impl FnOnce(&WebTestCase<AbstractWebTestCase>) -> R,
+) -> Option<R> {
+    with_kernel_test_case(class, name, APP_KERNEL, |_| None, test)
+}
+
+/// [`with_test_case`] for a test class whose `getKernelClass()` is the
+/// subclass `kernel_class` of `AppKernel`, which adds the `build()` steps
+/// `build` gives for the test's var directory.
+pub fn with_kernel_test_case<R>(
+    class: &'static str,
+    name: &str,
+    kernel_class: &'static str,
+    build: impl FnOnce(&str) -> Option<KernelBuild>,
     test: impl FnOnce(&WebTestCase<AbstractWebTestCase>) -> R,
 ) -> Option<R> {
     project_dir()?;
@@ -525,6 +571,8 @@ pub fn with_test_case<R>(
     let case = WebTestCase::new(KernelTestCase::with_globals(
         AbstractWebTestCase {
             class,
+            kernel_class,
+            build: build(&var_dir),
             var_dir: var_dir.clone(),
         },
         globals,

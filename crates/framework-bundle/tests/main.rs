@@ -24,6 +24,7 @@ mod functional_app;
 mod json_path_pass;
 mod kernel_browser_test;
 mod kernel_recorded;
+mod kernel_test_case_fresh_cache_test;
 mod kernel_test_case_test;
 mod micro_kernel_trait;
 mod passes_vectors;
