@@ -228,7 +228,7 @@ impl ArrayAdapter {
             key: key.to_vec(),
             value,
             is_hit,
-            metadata,
+            metadata: metadata.into(),
             clock: self.0.clock.clone(),
             ..CacheItem::default()
         }
@@ -543,6 +543,24 @@ impl AdapterInterface for ArrayAdapter {
         }
         *self.state() = State::default();
         true
+    }
+
+    fn debug_type(&self) -> String {
+        Self::CLASS.to_owned()
+    }
+
+    fn reset_pool(&self) {
+        ResettableInterface::reset(self);
+    }
+
+    fn with_sub_namespace_pool(
+        &self,
+        namespace: &[u8],
+    ) -> Option<Result<Arc<dyn AdapterInterface>, Throwable>> {
+        Some(
+            self.with_sub_namespace(namespace)
+                .map(|pool| Arc::new(pool) as Arc<dyn AdapterInterface>),
+        )
     }
 }
 

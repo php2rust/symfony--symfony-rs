@@ -1,12 +1,12 @@
 //! PhpFilesAdapterTest.php at symfony/cache: `new PhpFilesAdapter('sf-cache')`, with
-//! the AdapterTestCase.php tests it inherits (`php_files_adapter_cases`).
+//! the AdapterTestCase.php tests it inherits (`adapter_test_case`).
 //! Upstream skips `testDefaultLifeTime` (`"PhpFilesAdapter does not allow
 //! configuring a default lifetime."`) and the two SQL tests; they are `n/a`
 //! in the parity manifest.
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpFilesAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use crate::php_files_adapter_cases as cases;
+use crate::adapter_test_case as cases;
 
 type Case = cases::PhpFilesCase<false>;
 

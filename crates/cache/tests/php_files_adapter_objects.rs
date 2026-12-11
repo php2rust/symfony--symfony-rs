@@ -13,7 +13,7 @@ use symfony_cache::value_wrapper::{Packed, ValueWrapper};
 use symfony_cache::{NullAdapter, PhpArrayAdapter};
 use symfony_var_exporter::VarExporter;
 
-use crate::php_files_adapter_cases::{Case, PhpFilesCase, create_cache_pool};
+use crate::adapter_test_case::{Case, PhpFilesCase, create_cache_pool};
 
 fn value() -> Value {
     Value::Array(php_array![

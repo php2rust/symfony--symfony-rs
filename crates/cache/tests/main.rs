@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod adapter_test_case;
 mod array_adapter;
 mod cache_collector_pass_test;
 mod cache_item;
@@ -22,7 +23,8 @@ mod null_adapter;
 mod php;
 mod php_array_adapter_test;
 mod php_files_adapter_append_only_test;
-mod php_files_adapter_cases;
 mod php_files_adapter_objects;
 mod php_files_adapter_recorded;
 mod php_files_adapter_test;
+mod tag_aware_adapter_test;
+mod tag_aware_test_trait;

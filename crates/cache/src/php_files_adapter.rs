@@ -520,6 +520,10 @@ impl Backend for PhpFiles {
         Ok(ok)
     }
 
+    fn prune_storage(&self) -> Option<bool> {
+        Some(PruneableInterface::prune(self))
+    }
+
     fn duplicate(&self) -> Self {
         Self {
             common: self.common.duplicate(),

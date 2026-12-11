@@ -19,7 +19,7 @@ Adapter/ProxyAdapter.php	ProxyAdapter	172	pending
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
 Adapter/RedisAdapter.php	RedisAdapter	11	pending	
 Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	pending	
-Adapter/TagAwareAdapter.php	TagAwareAdapter	317	pending	
+Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
 Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	pending	
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	pending	
@@ -47,7 +47,7 @@ Psr16Cache.php	Psr16Cache	217	pending
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
 Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	ported	crates/cache/src/abstract_adapter.rs
 Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/php_files_adapter.rs
-Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs
+Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs
 Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/filesystem_common.rs crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	ported	crates/cache/src/filesystem_adapter.rs
 Traits/ProxyTrait.php	ProxyTrait	17	pending	
