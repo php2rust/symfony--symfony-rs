@@ -6,9 +6,9 @@ CacheWarmer/SerializerCacheWarmer.php	SerializerCacheWarmer	50	pending
 CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	32	pending	
 CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	56	pending	
 Command/AboutCommand.php	AboutCommand	97	pending	
-Command/AbstractConfigCommand.php	AbstractConfigCommand	140	pending	
+Command/AbstractConfigCommand.php	AbstractConfigCommand	140	ported	crates/framework-bundle/src/command/abstract_config_command.rs
 Command/AssetsInstallCommand.php	AssetsInstallCommand	190	pending	
-Command/BuildDebugContainerTrait.php	BuildDebugContainerTrait	39	pending	
+Command/BuildDebugContainerTrait.php	BuildDebugContainerTrait	39	ported	crates/framework-bundle/src/command/build_debug_container_trait.rs
 Command/CacheClearCommand.php	CacheClearCommand	211	pending	
 Command/CachePoolClearCommand.php	CachePoolClearCommand	104	ported	crates/framework-bundle/src/command/cache_pool_clear_command.rs
 Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	57	ported	crates/framework-bundle/src/command/cache_pool_delete_command.rs
@@ -16,7 +16,7 @@ Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	77	por
 Command/CachePoolListCommand.php	CachePoolListCommand	30	ported	crates/framework-bundle/src/command/cache_pool_list_command.rs
 Command/CachePoolPruneCommand.php	CachePoolPruneCommand	43	ported	crates/framework-bundle/src/command/cache_pool_prune_command.rs
 Command/CacheWarmupCommand.php	CacheWarmupCommand	54	ported	crates/framework-bundle/src/command/cache_warmup_command.rs
-Command/ConfigDebugCommand.php	ConfigDebugCommand	221	pending	
+Command/ConfigDebugCommand.php	ConfigDebugCommand	221	ported	crates/framework-bundle/src/command/config_debug_command.rs
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	pending	
 Command/ContainerDebugCommand.php	ContainerDebugCommand	301	pending	
 Command/ContainerLintCommand.php	ContainerLintCommand	91	pending	
