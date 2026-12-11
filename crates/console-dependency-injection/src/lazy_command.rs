@@ -28,7 +28,7 @@ pub fn console_error(error: &Error) -> ConsoleError {
 }
 
 /// A console exception as the container's.
-fn container_error(error: &ConsoleError) -> Error {
+pub(crate) fn container_error(error: &ConsoleError) -> Error {
     Error::new(ErrorKind::Other(error.class().to_owned()), error.message())
 }
 

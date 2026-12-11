@@ -66,8 +66,21 @@ const AS_COMMAND_TARGETS: i64 = 1 | 4;
 /// uses, as PHP's autoloader finds them: `Command`, the compiler passes
 /// (whose constructors give the pass, for `new $class()`) and
 /// `#[AsCommand]` (whose constructor gives the attribute object).
+/// `new Command(?string $name = null)`, as a container creates the
+/// command of an invokable service (its code comes from `setCode()`).
+fn new_command(arguments: &PhpArray) -> Result<Value> {
+    let name = arguments
+        .get(&Key::Int(0))
+        .or_else(|| arguments.get(&Key::from("name")))
+        .and_then(Value::to_php_string)
+        .map(|name| name.to_string_lossy().into_owned());
+    let command = symfony_console::command::command::Command::new(name.as_deref(), None)
+        .map_err(|e| lazy_command::container_error(&e))?;
+    Ok(symfony_console::application::SharedCommand::new(command).to_value())
+}
+
 pub fn register_classes(registry: &mut ClassRegistry) {
-    registry.add_class(ClassMetadata::class(COMMAND));
+    registry.add_class(ClassMetadata::class(COMMAND).with_constructor(new_command));
     if registry
         .class(command_loader::COMMAND_LOADER_INTERFACE)
         .is_none()
