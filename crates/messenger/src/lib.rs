@@ -9,9 +9,11 @@
 //!
 //! Upstream: none
 
+pub mod attribute;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod container;
+pub mod dependency_injection;
 pub mod envelope;
 pub mod event;
 pub mod event_listener;
