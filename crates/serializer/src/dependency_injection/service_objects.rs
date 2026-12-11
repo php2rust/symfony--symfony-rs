@@ -72,6 +72,9 @@ pub const NUMBER_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\
 /// `Symfony\Component\Serializer\Normalizer\DateIntervalNormalizer`.
 pub const DATE_INTERVAL_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\DateIntervalNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\ConstraintViolationListNormalizer`.
+pub const CONSTRAINT_VIOLATION_LIST_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\ConstraintViolationListNormalizer";
 /// `Symfony\Component\Serializer\Encoder\XmlEncoder`.
 pub const XML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder";
 /// `Symfony\Component\Serializer\Normalizer\CustomNormalizer`.
@@ -444,6 +447,19 @@ fn construct_date_interval_normalizer(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new ConstraintViolationListNormalizer($defaultContext, $nameConverter)`.
+fn construct_constraint_violation_list_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let class = CONSTRAINT_VIOLATION_LIST_NORMALIZER;
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    let name_converter = object_argument(arguments, (class, 1, "nameConverter"), name_converter)?;
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::ConstraintViolationListNormalizer::new(
+            default_context,
+            name_converter,
+        )) as Component,
+    ))
+}
+
 /// `new CustomNormalizer()`.
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_custom_normalizer(_: &PhpArray) -> Result<Value> {
@@ -613,6 +629,10 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (CUSTOM_NORMALIZER, construct_custom_normalizer),
     (NUMBER_NORMALIZER, construct_number_normalizer),
     (DATE_INTERVAL_NORMALIZER, construct_date_interval_normalizer),
+    (
+        CONSTRAINT_VIOLATION_LIST_NORMALIZER,
+        construct_constraint_violation_list_normalizer,
+    ),
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),

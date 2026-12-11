@@ -93,7 +93,7 @@ Normalizer/AbstractNormalizer.php	AbstractNormalizer	347	ported	crates/serialize
 Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	873	ported	crates/serializer/src/normalizer/abstract_object_normalizer.rs
 Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	ported	crates/serializer/src/normalizer/array_denormalizer.rs
 Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	ported	crates/serializer/src/normalizer/backed_enum_normalizer.rs
-Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	pending	
+Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	ported	crates/serializer/src/normalizer/constraint_violation_list_normalizer.rs
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	ported	crates/serializer/src/normalizer/date_interval_normalizer.rs

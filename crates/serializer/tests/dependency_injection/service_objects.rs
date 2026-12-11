@@ -14,9 +14,10 @@ use symfony_property_access::dependency_injection as property_access_dependency_
 use symfony_serializer::dependency_injection::register_classes;
 use symfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
-    CLASS_METADATA_FACTORY, CUSTOM_NORMALIZER, ComponentObject, DATE_INTERVAL_NORMALIZER,
-    DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER, JSON_ENCODER, LOADER_CHAIN,
-    METADATA_AWARE_NAME_CONVERTER, NUMBER_NORMALIZER, OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
+    CLASS_METADATA_FACTORY, CONSTRAINT_VIOLATION_LIST_NORMALIZER, CUSTOM_NORMALIZER,
+    ComponentObject, DATE_INTERVAL_NORMALIZER, DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER,
+    JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER, NUMBER_NORMALIZER,
+    OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
 };
 
 fn registry() -> ClassRegistry {
@@ -264,5 +265,32 @@ fn the_number_and_date_interval_normalizers_have_constructors() {
             .normalize(&interval, None, &PhpArray::new())
             .unwrap(),
         Value::from("3 days")
+    );
+}
+
+#[test]
+fn the_constraint_violation_list_normalizer_takes_its_default_context() {
+    let registry = registry();
+    let service = construct(
+        &registry,
+        CONSTRAINT_VIOLATION_LIST_NORMALIZER,
+        &php_array!["$defaultContext" => php_array!["title" => "Oops"]],
+    )
+    .unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let list = symfony_validator::constraint_violation_list::ListObject::value(
+        symfony_validator::ConstraintViolationList::new(),
+    );
+    assert_eq!(
+        component
+            .as_normalizer()
+            .unwrap()
+            .normalize(&list, None, &PhpArray::new())
+            .unwrap(),
+        Value::Array(php_array![
+            "type" => "https://symfony.com/errors/validation",
+            "title" => "Oops",
+            "violations" => PhpArray::new(),
+        ])
     );
 }

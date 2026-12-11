@@ -179,7 +179,11 @@ impl Serializer {
                         || supported_type == "object"
                         || (ty != supported_type
                             && (generic_type != "object"
-                                || !php::is_subclass_of(&ty, &supported_type)))
+                                // `is_subclass_of($type, $supportedType)`: the
+                                // object knows its parents when the class
+                                // table does not.
+                                || !(php::is_subclass_of(&ty, &supported_type)
+                                    || php::value_instance_of(data, &supported_type))))
                     {
                         continue;
                     }

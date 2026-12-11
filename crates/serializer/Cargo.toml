@@ -45,6 +45,8 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }
 symfony-serializer = { path = ".", features = ["dependency-injection", "yaml"] }
+# `ConstraintViolationList` for ConstraintViolationListNormalizerTest.
+symfony-validator = { path = "../validator" }
 
 [lints]
 workspace = true
