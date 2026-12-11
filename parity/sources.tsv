@@ -1201,6 +1201,9 @@ crates/form/src/extension/core/types/textarea_type.rs	symfony/form	Extension/Cor
 crates/form/src/extension/core/types/timezone_type.rs	symfony/form	Extension/Core/Type/TimezoneType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/transformation_failure_extension.rs	symfony/form	Extension/Core/Type/TransformationFailureExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/url_type.rs	symfony/form	Extension/Core/Type/UrlType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/csrf/csrf_extension.rs	symfony/form	Extension/Csrf/CsrfExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/csrf/event_listener/csrf_validation_listener.rs	symfony/form	Extension/Csrf/EventListener/CsrfValidationListener.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/csrf/types/form_type_csrf_extension.rs	symfony/form	Extension/Csrf/Type/FormTypeCsrfExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/dependency_injection/dependency_injection_extension.rs	symfony/form	Extension/DependencyInjection/DependencyInjectionExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/http_foundation/form_type_http_foundation_extension.rs	symfony/form	Extension/HttpFoundation/Type/FormTypeHttpFoundationExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/http_foundation/http_foundation_request_handler.rs	symfony/form	Extension/HttpFoundation/HttpFoundationRequestHandler.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1339,6 +1342,8 @@ crates/form/tests/extension/core/types/text_type_test.rs	symfony/form	Tests/Exte
 crates/form/tests/extension/core/types/textarea_type_test.rs	symfony/form	Tests/Extension/Core/Type/TextareaTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/timezone_type_test.rs	symfony/form	Tests/Extension/Core/Type/TimezoneTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/url_type_test.rs	symfony/form	Tests/Extension/Core/Type/UrlTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/csrf/event_listener/csrf_validation_listener_test.rs	symfony/form	Tests/Extension/Csrf/EventListener/CsrfValidationListenerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/csrf/types/form_type_csrf_extension_test.rs	symfony/form	Tests/Extension/Csrf/Type/FormTypeCsrfExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/dependency_injection/dependency_injection_extension_test.rs	symfony/form	Tests/Extension/DependencyInjection/DependencyInjectionExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs	symfony/form	Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/constraints/form_validator_functional_test.rs	symfony/form	Tests/Extension/Validator/Constraints/FormValidatorFunctionalTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e

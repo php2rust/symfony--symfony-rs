@@ -2910,6 +2910,7 @@ dependencies = [
  "symfony-intl",
  "symfony-options-resolver",
  "symfony-property-access",
+ "symfony-security-csrf",
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
