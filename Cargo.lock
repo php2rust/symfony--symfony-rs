@@ -2954,6 +2954,7 @@ dependencies = [
  "symfony-serializer",
  "symfony-string",
  "symfony-validator",
+ "symfony-var-dumper",
  "symfony-yaml",
 ]
 

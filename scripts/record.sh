@@ -1399,7 +1399,7 @@ framework_bundle_form_validation() {
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in TestServiceContainer MimeType AnnotatedController CachePoolClear CachePools RouterDebug ConfigDump; do
+    for case in TestServiceContainer MimeType AnnotatedController CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"

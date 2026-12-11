@@ -189,9 +189,14 @@ impl PhpObject for Parameter {
         Self::CLASS
     }
 
+    /// `private string $id`: its mangled name, so that `json_encode()`
+    /// leaves it out (`{}`).
     fn properties(&self) -> PhpArray {
         let mut properties = PhpArray::new();
-        properties.insert("id", Value::from(self.id.as_str()));
+        properties.insert(
+            "\0Symfony\\Component\\DependencyInjection\\Parameter\0id",
+            Value::from(self.id.as_str()),
+        );
         properties
     }
 
