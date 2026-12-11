@@ -70,6 +70,7 @@ pub mod valid;
 pub mod video;
 pub mod week;
 pub mod when;
+pub mod word_count;
 pub mod xml;
 pub mod yaml;
 
@@ -189,6 +190,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "XmlValidator" => Arc::new(xml::XmlValidator),
         "YamlValidator" => Arc::new(yaml::YamlValidator),
         "WhenValidator" => Arc::new(when::WhenValidator::default()),
+        "WordCountValidator" => Arc::new(word_count::WordCountValidator),
         _ => return None,
     };
     Some(validator)

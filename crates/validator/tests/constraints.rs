@@ -141,6 +141,8 @@ mod week_validator_test;
 mod when_test;
 mod when_validator_test;
 mod when_without_expression_language_test;
+mod word_count_test;
+mod word_count_validator_test;
 mod xml_test;
 mod xml_validator_test;
 mod yaml_test;
