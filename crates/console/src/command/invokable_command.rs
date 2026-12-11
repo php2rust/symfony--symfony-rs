@@ -1,0 +1,398 @@
+//! Port of Symfony\Component\Console\Command\InvokableCommand.php: a
+//! command's callable whose parameters are the input's arguments and
+//! options (`#[Argument]`, `#[Option]`), the console's utilities (the
+//! input, the output, a `SymfonyStyle`, ...) or values from the argument
+//! resolver.
+//!
+//! PHP reflects the callable. Here it is a [`Function`]: what reflection
+//! would report of it (its name, class, bound object and parameters with
+//! their attributes) and the Rust code it runs. The code gets an
+//! [`Invocation`]: the input, the output, the command and one [`Arg`]
+//! per parameter, a value or the utility the parameter asks for. A value
+//! goes through the parameter's declared type as PHP passes an argument
+//! without `strict_types` (`"007"` to an `int` gives `7`).
+//!
+//! Not ported yet: the interactive attributes (`#[Ask]`, `#[AskChoice]`,
+//! `#[Interact]`), `#[MapInput]`, and signals.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/console Command/InvokableCommand.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+use php_value::reflection::types::{Scope, coerce};
+
+use crate::application::ApplicationHandle;
+use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};
+use crate::attribute::argument::Argument;
+use crate::attribute::option::Option as OptionAttribute;
+use crate::attribute::reflection::reflection_member::{FunctionSource, Parameter, ReflectionMember};
+use crate::command::command::Command;
+use crate::exception::{ConsoleError, Result};
+use crate::input::input::Input;
+use crate::input::input_definition::InputDefinition;
+use crate::output::output::OutputInterface;
+
+/// `InputInterface::class`.
+pub const INPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Input\\InputInterface";
+/// `RawInputInterface::class`.
+pub const RAW_INPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Input\\RawInputInterface";
+/// `OutputInterface::class`.
+pub const OUTPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Output\\OutputInterface";
+/// `SymfonyStyle::class`.
+pub const SYMFONY_STYLE: &str = "Symfony\\Component\\Console\\Style\\SymfonyStyle";
+/// `Cursor::class`.
+pub const CURSOR: &str = "Symfony\\Component\\Console\\Cursor";
+/// `Application::class`.
+pub const APPLICATION: &str = "Symfony\\Component\\Console\\Application";
+/// `Command::class`.
+pub const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
+/// `InvokableCommand::class`.
+pub const CLASS: &str = "Symfony\\Component\\Console\\Command\\InvokableCommand";
+
+/// `ArgumentResolver::CORE_UTILITY_TYPES`.
+pub const CORE_UTILITY_TYPES: [&str; 7] = [
+    INPUT_INTERFACE,
+    RAW_INPUT_INTERFACE,
+    OUTPUT_INTERFACE,
+    SYMFONY_STYLE,
+    CURSOR,
+    APPLICATION,
+    COMMAND,
+];
+
+/// What a parameter of the callable receives.
+#[derive(Debug, Clone)]
+pub enum Arg {
+    /// A value: from the argument resolver, or `null` for a missing one.
+    Value(Value),
+    /// `InputInterface` or `RawInputInterface`: [`Invocation::input`].
+    Input,
+    /// `OutputInterface`: [`Invocation::output`].
+    Output,
+    /// `SymfonyStyle`: a new one of the input and the output (and the
+    /// application's dispatcher).
+    Style,
+    /// `Cursor`: a new one of the output.
+    Cursor,
+    /// `Application`: [`Invocation::application`], which may be none.
+    Application,
+    /// `Command` or `InvokableCommand`: [`Invocation::command`].
+    Command,
+}
+
+impl Arg {
+    /// The value, `null` for a utility.
+    pub fn value(&self) -> Value {
+        match self {
+            Self::Value(value) => value.clone(),
+            _ => Value::Null,
+        }
+    }
+}
+
+/// A call of the callable.
+pub struct Invocation<'a> {
+    pub input: &'a mut Input,
+    pub output: &'a mut dyn OutputInterface,
+    /// The command (`$this->command`).
+    pub command: &'a Command,
+    /// `$this->command->getApplication()`.
+    pub application: Option<ApplicationHandle>,
+    /// One per parameter (a variadic one gets all that remain).
+    pub arguments: Vec<Arg>,
+}
+
+impl Invocation<'_> {
+    /// The value of the argument at `index`, `null` when there is none.
+    pub fn value(&self, index: usize) -> Value {
+        self.arguments.get(index).map_or(Value::Null, Arg::value)
+    }
+}
+
+/// The Rust code of a declared callable: it gets the call and returns
+/// what the callable returns.
+pub type FunctionCode = Arc<dyn Fn(&mut Invocation<'_>) -> Result<Value> + Send + Sync>;
+
+/// A declared callable: what reflection reports of it, and its code.
+#[derive(Clone)]
+pub struct Function {
+    /// Its name, class and bound object.
+    pub source: FunctionSource,
+    /// Its parameters.
+    pub parameters: Vec<Parameter>,
+    /// The callable as given, for `getCode()` (an invokable object), if it
+    /// is a PHP value.
+    pub callable: Option<Value>,
+    /// `#[AsCommand]` on the method's class.
+    pub class_attribute: Option<crate::attribute::as_command::AsCommand>,
+    /// `#[AsCommand]` on the method.
+    pub method_attribute: Option<crate::attribute::as_command::AsCommand>,
+    code: FunctionCode,
+}
+
+impl std::fmt::Debug for Function {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Function")
+            .field("source", &self.source)
+            .field("parameters", &self.parameters)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Function {
+    /// A closure (`function (...) {}`) with these parameters.
+    pub fn closure(
+        parameters: Vec<Parameter>,
+        code: impl Fn(&mut Invocation<'_>) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            source: FunctionSource {
+                name: "{closure}".to_owned(),
+                ..FunctionSource::default()
+            },
+            parameters,
+            callable: None,
+            class_attribute: None,
+            method_attribute: None,
+            code: Arc::new(code),
+        }
+    }
+
+    /// The method `$method` of an object of class `$class` (`__invoke`
+    /// for an invokable object).
+    pub fn method(
+        class: &str,
+        method: &str,
+        parameters: Vec<Parameter>,
+        code: impl Fn(&mut Invocation<'_>) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            source: FunctionSource {
+                name: method.to_owned(),
+                class: Some(class.to_owned()),
+                this: None,
+                this_class: Some(class.to_owned()),
+            },
+            parameters,
+            callable: None,
+            class_attribute: None,
+            method_attribute: None,
+            code: Arc::new(code),
+        }
+    }
+
+    /// The callable bound to `$this` (`getClosureThis()`).
+    #[must_use]
+    pub fn bound_to(mut self, this: Value) -> Self {
+        if let Value::Object(object) = &this {
+            self.source.this_class = Some(object.class().to_owned());
+        }
+        self.source.this = Some(this);
+        self
+    }
+
+    /// The callable as the PHP value given (`getCode()`).
+    #[must_use]
+    pub fn with_callable(mut self, callable: Value) -> Self {
+        self.callable = Some(callable);
+        self
+    }
+
+    /// Runs the code.
+    pub fn call(&self, invocation: &mut Invocation<'_>) -> Result<Value> {
+        (self.code)(invocation)
+    }
+}
+
+/// `InvokableCommand`: the command's callable.
+#[derive(Debug, Clone)]
+pub struct InvokableCommand {
+    invokable: Arc<Function>,
+    argument_resolver: Option<Arc<dyn ArgumentResolverInterface>>,
+}
+
+impl std::fmt::Debug for dyn ArgumentResolverInterface {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ArgumentResolverInterface")
+    }
+}
+
+impl InvokableCommand {
+    /// `new InvokableCommand($command, $code, $argumentResolver)`.
+    pub fn new(
+        code: Arc<Function>,
+        argument_resolver: Option<Arc<dyn ArgumentResolverInterface>>,
+    ) -> Self {
+        Self {
+            invokable: code,
+            argument_resolver,
+        }
+    }
+
+    /// The declared callable.
+    pub fn function(&self) -> &Arc<Function> {
+        &self.invokable
+    }
+
+    /// `__invoke($input, $output)`: calls the callable with its
+    /// parameters; it must return an int.
+    pub fn invoke(
+        &self,
+        command: &Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        let arguments = self.get_parameters(command, input)?;
+        let mut invocation = Invocation {
+            input,
+            output,
+            command,
+            application: command.get_application().cloned(),
+            arguments,
+        };
+        let status_code = self.invokable.call(&mut invocation)?;
+
+        let Value::Int(status_code) = status_code else {
+            return Err(ConsoleError::Thrown(php_value::Thrown::new(
+                "TypeError",
+                format!(
+                    "The command \"{}\" must return an integer value in the \"{}\" method, but \"{}\" was returned.",
+                    command.get_name().unwrap_or_default(),
+                    self.invokable.source.name,
+                    status_code.debug_type()
+                ),
+                0,
+            )));
+        };
+
+        Ok(status_code)
+    }
+
+    /// `configure($definition)`: the arguments and options of the
+    /// callable's `#[Argument]` and `#[Option]` parameters.
+    pub fn configure(&self, definition: &mut InputDefinition) -> Result<()> {
+        let function = &self.invokable;
+        for parameter in &function.parameters {
+            let member = ReflectionMember::new(parameter, &function.source);
+            if let Some(argument) = Argument::try_from(&member)? {
+                definition.add_argument(argument.to_input_argument()?)?;
+                continue;
+            }
+
+            if let Some(option) = OptionAttribute::try_from(&member)? {
+                definition.add_option(option.to_input_option()?)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `getCode()`: the callable as given.
+    pub fn get_code(&self) -> Option<&Value> {
+        self.invokable.callable.as_ref()
+    }
+
+    /// `getParameters($function, $input, $output)`.
+    fn get_parameters(&self, command: &Command, input: &Input) -> Result<Vec<Arg>> {
+        let function = &self.invokable;
+        let mut core_utilities: Vec<Option<Arg>> = Vec::with_capacity(function.parameters.len());
+        let mut needs_argument_resolver = false;
+
+        for parameter in &function.parameters {
+            let member = ReflectionMember::new(parameter, &function.source);
+            let utility = member.get_type_name().and_then(|type_name| match type_name {
+                INPUT_INTERFACE | RAW_INPUT_INTERFACE => Some(Arg::Input),
+                OUTPUT_INTERFACE => Some(Arg::Output),
+                SYMFONY_STYLE => Some(Arg::Style),
+                CURSOR => Some(Arg::Cursor),
+                APPLICATION => Some(Arg::Application),
+                COMMAND | CLASS => Some(Arg::Command),
+                _ => None,
+            });
+            if utility.is_none() {
+                needs_argument_resolver = true;
+            }
+            core_utilities.push(utility);
+        }
+
+        if !needs_argument_resolver {
+            return Ok(core_utilities.into_iter().flatten().collect());
+        }
+
+        let resolver = match &self.argument_resolver {
+            Some(resolver) => resolver.clone(),
+            None => command
+                .get_application()
+                .and_then(ApplicationHandle::get_argument_resolver)
+                .unwrap_or_else(|| {
+                    Arc::new(ArgumentResolver::with_resolvers(
+                        ArgumentResolver::get_default_argument_value_resolvers(),
+                    ))
+                }),
+        };
+
+        let resolved_args = resolver.get_arguments(input, function)?;
+
+        let mut parameters = Vec::new();
+        let mut resolved = resolved_args.into_iter();
+
+        for (index, parameter) in function.parameters.iter().enumerate() {
+            if let Some(Some(utility)) = core_utilities.get(index) {
+                parameters.push(utility.clone());
+            } else if parameter.info.kind == php_value::reflection::ParameterKind::Variadic {
+                // Variadic parameters consume all remaining resolved arguments
+                for value in resolved.by_ref() {
+                    parameters.push(Arg::Value(pass(function, index, parameter, value)?));
+                }
+                break;
+            } else {
+                let value = resolved.next().unwrap_or(Value::Null);
+                parameters.push(Arg::Value(pass(function, index, parameter, value)?));
+            }
+        }
+
+        Ok(parameters)
+    }
+}
+
+/// `$value` as PHP passes it to the parameter (coercive mode): converted
+/// to its declared type, or PHP's `\TypeError`.
+fn pass(function: &Function, index: usize, parameter: &Parameter, value: Value) -> Result<Value> {
+    let Some(ty) = &parameter.info.ty else {
+        return Ok(value);
+    };
+    let class = function
+        .source
+        .class
+        .as_deref()
+        .or(function.source.this_class.as_deref())
+        .unwrap_or_default();
+    let scope = Scope {
+        declaring_class: class,
+        parent_class: None,
+        called_class: class,
+    };
+    match coerce(ty, &value, scope) {
+        Ok(value) => Ok(value),
+        Err(Ok(thrown)) => Err(ConsoleError::Thrown(thrown)),
+        Err(Err(_)) => {
+            let function_name = match &function.source.class {
+                Some(class) => format!("{class}::{}", function.source.name),
+                None => function.source.name.clone(),
+            };
+            Err(ConsoleError::Thrown(php_value::Thrown::new(
+                "TypeError",
+                format!(
+                    "{function_name}(): Argument #{} (${}) must be of type {}, {} given",
+                    index + 1,
+                    parameter.info.name,
+                    ty.for_messages(scope),
+                    value.value_name()
+                ),
+                0,
+            )))
+        }
+    }
+}

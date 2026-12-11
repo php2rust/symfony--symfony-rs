@@ -30,6 +30,7 @@ mod input_argument_option;
 mod input_argv;
 mod input_array;
 mod input_definition;
+mod invokable_command;
 mod list_command;
 mod output;
 mod output_wrapper;

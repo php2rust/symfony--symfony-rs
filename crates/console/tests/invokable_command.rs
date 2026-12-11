@@ -1,0 +1,821 @@
+//! The `InvokableCommandTest` tests of `#[Argument]` and `#[Option]`
+//! parameters, the helpers and the return type, with upstream's names
+//! and assertions. A closure is a declared [`Function`]: its parameters
+//! as PHP declares them, and Rust code that checks what it gets.
+//!
+//! Upstream: symfony/console Tests/Command/InvokableCommandTest.php
+
+#![expect(
+    clippy::expect_used,
+    reason = "a helper's failed step is a test failure"
+)]
+
+use std::sync::{Arc, Mutex};
+
+use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use symfony_console::application::Application;
+use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::option::Option as OptionAttribute;
+use symfony_console::attribute::reflection::reflection_member::Parameter;
+use symfony_console::command::command::{Code, Command, SUCCESS};
+use symfony_console::command::invokable_command::{
+    APPLICATION, Arg, COMMAND, CURSOR, Function, INPUT_INTERFACE, Invocation, OUTPUT_INTERFACE,
+    SYMFONY_STYLE,
+};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::exception::ConsoleError;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::output::null_output::NullOutput;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+
+/// `InvokableCommandTest::class`.
+const TEST_CLASS: &str = "Symfony\\Component\\Console\\Tests\\Command\\InvokableCommandTest";
+
+/// The test case as the object a closure is bound to (`$this`): it has
+/// `getSuggestedRoles()`.
+#[derive(Debug)]
+struct TestCase;
+
+impl PhpObject for TestCase {
+    fn class(&self) -> &str {
+        TEST_CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["getSuggestedRoles".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("getSuggestedRoles")
+            .then(|| Ok(Value::Array(php_array!["ROLE_ADMIN", "ROLE_USER"])))
+    }
+}
+
+/// `$this` of a non-static closure.
+fn this() -> Value {
+    Value::Object(Arc::new(TestCase))
+}
+
+/// `#[Argument]`.
+fn argument() -> Argument {
+    Argument::default()
+}
+
+/// `#[Option]`.
+fn option() -> OptionAttribute {
+    OptionAttribute::default()
+}
+
+/// `[self::class, 'getSuggestedRoles']`.
+fn suggested_roles() -> SuggestedValues {
+    SuggestedValues::list([TEST_CLASS, "getSuggestedRoles"])
+}
+
+/// `new Command('foo')` with `setCode($function)`.
+fn command(function: Function) -> Command {
+    let mut command = Command::new(Some("foo"), None).expect("new Command");
+    command.set_code(Code::from(function));
+    command
+}
+
+/// `$command->run(new ArrayInput($parameters), new NullOutput())`.
+fn run(command: &mut Command, parameters: PhpArray) -> Result<i64, ConsoleError> {
+    let mut input = Input::array(parameters, None)?;
+    command.run(&mut input, &mut NullOutput::new())
+}
+
+/// A closure returning `0`.
+fn returns_zero(_: &mut Invocation<'_>) -> Result<Value, ConsoleError> {
+    Ok(Value::Int(0))
+}
+
+/// The suggested values of `$suggestions`.
+fn values(suggestions: &CompletionSuggestions) -> Vec<String> {
+    suggestions
+        .get_value_suggestions()
+        .iter()
+        .map(|s| s.get_value().to_owned())
+        .collect()
+}
+
+/// What a closure received, for the assertions after `run()`.
+type Received = Arc<Mutex<Vec<Value>>>;
+
+/// A closure that keeps its arguments' values in `received`.
+fn receiving(received: &Received) -> impl Fn(&mut Invocation<'_>) -> Result<Value, ConsoleError> + use<> {
+    let received = received.clone();
+    move |invocation| {
+        *received.lock().expect("lock") = invocation.arguments.iter().map(Arg::value).collect();
+        Ok(Value::Int(SUCCESS))
+    }
+}
+
+#[test]
+fn testCommandInputArgumentDefinition() {
+    let command = command(
+        Function::closure(
+            vec![
+                Parameter::new("name")
+                    .typed("string")
+                    .with(Argument::named("very-first-name")),
+                Parameter::new("firstName").typed("?string").with(argument()),
+                Parameter::new("lastName")
+                    .typed("string")
+                    .optional("")
+                    .with(argument()),
+                Parameter::new("bio")
+                    .typed("string")
+                    .optional("")
+                    .with(Argument::described("Short argument description")),
+                Parameter::new("roles")
+                    .typed("array")
+                    .optional(Value::Array(php_array!["ROLE_USER"]))
+                    .with(Argument::new("", "", suggested_roles())),
+            ],
+            returns_zero,
+        )
+        .bound_to(this()),
+    );
+    let definition = command.try_get_definition().expect("getDefinition");
+
+    let name_input_argument = definition.get_argument("very-first-name").expect("argument");
+    assert_eq!("very-first-name", name_input_argument.get_name());
+    assert!(name_input_argument.is_required());
+
+    let last_name_input_argument = definition.get_argument("first-name").expect("argument");
+    assert_eq!("first-name", last_name_input_argument.get_name());
+    assert!(!last_name_input_argument.is_required());
+    assert_eq!(&Value::Null, last_name_input_argument.get_default());
+
+    let last_name_input_argument = definition.get_argument("last-name").expect("argument");
+    assert_eq!("last-name", last_name_input_argument.get_name());
+    assert!(!last_name_input_argument.is_required());
+    assert_eq!(&Value::from(""), last_name_input_argument.get_default());
+
+    let bio_input_argument = definition.get_argument("bio").expect("argument");
+    assert_eq!("bio", bio_input_argument.get_name());
+    assert!(!bio_input_argument.is_required());
+    assert_eq!(
+        "Short argument description",
+        bio_input_argument.get_description()
+    );
+    assert_eq!(&Value::from(""), bio_input_argument.get_default());
+
+    let roles_input_argument = definition.get_argument("roles").expect("argument");
+    assert_eq!("roles", roles_input_argument.get_name());
+    assert!(!roles_input_argument.is_required());
+    assert!(roles_input_argument.is_array());
+    assert_eq!(
+        &Value::Array(php_array!["ROLE_USER"]),
+        roles_input_argument.get_default()
+    );
+    assert!(roles_input_argument.has_completion());
+    let mut suggestions = CompletionSuggestions::default();
+    roles_input_argument
+        .complete(&CompletionInput::from_tokens(Vec::new(), 0), &mut suggestions)
+        .expect("complete");
+    assert_eq!(vec!["ROLE_ADMIN", "ROLE_USER"], values(&suggestions));
+}
+
+#[test]
+fn testCommandInputOptionDefinition() {
+    let command = command(
+        Function::closure(
+            vec![
+                Parameter::new("timeout")
+                    .typed("?int")
+                    .optional(Value::Null)
+                    .with(OptionAttribute::named("idle")),
+                Parameter::new("type")
+                    .typed("string")
+                    .optional("USER_TYPE")
+                    .with(option()),
+                Parameter::new("verbose")
+                    .typed("bool")
+                    .optional(false)
+                    .with(OptionAttribute::with_shortcut("v")),
+                Parameter::new("groups")
+                    .typed("array")
+                    .optional(Value::Array(PhpArray::new()))
+                    .with(OptionAttribute::described("User groups")),
+                Parameter::new("roles")
+                    .typed("array")
+                    .optional(Value::Array(php_array!["ROLE_USER"]))
+                    .with(OptionAttribute::new("", "", &[], suggested_roles())),
+                Parameter::new("opt")
+                    .typed("string|bool")
+                    .optional(false)
+                    .with(option()),
+            ],
+            returns_zero,
+        )
+        .bound_to(this()),
+    );
+    let definition = command.try_get_definition().expect("getDefinition");
+
+    let timeout_input_option = definition.get_option("idle").expect("option");
+    assert_eq!("idle", timeout_input_option.get_name());
+    assert_eq!(None, timeout_input_option.get_shortcut());
+    assert!(timeout_input_option.is_value_required());
+    assert!(!timeout_input_option.is_value_optional());
+    assert!(!timeout_input_option.is_negatable());
+    assert_eq!(&Value::Null, timeout_input_option.get_default());
+
+    let type_input_option = definition.get_option("type").expect("option");
+    assert_eq!("type", type_input_option.get_name());
+    assert!(type_input_option.is_value_required());
+    assert!(!type_input_option.is_negatable());
+    assert_eq!(&Value::from("USER_TYPE"), type_input_option.get_default());
+
+    let verbose_input_option = definition.get_option("verbose").expect("option");
+    assert_eq!("verbose", verbose_input_option.get_name());
+    assert_eq!(Some("v"), verbose_input_option.get_shortcut());
+    assert!(!verbose_input_option.is_value_required());
+    assert!(!verbose_input_option.is_value_optional());
+    assert!(!verbose_input_option.is_negatable());
+    assert_eq!(&Value::Bool(false), verbose_input_option.get_default());
+
+    let groups_input_option = definition.get_option("groups").expect("option");
+    assert_eq!("groups", groups_input_option.get_name());
+    assert!(groups_input_option.is_array());
+    assert_eq!("User groups", groups_input_option.get_description());
+    assert!(!groups_input_option.is_negatable());
+    assert_eq!(
+        &Value::Array(PhpArray::new()),
+        groups_input_option.get_default()
+    );
+
+    let roles_input_option = definition.get_option("roles").expect("option");
+    assert_eq!("roles", roles_input_option.get_name());
+    assert!(roles_input_option.is_value_required());
+    assert!(!roles_input_option.is_negatable());
+    assert!(roles_input_option.is_array());
+    assert_eq!(
+        &Value::Array(php_array!["ROLE_USER"]),
+        roles_input_option.get_default()
+    );
+    assert!(roles_input_option.has_completion());
+    let mut suggestions = CompletionSuggestions::default();
+    roles_input_option
+        .complete(&CompletionInput::from_tokens(Vec::new(), 0), &mut suggestions)
+        .expect("complete");
+    assert_eq!(vec!["ROLE_ADMIN", "ROLE_USER"], values(&suggestions));
+
+    let opt_input_option = definition.get_option("opt").expect("option");
+    assert_eq!("opt", opt_input_option.get_name());
+    assert_eq!(None, opt_input_option.get_shortcut());
+    assert!(!opt_input_option.is_value_required());
+    assert!(opt_input_option.is_value_optional());
+    assert!(!opt_input_option.is_negatable());
+    assert_eq!(&Value::Bool(false), opt_input_option.get_default());
+}
+
+#[test]
+fn testNumericArgumentIsConvertedOrRejected() {
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("count").typed("int").with(argument()),
+            Parameter::new("ratio")
+                .typed("float")
+                .optional(1.0)
+                .with(argument()),
+        ],
+        receiving(&received),
+    ));
+
+    run(&mut command, php_array!["count" => "3", "ratio" => "1.5"]).expect("run");
+
+    assert_eq!(
+        vec![Value::Int(3), Value::Float(1.5)],
+        *received.lock().expect("lock")
+    );
+
+    run(&mut command, php_array!["count" => "007", "ratio" => "1e3"]).expect("run");
+
+    assert_eq!(
+        vec![Value::Int(7), Value::Float(1000.0)],
+        *received.lock().expect("lock")
+    );
+
+    let error = run(&mut command, php_array!["count" => "abc"]).expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidArgument(_)), "{error:?}");
+    assert_eq!(
+        "The value \"abc\" is not valid for the \"count\" argument. Expected a value of type \"int\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testNumericOptionIsConvertedOrRejected() {
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("ratio")
+                .typed("float")
+                .optional(1.0)
+                .with(option()),
+        ],
+        receiving(&received),
+    ));
+
+    run(&mut command, php_array!["--ratio" => "1.5"]).expect("run");
+
+    assert_eq!(vec![Value::Float(1.5)], *received.lock().expect("lock"));
+
+    let error = run(&mut command, php_array!["--ratio" => "half"]).expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!(
+        "The value \"half\" is not valid for the \"ratio\" option. Expected a value of type \"float\".",
+        error.message()
+    );
+}
+
+#[test]
+fn testInvalidReturnType() {
+    let mut command = command(Function::method(
+        "class@anonymous",
+        "__invoke",
+        Vec::new(),
+        |_| Ok(Value::Null),
+    ));
+
+    let error = run(&mut command, PhpArray::new()).expect_err("an exception");
+    assert_eq!("TypeError", error.class());
+    assert_eq!(
+        "The command \"foo\" must return an integer value in the \"__invoke\" method, but \"null\" was returned.",
+        error.message()
+    );
+}
+
+/// `provideInputArguments()`.
+fn provide_input_arguments() -> Vec<(&'static str, PhpArray, [Value; 4])> {
+    vec![
+        (
+            "required & defaults",
+            php_array!["a" => "x"],
+            [
+                Value::from("x"),
+                Value::Null,
+                Value::from(""),
+                Value::Array(PhpArray::new()),
+            ],
+        ),
+        (
+            "required & with-value",
+            php_array!["a" => "x", "b" => "y", "c" => "z", "d" => php_array!["d"]],
+            [
+                Value::from("x"),
+                Value::from("y"),
+                Value::from("z"),
+                Value::Array(php_array!["d"]),
+            ],
+        ),
+        (
+            "required & without-value",
+            php_array!["a" => "x", "b" => Value::Null, "c" => Value::Null, "d" => Value::Null],
+            [
+                Value::from("x"),
+                Value::Null,
+                Value::from(""),
+                Value::Array(PhpArray::new()),
+            ],
+        ),
+    ]
+}
+
+#[test]
+fn testInputArguments() {
+    for (name, parameters, expected) in provide_input_arguments() {
+        let received = Received::default();
+        let mut command = command(
+            Function::closure(
+                vec![
+                    Parameter::new("a").typed("string").with(argument()),
+                    Parameter::new("b").typed("?string").with(argument()),
+                    Parameter::new("c")
+                        .typed("string")
+                        .optional("")
+                        .with(argument()),
+                    Parameter::new("d")
+                        .typed("array")
+                        .optional(Value::Array(PhpArray::new()))
+                        .with(argument()),
+                ],
+                receiving(&received),
+            )
+            .bound_to(this()),
+        );
+
+        run(&mut command, parameters).expect("run");
+
+        assert_eq!(expected.to_vec(), *received.lock().expect("lock"), "{name}");
+    }
+}
+
+/// `provideBinaryInputOptions()`.
+fn provide_binary_input_options() -> Vec<(&'static str, PhpArray, [Value; 3])> {
+    vec![
+        (
+            "defaults",
+            PhpArray::new(),
+            [Value::Bool(true), Value::Bool(false), Value::Null],
+        ),
+        (
+            "positive",
+            php_array!["--a" => Value::Null, "--b" => Value::Null, "--c" => Value::Null],
+            [Value::Bool(true), Value::Bool(true), Value::Bool(true)],
+        ),
+        (
+            "negative",
+            php_array!["--no-a" => Value::Null, "--no-c" => Value::Null],
+            [Value::Bool(false), Value::Bool(false), Value::Bool(false)],
+        ),
+    ]
+}
+
+#[test]
+fn testBinaryInputOptions() {
+    for (name, parameters, expected) in provide_binary_input_options() {
+        let received = Received::default();
+        let mut command = command(
+            Function::closure(
+                vec![
+                    Parameter::new("a")
+                        .typed("bool")
+                        .optional(true)
+                        .with(option()),
+                    Parameter::new("b")
+                        .typed("bool")
+                        .optional(false)
+                        .with(option()),
+                    Parameter::new("c")
+                        .typed("?bool")
+                        .optional(Value::Null)
+                        .with(option()),
+                ],
+                receiving(&received),
+            )
+            .bound_to(this()),
+        );
+
+        run(&mut command, parameters).expect("run");
+
+        assert_eq!(expected.to_vec(), *received.lock().expect("lock"), "{name}");
+    }
+}
+
+/// `provideNonBinaryInputOptions()`.
+fn provide_non_binary_input_options() -> Vec<(&'static str, PhpArray, [Value; 12])> {
+    vec![
+        (
+            "defaults",
+            PhpArray::new(),
+            [
+                Value::from(""),
+                Value::Array(PhpArray::new()),
+                Value::Array(php_array!["a", "b"]),
+                Value::Bool(false),
+                Value::Null,
+                Value::Null,
+                Value::Int(0),
+                Value::Null,
+                Value::Float(0.0),
+                Value::Null,
+                Value::Bool(false),
+                Value::Bool(false),
+            ],
+        ),
+        (
+            "with-value",
+            php_array![
+                "--a" => "x",
+                "--b" => php_array!["z"],
+                "--c" => php_array!["c", "d"],
+                "--d" => "v",
+                "--e" => "w",
+                "--f" => php_array!["q"],
+                "--g" => 1,
+                "--h" => 2,
+                "--i" => 3.1,
+                "--j" => 4.2,
+                "--k" => 5,
+                "--l" => 6.3,
+            ],
+            [
+                Value::from("x"),
+                Value::Array(php_array!["z"]),
+                Value::Array(php_array!["c", "d"]),
+                Value::from("v"),
+                Value::from("w"),
+                Value::Array(php_array!["q"]),
+                Value::Int(1),
+                Value::Int(2),
+                Value::Float(3.1),
+                Value::Float(4.2),
+                Value::Int(5),
+                Value::Float(6.3),
+            ],
+        ),
+        (
+            "without-value",
+            php_array!["--d" => Value::Null, "--k" => Value::Null, "--l" => Value::Null],
+            [
+                Value::from(""),
+                Value::Array(PhpArray::new()),
+                Value::Array(php_array!["a", "b"]),
+                Value::Bool(true),
+                Value::Null,
+                Value::Null,
+                Value::Int(0),
+                Value::Null,
+                Value::Float(0.0),
+                Value::Null,
+                Value::Bool(true),
+                Value::Bool(true),
+            ],
+        ),
+    ]
+}
+
+#[test]
+fn testNonBinaryInputOptions() {
+    for (name, parameters, expected) in provide_non_binary_input_options() {
+        let received = Received::default();
+        let mut command = command(
+            Function::closure(
+                vec![
+                    Parameter::new("a")
+                        .typed("string")
+                        .optional("")
+                        .with(option()),
+                    Parameter::new("b")
+                        .typed("array")
+                        .optional(Value::Array(PhpArray::new()))
+                        .with(option()),
+                    Parameter::new("c")
+                        .typed("array")
+                        .optional(Value::Array(php_array!["a", "b"]))
+                        .with(option()),
+                    Parameter::new("d")
+                        .typed("bool|string")
+                        .optional(false)
+                        .with(option()),
+                    Parameter::new("e")
+                        .typed("?string")
+                        .optional(Value::Null)
+                        .with(option()),
+                    Parameter::new("f")
+                        .typed("?array")
+                        .optional(Value::Null)
+                        .with(option()),
+                    Parameter::new("g").typed("int").optional(0).with(option()),
+                    Parameter::new("h")
+                        .typed("?int")
+                        .optional(Value::Null)
+                        .with(option()),
+                    Parameter::new("i")
+                        .typed("float")
+                        .optional(0.0)
+                        .with(option()),
+                    Parameter::new("j")
+                        .typed("?float")
+                        .optional(Value::Null)
+                        .with(option()),
+                    Parameter::new("k")
+                        .typed("bool|int")
+                        .optional(false)
+                        .with(option()),
+                    Parameter::new("l")
+                        .typed("bool|float")
+                        .optional(false)
+                        .with(option()),
+                ],
+                receiving(&received),
+            )
+            .bound_to(this()),
+        );
+
+        run(&mut command, parameters).expect("run");
+
+        assert_eq!(expected.to_vec(), *received.lock().expect("lock"), "{name}");
+    }
+}
+
+/// `provideInvalidOptionDefinitions()`.
+fn provide_invalid_option_definitions() -> Vec<(&'static str, Parameter)> {
+    vec![
+        ("no-default", Parameter::new("a").typed("string")),
+        (
+            "nullable-bool-default-true",
+            Parameter::new("a").typed("?bool").optional(true),
+        ),
+        (
+            "nullable-bool-default-false",
+            Parameter::new("a").typed("?bool").optional(false),
+        ),
+        (
+            "invalid-union-type",
+            Parameter::new("a").typed("array|bool").optional(false),
+        ),
+        (
+            "union-type-cannot-allow-null",
+            Parameter::new("a")
+                .typed("string|bool|null")
+                .optional(Value::Null),
+        ),
+        (
+            "union-type-default-true",
+            Parameter::new("a").typed("string|bool").optional(true),
+        ),
+        (
+            "union-type-default-string",
+            Parameter::new("a").typed("string|bool").optional("foo"),
+        ),
+        (
+            "nullable-string-not-null-default",
+            Parameter::new("a").typed("?string").optional("foo"),
+        ),
+        (
+            "nullable-array-not-null-default",
+            Parameter::new("a")
+                .typed("?array")
+                .optional(Value::Array(PhpArray::new())),
+        ),
+    ]
+}
+
+#[test]
+fn testInvalidOptionDefinition() {
+    for (name, parameter) in provide_invalid_option_definitions() {
+        let command = command(Function::closure(
+            vec![parameter.with(option())],
+            |_| Ok(Value::Null),
+        ));
+
+        let error = command.try_get_definition().expect_err(name);
+        assert!(matches!(error, ConsoleError::Logic(_)), "{name}: {error:?}");
+    }
+}
+
+#[test]
+fn testInvalidRequiredValueOptionEvenWithDefault() {
+    let mut command = command(Function::closure(
+        vec![
+            Parameter::new("a")
+                .typed("string")
+                .optional("a")
+                .with(option()),
+        ],
+        |_| Ok(Value::Null),
+    ));
+
+    let error = run(&mut command, php_array!["--a" => Value::Null]).expect_err("an exception");
+    assert!(matches!(error, ConsoleError::InvalidOption(_)), "{error:?}");
+    assert_eq!("The \"--a\" option requires a value.", error.message());
+}
+
+#[test]
+fn testHelpersInjection() {
+    let mut command = Command::new(Some("foo"), None).expect("new Command");
+    let application = Application::new("UNKNOWN", "UNKNOWN");
+    command.set_application(Some(application.handle().clone()));
+    let called = Arc::new(Mutex::new(0));
+    let counter = called.clone();
+    command.set_code(Code::from(
+        Function::closure(
+            vec![
+                Parameter::new("input").typed(INPUT_INTERFACE),
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+                Parameter::new("cursor").typed(CURSOR),
+                Parameter::new("io").typed(SYMFONY_STYLE),
+                Parameter::new("application").typed(APPLICATION),
+                Parameter::new("command").typed(COMMAND),
+            ],
+            move |invocation| {
+                assert!(matches!(
+                    invocation.arguments.as_slice(),
+                    [
+                        Arg::Input,
+                        Arg::Output,
+                        Arg::Cursor,
+                        Arg::Style,
+                        Arg::Application,
+                        Arg::Command
+                    ]
+                ));
+                *counter.lock().expect("lock") += 1;
+                Ok(Value::Int(0))
+            },
+        )
+        .bound_to(this()),
+    ));
+
+    run(&mut command, PhpArray::new()).expect("run");
+    assert_eq!(1, *called.lock().expect("lock"));
+}
+
+#[test]
+fn testNullableHelpersInjection() {
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    let handle = application.handle().clone();
+
+    let mut command = Command::new(Some("foo"), None).expect("new Command");
+    command.set_code(Code::from(Function::closure(
+        vec![
+            Parameter::new("input").typed(&format!("?{INPUT_INTERFACE}")),
+            Parameter::new("output").typed(&format!("?{OUTPUT_INTERFACE}")),
+            Parameter::new("cursor").typed(&format!("?{CURSOR}")),
+            Parameter::new("io").typed(&format!("?{SYMFONY_STYLE}")),
+            Parameter::new("app").typed(&format!("?{APPLICATION}")),
+            Parameter::new("cmd").typed(&format!("?{COMMAND}")),
+            Parameter::new("name")
+                .typed("?string")
+                .optional(Value::Null)
+                .with(argument()),
+            Parameter::new("format")
+                .typed("?string")
+                .optional(Value::Null)
+                .with(option()),
+        ],
+        move |invocation| {
+            assert!(matches!(
+                &invocation.arguments[..6],
+                [
+                    Arg::Input,
+                    Arg::Output,
+                    Arg::Cursor,
+                    Arg::Style,
+                    Arg::Application,
+                    Arg::Command
+                ]
+            ));
+            assert!(
+                invocation
+                    .application
+                    .as_ref()
+                    .is_some_and(|app| *app == handle)
+            );
+            assert_eq!(Some("foo"), invocation.command.get_name());
+            assert_eq!(Value::from("test"), invocation.value(6));
+            assert_eq!(Value::from("json"), invocation.value(7));
+
+            Ok(Value::Int(0))
+        },
+    )));
+
+    let command = application.add_command(command).expect("addCommand").expect("command");
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            php_array!["name" => "test", "--format" => "json"],
+            ExecuteOptions::default(),
+        )
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
+
+#[test]
+fn testNullableApplicationInjectionWithoutApplication() {
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("app").typed(&format!("?{APPLICATION}")),
+            Parameter::new("name")
+                .typed("?string")
+                .optional(Value::Null)
+                .with(argument()),
+            Parameter::new("format")
+                .typed("?string")
+                .optional(Value::Null)
+                .with(option()),
+        ],
+        |invocation| {
+            assert!(matches!(invocation.arguments[0], Arg::Application));
+            assert!(invocation.application.is_none());
+            assert_eq!(Value::from("test"), invocation.value(1));
+            assert_eq!(Value::from("json"), invocation.value(2));
+
+            Ok(Value::Int(0))
+        },
+    ));
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            php_array!["name" => "test", "--format" => "json"],
+            ExecuteOptions::default(),
+        )
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
