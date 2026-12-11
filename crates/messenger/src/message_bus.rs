@@ -22,6 +22,11 @@ pub trait MessageBusInterface: Send + Sync {
     /// # Errors
     ///
     /// What the middleware throw.
+    ///
+    /// The caller's location reaches [`crate::TraceableMessageBus`]
+    /// through every bus that decorates it (`#[track_caller]`), as PHP's
+    /// backtrace does.
+    #[track_caller]
     fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> Result<Envelope>;
 }
 

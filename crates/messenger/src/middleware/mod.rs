@@ -10,12 +10,14 @@ use std::sync::Arc;
 use crate::Envelope;
 use crate::exception::Result;
 
+mod add_default_stamps_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
 mod send_message_middleware;
 mod simple;
 mod stack_middleware;
 
+pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
 pub use send_message_middleware::SendMessageMiddleware;

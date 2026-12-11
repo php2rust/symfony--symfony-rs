@@ -74,13 +74,13 @@ Handler/HandlerDescriptor.php	HandlerDescriptor	51	ported	crates/messenger/src/h
 Handler/HandlersLocator.php	HandlersLocator	59	ported	crates/messenger/src/handler/handlers_locator.rs
 Handler/HandlersLocatorInterface.php	HandlersLocatorInterface	6	ported	crates/messenger/src/handler/handlers_locator.rs
 Handler/RedispatchMessageHandler.php	RedispatchMessageHandler	17	pending	
-Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	pending	
+Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	ported	crates/messenger/src/message.rs
 Message/RedispatchMessage.php	RedispatchMessage	15	pending	
 MessageBus.php	MessageBus	41	ported	crates/messenger/src/message_bus.rs
 MessageBusInterface.php	MessageBusInterface	7	ported	crates/messenger/src/message_bus.rs
 Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	crates/messenger/src/middleware/simple.rs
-Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	pending	
+Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	ported	crates/messenger/src/middleware/add_default_stamps_middleware.rs
 Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	52	pending	
 Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	39	pending	
 Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	75	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
@@ -123,7 +123,7 @@ Stamp/TransportMessageIdStamp.php	TransportMessageIdStamp	12	ported	crates/messe
 Stamp/TransportNamesStamp.php	TransportNamesStamp	13	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ValidationStamp.php	ValidationStamp	13	ported	crates/messenger/src/stamp/simple.rs
 Test/Middleware/MiddlewareTestCase.php	MiddlewareTestCase	37	ported	crates/messenger/tests/handle_message_middleware_test.rs
-TraceableMessageBus.php	TraceableMessageBus	79	pending	
+TraceableMessageBus.php	TraceableMessageBus	79	ported	crates/messenger/src/traceable_message_bus.rs
 Transport/CloseableTransportInterface.php	CloseableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
 Transport/InMemory/InMemoryTransport.php	InMemoryTransport	107	ported	crates/messenger/src/transport/in_memory.rs
 Transport/InMemory/InMemoryTransportFactory.php	InMemoryTransportFactory	39	ported	crates/messenger/src/transport/in_memory.rs
