@@ -5,7 +5,7 @@ Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	port
 Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	pending	
 Command/DebugCommand.php	DebugCommand	112	ported	crates/messenger/src/command/debug_command.rs
 Command/FailedMessagesRemoveCommand.php	FailedMessagesRemoveCommand	140	ported	crates/messenger/src/command/failed_messages_remove_command.rs
-Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	238	pending	
+Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	238	ported	crates/messenger/src/command/failed_messages_retry_command.rs
 Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	ported	crates/messenger/src/command/failed_messages_show_command.rs
 Command/SetupTransportsCommand.php	SetupTransportsCommand	68	ported	crates/messenger/src/command/setup_transports_command.rs
 Command/StatsCommand.php	StatsCommand	116	ported	crates/messenger/src/command/stats_command.rs
