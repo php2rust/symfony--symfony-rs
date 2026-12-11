@@ -219,6 +219,16 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         Ok(())
     }
 
+    /// `get_parent_class($class)` from the kernel's class registry; `''`
+    /// (PHP's `false` in a string) when it has none.
+    fn parent_class(&self, class: &str) -> String {
+        self.subclass()
+            .class_registry()
+            .and_then(|classes| classes.class(class))
+            .and_then(|metadata| metadata.parent.clone())
+            .unwrap_or_default()
+    }
+
     /// `getContainerClass()`.
     pub fn get_container_class(&self) -> Result<String> {
         let mut environment = self.environment().to_owned();
@@ -226,9 +236,19 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             let upper = first.to_ascii_uppercase();
             environment.replace_range(..1, &upper);
         }
+        // an anonymous class is named by its parent and the hash of its
+        // name
+        let mut class = self.subclass().class().to_owned();
+        if class.contains("@anonymous\0") {
+            class = format!(
+                "{}{}",
+                self.parent_class(&class),
+                ContainerBuilder::hash(&Value::from(class.as_str())).replace('.', "_")
+            );
+        }
         let class = format!(
             "{}{environment}{}Container",
-            self.subclass().class().replace('\\', "_"),
+            class.replace('\\', "_"),
             if self.debug() { "Debug" } else { "" }
         );
 
@@ -467,7 +487,13 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         container: &SharedContainer,
         loader: &Arc<dyn LoaderInterface>,
     ) -> Result<()> {
+        // `get_parent_class()` of an anonymous kernel class
         let kernel_class = self.subclass().class().to_owned();
+        let kernel_class = if kernel_class.contains("@anonymous\0") {
+            self.parent_class(&kernel_class)
+        } else {
+            kernel_class
+        };
 
         {
             let mut builder = lock(container);
