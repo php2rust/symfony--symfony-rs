@@ -19,6 +19,7 @@ pub mod cidr;
 pub mod collection;
 pub mod comparisons;
 pub mod composite;
+pub mod compound;
 pub mod count;
 pub mod country;
 pub mod css_color;
@@ -122,6 +123,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
+        "CompoundValidator" => Arc::new(compound::CompoundValidator),
         "CountValidator" => Arc::new(count::CountValidator),
         "CountryValidator" => Arc::new(country::CountryValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),

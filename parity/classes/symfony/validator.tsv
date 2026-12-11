@@ -35,8 +35,8 @@ Constraints/CidrValidator.php	CidrValidator	56	ported	crates/validator/src/const
 Constraints/Collection.php	Collection	46	ported	crates/validator/src/constraints/collection.rs
 Constraints/CollectionValidator.php	CollectionValidator	52	ported	crates/validator/src/constraints/collection.rs
 Constraints/Composite.php	Composite	76	ported	crates/validator/src/constraints/composite.rs
-Constraints/Compound.php	Compound	60	pending	
-Constraints/CompoundValidator.php	CompoundValidator	16	pending	
+Constraints/Compound.php	Compound	60	ported	crates/validator/src/constraints/compound.rs
+Constraints/CompoundValidator.php	CompoundValidator	16	ported	crates/validator/src/constraints/compound.rs
 Constraints/Count.php	Count	51	ported	crates/validator/src/constraints/count.rs
 Constraints/CountValidator.php	CountValidator	54	ported	crates/validator/src/constraints/count.rs
 Constraints/Country.php	Country	32	ported	crates/validator/src/constraints/country.rs
@@ -222,7 +222,7 @@ Mapping/PropertyMetadata.php	PropertyMetadata	38	ported	crates/validator/src/map
 Mapping/PropertyMetadataInterface.php	PropertyMetadataInterface	6	ported	crates/validator/src/mapping/member_metadata.rs
 Mapping/TraversalStrategy.php	TraversalStrategy	10	ported	crates/validator/src/mapping/mod.rs
 ObjectInitializerInterface.php	ObjectInitializerInterface	5	ported	crates/validator/src/object_initializer_interface.rs
-Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	pending	
+Test/CompoundConstraintTestCase.php	CompoundConstraintTestCase	85	ported	crates/validator/src/test/compound_constraint_test_case.rs
 Test/ConstraintValidatorTestCase.php	ConstraintValidatorTestCase ConstraintViolationAssertion AssertingContextualValidator	437	ported	crates/validator/src/test/mod.rs
 Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_path.rs
 Validation.php	Validation	40	ported	crates/validator/src/validation.rs

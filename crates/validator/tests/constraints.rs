@@ -24,6 +24,8 @@ mod collection_validator_array_test;
 mod collection_validator_custom_array_object_test;
 mod collection_validator_test_case;
 mod composite_test;
+mod compound_test;
+mod compound_validator_test;
 mod count_test;
 mod count_validator_array_test;
 mod count_validator_countable_test;
