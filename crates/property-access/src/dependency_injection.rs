@@ -9,9 +9,10 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Value};
 use symfony_cache::array_adapter::ArrayAdapterObject;
+use symfony_cache::null_adapter::NullAdapterObject;
 use symfony_cache::php_files_adapter::PhpFilesAdapterObject;
 use symfony_dependency_injection::Result;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::Error;
 use symfony_property_info::dependency_injection::reflection_extractor_object::ReflectionExtractorObject;
 use symfony_property_info::{PropertyReadInfoExtractor, PropertyWriteInfoExtractor};
@@ -84,6 +85,14 @@ fn cache_pool(value: Option<&Value>) -> Result<Option<Arc<dyn CachePool>>> {
     if let Some(adapter) = ArrayAdapterObject::adapter(value) {
         return Ok(Some(Arc::new(adapter)));
     }
+    // A `NullAdapter` (what `createCache()` gives) never hits and keeps
+    // nothing: the accessor works as without a pool.
+    if value
+        .as_object()
+        .is_some_and(|object| object.downcast_ref::<NullAdapterObject>().is_some())
+    {
+        return Ok(None);
+    }
     if let Some(adapter) = value
         .as_object()
         .and_then(|object| object.downcast_ref::<PhpFilesAdapterObject>())
@@ -122,12 +131,52 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
     ))))
 }
 
-/// Gives `registry` the constructor of `PropertyAccessor`. A class the
+/// `PropertyAccessor::createCache($namespace, $defaultLifetime, $version,
+/// $logger)`: a `NullAdapter`, as PHP without `APCu` gives (see
+/// [`PropertyAccessor::create_cache`]).
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of a static method implementation"
+)]
+fn create_cache(arguments: &PhpArray) -> Result<Value> {
+    let string = |position: i64, name: &str| {
+        argument(arguments, position, name)
+            .and_then(Value::to_php_string)
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+    };
+    let default_lifetime =
+        argument(arguments, 1, "defaultLifetime").map_or(0, php_value::ops::to_int);
+    let _adapter = PropertyAccessor::create_cache(
+        &string(0, "namespace"),
+        default_lifetime,
+        &string(2, "version"),
+    );
+    Ok(Value::new_object(NullAdapterObject))
+}
+
+/// Gives `registry` the constructor of `PropertyAccessor` and its static
+/// `createCache()` (the factory of `cache.property_access`). A class the
 /// registry already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let metadata = registry
+    let mut metadata = registry
         .class(CLASS)
         .map_or_else(|| ClassMetadata::class(CLASS), |c| (*c).clone())
         .with_constructor(construct);
+    let implementation = MethodMetadata::default()
+        .with_implementation(create_cache)
+        .implementation;
+    match metadata
+        .methods
+        .iter_mut()
+        .find(|m| m.name.eq_ignore_ascii_case("createCache"))
+    {
+        Some(method) => method.implementation = implementation,
+        None => metadata.methods.push(
+            MethodMetadata::public("createCache")
+                .with_static(true)
+                .with_return_type("Symfony\\Component\\Cache\\Adapter\\AdapterInterface")
+                .with_implementation(create_cache),
+        ),
+    }
     registry.add_class(metadata);
 }

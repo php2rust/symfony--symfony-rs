@@ -145,6 +145,38 @@ $cases = [
         // they render measures its cells with symfony/string, which needs
         // intl's Normalizer, and this image has no intl.
     ],
+    'RouterDebug' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBRouterDebugCommandTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbrouterdebugcommandtestrouterdebug', false],
+        ],
+        // RouterDebugCommandTest's runs in the formats that render no
+        // table or question (those need intl's Normalizer, see above),
+        // and its completions.
+        'commands' => [
+            'router' => [
+                [null, ['--format' => 'json']],
+                [null, ['--format' => 'xml']],
+                [null, ['--format' => 'md']],
+                [null, ['name' => 'routerdebug_session_welcome', '--format' => 'md']],
+                [null, ['name' => 'routerdebug_session_welcome', '--format' => 'json']],
+                [null, ['name' => 'routerdebug', '--format' => 'json'], ['interactive' => false]],
+                [null, ['name' => 'gerard'], ['interactive' => true]],
+                [null, ['--sort' => 'path', '--format' => 'json']],
+                [null, ['--sort' => 'name', '--format' => 'json']],
+                [null, ['--sort' => 'invalid']],
+                [null, ['--method' => 'get', '--format' => 'json']],
+                [null, ['--show-aliases' => true, '--format' => 'xml']],
+                [null, ['--show-aliases' => true, '--format' => 'json']],
+                [null, ['--show-aliases' => true, '--format' => 'md']],
+                [null, ['--show-controllers' => true, '--format' => 'yaml']],
+            ],
+        ],
+        'completions' => [
+            'debug:router' => [['--format', ''], ['--sort', ''], ['']],
+        ],
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -190,23 +222,38 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         }
         $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate('symfony_framework_tests_functional_test_annotated_createtransaction');
     }
-    // The cache pool commands, as the tests create them on the booted
-    // kernel: each run's status code and display, or its exception.
+    // The commands, as the tests create them on the booted kernel (the
+    // cache pool commands) or get them from the application (the
+    // others): each run's status code and display, or its exception.
     foreach ($case['commands'] ?? [] as $name => $runs) {
-        foreach ($runs as [$poolNames, $input]) {
+        foreach ($runs as $run) {
+            [$poolNames, $input] = $run;
             $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
-            $command = 'clear' === $name
-                ? new Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand($container->get('test.service_container')->get('cache.global_clearer'), $poolNames)
-                : new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand($poolNames);
-            $application->addCommand($command);
-            $tester = new Symfony\Component\Console\Tester\CommandTester($application->find('cache:pool:'.$name));
+            if ('router' === $name) {
+                $command = $application->get('debug:router');
+            } else {
+                $command = 'clear' === $name
+                    ? new Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand($container->get('test.service_container')->get('cache.global_clearer'), $poolNames)
+                    : new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand($poolNames);
+                $application->addCommand($command);
+                $command = $application->find('cache:pool:'.$name);
+            }
+            $tester = new Symfony\Component\Console\Tester\CommandTester($command);
             try {
-                $tester->execute($input, ['decorated' => false]);
+                $tester->execute($input, ['decorated' => false] + ($run[2] ?? []));
                 $run = ['status' => $tester->getStatusCode(), 'display' => $root($tester->getDisplay())];
             } catch (Throwable $e) {
                 $run = ['exception' => [$e::class, $e->getMessage()]];
             }
             $kernels[$key]['commands'][$name][] = $run;
+        }
+    }
+    // The completions of a command, as CommandCompletionTester gives them.
+    foreach ($case['completions'] ?? [] as $name => $inputs) {
+        $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
+        $tester = new Symfony\Component\Console\Tester\CommandCompletionTester($application->get($name));
+        foreach ($inputs as $input) {
+            $kernels[$key]['completions'][$name][] = $tester->complete($input);
         }
     }
     if (class_exists(MimeTypes::class)) {
@@ -219,6 +266,12 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         foreach (['PublicService', 'ResettableService'] as $service) {
             $test->get('Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\TestServiceContainer\\'.$service);
         }
+    }
+    // CachePoolListCommandTest's createCommandTester() (its runs are not
+    // recorded): the application registers the container's commands.
+    if ('CachePools' === $testCase) {
+        (new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))
+            ->addCommand(new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand([]));
     }
     $container->get('services_resetter');
     $kernel->shutdown();

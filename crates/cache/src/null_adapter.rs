@@ -132,3 +132,65 @@ impl NamespacedPoolInterface for NullAdapter {
         Ok(*self)
     }
 }
+
+/// The classes and interfaces a `NullAdapter` is an instance of.
+const NULL_ADAPTER_TYPES: &[&str] = &[
+    NullAdapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+];
+
+/// A `NullAdapter` as a PHP object (a container service), with the
+/// methods that need no cache item: `clear()`, `commit()`, `hasItem()`,
+/// `deleteItem()`, `deleteItems()` and `invalidateTags()`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NullAdapterObject;
+
+impl php_value::PhpObject for NullAdapterObject {
+    fn class(&self) -> &str {
+        NullAdapter::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        NULL_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "clear",
+            "commit",
+            "hasItem",
+            "deleteItem",
+            "deleteItems",
+            "invalidateTags",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        match name.to_ascii_lowercase().as_str() {
+            // every write succeeds, every lookup misses
+            "clear" | "commit" | "deleteitem" | "deleteitems" | "invalidatetags" => {
+                Some(Ok(Value::Bool(true)))
+            }
+            "hasitem" => Some(Ok(Value::Bool(false))),
+            _ => None,
+        }
+    }
+}
