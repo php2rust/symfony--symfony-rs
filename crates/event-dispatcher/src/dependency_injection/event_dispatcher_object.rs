@@ -244,7 +244,14 @@ pub struct CallableObject {
     object: Object,
     subscriber: Option<Arc<dyn EventSubscriber>>,
     interfaces: &'static [&'static str],
+    /// The object's other methods, by name, for callers that call them
+    /// through `PhpObject` (a services resetter's `reset()`).
+    methods: Option<(Vec<String>, Arc<Methods>)>,
 }
+
+/// The methods of a listener object other than its listener methods:
+/// `None` for a method it does not have.
+pub type Methods = dyn Fn(&str, &[Value]) -> Option<Result<Value, Thrown>> + Send + Sync;
 
 impl CallableObject {
     /// A listener object.
@@ -253,6 +260,7 @@ impl CallableObject {
             object,
             subscriber: None,
             interfaces: &[],
+            methods: None,
         }
     }
 
@@ -262,6 +270,7 @@ impl CallableObject {
             object: Arc::clone(&subscriber) as Object,
             subscriber: Some(subscriber),
             interfaces: &[],
+            methods: None,
         }
     }
 
@@ -270,6 +279,20 @@ impl CallableObject {
     #[must_use]
     pub fn with_interfaces(mut self, interfaces: &'static [&'static str]) -> Self {
         self.interfaces = interfaces;
+        self
+    }
+
+    /// The object's other methods, `names`, which `call` calls.
+    #[must_use]
+    pub fn with_methods(
+        mut self,
+        names: &[&str],
+        call: impl Fn(&str, &[Value]) -> Option<Result<Value, Thrown>> + Send + Sync + 'static,
+    ) -> Self {
+        self.methods = Some((
+            names.iter().map(|&name| name.to_owned()).collect(),
+            Arc::new(call),
+        ));
         self
     }
 
@@ -308,6 +331,20 @@ impl PhpObject for CallableObject {
                 .iter()
                 .any(|c| c.eq_ignore_ascii_case(class))
             || (self.subscriber.is_some() && EVENT_SUBSCRIBER_INTERFACE.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.methods
+            .as_ref()
+            .map_or_else(Vec::new, |(names, _)| names.clone())
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let (names, call) = self.methods.as_ref()?;
+        if !names.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+            return None;
+        }
+        call(name, arguments)
     }
 }
 

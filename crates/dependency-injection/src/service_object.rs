@@ -269,6 +269,28 @@ impl php_value::value::PhpObject for ServiceObject {
             .iter()
             .any(|i| i.eq_ignore_ascii_case(class))
     }
+
+    /// The methods of the method table, for a caller that calls them by
+    /// name through `PhpObject`.
+    fn methods(&self) -> Vec<String> {
+        self.methods.iter().map(|(name, _)| name.clone()).collect()
+    }
+
+    /// [`ServiceObject::call`], whose error is thrown as its class,
+    /// message and code; `None` for a method the table does not have.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        if !self.method_exists(name) {
+            return None;
+        }
+        Some(
+            self.call(name, arguments)
+                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
+        )
+    }
 }
 
 /// `$value->$name(...$args)` on a service.

@@ -502,6 +502,20 @@ pub fn session_abort() -> SessionResult<bool> {
     Ok(true)
 }
 
+/// `session_unset()`: every variable of `$_SESSION` removed; `false`
+/// when no session is active.
+pub fn session_unset() -> bool {
+    if session_status() != Status::Active {
+        return false;
+    }
+    with_session(|s| {
+        if let SessionVar::Array(data) = &mut s.data {
+            *data = Data::default();
+        }
+    });
+    true
+}
+
 /// `session_reset()`: `$_SESSION` read again from the save handler.
 pub fn session_reset() -> SessionResult<bool> {
     if session_status() != Status::Active {

@@ -2647,7 +2647,7 @@ fn testHasSession() -> TestResult {
     assert!(!request.has_session(true));
 
     // `static function () {}`: a factory that returns null.
-    request.set_session_factory(Arc::new(|| Ok(None)));
+    request.set_session_factory(Arc::new(|_| Ok(None)));
     assert!(request.has_session(false));
     assert!(!request.has_session(true));
 

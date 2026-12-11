@@ -67,6 +67,7 @@ mod routable_fragment_renderer_test;
 mod router_listener_recorded;
 mod router_listener_test;
 mod service_value_resolver_test;
+mod session_listener_test;
 mod sub_request_handler_test;
 mod validate_request_listener_test;
 mod with_log_level_test;

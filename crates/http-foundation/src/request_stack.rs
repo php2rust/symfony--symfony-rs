@@ -59,6 +59,12 @@ impl RequestStack {
         self.0.with_mut(Vec::pop)
     }
 
+    /// The requests of the stack, the main request first (`clone
+    /// $requestStack` is `RequestStack::new(stack.all())`).
+    pub fn all(&self) -> Vec<RequestHandle> {
+        self.0.with(Clone::clone)
+    }
+
     /// `getCurrentRequest()`.
     pub fn get_current_request(&self) -> Option<RequestHandle> {
         self.0.with(|requests| requests.last().cloned())
