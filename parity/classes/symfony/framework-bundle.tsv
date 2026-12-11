@@ -19,7 +19,7 @@ Command/CacheWarmupCommand.php	CacheWarmupCommand	54	ported	crates/framework-bun
 Command/ConfigDebugCommand.php	ConfigDebugCommand	221	ported	crates/framework-bundle/src/command/config_debug_command.rs
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	ported	crates/framework-bundle/src/command/config_dump_reference_command.rs
 Command/ContainerDebugCommand.php	ContainerDebugCommand	301	ported	crates/framework-bundle/src/command/container_debug_command.rs
-Command/ContainerLintCommand.php	ContainerLintCommand	91	pending	
+Command/ContainerLintCommand.php	ContainerLintCommand	91	ported	crates/framework-bundle/src/command/container_lint_command.rs
 Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	ported	crates/framework-bundle/src/command/debug_autowiring_command.rs
 Command/EventDispatcherDebugCommand.php	EventDispatcherDebugCommand	121	pending	
 Command/RouterDebugCommand.php	RouterDebugCommand	148	ported	crates/framework-bundle/src/command/router_debug_command.rs

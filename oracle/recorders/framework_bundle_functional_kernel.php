@@ -39,6 +39,9 @@
 // - "ContainerDebug" (ContainerDebugCommandTest): symfony/console
 //   installed too, config.yml without and with debug, no_dump.yml with
 //   debug, and debug:container's runs and completions that need no intl.
+// - "ContainerLint" (ContainerLintCommandTest): symfony/console installed
+//   too, config.yml, escaped_percent.yml and missing_env_var.yml with
+//   debug, and the fixture classes lint:container reflects.
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -275,6 +278,21 @@ $cases = [
             'debug:container' => [[''], ['--show-hidden', ''], ['--show-hidden', 'console'], ['--tags', ''], ['--tag', ''], ['--parameter', ''], ['--format', '']],
         ],
     ],
+    'ContainerLint' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBContainerLintCommandTest',
+        'kernels' => [
+            'config.yml debug' => ['config.yml', 'fbcontainerlintcommandtestcontainerlint', true],
+            'escaped_percent.yml debug' => ['escaped_percent.yml', 'fbcontainerlintcommandtestcontainerlint', true],
+            'missing_env_var.yml debug' => ['missing_env_var.yml', 'fbcontainerlintcommandtestcontainerlint', true],
+        ],
+        // The classes lint:container reflects (its runs end with a block,
+        // which needs intl, see above).
+        'reflected' => [
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\TaggedConsumer',
+            'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\TaggedItem',
+        ],
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -372,6 +390,9 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     if ('CachePools' === $testCase) {
         (new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))
             ->addCommand(new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand([]));
+    }
+    foreach ($case['reflected'] ?? [] as $class) {
+        class_exists($class);
     }
     $container->get('services_resetter');
     $kernel->shutdown();
