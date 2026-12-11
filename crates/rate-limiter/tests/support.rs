@@ -146,7 +146,7 @@ impl LimiterStateInterface for DummyWindow {
 }
 
 impl PhpObject for DummyWindow {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Symfony\\Component\\RateLimiter\\Tests\\Resources\\DummyWindow"
     }
 

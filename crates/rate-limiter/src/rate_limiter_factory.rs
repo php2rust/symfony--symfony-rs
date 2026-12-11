@@ -14,7 +14,7 @@ use std::sync::Arc;
 use php_date::object::date_of;
 use php_date::{DateError, DateTimeImmutable, DateTimeZone};
 use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_options_resolver::{
     Class, DefaultValue, Error as OptionsError, NestedClosure, OptionClosure, OptionsResolver,
 };
@@ -139,10 +139,9 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
         );
 
         let policy = self.option("policy");
-        let policy = policy
-            .to_php_string()
-            .map(|p| String::from_utf8_lossy(p.as_bytes()).into_owned())
-            .unwrap_or_default();
+        let policy = policy.to_php_string().map_or_else(String::new, |p| {
+            String::from_utf8_lossy(p.as_bytes()).into_owned()
+        });
         Ok(match policy.as_str() {
             "token_bucket" => {
                 let class = TokenBucketLimiter::CLASS;
@@ -283,7 +282,7 @@ fn normalize_anchor_at(options: &OptionsResolver, value: &Value) -> Result<Value
         return Ok(Value::Null);
     }
     let policy = options.offset_get("policy")?.to_php_string();
-    if policy.as_ref().map(|p| p.as_bytes()) != Some(b"fixed_window".as_slice()) {
+    if policy.as_ref().map(PhpString::as_bytes) != Some(b"fixed_window".as_slice()) {
         return Err(OptionsError::other(
             "LogicException",
             "The \"anchor_at\" option is only supported with the \"fixed_window\" policy.",

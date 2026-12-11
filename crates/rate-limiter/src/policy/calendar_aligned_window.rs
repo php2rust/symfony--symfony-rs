@@ -81,7 +81,8 @@ impl CalendarAlignedWindow {
 
         self.max_size = max_size;
 
-        while php::float(self.period_end.get_timestamp()) <= now {
+        // `$this->periodEnd->getTimestamp() <= $now`: an int to a float.
+        while self.period_end.get_timestamp() <= php::int(now.floor()) {
             self.period_start = self.period_end.clone();
             self.period_end = self.get_period_boundary(2)?;
             self.hit_count = (self.hit_count - self.max_size).max(0);
@@ -145,14 +146,14 @@ impl CalendarAlignedWindow {
     /// `__unserialize($data)`.
     pub fn unserialize(data: &PhpArray) -> Option<Self> {
         let get = |name: &str| data.get(&Key::from(name));
-        let date = |name: &str| match get(name) {
+        let date_at = |name: &str| match get(name) {
             Some(Value::String(text)) => {
                 DateTimeImmutable::new(&String::from_utf8_lossy(text.as_bytes()), None).ok()
             }
             _ => None,
         };
-        let period_start = date("s")?;
-        let period_end = date("e")?;
+        let period_start = date_at("s")?;
+        let period_end = date_at("e")?;
         let interval = match get("d") {
             Some(Value::Object(o)) => *o.downcast_ref::<DateInterval>()?,
             None | Some(Value::Null) => period_start.diff(&period_end).ok()?.interval,
@@ -160,7 +161,7 @@ impl CalendarAlignedWindow {
         };
         let anchor = match get("a") {
             None | Some(Value::Null) => None,
-            Some(_) => Some(date("a")?),
+            Some(_) => Some(date_at("a")?),
         };
 
         Some(Self {

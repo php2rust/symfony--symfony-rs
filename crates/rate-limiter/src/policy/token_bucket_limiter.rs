@@ -77,12 +77,12 @@ impl LimiterInterface for TokenBucketLimiter {
             // tokens are now available, update bucket
             bucket.set_tokens(available_tokens - tokens);
 
-            let mut retry_after = now;
-            if available_tokens == tokens {
+            let retry_after = if available_tokens == tokens {
                 // the bucket refills at whole intervals from its timer, not from now
-                retry_after =
-                    bucket.get_timer() + php::float(self.rate.calculate_time_for_tokens(1)?);
-            }
+                bucket.get_timer() + php::float(self.rate.calculate_time_for_tokens(1)?)
+            } else {
+                now
+            };
 
             Reservation::new(
                 now,

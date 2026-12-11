@@ -108,8 +108,7 @@ impl Error {
             return true;
         }
         match self {
-            Self::InvalidArgument(_) => class == "LogicException",
-            Self::InvalidInterval(_) => class == "LogicException",
+            Self::InvalidArgument(_) | Self::InvalidInterval(_) => class == "LogicException",
             Self::MaxWaitDurationExceeded { .. } | Self::RateLimitExceeded(_) => {
                 class == "RuntimeException"
             }
