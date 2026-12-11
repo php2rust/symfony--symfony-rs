@@ -19,6 +19,8 @@ symfony-finder = { path = "../finder" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The `twig` service and its loader, extension and runtime services.
 symfony-twig-bridge = { path = "../twig-bridge" }
+# The form renderer of the `twig.form.renderer` service.
+symfony-form = { path = "../form" }
 # The router and URL helper services the bridge extensions take.
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-routing = { path = "../routing" }
@@ -31,6 +33,11 @@ symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 # Reading the oracle's vectors (tests/data/services.json).
 serde_json = "1.0.154"
+# The form services test: FrameworkBundle's form.php, its request stack
+# service; the property accessor; FormPass.
+symfony-framework-bundle = { path = "../framework-bundle" }
+symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
+symfony-form = { path = "../form", features = ["dependency-injection"] }
 
 [lints]
 workspace = true

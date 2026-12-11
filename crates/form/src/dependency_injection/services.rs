@@ -1,0 +1,822 @@
+//! The form services of a booted container (`FrameworkBundle`'s
+//! `Resources/config/form.php`) as PHP values, and their constructors for
+//! a container's class registry ([`register_classes`]).
+//!
+//! Each service is a [`ServiceObject`] that holds the Rust object behind
+//! the interface PHP's code uses (`form.factory` holds a
+//! [`FormFactoryRef`], `form.type.choice` a [`FormTypeRef`]...): the
+//! `*_of()` functions give it back. The static `getExtendedTypes()` of the
+//! type extension classes that `form.php` defines is declared in the
+//! registry, for `FormPass`: from the Rust extension when it is ported,
+//! else upstream's value.
+//!
+//! Not ported: the translator of the types (a `translator` service must
+//! be absent), the validator, CSRF, HTML sanitizer and data collector
+//! extensions, `ColorType`, the type guessers and form flows. Their
+//! classes have no constructor here.
+//!
+//! Upstream: none
+
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_dependency_injection::argument::RewindableGenerator;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::compiler::Pass;
+use symfony_dependency_injection::{ErrorKind, Result as DiResult};
+use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_property_access::dependency_injection::PropertyAccessorObject;
+
+use super::FormPass;
+use crate::choice_list::factory::{
+    CachingFactoryDecorator, ChoiceListFactoryRef, DefaultChoiceListFactory,
+    PropertyAccessDecorator,
+};
+use crate::exception::{Class, Error};
+use crate::extension::core::types::{
+    ChoiceType, FileType, FormType, TransformationFailureExtension,
+};
+use crate::extension::dependency_injection::{
+    DependencyInjectionExtension, Services, TypeContainer,
+};
+use crate::extension::http_foundation::{
+    FormTypeHttpFoundationExtension, HttpFoundationRequestHandler,
+};
+use crate::form_extension_interface::FormExtensionRef;
+use crate::form_factory::FormFactory;
+use crate::form_factory_interface::FormFactoryRef;
+use crate::form_registry::FormRegistry;
+use crate::form_registry_interface::FormRegistryRef;
+use crate::form_type_extension_interface::{FormTypeExtensionInterface, FormTypeExtensionRef};
+use crate::form_type_guesser_interface::FormTypeGuesserRef;
+use crate::form_type_interface::FormTypeRef;
+use crate::request_handler_interface::RequestHandlerRef;
+use crate::resolved_form_type_factory::{ResolvedFormTypeFactory, ResolvedFormTypeFactoryRef};
+use crate::util::ServerParams;
+
+const FORM_REGISTRY: &str = "Symfony\\Component\\Form\\FormRegistry";
+const FORM_FACTORY: &str = "Symfony\\Component\\Form\\FormFactory";
+const RESOLVED_FORM_TYPE_FACTORY: &str = "Symfony\\Component\\Form\\ResolvedFormTypeFactory";
+const DEFAULT_CHOICE_LIST_FACTORY: &str =
+    "Symfony\\Component\\Form\\ChoiceList\\Factory\\DefaultChoiceListFactory";
+const PROPERTY_ACCESS_DECORATOR: &str =
+    "Symfony\\Component\\Form\\ChoiceList\\Factory\\PropertyAccessDecorator";
+const CACHING_FACTORY_DECORATOR: &str =
+    "Symfony\\Component\\Form\\ChoiceList\\Factory\\CachingFactoryDecorator";
+const TRANSFORMATION_FAILURE_EXTENSION: &str =
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\TransformationFailureExtension";
+const FORM_TYPE_HTTP_FOUNDATION_EXTENSION: &str =
+    "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormTypeHttpFoundationExtension";
+const HTTP_FOUNDATION_REQUEST_HANDLER: &str =
+    "Symfony\\Component\\Form\\Extension\\HttpFoundation\\HttpFoundationRequestHandler";
+const SERVER_PARAMS: &str = "Symfony\\Component\\Form\\Util\\ServerParams";
+const COMPILER_PASS_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
+
+const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType";
+const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
+const SUBMIT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\SubmitType";
+const REPEATED_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\RepeatedType";
+const FORM_FLOW_TYPE: &str = "Symfony\\Component\\Form\\Flow\\Type\\FormFlowType";
+
+/// The type extension classes of `form.php`, `form_csrf.php` and
+/// `form_debug.php` that are not ported, with what their static
+/// `getExtendedTypes()` returns upstream.
+const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
+    (
+        "Symfony\\Component\\Form\\Extension\\HtmlSanitizer\\Type\\TextTypeHtmlSanitizerExtension",
+        TEXT_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormFlowTypeSessionDataStorageExtension",
+        FORM_FLOW_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\FormTypeValidatorExtension",
+        FORM_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\RepeatedTypeValidatorExtension",
+        REPEATED_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\SubmitTypeValidatorExtension",
+        SUBMIT_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\UploadValidatorExtension",
+        FORM_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Csrf\\Type\\FormTypeCsrfExtension",
+        FORM_TYPE,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\DataCollector\\Type\\DataCollectorTypeExtension",
+        FORM_TYPE,
+    ),
+];
+
+/// A method of a service object: its name and what it does.
+type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);
+
+/// A form service: the Rust object behind its interface, as a PHP object
+/// of its class.
+pub struct ServiceObject<T: ?Sized + Send + Sync + 'static> {
+    class: String,
+    interfaces: &'static [&'static str],
+    inner: Arc<T>,
+    methods: &'static [Method<T>],
+}
+
+impl<T: ?Sized + Send + Sync + 'static> fmt::Debug for ServiceObject<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ServiceObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl<T: ?Sized + Send + Sync + 'static> ServiceObject<T> {
+    /// The service of class `class` (which implements `interfaces`)
+    /// over `inner`, as a value.
+    pub fn value(
+        class: impl Into<String>,
+        interfaces: &'static [&'static str],
+        inner: Arc<T>,
+    ) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            interfaces,
+            inner,
+            methods: &[],
+        }))
+    }
+
+    /// The object a value of this kind holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<T>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.inner))
+    }
+}
+
+impl<T: ?Sized + Send + Sync + 'static> PhpObject for ServiceObject<T> {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || self
+                .interfaces
+                .iter()
+                .any(|interface| interface.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.methods
+            .iter()
+            .map(|(name, _)| (*name).to_owned())
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let (_, method) = self
+            .methods
+            .iter()
+            .find(|(method, _)| method.eq_ignore_ascii_case(name))?;
+        Some(method(&self.inner, arguments))
+    }
+}
+
+const FORM_TYPE_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormTypeInterface"];
+const FORM_TYPE_EXTENSION_INTERFACE: &[&str] =
+    &["Symfony\\Component\\Form\\FormTypeExtensionInterface"];
+const FORM_TYPE_GUESSER_INTERFACE: &[&str] =
+    &["Symfony\\Component\\Form\\FormTypeGuesserInterface"];
+const FORM_EXTENSION_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormExtensionInterface"];
+const FORM_REGISTRY_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormRegistryInterface"];
+const FORM_FACTORY_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormFactoryInterface"];
+const RESOLVED_FORM_TYPE_FACTORY_INTERFACE: &[&str] =
+    &["Symfony\\Component\\Form\\ResolvedFormTypeFactoryInterface"];
+const CHOICE_LIST_FACTORY_INTERFACE: &[&str] =
+    &["Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface"];
+const REQUEST_HANDLER_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\RequestHandlerInterface"];
+const CACHING_FACTORY_DECORATOR_INTERFACES: &[&str] = &[
+    "Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// A form type as a PHP value.
+pub fn form_type_value(type_: FormTypeRef) -> Value {
+    ServiceObject::value(type_.class(), FORM_TYPE_INTERFACE, type_)
+}
+
+/// The form type a value holds ([`form_type_value`]).
+pub fn form_type_of(value: &Value) -> Option<FormTypeRef> {
+    ServiceObject::<dyn crate::form_type_interface::FormTypeInterface>::of(value)
+}
+
+/// A form type extension as a PHP value.
+pub fn form_type_extension_value(extension: FormTypeExtensionRef) -> Value {
+    ServiceObject::value(extension.class(), FORM_TYPE_EXTENSION_INTERFACE, extension)
+}
+
+/// The form type extension a value holds ([`form_type_extension_value`]).
+pub fn form_type_extension_of(value: &Value) -> Option<FormTypeExtensionRef> {
+    ServiceObject::<dyn FormTypeExtensionInterface>::of(value)
+}
+
+/// A type guesser as a PHP value, of class `class`.
+pub fn form_type_guesser_value(class: &str, guesser: FormTypeGuesserRef) -> Value {
+    ServiceObject::value(class, FORM_TYPE_GUESSER_INTERFACE, guesser)
+}
+
+/// The type guesser a value holds ([`form_type_guesser_value`]).
+pub fn form_type_guesser_of(value: &Value) -> Option<FormTypeGuesserRef> {
+    ServiceObject::<dyn crate::form_type_guesser_interface::FormTypeGuesserInterface>::of(value)
+}
+
+/// The form factory a value holds (the `form.factory` service).
+pub fn form_factory_of(value: &Value) -> Option<FormFactoryRef> {
+    ServiceObject::<dyn crate::form_factory_interface::FormFactoryInterface>::of(value)
+}
+
+/// The form registry a value holds (the `form.registry` service).
+pub fn form_registry_of(value: &Value) -> Option<FormRegistryRef> {
+    ServiceObject::<dyn crate::form_registry_interface::FormRegistryInterface>::of(value)
+}
+
+/// The form extension a value holds (the `form.extension` service).
+pub fn form_extension_of(value: &Value) -> Option<FormExtensionRef> {
+    ServiceObject::<dyn crate::form_extension_interface::FormExtensionInterface>::of(value)
+}
+
+/// The choice list factory a value holds (`form.choice_list_factory`).
+pub fn choice_list_factory_of(value: &Value) -> Option<ChoiceListFactoryRef> {
+    ServiceObject::<dyn crate::choice_list::factory::ChoiceListFactoryInterface>::of(value)
+}
+
+fn resolved_type_factory_of(value: &Value) -> Option<ResolvedFormTypeFactoryRef> {
+    ServiceObject::<dyn crate::resolved_form_type_factory::ResolvedFormTypeFactoryInterface>::of(
+        value,
+    )
+}
+
+fn request_handler_of(value: &Value) -> Option<RequestHandlerRef> {
+    ServiceObject::<dyn crate::request_handler_interface::RequestHandlerInterface>::of(value)
+}
+
+/// A container error, as a form exception thrown by PHP code.
+fn from_container(error: &symfony_dependency_injection::Error) -> Error {
+    Error::from(Thrown::new(error.class(), error.message(), error.code()))
+}
+
+/// A form exception, as the container reports it.
+fn to_container(error: &Error) -> symfony_dependency_injection::Error {
+    symfony_dependency_injection::Error::new(
+        ErrorKind::Other(error.class_name()),
+        error.message.clone(),
+    )
+}
+
+/// PHP's `TypeError` for an argument of the wrong type.
+fn type_error(
+    class: &str,
+    position: i64,
+    name: &str,
+    expected: &str,
+    given: &Value,
+) -> symfony_dependency_injection::Error {
+    symfony_dependency_injection::Error::new(
+        ErrorKind::Other("TypeError".to_owned()),
+        format!(
+            "{class}::__construct(): Argument #{} (${name}) must be of type {expected}, {} given",
+            position + 1,
+            given.debug_type()
+        ),
+    )
+}
+
+/// The constructor argument at `position` (or named `name`).
+fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
+    arguments
+        .get(&Key::Int(position))
+        .or_else(|| arguments.get(&Key::from(name)))
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// The argument at `position`, converted by `of`; `TypeError` otherwise.
+fn required<T>(
+    arguments: &PhpArray,
+    (class, position, name, expected): (&str, i64, &str, &str),
+    of: impl Fn(&Value) -> Option<T>,
+) -> DiResult<T> {
+    let value = argument(arguments, position, name);
+    of(&value).ok_or_else(|| type_error(class, position, name, expected, &value))
+}
+
+/// A nullable argument at `position`, converted by `of`.
+fn nullable<T>(
+    arguments: &PhpArray,
+    (class, position, name, expected): (&str, i64, &str, &str),
+    of: impl Fn(&Value) -> Option<T>,
+) -> DiResult<Option<T>> {
+    let value = argument(arguments, position, name);
+    if value.is_null() {
+        return Ok(None);
+    }
+    of(&value)
+        .map(Some)
+        .ok_or_else(|| type_error(class, position, name, expected, &value))
+}
+
+/// The `$translator` argument: only `null`, as translators are not
+/// ported for the form types.
+fn no_translator(class: &str, arguments: &PhpArray, position: i64) -> DiResult<()> {
+    if argument(arguments, position, "translator").is_null() {
+        return Ok(());
+    }
+    Err(symfony_dependency_injection::Error::new(
+        ErrorKind::Other("LogicException".to_owned()),
+        format!(
+            "{class}: a translator service is not ported for the form types; the \"translator\" service must be absent."
+        ),
+    ))
+}
+
+/// `foreach ($iterable as $value)`: a `RewindableGenerator` (an
+/// `IteratorArgument`), an array or a `Traversable` object.
+fn values_of(iterable: &Value) -> Result<Vec<Value>, Error> {
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(iterable)
+    {
+        return generator
+            .get_iterator()
+            .map(|item| item.map(|(_, value)| value))
+            .collect::<std::result::Result<Vec<Value>, _>>()
+            .map_err(|error| from_container(&error));
+    }
+    match iterable {
+        Value::Array(array) => Ok(array.values().cloned().collect()),
+        Value::Object(object) => match object.traverse() {
+            Some(pairs) => Ok(pairs?.into_iter().map(|(_, value)| value).collect()),
+            None => Err(not_iterable(iterable)),
+        },
+        _ => Err(not_iterable(iterable)),
+    }
+}
+
+fn not_iterable(value: &Value) -> Error {
+    Error::from(Thrown::new(
+        "Error",
+        format!(
+            "foreach() argument must be of type array|object, {} given",
+            value.debug_type()
+        ),
+        0,
+    ))
+}
+
+/// A service of an iterable that is not of the expected kind.
+fn not_a(kind: &str, value: &Value) -> Error {
+    Error::new(
+        Class::UnexpectedType,
+        format!(
+            "Expected argument of type \"{kind}\", \"{}\" given",
+            value.debug_type()
+        ),
+    )
+}
+
+/// The services of `iterable`, each converted by `of`, at each
+/// iteration.
+fn services<T: 'static>(
+    iterable: Value,
+    kind: &'static str,
+    of: fn(&Value) -> Option<T>,
+) -> Services<T> {
+    Box::new(move || {
+        values_of(&iterable)?
+            .iter()
+            .map(|value| of(value).ok_or_else(|| not_a(kind, value)))
+            .collect()
+    })
+}
+
+/// The `ContainerInterface` of the form types: a service locator.
+struct LocatorTypes(Value);
+
+impl LocatorTypes {
+    fn call(&self, method: &str, id: &str) -> Result<Value, Error> {
+        let Value::Object(object) = &self.0 else {
+            return Err(not_a("Psr\\Container\\ContainerInterface", &self.0));
+        };
+        object
+            .call_method(method, &[Value::from(id)])
+            .unwrap_or_else(|| {
+                Err(Thrown::new(
+                    "Error",
+                    format!("Call to undefined method {}::{method}()", object.class()),
+                    0,
+                ))
+            })
+            .map_err(Error::from)
+    }
+}
+
+impl TypeContainer for LocatorTypes {
+    fn has(&self, id: &str) -> bool {
+        self.call("has", id).is_ok_and(|has| has.is_truthy())
+    }
+
+    fn get(&self, id: &str) -> Result<FormTypeRef, Error> {
+        let service = self.call("get", id)?;
+        form_type_of(&service)
+            .ok_or_else(|| not_a("Symfony\\Component\\Form\\FormTypeInterface", &service))
+    }
+}
+
+/// `CachingFactoryDecorator::reset()`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of a service object's methods"
+)]
+fn reset_choice_lists(
+    factory: &dyn crate::choice_list::factory::ChoiceListFactoryInterface,
+    _: &[Value],
+) -> Result<Value, Thrown> {
+    let factory: &dyn Any = factory;
+    if let Some(caching) = factory.downcast_ref::<CachingFactoryDecorator>() {
+        caching.reset();
+    }
+    Ok(Value::Null)
+}
+
+/// Adds `constructor` to the class `class` of `registry` (its recorded
+/// metadata kept, else a new class).
+fn add(
+    registry: &mut ClassRegistry,
+    class: &str,
+    constructor: impl Fn(&PhpArray) -> DiResult<Value> + Send + Sync + 'static,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(constructor);
+    registry.add_class(metadata);
+}
+
+/// Declares the static `getExtendedTypes()` of the type extension class
+/// `class`, which returns `types`.
+fn extended_types(registry: &mut ClassRegistry, class: &str, types: &[String]) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());
+    let mut metadata = metadata;
+    metadata
+        .methods
+        .retain(|method| method.name != "getExtendedTypes");
+    let metadata = metadata.with_method(
+        MethodMetadata::public("getExtendedTypes")
+            .with_static(true)
+            .with_return_type("iterable")
+            .with_returns(Value::Array(PhpArray::list(
+                types.iter().map(|t| Value::from(t.as_str())),
+            ))),
+    );
+    registry.add_class(metadata);
+}
+
+/// Declares to `registry` the form classes a container build and its
+/// services use: `FormPass` (whose constructor gives the pass), the
+/// constructors of the ported services of `form.php`, and the static
+/// `getExtendedTypes()` of its type extension classes. The classes keep
+/// the metadata the registry already has for them.
+#[expect(clippy::too_many_lines, reason = "one constructor per service class")]
+pub fn register_classes(registry: &mut ClassRegistry) {
+    if registry.class(COMPILER_PASS_INTERFACE).is_none() {
+        registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
+    }
+    let pass = registry
+        .class(FormPass::CLASS)
+        .map_or_else(
+            || ClassMetadata::class(FormPass::CLASS).with_interfaces(&[COMPILER_PASS_INTERFACE]),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|_| Ok(Pass::new(FormPass::new()).to_value()));
+    registry.add_class(pass);
+
+    add(registry, RESOLVED_FORM_TYPE_FACTORY, |_| {
+        let factory: ResolvedFormTypeFactoryRef = Arc::new(ResolvedFormTypeFactory);
+        Ok(ServiceObject::value(
+            RESOLVED_FORM_TYPE_FACTORY,
+            RESOLVED_FORM_TYPE_FACTORY_INTERFACE,
+            factory,
+        ))
+    });
+    add(registry, FORM_REGISTRY, |arguments| {
+        let extensions = argument(arguments, 0, "extensions");
+        let Value::Array(extensions) = &extensions else {
+            return Err(type_error(
+                FORM_REGISTRY,
+                0,
+                "extensions",
+                "array",
+                &extensions,
+            ));
+        };
+        let extensions = extensions
+            .values()
+            .map(|extension| {
+                form_extension_of(extension).ok_or_else(|| {
+                    to_container(&Error::new(
+                        Class::UnexpectedType,
+                        format!(
+                            "Expected argument of type \"Symfony\\Component\\Form\\FormExtensionInterface\", \"{}\" given",
+                            extension.debug_type()
+                        ),
+                    ))
+                })
+            })
+            .collect::<DiResult<Vec<FormExtensionRef>>>()?;
+        let factory = required(
+            arguments,
+            (
+                FORM_REGISTRY,
+                1,
+                "resolvedTypeFactory",
+                "Symfony\\Component\\Form\\ResolvedFormTypeFactoryInterface",
+            ),
+            resolved_type_factory_of,
+        )?;
+        let form_registry: FormRegistryRef = Arc::new(FormRegistry::new(extensions, factory));
+        Ok(ServiceObject::value(
+            FORM_REGISTRY,
+            FORM_REGISTRY_INTERFACE,
+            form_registry,
+        ))
+    });
+    add(registry, FORM_FACTORY, |arguments| {
+        let form_registry = required(
+            arguments,
+            (
+                FORM_FACTORY,
+                0,
+                "registry",
+                "Symfony\\Component\\Form\\FormRegistryInterface",
+            ),
+            form_registry_of,
+        )?;
+        let factory: FormFactoryRef = FormFactory::new(form_registry);
+        Ok(ServiceObject::value(
+            FORM_FACTORY,
+            FORM_FACTORY_INTERFACE,
+            factory,
+        ))
+    });
+    add(registry, DependencyInjectionExtension::CLASS, |arguments| {
+        let class = DependencyInjectionExtension::CLASS;
+        let type_container = argument(arguments, 0, "typeContainer");
+        if !matches!(type_container, Value::Object(_)) {
+            return Err(type_error(
+                class,
+                0,
+                "typeContainer",
+                "Psr\\Container\\ContainerInterface",
+                &type_container,
+            ));
+        }
+        let type_extensions = argument(arguments, 1, "typeExtensionServices");
+        let Value::Array(type_extensions) = &type_extensions else {
+            return Err(type_error(
+                class,
+                1,
+                "typeExtensionServices",
+                "array",
+                &type_extensions,
+            ));
+        };
+        let type_extensions = type_extensions
+            .iter()
+            .map(|(type_, iterable)| {
+                (
+                    String::from_utf8_lossy(type_.bytes().as_ref()).into_owned(),
+                    services(
+                        iterable.clone(),
+                        "Symfony\\Component\\Form\\FormTypeExtensionInterface",
+                        form_type_extension_of,
+                    ),
+                )
+            })
+            .collect();
+        let guessers = services(
+            argument(arguments, 2, "guesserServices"),
+            "Symfony\\Component\\Form\\FormTypeGuesserInterface",
+            form_type_guesser_of,
+        );
+        let extension: FormExtensionRef = Arc::new(DependencyInjectionExtension::new(
+            Box::new(LocatorTypes(type_container)),
+            type_extensions,
+            guessers,
+        ));
+        Ok(ServiceObject::value(
+            class,
+            FORM_EXTENSION_INTERFACE,
+            extension,
+        ))
+    });
+
+    add(registry, DEFAULT_CHOICE_LIST_FACTORY, |_| {
+        let factory: ChoiceListFactoryRef = Arc::new(DefaultChoiceListFactory);
+        Ok(ServiceObject::value(
+            DEFAULT_CHOICE_LIST_FACTORY,
+            CHOICE_LIST_FACTORY_INTERFACE,
+            factory,
+        ))
+    });
+    add(registry, PROPERTY_ACCESS_DECORATOR, |arguments| {
+        let decorated = required(
+            arguments,
+            (
+                PROPERTY_ACCESS_DECORATOR,
+                0,
+                "decoratedFactory",
+                "Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
+            ),
+            choice_list_factory_of,
+        )?;
+        let accessor = nullable(
+            arguments,
+            (
+                PROPERTY_ACCESS_DECORATOR,
+                1,
+                "propertyAccessor",
+                "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+            ),
+            PropertyAccessorObject::of,
+        )?;
+        let factory: ChoiceListFactoryRef = Arc::new(PropertyAccessDecorator::new(
+            decorated,
+            accessor.map(|a| {
+                a as crate::choice_list::factory::property_access_decorator::PropertyAccessorRef
+            }),
+        ));
+        Ok(ServiceObject::value(
+            PROPERTY_ACCESS_DECORATOR,
+            CHOICE_LIST_FACTORY_INTERFACE,
+            factory,
+        ))
+    });
+    add(registry, CACHING_FACTORY_DECORATOR, |arguments| {
+        let decorated = required(
+            arguments,
+            (
+                CACHING_FACTORY_DECORATOR,
+                0,
+                "decoratedFactory",
+                "Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
+            ),
+            choice_list_factory_of,
+        )?;
+        let factory: ChoiceListFactoryRef = Arc::new(CachingFactoryDecorator::new(decorated));
+        Ok(Value::Object(Arc::new(ServiceObject {
+            class: CACHING_FACTORY_DECORATOR.to_owned(),
+            interfaces: CACHING_FACTORY_DECORATOR_INTERFACES,
+            inner: factory,
+            methods: &[("reset", reset_choice_lists)],
+        })))
+    });
+
+    add(
+        registry,
+        crate::extension::core::types::form_type::CLASS,
+        |arguments| {
+            let accessor = nullable(
+                arguments,
+                (
+                    crate::extension::core::types::form_type::CLASS,
+                    0,
+                    "propertyAccessor",
+                    "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                ),
+                PropertyAccessorObject::of,
+            )?;
+            Ok(form_type_value(Arc::new(FormType::new(accessor.map(
+                |a| {
+                    a as crate::choice_list::factory::property_access_decorator::PropertyAccessorRef
+                },
+            )))))
+        },
+    );
+    add(
+        registry,
+        crate::extension::core::types::choice_type::CLASS,
+        |arguments| {
+            let class = crate::extension::core::types::choice_type::CLASS;
+            let factory = nullable(
+                arguments,
+                (
+                    class,
+                    0,
+                    "choiceListFactory",
+                    "?Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
+                ),
+                choice_list_factory_of,
+            )?;
+            no_translator(class, arguments, 1)?;
+            Ok(form_type_value(Arc::new(ChoiceType::new(factory, None))))
+        },
+    );
+    add(
+        registry,
+        crate::extension::core::types::file_type::CLASS,
+        |arguments| {
+            no_translator(
+                crate::extension::core::types::file_type::CLASS,
+                arguments,
+                0,
+            )?;
+            Ok(form_type_value(Arc::new(FileType::new(None))))
+        },
+    );
+
+    add(registry, TRANSFORMATION_FAILURE_EXTENSION, |arguments| {
+        no_translator(TRANSFORMATION_FAILURE_EXTENSION, arguments, 0)?;
+        Ok(form_type_extension_value(Arc::new(
+            TransformationFailureExtension::new(None),
+        )))
+    });
+    add(registry, FORM_TYPE_HTTP_FOUNDATION_EXTENSION, |arguments| {
+        let handler = nullable(
+            arguments,
+            (
+                FORM_TYPE_HTTP_FOUNDATION_EXTENSION,
+                0,
+                "requestHandler",
+                "?Symfony\\Component\\Form\\RequestHandlerInterface",
+            ),
+            request_handler_of,
+        )?;
+        Ok(form_type_extension_value(Arc::new(
+            FormTypeHttpFoundationExtension::new(handler),
+        )))
+    });
+    add(registry, HTTP_FOUNDATION_REQUEST_HANDLER, |arguments| {
+        let server_params = nullable(
+            arguments,
+            (
+                HTTP_FOUNDATION_REQUEST_HANDLER,
+                0,
+                "serverParams",
+                "?Symfony\\Component\\Form\\Util\\ServerParams",
+            ),
+            ServiceObject::<ServerParams>::of,
+        )?;
+        let handler: RequestHandlerRef = Arc::new(HttpFoundationRequestHandler::new(
+            server_params.map(|params| ServerParams::clone(&params)),
+        ));
+        Ok(ServiceObject::value(
+            HTTP_FOUNDATION_REQUEST_HANDLER,
+            REQUEST_HANDLER_INTERFACE,
+            handler,
+        ))
+    });
+    add(registry, SERVER_PARAMS, |arguments| {
+        let stack = nullable(
+            arguments,
+            (
+                SERVER_PARAMS,
+                0,
+                "requestStack",
+                "?Symfony\\Component\\HttpFoundation\\RequestStack",
+            ),
+            RequestStackObject::stack,
+        )?;
+        Ok(ServiceObject::value(
+            SERVER_PARAMS,
+            &[],
+            Arc::new(ServerParams::new(stack)),
+        ))
+    });
+
+    let ported: [FormTypeExtensionRef; 2] = [
+        Arc::new(TransformationFailureExtension::new(None)),
+        Arc::new(FormTypeHttpFoundationExtension::new(None)),
+    ];
+    for extension in ported {
+        extended_types(registry, extension.class(), &extension.get_extended_types());
+    }
+    for (class, type_) in UNPORTED_TYPE_EXTENSIONS {
+        extended_types(registry, class, &[(*type_).to_owned()]);
+    }
+}

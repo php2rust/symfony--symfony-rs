@@ -33,6 +33,8 @@ symfony-dom-crawler = { path = "../dom-crawler" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing", features = ["dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
+# FormPass and the constructors of the form services.
+symfony-form = { path = "../form", features = ["dependency-injection"] }
 php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true }

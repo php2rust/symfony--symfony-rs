@@ -15,7 +15,10 @@ path = "tests/main.rs"
 
 [features]
 # FormPass, for a container build.
-dependency-injection = ["dep:symfony-dependency-injection"]
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-property-access/dependency-injection",
+]
 
 [dependencies]
 # Form data, options and the values data transformers convert.

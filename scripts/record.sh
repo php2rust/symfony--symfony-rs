@@ -28,6 +28,7 @@
 #   scripts/record.sh validator-filter-mac crates/validator/tests/data/filter_mac.json (filter_var() FILTER_VALIDATE_MAC)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
+#   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
 #   scripts/record.sh browser-kit-cookie-dates crates/browser-kit/tests/data/cookie_dates.json (how Cookie reads expires dates)
 #   scripts/record.sh error-handler-html-renderer crates/error-handler/tests/data/html_renderer.json (HtmlErrorRenderer pages, FileLinkFormatter links)
 #   scripts/record.sh asset-mapper crates/asset-mapper/tests/data/providers.json (the AssetMapper tests' data providers)
@@ -1386,6 +1387,20 @@ twig_bridge_translation() {
     echo "TwigBridge TranslationExtension vectors written to $out"
 }
 
+twig_bundle_form_services() {
+    local out=crates/twig-bundle/tests/data/form_services.json tmp
+    local twig=${TWIG_RS:-../twigphp--Twig-rs}/upstream/twig/twig
+    mkdir -p oracle/out crates/twig-bundle/tests/data upstream/twig/twig
+    tmp=$(mktemp -p oracle/out)
+    # upstream_install() finds twig/twig under upstream/: mount it there.
+    # The form's core types need intl: the php-icu78 image.
+    docker run --rm -v "$PWD":/work:ro -v "$(cd "$twig" && pwd)":/work/upstream/twig/twig:ro -w /work \
+        php2rust-oracle:8.4.27-icu78.3 oracle/recorders/twig_bundle_form_services.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBundle form services output written to $out"
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -1520,6 +1535,7 @@ case "${1:-}" in
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;
+    twig-bundle-form-services) twig_bundle_form_services ;;
     error-handler-html-renderer) error_handler_html_renderer ;;
     asset-mapper) asset_mapper ;;
     asset-mapper-renderer) asset_mapper_renderer ;;

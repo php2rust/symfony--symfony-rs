@@ -59,7 +59,8 @@ fn php_error(message: String) -> Error {
 
 /// The Rust constructors of the run-time classes a `FrameworkBundle`
 /// kernel's services use: the cache warmers and clearers, the secrets
-/// vault, `LazyString::fromCallable()` and the test container.
+/// vault, `LazyString::fromCallable()`, the test container and the form
+/// services (`FormPass` and the services of `form.php`).
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -86,5 +87,6 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
         &mut registry,
     );
     test::register_classes(&mut registry);
+    symfony_form::dependency_injection::register_classes(&mut registry);
     registry
 }

@@ -1,0 +1,3 @@
+{
+    "form": "<form name=\"form\" method=\"post\"><div id=\"form\"><div><label for=\"form_name\" class=\"required\">Name</label><input type=\"text\" id=\"form_name\" name=\"form[name]\" required=\"required\" value=\"Ann\" /></div><div><label for=\"form_color\" class=\"required\">Color</label><select id=\"form_color\" name=\"form[color]\"><option value=\"r\">Red</option><option value=\"b\" selected=\"selected\">Blue</option></select></div></div></form>"
+}
