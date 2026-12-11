@@ -3099,6 +3099,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-messenger",
  "symfony-rate-limiter",
+ "symfony-serializer",
  "symfony-stopwatch",
  "symfony-validator",
  "symfony-var-dumper",

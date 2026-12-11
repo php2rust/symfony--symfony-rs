@@ -45,6 +45,7 @@ symfony-console = { workspace = true, optional = true }
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 # ValidationMiddleware and ValidationFailedException (feature `validator`).
 symfony-validator = { path = "../validator", optional = true }
+symfony-serializer = { path = "../serializer", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
@@ -52,6 +53,9 @@ subtle = { version = "2.6.1", default-features = false }
 [features]
 # ValidationMiddleware (symfony/validator is in upstream's require-dev only).
 validator = ["dep:symfony-validator"]
+# The Symfony Serializer transport serializer (symfony/serializer is in
+# upstream's require-dev only).
+serializer = ["dep:symfony-serializer"]
 # The console commands (symfony/console is in upstream's require-dev only).
 console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 
@@ -65,4 +69,4 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
 php-date = { workspace = true }
-symfony-messenger = { path = ".", features = ["console", "validator"] }
+symfony-messenger = { path = ".", features = ["console", "serializer", "validator"] }
