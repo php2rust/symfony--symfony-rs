@@ -3,7 +3,6 @@
 //!
 //! A PHP exception knows the file and line where it was created; here the
 //! tests give each exception the line of its `new` in the upstream test.
-//! The tests that use messenger's `Serializer` are pending.
 //!
 //! Upstream: symfony/messenger Tests/Stamp/ErrorDetailsStampTest.php Tests/EventListener/AddErrorDetailsStampListenerTest.php
 
@@ -474,5 +473,109 @@ fn serialized_stamps_match_php() {
         );
         let decoded = PhpSerializer::new().decode(&encoded).unwrap();
         assert_eq!(Some(stamp), last_error_details(&decoded), "{name}");
+    }
+}
+
+/// `new Serializer(new SymfonySerializer([new ArrayDenormalizer(), new
+/// FlattenExceptionNormalizer(), new ObjectNormalizer()], [new
+/// JsonEncoder()]))`.
+fn json_serializer() -> symfony_messenger::transport::serialization::Serializer {
+    use symfony_messenger::transport::serialization::normalizer::FlattenExceptionNormalizer;
+    use symfony_serializer::encoder::JsonEncoder;
+    use symfony_serializer::normalizer::{
+        ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+    };
+
+    let symfony = symfony_serializer::Serializer::new(
+        vec![
+            Arc::new(ArrayDenormalizer::new()),
+            Arc::new(FlattenExceptionNormalizer::new()),
+            Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
+        ],
+        vec![Arc::new(JsonEncoder::default())],
+        PhpArray::new(),
+    )
+    .unwrap();
+    symfony_messenger::transport::serialization::Serializer::new(
+        Some(symfony),
+        "json",
+        PhpArray::new(),
+        Vec::new(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn testDeserialization() {
+    let exception = exception("Exception", "exception message", 0, STAMP_TEST_FILE, 83);
+    let stamp = ErrorDetailsStamp::create(&shared(exception));
+
+    // FlattenExceptionNormalizer drops trace args, mirror that on the
+    // expected stamp
+    let mut flatten_exception = stamp.get_flatten_exception().unwrap().clone();
+    let trace = flatten_exception
+        .get_trace()
+        .iter()
+        .map(|frame| {
+            let mut frame = frame.clone();
+            frame.remove(&"args".into());
+            frame
+        })
+        .collect();
+    flatten_exception.set_raw_trace(trace);
+    let stamp = ErrorDetailsStamp::new(
+        stamp.get_exception_class(),
+        stamp.get_exception_code().clone(),
+        stamp.get_exception_message().clone(),
+        Some(flatten_exception),
+    );
+
+    let serializer = json_serializer();
+
+    let envelope = Envelope::new(std_class(), vec![Arc::new(stamp.clone()) as Stamp]);
+    let deserialized = serializer
+        .decode(&serializer.encode(&envelope).unwrap())
+        .unwrap();
+
+    let deserialized_stamp = deserialized
+        .last_of::<ErrorDetailsStamp>(ErrorDetailsStamp::CLASS)
+        .expect("an ErrorDetailsStamp");
+    assert_eq!(stamp, deserialized_stamp);
+}
+
+#[test]
+fn testEqualsAfterXmlRoundTrip() {
+    let serializer = symfony_messenger::transport::serialization::Serializer::new(
+        None,
+        "xml",
+        PhpArray::new(),
+        Vec::new(),
+    )
+    .unwrap();
+
+    let string_code: Throwable = Arc::new(TestException {
+        class: "Symfony\\Component\\Messenger\\Tests\\Stamp\\StringCodeTestException",
+        recoverable: false,
+        thrown: exception("RuntimeException", "string code", 0, STAMP_TEST_FILE, 150)
+            .with_property("code", Value::from("23000")),
+    });
+    for stamp in [
+        ErrorDetailsStamp::create(&recoverable("recoverable", 123, 149)),
+        ErrorDetailsStamp::create(&string_code),
+        ErrorDetailsStamp::new(
+            "Symfony\\Component\\Messenger\\Tests\\Stamp\\StringCodeTestException",
+            Value::from("23000"),
+            "string code",
+            None,
+        ),
+    ] {
+        let envelope = Envelope::new(std_class(), vec![Arc::new(stamp.clone()) as Stamp]);
+        let decoded = serializer
+            .decode(&serializer.encode(&envelope).unwrap())
+            .unwrap()
+            .last_of::<ErrorDetailsStamp>(ErrorDetailsStamp::CLASS)
+            .expect("an ErrorDetailsStamp");
+
+        assert!(decoded.equals(Some(&stamp)), "{stamp:?} != {decoded:?}");
     }
 }

@@ -46,6 +46,9 @@ symfony-var-dumper = { path = "../var-dumper", optional = true }
 # ValidationMiddleware and ValidationFailedException (feature `validator`).
 symfony-validator = { path = "../validator", optional = true }
 symfony-serializer = { path = "../serializer", optional = true }
+# The serializer's ReflectionExtractor and class table (feature `serializer`).
+symfony-property-info = { path = "../property-info", optional = true }
+symfony-type-info = { path = "../type-info", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
@@ -55,7 +58,7 @@ subtle = { version = "2.6.1", default-features = false }
 validator = ["dep:symfony-validator"]
 # The Symfony Serializer transport serializer (symfony/serializer is in
 # upstream's require-dev only).
-serializer = ["dep:symfony-serializer"]
+serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info"]
 # The console commands (symfony/console is in upstream's require-dev only).
 console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 

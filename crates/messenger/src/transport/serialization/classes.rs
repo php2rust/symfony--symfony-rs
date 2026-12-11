@@ -327,6 +327,34 @@ pub(crate) fn to_stamp(object: &Object) -> Option<Stamp> {
     entry.stamp.as_ref().and_then(|to_stamp| to_stamp(object))
 }
 
+/// An object of the registered `class` rebuilt from `properties`: `None`
+/// when `class` is not registered.
+#[cfg(feature = "serializer")]
+pub(crate) fn build_object(class: &str, properties: &PhpArray) -> Option<Result<Object, Thrown>> {
+    let entry = CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.trim_start_matches('\\').to_ascii_lowercase())
+        .cloned()?;
+    Some((entry.build)(properties))
+}
+
+/// The registered stamp `class` rebuilt from `properties` (by name, or
+/// by the names `serialize()` gives them): `None` when `class` is not a
+/// registered stamp class.
+#[cfg(feature = "serializer")]
+pub(crate) fn build_stamp(class: &str, properties: &PhpArray) -> Option<Result<Stamp, Thrown>> {
+    let entry = CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.trim_start_matches('\\').to_ascii_lowercase())
+        .cloned()?;
+    let to_stamp = entry.stamp?;
+    Some((entry.build)(properties).and_then(|object| {
+        to_stamp(&object).ok_or_else(|| Thrown::new("Error", format!("{class} is not a stamp"), 0))
+    }))
+}
+
 type Autoloader = Arc<dyn Fn(&str) -> Result<(), Thrown> + Send + Sync>;
 
 thread_local! {
