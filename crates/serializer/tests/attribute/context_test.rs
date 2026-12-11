@@ -21,8 +21,13 @@ fn no_groups() -> Value {
 
 #[test]
 fn testThrowsOnEmptyContext() {
-    let error = Context::new(PhpArray::new(), PhpArray::new(), PhpArray::new(), &no_groups())
-        .unwrap_err();
+    let error = Context::new(
+        PhpArray::new(),
+        PhpArray::new(),
+        PhpArray::new(),
+        &no_groups(),
+    )
+    .unwrap_err();
     assert_eq!(error.class, Class::InvalidArgument);
     assert_eq!(
         error.message,
@@ -33,8 +38,13 @@ fn testThrowsOnEmptyContext() {
 #[test]
 fn testInvalidGroupOption() {
     let groups = PhpArray::list([Value::from("fine"), StdClass::object(PhpArray::new())]);
-    let error = Context::new(foo_bar(), PhpArray::new(), PhpArray::new(), &Value::Array(groups))
-        .unwrap_err();
+    let error = Context::new(
+        foo_bar(),
+        PhpArray::new(),
+        PhpArray::new(),
+        &Value::Array(groups),
+    )
+    .unwrap_err();
     assert_eq!(error.class, Class::InvalidArgument);
     assert!(error.message.contains(
         "Parameter \"groups\" given to \"Symfony\\Component\\Serializer\\Attribute\\Context\" must be a string or an array of strings, \"stdClass\" given"
@@ -47,7 +57,7 @@ fn testAsFirstArg() {
     assert_eq!(context.context, foo_bar());
     assert!(context.normalization_context.is_empty());
     assert!(context.denormalization_context.is_empty());
-    assert!(context.groups.is_empty());
+    assert_eq!(context.groups, Vec::<String>::new());
 }
 
 #[test]
@@ -56,7 +66,7 @@ fn testAsContextArg() {
     assert_eq!(context.context, foo_bar());
     assert!(context.normalization_context.is_empty());
     assert!(context.denormalization_context.is_empty());
-    assert!(context.groups.is_empty());
+    assert_eq!(context.groups, Vec::<String>::new());
 }
 
 #[test]

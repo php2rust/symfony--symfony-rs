@@ -126,15 +126,15 @@ Tests/DeserializeNestedArrayOfObjectsTest.php	DeserializeNestedArrayOfObjectsTes
 Tests/DeserializeNestedArrayOfObjectsTest.php	DeserializeNestedArrayOfObjectsTest::testNestedArrayWithStringKeyUnderList	pending	
 Tests/DeserializeNestedArrayOfObjectsTest.php	DeserializeNestedArrayOfObjectsTest::testPropertyPhpDoc	pending	
 Tests/DeserializeNestedArrayOfObjectsTest.php	DeserializeNestedArrayOfObjectsTest::testPropertyPhpDocWithKeyTypes	pending	
-Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testDecode	pending	
-Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testDecodeUnsupportedFormat	pending	
-Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testSupportsDecoding	pending	
-Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testEncode	pending	
-Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testEncodeUnsupportedFormat	pending	
-Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationBasic	pending	
-Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationNormalizationAware	pending	
+Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testDecode	ported	crates/serializer/tests/encoder/chain_decoder_test.rs::testDecode
+Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testDecodeUnsupportedFormat	ported	crates/serializer/tests/encoder/chain_decoder_test.rs::testDecodeUnsupportedFormat
+Tests/Encoder/ChainDecoderTest.php	ChainDecoderTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/chain_decoder_test.rs::testSupportsDecoding
+Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testEncode	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testEncode
+Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testEncodeUnsupportedFormat	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testEncodeUnsupportedFormat
+Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationBasic	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testNeedsNormalizationBasic
+Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationNormalizationAware	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testNeedsNormalizationNormalizationAware
 Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationTraceableEncoder	pending	
-Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testSupportsEncoding	pending	
+Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testSupportsEncoding	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testSupportsEncoding
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMCanNotBeAddedToNonUtf8Csv	pending	
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsAddedOnDemand	pending	
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsStripped	pending	
@@ -190,19 +190,19 @@ Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSingleSlash	pending
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportEncoding	pending	
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportsDecoding	pending	
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testTrueFalseValues	pending	
-Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecode	pending	
+Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecode	ported	crates/serializer/tests/encoder/json_decode_test.rs::testDecode
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecodeWithException	pending	
-Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testSupportsDecoding	pending	
-Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncode	pending	
-Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncodeWithError	pending	
-Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testSupportsEncoding	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testComplexObject	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testDecodeFalseString	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeNotUtf8WithPartialOnError	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeNotUtf8WithoutPartialOnError	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeScalar	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testOptions	pending	
-Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testWithDefaultContext	pending	
+Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/json_decode_test.rs::testSupportsDecoding
+Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncode	ported	crates/serializer/tests/encoder/json_encode_test.rs::testEncode
+Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncodeWithError	ported	crates/serializer/tests/encoder/json_encode_test.rs::testEncodeWithError
+Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testSupportsEncoding	ported	crates/serializer/tests/encoder/json_encode_test.rs::testSupportsEncoding
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testComplexObject	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testComplexObject
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testDecodeFalseString	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testDecodeFalseString
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeNotUtf8WithPartialOnError	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testEncodeNotUtf8WithPartialOnError
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeNotUtf8WithoutPartialOnError	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testEncodeNotUtf8WithoutPartialOnError
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testEncodeScalar	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testEncodeScalar
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testOptions	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testOptions
+Tests/Encoder/JsonEncoderTest.php	JsonEncoderTest::testWithDefaultContext	ported	crates/serializer/tests/encoder/json_encoder_test.rs::testWithDefaultContext
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testCDataNamePattern	pending	
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecode	pending	
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testDecodeAlwaysAsCollection	pending	
@@ -263,23 +263,23 @@ Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsDecoding	pending
 Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsEncoding	pending	
 Tests/Extractor/ObjectPropertyListExtractorTest.php	ObjectPropertyListExtractorTest::testGetPropertiesWithObjectClassResolver	pending	
 Tests/Extractor/ObjectPropertyListExtractorTest.php	ObjectPropertyListExtractorTest::testGetPropertiesWithoutObjectClassResolver	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testContextsNotMergedIfAlreadyDefined	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetContextsForGroups	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetName	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGroups	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testIgnore	pending	
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testContextsNotMergedIfAlreadyDefined	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testContextsNotMergedIfAlreadyDefined
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetContextsForGroups	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testGetContextsForGroups
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetName	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testGetName
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGroups	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testGroups
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testIgnore	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testIgnore
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testInterface	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMaxDepth	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMerge	pending	
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMaxDepth	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testMaxDepth
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMerge	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testMerge
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerialize	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerializedName	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerializedPath	pending	
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSetContexts	pending	
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerializedName	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testSerializedName
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerializedPath	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testSerializedPath
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSetContexts	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testSetContexts
 Tests/Mapping/ClassDiscriminatorMappingTest.php	ClassDiscriminatorMappingTest::testGetClass	pending	
 Tests/Mapping/ClassDiscriminatorMappingTest.php	ClassDiscriminatorMappingTest::testMappedObjectType	pending	
-Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testAttributeMetadata	pending	
+Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testAttributeMetadata	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testAttributeMetadata
 Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testInterface	pending	
-Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testMerge	pending	
+Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testMerge	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testMerge
 Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testSerialize	pending	
 Tests/Mapping/Factory/CacheMetadataFactoryTest.php	CacheMetadataFactoryTest::testAnonymousClass	pending	
 Tests/Mapping/Factory/CacheMetadataFactoryTest.php	CacheMetadataFactoryTest::testGetMetadataFor	pending	
@@ -502,16 +502,16 @@ Tests/Normalizer/AbstractObjectNormalizerTest.php	AbstractObjectNormalizerTest::
 Tests/Normalizer/AbstractObjectNormalizerTest.php	AbstractObjectNormalizerTest::testTypesCacheSizeLimit	pending	
 Tests/Normalizer/AbstractObjectNormalizerTest.php	AbstractObjectNormalizerTest::testXmlAndCsvIntegerStaysIntWhenUnionAcceptsInt	pending	
 Tests/Normalizer/AbstractObjectNormalizerTest.php	AbstractObjectNormalizerTest::testXmlFloatIsNotTruncatedToInt	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalize	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeKeepsObjectToPopulateOutOfListItems	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeSplitsObjectToPopulatePerItem	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeWithMixedAndTemplateKeyTypes	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeWithoutDenormalizer	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsDenormalizationWithoutDenormalizer	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsEmptyArray	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsInvalidArray	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsNoArray	pending	
-Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsValidArray	pending	
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalize	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testDenormalize
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeKeepsObjectToPopulateOutOfListItems	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testDenormalizeKeepsObjectToPopulateOutOfListItems
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeSplitsObjectToPopulatePerItem	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testDenormalizeSplitsObjectToPopulatePerItem
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeWithMixedAndTemplateKeyTypes	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testDenormalizeWithMixedAndTemplateKeyTypes
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testDenormalizeWithoutDenormalizer	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testDenormalizeWithoutDenormalizer
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsDenormalizationWithoutDenormalizer	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testSupportsDenormalizationWithoutDenormalizer
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsEmptyArray	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testSupportsEmptyArray
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsInvalidArray	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testSupportsInvalidArray
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsNoArray	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testSupportsNoArray
+Tests/Normalizer/ArrayDenormalizerTest.php	ArrayDenormalizerTest::testSupportsValidArray	ported	crates/serializer/tests/normalizer/array_denormalizer_test.rs::testSupportsValidArray
 Tests/Normalizer/BackedEnumNormalizerTest.php	BackedEnumNormalizerTest::testDenormalize	pending	
 Tests/Normalizer/BackedEnumNormalizerTest.php	BackedEnumNormalizerTest::testDenormalizeBooleanValueThrowsException	pending	
 Tests/Normalizer/BackedEnumNormalizerTest.php	BackedEnumNormalizerTest::testDenormalizeInvalidBackedTypeThrowsException	pending	

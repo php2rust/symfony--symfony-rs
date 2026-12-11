@@ -12,4 +12,7 @@
 )]
 
 mod attribute;
+mod encoder;
+mod mapping;
 mod name_converter;
+mod normalizer;
