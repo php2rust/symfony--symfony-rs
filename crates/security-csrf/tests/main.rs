@@ -17,6 +17,8 @@ macro_rules! arr {
 
 mod csrf_token_manager_test;
 mod mocks;
+mod same_origin_csrf_listener_test;
+mod same_origin_csrf_token_manager_test;
 mod token_generator;
 mod token_storage;
 mod values_test;
