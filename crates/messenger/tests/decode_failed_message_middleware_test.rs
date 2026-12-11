@@ -1,8 +1,5 @@
 //! Port of Symfony\Component\Messenger\Tests\Middleware\DecodeFailedMessageMiddlewareTest.php.
 //!
-//! `testItDoesNotDuplicateTheStampsKeptByTheFailedEnvelope` uses
-//! messenger's `Serializer` and is pending.
-//!
 //! Upstream: symfony/messenger Tests/Middleware/DecodeFailedMessageMiddlewareTest.php
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -17,9 +14,12 @@ use symfony_messenger::middleware::{
     DecodeFailedMessageMiddleware, Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
 use symfony_messenger::stamp::{
-    AckStamp, DelayStamp, ReceivedStamp, SentToFailureTransportStamp, Stamp,
+    AckStamp, BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp,
+    SentToFailureTransportStamp, SerializedMessageStamp, Stamp,
 };
-use symfony_messenger::transport::serialization::{SerializerInterface, SigningSerializer};
+use symfony_messenger::transport::serialization::{
+    Serializer, SerializerInterface, SigningSerializer,
+};
 
 use crate::add_default_stamps_middleware_test::{
     CLASS as DEFAULT_STAMPS_PROVIDER_DUMMY_MESSAGE, DefaultStampsProviderDummyMessage,
@@ -196,6 +196,52 @@ fn testItUsesOriginalTransportNameWhenRetryingFromFailureTransport() {
         DUMMY_MESSAGE,
         next_middleware.envelope().unwrap().message_class()
     );
+}
+
+#[test]
+fn testItDoesNotDuplicateTheStampsKeptByTheFailedEnvelope() {
+    let serializer = Arc::new(Serializer::create().unwrap());
+    let encoded_envelope = serializer
+        .encode(&Envelope::new(
+            crate::serializer_test::dummy("Hello"),
+            vec![
+                stamp(BusNameStamp::new("bus")),
+                stamp(RedeliveryStamp::new(1, None)),
+            ],
+        ))
+        .unwrap();
+
+    let middleware = DecodeFailedMessageMiddleware::new(locator(vec![(
+        "async",
+        serializer as Arc<dyn SerializerInterface>,
+    )]));
+    let next_middleware = Arc::new(NextMiddleware::default());
+
+    let envelope = MessengerException::wrap_decoding_failure(encoded_envelope, "Could not decode.")
+        .with([
+            stamp(BusNameStamp::new("bus")),
+            stamp(RedeliveryStamp::new(1, None)),
+            stamp(SentToFailureTransportStamp::new("async")),
+            stamp(RedeliveryStamp::new(0, None)),
+            stamp(ReceivedStamp::new("failed")),
+        ]);
+
+    middleware
+        .handle(envelope, &stack_of(&next_middleware))
+        .unwrap();
+
+    let envelope = next_middleware.envelope().unwrap();
+    assert_eq!(DUMMY_MESSAGE, envelope.message_class());
+    assert_eq!(1, envelope.all_of(BusNameStamp::CLASS).len());
+    let retry_counts: Vec<i64> = envelope
+        .all_of(RedeliveryStamp::CLASS)
+        .iter()
+        .filter_map(|s| symfony_messenger::stamp::stamp_as::<RedeliveryStamp>(s))
+        .map(RedeliveryStamp::get_retry_count)
+        .collect();
+    assert_eq!(vec![1, 0], retry_counts);
+    assert_eq!(1, envelope.all_of(SentToFailureTransportStamp::CLASS).len());
+    assert_eq!(1, envelope.all_of(SerializedMessageStamp::CLASS).len());
 }
 
 #[test]

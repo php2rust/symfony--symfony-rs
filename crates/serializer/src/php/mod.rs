@@ -212,6 +212,20 @@ pub fn register_class(class: &str, instantiate: Instantiator) {
         .insert(key(class), instantiate);
 }
 
+/// `class_alias($original, $alias)`: `alias` names the class (its
+/// declaration and how to create its objects) of `original` too. Gives
+/// false when `original` is not declared or `alias` is.
+pub fn class_alias(original: &str, alias: &str) -> bool {
+    if !class_table::class_alias(original, alias) {
+        return false;
+    }
+    let mut classes = CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+    if let Some(instantiate) = classes.get(&key(original)).cloned() {
+        classes.insert(key(alias), instantiate);
+    }
+    true
+}
+
 /// The cases of the registered enums, by class name.
 static ENUMS: LazyLock<RwLock<HashMap<String, Vec<Object>>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));

@@ -6,12 +6,22 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use php_value::Value;
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 use symfony_clock::{MockClock, MockNow, PsrClockInterface};
-use symfony_messenger::Envelope;
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
+};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_messenger::container::ServiceMap;
+use symfony_messenger::event::WorkerRunningEvent;
+use symfony_messenger::event_listener::SendFailedMessageToFailureTransportListener;
 use symfony_messenger::exception::{ExceptionClass, MessengerException};
+use symfony_messenger::middleware::DecodeFailedMessageMiddleware;
 use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp};
 use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::ReceiverInterface;
+use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
 use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::serialization::SerializerInterface;
+use symfony_messenger::worker::{RunOptions, WorkerOptions};
+use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
 use crate::support::{
     StubSerializer, an_envelope_stamp, dummy_message, envelope_lists_equal, envelopes_equal,
@@ -327,6 +337,75 @@ fn testAckAndRejectMessagesThatFailedToDecode() {
     transport.reject(second).unwrap();
 
     assert!(transport.get(None).unwrap().is_empty());
+}
+
+#[test]
+fn testWorkerSendsMessageThatFailedToDecodeToTheFailureTransport() {
+    let serializer = undecodable_serializer();
+    let transport = Arc::new(InMemoryTransport::new(
+        Some(Arc::clone(&serializer) as Arc<dyn SerializerInterface>),
+        None,
+    ));
+    let failure_transport = Arc::new(InMemoryTransport::new(None, None));
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let mut failure_senders = ServiceMap::<dyn SenderInterface>::default();
+    failure_senders.set(
+        "transport",
+        Arc::clone(&failure_transport) as Arc<dyn SenderInterface>,
+    );
+    dispatcher
+        .add_subscriber(Arc::new(SendFailedMessageToFailureTransportListener::new(
+            Arc::new(failure_senders),
+            None,
+            Vec::new(),
+        )) as Arc<dyn EventSubscriber>)
+        .unwrap();
+    dispatcher
+        .add_listener(
+            WorkerRunningEvent::CLASS,
+            Listener::closure(|event, _, _| {
+                if let Some(event) = event.downcast_mut::<WorkerRunningEvent>()
+                    && event.is_worker_idle()
+                {
+                    event.get_worker().stop();
+                }
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+    let mut serializers = ServiceMap::<dyn SerializerInterface>::default();
+    serializers.set("transport", serializer as Arc<dyn SerializerInterface>);
+    let bus: Arc<dyn MessageBusInterface> = Arc::new(MessageBus::new(vec![Arc::new(
+        DecodeFailedMessageMiddleware::new(Arc::new(serializers)),
+    )]));
+
+    transport
+        .send(Envelope::new(dummy_message("Hello."), Vec::new()))
+        .unwrap();
+    Worker::new(
+        vec![("transport".to_owned(), Arc::clone(&transport) as Receiver)],
+        bus,
+        WorkerOptions {
+            event_dispatcher: Some(dispatcher as Arc<dyn EventDispatcherInterface>),
+            ..WorkerOptions::default()
+        },
+    )
+    .run(&RunOptions {
+        sleep: 0,
+        ..RunOptions::default()
+    })
+    .unwrap();
+
+    assert!(transport.get(None).unwrap().is_empty());
+    let failed = failure_transport.get_sent().unwrap();
+    assert_eq!(1, failed.len());
+    assert!(
+        failed[0]
+            .get_message()
+            .instance_of(ExceptionClass::MessageDecodingFailed(php_value::PhpArray::new()).fqcn())
+    );
 }
 
 #[test]
