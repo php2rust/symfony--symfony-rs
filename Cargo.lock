@@ -3183,6 +3183,7 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "symfony-dependency-injection",
+ "symfony-error-handler",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-serializer",

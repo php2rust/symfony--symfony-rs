@@ -114,7 +114,7 @@ Normalizer/NormalizerInterface.php	NormalizerInterface	11	ported	crates/serializ
 Normalizer/NumberNormalizer.php	NumberNormalizer	54	pending	
 Normalizer/ObjectNormalizer.php	ObjectNormalizer	187	ported	crates/serializer/src/normalizer/object_normalizer.rs
 Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	ported	crates/serializer/src/normalizer.rs
-Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	pending	
+Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	ported	crates/serializer/src/normalizer/problem_normalizer.rs
 Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	pending	
 Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	pending	
 Normalizer/UidNormalizer.php	UidNormalizer	58	pending	

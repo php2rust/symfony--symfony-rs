@@ -7,4 +7,5 @@ mod backed_enum_normalizer_test;
 mod date_time_normalizer_test;
 mod date_time_zone_normalizer_test;
 mod json_serializable_normalizer_test;
+mod problem_normalizer_test;
 mod unwrapping_denormalizer_test;

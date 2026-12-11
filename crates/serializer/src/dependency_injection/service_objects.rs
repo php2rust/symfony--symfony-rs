@@ -31,7 +31,8 @@ use crate::name_converter::{
 };
 use crate::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, DateTimeNormalizer, DateTimeZoneNormalizer,
-    JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, UnwrappingDenormalizer,
+    JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, ProblemNormalizer,
+    UnwrappingDenormalizer,
 };
 use crate::serializer::Serializer;
 
@@ -56,6 +57,9 @@ pub const DATE_TIME_ZONE_NORMALIZER: &str =
 /// `Symfony\Component\Serializer\Normalizer\JsonSerializableNormalizer`.
 pub const JSON_SERIALIZABLE_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\JsonSerializableNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\ProblemNormalizer`.
+pub const PROBLEM_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\ProblemNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\UnwrappingDenormalizer`.
 pub const UNWRAPPING_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
@@ -400,6 +404,20 @@ fn construct_json_serializable_normalizer(arguments: &PhpArray) -> Result<Value>
     Ok(ComponentObject::value(Arc::new(normalizer) as Component))
 }
 
+/// `new ProblemNormalizer($debug, $defaultContext, $translator)`: the
+/// translator is any object with a `trans()` method.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_problem_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let debug = argument(arguments, 0, "debug").is_some_and(Value::is_truthy);
+    let default_context = array_argument(arguments, 1, "defaultContext");
+    let translator = argument(arguments, 2, "translator")
+        .and_then(Value::as_object)
+        .cloned();
+    Ok(ComponentObject::value(
+        Arc::new(ProblemNormalizer::new(debug, default_context, translator)) as Component,
+    ))
+}
+
 /// `new UnwrappingDenormalizer($propertyAccessor)`.
 fn construct_unwrapping_denormalizer(arguments: &PhpArray) -> Result<Value> {
     let property_accessor = object_argument(
@@ -566,6 +584,7 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
         JSON_SERIALIZABLE_NORMALIZER,
         construct_json_serializable_normalizer,
     ),
+    (PROBLEM_NORMALIZER, construct_problem_normalizer),
     (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
     (JSON_ENCODER, construct_json_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
