@@ -1,0 +1,1890 @@
+{
+    "read": [
+        {
+            "input": "a,b\n1,2\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ],
+                [
+                    "1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\n1,2\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b"
+                ],
+                [
+                    "1,2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\n1,2\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ],
+                [
+                    "1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a,b",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b"
+                ]
+            ]
+        },
+        {
+            "input": "a,b",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r\n1,2\r\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ],
+                [
+                    "1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r\n1,2\r\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b"
+                ],
+                [
+                    "1,2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r\n1,2\r\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ],
+                [
+                    "1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r1,2\r",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b\r1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r1,2\r",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b\r1,2"
+                ]
+            ]
+        },
+        {
+            "input": "a,b\r1,2\r",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b\r1",
+                    "2"
+                ]
+            ]
+        },
+        {
+            "input": "\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "\n\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    null
+                ],
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "\n\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    null
+                ],
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "\n\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    null
+                ],
+                [
+                    null
+                ]
+            ]
+        },
+        {
+            "input": "",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": []
+        },
+        {
+            "input": "",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": []
+        },
+        {
+            "input": "",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": []
+        },
+        {
+            "input": ",\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": ",\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    ","
+                ]
+            ]
+        },
+        {
+            "input": ",\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "a,\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "a,\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,"
+                ]
+            ]
+        },
+        {
+            "input": "a,\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": ",a",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "",
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": ",a",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    ",a"
+                ]
+            ]
+        },
+        {
+            "input": ",a",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "",
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\",\"b\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\",\"b\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,\"b\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\",\"b\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\"",
+                    "\"b\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"b\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"b\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"b\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\"\"b\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb\",c\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\nb",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb\",c\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\nb,c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb\",c\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a"
+                ],
+                [
+                    "b\"",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\r\nb\",c\r\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\r\nb",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\r\nb\",c\r\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\r\nb,c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\r\nb\",c\r\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a"
+                ],
+                [
+                    "b\"",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"x,b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "ax",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"x,b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "ax,b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"x,b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\"x",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\" ,b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a ",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\" ,b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a ,b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\" ,b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\" ",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "  \"a\",b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "  \"a\",b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b"
+                ]
+            ]
+        },
+        {
+            "input": "  \"a\",b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "  \"a\"",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "  a  ,b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "  a  ",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "  a  ,b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "  a  ,b"
+                ]
+            ]
+        },
+        {
+            "input": "  a  ,b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "  a  ",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "unterminated\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "unterminated\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"unterminated"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\nmore\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "unterminated\nmore\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\nmore\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "unterminated\nmore\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"unterminated\nmore\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"unterminated"
+                ],
+                [
+                    "more"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\nb"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\nb"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\nb",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a"
+                ],
+                [
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a\"b,c\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"b",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "a\"b,c\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"b,c"
+                ]
+            ]
+        },
+        {
+            "input": "a\"b,c\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a\"b",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\t\"a\",b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\t\"a\",b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b"
+                ]
+            ]
+        },
+        {
+            "input": "\t\"a\",b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\t\"a\"",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"\",\"\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "\"\",\"\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    ",\"\""
+                ]
+            ]
+        },
+        {
+            "input": "\"\",\"\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"\"",
+                    "\"\""
+                ]
+            ]
+        },
+        {
+            "input": "\"\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "\"\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "\"\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a"
+                ],
+                [
+                    "\""
+                ]
+            ]
+        },
+        {
+            "input": "a;b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a;b"
+                ]
+            ]
+        },
+        {
+            "input": "a;b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a;b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a;b"
+                ]
+            ]
+        },
+        {
+            "input": "\\\"a\\\",b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\\\"a\\\"",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\\\"a\\\",b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\\\"a\\\",b"
+                ]
+            ]
+        },
+        {
+            "input": "\\\"a\\\",b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\\\"a\\\"",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"\\\"\",x\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\\\",x\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"\\\"\",x\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\\\",x\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"\\\"\",x\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"\\\"\"",
+                    "x"
+                ]
+            ]
+        },
+        {
+            "input": "x\n\ny\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "x"
+                ],
+                [
+                    null
+                ],
+                [
+                    "y"
+                ]
+            ]
+        },
+        {
+            "input": "x\n\ny\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "x"
+                ],
+                [
+                    null
+                ],
+                [
+                    "y"
+                ]
+            ]
+        },
+        {
+            "input": "x\n\ny\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "x"
+                ],
+                [
+                    null
+                ],
+                [
+                    "y"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\n\nb\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\n\n\nb"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\n\nb\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\n\n\nb"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\n\n\nb\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a"
+                ],
+                [
+                    null
+                ],
+                [
+                    null
+                ],
+                [
+                    "b\""
+                ]
+            ]
+        },
+        {
+            "input": "a\r\n\r\nb\r\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    null
+                ],
+                [
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a\r\n\r\nb\r\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    null
+                ],
+                [
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a\r\n\r\nb\r\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    null
+                ],
+                [
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\r",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\""
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a\"\n"
+                ]
+            ]
+        },
+        {
+            "input": "\"a\"\"\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a\"\""
+                ]
+            ]
+        },
+        {
+            "input": "\u0000,b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\u0000",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "\u0000,b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "\u0000,b"
+                ]
+            ]
+        },
+        {
+            "input": "\u0000,b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\u0000",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a,b,",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a",
+                    "b",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "a,b,",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b,"
+                ]
+            ]
+        },
+        {
+            "input": "a,b,",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b",
+                    ""
+                ]
+            ]
+        },
+        {
+            "input": "\"a,b\",c",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a,b\",c",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a,b,c"
+                ]
+            ]
+        },
+        {
+            "input": "\"a,b\",c",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "\"a",
+                    "b\"",
+                    "c"
+                ]
+            ]
+        },
+        {
+            "input": "'a',b\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "'a'",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "'a',b\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "'a',b"
+                ]
+            ]
+        },
+        {
+            "input": "'a',b\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a",
+                    "b"
+                ]
+            ]
+        },
+        {
+            "input": "a\n\"b\nc\",d\ne\n",
+            "delimiter": ",",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    "b\nc",
+                    "d"
+                ],
+                [
+                    "e"
+                ]
+            ]
+        },
+        {
+            "input": "a\n\"b\nc\",d\ne\n",
+            "delimiter": ";",
+            "enclosure": "\"",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    "b\nc,d"
+                ],
+                [
+                    "e"
+                ]
+            ]
+        },
+        {
+            "input": "a\n\"b\nc\",d\ne\n",
+            "delimiter": ",",
+            "enclosure": "'",
+            "rows": [
+                [
+                    "a"
+                ],
+                [
+                    "\"b"
+                ],
+                [
+                    "c\"",
+                    "d"
+                ],
+                [
+                    "e"
+                ]
+            ]
+        }
+    ],
+    "write": [
+        {
+            "fields": [],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\n"
+        },
+        {
+            "fields": [],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\r\n"
+        },
+        {
+            "fields": [],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": ""
+        },
+        {
+            "fields": [
+                ""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\n"
+        },
+        {
+            "fields": [
+                ""
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\r\n"
+        },
+        {
+            "fields": [
+                ""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": ""
+        },
+        {
+            "fields": [
+                "a",
+                "b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "a,b\n"
+        },
+        {
+            "fields": [
+                "a",
+                "b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "a;b\r\n"
+        },
+        {
+            "fields": [
+                "a",
+                "b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "a,b"
+        },
+        {
+            "fields": [
+                "a b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a b\"\n"
+        },
+        {
+            "fields": [
+                "a b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a b'\r\n"
+        },
+        {
+            "fields": [
+                "a b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a b\""
+        },
+        {
+            "fields": [
+                "a\tb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a\tb\"\n"
+        },
+        {
+            "fields": [
+                "a\tb"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a\tb'\r\n"
+        },
+        {
+            "fields": [
+                "a\tb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a\tb\""
+        },
+        {
+            "fields": [
+                "a\nb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a\nb\"\n"
+        },
+        {
+            "fields": [
+                "a\nb"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a\nb'\r\n"
+        },
+        {
+            "fields": [
+                "a\nb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a\nb\""
+        },
+        {
+            "fields": [
+                "a\rb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a\rb\"\n"
+        },
+        {
+            "fields": [
+                "a\rb"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a\rb'\r\n"
+        },
+        {
+            "fields": [
+                "a\rb"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a\rb\""
+        },
+        {
+            "fields": [
+                "a,b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a,b\"\n"
+        },
+        {
+            "fields": [
+                "a,b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "a,b\r\n"
+        },
+        {
+            "fields": [
+                "a,b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a,b\""
+        },
+        {
+            "fields": [
+                "a\"b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a\"\"b\"\n"
+        },
+        {
+            "fields": [
+                "a\"b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "a\"b\r\n"
+        },
+        {
+            "fields": [
+                "a\"b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a\"\"b\""
+        },
+        {
+            "fields": [
+                "\""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"\"\"\"\n"
+        },
+        {
+            "fields": [
+                "\""
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\"\r\n"
+        },
+        {
+            "fields": [
+                "\""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"\"\"\""
+        },
+        {
+            "fields": [
+                "\\"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\\\n"
+        },
+        {
+            "fields": [
+                "\\"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\\\r\n"
+        },
+        {
+            "fields": [
+                "\\"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\\"
+        },
+        {
+            "fields": [
+                "\\\""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"\\\"\"\"\n"
+        },
+        {
+            "fields": [
+                "\\\""
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\\\"\r\n"
+        },
+        {
+            "fields": [
+                "\\\""
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"\\\"\"\""
+        },
+        {
+            "fields": [
+                "a;b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "a;b\n"
+        },
+        {
+            "fields": [
+                "a;b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a;b'\r\n"
+        },
+        {
+            "fields": [
+                "a;b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "a;b"
+        },
+        {
+            "fields": [
+                "a'b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "a'b\n"
+        },
+        {
+            "fields": [
+                "a'b"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "'a''b'\r\n"
+        },
+        {
+            "fields": [
+                "a'b"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "a'b"
+        },
+        {
+            "fields": [
+                1,
+                2.5,
+                -0.0,
+                1.0e+25,
+                0.1,
+                true,
+                false,
+                null
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "1,2.5,-0,1.0E+25,0.1,1,,\n"
+        },
+        {
+            "fields": [
+                1,
+                2.5,
+                -0.0,
+                1.0e+25,
+                0.1,
+                true,
+                false,
+                null
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "1;2.5;-0;1.0E+25;0.1;1;;\r\n"
+        },
+        {
+            "fields": [
+                1,
+                2.5,
+                -0.0,
+                1.0e+25,
+                0.1,
+                true,
+                false,
+                null
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "1,2.5,-0,1.0E+25,0.1,1,,"
+        },
+        {
+            "fields": [
+                " "
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\" \"\n"
+        },
+        {
+            "fields": [
+                " "
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "' '\r\n"
+        },
+        {
+            "fields": [
+                " "
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\" \""
+        },
+        {
+            "fields": [
+                "\u0000"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\u0000\n"
+        },
+        {
+            "fields": [
+                "\u0000"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\u0000\r\n"
+        },
+        {
+            "fields": [
+                "\u0000"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\u0000"
+        },
+        {
+            "fields": [
+                "\u00e9"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\u00e9\n"
+        },
+        {
+            "fields": [
+                "\u00e9"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "\u00e9\r\n"
+        },
+        {
+            "fields": [
+                "\u00e9"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\u00e9"
+        },
+        {
+            "fields": [
+                "a\\b\"c"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "\n",
+            "output": "\"a\\b\"\"c\"\n"
+        },
+        {
+            "fields": [
+                "a\\b\"c"
+            ],
+            "delimiter": ";",
+            "enclosure": "'",
+            "eol": "\r\n",
+            "output": "a\\b\"c\r\n"
+        },
+        {
+            "fields": [
+                "a\\b\"c"
+            ],
+            "delimiter": ",",
+            "enclosure": "\"",
+            "eol": "",
+            "output": "\"a\\b\"\"c\""
+        }
+    ]
+}

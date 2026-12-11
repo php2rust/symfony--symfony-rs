@@ -135,61 +135,61 @@ Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationBasic
 Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationNormalizationAware	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testNeedsNormalizationNormalizationAware
 Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testNeedsNormalizationTraceableEncoder	pending	
 Tests/Encoder/ChainEncoderTest.php	ChainEncoderTest::testSupportsEncoding	ported	crates/serializer/tests/encoder/chain_encoder_test.rs::testSupportsEncoding
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMCanNotBeAddedToNonUtf8Csv	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsAddedOnDemand	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsStripped	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecode	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeAsSingle	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCollection	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettings	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettingsPassedInConstructor	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettingsPassedInContext	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeEmptyArray	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeEmptyData	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeHeadersNestedUpToTheMaximumDepth	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeKeepsEmptyLinesOfSingleColumnDocument	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeMalformedCollection	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeNestedArrays	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeNestedHeadersOnManyRows	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsHeadersNestedDeeperThanTheMaximumDepth	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsRowsCreatingTooManyArraysForTheSizeOfTheData	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsRowsWalkingTooManyLevelsForTheSizeOfTheData	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeSkipsEmptyLineBeforeHeader	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeSkipsEmptyLines	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeToManyRelation	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeader	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeaderSkipsEmptyLines	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeaderUsesProvidedHeadersAsKeys	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDoNotEncodeFormulas	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDoubleQuotesAndSlashes	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEmptyEndOfLine	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncode	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeArrayObject	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCollection	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomHeaders	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettings	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettingsPassedInConstructor	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettingsPassedInContext	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeDecodeSingleColumnWithEmptyValues	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeEmptyArray	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeEmptyArrayObject	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulas	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulasInHeaders	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulasWithSettingsPassedInContext	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNestedArrayObject	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNestedArrays	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNonArray	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodePlainIndexedArray	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeVariableStructure	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeWithoutHeader	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEndOfLine	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEndOfLinePassedInConstructor	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testIterable	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testMultipleEmptyHeaderNamesWithSeparator	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSingleSlash	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportEncoding	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportsDecoding	pending	
-Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testTrueFalseValues	pending	
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMCanNotBeAddedToNonUtf8Csv	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testBOMCanNotBeAddedToNonUtf8Csv
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsAddedOnDemand	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testBOMIsAddedOnDemand
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testBOMIsStripped	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testBOMIsStripped
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecode	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecode
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeAsSingle	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeAsSingle
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCollection	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeCollection
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettings	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeCustomSettings
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettingsPassedInConstructor	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeCustomSettingsPassedInConstructor
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeCustomSettingsPassedInContext	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeCustomSettingsPassedInContext
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeEmptyArray	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeEmptyArray
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeEmptyData	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeEmptyData
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeHeadersNestedUpToTheMaximumDepth	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeHeadersNestedUpToTheMaximumDepth
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeKeepsEmptyLinesOfSingleColumnDocument	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeKeepsEmptyLinesOfSingleColumnDocument
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeMalformedCollection	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeMalformedCollection
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeNestedArrays	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeNestedArrays
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeNestedHeadersOnManyRows	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeNestedHeadersOnManyRows
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsHeadersNestedDeeperThanTheMaximumDepth	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeRejectsHeadersNestedDeeperThanTheMaximumDepth
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsRowsCreatingTooManyArraysForTheSizeOfTheData	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeRejectsRowsCreatingTooManyArraysForTheSizeOfTheData
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeRejectsRowsWalkingTooManyLevelsForTheSizeOfTheData	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeRejectsRowsWalkingTooManyLevelsForTheSizeOfTheData
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeSkipsEmptyLineBeforeHeader	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeSkipsEmptyLineBeforeHeader
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeSkipsEmptyLines	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeSkipsEmptyLines
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeToManyRelation	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeToManyRelation
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeader	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeWithoutHeader
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeaderSkipsEmptyLines	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeWithoutHeaderSkipsEmptyLines
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDecodeWithoutHeaderUsesProvidedHeadersAsKeys	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDecodeWithoutHeaderUsesProvidedHeadersAsKeys
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDoNotEncodeFormulas	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDoNotEncodeFormulas
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testDoubleQuotesAndSlashes	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testDoubleQuotesAndSlashes
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEmptyEndOfLine	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEmptyEndOfLine
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncode	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncode
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeArrayObject	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeArrayObject
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCollection	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeCollection
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomHeaders	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeCustomHeaders
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettings	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeCustomSettings
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettingsPassedInConstructor	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeCustomSettingsPassedInConstructor
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeCustomSettingsPassedInContext	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeCustomSettingsPassedInContext
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeDecodeSingleColumnWithEmptyValues	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeDecodeSingleColumnWithEmptyValues
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeEmptyArray	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeEmptyArray
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeEmptyArrayObject	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeEmptyArrayObject
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulas	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeFormulas
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulasInHeaders	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeFormulasInHeaders
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeFormulasWithSettingsPassedInContext	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeFormulasWithSettingsPassedInContext
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNestedArrayObject	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeNestedArrayObject
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNestedArrays	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeNestedArrays
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeNonArray	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeNonArray
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodePlainIndexedArray	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodePlainIndexedArray
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeVariableStructure	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeVariableStructure
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEncodeWithoutHeader	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEncodeWithoutHeader
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEndOfLine	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEndOfLine
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testEndOfLinePassedInConstructor	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testEndOfLinePassedInConstructor
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testIterable	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testIterable
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testMultipleEmptyHeaderNamesWithSeparator	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testMultipleEmptyHeaderNamesWithSeparator
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSingleSlash	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testSingleSlash
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportEncoding	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testSupportEncoding
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testSupportsDecoding
+Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testTrueFalseValues	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testTrueFalseValues
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecode	ported	crates/serializer/tests/encoder/json_decode_test.rs::testDecode
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecodeWithException	pending	
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/json_decode_test.rs::testSupportsDecoding

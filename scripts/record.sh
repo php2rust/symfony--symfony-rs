@@ -116,6 +116,7 @@
 #   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
 #   scripts/record.sh di-parameter-bag crates/dependency-injection/tests/data/parameter_bag.json (ParameterBag)
+#   scripts/record.sh serializer-csv crates/serializer/tests/data/csv.json (fgetcsv() and fputcsv() with an empty escape)
 #   scripts/record.sh di-env-var-processor crates/dependency-injection/tests/data/env_var_processor.json (EnvVarProcessor)
 #   scripts/record.sh di-dumpers   crates/dependency-injection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
 #   scripts/record.sh di-yaml-windows-file crates/dependency-injection/tests/data/yaml_windows_file.yml
@@ -1229,6 +1230,16 @@ di_parameter_bag() {
     echo "ParameterBag vectors written to $out"
 }
 
+serializer_csv() {
+    local out=crates/serializer/tests/data/csv.json tmp
+    mkdir -p oracle/out crates/serializer/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/serializer_csv.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); print(len(d["read"]), "reads,", len(d["write"]), "writes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "fgetcsv()/fputcsv() vectors written to $out"
+}
+
 di_env_var_processor() {
     local out=crates/dependency-injection/tests/data/env_var_processor.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -1672,6 +1683,7 @@ case "${1:-}" in
     password-hasher) password_hasher ;;
     http-foundation-releases) http_foundation_releases ;;
     di-parameter-bag) di_parameter_bag ;;
+    serializer-csv) serializer_csv ;;
     di-env-var-processor) di_env_var_processor ;;
     di-dumpers) di_dumpers ;;
     di-yaml-windows-file) di_yaml_windows_file ;;

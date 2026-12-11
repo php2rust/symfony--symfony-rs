@@ -66,6 +66,8 @@ pub const TRANSLATABLE_NORMALIZER: &str =
 /// `Symfony\Component\Serializer\Normalizer\UnwrappingDenormalizer`.
 pub const UNWRAPPING_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
+/// `Symfony\Component\Serializer\Encoder\CsvEncoder`.
+pub const CSV_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder";
 /// `Symfony\Component\Serializer\Encoder\YamlEncoder`.
 pub const YAML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\YamlEncoder";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
@@ -470,6 +472,17 @@ fn construct_json_encoder(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new CsvEncoder($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_csv_encoder(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(crate::encoder::csv_encoder::CsvEncoder::new(
+            &default_context,
+        )) as Component,
+    ))
+}
+
 /// `new YamlEncoder($dumper, $parser, $defaultContext)`: only the default
 /// dumper and parser (feature `yaml`).
 #[cfg(feature = "yaml")]
@@ -626,6 +639,7 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (TRANSLATABLE_NORMALIZER, construct_translatable_normalizer),
     (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
     (JSON_ENCODER, construct_json_encoder),
+    (CSV_ENCODER, construct_csv_encoder),
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),

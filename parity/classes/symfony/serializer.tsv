@@ -40,7 +40,7 @@ Encoder/ChainDecoder.php	ChainDecoder	42	ported	crates/serializer/src/encoder.rs
 Encoder/ChainEncoder.php	ChainEncoder	57	ported	crates/serializer/src/encoder.rs
 Encoder/ContextAwareDecoderInterface.php	ContextAwareDecoderInterface	5	ported	crates/serializer/src/encoder.rs
 Encoder/ContextAwareEncoderInterface.php	ContextAwareEncoderInterface	5	ported	crates/serializer/src/encoder.rs
-Encoder/CsvEncoder.php	CsvEncoder	249	pending	
+Encoder/CsvEncoder.php	CsvEncoder	249	ported	crates/serializer/src/encoder/csv_encoder.rs
 Encoder/DecoderInterface.php	DecoderInterface	7	ported	crates/serializer/src/encoder.rs
 Encoder/EncoderInterface.php	EncoderInterface	7	ported	crates/serializer/src/encoder.rs
 Encoder/JsonDecode.php	JsonDecode	50	ported	crates/serializer/src/encoder.rs

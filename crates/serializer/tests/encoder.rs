@@ -4,6 +4,7 @@
 
 mod chain_decoder_test;
 mod chain_encoder_test;
+mod csv_encoder_test;
 mod json_decode_test;
 mod json_encode_test;
 mod json_encoder_test;

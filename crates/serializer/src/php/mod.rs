@@ -13,6 +13,7 @@
 //! Upstream: none
 
 pub mod attribute;
+pub mod csv;
 
 use std::collections::HashMap;
 use std::fmt;
