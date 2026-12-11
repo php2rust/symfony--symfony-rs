@@ -42,6 +42,7 @@ symfony-validator = { path = "../validator", features = ["dependency-injection",
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
 symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml"] }
+symfony-yaml = { path = "../yaml" }
 # The mime_types service and AddMimeTypeGuesserPass (FrameworkBundle::boot()
 # gets mime_types when symfony/mime is installed).
 symfony-mime = { path = "../mime", features = ["dependency-injection"] }

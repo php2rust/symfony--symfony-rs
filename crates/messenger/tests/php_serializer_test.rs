@@ -29,10 +29,11 @@ use symfony_messenger::transport::serialization::{
 
 use crate::support::{DUMMY_MESSAGE, envelopes_equal};
 
-const DUMMY_MESSAGE_ENUM: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessageEnum";
+pub(crate) const DUMMY_MESSAGE_ENUM: &str =
+    "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessageEnum";
 const DUMMY_UNLOADED_MESSAGE_ENUM: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyUnloadedMessageEnum";
-const DUMMY_STAMP_HOLDING_AN_OBJECT: &str =
+pub(crate) const DUMMY_STAMP_HOLDING_AN_OBJECT: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyStampHoldingAnObject";
 const DUMMY_LEGACY_SERIALIZABLE: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyLegacySerializable";
@@ -42,7 +43,7 @@ const NON_SENDABLE_STAMP: &str = "Symfony\\Component\\Messenger\\Tests\\Transpor
 
 /// `DummyMessage`, holding PHP bytes (`"\xE9"` included).
 #[derive(Debug, Clone)]
-struct DummyMessage(PhpString);
+pub(crate) struct DummyMessage(pub(crate) PhpString);
 
 impl PhpObject for DummyMessage {
     fn class(&self) -> &str {
@@ -59,13 +60,13 @@ impl PhpObject for DummyMessage {
     }
 }
 
-fn dummy_message(message: impl Into<PhpString>) -> Object {
+pub(crate) fn dummy_message(message: impl Into<PhpString>) -> Object {
     Arc::new(DummyMessage(message.into()))
 }
 
 /// `DummyStampHoldingAnObject`: `public readonly object $object`.
 #[derive(Debug, Clone)]
-struct DummyStampHoldingAnObject(Object);
+pub(crate) struct DummyStampHoldingAnObject(pub(crate) Object);
 
 impl PhpObject for DummyStampHoldingAnObject {
     fn class(&self) -> &str {
@@ -141,7 +142,7 @@ impl PhpObject for DummyMessageWithLegacySerializable {
 }
 
 /// The fixture classes, loaded as the test file loads them in PHP.
-fn load_fixtures() {
+pub(crate) fn load_fixtures() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         classes::register_class(DUMMY_MESSAGE, |properties| {
@@ -196,7 +197,7 @@ fn enum_a() -> Object {
     classes::enum_case(DUMMY_MESSAGE_ENUM, "A").unwrap()
 }
 
-fn body(text: impl Into<PhpString>) -> PhpArray {
+pub(crate) fn body(text: impl Into<PhpString>) -> PhpArray {
     let mut encoded = PhpArray::new();
     encoded.insert("body", Value::String(text.into()));
     encoded
@@ -209,7 +210,7 @@ fn body_of(encoded: &PhpArray) -> Vec<u8> {
     }
 }
 
-fn replace(subject: &[u8], search: &[u8], with: &[u8]) -> Vec<u8> {
+pub(crate) fn replace(subject: &[u8], search: &[u8], with: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < subject.len() {
@@ -224,13 +225,13 @@ fn replace(subject: &[u8], search: &[u8], with: &[u8]) -> Vec<u8> {
     out
 }
 
-fn serialized(envelope: Envelope) -> Vec<u8> {
+pub(crate) fn serialized(envelope: Envelope) -> Vec<u8> {
     serialize(&Value::Object(envelope.into_object()))
         .as_bytes()
         .to_vec()
 }
 
-fn decoding_failure(envelope: &Envelope) -> Option<MessengerException> {
+pub(crate) fn decoding_failure(envelope: &Envelope) -> Option<MessengerException> {
     envelope
         .get_message()
         .downcast_ref::<MessengerException>()

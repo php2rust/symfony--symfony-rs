@@ -13,7 +13,9 @@ use std::sync::Arc;
 
 use crate::container_interface::ContainerInterface;
 use crate::exception::Result;
+use crate::extension::ExtensionInterface;
 use crate::kernel::BundleInterface;
+use crate::loader::SharedContainer;
 
 /// `KernelInterface`.
 pub trait KernelInterface: Send + Sync {
@@ -61,4 +63,24 @@ pub trait KernelInterface: Send + Sync {
 
     /// `getLogDir()`.
     fn get_log_dir(&self) -> Option<String>;
+
+    /// `$kernel instanceof ExtensionInterface ? $kernel : null`: the
+    /// kernel as the container's extension.
+    fn as_extension(&self) -> Option<Arc<dyn ExtensionInterface>> {
+        None
+    }
+
+    /// The protected `initializeBundles()`, which `FrameworkBundle`'s
+    /// debug commands call through a closure bound to the kernel: `None`
+    /// for a kernel without `KernelTrait`.
+    fn initialize_bundles(&self) -> Option<Result<()>> {
+        None
+    }
+
+    /// The protected `buildContainer()`, which `FrameworkBundle`'s debug
+    /// commands call through a closure bound to the kernel or by
+    /// reflection: `None` for a kernel without `KernelTrait`.
+    fn build_container(&self) -> Option<Result<SharedContainer>> {
+        None
+    }
 }

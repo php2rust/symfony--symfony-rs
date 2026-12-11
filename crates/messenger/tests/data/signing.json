@@ -1,0 +1,885 @@
+{
+    "encode": [
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MGQ2N2MwYmI4ZmNjOTk0ZDU3NGU2Mzc4ODIyY2JmMzllN2FkYTFlZmUxOWJiYWI1YjVhZmYwNTJjMTQwYzRhNSI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czozNToidjI6MzQ2Mjc0ZTkzZDAzNDZiM2IzMTYzOGI4MGZhYTE4MmYiO3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7fX0="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo0MzoidjI6OGQ5YWUxZWEwZjUxMDM3NTVmZjczY2QwZmM0MzhlZjk3YTQzNmRiOCI7czo5OiJTaWduLUFsZ28iO3M6NDoic2hhMSI7fX0="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo1OToidjI6OWE5MjcyYmYyNDFlYTllMmZmMGMwOWMzNGU0ZjY5MjZkMTFmMmFhMmUzM2Q0YzU4YjQ2NjY4NmIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTIyNCI7fX0="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo5OToidjI6M2YwNDA5MmE1Y2E0YWRjY2EyYmRlOGU3MzVhZmEyMjA1MWVhYzFkMjdlMjI1NTdmZDY1ZDE0ZWI1YmUxZWEyNGQ2MWM0OTJhYzUyMGI3NzI5NTgzOGIyMDUyMTQ0ZDMwIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEzODQiO319"
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czoxMzE6InYyOjY1NWFhOWUzODlkZDg0NmNlZjU4NTU2Y2ExYmNjMWRiM2I3NDMwZmQ3ZmQ0MDhiOWE1ZTdlYTg3NWJmMzlmOTllNDAyNzg2MzA0MTY2MWViNzVlMTQxODk5NzQ0YTc2NTE2NzlhZjJkMWE0YjA3ODM1NGRkYmNhMjMwMDg1MDE1IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGE1MTIiO319"
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo1OToidjI6N2RlYWFmYTQ3ZmU5NjgxMjk5YmIwNWNmZWExYmQ3N2ZlYTM4YmQ3NjQyNzc5ZjNiZmFmMmIzNmQiO3M6OToiU2lnbi1BbGdvIjtzOjEwOiJzaGE1MTIvMjI0Ijt9fQ=="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6NTg4YmFjMGZhYjczN2U2N2U5OGIyM2RjYTA5MzJhNjRhYjgwNDlmYjgwYWI5ZWEyODM0YzNkMmY3MzRiNTU0YiI7czo5OiJTaWduLUFsZ28iO3M6MTA6InNoYTUxMi8yNTYiO319"
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MGQ2N2MwYmI4ZmNjOTk0ZDU3NGU2Mzc4ODIyY2JmMzllN2FkYTFlZmUxOWJiYWI1YjVhZmYwNTJjMTQwYzRhNSI7czo5OiJTaWduLUFsZ28iO3M6NjoiU0hBMjU2Ijt9fQ=="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6M2U0NTNkYWU0NGMxYTNkYmZkYWFkMWQ0NmMwYjQ4NGMxYjRmNGQyZTIyYjM5ZDdlYzA3ZDk2Y2QxNzc2Mjk3MiI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "body only",
+            "input": "YToxOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO30=",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6ODoidGhlLWJvZHkiO3M6NzoiaGVhZGVycyI7YToyOntzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MWM0ZDAyOTdhNzRkMWYxYzljNWNjYjMyNjA3OWE5NDc1OTA2MTRhMmIyYzcyZDgwNmI2MzA4NGJmNGJlNjEzMCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjc4MmY5MmMzMzA1MjE5ZGNlMWFkYmQxOWEzODM2MDk3MWQ3NjliYjJjMjA4ZTUxZmNkNDRlZTEyMjdhYzU5OTIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7fX0="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6MzU6InYyOjFkMzhjMGFlYTI2NzE5YWYxNGRjZmE5OWFlODYyYjBjIjtzOjk6IlNpZ24tQWxnbyI7czozOiJtZDUiO319"
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6NDM6InYyOmU2NGNlNDE5NmJjNWRmNmQ0YTUyNGYyOTBlM2NhNWRiZmVhMDkxMjciO3M6OToiU2lnbi1BbGdvIjtzOjQ6InNoYTEiO319"
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6NTk6InYyOjcwOGQyMTI1NzQ1MmZkMzM3YzYzNDc5YWJhYTE3NjMxYzdmNGIwYTQ4NjMzNDI3OGEzODc2YjU5IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyMjQiO319"
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6OTk6InYyOjViYTQ5M2IwN2M1ZjNjYWJjMjU1ZjUxMGM1NzliMTgwZTQ5YmMwMzM2OGNkN2I0NDY0ODliYjQwMzcxN2M2NzlkMDY1NjQ4MTc4NDVmYmZmYmVkNmQ2M2M1YjRiNjgzYyI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMzg0Ijt9fQ=="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6MTMxOiJ2Mjo4NDgxNjliZTJlOTk1YjIyNTc0ZWRmYjQ3YTc0YzNmMmU3MDZmY2QwYWZmNTE4YjFlM2QyNjVlYjE2MTlkYmQ3MjQ0NjY4YjVhZjRjZjY5ZTQ4ZmVmMmNmZjg0NmUyNzY0NTZmY2ZiZTVjNzJjNTAxZmQwYjk3NWNmZWZiMjA0YiI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhNTEyIjt9fQ=="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6NTk6InYyOjZkZmU4ZGU3MDg2NTgyMGYyMjVjYmFhNmY4NmE3ZjBmMzY5NmE5ZjEzYWZhZDc2YWExZDZhYzM3IjtzOjk6IlNpZ24tQWxnbyI7czoxMDoic2hhNTEyLzIyNCI7fX0="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjA3ZTViNGY0ZThhZmE4ZjBhZjQyYWU4ZDZlMzIxYWRkODZjYTU5ODZjYzY1ODQxM2U3ODU5YTAxMGEzYzk0Y2UiO3M6OToiU2lnbi1BbGdvIjtzOjEwOiJzaGE1MTIvMjU2Ijt9fQ=="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjc4MmY5MmMzMzA1MjE5ZGNlMWFkYmQxOWEzODM2MDk3MWQ3NjliYjJjMjA4ZTUxZmNkNDRlZTEyMjdhYzU5OTIiO3M6OToiU2lnbi1BbGdvIjtzOjY6IlNIQTI1NiI7fX0="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjllZTI4NjIxNzY1NDI1NjYzYjg5N2UwNDllMDk0NDk0NzYyMmE5Y2ViNDRmYTQ5YjIzZGM2Y2Q4NTVmZDVhMjAiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7fX0="
+        },
+        {
+            "name": "no body",
+            "input": "YToxOntzOjc6ImhlYWRlcnMiO2E6MTp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7fX0=",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToxOntzOjc6ImhlYWRlcnMiO2E6Mzp7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjY3MWM3OTNkMjNlZTJkZGQ4MTI2ZjZkZDUwYjY0OTE1ZDY1ZjkwZTE4M2FhMTI0NjE4OTNlNzMzMDNlOGU1OWYiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7fX0="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpjNDAzMTcwZjZlMTMzMjExZjQwYzY0NjdkMDY1NDlkNzNmOGJiYmY4Yzg3YTFkYzc3NWYxYWRiOWY2ODRmNzJkIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjM1OiJ2Mjo4M2M2ZmUwOGQyYTlmYjM2Yzc4NTdkNmNkZGM4NGMwNyI7czo5OiJTaWduLUFsZ28iO3M6MzoibWQ1Ijt9fQ=="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjQzOiJ2Mjo0YjcwMDIxYTQ5OWRhMGNlOWUyM2JjYzZjNTBkZDM3ZDY3OGY2ODllIjtzOjk6IlNpZ24tQWxnbyI7czo0OiJzaGExIjt9fQ=="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjU5OiJ2Mjo0NDE3YTYxNGZiYTQzMDBiOWVjYzVhODA3ZmJkODA0OGY1YTU3MzJiYzJiZjYzOWUxYTcwYmNlOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjI0Ijt9fQ=="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjk5OiJ2MjoxNDNkNGZhZmE0ZDdjZWMxYTM5YjY4NDVlYWU4NzM1Zjc0YjgwNTBlZjFmZDA5Y2I5MTE4N2U0MDRhMTk3Y2U4YWRmOTQwYzRmNTk0NDY0NjRiMjdjNzJmNmJlZjVmZTIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTM4NCI7fX0="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjEzMToidjI6N2YwNDM1MDhhNjkxODZiOTYxZTRjZWMzNTFlNmYyZjc4NjQ2MTQxMjM1ZmFhYzJmYjc1MjgyZGQ1Y2U0MTQ5ZmE0NmViZGE4YjJmM2I4MmZlZGU5NTE5YmYzZjZiOGQ4Mzc3Mzk1NTRmN2I0MzQyMDM5Yzk3ODRkZDI1NDcwZTQiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTUxMiI7fX0="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjU5OiJ2MjowZmQzNTY3NGYwMWYxZDYxYjAyMjE2MWFhYjgzZjk2ZTM2OGViNjMyMDcyZjFjYzI3MjMwYjIwZCI7czo5OiJTaWduLUFsZ28iO3M6MTA6InNoYTUxMi8yMjQiO319"
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjY3OiJ2Mjo4Y2RjODI1MzZmM2QyN2I0ZTg1ZmRiNjNkNTA1NzVmMTkzNTA3YWMyYjBmMjZmNWM1NDc1YWFkODRkYWFmN2E4IjtzOjk6IlNpZ24tQWxnbyI7czoxMDoic2hhNTEyLzI1NiI7fX0="
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpjNDAzMTcwZjZlMTMzMjExZjQwYzY0NjdkMDY1NDlkNzNmOGJiYmY4Yzg3YTFkYzc3NWYxYWRiOWY2ODRmNzJkIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJTSEEyNTYiO319"
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjoxODRlNTgzZGM1Njk3NTA0M2YwYmNhMTcyMjQ4NDFiODE4ODQ3MjRhZDA0NDJhZmRlYTQ2MjBlMWZlOTViM2RhIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "integer body",
+            "input": "YToxOntzOjQ6ImJvZHkiO2k6NDI7fQ==",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO2k6NDI7czo3OiJoZWFkZXJzIjthOjI6e3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjozZDcyZDMwNmZlMjI2ZTYzMzVjZTE3MjBjYWJkNmM5YTVjZTg3ZWZlNjQ3OTAyM2Y5MTgwZmIxMDBlOGE0YmFiIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpiODJkOTVhODIyOGRiOTI3NGVjNGRkMWQxOWI4MmNlNjY1MGRlNmJiYzFhYzcyNzQxYTQ1MmZiMjYwODE0NGJhIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjM1OiJ2Mjo5ZWZmZjA1ZTdkYjNkMjY2YjkyZmRiODNlMWEzNjFhYSI7czo5OiJTaWduLUFsZ28iO3M6MzoibWQ1Ijt9fQ=="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjQzOiJ2MjozZjMwM2ZlNGQxNTc3MmEyODBlZGZmMWZmMzRmZjM4ZDVkYzY4MDlmIjtzOjk6IlNpZ24tQWxnbyI7czo0OiJzaGExIjt9fQ=="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjU5OiJ2Mjo3YjQzNTZiNDRiODNkMTEzYjE5MzM3MWJlYzk5YjgyNTMzYjFmYzU4MWZjZDgxZWRiOWFlYWUyMSI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjI0Ijt9fQ=="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjk5OiJ2Mjo2YTdiN2UwMTM2MGMxNmVjNDU5ZDk1ZDRiOTZmYTdjZDMzOTcxOWY0OWE3ZDA5OWM4MzhmZTQwNGQyOWI4Y2QzNzRlNzFhZmI1ZTJmMmMxOTdkYmMxM2ZhZGQzNzM1NWUiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTM4NCI7fX0="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjEzMToidjI6NThmZWM5MDA5ZTA5OGEyNWY4NmEyZTlhNzgxYjUwMGVkODYxNmQ3ZmIwZGRjNGI1MWJhZWJkZTZhYzYzMmI3Y2QxOGQ3ZDMwNDUyNDAwZjVhOGI2YzMxOTVmYzkyMjNhNTkxOTlkNjg0NTdjMWNhN2VhMDk2OWM4Nzc4NzkxNzIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTUxMiI7fX0="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjU5OiJ2MjoxMzZjNzNkZTlkNTIwYzNjZGYyOTViNzhiYTJiZmRkYTVlMmNkM2IyMWM2MWU1ZGM2YzQwZjMyNiI7czo5OiJTaWduLUFsZ28iO3M6MTA6InNoYTUxMi8yMjQiO319"
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpiNzQ5OTY1ZGQwZjM1NWQyMGQ3ZGNiNTFkMTUzZjg4MGIzNTI3YTFiNDYzMGFhZmE5MmZhZWNjYjAxNzA2ZGNlIjtzOjk6IlNpZ24tQWxnbyI7czoxMDoic2hhNTEyLzI1NiI7fX0="
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpiODJkOTVhODIyOGRiOTI3NGVjNGRkMWQxOWI4MmNlNjY1MGRlNmJiYzFhYzcyNzQxYTQ1MmZiMjYwODE0NGJhIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJTSEEyNTYiO319"
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjplMWZiMTNjOGFkNDg5OWExZTg2ZjY1NjM0MDlkOTViNjQwNTRiOWNkZGY2MGYyZjkwY2EyMjkyNjQ5ODMxYjViIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "headers in reverse order",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO319",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjc6e3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1aIjtzOjk6Ilt7InoiOjF9XSI7czo3OiJ4LWRlYXRoIjtzOjY6ImJyb2tlciI7czoxNzoiWC1NZXNzYWdlLVN0YW1wLUEiO3M6OToiW3siYSI6MX1dIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjEyOiJDb250ZW50LVR5cGUiO3M6MTY6ImFwcGxpY2F0aW9uL2pzb24iO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjphMDU5OTFmNjM0NjE3ZjM2MmI2Y2RhZWJlZTRiOTg0MmVhMTI0YjQ4YjUzNzE4YzdjOTE2YzBmMjE4NTI2NWFlIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ZTE5YzgxZmQ2YjI5OTc0NmM0MTA1MTBjYjI5MjhhNWE1MTQwZDllM2Q1ODk1YWVjMjdjOGRiMjBkNjhiZDAwYyI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czozNToidjI6MWMxOWVjN2MyZDRmOGFlNTEwOGRkYzljZTJhNWVkNGQiO3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7fX0="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo0MzoidjI6ZmMxNjZmY2E1MDE1MGUxYzVlZjVjNmY5ZWZlOGNhOTg0MTMxN2ZmNyI7czo5OiJTaWduLUFsZ28iO3M6NDoic2hhMSI7fX0="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo1OToidjI6Mjc2NWRlNDA3NDZmYTY2NDU4MmI2NjI5OTU5MjNhYWMxMTJkMjYyZmIxYjMzMzU1NTQ5ODZiYjIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTIyNCI7fX0="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo5OToidjI6YTU1ZjJiNzRjNmI0MmIzY2FhZDU3M2RjZTAxNTdkNmY4ZWVjMTMwMmMyM2U1NzBjYjY4MDkwOTc4YzA5ZmY2N2ZkMjZkMGQ4NTA1MDAxMGY4ODIzMTgxYmE2NzBjY2EzIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEzODQiO319"
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czoxMzE6InYyOjUyODcwNGZhZTVlMTIxNzFjN2Y2NjJlMjdiMWVhNjVjYzAxMmZjNzNmZmU3YTk0ZDgyNDMxYTQ3MjAzOTc1MjZkZWE2MDUxNzQ4NDcxMzdmOTBlMTlhYjNiZGNiNDlmNjE4ZWI2YzA2YzJmN2M3M2NkNDAxYzEyNjAyZWM1MDhhIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGE1MTIiO319"
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo1OToidjI6ZTE1YTNjOGViODhkMWQ3YmMxMDYzMDcwYmRlMGExYTE4NjQxYTFjZjQ1YTRhYjgyNzczZTVlZDIiO3M6OToiU2lnbi1BbGdvIjtzOjEwOiJzaGE1MTIvMjI0Ijt9fQ=="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6YTI5NmVkMmY3ZmQ5YjQzMmVlZjE3NTQ1YjYwYzBmZTU2NWNkNDZkOWQ2NDEzNjc2NTdjYzA0MTlkMTdhYWQyYiI7czo5OiJTaWduLUFsZ28iO3M6MTA6InNoYTUxMi8yNTYiO319"
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ZTE5YzgxZmQ2YjI5OTc0NmM0MTA1MTBjYjI5MjhhNWE1MTQwZDllM2Q1ODk1YWVjMjdjOGRiMjBkNjhiZDAwYyI7czo5OiJTaWduLUFsZ28iO3M6NjoiU0hBMjU2Ijt9fQ=="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ODZkODZhZDUyMjc0YTNlODE1ODBhOTc4YzA2ODI5OGRjY2NlMjQ2ODNmYzI0Yjk5MzFiMDY0ZGY5MDMxZmZmMyI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "headers that only look like stamps",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjt9fQ==",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjY6e3M6MjE6IngtbWVzc2FnZS1zdGFtcC1sb3dlciI7czoxOiIxIjtzOjE1OiJYLU1lc3NhZ2UtU3RhbXAiO3M6MToiMiI7czo0OiJUeXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czoxNjoiWC1NZXNzYWdlLVN0YW1wLSI7czoxOiIzIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ZWMxMTZlNWNiZjI4YzY1ZDExODBlYWVkMDNlNDkyNWQ0ZDE0OGQ5Y2NhNmJmZWJhMzk1ZmEzYmNhOTViNjNmNSI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpiZDNlMzA1ZTFiMzQyZWNhYzQ1NGU5YTY0YjEwNjc1OGMzMDI2MzllOTk1ZTNhODVmZTkyMWJkMTNlMjRmM2U0IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjM1OiJ2MjpiZDg5MTkzYTkyMjk2OWZjMjAxMjE3NzVhMmE5ZjE5OCI7czo5OiJTaWduLUFsZ28iO3M6MzoibWQ1Ijt9fQ=="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjQzOiJ2MjpmNDU1MDAxODMyYzE1OTY1ZjJiOWIxMmFkMGYxYWRkZTUyNTc2ODAwIjtzOjk6IlNpZ24tQWxnbyI7czo0OiJzaGExIjt9fQ=="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjU5OiJ2MjplYWM1ODJlMjg5NjA0NjRmNWQ3MDA2YWM4YjNiZjM1ZjI4YTkxYTVmYWI4YjZjMTg5MWY0Njk0ZCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjI0Ijt9fQ=="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjk5OiJ2MjowMjA3NmQzZWUwMDlmNTY1ZjI1NmIxZmYzNjg0NGRjNjIyN2RjYmEwZDYwZjc0MzQwNmRlNzBkMzEwMTRlYmE3YWJhNjlkYjQ3NzFkNjhhYjU0ODBlM2FlYzhjMDU0ZTIiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTM4NCI7fX0="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjEzMToidjI6YTc4Y2M5NzViNGE3ZmI3ODk1ZDNkYzllMzA0MzVmNDVhZjU1YzM2ZjlkYTU4ZGVhMzFiZWFlNjdlZDJjYTBhZGE5MmI1MTU4OTBhNGRjMDRhODYwMjUzNGJjNWViZGM2MzVlMDU1MGYwNmNhYWUwYWY0NzI0OTQ2YzI1ZDBkNTAiO3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTUxMiI7fX0="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjU5OiJ2Mjo5OTkzZGIzMzAxZTRlODA0MjMwNzdlN2JhZDQyMDY3ZGNiYjE5N2ZjMGJiNGRjNjYyMjY5MTIxZiI7czo5OiJTaWduLUFsZ28iO3M6MTA6InNoYTUxMi8yMjQiO319"
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpmZTQwMTYxMzUyYTY2YzMzOGQyY2I1ZjMwYjBjNmM1NjFlMWFmOGRjNzY4MDYyMjU5MDgyNzI5NzYzMzljNjBlIjtzOjk6IlNpZ24tQWxnbyI7czoxMDoic2hhNTEyLzI1NiI7fX0="
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2MjpiZDNlMzA1ZTFiMzQyZWNhYzQ1NGU5YTY0YjEwNjc1OGMzMDI2MzllOTk1ZTNhODVmZTkyMWJkMTNlMjRmM2U0IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJTSEEyNTYiO319"
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2Mjo2ODk0NWFmZTZkZTNhOWM0M2VkZDVhOGZjMWJiMWM0Mzg4OGZiMTBiZThhODk4NDcxZjk2YTM0ZDY5MTI2MDQ1IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "integer keys and values of other types",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6NTp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO319",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YToyOntzOjQ6ImJvZHkiO3M6MzoiYgDpIjtzOjc6ImhlYWRlcnMiO2E6Nzp7aTowO3M6NDoiemVybyI7czoxOToiWC1NZXNzYWdlLVN0YW1wLUludCI7aTo3O3M6MjE6IlgtTWVzc2FnZS1TdGFtcC1BcnJheSI7YToxOntzOjE6ImEiO2E6NDp7aTowO2k6MTtpOjE7ZDoyLjU7aToyO2I6MTtpOjM7Tjt9fXM6MjA6IlgtTWVzc2FnZS1TdGFtcC1OdWxsIjtOO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjY3OiJ2Mjo3ZTVkNTI1OWRhNjU0ZTU2NWFhYzk2YzEyOWM0YjA0Mzk3MjBjNTU3ZGMzM2JlYTczMWI5MmQ5MjQ5MDBlMDg5IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha256",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOmM5ZWVkMjNhMDU5ODY2YWY4ZDllZTRjYjViYzlhNWRlN2I2ZmRkOGY4ZGYzZmI5YmRkNzQxY2Q3NzkyOGE4NmMiO31zOjU6Im90aGVyIjtzOjQ6ImtlcHQiO30="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "md5",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6MzU6InYyOmFlMDYwNzFjYTFiMTFmODBjM2ZhMjZiOWNhOTQ5N2UyIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9"
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha1",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjQ6InNoYTEiO3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6OToiQm9keS1TaWduIjtzOjQzOiJ2MjozNGQxM2Q4NTI4ZWE5Mjg3ZWQ1Nzg5MGRlOTQxZDE0YzFlZjY0OWM2Ijt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9"
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha224",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTIyNCI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6NTk6InYyOmYwMWJkMWZhYTc3YmQ0ODg0MjMwZTJlZTViYmY5OGRhNDViZGMxYmUzYTdiZGEzMTBiNmE3NjYzIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9"
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha384",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTM4NCI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6OTk6InYyOmFhZTE4YTQxYmQ2ZmIxNzJjNTBkMTFmM2IwYTRhNTQxNGVlMGM5ODg1NGQ3NDM1MzU0ODI5MmJmZTU5ZDY2NmY2MDdiOGUwMzJhZGE2ZDhlYzExZTFjMDNlMzM0ZTY4ZCI7fXM6NToib3RoZXIiO3M6NDoia2VwdCI7fQ=="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTUxMiI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6MTMxOiJ2MjoyOGFkZTc2MjZjNTQ3YmRlMThiNmU0NmI5ZmEzNjEyNjZlNDM1MjBmMDFkZWUzMWIwYjc3MDEzMTlmYzFmODdhZGUwZmU4NzA2OWM1MDk0YmVhODUyZTgyZjgxYWNlM2JiODgwODYyNzJmN2U5NGZiNTVjN2FmYmFjNGQzMWZkZCI7fXM6NToib3RoZXIiO3M6NDoia2VwdCI7fQ=="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/224",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjEwOiJzaGE1MTIvMjI0IjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjk6IkJvZHktU2lnbiI7czo1OToidjI6YTkwYjhiMGU1MzgwY2Q2NDUxYjNlZjM5NzhlYjUwNzZhNWJlZmY4ZGJiZWM0ZjAzMzM1NTUxM2IiO31zOjU6Im90aGVyIjtzOjQ6ImtlcHQiO30="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "sha512/256",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjEwOiJzaGE1MTIvMjU2IjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MTI3OTZjOTA4MWMwNDNhMzU3ZGUzNDgyMTlhM2VkMGQ5ZmVjZDk5MDBkOTRiYzU3Mzk0Yjc1NmFlMDBlY2UzNSI7fXM6NToib3RoZXIiO3M6NDoia2VwdCI7fQ=="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "SHA256",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6IlNIQTI1NiI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOmM5ZWVkMjNhMDU5ODY2YWY4ZDllZTRjYjViYzlhNWRlN2I2ZmRkOGY4ZGYzZmI5YmRkNzQxY2Q3NzkyOGE4NmMiO31zOjU6Im90aGVyIjtzOjQ6ImtlcHQiO30="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "crc32b",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "c2VjcmV0LWtleQ==",
+            "algorithm": "nope",
+            "thrown": {
+                "class": "ValueError",
+                "message": "hash_hmac(): Argument #1 ($algo) must be a valid cryptographic hashing algorithm"
+            }
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "",
+            "algorithm": "sha256",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjA1ZDJiZjExNDNlMTIzYWQ2ZmZhYTI0YjA5MTFmZDdmZWE3YzM4MjkxZTUwOGJhMzZjYTVjOWVlYWU4OGNkNWIiO31zOjU6Im90aGVyIjtzOjQ6ImtlcHQiO30="
+        },
+        {
+            "name": "a signature already there",
+            "input": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjM6Im1kNSI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Mzoib2xkIjt9czo1OiJvdGhlciI7czo0OiJrZXB0Ijt9",
+            "key": "AP9iaW5hcnkga2V5IHRoYXQgaXMgbG9uZ2VyIHRoYW4gdGhlIGJsb2NrIHNpemUgb2YgZXZlcnkgaGFzaCBmdW5jdGlvbjoga2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=",
+            "algorithm": "sha256",
+            "output": "YTozOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7czo0OiJ0eXBlIjtzOjExOiJBcHBcTWVzc2FnZSI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjMxZDg4YTkxNjcxM2RlMDk3ZTM2OWMwYzQ5YjA5YTkzYzg1MGU3MTM2NWY1YTY0YmUwZDkzZTk0ZWVkNGQyMWUiO31zOjU6Im90aGVyIjtzOjQ6ImtlcHQiO30="
+        }
+    ],
+    "decode": [
+        {
+            "name": "valid signature",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ==",
+            "class": "stdClass"
+        },
+        {
+            "name": "valid signature, headers reordered",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6OToiU2lnbi1BbGdvIjtzOjY6InNoYTI1NiI7czo5OiJCb2R5LVNpZ24iO3M6Njc6InYyOjMzNjdkNGY2Yzk5Y2UzY2U4YjFiMmNiMTRkOGJmYjJjYTI1YzliMWQyMjMzY2JlMGM4OTQyN2ZhZGQ0NmU0MTgiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjQ6InR5cGUiO3M6MTE6IkFwcFxNZXNzYWdlIjt9fQ==",
+            "class": "stdClass"
+        },
+        {
+            "name": "valid signature, other headers added",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2IjtzOjc6IngtZGVhdGgiO3M6NjoiYnJva2VyIjt9fQ==",
+            "class": "stdClass"
+        },
+        {
+            "name": "valid signature, without its algorithm",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7fX0=",
+            "class": "stdClass"
+        },
+        {
+            "name": "valid signature, another algorithm named",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhNTEyIjt9fQ==",
+            "class": "stdClass"
+        },
+        {
+            "name": "tampered type",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czo5OiJBcHBcT3RoZXIiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czo5OiJBcHBcT3RoZXIiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "grafted stamp",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2IjtzOjE3OiJYLU1lc3NhZ2UtU3RhbXAtQiI7czoyOiJbXSI7fX0=",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjU6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2IjtzOjE3OiJYLU1lc3NhZ2UtU3RhbXAtQiI7czoyOiJbXSI7fX0="
+        },
+        {
+            "name": "tampered body",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYyI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYyI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "signature stripped of its marker",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "body-only signature",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMGQ0OTAwZmRiMmY2ZWNhYzc1NTc4NzUwNmJmNWI3NDIzMTRmZWMwZWQ0ZjJiY2Q4MTMzN2I4YTA4MzgxZDRhMSI7fX0=",
+            "class": "stdClass"
+        },
+        {
+            "name": "body-only signature, tampered type",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czo5OiJBcHBcT3RoZXIiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMGQ0OTAwZmRiMmY2ZWNhYzc1NTc4NzUwNmJmNWI3NDIzMTRmZWMwZWQ0ZjJiY2Q4MTMzN2I4YTA4MzgxZDRhMSI7fX0=",
+            "class": "stdClass"
+        },
+        {
+            "name": "body-only signature, uppercase",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMEQ0OTAwRkRCMkY2RUNBQzc1NTc4NzUwNkJGNUI3NDIzMTRGRUMwRUQ0RjJCQ0Q4MTMzN0I4QTA4MzgxRDRBMSI7fX0=",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NDoiMEQ0OTAwRkRCMkY2RUNBQzc1NTc4NzUwNkJGNUI3NDIzMTRGRUMwRUQ0RjJCQ0Q4MTMzN0I4QTA4MzgxRDRBMSI7fX0="
+        },
+        {
+            "name": "missing signature",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjI6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjt9fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjI6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjt9fQ=="
+        },
+        {
+            "name": "missing signature, algorithm named",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGE1MTIiO319",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGE1MTIiO319"
+        },
+        {
+            "name": "missing signature, algorithm not a string",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IlNpZ24tQWxnbyI7aTo1O319",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IlNpZ24tQWxnbyI7aTo1O319"
+        },
+        {
+            "name": "signature not a string",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7YToxOntpOjA7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7fX19",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjM6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7YToxOntpOjA7czo2NzoidjI6MzM2N2Q0ZjZjOTljZTNjZThiMWIyY2IxNGQ4YmZiMmNhMjVjOWIxZDIyMzNjYmUwYzg5NDI3ZmFkZDQ2ZTQxOCI7fX19"
+        },
+        {
+            "name": "invalid signature, other algorithm",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo0OiJ2Mjp4IjtzOjk6IlNpZ24tQWxnbyI7czozOiJtZDUiO319",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Expected \"sha256\" signature algorithm for message \"stdClass\", \"md5\" given.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Expected \"sha256\" signature algorithm for message \"stdClass\", \"md5\" given."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo0OiJ2Mjp4IjtzOjk6IlNpZ24tQWxnbyI7czozOiJtZDUiO319"
+        },
+        {
+            "name": "invalid signature, same algorithm",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo0OiJ2Mjp4IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo0OiJ2Mjp4IjtzOjk6IlNpZ24tQWxnbyI7czo2OiJzaGEyNTYiO319"
+        },
+        {
+            "name": "signed with another key",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ZDAyYTFmYTU1Mjg1MDE4YTg1NDk4MmIwNTE5OWE5NjJiOTViYmQ3NjI0MWQ5Mjk1MjAwMjRjNDA3OGViZGMxNCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjthOjQ6e3M6NDoidHlwZSI7czoxMToiQXBwXE1lc3NhZ2UiO3M6MTc6IlgtTWVzc2FnZS1TdGFtcC1BIjtzOjI6IltdIjtzOjk6IkJvZHktU2lnbiI7czo2NzoidjI6ZDAyYTFmYTU1Mjg1MDE4YTg1NDk4MmIwNTE5OWE5NjJiOTViYmQ3NjI0MWQ5Mjk1MjAwMjRjNDA3OGViZGMxNCI7czo5OiJTaWduLUFsZ28iO3M6Njoic2hhMjU2Ijt9fQ=="
+        },
+        {
+            "name": "body not a string",
+            "input": "YToyOntzOjQ6ImJvZHkiO2k6NTtzOjc6ImhlYWRlcnMiO2E6MTp7czo5OiJCb2R5LVNpZ24iO3M6NDoidjI6eCI7fX0=",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Invalid signature for message \"stdClass\".",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Invalid signature for message \"stdClass\"."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO2k6NTtzOjc6ImhlYWRlcnMiO2E6MTp7czo5OiJCb2R5LVNpZ24iO3M6NDoidjI6eCI7fX0="
+        },
+        {
+            "name": "headers not an array",
+            "input": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjtzOjk6IkJvZHktU2lnbiI7fQ==",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YToyOntzOjQ6ImJvZHkiO3M6MToiYiI7czo3OiJoZWFkZXJzIjtzOjk6IkJvZHktU2lnbiI7fQ=="
+        },
+        {
+            "name": "empty array",
+            "input": "YTowOnt9",
+            "class": "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException",
+            "message": "Message \"stdClass\" requires a signature but none was found.",
+            "previous": {
+                "class": "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
+                "message": "Message \"stdClass\" requires a signature but none was found."
+            },
+            "encoded": "YTowOnt9"
+        }
+    ]
+}

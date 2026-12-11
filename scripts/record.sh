@@ -48,6 +48,7 @@
 #   scripts/record.sh dom-crawler-html5 crates/dom-crawler/tests/data/html5.json (Crawler::parseHtml5() trees and saveHTML())
 #   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
+#   scripts/record.sh messenger-signing crates/messenger/tests/data/signing.json (SigningSerializer signatures and verdicts)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh cache-php-array-adapter crates/cache/tests/data/php_array_adapter.json (PhpArrayAdapter::warmUp() files, hash('xxh128'))
 #   scripts/record.sh cache-php-files-adapter crates/cache/tests/data/php_files_adapter.json (PhpFilesAdapter files, ValueWrapper export)
@@ -1397,7 +1398,7 @@ framework_bundle_form_validation() {
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in TestServiceContainer MimeType AnnotatedController CachePoolClear CachePools RouterDebug; do
+    for case in TestServiceContainer MimeType AnnotatedController CachePoolClear CachePools RouterDebug ConfigDump; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"
@@ -1526,6 +1527,16 @@ di_yaml_windows_file() {
 
 
 
+messenger_signing() {
+    local out=crates/messenger/tests/data/signing.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/messenger_signing.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); print(len(d["encode"]), "encode cases,", len(d["decode"]), "decode cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "SigningSerializer vectors written to $out"
+}
+
 clock() {
     local out=crates/clock/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1627,6 +1638,7 @@ case "${1:-}" in
     dom-crawler-html5) dom_crawler_html5 ;;
     dom-crawler-charsets) dom_crawler_charsets ;;
     clock) clock ;;
+    messenger-signing) messenger_signing ;;
     cache) cache ;;
     cache-php-array-adapter) cache_php_array_adapter ;;
     cache-php-files-adapter) cache_php_files_adapter ;;

@@ -166,7 +166,7 @@ pub fn handle_unserialize_callback(class: &str) -> Thrown {
 }
 
 /// `MessageDecodingFailedException::wrap($encodedEnvelope, $message, $code, $previous)`.
-fn wrap(
+pub(super) fn wrap(
     encoded: &PhpArray,
     message: impl Into<PhpString>,
     code: i64,
@@ -268,6 +268,10 @@ impl SerializerInterface for PhpSerializer {
         let mut encoded = PhpArray::new();
         encoded.insert("body", Value::String(PhpString::from(body)));
         Ok(encoded)
+    }
+
+    fn as_message_type_aware(&self) -> Option<&dyn MessageTypeAwareSerializerInterface> {
+        Some(self)
     }
 }
 
