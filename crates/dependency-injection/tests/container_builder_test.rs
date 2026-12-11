@@ -3008,3 +3008,91 @@ fn testCircularSetterInjectionRetriesAfterFailure() {
     assert!(instance_of(&b, &format!("{TESTS_NS}CircularSetterB")));
     assert!(a.identical(&property(&b, "a")));
 }
+
+/// `Fixtures/includes/classes.php`'s `Foo` (`cloneFoo()` counts its
+/// clones in `Foo::$counter`) and `SingleMethodInterface`, as a registry.
+static FOO_COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+fn foo() -> Value {
+    ServiceObject::new("Foo")
+        .method("cloneFoo", |_, _| {
+            FOO_COUNTER.fetch_add(1, Ordering::SeqCst);
+            Ok(foo())
+        })
+        .into_value()
+}
+
+fn lazy_closure_builder(
+    id: &str,
+    class: &str,
+    lazy: bool,
+) -> Arc<std::sync::Mutex<ContainerBuilder>> {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class("Foo")
+            .with_method(MethodMetadata::public("cloneFoo"))
+            .with_constructor(|_| Ok(foo())),
+    );
+    registry.add_class(
+        ClassMetadata::interface("SingleMethodInterface")
+            .with_method(MethodMetadata::public("theMethod")),
+    );
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(registry));
+    let mut callable = PhpArray::new();
+    callable.insert(Key::Int(0), Reference::new("foo").into());
+    callable.insert(Key::Int(1), Value::from("cloneFoo"));
+    builder
+        .register(id, Some(class))
+        .unwrap()
+        .set_public(true)
+        .set_factory(PhpArray::list([
+            Value::from("Closure"),
+            Value::from("fromCallable"),
+        ]))
+        .set_lazy(lazy)
+        .set_arguments(PhpArray::list([Value::Array(callable)]));
+    builder.register("foo", Some("Foo")).unwrap();
+    builder.compile(false).unwrap();
+    shared_builder(builder)
+}
+
+#[test]
+fn testClosureProxy() {
+    let builder = lazy_closure_builder("closure_proxy", "SingleMethodInterface", true);
+
+    let proxy = get(&mut builder.lock().unwrap(), "closure_proxy");
+    assert!(instance_of(&proxy, "SingleMethodInterface"));
+    assert!(instance_of(
+        &call_method(&proxy, "theMethod", &[]).unwrap(),
+        "Foo"
+    ));
+}
+
+#[test]
+fn testLazyClosure() {
+    use symfony_dependency_injection::closure::Closure;
+
+    let builder = lazy_closure_builder("closure", "Closure", true);
+
+    let cloned = FOO_COUNTER.load(Ordering::SeqCst);
+    let closure = get(&mut builder.lock().unwrap(), "closure");
+    let closure = Closure::from_value(&closure).unwrap();
+    assert_eq!(cloned, FOO_COUNTER.load(Ordering::SeqCst));
+    assert!(instance_of(&closure.invoke(&[]).unwrap(), "Foo"));
+    assert_eq!(1 + cloned, FOO_COUNTER.load(Ordering::SeqCst));
+}
+
+#[test]
+fn an_adapter_needs_a_one_method_interface() {
+    let builder = lazy_closure_builder("adapter", "Foo", false);
+    let error = builder
+        .lock()
+        .unwrap()
+        .get("adapter", InvalidBehavior::Exception)
+        .unwrap_err();
+    assert_eq!(
+        "Cannot create adapter for service \"adapter\" because \"Foo\" is not an interface.",
+        error.message()
+    );
+}

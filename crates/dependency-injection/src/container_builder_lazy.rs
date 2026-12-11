@@ -292,3 +292,67 @@ pub(super) fn shared_builder(value: &Value) -> Option<Arc<Mutex<ContainerBuilder
 pub(super) fn container(shared: Weak<Mutex<ContainerBuilder>>) -> Value {
     Value::new_object(SharedBuilder(shared))
 }
+
+/// What a lazy closure resolves and calls: `$callable[0]` (a reference
+/// or an inline definition) and `$callable[1]`.
+pub(super) struct LazyCallable {
+    pub(super) target: Value,
+    pub(super) method: String,
+}
+
+impl LazyCallable {
+    /// `$this->service`: the target, resolved through the shared builder.
+    fn resolve(&self, shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Value> {
+        let builder = upgrade(shared)?;
+        let mut builder = lock(&builder)?;
+        builder.resolve_services(&self.target)
+    }
+}
+
+/// `LazyClosure::getCode()` evaluated as a closure (`$class` is
+/// `Closure`): `$callable[1]` of the target, resolved on each call.
+pub(super) fn lazy_closure(shared: Weak<Mutex<ContainerBuilder>>, callable: LazyCallable) -> Value {
+    Closure::object(move |arguments| {
+        let service = callable.resolve(&shared)?;
+        crate::service_object::call_method(&service, &callable.method, arguments)
+    })
+}
+
+/// `LazyClosure::getCode()` evaluated as an adapter: an object of the
+/// one-method `interface` (`interfaces` are it and those it extends)
+/// whose method calls `$callable[1]` of the target, resolved on the first
+/// call. With the same method name it is a lazy proxy of the target, so
+/// `initializeLazyObject()` gives the target.
+pub(super) fn lazy_adapter(
+    shared: Weak<Mutex<ContainerBuilder>>,
+    interface: &str,
+    interfaces: Vec<String>,
+    interface_method: String,
+    callable: LazyCallable,
+) -> Value {
+    if interface_method.eq_ignore_ascii_case(&callable.method) {
+        return crate::service_object::ServiceObject::lazy(
+            interface,
+            interfaces,
+            vec![interface_method],
+            move || callable.resolve(&shared),
+        )
+        .into_value();
+    }
+    let service = std::sync::OnceLock::new();
+    let mut adapter = crate::service_object::ServiceObject::new(interface);
+    for name in interfaces {
+        adapter = adapter.implements(name);
+    }
+    adapter
+        .method(interface_method, move |_, arguments| {
+            let target = if let Some(target) = service.get() {
+                target
+            } else {
+                let resolved = callable.resolve(&shared)?;
+                service.get_or_init(|| resolved)
+            };
+            crate::service_object::call_method(target, &callable.method, arguments)
+        })
+        .into_value()
+}

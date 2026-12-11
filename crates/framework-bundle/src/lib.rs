@@ -30,6 +30,7 @@ pub mod request_services;
 pub mod resources;
 pub mod routing;
 pub mod secrets;
+pub mod serializer_error_renderer;
 pub mod string_services;
 pub mod test;
 
@@ -97,6 +98,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_property_access::dependency_injection::register_classes(&mut registry);
     symfony_property_info::dependency_injection::register_classes(&mut registry);
     symfony_serializer::dependency_injection::register_classes(&mut registry);
+    serializer_error_renderer::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
     register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);

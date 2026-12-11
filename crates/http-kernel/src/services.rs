@@ -876,6 +876,15 @@ impl PhpObject for RendererClosureObject {
     }
 }
 
+/// The debug mode a `HtmlErrorRenderer::isDebug()` closure gives, for
+/// another renderer that takes it (`SerializerErrorRenderer`'s `$debug`).
+pub fn renderer_debug(value: &Value) -> Option<Debug> {
+    match renderer_closure(value)? {
+        RendererClosure::Debug(debug) => Some(debug),
+        RendererClosure::OutputBuffer(_) => None,
+    }
+}
+
 fn renderer_closure(value: &Value) -> Option<RendererClosure> {
     value
         .as_object()?
@@ -1353,6 +1362,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             ),
         )))
     });
+    if registry.class(ERROR_RENDERER_INTERFACE).is_none() {
+        // for `LazyClosure`'s adapter of the interface (`error_renderer.php`)
+        registry.add_class(
+            ClassMetadata::interface(ERROR_RENDERER_INTERFACE).with_method(
+                MethodMetadata::public("render")
+                    .with_return_type(symfony_error_handler::FlattenException::CLASS),
+            ),
+        );
+    }
     add(registry, FILE_LINK_FORMATTER, file_link_formatter);
     add(registry, HTML_ERROR_RENDERER, html_error_renderer);
     add_static(

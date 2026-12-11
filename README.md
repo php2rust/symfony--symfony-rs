@@ -53,7 +53,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler`, the Form (with `TwigRendererEngine` and all the compiled form themes), HttpFoundation, Profiler and Routing extensions, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
-| [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File; class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
+| [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image; class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
@@ -261,12 +261,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/console | 1,152 | 579 | 14 | 559 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
-| symfony/dependency-injection | 1,436 | 1,075 | 1 | 360 |
+| symfony/dependency-injection | 1,436 | 1,077 | 1 | 358 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 0 | 0 | 377 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
-| symfony/error-handler | 114 | 19 | 6 | 89 |
+| symfony/error-handler | 114 | 21 | 6 | 87 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
@@ -300,15 +300,15 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
-| symfony/twig-bridge | 2,021 | 1,484 | 8 | 529 |
+| symfony/twig-bridge | 2,021 | 1,485 | 8 | 528 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
-| symfony/validator | 1,399 | 1,183 | 29 | 187 |
+| symfony/validator | 1,399 | 1,210 | 30 | 159 |
 | symfony/var-dumper | 237 | 28 | 11 | 198 |
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,507** | **12,961** | **354** | **9,192** |
+| **Total** | **22,507** | **12,993** | **355** | **9,159** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

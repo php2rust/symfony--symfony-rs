@@ -29,9 +29,9 @@ use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::extension::{
     HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
-    TranslationExtension,
+    SerializerExtension, SerializerRuntime, TranslationExtension,
 };
-use symfony_twig_bridge::service::ExtensionObject;
+use symfony_twig_bridge::service::{ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
@@ -220,6 +220,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(extension)
         }))
     });
+    register_serializer(registry);
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -246,4 +247,38 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(Value::Object(Arc::new(AppVariable::new())))
     });
     crate::form_services::register_classes(registry);
+}
+
+/// `SerializerExtension` and the `twig.runtime.serialize` service
+/// (`new SerializerRuntime($serializer)`).
+fn register_serializer(registry: &mut ClassRegistry) {
+    add(registry, SerializerExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(SerializerExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(SerializerExtension);
+            Ok(extension)
+        }))
+    });
+    add(registry, SerializerRuntime::CLASS, |arguments| {
+        let given = argument(arguments, 0, "serializer")
+            .cloned()
+            .unwrap_or_default();
+        let serializer = symfony_serializer::component_object::ComponentObject::of(&given)
+            .filter(|c| c.as_serializer().is_some())
+            .ok_or_else(|| {
+                type_error(
+                    SerializerRuntime::CLASS,
+                    0,
+                    "serializer",
+                    "Symfony\\Component\\Serializer\\SerializerInterface",
+                    &given,
+                )
+            })?;
+        Ok(RuntimeObject::value(SerializerRuntime::CLASS, move || {
+            let runtime: twig::runtime_loader::Runtime =
+                Rc::new(SerializerRuntime::new(serializer.clone()).ok_or_else(|| {
+                    twig::Error::logic("The serializer is not a SerializerInterface.")
+                })?);
+            Ok(runtime)
+        }))
+    });
 }

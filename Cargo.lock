@@ -3289,9 +3289,11 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-routing",
  "symfony-security-csrf",
+ "symfony-serializer",
  "symfony-stopwatch",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-type-info",
 ]
 
 [[package]]
@@ -3312,6 +3314,7 @@ dependencies = [
  "symfony-property-access",
  "symfony-routing",
  "symfony-security-csrf",
+ "symfony-serializer",
  "symfony-twig-bridge",
 ]
 
