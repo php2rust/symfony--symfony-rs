@@ -1,13 +1,17 @@
 //! `FrameworkBundle`'s functional test bundle, `TestBundle`, with its
 //! extension (`TestExtension`, alias `test`), the extension's
-//! `Configuration` and `CustomConfig`, and the test case `MimeType`'s
-//! service `CustomMimeTypeGuesser`.
+//! `Configuration` and `CustomConfig`, the test case `MimeType`'s
+//! service `CustomMimeTypeGuesser`, and `AnnotatedController`'s actions as
+//! the program a kernel's controller resolver finds
+//! (`symfony_http_kernel::program`; the `#[Route]` attributes are the
+//! recorded class metadata).
 //!
-//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/TestBundle.php Tests/Functional/Bundle/TestBundle/DependencyInjection/TestExtension.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Configuration.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Config/CustomConfig.php Tests/Functional/Bundle/TestBundle/MimeType/CustomMimeTypeGuesser.php
+//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/TestBundle.php Tests/Functional/Bundle/TestBundle/Controller/AnnotatedController.php Tests/Functional/Bundle/TestBundle/DependencyInjection/TestExtension.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Configuration.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Config/CustomConfig.php Tests/Functional/Bundle/TestBundle/MimeType/CustomMimeTypeGuesser.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::constants::Registry;
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::compiler::{CheckTypeDeclarationsPass, Pass, PassType};
@@ -15,7 +19,13 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::program::Program;
 
 /// The namespace of the test bundle.
 const NAMESPACE: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\";
@@ -218,4 +228,89 @@ impl BundleSubclass for TestBundle {
     ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
         Ok(Some(bundle.subject().extension.clone()))
     }
+}
+
+/// `AnnotatedController::class`.
+pub const ANNOTATED_CONTROLLER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\Controller\\AnnotatedController";
+
+/// `Request::class`.
+const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
+
+/// `new Response($content)`.
+fn response(content: Option<PhpString>) -> Result<ControllerResult, Throwable> {
+    let response = Response::new(content, 200, ResponseHeaderBag::empty())
+        .map_err(|e| Arc::new(e) as Throwable)?;
+    Ok(ControllerResult::Response(Handle::new(response)))
+}
+
+/// `$value` given as the content of a response: `null` or a string.
+fn content(value: Option<&Value>) -> Option<PhpString> {
+    match value {
+        None | Some(Value::Null) => None,
+        Some(value) => value.to_php_string(),
+    }
+}
+
+/// The action `method` of `AnnotatedController`, with its parameters,
+/// whose body is `body`.
+fn action(
+    method: &str,
+    parameters: Vec<Parameter>,
+    body: impl Fn(&[Value]) -> Result<ControllerResult, Throwable> + Send + Sync + 'static,
+) -> Method {
+    let name = format!("{ANNOTATED_CONTROLLER}::{method}");
+    let message = format!("Non-static method {name}() cannot be called statically");
+    let unbound = Controller::new(move |_| {
+        Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+    })
+    .with_name(&name)
+    .with_parameters(parameters);
+    Method::new(method, unbound).with_this(move |_, arguments| body(arguments))
+}
+
+/// The program `AnnotatedController` is.
+pub fn annotated_controller_program() -> Program {
+    let mut classes = ClassRegistry::new();
+    let declared = classes.declare_class(
+        Class::new(ANNOTATED_CONTROLLER)
+            // `requestDefaultNullAction(?Request $request = null)`:
+            // `new Response($request ? $request::class : null)`.
+            .with_method(action(
+                "requestDefaultNullAction",
+                vec![
+                    Parameter::new("request")
+                        .typed(REQUEST)
+                        .nullable()
+                        .with_default(Value::Null),
+                ],
+                |arguments| {
+                    let request = arguments.first().and_then(as_request);
+                    response(request.map(|_| PhpString::from(REQUEST)))
+                },
+            ))
+            // `argumentDefaultNullWithoutRouteParamAction($value = null)`
+            .with_method(action(
+                "argumentDefaultNullWithoutRouteParamAction",
+                vec![Parameter::new("value").with_default(Value::Null)],
+                |arguments| response(content(arguments.first())),
+            ))
+            // `argumentDefaultNullWithRouteParamAction($value = null)`
+            .with_method(action(
+                "argumentDefaultNullWithRouteParamAction",
+                vec![Parameter::new("value").with_default(Value::Null)],
+                |arguments| response(content(arguments.first())),
+            ))
+            // `argumentWithoutDefaultWithRouteParamAndDefaultAction($value)`
+            .with_method(action(
+                "argumentWithoutDefaultWithRouteParamAndDefaultAction",
+                vec![Parameter::new("value")],
+                |arguments| response(content(arguments.first())),
+            ))
+            // `createTransaction()`: `new Response()`.
+            .with_method(action("createTransaction", Vec::new(), |_| response(None))),
+    );
+    if let Err(error) = declared {
+        panic!("AnnotatedController: {error:?}");
+    }
+    Program::new(classes, Registry::default())
 }

@@ -73,10 +73,12 @@ use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
 use crate::http_kernel::{HttpKernel, Options};
 use crate::kernel::HttpKernelObject;
+use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
 use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
+use crate::session_listener::{self, SessionListener};
 use crate::throwable_object::throwable_of;
 use crate::validate_request_listener::{self, ValidateRequestListener};
 use crate::value_resolver::{
@@ -210,6 +212,25 @@ fn add_static(
 
 fn subscriber(listener: impl EventSubscriber + 'static) -> Value {
     CallableObject::subscriber(Arc::new(listener)).into_value()
+}
+
+/// `Symfony\Contracts\Service\ResetInterface`.
+const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
+
+/// The PSR-11 container a value holds: a `ServiceLocator` or a
+/// `Container`.
+fn psr_container_of(value: &Value) -> Option<Arc<dyn psr_container::ContainerInterface>> {
+    if let Some(locator) = arc_of::<ServiceLocator>(value) {
+        return Some(locator);
+    }
+    arc_of::<symfony_dependency_injection::container::Container>(value)
+        .map(|container| container as Arc<dyn psr_container::ContainerInterface>)
+}
+
+/// A throwable as the class, message and code a PHP caller sees.
+fn thrown(error: &Throwable) -> Thrown {
+    let class = class_of(error.as_ref());
+    Thrown::new(class, error.to_string(), 0)
 }
 
 fn logger(value: &Value) -> Option<Arc<dyn LoggerInterface>> {
@@ -504,6 +525,27 @@ impl PhpObject for ArgumentResolverObject {
                 "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface",
             )
     }
+}
+
+/// The entries of an iterable argument (a `RewindableGenerator` or an
+/// array), with their keys.
+fn iterable_entries(value: &Value) -> Result<Vec<(Key, Value)>> {
+    let mut entries = Vec::new();
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
+    {
+        for pair in generator.get_iterator() {
+            let (key, service) = pair?;
+            let key = match key {
+                Value::Int(i) => Key::Int(i),
+                key => Key::from_bytes(key.to_php_string().unwrap_or_default().as_bytes()),
+            };
+            entries.push((key, service));
+        }
+    } else if let Some(array) = value.as_array() {
+        entries.extend(array.iter().map(|(k, v)| (k.clone(), v.clone())));
+    }
+    Ok(entries)
 }
 
 /// The value resolvers of an iterable argument (a `RewindableGenerator`
@@ -1101,7 +1143,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// Declares to `registry` the constructors of the `HttpKernel` services:
 /// `HttpKernel`, `ContainerControllerResolver`, `ArgumentResolver` with
 /// `ArgumentMetadataFactory` and the value resolvers, the kernel's event
-/// subscribers (`ResponseListener`, `LocaleListener`,
+/// subscribers (`ResponseListener`, `LocaleListener`, `LocaleAwareListener`, `SessionListener`,
 /// `ValidateRequestListener`, `DisallowRobotsIndexingListener`,
 /// `ErrorListener`, `ControllerAttributesListener`), `ErrorController`,
 /// and `HtmlErrorRenderer` with its two factories.
@@ -1227,6 +1269,35 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             argument(arguments, 3, "useAcceptLanguageHeader").is_truthy(),
             &enabled,
         )))
+    });
+    add(registry, locale_aware_listener::CLASS, |arguments| {
+        let services = argument(arguments, 0, "localeAwareServices");
+        Ok(subscriber(LocaleAwareListener::with_iterable(
+            move || iterable_entries(&services).map_err(throwable),
+            request_stack(&argument(arguments, 1, "requestStack")),
+        )))
+    });
+    add(registry, session_listener::CLASS, |arguments| {
+        let listener = SessionListener::new(
+            psr_container_of(&argument(arguments, 0, "container")),
+            argument(arguments, 1, "debug").is_truthy(),
+            argument(arguments, 2, "sessionOptions")
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+        );
+        let methods = listener.clone();
+        Ok(CallableObject::subscriber(Arc::new(listener))
+            .with_interfaces(&[RESET_INTERFACE])
+            .with_methods(&["reset", "onSessionUsage"], move |name, _| {
+                let result = if name.eq_ignore_ascii_case("reset") {
+                    methods.reset()
+                } else {
+                    methods.on_session_usage()
+                };
+                Some(result.map(|()| Value::Null).map_err(|e| thrown(&e)))
+            })
+            .into_value())
     });
     add(registry, validate_request_listener::CLASS, |_| {
         Ok(subscriber(ValidateRequestListener))

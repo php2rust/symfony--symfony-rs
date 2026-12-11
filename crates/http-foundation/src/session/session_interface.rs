@@ -66,4 +66,14 @@ pub trait SessionInterface: fmt::Debug + Send + Sync {
     fn as_session(&self) -> Option<&super::Session> {
         None
     }
+
+    /// `$session instanceof Session ? $session->getUsageIndex() : null`.
+    fn session_usage_index(&self) -> Option<i64> {
+        None
+    }
+
+    /// `$session instanceof Session ? $session->isEmpty() : null`.
+    fn session_is_empty(&self) -> Option<bool> {
+        None
+    }
 }

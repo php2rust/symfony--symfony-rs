@@ -399,6 +399,17 @@ impl SessionInterface for Session {
     fn as_session(&self) -> Option<&Session> {
         Some(self)
     }
+
+    fn session_usage_index(&self) -> Option<i64> {
+        Some(
+            self.get_usage_index()
+                .load(std::sync::atomic::Ordering::SeqCst),
+        )
+    }
+
+    fn session_is_empty(&self) -> Option<bool> {
+        Some(self.is_empty())
+    }
 }
 
 impl FlashBagAwareSessionInterface for Session {

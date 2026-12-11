@@ -43,6 +43,7 @@ pub mod scheme;
 pub mod server_bag;
 pub mod server_event;
 pub mod session;
+pub mod session_object;
 pub mod streamed_json_response;
 pub mod streamed_response;
 pub mod test;
