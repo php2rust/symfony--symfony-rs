@@ -141,7 +141,7 @@ Transport/Serialization/Normalizer/FlattenExceptionNormalizer.php	FlattenExcepti
 Transport/Serialization/PhpSerializer.php	PhpSerializer	309	ported	crates/messenger/src/transport/serialization/php_serializer.rs
 Transport/Serialization/Serializer.php	Serializer	245	pending	
 Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	crates/messenger/src/transport/serialization/mod.rs
-Transport/Serialization/SigningSerializer.php	SigningSerializer	118	pending	
+Transport/Serialization/SigningSerializer.php	SigningSerializer	118	ported	crates/messenger/src/transport/serialization/signing_serializer.rs
 Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
 Transport/Sync/SyncTransport.php	SyncTransport	33	ported	crates/messenger/src/transport/sync.rs
 Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	20	ported	crates/messenger/src/transport/sync.rs

@@ -29,6 +29,7 @@ mod routable_message_bus_test;
 mod send_failed_message_for_retry_listener_test;
 mod send_message_middleware_test;
 mod senders_locator_test;
+mod signing_serializer_test;
 mod simple_middleware_test;
 mod single_message_receiver_test;
 mod stamp_test;

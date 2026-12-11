@@ -16,6 +16,9 @@ path = "tests/main.rs"
 [dependencies]
 # random_int() of MultiplierRetryStrategy (PLAN.md decision 15: the OS CSPRNG).
 getrandom = "0.4"
+# SigningSerializer's hash_hmac() and hash_equals() (PLAN.md stack table).
+hmac = "0.13.0"
+md-5 = { version = "0.11.0", default-features = false }
 php-value = { workspace = true }
 # HandleMessageMiddleware's and the listeners' logger.
 psr-log = { workspace = true }
@@ -32,6 +35,13 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }
 # TraceableMiddleware times the middleware.
 symfony-stopwatch = { path = "../stopwatch" }
+sha1 = { version = "0.11.0", default-features = false }
+sha2 = { version = "0.11.2", default-features = false }
+subtle = { version = "2.6.1", default-features = false }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+# Reads the recorded vectors of tests/data/signing.json.
+serde_json = "1.0.154"

@@ -6,9 +6,11 @@
 
 pub mod classes;
 pub mod php_serializer;
+pub mod signing_serializer;
 
 pub use php_serializer::PhpSerializer;
 use php_value::PhpArray;
+pub use signing_serializer::SigningSerializer;
 
 use crate::Envelope;
 use crate::exception::Result;
@@ -29,6 +31,12 @@ pub trait SerializerInterface: Send + Sync {
     ///
     /// What the serializer throws.
     fn encode(&self, envelope: &Envelope) -> Result<PhpArray>;
+
+    /// `$serializer instanceof MessageTypeAwareSerializerInterface`: the
+    /// serializer as one, if it is one.
+    fn as_message_type_aware(&self) -> Option<&dyn MessageTypeAwareSerializerInterface> {
+        None
+    }
 }
 
 /// `MessageTypeAwareSerializerInterface`: a serializer that can tell the
