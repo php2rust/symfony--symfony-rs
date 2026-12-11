@@ -100,7 +100,7 @@ Extension/Core/DataTransformer/ValueToDuplicatesTransformer.php	ValueToDuplicate
 Extension/Core/DataTransformer/WeekToArrayTransformer.php	WeekToArrayTransformer	53	pending	
 Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	pending	
 Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	pending	
-Extension/Core/EventListener/ResizeFormListener.php	ResizeFormListener	144	pending	
+Extension/Core/EventListener/ResizeFormListener.php	ResizeFormListener	144	ported	crates/form/src/extension/core/event_listener/resize_form_listener.rs
 Extension/Core/EventListener/TransformationFailureListener.php	TransformationFailureListener	40	ported	crates/form/src/extension/core/event_listener/transformation_failure_listener.rs
 Extension/Core/EventListener/TrimListener.php	TrimListener	20	ported	crates/form/src/extension/core/event_listener/trim_listener.rs
 Extension/Core/Type/BaseType.php	BaseType	111	ported	crates/form/src/extension/core/types/base_type.rs
@@ -108,7 +108,7 @@ Extension/Core/Type/BirthdayType.php	BirthdayType	31	pending
 Extension/Core/Type/ButtonType.php	ButtonType	19	ported	crates/form/src/extension/core/types/button_type.rs
 Extension/Core/Type/CheckboxType.php	CheckboxType	39	pending	
 Extension/Core/Type/ChoiceType.php	ChoiceType	350	pending	
-Extension/Core/Type/CollectionType.php	CollectionType	98	pending	
+Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/extension/core/types/collection_type.rs
 Extension/Core/Type/ColorType.php	ColorType	54	pending	
 Extension/Core/Type/CountryType.php	CountryType	39	pending	
 Extension/Core/Type/CurrencyType.php	CurrencyType	85	pending	
@@ -135,7 +135,7 @@ Extension/Core/Type/SearchType.php	SearchType	20	pending
 Extension/Core/Type/SubmitType.php	SubmitType	29	ported	crates/form/src/extension/core/types/submit_type.rs
 Extension/Core/Type/TelType.php	TelType	20	pending	
 Extension/Core/Type/TextType.php	TextType	32	ported	crates/form/src/extension/core/types/text_type.rs
-Extension/Core/Type/TextareaType.php	TextareaType	44	pending	
+Extension/Core/Type/TextareaType.php	TextareaType	44	ported	crates/form/src/extension/core/types/textarea_type.rs
 Extension/Core/Type/TimeType.php	TimeType	319	pending	
 Extension/Core/Type/TimezoneType.php	TimezoneType	91	pending	
 Extension/Core/Type/TransformationFailureExtension.php	TransformationFailureExtension	22	ported	crates/form/src/extension/core/types/transformation_failure_extension.rs
