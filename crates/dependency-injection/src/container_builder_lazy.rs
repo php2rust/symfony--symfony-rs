@@ -28,7 +28,9 @@ use crate::reference::Reference;
 use crate::service_locator::{ArgumentFactory, ServiceLocator};
 
 /// The shared builder, locked.
-fn lock(builder: &Arc<Mutex<ContainerBuilder>>) -> Result<MutexGuard<'_, ContainerBuilder>> {
+pub(super) fn lock(
+    builder: &Arc<Mutex<ContainerBuilder>>,
+) -> Result<MutexGuard<'_, ContainerBuilder>> {
     match builder.try_lock() {
         Ok(guard) => Ok(guard),
         Err(TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
@@ -38,7 +40,9 @@ fn lock(builder: &Arc<Mutex<ContainerBuilder>>) -> Result<MutexGuard<'_, Contain
     }
 }
 
-fn upgrade(shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Arc<Mutex<ContainerBuilder>>> {
+pub(super) fn upgrade(
+    shared: &Weak<Mutex<ContainerBuilder>>,
+) -> Result<Arc<Mutex<ContainerBuilder>>> {
     shared.upgrade().ok_or_else(|| {
         Error::logic("The container builder this argument resolves through is gone.")
     })
