@@ -47,8 +47,10 @@ use symfony_framework_bundle::test::{
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 
+use super::functional_config_bundles::ConfigBundle;
 use super::functional_test_bundle::{
-    CUSTOM_MIME_TYPE_GUESSER, TestBundle, custom_mime_type_guesser,
+    CUSTOM_MIME_TYPE_GUESSER, STATEFUL_ENV_VAR_LOADER, StatefulEnvVarLoader, TestBundle,
+    VAULT_ENV_VAR_PRIMER, custom_mime_type_guesser, vault_env_var_primer,
 };
 
 /// What PHP gave for the test case `TestServiceContainer`.
@@ -87,15 +89,22 @@ static ROUTER_DEBUG: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/RouterDebug.json")
 });
 
+/// What PHP gave for the test case `ConfigDump`.
+static CONFIG_DUMP: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ConfigDump.json"))
+        .expect("data/functional/ConfigDump.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 6] = [
+const TEST_CASES: [&str; 7] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
     "CachePoolClear",
     "CachePools",
     "RouterDebug",
+    "ConfigDump",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -108,6 +117,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
         "RouterDebug" => Some(&ROUTER_DEBUG),
+        "ConfigDump" => Some(&CONFIG_DUMP),
         _ => None,
     }
 }
@@ -254,6 +264,14 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     registry.add_implementation(
         ClassMetadata::class(CUSTOM_MIME_TYPE_GUESSER)
             .with_constructor(|_| Ok(custom_mime_type_guesser())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(STATEFUL_ENV_VAR_LOADER)
+            .with_constructor(|_| Ok(StatefulEnvVarLoader::service())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(VAULT_ENV_VAR_PRIMER)
+            .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
@@ -487,7 +505,8 @@ impl KernelSubclass for AppKernelSubclass {
 
     /// `include $this->getProjectDir().'/'.$this->testCase.'/bundles.php'`:
     /// the file's `new <Bundle>()` lines, of which this port has
-    /// `FrameworkBundle` and `TestBundle`.
+    /// `FrameworkBundle`, `TestBundle` and `ConfigDump`'s bundles
+    /// (`functional_config_bundles`).
     fn register_bundles(&self, kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
         let filename = format!("{}/{}/bundles.php", kernel.project_dir()?, self.test_case);
         if !Path::new(&filename).exists() {
@@ -505,9 +524,12 @@ impl KernelSubclass for AppKernelSubclass {
                 match bundle.trim_end_matches(',') {
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
-                    other => Err(Error::logic(format!(
-                        "{filename}: the bundle `new {other}` is not ported"
-                    ))),
+                    other => match other.strip_suffix("()").and_then(ConfigBundle::named) {
+                        Some(bundle) => Ok(Arc::new(bundle.bundle())),
+                        None => Err(Error::logic(format!(
+                            "{filename}: the bundle `new {other}` is not ported"
+                        ))),
+                    },
                 }
             })
             .collect()

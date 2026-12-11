@@ -398,6 +398,14 @@ impl ContainerBuilder {
         self.env_var_resolver = Some(resolver);
     }
 
+    /// What reads env vars for `getEnv()`: the one set, else
+    /// `new EnvVarProcessor($this)` on the process environment.
+    pub fn env_var_resolver(&self) -> Arc<dyn EnvVarResolver> {
+        self.env_var_resolver
+            .clone()
+            .unwrap_or_else(|| Arc::new(DefaultEnvVarResolver))
+    }
+
     // ----- Container -----
 
     /// `isCompiled()`.
@@ -1911,9 +1919,11 @@ impl ContainerBuilder {
             self.resolving.push(env_name.clone());
             let result = {
                 let parameters = self.parameter_bag.clone();
-                resolver.get_env(prefix, local_name, &parameters, &mut |n: &str| {
+                let result = resolver.get_env(prefix, local_name, &parameters, &mut |n: &str| {
                     self.get_env(n)
-                })
+                });
+                self.parameter_bag.merge_env_placeholders(&parameters);
+                result
             };
             self.unresolve(&env_name);
             let value = result?;
@@ -1978,11 +1988,13 @@ impl EnvVarResolver for DefaultEnvVarResolver {
         use crate::env_var_processor_interface::EnvVarProcessorInterface;
 
         let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
-        let processor = crate::env_var_processor::EnvVarProcessor::new(container, None);
+        let processor = crate::env_var_processor::EnvVarProcessor::new(container.clone(), None);
         let get_env = std::cell::RefCell::new(get_env);
         // A name without a prefix is a `string:` one.
         let prefix = if prefix.is_empty() { "string" } else { prefix };
-        processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+        let result = processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n));
+        container.merge_into(parameters);
+        result
     }
 }
 
@@ -2007,18 +2019,92 @@ impl EnvVarResolver for GlobalsEnvVarResolver {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .snapshot();
         let container = Arc::new(BuilderParameters(std::sync::Mutex::new(parameters.clone())));
-        let processor = crate::env_var_processor::EnvVarProcessor::new(container, None)
+        let processor = crate::env_var_processor::EnvVarProcessor::new(container.clone(), None)
             .with_globals(Arc::new(std::sync::RwLock::new(globals)));
         let get_env = std::cell::RefCell::new(get_env);
         // A name without a prefix is a `string:` one.
         let prefix = if prefix.is_empty() { "string" } else { prefix };
-        processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+        let result = processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n));
+        container.merge_into(parameters);
+        result
+    }
+}
+
+/// `Container::getEnv()` of a builder whose
+/// `container.env_var_processors_locator` service was set to `processors`
+/// (`$container->set()`, as `ConfigDebugCommand` does with the running
+/// container's locator): the processor of the prefix from that locator,
+/// else `fallback` (`new EnvVarProcessor($this)`).
+pub struct LocatorEnvVarResolver {
+    processors: Value,
+    fallback: Arc<dyn EnvVarResolver>,
+}
+
+impl LocatorEnvVarResolver {
+    pub fn new(processors: Value, fallback: Arc<dyn EnvVarResolver>) -> Self {
+        Self {
+            processors,
+            fallback,
+        }
+    }
+}
+
+impl EnvVarResolver for LocatorEnvVarResolver {
+    fn get_env(
+        &self,
+        prefix: &str,
+        name: &str,
+        parameters: &ParameterBag,
+        get_env: &mut dyn FnMut(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        use crate::container::EnvProcessorObject;
+        use crate::service_locator::ServiceLocator;
+
+        let undefined_method = |value: &Value, method: &str| {
+            Error::new(
+                ErrorKind::Other("Error".to_owned()),
+                format!(
+                    "Call to undefined method {}::{method}()",
+                    value.debug_type()
+                ),
+            )
+        };
+        let Some(processors) = crate::object::downcast::<ServiceLocator>(&self.processors) else {
+            return Err(undefined_method(&self.processors, "has"));
+        };
+        // A name without a prefix is a `string:` one.
+        let id = if prefix.is_empty() { "string" } else { prefix };
+        if !processors.has(id) {
+            return self.fallback.get_env(prefix, name, parameters, get_env);
+        }
+        let processor = processors.get(id)?;
+        let Some(processor) = crate::object::downcast::<EnvProcessorObject>(&processor) else {
+            return Err(undefined_method(&processor, "getEnv"));
+        };
+        let get_env = std::cell::RefCell::new(get_env);
+        processor
+            .processor()
+            .get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
     }
 }
 
 /// The builder's parameters, as the container of a default
 /// `EnvVarProcessor`.
 struct BuilderParameters(std::sync::Mutex<ParameterBag>);
+
+impl BuilderParameters {
+    /// The env placeholders that `getParameter('env(NAME)')` made here
+    /// added to `parameters` (PHP's processor reads the builder itself,
+    /// whose bag keeps them).
+    fn merge_into(&self, parameters: &ParameterBag) {
+        parameters.merge_env_placeholders(
+            &self
+                .0
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        );
+    }
+}
 
 impl crate::container_interface::ContainerInterface for BuilderParameters {
     fn set(&self, _id: &str, _service: Option<Value>) -> Result<()> {

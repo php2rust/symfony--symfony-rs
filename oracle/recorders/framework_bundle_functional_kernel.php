@@ -32,6 +32,10 @@
 //   without debug, and the runs of cache:pool:clear the tests make (but
 //   testClearFailed's, which breaks the pool's files; cache:pool:list's
 //   table needs intl, which this image lacks).
+// - "RouterDebug" (RouterDebugCommandTest) and "ConfigDump"
+//   (ConfigDebugCommandTest, without and with debug): symfony/console
+//   installed too, and the command runs and completions that need no
+//   intl.
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -177,6 +181,37 @@ $cases = [
             'debug:router' => [['--format', ''], ['--sort', ''], ['']],
         ],
     ],
+    'ConfigDump' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBConfigDebugCommandTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbconfigdebugcommandtestconfigdump', false],
+            'config.yml debug' => ['config.yml', 'fbconfigdebugcommandtestconfigdump', true],
+        ],
+        // ConfigDebugCommandTest's runs that render no title, table or
+        // block (those need intl's Normalizer, see above), a few more
+        // names, and its completions.
+        'commands' => [
+            'config' => [
+                [null, ['name' => 'TestBundle', '--format' => 'json']],
+                [null, ['name' => 'test', '--format' => 'xml']],
+                [null, ['name' => 'framework', '--format' => 'json']],
+                [null, ['name' => 'framework', '--format' => 'json', '--resolve-env' => true]],
+                [null, ['name' => 'FrameworkBundle', '--format' => 'json']],
+                [null, ['name' => 'foo', '--format' => 'json']],
+                [null, ['name' => 'foo', '--format' => 'json', '--resolve-env' => true]],
+                [null, ['name' => 'test_dump', '--format' => 'json']],
+                [null, ['name' => 'DefaultConfigTestBundle', '--format' => 'json']],
+                [null, ['name' => 'ExtensionWithoutConfigTestBundle', '--format' => 'json']],
+                [null, ['name' => 'Framework', '--format' => 'json']],
+                [null, ['name' => 'FooBundle', '--format' => 'json']],
+                [null, ['name' => 'tset_dump', '--format' => 'json']],
+            ],
+        ],
+        'completions' => [
+            'debug:config' => [[''], ['framework', ''], ['--format', '']],
+        ],
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -229,8 +264,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         foreach ($runs as $run) {
             [$poolNames, $input] = $run;
             $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
-            if ('router' === $name) {
-                $command = $application->get('debug:router');
+            if ('router' === $name || 'config' === $name) {
+                $command = $application->get('debug:'.$name);
             } else {
                 $command = 'clear' === $name
                     ? new Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand($container->get('test.service_container')->get('cache.global_clearer'), $poolNames)
