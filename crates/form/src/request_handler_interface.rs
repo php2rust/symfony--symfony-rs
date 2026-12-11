@@ -27,6 +27,14 @@ pub trait RequestHandlerInterface: Any + Send + Sync {
     /// `isFileUpload($data)`.
     fn is_file_upload(&self, data: &Value) -> bool;
 
+    /// `getUploadFileError($data)`: the upload error code of a file
+    /// upload, or `None` when there is no error. A handler without the
+    /// method (`method_exists()` is false) gives `None`.
+    fn get_upload_file_error(&self, data: &Value) -> Option<i64> {
+        let _ = data;
+        None
+    }
+
     /// The handler as `Any`, for `instanceof`.
     fn as_any(&self) -> &dyn Any;
 }

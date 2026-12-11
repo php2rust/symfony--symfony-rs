@@ -5,6 +5,7 @@
 pub mod base_type;
 pub mod button_type;
 pub mod collection_type;
+pub mod file_type;
 pub mod form_type;
 pub mod password_type;
 pub mod range_type;
@@ -16,6 +17,7 @@ pub mod transformation_failure_extension;
 
 pub use button_type::ButtonType;
 pub use collection_type::CollectionType;
+pub use file_type::FileType;
 pub use form_type::FormType;
 pub use password_type::PasswordType;
 use php_value::{Key, PhpArray, Thrown, Value};

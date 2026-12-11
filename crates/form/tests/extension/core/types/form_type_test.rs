@@ -16,7 +16,7 @@ use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{form_type, text_type};
+use symfony_form::extension::core::types::{file_type, form_type, text_type};
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
 use symfony_form::form_error_iterator::ErrorItem;
 use symfony_form::{Callable, Form, FormError, FormRef};
@@ -658,6 +658,17 @@ fn testSubformAlwaysInsertsIntoArrays() -> Result<(), Error> {
     // the new reference was inserted into the array
     let author = form.get_data()?;
     assert_identical(&ref2, &element(&author, "referenceCopy"));
+    Ok(())
+}
+
+#[test]
+fn testPassMultipartTrueIfAnyChildIsMultipartToView() -> Result<(), Error> {
+    let builder = builder(Value::Null, PhpArray::new())?;
+    add(&builder, "foo", text_type::CLASS, PhpArray::new())?;
+    add(&builder, "bar", file_type::CLASS, PhpArray::new())?;
+    let view = builder.get_form()?.create_view(None)?;
+
+    assert_identical(&Value::Bool(true), &view.var("multipart"));
     Ok(())
 }
 

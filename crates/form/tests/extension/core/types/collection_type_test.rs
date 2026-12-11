@@ -1,6 +1,6 @@
 //! Port of Extension/Core/Type/CollectionTypeTest.php.
 //!
-//! The tests with a `FileType` or `ChoiceType` entry wait for those types.
+//! testNotDeleteEmptyIfInvalid waits for `ChoiceType`.
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/CollectionTypeTest.php
 
@@ -8,7 +8,9 @@ use php_value::{Key, PhpArray, Value};
 use symfony_form::Form;
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{TextareaType, collection_type, form_type, text_type};
+use symfony_form::extension::core::types::{
+    TextareaType, collection_type, file_type, form_type, text_type,
+};
 use symfony_form::form_interface::{FormRef, form_of};
 use symfony_form::form_view::{FormViewRef, view_of};
 
@@ -395,6 +397,150 @@ fn testAllowAddButNoPrototype() -> Result<(), Error> {
 
     assert!(!form.has("__name__"));
     Ok(())
+}
+
+#[test]
+fn testPrototypeMultipartPropagation() -> Result<(), Error> {
+    let form = create(
+        Value::Null,
+        arr!["entry_type" => file_type::CLASS, "allow_add" => true, "prototype" => true],
+    )?;
+
+    assert_identical(
+        &Value::Bool(true),
+        &form.create_view(None)?.var("multipart"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetDataDoesNotContainsPrototypeNameBeforeDataAreSet() -> Result<(), Error> {
+    let form = create(
+        Value::from(PhpArray::new()),
+        arr!["entry_type" => file_type::CLASS, "prototype" => true, "allow_add" => true],
+    )?;
+
+    let data = form.get_data()?;
+    assert!(
+        data.as_array()
+            .is_some_and(|data| !data.contains_key(&Key::from("__name__")))
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetDataDoesNotContainsPrototypeNameAfterDataAreSet() -> Result<(), Error> {
+    let form = create(
+        Value::from(PhpArray::new()),
+        arr!["entry_type" => file_type::CLASS, "allow_add" => true, "prototype" => true],
+    )?;
+
+    form.set_data(Value::from(list!["foobar.png"]))?;
+    let data = form.get_data()?;
+    assert!(
+        data.as_array()
+            .is_some_and(|data| !data.contains_key(&Key::from("__name__")))
+    );
+    Ok(())
+}
+
+/// The options of the `FileType` prototype tests, with `options`.
+fn file_prototype_options(options: &PhpArray) -> PhpArray {
+    let mut all = arr![
+        "entry_type" => file_type::CLASS,
+        "allow_add" => true,
+        "prototype" => true,
+        "prototype_name" => "__test__",
+    ];
+    for (key, value) in options.iter() {
+        all.insert(key.clone(), value.clone());
+    }
+    all
+}
+
+#[test]
+fn testPrototypeDefaultLabel() -> Result<(), Error> {
+    let form = create(
+        Value::from(PhpArray::new()),
+        file_prototype_options(&PhpArray::new()),
+    )?;
+
+    assert_identical(
+        &Value::from("__test__label__"),
+        &prototype_view(&form.create_view(None)?).var("label"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testPrototypeDefaultRequired() -> Result<(), Error> {
+    let form = create(
+        Value::from(PhpArray::new()),
+        file_prototype_options(&PhpArray::new()),
+    )?;
+
+    assert_identical(
+        &Value::Bool(true),
+        &prototype_view(&form.create_view(None)?).var("required"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testPrototypeSetNotRequired() -> Result<(), Error> {
+    let form = create(
+        Value::from(PhpArray::new()),
+        file_prototype_options(&arr!["required" => false]),
+    )?;
+
+    assert_identical(
+        &Value::Bool(false),
+        &form.create_view(None)?.var("required"),
+    );
+    assert_identical(
+        &Value::Bool(false),
+        &prototype_view(&form.create_view(None)?).var("required"),
+    );
+    Ok(())
+}
+
+/// The checks of the tests with a parent that is not required.
+fn assert_not_required_in_parent(entry_options: PhpArray) -> Result<(), Error> {
+    let child = create(
+        Value::from(PhpArray::new()),
+        file_prototype_options(&arr!["entry_options" => entry_options]),
+    )?;
+
+    let parent = create_type(
+        form_type::CLASS,
+        Value::from(PhpArray::new()),
+        arr!["required" => false],
+    )?;
+
+    child.set_parent(Some(&parent))?;
+    assert_identical(
+        &Value::Bool(false),
+        &parent.create_view(None)?.var("required"),
+    );
+    assert_identical(
+        &Value::Bool(false),
+        &child.create_view(None)?.var("required"),
+    );
+    assert_identical(
+        &Value::Bool(false),
+        &prototype_view(&child.create_view(None)?).var("required"),
+    );
+    Ok(())
+}
+
+#[test]
+fn testPrototypeSetNotRequiredIfParentNotRequired() -> Result<(), Error> {
+    assert_not_required_in_parent(PhpArray::new())
+}
+
+#[test]
+fn testPrototypeNotOverrideRequiredByEntryOptionsInFavorOfParent() -> Result<(), Error> {
+    assert_not_required_in_parent(arr!["required" => true])
 }
 
 #[test]
