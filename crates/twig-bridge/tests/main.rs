@@ -11,9 +11,13 @@
 )]
 
 mod app_variable_test;
+mod form;
+mod form_extension_field_helpers_test;
 mod handler_profiler_recorded;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
+mod node;
 mod routing_extension_test;
 mod service_test;
+mod token_parser;
 mod translation_extension_recorded;

@@ -12,7 +12,7 @@ Extension/CsrfRuntime.php	CsrfRuntime	13	pending
 Extension/DumpExtension.php	DumpExtension	51	pending	
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
 Extension/ExpressionExtension.php	ExpressionExtension	17	pending	
-Extension/FormExtension.php	FormExtension	209	pending	
+Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
 Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending	
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs
 Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
@@ -26,19 +26,19 @@ Extension/SecurityExtension.php	SecurityExtension	117	pending
 Extension/SerializerExtension.php	SerializerExtension	12	pending	
 Extension/SerializerRuntime.php	SerializerRuntime	14	pending	
 Extension/StopwatchExtension.php	StopwatchExtension	23	pending	
-Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs
+Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs crates/twig-bridge/src/extension/translation_extension/definition.rs
 Extension/WebLinkExtension.php	WebLinkExtension	57	pending	
 Extension/WorkflowExtension.php	WorkflowExtension	63	pending	
 Extension/YamlExtension.php	YamlExtension	30	pending	
-Form/TwigRendererEngine.php	TwigRendererEngine	125	pending	
+Form/TwigRendererEngine.php	TwigRendererEngine	125	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
 Mime/BodyRenderer.php	BodyRenderer	57	pending	
 Mime/NotificationEmail.php	NotificationEmail	185	pending	
 Mime/TemplatedEmail.php	TemplatedEmail	71	pending	
 Mime/WrappedTemplatedEmail.php	WrappedTemplatedEmail	103	pending	
 Node/DumpNode.php	DumpNode	74	pending	
-Node/FormThemeNode.php	FormThemeNode	27	pending	
-Node/RenderBlockNode.php	RenderBlockNode	21	pending	
-Node/SearchAndRenderBlockNode.php	SearchAndRenderBlockNode	71	pending	
+Node/FormThemeNode.php	FormThemeNode	27	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
+Node/RenderBlockNode.php	RenderBlockNode	21	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
+Node/SearchAndRenderBlockNode.php	SearchAndRenderBlockNode	71	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/StopwatchNode.php	StopwatchNode	32	pending	
 Node/TransDefaultDomainNode.php	TransDefaultDomainNode	16	pending	
 Node/TransNode.php	TransNode	101	pending	
@@ -48,7 +48,7 @@ NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	pending
 Test/FormLayoutTestCase.php	FormLayoutTestCase	109	pending	
 Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	pending	
 TokenParser/DumpTokenParser.php	DumpTokenParser	34	pending	
-TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	pending	
+TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	pending	
 TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	pending	
 TokenParser/TransTokenParser.php	TransTokenParser	56	pending	

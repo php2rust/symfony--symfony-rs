@@ -38,6 +38,11 @@ pub struct FormRenderer<E> {
     state: Mutex<State>,
 }
 
+/// An exception of this component, as the engine's error type.
+fn fail<T, X: From<Error>>(class: Class, message: impl Into<String>) -> Result<T, X> {
+    Err(X::from(Error::new(class, message)))
+}
+
 /// `$view->vars[$name]` as a string.
 fn string_var(view: &FormViewRef, name: &str) -> Result<String, Error> {
     Ok(php::string_cast(&view.var(name))?
@@ -103,7 +108,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         view: &FormViewRef,
         themes: Value,
         use_default_themes: bool,
-    ) -> Result<(), Error> {
+    ) -> Result<(), E::Error> {
         self.engine.set_theme(view, themes, use_default_themes)
     }
 
@@ -174,12 +179,12 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         view: &FormViewRef,
         block_name: &str,
         variables: PhpArray,
-    ) -> Result<String, Error> {
+    ) -> Result<String, E::Error> {
         let Some(resource) = self.engine.get_resource_for_block_name(view, block_name)? else {
-            return Err(Error::new(
+            return fail(
                 Class::Logic,
                 format!("No block \"{block_name}\" found while rendering the form."),
-            ));
+            );
         };
 
         let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
@@ -213,18 +218,18 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         view: &FormViewRef,
         block_name_suffix: &str,
         variables: PhpArray,
-    ) -> Result<String, Error> {
+    ) -> Result<String, E::Error> {
         let render_only_once = block_name_suffix == "row" || block_name_suffix == "widget";
 
         if render_only_once && view.is_rendered() {
             // This is not allowed, because it would result in rendering same IDs multiple times, which is not valid.
-            return Err(Error::new(
+            return fail(
                 Class::BadMethodCall,
                 format!(
                     "Field \"{}\" has already been rendered, save the result of previous render call to a variable and output that instead.",
                     string_var(view, "name")?
                 ),
-            ));
+            );
         }
 
         // The cache key for storing the variables and types
@@ -251,7 +256,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             // RECURSIVE CALL
             Some((hierarchy, level)) => {
                 let Some(level) = level.checked_sub(1) else {
-                    return Err(Error::new(
+                    return fail(
                         Class::Logic,
                         format!(
                             "Unable to render the form as none of the following blocks exist: \"{}\".",
@@ -262,7 +267,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                                 .collect::<Vec<_>>()
                                 .join("\", \"")
                         ),
-                    ));
+                    );
                 };
                 (hierarchy, level, false)
             }
@@ -275,10 +280,10 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                     .map(|prefix| format!("{prefix}_{block_name_suffix}"))
                     .collect();
                 let Some(level) = hierarchy.len().checked_sub(1) else {
-                    return Err(Error::new(
+                    return fail(
                         Class::Logic,
                         "Unable to render the form as none of the following blocks exist: \"\".",
-                    ));
+                    );
                 };
                 (hierarchy, level, true)
             }
@@ -316,20 +321,20 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             unique.sort();
             unique.dedup();
             if unique.len() != block_name_hierarchy.len() {
-                return Err(Error::new(
+                return fail(
                     Class::Logic,
                     format!(
                         "Unable to render the form because the block names array contains duplicates: \"{reversed}\"."
                     ),
-                ));
+                );
             }
 
-            return Err(Error::new(
+            return fail(
                 Class::Logic,
                 format!(
                     "Unable to render the form as none of the following blocks exist: \"{reversed}\"."
                 ),
-            ));
+            );
         };
 
         let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables);

@@ -18,6 +18,8 @@ name = "symfony_twig_bridge"
 
 [dependencies]
 twig = { workspace = true }
+# FormExtension and TwigRendererEngine.
+symfony-form = { path = "../form" }
 symfony-http-foundation = { path = "../http-foundation" }
 # The `vendor://` directories of the files compiled into the program.
 symfony-finder = { path = "../finder" }

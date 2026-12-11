@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Thrown, Value};
 
 use crate::exception::{Class, Error};
 
@@ -263,7 +263,114 @@ impl php_value::PhpObject for FormViewObject {
     }
 
     fn properties(&self) -> PhpArray {
-        PhpArray::new()
+        let Some(view) = self.view() else {
+            return PhpArray::new();
+        };
+        let mut properties = PhpArray::new();
+        properties.insert(Key::from_bytes(b"vars"), Value::from(view.vars()));
+        properties.insert(Key::from_bytes(b"parent"), parent_value(&view));
+        properties.insert(
+            Key::from_bytes(b"children"),
+            Value::from(children_array(&view)),
+        );
+        properties
+    }
+
+    fn property(&self, name: &[u8]) -> Option<Value> {
+        let view = self.view()?;
+        match name {
+            b"vars" => Some(Value::from(view.vars())),
+            b"parent" => Some(parent_value(&view)),
+            b"children" => Some(Value::from(children_array(&view))),
+            _ => None,
+        }
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.iter().map(|&m| m.to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let method = METHODS.iter().find(|m| m.eq_ignore_ascii_case(name))?;
+        let Some(view) = self.view() else {
+            return Some(Err(released()));
+        };
+        let name_argument = || {
+            arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        };
+        Some(Ok(match *method {
+            "isRendered" => Value::Bool(view.is_rendered()),
+            "setRendered" => {
+                view.set_rendered();
+                self.clone().into_value()
+            }
+            "isMethodRendered" => Value::Bool(view.is_method_rendered()),
+            "setMethodRendered" => {
+                view.set_method_rendered();
+                Value::Null
+            }
+            "offsetGet" => return self.offset_get(&Value::from(name_argument())),
+            "offsetExists" => Value::Bool(view.offset_exists(&name_argument())),
+            "offsetUnset" => {
+                view.offset_unset(&name_argument());
+                Value::Null
+            }
+            "count" => Value::Int(i64::try_from(view.count()).unwrap_or(i64::MAX)),
+            "getIterator" => Value::from(children_array(&view)),
+            _ => return None,
+        }))
+    }
+
+    fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
+        let Some(view) = self.view() else {
+            return Some(Err(released()));
+        };
+        let name = offset
+            .to_php_string()
+            .map_or_default(|s| s.to_string_lossy().into_owned());
+        // `$this->children[$name]`: a warning and `null` for an unknown
+        // name.
+        Some(Ok(view
+            .offset_get(&name)
+            .map_or(Value::Null, |child| view_object(&child))))
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        let view = self.view()?;
+        let name = offset.to_php_string()?.to_string_lossy().into_owned();
+        Some(Ok(view.offset_exists(&name)))
+    }
+
+    fn offset_set(&self, _offset: Option<&Value>, _value: Value) -> Option<Result<(), Thrown>> {
+        Some(Err(Thrown::new(
+            Class::BadMethodCall.name(),
+            "Not supported.",
+            0,
+        )))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        let view = self.view()?;
+        let name = offset.to_php_string()?.to_string_lossy().into_owned();
+        view.offset_unset(&name);
+        Some(Ok(()))
+    }
+
+    fn php_count(&self) -> Option<Result<i64, Thrown>> {
+        let view = self.view()?;
+        Some(Ok(i64::try_from(view.count()).unwrap_or(i64::MAX)))
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let view = self.view()?;
+        Some(Ok(view
+            .children()
+            .iter()
+            .map(|(name, child)| (Key::from_bytes(name.as_bytes()).into(), view_object(child)))
+            .collect()))
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -278,6 +385,45 @@ impl php_value::PhpObject for FormViewObject {
         .iter()
         .any(|c| c.eq_ignore_ascii_case(class))
     }
+}
+
+/// The public methods of `FormView` that templates call.
+const METHODS: [&str; 9] = [
+    "isRendered",
+    "setRendered",
+    "isMethodRendered",
+    "setMethodRendered",
+    "offsetGet",
+    "offsetExists",
+    "offsetUnset",
+    "count",
+    "getIterator",
+];
+
+impl FormViewObject {
+    fn into_value(self) -> Value {
+        Value::new_object(self)
+    }
+}
+
+/// What a call on a view that no longer lives throws.
+fn released() -> Thrown {
+    Thrown::new("Error", "The form view was released.", 0)
+}
+
+/// `$view->parent` as a PHP value.
+fn parent_value(view: &FormView) -> Value {
+    view.parent()
+        .map_or(Value::Null, |parent| view_object(&parent))
+}
+
+/// `$view->children` as a PHP array of views.
+fn children_array(view: &FormView) -> PhpArray {
+    let mut children = PhpArray::new();
+    for (name, child) in view.children() {
+        children.insert(Key::from_bytes(name.as_bytes()), view_object(&child));
+    }
+    children
 }
 
 /// `$view` as a PHP value ([`FormViewObject`]).

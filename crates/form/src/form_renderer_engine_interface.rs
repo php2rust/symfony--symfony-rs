@@ -20,6 +20,11 @@ pub trait FormRendererEngineInterface {
     /// The type of the resources the engine renders blocks from.
     type Resource: Clone;
 
+    /// What the engine throws: this component's exceptions, and those of
+    /// the template engine (a Twig error passes through the renderer as
+    /// PHP's exceptions do).
+    type Error: From<Error>;
+
     /// `setTheme($view, $themes, $useDefaultThemes)`.
     ///
     /// # Errors
@@ -30,7 +35,7 @@ pub trait FormRendererEngineInterface {
         view: &FormViewRef,
         themes: Value,
         use_default_themes: bool,
-    ) -> Result<(), Error>;
+    ) -> Result<(), Self::Error>;
 
     /// `getResourceForBlockName($view, $blockName)`.
     ///
@@ -41,7 +46,7 @@ pub trait FormRendererEngineInterface {
         &self,
         view: &FormViewRef,
         block_name: &str,
-    ) -> Result<Option<Self::Resource>, Error>;
+    ) -> Result<Option<Self::Resource>, Self::Error>;
 
     /// `getResourceForBlockNameHierarchy($view, $blockNameHierarchy,
     /// $hierarchyLevel)`.
@@ -54,7 +59,7 @@ pub trait FormRendererEngineInterface {
         view: &FormViewRef,
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
-    ) -> Result<Option<Self::Resource>, Error>;
+    ) -> Result<Option<Self::Resource>, Self::Error>;
 
     /// `getResourceHierarchyLevel($view, $blockNameHierarchy,
     /// $hierarchyLevel)`.
@@ -67,7 +72,7 @@ pub trait FormRendererEngineInterface {
         view: &FormViewRef,
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
-    ) -> Result<Option<usize>, Error>;
+    ) -> Result<Option<usize>, Self::Error>;
 
     /// `renderBlock($view, $resource, $blockName, $variables)`.
     ///
@@ -80,5 +85,5 @@ pub trait FormRendererEngineInterface {
         resource: &Self::Resource,
         block_name: &str,
         variables: PhpArray,
-    ) -> Result<String, Error>;
+    ) -> Result<String, Self::Error>;
 }

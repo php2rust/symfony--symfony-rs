@@ -1,0 +1,26 @@
+{
+  "default": {
+    "form_layout.html.twig": "{% block form_row %}[form-row]{% endblock %}\n{% block embedded_row %}[embedded-row]{% endblock %}"
+  },
+  "stack": {
+    "form_layout.html.twig": "{% block form_row %}[row:{{ block(\"form_widget\") }}]{% endblock %}{% block form_widget %}[default-widget]{% endblock %}",
+    "custom_layout.html.twig": "{% block form_widget %}[custom-widget]{% endblock %}"
+  },
+  "last_wins": {
+    "form_layout.html.twig": "{% block form_row %}[default-row]{% endblock %}",
+    "first_layout.html.twig": "{% block form_row %}[first-row]{% endblock %}",
+    "second_layout.html.twig": "{% block form_row %}[second-row]{% endblock %}"
+  },
+  "combined": {
+    "form_layout.html.twig": "{% block form_label %}[default-label]{% endblock %}{% block form_errors %}[default-errors]{% endblock %}{% block form_help %}[default-help]{% endblock %}",
+    "parent_layout.html.twig": "{% block form_label %}[parent-label]{% endblock %}{% block form_errors %}[parent-errors]{% endblock %}",
+    "child_layout.html.twig": "{% block form_label %}[child-label]{% endblock %}"
+  },
+  "discarded": {
+    "form_layout.html.twig": "{% block form_row %}[default-row]{% endblock %}{% block form_widget %}[default-widget]{% endblock %}",
+    "custom_layout.html.twig": "{% block form_row %}[custom-row]{% endblock %}"
+  },
+  "no_themes": {
+    "form_layout.html.twig": "{% block form_row %}[default-row]{% endblock %}"
+  }
+}

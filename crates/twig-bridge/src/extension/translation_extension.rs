@@ -7,10 +7,13 @@
 //!
 //! Upstream: symfony/twig-bridge Extension/TranslationExtension.php
 
+pub mod definition;
+
 use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
+use definition::{CREATE_TRANSLATABLE, TRANS};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface, TranslatorTrait};
@@ -18,14 +21,10 @@ use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::runtime::{Call, R};
-use twig::util::callable_arguments::Parameter;
 
 use crate::php;
 
 const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatableInterface";
-const TRANS: &str = "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::trans";
-const CREATE_TRANSLATABLE: &str =
-    "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::createTranslatable";
 
 /// `TranslationExtension`.
 pub struct TranslationExtension {
@@ -41,7 +40,7 @@ impl fmt::Debug for TranslationExtension {
 
 impl TranslationExtension {
     /// `Symfony\Bridge\Twig\Extension\TranslationExtension`.
-    pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension";
+    pub const CLASS: &str = definition::CLASS;
 
     /// `new TranslationExtension($translator)`.
     #[must_use]
@@ -142,27 +141,11 @@ impl Extension for TranslationExtension {
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        vec![TwigCallable::function("t", Some(CREATE_TRANSLATABLE)).rust(
-            "::symfony_twig_bridge::extension::translation_extension::t",
-            vec![
-                Parameter::required("message"),
-                Parameter::array_default("parameters"),
-                Parameter::optional_null("domain"),
-            ],
-        )]
+        definition::functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
-        vec![TwigCallable::filter("trans", Some(TRANS)).rust(
-            "::symfony_twig_bridge::extension::translation_extension::trans",
-            vec![
-                Parameter::required("message"),
-                Parameter::array_default("arguments"),
-                Parameter::optional_null("domain"),
-                Parameter::optional_null("locale"),
-                Parameter::optional_null("count"),
-            ],
-        )]
+        definition::filters()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

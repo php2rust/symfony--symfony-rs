@@ -25,6 +25,9 @@ pub const CACHE_KEY_VAR: &str = "cache_key";
 /// `loadResourceForBlockName($cacheKey, $view, $blockName)`: loads the
 /// cache with the resource for a block name ([`AbstractRendererEngine::set_resource`]).
 pub trait ResourceLoader<R> {
+    /// What loading throws (see [`FormRendererEngineInterface::Error`]).
+    type Error: From<Error>;
+
     /// Whether a resource was found (and cached).
     ///
     /// # Errors
@@ -36,7 +39,7 @@ pub trait ResourceLoader<R> {
         cache_key: &str,
         view: &FormViewRef,
         block_name: &str,
-    ) -> Result<bool, Error>;
+    ) -> Result<bool, Self::Error>;
 }
 
 /// The caches of an engine.
@@ -240,12 +243,12 @@ impl<R: Clone> AbstractRendererEngine<R> {
     /// # Errors
     ///
     /// A view without the `cache_key` variable, and what loading throws.
-    pub fn get_resource_for_block_name(
+    pub fn get_resource_for_block_name<L: ResourceLoader<R>>(
         &self,
-        loader: &impl ResourceLoader<R>,
+        loader: &L,
         view: &FormViewRef,
         block_name: &str,
-    ) -> Result<Option<R>, Error> {
+    ) -> Result<Option<R>, L::Error> {
         let cache_key = cache_key(view)?;
 
         if self.resource(&cache_key, block_name).is_none() {
@@ -261,13 +264,13 @@ impl<R: Clone> AbstractRendererEngine<R> {
     /// # Errors
     ///
     /// A view without the `cache_key` variable, and what loading throws.
-    pub fn get_resource_for_block_name_hierarchy(
+    pub fn get_resource_for_block_name_hierarchy<L: ResourceLoader<R>>(
         &self,
-        loader: &impl ResourceLoader<R>,
+        loader: &L,
         view: &FormViewRef,
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
-    ) -> Result<Option<R>, Error> {
+    ) -> Result<Option<R>, L::Error> {
         let cache_key = cache_key(view)?;
         let block_name = block_at(block_name_hierarchy, hierarchy_level)?;
 
@@ -290,13 +293,13 @@ impl<R: Clone> AbstractRendererEngine<R> {
     /// # Errors
     ///
     /// A view without the `cache_key` variable, and what loading throws.
-    pub fn get_resource_hierarchy_level(
+    pub fn get_resource_hierarchy_level<L: ResourceLoader<R>>(
         &self,
-        loader: &impl ResourceLoader<R>,
+        loader: &L,
         view: &FormViewRef,
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
-    ) -> Result<Option<usize>, Error> {
+    ) -> Result<Option<usize>, L::Error> {
         let cache_key = cache_key(view)?;
         let block_name = block_at(block_name_hierarchy, hierarchy_level)?;
 
@@ -322,14 +325,14 @@ impl<R: Clone> AbstractRendererEngine<R> {
 
     /// `loadResourceForBlockNameHierarchy($cacheKey, $view,
     /// $blockNameHierarchy, $hierarchyLevel)`.
-    fn load_resource_for_block_name_hierarchy(
+    fn load_resource_for_block_name_hierarchy<L: ResourceLoader<R>>(
         &self,
-        loader: &impl ResourceLoader<R>,
+        loader: &L,
         cache_key: &str,
         view: &FormViewRef,
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
-    ) -> Result<bool, Error> {
+    ) -> Result<bool, L::Error> {
         let block_name = block_at(block_name_hierarchy, hierarchy_level)?;
 
         // Try to find a template for that block
