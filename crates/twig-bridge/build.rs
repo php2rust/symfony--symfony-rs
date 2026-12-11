@@ -28,7 +28,7 @@ use std::{env, fs};
 use twig::compiler::Compiler;
 use twig::extension::Extension;
 use twig::token_parser::TokenParser;
-use twig::{Environment, Error, Node, TwigCallable, compiler};
+use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler};
 
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
@@ -85,18 +85,32 @@ impl Extension for TranslationExtension {
     }
 }
 
-/// An environment with the form and translation extensions.
+/// An environment with the form and translation extensions
+/// (`strict_variables` as given).
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
-fn form_environment() -> Environment {
-    Environment::new(vec![Rc::new(FormExtension), Rc::new(TranslationExtension)]).unwrap()
+fn form_environment(strict_variables: bool) -> Environment {
+    Environment::with_options(
+        vec![Rc::new(FormExtension), Rc::new(TranslationExtension)],
+        EnvironmentOptions {
+            strict_variables,
+            ..EnvironmentOptions::default()
+        },
+    )
+    .unwrap()
 }
 
 /// Compiles `templates` with the form environment into `OUT_DIR/{file}`.
 fn compile_form_set(templates: &[(Vec<u8>, Vec<u8>)], file: &str) {
-    let module = compiler::compile_set(&form_environment(), templates)
+    compile_form_set_with(templates, file, false);
+}
+
+/// Compiles `templates` with the form environment into `OUT_DIR/{file}`
+/// (`strict_variables` as given).
+fn compile_form_set_with(templates: &[(Vec<u8>, Vec<u8>)], file: &str, strict_variables: bool) {
+    let module = compiler::compile_set(&form_environment(strict_variables), templates)
         .unwrap_or_else(|e| panic!("{file}: {e}"));
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join(file), module).unwrap();
 }
@@ -129,6 +143,18 @@ fn compile_form_templates() {
             .collect();
         compile_form_set(&sources, &format!("form_engine_{set}.rs"));
     }
+
+    // The form layout tests (FormLayoutTestCase): a strict environment
+    // with the themes and the fixture templates
+    // (Tests/Extension/Fixtures/templates/form); and the themes with the
+    // `label.html.twig` template of one test (its ArrayLoader).
+    let mut layout = Vec::new();
+    templates(&themes, "", &mut layout);
+    let mut label = layout.clone();
+    templates(&fixtures.join("templates"), "", &mut layout);
+    compile_form_set_with(&layout, "form_layout.rs", true);
+    templates(&fixtures.join("label"), "", &mut label);
+    compile_form_set_with(&label, "form_layout_label.rs", true);
 }
 
 /// The tests' extension, as the compiler sees it: `runtime_value()`.
