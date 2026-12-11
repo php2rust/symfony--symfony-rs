@@ -463,10 +463,10 @@ Tests/Extension/Core/DataTransformer/DateTimeToTimestampTransformerTest.php	Date
 Tests/Extension/Core/DataTransformer/DateTimeToTimestampTransformerTest.php	DateTimeToTimestampTransformerTest::testTransformExpectsDateTime	pending	
 Tests/Extension/Core/DataTransformer/DateTimeToTimestampTransformerTest.php	DateTimeToTimestampTransformerTest::testTransformFromDifferentTimezone	pending	
 Tests/Extension/Core/DataTransformer/DateTimeToTimestampTransformerTest.php	DateTimeToTimestampTransformerTest::testTransformWithDifferentTimezones	pending	
-Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testInvalidTimezone	pending	
-Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testMultiple	pending	
-Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testSingle	pending	
-Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testUnknownTimezone	pending	
+Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testInvalidTimezone	ported	crates/form/tests/extension/core/data_transformer/date_time_zone_to_string_transformer_test.rs::testInvalidTimezone
+Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testMultiple	ported	crates/form/tests/extension/core/data_transformer/date_time_zone_to_string_transformer_test.rs::testMultiple
+Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testSingle	ported	crates/form/tests/extension/core/data_transformer/date_time_zone_to_string_transformer_test.rs::testSingle
+Tests/Extension/Core/DataTransformer/DateTimeZoneToStringTransformerTest.php	DateTimeZoneToStringTransformerTest::testUnknownTimezone	ported	crates/form/tests/extension/core/data_transformer/date_time_zone_to_string_transformer_test.rs::testUnknownTimezone
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testReverseTransform	pending	
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testReverseTransformDisallowsInfinity	pending	
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testReverseTransformDisallowsNaN	pending	
@@ -479,10 +479,10 @@ Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testReverseTransformWithGrouping	pending	
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testReverseTransformWithRounding	pending	
 Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php	IntegerToLocalizedStringTransformerTest::testTransformWithRounding	pending	
-Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testInvalidTimezone	pending	
-Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testMultiple	pending	
-Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testSingle	pending	
-Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testUnknownTimezone	pending	
+Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testInvalidTimezone	ported	crates/form/tests/extension/core/data_transformer/intl_time_zone_to_string_transformer_test.rs::testInvalidTimezone
+Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testMultiple	ported	crates/form/tests/extension/core/data_transformer/intl_time_zone_to_string_transformer_test.rs::testMultiple
+Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testSingle	ported	crates/form/tests/extension/core/data_transformer/intl_time_zone_to_string_transformer_test.rs::testSingle
+Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php	IntlTimeZoneToStringTransformerTest::testUnknownTimezone	ported	crates/form/tests/extension/core/data_transformer/intl_time_zone_to_string_transformer_test.rs::testUnknownTimezone
 Tests/Extension/Core/DataTransformer/MoneyToLocalizedStringTransformerTest.php	MoneyToLocalizedStringTransformerTest::testFloatToIntConversionMismatchOnReverseTransform	pending	
 Tests/Extension/Core/DataTransformer/MoneyToLocalizedStringTransformerTest.php	MoneyToLocalizedStringTransformerTest::testFloatToIntConversionMismatchOnTransform	pending	
 Tests/Extension/Core/DataTransformer/MoneyToLocalizedStringTransformerTest.php	MoneyToLocalizedStringTransformerTest::testHighIntNumberConversion	pending	
@@ -1041,60 +1041,60 @@ Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNull	pendin
 Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
 Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldFail	pending	
 Tests/Extension/Core/Type/ColorTypeTest.php	ColorTypeTest::testValidationShouldPass	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testAlpha3Option	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleAndAlpha3Option	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleOption	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testCountriesAreSelectable	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testUnknownCountryIsNotIncluded	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testActiveAtAndNotActiveAtDoNotShareTheirChoiceListForTheSameDate	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnActiveAndLegalTenderCurrencyIn2006	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnExceptionShouldBeThrownWhenTheActiveAtAndNotActiveAtOptionsAreBothSet	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnExpiredCurrencyIn2007	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testChoiceTranslationLocaleOption	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testCurrenciesAreSelectable	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testNullActiveAtListsLegalTenderCurrenciesWhateverTheirDates	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testNullActiveAtListsNonLegalTenderCurrenciesWhateverTheirDates	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testRetrieveExpiredCurrenciesIn2007	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testAlpha3Option	ported	crates/form/tests/extension/core/types/country_type_test.rs::testAlpha3Option
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleAndAlpha3Option	ported	crates/form/tests/extension/core/types/country_type_test.rs::testChoiceTranslationLocaleAndAlpha3Option
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testChoiceTranslationLocaleOption	ported	crates/form/tests/extension/core/types/country_type_test.rs::testChoiceTranslationLocaleOption
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testCountriesAreSelectable	ported	crates/form/tests/extension/core/types/country_type_test.rs::testCountriesAreSelectable
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/country_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/country_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/country_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/country_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/country_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/country_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/country_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/country_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/country_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/CountryTypeTest.php	CountryTypeTest::testUnknownCountryIsNotIncluded	ported	crates/form/tests/extension/core/types/country_type_test.rs::testUnknownCountryIsNotIncluded
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testActiveAtAndNotActiveAtDoNotShareTheirChoiceListForTheSameDate	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testActiveAtAndNotActiveAtDoNotShareTheirChoiceListForTheSameDate
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnActiveAndLegalTenderCurrencyIn2006	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testAnActiveAndLegalTenderCurrencyIn2006
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnExceptionShouldBeThrownWhenTheActiveAtAndNotActiveAtOptionsAreBothSet	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testAnExceptionShouldBeThrownWhenTheActiveAtAndNotActiveAtOptionsAreBothSet
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testAnExpiredCurrencyIn2007	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testAnExpiredCurrencyIn2007
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testChoiceTranslationLocaleOption	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testChoiceTranslationLocaleOption
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testCurrenciesAreSelectable	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testCurrenciesAreSelectable
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testNullActiveAtListsLegalTenderCurrenciesWhateverTheirDates	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testNullActiveAtListsLegalTenderCurrenciesWhateverTheirDates
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testNullActiveAtListsNonLegalTenderCurrenciesWhateverTheirDates	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testNullActiveAtListsNonLegalTenderCurrenciesWhateverTheirDates
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testRetrieveExpiredCurrenciesIn2007	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testRetrieveExpiredCurrenciesIn2007
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/CurrencyTypeTest.php	CurrencyTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/currency_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testCanChangeTimeFieldsLabels	pending	
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testDateTypeChoiceErrorsBubbleUp	pending	
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testDefaultAttrTranslationParameters	pending	
@@ -1337,8 +1337,8 @@ Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleExpande
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpanded	pending	
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpandedInvalidChoice	pending	
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testTranslatableChoiceLabelDoesNotInheritLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoiceLoaderIsOverridden	pending	
-Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoicesAreOverridden	pending	
+Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoiceLoaderIsOverridden	ported	crates/form/tests/extension/core/types/extended_choice_type_test.rs::testChoiceLoaderIsOverridden
+Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoicesAreOverridden	ported	crates/form/tests/extension/core/types/extended_choice_type_test.rs::testChoicesAreOverridden
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultAttrTranslationParameters
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultLabelTranslationParameters
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultTranslationDomain
@@ -1479,56 +1479,56 @@ Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testSubmitRejects
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testSubmittedLargeIntegersAreNotCastToFloat	pending	
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testTooGreatIntegersAreNotValid	pending	
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testTooSmallIntegersAreNotValid	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testAlpha3Option	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceSelfTranslationAndAlpha3Options	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceSelfTranslationOption	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceTranslationLocaleAndAlpha3Option	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceTranslationLocaleOption	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testCountriesAreSelectable	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testMultipleLanguagesIsNotIncluded	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSelfTranslationNotAllowedWithChoiceTranslation	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testChoiceTranslationLocaleOption	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testLocalesAreSelectable	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testAlpha3Option	ported	crates/form/tests/extension/core/types/language_type_test.rs::testAlpha3Option
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceSelfTranslationAndAlpha3Options	ported	crates/form/tests/extension/core/types/language_type_test.rs::testChoiceSelfTranslationAndAlpha3Options
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceSelfTranslationOption	ported	crates/form/tests/extension/core/types/language_type_test.rs::testChoiceSelfTranslationOption
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceTranslationLocaleAndAlpha3Option	ported	crates/form/tests/extension/core/types/language_type_test.rs::testChoiceTranslationLocaleAndAlpha3Option
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testChoiceTranslationLocaleOption	ported	crates/form/tests/extension/core/types/language_type_test.rs::testChoiceTranslationLocaleOption
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testCountriesAreSelectable	ported	crates/form/tests/extension/core/types/language_type_test.rs::testCountriesAreSelectable
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/language_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/language_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/language_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/language_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/language_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/language_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testMultipleLanguagesIsNotIncluded	ported	crates/form/tests/extension/core/types/language_type_test.rs::testMultipleLanguagesIsNotIncluded
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/language_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSelfTranslationNotAllowedWithChoiceTranslation	ported	crates/form/tests/extension/core/types/language_type_test.rs::testSelfTranslationNotAllowedWithChoiceTranslation
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/language_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/LanguageTypeTest.php	LanguageTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/language_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testChoiceTranslationLocaleOption	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testChoiceTranslationLocaleOption
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testLocalesAreSelectable	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testLocalesAreSelectable
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/LocaleTypeTest.php	LocaleTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/locale_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/MoneyTypeTest.php	MoneyTypeTest::testDefaultAttrTranslationParameters	pending	
 Tests/Extension/Core/Type/MoneyTypeTest.php	MoneyTypeTest::testDefaultFormattingWithDefaultRounding	pending	
 Tests/Extension/Core/Type/MoneyTypeTest.php	MoneyTypeTest::testDefaultFormattingWithScaleAndStringInput	pending	
@@ -1845,35 +1845,35 @@ Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfSec
 Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testUtcEquivalentTimezoneIsAccepted	pending	
 Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testViewTimezoneDefaultsToModelTimezoneIfProvided	pending	
 Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithIntl	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithoutIntl	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDateTimeZoneInput	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDateTimeZoneInputWithBc	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInput	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInputWithBc	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInputWithBcAndIntl	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectable	pending	
-Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectableWithIntl	pending	
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testChoiceTranslationLocaleOptionWithIntl
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithoutIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testChoiceTranslationLocaleOptionWithoutIntl
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDateTimeZoneInput	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDateTimeZoneInput
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDateTimeZoneInputWithBc	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDateTimeZoneInputWithBc
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInput	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testIntlTimeZoneInput
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInputWithBc	n/a: upstream skips it: ICU TZData 2017 or later	
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testIntlTimeZoneInputWithBcAndIntl	n/a: upstream skips it: ICU TZData 2017 or later	
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectable	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testTimezonesAreSelectable
+Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectableWithIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testTimezonesAreSelectableWithIntl
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultAttrTranslationParameters	pending	
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultLabelTranslationParameters	pending	
 Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultTranslationDomain	pending	

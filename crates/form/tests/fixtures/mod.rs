@@ -5,6 +5,7 @@
 pub mod array_choice_loader;
 pub mod author;
 pub mod choice_sub_type;
+pub mod choice_type_extensions;
 pub mod collection_types;
 pub mod custom_array_object;
 pub mod extension_types;

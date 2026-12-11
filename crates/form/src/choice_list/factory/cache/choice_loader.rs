@@ -39,6 +39,15 @@ impl ChoiceLoader {
         }
     }
 
+    /// [`ChoiceLoader::new`] for the form type with the id `form_type_id`
+    /// ([`object_id`](crate::choice_list::factory::caching_factory_decorator::object_id)):
+    /// for an option closure, which cannot keep a reference to the type.
+    pub fn for_id(form_type_id: i64, option: ChoiceLoaderRef, vary: &Value) -> Self {
+        Self {
+            option: abstract_static_option::loader_for_id(Self::CLASS, form_type_id, option, vary),
+        }
+    }
+
     /// `getOption()`.
     pub const fn get_option(&self) -> &ChoiceLoaderRef {
         &self.option

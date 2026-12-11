@@ -2,7 +2,10 @@
 //!
 //! It loads the core types that are ported: `FormType`, `TextType`,
 //! `TextareaType`, `PasswordType`, `RangeType`, `ButtonType`, `SubmitType`,
-//! `ResetType`, `CollectionType`, `FileType`, `CheckboxType`, `RadioType` and `ChoiceType`. The other types join as they are ported.
+//! `ResetType`, `CollectionType`, `FileType`, `CheckboxType`, `RadioType`,
+//! `ChoiceType`, `CountryType`, `CurrencyType`, `LanguageType`,
+//! `LocaleType` and `TimezoneType`. The other types join as they are
+//! ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -22,9 +25,9 @@ use crate::choice_list::factory::property_access_decorator::{
 };
 use crate::exception::Error;
 use crate::extension::core::types::{
-    ButtonType, CheckboxType, ChoiceType, CollectionType, FileType, FormType, PasswordType,
-    RadioType, RangeType, ResetType, SubmitType, TextType, TextareaType,
-    TransformationFailureExtension,
+    ButtonType, CheckboxType, ChoiceType, CollectionType, CountryType, CurrencyType, FileType,
+    FormType, LanguageType, LocaleType, PasswordType, RadioType, RangeType, ResetType, SubmitType,
+    TextType, TextareaType, TimezoneType, TransformationFailureExtension,
 };
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 use crate::form_type_interface::FormTypeRef;
@@ -94,6 +97,11 @@ impl ExtensionLoader for CoreLoader {
                 Some(Arc::clone(&self.choice_list_factory)),
                 self.translator.clone(),
             )),
+            Arc::new(CountryType),
+            Arc::new(CurrencyType),
+            Arc::new(LanguageType),
+            Arc::new(LocaleType),
+            Arc::new(TimezoneType),
         ])
     }
 

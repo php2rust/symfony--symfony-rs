@@ -58,10 +58,20 @@ fn get_or_store<T: ?Sized>(
     option: StaticOption,
     vary: &Value,
 ) -> StaticOption {
+    get_or_store_for_id(class, object_id(form_type), option, vary)
+}
+
+/// [`get_or_store`] for the form type with the id `form_type_id`.
+fn get_or_store_for_id(
+    class: &str,
+    form_type_id: i64,
+    option: StaticOption,
+    vary: &Value,
+) -> StaticOption {
     let hash = CachingFactoryDecorator::generate_hash(
         &Value::from(PhpArray::list([
             Value::from(class),
-            Value::Int(object_id(form_type)),
+            Value::Int(form_type_id),
             vary.clone(),
         ])),
         "",
@@ -187,9 +197,20 @@ pub(crate) fn loader<T: ?Sized>(
     loader: ChoiceLoaderRef,
     vary: &Value,
 ) -> ChoiceLoaderRef {
-    match get_or_store(
+    loader_for_id(class, object_id(form_type), loader, vary)
+}
+
+/// [`loader`] for the form type with the id `form_type_id`
+/// ([`object_id`]).
+pub(crate) fn loader_for_id(
+    class: &str,
+    form_type_id: i64,
+    loader: ChoiceLoaderRef,
+    vary: &Value,
+) -> ChoiceLoaderRef {
+    match get_or_store_for_id(
         class,
-        form_type,
+        form_type_id,
         StaticOption::Loader(Arc::clone(&loader)),
         vary,
     ) {
