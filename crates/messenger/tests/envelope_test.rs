@@ -2,11 +2,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::serialize::serialize;
+use php_value::{PhpArray, Thrown, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{DelayStamp, ReceivedStamp, Stamp, ValidationStamp, stamp};
+use symfony_messenger::transport::serialization::classes;
 
-use crate::support::{DummyStamp, dummy_message, envelopes_equal, same_stamp, std_class};
+use crate::php_serializer_test::{
+    list, load_fixtures, object, replace, serialize_envelope, serialized, stamps,
+};
+use crate::support::{
+    DUMMY_MESSAGE, DummyStamp, dummy_message, envelopes_equal, same_stamp, std_class,
+};
 
 const NON_EXISTENT_STAMP: &str = "Symfony\\Component\\Messenger\\Tests\\NonExistentStamp";
 const FOO_BAR_INTERFACE: &str = "Symfony\\Component\\Messenger\\Tests\\DummyFooBarStampInterface";
@@ -165,4 +172,125 @@ fn testWrapWithEnvelope() {
     );
     assert_eq!(1, envelope.all_of(DelayStamp::CLASS).len());
     assert_eq!(1, envelope.all_of(ReceivedStamp::CLASS).len());
+}
+
+/// `unserialize($serialized)` of an envelope: the envelope, or what
+/// `__wakeup()` threw.
+fn unserialize_envelope(serialized: &[u8]) -> Result<Envelope, Thrown> {
+    match classes::unserialize(serialized)? {
+        Some(Value::Object(object)) => Ok(object
+            .downcast_ref::<Envelope>()
+            .expect("an envelope")
+            .clone()),
+        other => panic!("not an envelope: {other:?}"),
+    }
+}
+
+#[test]
+fn testUnserializeKeepsWellFormedEnvelopes() {
+    load_fixtures();
+    let envelope = Envelope::new(dummy_message("dummy"), vec![]);
+
+    assert!(envelopes_equal(
+        &envelope,
+        &unserialize_envelope(&serialized(envelope.clone())).unwrap()
+    ));
+
+    let envelope = Envelope::new(
+        dummy_message("dummy"),
+        vec![
+            stamp(ReceivedStamp::new("a")),
+            stamp(DelayStamp::new(5)),
+            stamp(ReceivedStamp::new("b")),
+        ],
+    );
+    let unserialized = unserialize_envelope(&serialized(envelope.clone())).unwrap();
+
+    assert!(envelopes_equal(&envelope, &unserialized));
+    let classes: Vec<&str> = unserialized.all().iter().map(|(c, _)| c.as_str()).collect();
+    assert_eq!(vec![ReceivedStamp::CLASS, DelayStamp::CLASS], classes);
+}
+
+#[test]
+fn testUnserializeKeepsStampsOfMissingClasses() {
+    load_fixtures();
+    let serialized = serialized(Envelope::new(
+        dummy_message("dummy"),
+        vec![stamp(DelayStamp::new(5))],
+    ));
+    // simulate a stamp class that was removed from the code base
+    let serialized = replace(&serialized, b"DelayStamp", b"DelayStomp");
+
+    let envelope = unserialize_envelope(&serialized).unwrap();
+
+    assert_eq!(
+        "__PHP_Incomplete_Class",
+        envelope.all_of("Symfony\\Component\\Messenger\\Stamp\\DelayStomp")[0].class()
+    );
+}
+
+#[test]
+fn testUnserializeRejectsStampsFiledUnderAnotherClass() {
+    load_fixtures();
+    let delayed = serialized(Envelope::new(
+        dummy_message("dummy"),
+        vec![stamp(DelayStamp::new(5))],
+    ));
+    let missing_stamp = classes::unserialize(b"O:12:\"MissingStamp\":0:{}")
+        .unwrap()
+        .unwrap();
+    let incomplete = serialize_envelope(&[
+        (
+            "stamps",
+            stamps(vec![("__PHP_Incomplete_Class", list(vec![missing_stamp]))]),
+        ),
+        ("message", object(dummy_message("dummy"))),
+    ]);
+    let serialized_name = |name: &str| serialize(&Value::from(name)).as_bytes().to_vec();
+
+    for serialized in [
+        replace(
+            &delayed,
+            &serialized_name(DelayStamp::CLASS),
+            &serialized_name(ReceivedStamp::CLASS),
+        ),
+        replace(
+            &incomplete,
+            &serialized_name("__PHP_Incomplete_Class"),
+            &serialized_name(DelayStamp::CLASS),
+        ),
+    ] {
+        let Err(e) = unserialize_envelope(&serialized) else {
+            panic!("Unserializing an envelope that files a stamp under another class should fail.");
+        };
+        assert_eq!("BadMethodCallException", e.class);
+        assert_eq!(
+            format!("Cannot unserialize {}", Envelope::CLASS),
+            e.message.to_string_lossy()
+        );
+    }
+}
+
+#[test]
+fn testUnserializeRejectsObjectsThatAreNotStamps() {
+    load_fixtures();
+    // `new Envelope(new DummyMessage('dummy'), [new DummyMessage('not a stamp')])`
+    let serialized = serialize_envelope(&[
+        (
+            "stamps",
+            stamps(vec![(
+                DUMMY_MESSAGE,
+                list(vec![object(dummy_message("not a stamp"))]),
+            )]),
+        ),
+        ("message", object(dummy_message("dummy"))),
+    ]);
+
+    let e = unserialize_envelope(&serialized).unwrap_err();
+
+    assert_eq!("BadMethodCallException", e.class);
+    assert_eq!(
+        format!("Cannot unserialize {}", Envelope::CLASS),
+        e.message.to_string_lossy()
+    );
 }

@@ -3138,6 +3138,7 @@ dependencies = [
  "symfony-messenger",
  "symfony-property-info",
  "symfony-rate-limiter",
+ "symfony-routing",
  "symfony-serializer",
  "symfony-stopwatch",
  "symfony-type-info",

@@ -16,10 +16,10 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/routing RequestContext.php
+//! Upstream: symfony/routing RequestContext.php RequestContextAwareInterface.php
 
 use php_value::url::parse_url;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
@@ -340,4 +340,11 @@ impl UrlContextProvider for RequestContext {
             query_string: self.query_string.clone(),
         }
     }
+}
+
+/// `RequestContextAwareInterface`: an object whose context others read
+/// and change (`getContext()` gives the shared object, as PHP's does).
+pub trait RequestContextAwareInterface: Send + Sync {
+    /// `getContext()`.
+    fn get_context(&self) -> Handle<RequestContext>;
 }

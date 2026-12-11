@@ -14,6 +14,8 @@ mod add_default_stamps_middleware;
 mod decode_failed_message_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
+#[cfg(feature = "routing")]
+mod router_context_middleware;
 mod send_message_middleware;
 mod simple;
 mod stack_middleware;
@@ -25,6 +27,8 @@ pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
 pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
+#[cfg(feature = "routing")]
+pub use router_context_middleware::RouterContextMiddleware;
 pub use send_message_middleware::SendMessageMiddleware;
 pub use simple::{
     Activated, ActivationMiddleware, AddBusNameStampMiddleware, FailedMessageProcessingMiddleware,
