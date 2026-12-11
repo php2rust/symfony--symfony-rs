@@ -1,4 +1,4 @@
-//! Upstream: symfony/messenger Tests/Stamp/HandledStampTest.php Tests/Stamp/DelayStampTest.php Tests/Stamp/RedeliveryStampTest.php Tests/Stamp/TransportNamesStampTest.php Tests/Stamp/SentToFailureTransportStampTest.php Tests/Stamp/ValidationStampTest.php
+//! Upstream: symfony/messenger Tests/Stamp/HandledStampTest.php Tests/Stamp/DelayStampTest.php Tests/Stamp/RedeliveryStampTest.php Tests/Stamp/TransportNamesStampTest.php Tests/Stamp/SentToFailureTransportStampTest.php
 
 use std::sync::Arc;
 
@@ -9,7 +9,6 @@ use symfony_clock::test::ClockSensitiveTrait;
 use symfony_messenger::handler::HandlerDescriptor;
 use symfony_messenger::stamp::{
     DelayStamp, HandledStamp, RedeliveryStamp, SentToFailureTransportStamp, TransportNamesStamp,
-    ValidationStamp,
 };
 
 const DUMMY_COMMAND_HANDLER: &str =
@@ -235,14 +234,4 @@ fn testGetOriginalReceiverName() {
     assert_eq!("original_receiver", stamp.get_original_receiver_name());
 }
 
-// ValidationStampTest
-
-#[test]
-fn testStamp() {
-    let groups = Value::Array(PhpArray::list([
-        Value::from("Default"),
-        Value::from("Extra"),
-    ]));
-    let stamp = ValidationStamp::new(groups.clone());
-    assert_eq!(&groups, stamp.get_groups());
-}
+// ValidationStampTest: tests/validation_middleware_test.rs

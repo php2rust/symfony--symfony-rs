@@ -1,5 +1,6 @@
 <?php
-// What serialize() writes for messenger's ErrorDetailsStamp, for
+// What serialize() writes for messenger's ErrorDetailsStamp (and, under
+// "validation", ValidationStamp with validator's GroupSequence), for
 // crates/messenger/tests/data/error_details.json
 // (scripts/record.sh messenger-error-details): the stamp of each case,
 // its FlattenException (error-handler) included. Each exception gets a
@@ -8,13 +9,14 @@
 // Serialized strings travel as base64 (they hold NUL bytes).
 //
 // Only the official php:8.4.27-cli-bookworm image is needed: the classes
-// are loaded from upstream/symfony/{messenger,error-handler,http-foundation}.
+// are loaded from upstream/symfony/{messenger,error-handler,http-foundation,validator}.
 
 spl_autoload_register(static function (string $class): void {
     foreach ([
         'Symfony\\Component\\Messenger\\' => 'messenger',
         'Symfony\\Component\\ErrorHandler\\' => 'error-handler',
         'Symfony\\Component\\HttpFoundation\\' => 'http-foundation',
+        'Symfony\\Component\\Validator\\' => 'validator',
     ] as $prefix => $dir) {
         if (str_starts_with($class, $prefix)) {
             $file = __DIR__.'/../../upstream/symfony/'.$dir.'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
@@ -26,6 +28,8 @@ spl_autoload_register(static function (string $class): void {
 });
 
 use Symfony\Component\Messenger\Exception\RecoverableExceptionInterface;
+use Symfony\Component\Messenger\Stamp\ValidationStamp;
+use Symfony\Component\Validator\Constraints\GroupSequence;
 use Symfony\Component\Messenger\Stamp\ErrorDetailsStamp;
 
 final class RecoverableTestException extends \RuntimeException implements RecoverableExceptionInterface
@@ -64,4 +68,12 @@ foreach ($cases as $name => $stamp) {
     $out[] = ['name' => $name, 'serialized' => base64_encode(serialize($stamp))];
 }
 
-echo json_encode(['stamps' => $out], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";
+$validation = [];
+foreach ([
+    'group names' => new ValidationStamp(['Default', 'Extra']),
+    'group sequence' => new ValidationStamp(new GroupSequence(['Default', ['A', 'B']])),
+] as $name => $stamp) {
+    $validation[] = ['name' => $name, 'serialized' => base64_encode(serialize($stamp))];
+}
+
+echo json_encode(['stamps' => $out, 'validation' => $validation], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";

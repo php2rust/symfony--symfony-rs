@@ -17,12 +17,14 @@ use symfony_messenger::event_listener::{
     SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
 };
 use symfony_messenger::exception::{
-    DelayedMessageHandlingException, HandlerFailedException, Result, Throwable, thrown,
+    DelayedMessageHandlingException, HandlerFailedException, Result, Throwable,
+    ValidationFailedException, thrown,
 };
 use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use symfony_messenger::middleware::{
     AddBusNameStampMiddleware, DispatchAfterCurrentBusMiddleware,
     FailedMessageProcessingMiddleware, HandleMessageMiddleware, Middleware, SendMessageMiddleware,
+    ValidationMiddleware,
 };
 use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
 use symfony_messenger::stamp::{
@@ -33,8 +35,11 @@ use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
 use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
 use symfony_messenger::worker::{RunOptions, WorkerOptions};
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
+use symfony_validator::validator::ValidatorInterface;
+use symfony_validator::{ConstraintViolation, ConstraintViolationList};
 
 use crate::support::{DUMMY_MESSAGE, dummy_message, std_class};
+use crate::validation_middleware_test::MockValidator;
 
 /// `DummyFailureTestSenderAndReceiver`.
 #[derive(Default)]
@@ -612,6 +617,82 @@ fn testStampsAddedByMiddlewaresDontDisappearWhenDelayedMessageFails() {
         throwable.message()
     );
     assert_eq!(1, sync_handler_that_fails.get_times_called());
+
+    let messages_waiting = transport1.waiting();
+
+    // Stamps should not be dropped on message that's queued for retry
+    assert_eq!(1, messages_waiting.len());
+    assert_eq!(
+        Some("some.bus".to_owned()),
+        messages_waiting[0]
+            .last_of::<BusNameStamp>(BusNameStamp::CLASS)
+            .map(|stamp| stamp.get_bus_name().to_owned())
+    );
+}
+
+#[test]
+fn testStampsAddedByMiddlewaresDontDisappearWhenValidationFails() {
+    let transport1 = DummyFailureTestSenderAndReceiver::new();
+    let locator = senders(&[("transport1", &transport1)]);
+    let sender_locator = SendersLocator::new(Vec::new(), Arc::clone(&locator) as _);
+    let retry_strategy_locator = retry_strategies(&[("transport1", retry_strategy(1, 1000))]);
+
+    let violation_list =
+        ConstraintViolationList::from_violations([Arc::new(ConstraintViolation::new(
+            "validation failed",
+            None,
+            PhpArray::new(),
+            Value::Null,
+            None,
+            Value::Null,
+        ))]);
+    let validator = MockValidator::new(violation_list);
+
+    let slot = BusSlot::default();
+    let transport1_handler = {
+        let slot = Arc::clone(&slot);
+        HandlerDescriptor::closure(
+            move |_: &[Value]| dispatch_after_current_bus(&slot),
+            PhpArray::new(),
+        )
+    };
+    let handler_locator = handlers(vec![(DUMMY_MESSAGE, vec![transport1_handler])]);
+    let bus = bus_with(
+        &slot,
+        vec![
+            Arc::new(AddBusNameStampMiddleware::new("some.bus")),
+            Arc::new(ValidationMiddleware::new(
+                Arc::clone(&validator) as Arc<dyn ValidatorInterface>
+            )),
+            Arc::new(SendMessageMiddleware::new(
+                Arc::new(sender_locator),
+                None,
+                true,
+            )),
+            Arc::new(HandleMessageMiddleware::new(handler_locator, false, None)),
+        ],
+    );
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    subscribe(
+        &dispatcher,
+        SendFailedMessageForRetryListener::new(Arc::clone(&locator) as _, retry_strategy_locator),
+    );
+    subscribe(&dispatcher, stop_after_one_message());
+    let harness = Harness::new(Arc::clone(&bus) as _, dispatcher);
+
+    // Simulate receive from external source
+    transport1.send(api_envelope()).unwrap();
+
+    // Receive the message from "transport1"
+    let throwable = harness.run_worker("transport1", &transport1).unwrap();
+
+    assert!(
+        throwable.is_a(ValidationFailedException::CLASS),
+        "{}",
+        throwable.message()
+    );
+    assert_eq!(1, validator.calls().len());
 
     let messages_waiting = transport1.waiting();
 

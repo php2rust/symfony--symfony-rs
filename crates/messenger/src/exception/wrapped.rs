@@ -46,7 +46,20 @@ pub fn envelope_of(throwable: &Throwable) -> Option<Envelope> {
     if let Some(e) = downcast::<HandlerFailedException>(throwable) {
         return Some(e.envelope.clone());
     }
-    downcast::<DelayedMessageHandlingException>(throwable).and_then(|e| e.envelope.clone())
+    if let Some(e) = downcast::<DelayedMessageHandlingException>(throwable) {
+        return e.envelope.clone();
+    }
+    validation_failed_envelope(throwable)
+}
+
+#[cfg(feature = "validator")]
+fn validation_failed_envelope(throwable: &Throwable) -> Option<Envelope> {
+    downcast::<super::ValidationFailedException>(throwable).and_then(|e| e.get_envelope().cloned())
+}
+
+#[cfg(not(feature = "validator"))]
+const fn validation_failed_envelope(_throwable: &Throwable) -> Option<Envelope> {
+    None
 }
 
 /// `getWrappedExceptionsRecursively()`: the parts joined as
