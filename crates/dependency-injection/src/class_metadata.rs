@@ -451,6 +451,31 @@ fn key(name: &str) -> String {
     name.trim_start_matches('\\').to_ascii_lowercase()
 }
 
+thread_local! {
+    static CURRENT: std::cell::RefCell<Vec<Arc<ClassRegistry>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The class registry of the service creation that runs on this thread:
+/// what a constructor that reflects PHP classes (as upstream's
+/// attribute route loaders do) reads, `None` outside a creation.
+pub fn current_class_registry() -> Option<Arc<ClassRegistry>> {
+    CURRENT.with(|current| current.borrow().last().cloned())
+}
+
+/// Runs `f` with `classes` as [`current_class_registry()`].
+pub fn with_class_registry<T>(classes: &Arc<ClassRegistry>, f: impl FnOnce() -> T) -> T {
+    struct Pop;
+    impl Drop for Pop {
+        fn drop(&mut self) {
+            CURRENT.with(|current| current.borrow_mut().pop());
+        }
+    }
+    CURRENT.with(|current| current.borrow_mut().push(Arc::clone(classes)));
+    let _pop = Pop;
+    f()
+}
+
 /// The classes and functions a build knows.
 #[derive(Debug, Clone, Default)]
 pub struct ClassRegistry {

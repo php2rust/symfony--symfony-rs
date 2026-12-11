@@ -2,8 +2,8 @@
 // How PHP reflects symfony/routing's attribute test fixtures, for
 // crates/routing/tests/attribute_*: every class of Tests/Fixtures/
 // {AttributeFixtures,AttributedClasses,Attributes,AttributesFixtures,
-// OtherAnnotatedClasses,Psr4Controllers,Enum} and the Route and
-// DeprecatedAlias attributes, in lib/declared_classes.php's format
+// OtherAnnotatedClasses,Psr4Controllers,Enum}, the Route and
+// DeprecatedAlias attributes and the classes PHP defines, in lib/declared_classes.php's format
 // (symfony-dependency-injection's recorded_classes reads it), with
 // files under ROOT, upstream/symfony/routing.
 //
@@ -35,7 +35,8 @@ class_exists(Symfony\Component\Routing\Attribute\DeprecatedAlias::class);
 
 $classes = array_values(array_filter(
     declared_classes(static fn (string $file): string => str_starts_with($file, $root.'/') ? 'ROOT/'.substr($file, strlen($root) + 1) : $file),
-    static fn (array $class): bool => str_starts_with($class['name'], 'Symfony\\Component\\Routing\\Tests\\Fixtures\\')
+    static fn (array $class): bool => $class['internal']
+        || str_starts_with($class['name'], 'Symfony\\Component\\Routing\\Tests\\Fixtures\\')
         || str_starts_with($class['name'], 'Symfony\\Component\\Routing\\Attribute\\'),
 ));
 

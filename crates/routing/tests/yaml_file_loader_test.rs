@@ -3,9 +3,8 @@
 //! `loader_fixtures.rs`. Tests skip, with a note, when `upstream/` is
 //! not fetched.
 //!
-//! Not ported here: testPriorityWithPrefix, testPriorityWithHost,
-//! testImportAttributesWithPsr4Prefix and testImportAttributesFromClass,
-//! which need the attribute route loaders (not ported yet).
+//! The attribute route loaders read the fixture classes as PHP's
+//! reflection recorded them (`attribute_fixtures.rs`).
 //!
 //! Upstream: symfony/routing Tests/Loader/YamlFileLoaderTest.php
 
@@ -627,4 +626,101 @@ fn testImportingAliases() {
     let routes = load(&dir, "alias.yaml");
 
     assert_collection_eq(&loader_fixtures::alias_expected(&dir, "yaml"), &routes);
+}
+
+/// `new LoaderResolver([$loader, (new Psr4DirectoryLoader($locator)),
+/// new class extends AttributeClassLoader {...}])`.
+fn attribute_loader(dir: &str, psr4: bool) -> Arc<YamlFileLoader> {
+    use symfony_config::loader::LoaderResolver;
+    use symfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
+
+    use crate::attribute_fixtures::{ControllerLoader, classes};
+
+    let locator: Arc<dyn FileLocatorInterface> = Arc::new(FileLocator::new([dir]));
+    let loader = YamlFileLoader::new(Arc::clone(&locator), None);
+    let mut loaders: Vec<Arc<dyn LoaderInterface>> = vec![Arc::clone(&loader) as _];
+    if psr4 {
+        loaders.push(Psr4DirectoryLoader::new(locator, classes()));
+    }
+    loaders.push(AttributeClassLoader::new(ControllerLoader, None, classes()));
+    LoaderResolver::new(loaders);
+    loader
+}
+
+#[test]
+fn testPriorityWithPrefix() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    let routes = loaded(
+        &attribute_loader(&format!("{fixtures}/localized"), false)
+            .load(&Value::from("localized-prefix.yml"), None)
+            .unwrap(),
+    );
+
+    assert_eq!(Some(2), routes.priority(b"important.cs"));
+    assert_eq!(Some(2), routes.priority(b"important.en"));
+    assert_eq!(Some(1), routes.priority(b"also_important"));
+}
+
+#[test]
+fn testPriorityWithHost() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    let routes = loaded(
+        &attribute_loader(&format!("{fixtures}/locale_and_host"), false)
+            .load(&Value::from("priorized-host.yml"), None)
+            .unwrap(),
+    );
+
+    assert_eq!(Some(2), routes.priority(b"important.cs"));
+    assert_eq!(Some(2), routes.priority(b"important.en"));
+    assert_eq!(Some(1), routes.priority(b"also_important"));
+}
+
+const MY_CONTROLLER: &str =
+    "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers\\MyController";
+
+#[test]
+fn testImportAttributesWithPsr4Prefix() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    for config_file in ["psr4-attributes.yaml", "psr4-controllers-redirection.yaml"] {
+        let routes = loaded(
+            &attribute_loader(&fixtures, true)
+                .load(&Value::from(config_file), None)
+                .unwrap(),
+        );
+        let route = routes.get(b"my_route").unwrap().unwrap();
+        assert_eq!(
+            b"/my-prefix/my/route",
+            route.path().as_bytes(),
+            "{config_file}"
+        );
+        assert_eq!(
+            Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
+            route.default_value(b"_controller"),
+            "{config_file}"
+        );
+    }
+}
+
+#[test]
+fn testImportAttributesFromClass() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    let routes = loaded(
+        &attribute_loader(&fixtures, false)
+            .load(&Value::from("class-attributes.yaml"), None)
+            .unwrap(),
+    );
+    let route = routes.get(b"my_route").unwrap().unwrap();
+    assert_eq!(b"/my-prefix/my/route", route.path().as_bytes());
+    assert_eq!(
+        Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
+        route.default_value(b"_controller")
+    );
 }

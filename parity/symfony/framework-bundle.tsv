@@ -963,7 +963,7 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrow
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	its route's controller is a closure of a kernel method ($this->helloAction(...)): a closure in a route's defaults, through the router's compiled routes, is not ported
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAsEventSubscriber
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testDefaultKernel
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	loads the #[Route] attribute routes of the kernel class (FrameworkBundle's attribute route loaders only answer supports()) and has a closure controller
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	its routes use [$this, 'halloweenAction'] and a closure controller, and its stdClass service a kernel-method factory: controllers that point to the kernel object are not ported
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParameters	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParameters
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersPopulatesBundleMetadataNamespace	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersPopulatesBundleMetadataNamespace
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
@@ -975,15 +975,15 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebug
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRelativeEnvDirsAreResolvedFromProjectDir
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRoutingRouteLoaderTagIsAdded	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRoutingRouteLoaderTagIsAdded
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSecretLoadedFromExtension	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testSecretLoadedFromExtension
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	loads a #[Route] attribute route on the kernel's __invoke(): FrameworkBundle's attribute route loaders only answer supports()
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testSimpleKernel
 Tests/KernelBrowserTest.php	KernelBrowserTest::testDisabledRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testDisabledRebootKernel
 Tests/KernelBrowserTest.php	KernelBrowserTest::testEnableRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testEnableRebootKernel
 Tests/KernelBrowserTest.php	KernelBrowserTest::testGetProfileWithoutRequest	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testGetProfileWithoutRequest
 Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootCollectsCycles	n/a: counts gc_collect_cycles() calls; Rust has no cycle collector (a service is dropped when the container forgets it)	
 Tests/KernelBrowserTest.php	KernelBrowserTest::testRebootKernelBetweenRequests	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testRebootKernelBetweenRequests
 Tests/KernelBrowserTest.php	KernelBrowserTest::testRequestAfterKernelShutdownAndPerformedRequest	pending	
-Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForInvokable	pending	
-Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForMethod	pending	
+Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForInvokable	ported	crates/framework-bundle/tests/routing_attribute_route_controller_loader_test.rs::testConfigureRouteSetsControllerForInvokable
+Tests/Routing/AttributeRouteControllerLoaderTest.php	AttributeRouteControllerLoaderTest::testConfigureRouteSetsControllerForMethod	ported	crates/framework-bundle/tests/routing_attribute_route_controller_loader_test.rs::testConfigureRouteSetsControllerForMethod
 Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testConstructorApi	ported	crates/framework-bundle/tests/routing_delegating_loader_test.rs::testConstructorApi
 Tests/Routing/DelegatingLoaderTest.php	DelegatingLoaderTest::testLoadDefaultOptions	ported	crates/framework-bundle/tests/routing_delegating_loader_test.rs::testLoadDefaultOptions
 Tests/Routing/RedirectableCompiledUrlMatcherTest.php	RedirectableCompiledUrlMatcherTest::testRedirectWhenNoSlash	ported	crates/framework-bundle/tests/routing_redirectable_compiled_url_matcher_test.rs::testRedirectWhenNoSlash

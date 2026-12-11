@@ -142,7 +142,7 @@ Resources/config/webhook.php	-	59	ported	crates/framework-bundle/src/resources/c
 Resources/config/workflow.php	-	33	ported	crates/framework-bundle/src/resources/config/workflow.rs
 Resources/config/workflow_debug.php	-	16	ported	crates/framework-bundle/src/resources/config/workflow_debug.rs
 Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	pending	
-Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	pending	
+Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	ported	crates/framework-bundle/src/routing/attribute_route_controller_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/DelegatingLoader.php	DelegatingLoader	44	ported	crates/framework-bundle/src/routing/delegating_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Routing/RequestContextResetter.php	RequestContextResetter	25	ported	crates/framework-bundle/src/routing/request_context_resetter.rs

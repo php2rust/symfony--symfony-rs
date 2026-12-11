@@ -1,5 +1,1810 @@
 [
     {
+        "name": "AllowDynamicProperties",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "AppendIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "ArgumentCountError",
+        "kind": "class",
+        "internal": true,
+        "parent": "TypeError",
+        "interfaces": []
+    },
+    {
+        "name": "ArithmeticError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "ArrayAccess",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ArrayIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "SeekableIterator",
+            "Traversable",
+            "Iterator",
+            "ArrayAccess",
+            "Serializable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "ArrayObject",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "ArrayAccess",
+            "Serializable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "AssertionError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "Attribute",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "BackedEnum",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ]
+    },
+    {
+        "name": "BadFunctionCallException",
+        "kind": "class",
+        "internal": true,
+        "parent": "LogicException",
+        "interfaces": []
+    },
+    {
+        "name": "BadMethodCallException",
+        "kind": "class",
+        "internal": true,
+        "parent": "BadFunctionCallException",
+        "interfaces": []
+    },
+    {
+        "name": "CURLFile",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CURLStringFile",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CachingIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": [
+            "Stringable",
+            "ArrayAccess",
+            "Countable"
+        ]
+    },
+    {
+        "name": "CallbackFilterIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "FilterIterator",
+        "interfaces": []
+    },
+    {
+        "name": "ClosedGeneratorException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "Closure",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CompileError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "Countable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CurlHandle",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CurlMultiHandle",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "CurlShareHandle",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMAttr",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMCdataSection",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMText",
+        "interfaces": []
+    },
+    {
+        "name": "DOMCharacterData",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": [
+            "DOMChildNode"
+        ]
+    },
+    {
+        "name": "DOMChildNode",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMComment",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMCharacterData",
+        "interfaces": []
+    },
+    {
+        "name": "DOMDocument",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": [
+            "DOMParentNode"
+        ]
+    },
+    {
+        "name": "DOMDocumentFragment",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": [
+            "DOMParentNode"
+        ]
+    },
+    {
+        "name": "DOMDocumentType",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMElement",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": [
+            "DOMParentNode",
+            "DOMChildNode"
+        ]
+    },
+    {
+        "name": "DOMEntity",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMEntityReference",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "DOMException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "DOMImplementation",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMNameSpaceNode",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMNamedNodeMap",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "DOMNode",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMNodeList",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "DOMNotation",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMParentNode",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DOMProcessingInstruction",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMNode",
+        "interfaces": []
+    },
+    {
+        "name": "DOMText",
+        "kind": "class",
+        "internal": true,
+        "parent": "DOMCharacterData",
+        "interfaces": []
+    },
+    {
+        "name": "DOMXPath",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DateError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "DateException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "DateInterval",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DateInvalidOperationException",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateException",
+        "interfaces": []
+    },
+    {
+        "name": "DateInvalidTimeZoneException",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateException",
+        "interfaces": []
+    },
+    {
+        "name": "DateMalformedIntervalStringException",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateException",
+        "interfaces": []
+    },
+    {
+        "name": "DateMalformedPeriodStringException",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateException",
+        "interfaces": []
+    },
+    {
+        "name": "DateMalformedStringException",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateException",
+        "interfaces": []
+    },
+    {
+        "name": "DateObjectError",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateError",
+        "interfaces": []
+    },
+    {
+        "name": "DatePeriod",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "DateRangeError",
+        "kind": "class",
+        "internal": true,
+        "parent": "DateError",
+        "interfaces": []
+    },
+    {
+        "name": "DateTime",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "DateTimeInterface"
+        ]
+    },
+    {
+        "name": "DateTimeImmutable",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "DateTimeInterface"
+        ]
+    },
+    {
+        "name": "DateTimeInterface",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DateTimeZone",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DeflateContext",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Deprecated",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Directory",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DirectoryIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplFileInfo",
+        "interfaces": [
+            "SeekableIterator",
+            "Traversable",
+            "Iterator"
+        ]
+    },
+    {
+        "name": "DivisionByZeroError",
+        "kind": "class",
+        "internal": true,
+        "parent": "ArithmeticError",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\AdjacentPosition",
+        "kind": "enum",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "BackedEnum",
+            "UnitEnum"
+        ]
+    },
+    {
+        "name": "Dom\\Attr",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\CDATASection",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Text",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\CharacterData",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": [
+            "Dom\\ChildNode"
+        ]
+    },
+    {
+        "name": "Dom\\ChildNode",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\Comment",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\CharacterData",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\Document",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": [
+            "Dom\\ParentNode"
+        ]
+    },
+    {
+        "name": "Dom\\DocumentFragment",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": [
+            "Dom\\ParentNode"
+        ]
+    },
+    {
+        "name": "Dom\\DocumentType",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": [
+            "Dom\\ChildNode"
+        ]
+    },
+    {
+        "name": "Dom\\DtdNamedNodeMap",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "Dom\\Element",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": [
+            "Dom\\ParentNode",
+            "Dom\\ChildNode"
+        ]
+    },
+    {
+        "name": "Dom\\Entity",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\EntityReference",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\HTMLCollection",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "Dom\\HTMLDocument",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Document",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\HTMLElement",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Element",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\Implementation",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\NamedNodeMap",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "Dom\\NamespaceInfo",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\Node",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\NodeList",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "Dom\\Notation",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Node",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\ParentNode",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\ProcessingInstruction",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\CharacterData",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\Text",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\CharacterData",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\TokenList",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "Dom\\XMLDocument",
+        "kind": "class",
+        "internal": true,
+        "parent": "Dom\\Document",
+        "interfaces": []
+    },
+    {
+        "name": "Dom\\XPath",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "DomainException",
+        "kind": "class",
+        "internal": true,
+        "parent": "LogicException",
+        "interfaces": []
+    },
+    {
+        "name": "EmptyIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "Error",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Throwable"
+        ]
+    },
+    {
+        "name": "ErrorException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "Exception",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Throwable"
+        ]
+    },
+    {
+        "name": "Fiber",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "FiberError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "FilesystemIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "DirectoryIterator",
+        "interfaces": []
+    },
+    {
+        "name": "FilterIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "Generator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "GlobIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "FilesystemIterator",
+        "interfaces": [
+            "Countable"
+        ]
+    },
+    {
+        "name": "HashContext",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "InfiniteIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "InflateContext",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "InternalIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "InvalidArgumentException",
+        "kind": "class",
+        "internal": true,
+        "parent": "LogicException",
+        "interfaces": []
+    },
+    {
+        "name": "Iterator",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Traversable"
+        ]
+    },
+    {
+        "name": "IteratorAggregate",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Traversable"
+        ]
+    },
+    {
+        "name": "IteratorIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "OuterIterator",
+            "Traversable",
+            "Iterator"
+        ]
+    },
+    {
+        "name": "JsonException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "JsonSerializable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "LengthException",
+        "kind": "class",
+        "internal": true,
+        "parent": "LogicException",
+        "interfaces": []
+    },
+    {
+        "name": "LibXMLError",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "LimitIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "LogicException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "MultipleIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "NoRewindIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "IteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "OpenSSLAsymmetricKey",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "OpenSSLCertificate",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "OpenSSLCertificateSigningRequest",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "OutOfBoundsException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "OutOfRangeException",
+        "kind": "class",
+        "internal": true,
+        "parent": "LogicException",
+        "interfaces": []
+    },
+    {
+        "name": "OuterIterator",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "OverflowException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "Override",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "PDO",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "PDOException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "PDORow",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "PDOStatement",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "ParentIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "RecursiveFilterIterator",
+        "interfaces": []
+    },
+    {
+        "name": "ParseError",
+        "kind": "class",
+        "internal": true,
+        "parent": "CompileError",
+        "interfaces": []
+    },
+    {
+        "name": "Pdo\\Sqlite",
+        "kind": "class",
+        "internal": true,
+        "parent": "PDO",
+        "interfaces": []
+    },
+    {
+        "name": "Phar",
+        "kind": "class",
+        "internal": true,
+        "parent": "RecursiveDirectoryIterator",
+        "interfaces": [
+            "Countable",
+            "ArrayAccess"
+        ]
+    },
+    {
+        "name": "PharData",
+        "kind": "class",
+        "internal": true,
+        "parent": "RecursiveDirectoryIterator",
+        "interfaces": [
+            "Countable",
+            "ArrayAccess"
+        ]
+    },
+    {
+        "name": "PharException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "PharFileInfo",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplFileInfo",
+        "interfaces": []
+    },
+    {
+        "name": "PhpToken",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ]
+    },
+    {
+        "name": "PropertyHookType",
+        "kind": "enum",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "BackedEnum",
+            "UnitEnum"
+        ]
+    },
+    {
+        "name": "Random\\BrokenRandomEngineError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Random\\RandomError",
+        "interfaces": []
+    },
+    {
+        "name": "Random\\CryptoSafeEngine",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Random\\Engine"
+        ]
+    },
+    {
+        "name": "Random\\Engine",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Random\\Engine\\Mt19937",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Random\\Engine"
+        ]
+    },
+    {
+        "name": "Random\\Engine\\PcgOneseq128XslRr64",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Random\\Engine"
+        ]
+    },
+    {
+        "name": "Random\\Engine\\Secure",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Random\\CryptoSafeEngine",
+            "Random\\Engine"
+        ]
+    },
+    {
+        "name": "Random\\Engine\\Xoshiro256StarStar",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Random\\Engine"
+        ]
+    },
+    {
+        "name": "Random\\IntervalBoundary",
+        "kind": "enum",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ]
+    },
+    {
+        "name": "Random\\RandomError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "Random\\RandomException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "Random\\Randomizer",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "RangeException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "RecursiveArrayIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "ArrayIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveCachingIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "CachingIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveCallbackFilterIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "CallbackFilterIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveDirectoryIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "FilesystemIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveFilterIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "FilterIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveIterator",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "RecursiveIteratorIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "OuterIterator",
+            "Traversable",
+            "Iterator"
+        ]
+    },
+    {
+        "name": "RecursiveRegexIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "RegexIterator",
+        "interfaces": [
+            "RecursiveIterator"
+        ]
+    },
+    {
+        "name": "RecursiveTreeIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "RecursiveIteratorIterator",
+        "interfaces": []
+    },
+    {
+        "name": "Reflection",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionAttribute",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionClass",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionClassConstant",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionConstant",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionEnum",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionClass",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionEnumBackedCase",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionEnumUnitCase",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionEnumUnitCase",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionClassConstant",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionExtension",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionFiber",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionFunction",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionFunctionAbstract",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionFunctionAbstract",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Reflector",
+            "Stringable"
+        ]
+    },
+    {
+        "name": "ReflectionGenerator",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionIntersectionType",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionType",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionMethod",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionFunctionAbstract",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionNamedType",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionType",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionObject",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionClass",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionParameter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionProperty",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "ReflectionReference",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionType",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ]
+    },
+    {
+        "name": "ReflectionUnionType",
+        "kind": "class",
+        "internal": true,
+        "parent": "ReflectionType",
+        "interfaces": []
+    },
+    {
+        "name": "ReflectionZendExtension",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Reflector"
+        ]
+    },
+    {
+        "name": "Reflector",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ]
+    },
+    {
+        "name": "RegexIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "FilterIterator",
+        "interfaces": []
+    },
+    {
+        "name": "RequestParseBodyException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "ReturnTypeWillChange",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "RoundingMode",
+        "kind": "enum",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ]
+    },
+    {
+        "name": "RuntimeException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "SQLite3",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SQLite3Exception",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "SQLite3Result",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SQLite3Stmt",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SeekableIterator",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "SensitiveParameter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SensitiveParameterValue",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Serializable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SessionHandler",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "SessionHandlerInterface",
+            "SessionIdInterface"
+        ]
+    },
+    {
+        "name": "SessionHandlerInterface",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SessionIdInterface",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SessionUpdateTimestampHandlerInterface",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SimpleXMLElement",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable",
+            "Countable",
+            "RecursiveIterator",
+            "Traversable",
+            "Iterator"
+        ]
+    },
+    {
+        "name": "SimpleXMLIterator",
+        "kind": "class",
+        "internal": true,
+        "parent": "SimpleXMLElement",
+        "interfaces": []
+    },
+    {
+        "name": "SodiumException",
+        "kind": "class",
+        "internal": true,
+        "parent": "Exception",
+        "interfaces": []
+    },
+    {
+        "name": "SplDoublyLinkedList",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable",
+            "Countable",
+            "ArrayAccess",
+            "Serializable"
+        ]
+    },
+    {
+        "name": "SplFileInfo",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ]
+    },
+    {
+        "name": "SplFileObject",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplFileInfo",
+        "interfaces": [
+            "RecursiveIterator",
+            "Traversable",
+            "Iterator",
+            "SeekableIterator"
+        ]
+    },
+    {
+        "name": "SplFixedArray",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable",
+            "ArrayAccess",
+            "Countable",
+            "JsonSerializable"
+        ]
+    },
+    {
+        "name": "SplHeap",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "SplMaxHeap",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplHeap",
+        "interfaces": []
+    },
+    {
+        "name": "SplMinHeap",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplHeap",
+        "interfaces": []
+    },
+    {
+        "name": "SplObjectStorage",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Countable",
+            "SeekableIterator",
+            "Traversable",
+            "Iterator",
+            "Serializable",
+            "ArrayAccess"
+        ]
+    },
+    {
+        "name": "SplObserver",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SplPriorityQueue",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Iterator",
+            "Traversable",
+            "Countable"
+        ]
+    },
+    {
+        "name": "SplQueue",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplDoublyLinkedList",
+        "interfaces": []
+    },
+    {
+        "name": "SplStack",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplDoublyLinkedList",
+        "interfaces": []
+    },
+    {
+        "name": "SplSubject",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "SplTempFileObject",
+        "kind": "class",
+        "internal": true,
+        "parent": "SplFileObject",
+        "interfaces": []
+    },
+    {
+        "name": "StreamBucket",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "Stringable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
         "name": "Symfony\\Component\\Routing\\Attribute\\DeprecatedAlias",
         "kind": "class",
         "internal": false,
@@ -7686,5 +9491,131 @@
         ],
         "properties": [],
         "constants": []
+    },
+    {
+        "name": "Throwable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "Stringable"
+        ]
+    },
+    {
+        "name": "Traversable",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "TypeError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "UnderflowException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "UnexpectedValueException",
+        "kind": "class",
+        "internal": true,
+        "parent": "RuntimeException",
+        "interfaces": []
+    },
+    {
+        "name": "UnhandledMatchError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "UnitEnum",
+        "kind": "interface",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "ValueError",
+        "kind": "class",
+        "internal": true,
+        "parent": "Error",
+        "interfaces": []
+    },
+    {
+        "name": "WeakMap",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": [
+            "ArrayAccess",
+            "Countable",
+            "IteratorAggregate",
+            "Traversable"
+        ]
+    },
+    {
+        "name": "WeakReference",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "XMLParser",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "XMLReader",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "XMLWriter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "__PHP_Incomplete_Class",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "finfo",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "php_user_filter",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
+    },
+    {
+        "name": "stdClass",
+        "kind": "class",
+        "internal": true,
+        "parent": null,
+        "interfaces": []
     }
 ]
