@@ -3,7 +3,8 @@
 //! `twig.app_variable` (`AppVariable`), `twig.profile`,
 //! `twig.extension.profiler`, `twig.extension.trans`,
 //! `twig.extension.routing`, `twig.extension.httpkernel` and
-//! `twig.extension.httpfoundation`. Each extension service is an
+//! `twig.extension.httpfoundation`, and the form services
+//! ([`crate::form_services`]). Each extension service is an
 //! [`ExtensionObject`] that makes the extension for each thread's
 //! environment.
 //!
@@ -244,4 +245,5 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, AppVariable::CLASS, |_| {
         Ok(Value::Object(Arc::new(AppVariable::new())))
     });
+    crate::form_services::register_classes(registry);
 }

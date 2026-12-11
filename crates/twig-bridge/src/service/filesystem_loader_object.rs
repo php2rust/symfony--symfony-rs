@@ -16,7 +16,8 @@ use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_finder::{embedded, fs};
 use twig::Source;
 use twig::loader::{
-    CompiledEntry, CompiledLoader, FilesystemLoader, Loader, MAIN_NAMESPACE, TemplateLoader,
+    CompiledEntry, CompiledLoader, FileSystem, FilesystemLoader, Loader, MAIN_NAMESPACE,
+    TemplateLoader,
 };
 use twig::template::CompiledTemplate;
 
@@ -60,9 +61,11 @@ struct State {
     paths: Paths,
     /// The paths of each namespace that are directories of the files
     /// compiled into the program (`vendor://`, symfony-finder's
-    /// `embedded`), which Twig's loader cannot read: they are kept, and
-    /// listed after the namespace's paths on disk (or before them, when
-    /// prepended). They hold no template to load.
+    /// `embedded`), which Twig's disk loader cannot read: they are kept,
+    /// and listed after the namespace's paths on disk (or before them,
+    /// when prepended). A template that no path on disk has is loaded
+    /// from them (the source a crate embedded, such as the bridge's form
+    /// themes), and must have been compiled into the program too.
     embedded: Paths,
 }
 
@@ -217,7 +220,22 @@ impl FilesystemLoaderObject {
             .copied()
             .filter(|(name, ..)| name.starts_with(b"__string_template__"))
             .collect();
-        let files: Rc<dyn Loader> = Rc::new(self.filesystem_loader()?);
+        let disk = self.filesystem_loader()?;
+        let state = self.lock();
+        let files: Rc<dyn Loader> = if state.embedded.is_empty() {
+            Rc::new(disk)
+        } else {
+            let embedded = FilesystemLoader::with_file_system(
+                EmbeddedFiles,
+                Vec::<String>::new(),
+                state.root.as_deref(),
+            )?;
+            for (namespace, paths) in &state.embedded {
+                embedded.set_paths(paths.iter().cloned(), namespace)?;
+            }
+            Rc::new(DiskThenEmbedded { disk, embedded })
+        };
+        drop(state);
         Ok(Rc::new(ServiceTemplates {
             strings,
             files: CompiledLoader::new(files, entries),
@@ -255,6 +273,91 @@ fn snapshot(loader: &FilesystemLoader) -> Paths {
             (namespace, paths)
         })
         .collect()
+}
+
+/// The files of the program (`vendor://`) and of the disk, through
+/// symfony-finder's `fs` layer, as PHP's functions see them through the
+/// stream wrappers.
+#[derive(Debug, Clone, Copy)]
+struct EmbeddedFiles;
+
+impl FileSystem for EmbeddedFiles {
+    fn is_dir(&self, path: &str) -> bool {
+        fs::is_dir(path.as_bytes())
+    }
+
+    fn is_file(&self, path: &str) -> bool {
+        fs::is_file(path.as_bytes())
+    }
+
+    fn realpath(&self, path: &str) -> Option<String> {
+        fs::realpath(path.as_bytes()).map(|path| String::from_utf8_lossy(&path).into_owned())
+    }
+
+    fn read(&self, path: &str) -> Result<Vec<u8>, twig::Error> {
+        fs::read(path.as_bytes()).map_err(|message| {
+            twig::Error::exception(
+                "ErrorException",
+                format!("file_get_contents({path}): Failed to open stream: {message}"),
+            )
+        })
+    }
+
+    fn modified(&self, path: &str) -> Option<i64> {
+        fs::stat(path.as_bytes()).map(|stat| stat.mtime)
+    }
+
+    fn current_dir(&self) -> String {
+        std::env::current_dir().map_or_else(
+            |_| String::new(),
+            |dir| String::from_utf8_lossy(&php_value::path::from_path(&dir)).into_owned(),
+        )
+    }
+}
+
+/// The disk loader, then the loader of the embedded paths for a template
+/// the disk does not have: the embedded paths come after the disk's.
+/// A template neither has gets the disk loader's error.
+struct DiskThenEmbedded {
+    disk: FilesystemLoader,
+    embedded: FilesystemLoader<EmbeddedFiles>,
+}
+
+impl DiskThenEmbedded {
+    fn only_embedded(&self, name: &[u8]) -> bool {
+        !self.disk.exists(name) && self.embedded.exists(name)
+    }
+}
+
+impl Loader for DiskThenEmbedded {
+    fn class(&self) -> &str {
+        self.disk.class()
+    }
+
+    fn get_source_context(&self, name: &[u8]) -> Result<Source, twig::Error> {
+        if self.only_embedded(name) {
+            return self.embedded.get_source_context(name);
+        }
+        self.disk.get_source_context(name)
+    }
+
+    fn get_cache_key(&self, name: &[u8]) -> Result<Vec<u8>, twig::Error> {
+        if self.only_embedded(name) {
+            return self.embedded.get_cache_key(name);
+        }
+        self.disk.get_cache_key(name)
+    }
+
+    fn is_fresh(&self, name: &[u8], time: i64) -> Result<bool, twig::Error> {
+        if self.only_embedded(name) {
+            return self.embedded.is_fresh(name, time);
+        }
+        self.disk.is_fresh(name, time)
+    }
+
+    fn exists(&self, name: &[u8]) -> bool {
+        self.disk.exists(name) || self.embedded.exists(name)
+    }
 }
 
 /// The compiled templates of an environment built from the container.

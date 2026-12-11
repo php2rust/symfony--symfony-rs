@@ -190,7 +190,8 @@ impl EnvironmentObject {
     }
 
     /// The environment this thread built from this service, if any.
-    fn built_here(&self) -> Option<Rc<Environment>> {
+    #[must_use]
+    pub fn built_here(&self) -> Option<Rc<Environment>> {
         ENVIRONMENTS.with(|environments| environments.borrow().get(&self.id).cloned())
     }
 
@@ -204,19 +205,28 @@ impl EnvironmentObject {
         &self,
         f: impl FnOnce(&Environment) -> Result<R, twig::Error>,
     ) -> Result<R, twig::Error> {
-        let environment = if let Some(environment) = self.built_here() {
-            environment
-        } else {
-            let environment = Rc::new(self.build()?);
-            ENVIRONMENTS.with(|environments| {
-                environments
-                    .borrow_mut()
-                    .insert(self.id, Rc::clone(&environment));
-            });
-            self.built.store(true, Ordering::Relaxed);
-            environment
-        };
+        let environment = self.environment()?;
         f(&environment)
+    }
+
+    /// This thread's environment, built first if needed: for the
+    /// runtimes that keep it (a form renderer engine).
+    ///
+    /// # Errors
+    ///
+    /// What building the environment throws.
+    pub fn environment(&self) -> Result<Rc<Environment>, twig::Error> {
+        if let Some(environment) = self.built_here() {
+            return Ok(environment);
+        }
+        let environment = Rc::new(self.build()?);
+        ENVIRONMENTS.with(|environments| {
+            environments
+                .borrow_mut()
+                .insert(self.id, Rc::clone(&environment));
+        });
+        self.built.store(true, Ordering::Relaxed);
+        Ok(environment)
     }
 
     fn build(&self) -> Result<Environment, twig::Error> {

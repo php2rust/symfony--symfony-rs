@@ -4,7 +4,9 @@
 //! An environment that renders forms loads them by name
 //! (`form_div_layout.html.twig`): [`templates`] gives them for a
 //! [`twig::loader::CompiledArrayLoader`], and [`register`] adds them to
-//! the templates of the container's `twig` service.
+//! the templates of the container's `twig` service, with their sources in
+//! the bridge's `Resources/views/Form` under `vendor://`, where
+//! `TwigBundle`'s extension pass adds the path of the form themes.
 //!
 //! Upstream: none
 
@@ -27,8 +29,22 @@ pub fn templates() -> &'static [CompiledEntry] {
     generated::TEMPLATES
 }
 
+/// The directory of the form themes in the program's files:
+/// `vendor://symfony/twig-bridge/Resources/views/Form`.
+pub const DIRECTORY: &str = "symfony/twig-bridge/Resources/views/Form";
+
 /// Registers the form themes with the container's loaders
-/// ([`crate::service::register_templates`]).
+/// ([`crate::service::register_templates`]), and embeds their sources in
+/// [`DIRECTORY`] (symfony-finder's `embedded`), where a loader with that
+/// path finds them.
 pub fn register() {
+    for (name, index, _, code) in templates() {
+        if index.is_none() {
+            symfony_finder::embedded::embed(
+                &format!("{DIRECTORY}/{}", String::from_utf8_lossy(name)),
+                code,
+            );
+        }
+    }
     crate::service::register_templates("symfony/twig-bridge form themes", templates);
 }

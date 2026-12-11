@@ -18,6 +18,7 @@
 pub mod bridge_services;
 pub mod cache_warmer;
 pub mod dependency_injection;
+pub mod form_services;
 pub mod resources;
 pub mod services;
 mod template_iterator;

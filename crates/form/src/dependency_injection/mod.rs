@@ -1,9 +1,12 @@
 //! The `DependencyInjection` namespace: [`FormPass`], which gives the
 //! `form.extension` service the tagged types, type extensions and
-//! guessers.
+//! guessers; [`services`], the form services of a booted container and
+//! their constructors.
 //!
 //! Upstream: none
 
 mod form_pass;
+pub mod services;
 
 pub use form_pass::FormPass;
+pub use services::register_classes;
