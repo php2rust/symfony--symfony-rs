@@ -1,13 +1,13 @@
 # symfony/security-csrf at c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f: upstream file	classes	code lines	status	rust files
-CsrfToken.php	CsrfToken	23	pending	
-CsrfTokenManager.php	CsrfTokenManager	95	pending	
-CsrfTokenManagerInterface.php	CsrfTokenManagerInterface	8	pending	
-Exception/TokenNotFoundException.php	TokenNotFoundException	5	pending	
+CsrfToken.php	CsrfToken	23	ported	crates/security-csrf/src/csrf_token.rs
+CsrfTokenManager.php	CsrfTokenManager	95	ported	crates/security-csrf/src/csrf_token_manager.rs
+CsrfTokenManagerInterface.php	CsrfTokenManagerInterface	8	ported	crates/security-csrf/src/csrf_token_manager_interface.rs
+Exception/TokenNotFoundException.php	TokenNotFoundException	5	ported	crates/security-csrf/src/exception.rs
 SameOriginCsrfListener.php	SameOriginCsrfListener	51	pending	
 SameOriginCsrfTokenManager.php	SameOriginCsrfTokenManager	191	pending	
-TokenGenerator/TokenGeneratorInterface.php	TokenGeneratorInterface	5	pending	
-TokenGenerator/UriSafeTokenGenerator.php	UriSafeTokenGenerator	16	pending	
-TokenStorage/ClearableTokenStorageInterface.php	ClearableTokenStorageInterface	5	pending	
-TokenStorage/NativeSessionTokenStorage.php	NativeSessionTokenStorage	61	pending	
-TokenStorage/SessionTokenStorage.php	SessionTokenStorage	62	pending	
-TokenStorage/TokenStorageInterface.php	TokenStorageInterface	9	pending	
+TokenGenerator/TokenGeneratorInterface.php	TokenGeneratorInterface	5	ported	crates/security-csrf/src/token_generator/token_generator_interface.rs
+TokenGenerator/UriSafeTokenGenerator.php	UriSafeTokenGenerator	16	ported	crates/security-csrf/src/token_generator/uri_safe_token_generator.rs
+TokenStorage/ClearableTokenStorageInterface.php	ClearableTokenStorageInterface	5	ported	crates/security-csrf/src/token_storage/token_storage_interface.rs
+TokenStorage/NativeSessionTokenStorage.php	NativeSessionTokenStorage	61	ported	crates/security-csrf/src/token_storage/native_session_token_storage.rs
+TokenStorage/SessionTokenStorage.php	SessionTokenStorage	62	ported	crates/security-csrf/src/token_storage/session_token_storage.rs
+TokenStorage/TokenStorageInterface.php	TokenStorageInterface	9	ported	crates/security-csrf/src/token_storage/token_storage_interface.rs
