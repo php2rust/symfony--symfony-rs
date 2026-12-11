@@ -6,6 +6,9 @@
 //!
 //! Upstream: symfony/serializer Encoder/EncoderInterface.php Encoder/DecoderInterface.php Encoder/ContextAwareEncoderInterface.php Encoder/ContextAwareDecoderInterface.php Encoder/NormalizationAwareInterface.php Encoder/ChainEncoder.php Encoder/ChainDecoder.php Encoder/JsonEncoder.php Encoder/JsonEncode.php Encoder/JsonDecode.php
 
+#[cfg(feature = "yaml")]
+pub mod yaml_encoder;
+
 use std::collections::HashMap;
 use std::sync::{PoisonError, RwLock};
 

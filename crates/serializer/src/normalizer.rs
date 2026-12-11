@@ -15,6 +15,7 @@ pub mod date_time_zone_normalizer;
 pub mod json_serializable_normalizer;
 pub mod object_normalizer;
 pub mod problem_normalizer;
+pub mod translatable_normalizer;
 pub mod unwrapping_denormalizer;
 
 pub use abstract_normalizer::AbstractNormalizer;
@@ -27,6 +28,7 @@ pub use json_serializable_normalizer::JsonSerializableNormalizer;
 pub use object_normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
 use php_value::Value;
 pub use problem_normalizer::ProblemNormalizer;
+pub use translatable_normalizer::TranslatableNormalizer;
 pub use unwrapping_denormalizer::UnwrappingDenormalizer;
 
 use crate::{Context, Link, Result};

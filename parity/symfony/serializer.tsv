@@ -254,13 +254,13 @@ Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNoTypeCastRootAttribute	pen
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testNotEncodableValueExceptionMessageForAResource	pending	
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testPreventsComplexExternalEntities	pending	
 Tests/Encoder/XmlEncoderTest.php	XmlEncoderTest::testReentrantXmlEncoder	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testContext	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testDecode	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testEncode	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testIndentation	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testInvalidYaml	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsDecoding	pending	
-Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsEncoding	pending	
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testContext	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testContext
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testDecode	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testDecode
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testEncode	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testEncode
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testIndentation	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testIndentation
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testInvalidYaml	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testInvalidYaml
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testSupportsDecoding
+Tests/Encoder/YamlEncoderTest.php	YamlEncoderTest::testSupportsEncoding	ported	crates/serializer/tests/encoder/yaml_encoder_test.rs::testSupportsEncoding
 Tests/Extractor/ObjectPropertyListExtractorTest.php	ObjectPropertyListExtractorTest::testGetPropertiesWithObjectClassResolver	pending	
 Tests/Extractor/ObjectPropertyListExtractorTest.php	ObjectPropertyListExtractorTest::testGetPropertiesWithoutObjectClassResolver	pending	
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testContextsNotMergedIfAlreadyDefined	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testContextsNotMergedIfAlreadyDefined
@@ -994,9 +994,9 @@ Tests/Normalizer/PropertyNormalizerTest.php	PropertyNormalizerTest::testUnableTo
 Tests/Normalizer/PropertyNormalizerTest.php	PropertyNormalizerTest::testUnableToNormalizeObjectAttribute	pending	
 Tests/Normalizer/PropertyNormalizerTest.php	PropertyNormalizerTest::testUncallableCallbacks	pending	
 Tests/Normalizer/PropertyNormalizerTest.php	PropertyNormalizerTest::testWithoutSkipUninitializedValues	pending	
-Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testNormalize	pending	
-Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testNormalizeWithNormalizationLocalePassedInConstructor	pending	
-Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testSupportsNormalization	pending	
+Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testNormalize	ported	crates/serializer/tests/normalizer/translatable_normalizer_test.rs::testNormalize
+Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testNormalizeWithNormalizationLocalePassedInConstructor	ported	crates/serializer/tests/normalizer/translatable_normalizer_test.rs::testNormalizeWithNormalizationLocalePassedInConstructor
+Tests/Normalizer/TranslatableNormalizerTest.php	TranslatableNormalizerTest::testSupportsNormalization	ported	crates/serializer/tests/normalizer/translatable_normalizer_test.rs::testSupportsNormalization
 Tests/Normalizer/UidNormalizerTest.php	UidNormalizerTest::testDenormalize	pending	
 Tests/Normalizer/UidNormalizerTest.php	UidNormalizerTest::testDenormalizeCustomAbstractUid	pending	
 Tests/Normalizer/UidNormalizerTest.php	UidNormalizerTest::testDenormalizeOurAbstractUid	pending	

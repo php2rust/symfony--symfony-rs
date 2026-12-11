@@ -7,6 +7,7 @@ mod chain_encoder_test;
 mod json_decode_test;
 mod json_encode_test;
 mod json_encoder_test;
+mod yaml_encoder_test;
 
 use php_value::{Key, PhpArray, Value};
 

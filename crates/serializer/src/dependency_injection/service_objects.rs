@@ -32,7 +32,7 @@ use crate::name_converter::{
 use crate::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, DateTimeNormalizer, DateTimeZoneNormalizer,
     JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, ProblemNormalizer,
-    UnwrappingDenormalizer,
+    TranslatableNormalizer, UnwrappingDenormalizer,
 };
 use crate::serializer::Serializer;
 
@@ -60,9 +60,14 @@ pub const JSON_SERIALIZABLE_NORMALIZER: &str =
 /// `Symfony\Component\Serializer\Normalizer\ProblemNormalizer`.
 pub const PROBLEM_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\ProblemNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\TranslatableNormalizer`.
+pub const TRANSLATABLE_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\TranslatableNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\UnwrappingDenormalizer`.
 pub const UNWRAPPING_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
+/// `Symfony\Component\Serializer\Encoder\YamlEncoder`.
+pub const YAML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\YamlEncoder";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
 pub const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder";
 /// `Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory`.
@@ -418,6 +423,24 @@ fn construct_problem_normalizer(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new TranslatableNormalizer($translator, $defaultContext)`: the
+/// translator is any object; the translatables' `trans()` gets it.
+fn construct_translatable_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let Some(translator) = argument(arguments, 0, "translator").and_then(Value::as_object) else {
+        let value = argument(arguments, 0, "translator")
+            .cloned()
+            .unwrap_or(Value::Null);
+        return Err(not_ported(TRANSLATABLE_NORMALIZER, "translator", &value));
+    };
+    let default_context = array_argument(arguments, 1, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(TranslatableNormalizer::new(
+            translator.clone(),
+            &default_context,
+        )) as Component,
+    ))
+}
+
 /// `new UnwrappingDenormalizer($propertyAccessor)`.
 fn construct_unwrapping_denormalizer(arguments: &PhpArray) -> Result<Value> {
     let property_accessor = object_argument(
@@ -445,6 +468,21 @@ fn construct_json_encoder(arguments: &PhpArray) -> Result<Value> {
     Ok(ComponentObject::value(
         Arc::new(JsonEncoder::new(None, None, &default_context)) as Component,
     ))
+}
+
+/// `new YamlEncoder($dumper, $parser, $defaultContext)`: only the default
+/// dumper and parser (feature `yaml`).
+#[cfg(feature = "yaml")]
+fn construct_yaml_encoder(arguments: &PhpArray) -> Result<Value> {
+    for (position, name) in [(0, "dumper"), (1, "parser")] {
+        if let Some(value) = argument(arguments, position, name) {
+            return Err(not_ported(YAML_ENCODER, name, value));
+        }
+    }
+    let default_context = array_argument(arguments, 2, "defaultContext");
+    let encoder = crate::encoder::yaml_encoder::YamlEncoder::new(&default_context)
+        .map_err(|error| serializer_error(&error))?;
+    Ok(ComponentObject::value(Arc::new(encoder) as Component))
 }
 
 /// `new ClassMetadataFactory($loader)`.
@@ -585,8 +623,11 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
         construct_json_serializable_normalizer,
     ),
     (PROBLEM_NORMALIZER, construct_problem_normalizer),
+    (TRANSLATABLE_NORMALIZER, construct_translatable_normalizer),
     (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
     (JSON_ENCODER, construct_json_encoder),
+    #[cfg(feature = "yaml")]
+    (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
     (LOADER_CHAIN, construct_loader_chain),
     (ATTRIBUTE_LOADER, construct_attribute_loader),

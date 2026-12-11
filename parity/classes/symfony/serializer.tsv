@@ -48,7 +48,7 @@ Encoder/JsonEncode.php	JsonEncode	33	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncoder.php	JsonEncoder	34	ported	crates/serializer/src/encoder.rs
 Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	ported	crates/serializer/src/encoder.rs
 Encoder/XmlEncoder.php	XmlEncoder	370	pending	
-Encoder/YamlEncoder.php	YamlEncoder	62	pending	
+Encoder/YamlEncoder.php	YamlEncoder	62	ported	crates/serializer/src/encoder/yaml_encoder.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/serializer/src/exception.rs
 Exception/CircularReferenceException.php	CircularReferenceException	4	ported	crates/serializer/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/serializer/src/exception.rs
@@ -116,7 +116,7 @@ Normalizer/ObjectNormalizer.php	ObjectNormalizer	187	ported	crates/serializer/sr
 Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	ported	crates/serializer/src/normalizer.rs
 Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	ported	crates/serializer/src/normalizer/problem_normalizer.rs
 Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	pending	
-Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	pending	
+Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	ported	crates/serializer/src/normalizer/translatable_normalizer.rs
 Normalizer/UidNormalizer.php	UidNormalizer	58	pending	
 Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	ported	crates/serializer/src/normalizer/unwrapping_denormalizer.rs
 Serializer.php	Serializer	277	ported	crates/serializer/src/serializer.rs

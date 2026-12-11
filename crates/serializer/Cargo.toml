@@ -22,6 +22,9 @@ dependency-injection = [
     "symfony-property-info/dependency-injection",
 ]
 
+# The YAML encoder (symfony/yaml is in upstream's require-dev only).
+yaml = ["dep:symfony-yaml"]
+
 [dependencies]
 php-date = { workspace = true }
 php-value = { workspace = true }
@@ -30,6 +33,7 @@ symfony-deprecation-contracts = { workspace = true }
 symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
 symfony-type-info = { path = "../type-info" }
+symfony-yaml = { path = "../yaml", optional = true }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
@@ -38,7 +42,7 @@ serde_json = "1.0.154"
 symfony-dependency-injection = { path = "../dependency-injection" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }
-symfony-serializer = { path = ".", features = ["dependency-injection"] }
+symfony-serializer = { path = ".", features = ["dependency-injection", "yaml"] }
 
 [lints]
 workspace = true

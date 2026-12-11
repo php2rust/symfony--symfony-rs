@@ -35,9 +35,11 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | `DateTimeNormalizer` (formats, time zones, `datetime_cast`, the loose constructor's deprecation) and `DateTimeZoneNormalizer`, over php-date's `DateTimeImmutable` and `\DateTime` objects | `Normalizer/DateTime*Normalizer.php` | DateTimeNormalizerTest, DateTimeZoneNormalizerTest |
 | `BackedEnumNormalizer` (`allow_invalid_values`; enums declared with `php::register_enum`), `JsonSerializableNormalizer` (circular references) and `UnwrappingDenormalizer` (`unwrap_path`) | `Normalizer/BackedEnumNormalizer.php`, `Normalizer/JsonSerializableNormalizer.php`, `Normalizer/UnwrappingDenormalizer.php` | BackedEnumNormalizerTest, JsonSerializableNormalizerTest, UnwrappingDenormalizerTest |
 | `ProblemNormalizer`: a `FlattenException` as an RFC 7807 problem, with the violations of a `PartialDenormalizationException` in an HTTP exception (`ErrorObject`) | `Normalizer/ProblemNormalizer.php` | ProblemNormalizerTest (the two validation failure tests wait for `ConstraintViolationListNormalizer`) |
+| `TranslatableNormalizer`: a translatable object's `trans($translator, $locale)` | `Normalizer/TranslatableNormalizer.php` | TranslatableNormalizerTest |
+| `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
 | `AttributeMetadata`, `ClassMetadata`, `ClassDiscriminatorMapping` | `Mapping/*.php` | AttributeMetadataTest, ClassMetadataTest |
 | `SerializerPass` (feature `dependency-injection`): normalizers and encoders by tag and priority, named serializers and their child definitions, default context bindings, debug wrappers | `DependencyInjection/SerializerPass.php` | SerializerPassTest (24) |
-| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `BackedEnumNormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonSerializableNormalizer`, `ProblemNormalizer`, `UnwrappingDenormalizer`, `JsonEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
+| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `BackedEnumNormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonSerializableNormalizer`, `ProblemNormalizer`, `TranslatableNormalizer`, `UnwrappingDenormalizer`, `JsonEncoder`, `YamlEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
 | `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
 
 How the Rust form differs from PHP's:
@@ -60,6 +62,7 @@ How the Rust form differs from PHP's:
   objects (`FlattenException` getters, `HttpExceptionInterface`,
   `getPrevious()`, `getViolations()`, a translator's `trans()`), so the
   serializer needs no error-handler or kernel dependency.
-- `CustomNormalizer`, the other normalizers and encoders (XML, CSV,
-  YAML), the PSR-6 metadata cache and the debug (traceable) classes are
+- `YamlEncoder`'s parser creates `stdClass` objects for `!php/object`
+  (PHP creates any declared class).
+- `CustomNormalizer`, the other normalizers and encoders (XML, CSV), the PSR-6 metadata cache and the debug (traceable) classes are
   not ported yet.
