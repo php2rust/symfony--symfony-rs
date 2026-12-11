@@ -3059,6 +3059,8 @@ crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/Hostn
 crates/validator/src/constraints/hostname.rs	symfony/validator	Constraints/HostnameValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/iban.rs	symfony/validator	Constraints/Iban.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/iban.rs	symfony/validator	Constraints/IbanValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/image.rs	symfony/validator	Constraints/Image.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/image.rs	symfony/validator	Constraints/ImageValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/intl_code.rs	symfony/validator	Constraints/CountryValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/intl_code.rs	symfony/validator	Constraints/LanguageValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/intl_code.rs	symfony/validator	Constraints/CurrencyValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3256,6 +3258,8 @@ crates/validator/tests/constraints/hostname_validator_test.rs	symfony/validator	
 crates/validator/tests/constraints/iban_validator_test.rs	symfony/validator	Tests/Constraints/IbanValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/identical_to_test.rs	symfony/validator	Tests/Constraints/IdenticalToTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/identical_to_validator_test.rs	symfony/validator	Tests/Constraints/IdenticalToValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/image_test.rs	symfony/validator	Tests/Constraints/ImageTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/image_validator_test.rs	symfony/validator	Tests/Constraints/ImageValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/ip_test.rs	symfony/validator	Tests/Constraints/IpTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/ip_validator_test.rs	symfony/validator	Tests/Constraints/IpValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/is_false_validator_test.rs	symfony/validator	Tests/Constraints/IsFalseValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b

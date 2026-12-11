@@ -77,8 +77,8 @@ Constraints/Iban.php	Iban	28	ported	crates/validator/src/constraints/iban.rs
 Constraints/IbanValidator.php	IbanValidator	203	ported	crates/validator/src/constraints/iban.rs
 Constraints/IdenticalTo.php	IdenticalTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/IdenticalToValidator.php	IdenticalToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/Image.php	Image	183	pending	
-Constraints/ImageValidator.php	ImageValidator	239	pending	
+Constraints/Image.php	Image	183	ported	crates/validator/src/constraints/image.rs
+Constraints/ImageValidator.php	ImageValidator	239	ported	crates/validator/src/constraints/image.rs
 Constraints/Ip.php	Ip	87	ported	crates/validator/src/constraints/ip.rs
 Constraints/IpValidator.php	IpValidator	60	ported	crates/validator/src/constraints/ip.rs
 Constraints/IsFalse.php	IsFalse	20	ported	crates/validator/src/constraints/is_false.rs

@@ -62,6 +62,8 @@ mod hostname_validator_test;
 mod iban_validator_test;
 mod identical_to_test;
 mod identical_to_validator_test;
+mod image_test;
+mod image_validator_test;
 mod ip_test;
 mod ip_validator_test;
 mod is_false_validator_test;

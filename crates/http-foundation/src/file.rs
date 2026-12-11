@@ -132,6 +132,7 @@ pub(crate) const FILE_METHODS: &[&str] = &[
     "isReadable",
     "getMimeType",
     "guessExtension",
+    "getContent",
     "__toString",
 ];
 
@@ -160,6 +161,10 @@ pub(crate) fn call_file_method(
         "isreadable" => Ok(Value::Bool(file.is_readable())),
         "getmimetype" => optional(file.get_mime_type()),
         "guessextension" => optional(file.guess_extension()),
+        "getcontent" => match file.get_content() {
+            Ok(content) => bytes(&content),
+            Err(e) => Err(crate::request_object::thrown(&e)),
+        },
         _ => return None,
     })
 }
