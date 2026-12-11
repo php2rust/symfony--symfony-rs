@@ -1,7 +1,7 @@
 # symfony/validator at 020b0f92a34367a36ffad5956501f971545a3b9b: upstream file	classes	code lines	status	rust files
 Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	ported	crates/validator/src/attribute/extends_validation_for.rs
 Attribute/HasNamedArguments.php	HasNamedArguments	5	pending	
-Command/DebugCommand.php	DebugCommand	189	pending	
+Command/DebugCommand.php	DebugCommand	189	ported	crates/validator/src/command/debug_command.rs
 Constraint.php	Constraint	79	ported	crates/validator/src/constraint.rs
 ConstraintValidator.php	ConstraintValidator	96	ported	crates/validator/src/constraint_validator.rs
 ConstraintValidatorFactory.php	ConstraintValidatorFactory	16	ported	crates/validator/src/constraint_validator_factory.rs

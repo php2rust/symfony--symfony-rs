@@ -52,6 +52,14 @@ foreach ($paths as $path) {
     $attributes += record_file_attributes(file_get_contents($path));
 }
 
+// Tests/Dummy: the classes of DebugCommandTest.
+$paths = glob($root.'/validator/Tests/Dummy/*.php');
+sort($paths);
+foreach ($paths as $path) {
+    require_once $path;
+    $attributes += record_file_attributes(file_get_contents($path));
+}
+
 // Classes that a test file declares next to its test case: the class
 // declaration is taken from the file's tokens and declared on its own, as
 // the test case's parent (PHPUnit) is not installed here.
@@ -202,6 +210,7 @@ $prefixes = [
     'Symfony\\Component\\Validator\\Tests\\Constraints\\',
     'Symfony\\Component\\Validator\\Tests\\Mapping\\',
     'Symfony\\Component\\Validator\\Tests\\DependencyInjection\\',
+    'Symfony\\Component\\Validator\\Tests\\Dummy\\',
 ];
 $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
 $names = array_values(array_filter($names, static function ($n) use ($prefixes) {
