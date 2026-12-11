@@ -59,6 +59,7 @@ mod greater_than_or_equal_validator_test;
 mod greater_than_test;
 mod greater_than_validator_test;
 mod group_sequence_provider_test;
+mod group_sequence_test;
 mod hostname_test;
 mod hostname_validator_test;
 mod iban_validator_test;
