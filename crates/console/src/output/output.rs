@@ -76,6 +76,12 @@ pub trait OutputInterface {
     fn get_error_output(&mut self) -> Option<&mut dyn OutputInterface> {
         None
     }
+
+    /// `$output instanceof ConsoleOutputInterface`: whether
+    /// [`get_error_output`](Self::get_error_output) gives an output.
+    fn has_error_output(&self) -> bool {
+        false
+    }
 }
 
 /// `doWrite($message, $newline)`.

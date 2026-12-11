@@ -17,6 +17,7 @@ use php_value::PhpArray;
 use symfony_console::ConsoleError;
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::env::putenv;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
 use symfony_console::input::input::Input;
@@ -498,5 +499,97 @@ fn testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable() -> R {
     error_style.write("x")?;
     drop(error_style);
     assert_eq!(b"x", output.get_stream().as_slice());
+    Ok(())
+}
+
+/// `createMock(OutputInterface::class)` for an error output: counts
+/// `write()` calls.
+#[derive(Default)]
+struct CountingOutput {
+    formatter: OutputFormatter,
+    writes: usize,
+}
+
+impl OutputInterface for CountingOutput {
+    fn write_messages(&mut self, _messages: &[&str], _newline: bool, _options: i64) -> R {
+        self.writes += 1;
+        Ok(())
+    }
+
+    fn set_verbosity(&mut self, _level: i64) {}
+
+    fn get_verbosity(&self) -> i64 {
+        VERBOSITY_NORMAL
+    }
+
+    fn set_decorated(&mut self, _decorated: bool) {}
+
+    fn is_decorated(&self) -> bool {
+        false
+    }
+
+    fn set_formatter(&mut self, formatter: OutputFormatter) {
+        self.formatter = formatter;
+    }
+
+    fn get_formatter(&mut self) -> &mut OutputFormatter {
+        &mut self.formatter
+    }
+}
+
+/// `createMock(ConsoleOutputInterface::class)`: counts `getErrorOutput()`
+/// calls.
+#[derive(Default)]
+struct MockConsoleOutput {
+    formatter: OutputFormatter,
+    error_output: CountingOutput,
+    error_output_calls: usize,
+}
+
+impl OutputInterface for MockConsoleOutput {
+    fn write_messages(&mut self, _messages: &[&str], _newline: bool, _options: i64) -> R {
+        Ok(())
+    }
+
+    fn set_verbosity(&mut self, _level: i64) {}
+
+    fn get_verbosity(&self) -> i64 {
+        VERBOSITY_NORMAL
+    }
+
+    fn set_decorated(&mut self, _decorated: bool) {}
+
+    fn is_decorated(&self) -> bool {
+        false
+    }
+
+    fn set_formatter(&mut self, formatter: OutputFormatter) {
+        self.formatter = formatter;
+    }
+
+    fn get_formatter(&mut self) -> &mut OutputFormatter {
+        &mut self.formatter
+    }
+
+    fn get_error_output(&mut self) -> Option<&mut dyn OutputInterface> {
+        self.error_output_calls += 1;
+        Some(&mut self.error_output)
+    }
+
+    fn has_error_output(&self) -> bool {
+        true
+    }
+}
+
+#[test]
+fn testGetErrorStyle() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = MockConsoleOutput::default();
+
+    let io = SymfonyStyle::new(&input, &mut output)?;
+    io.get_error_style()?.write("")?;
+
+    assert_eq!(1, output.error_output_calls);
+    assert_eq!(1, output.error_output.writes);
     Ok(())
 }

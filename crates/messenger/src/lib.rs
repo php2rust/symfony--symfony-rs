@@ -9,6 +9,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "console")]
+pub mod command;
 pub mod container;
 pub mod envelope;
 pub mod event;

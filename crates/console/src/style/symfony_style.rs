@@ -7,8 +7,7 @@
 //! to the decorated output directly, as upstream's are.
 //!
 //! Not ported: `askFile()` (`FileQuestion`), progress bars, trees, and
-//! sections of a `ConsoleOutput`. `getErrorStyle()` returns a style on the
-//! same output, since no output here has a separate error output.
+//! sections of a `ConsoleOutput`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -18,7 +17,7 @@ use std::fmt::Write as _;
 
 use php_value::{Key, PhpArray, Value};
 
-use crate::exception::Result;
+use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::helper::helper::Helper;
 use crate::helper::output_wrapper::OutputWrapper;
@@ -464,10 +463,17 @@ impl<'a> SymfonyStyle<'a> {
             .write_messages(&["\n".repeat(count).as_str()], false, OUTPUT_NORMAL)
     }
 
-    /// `getErrorStyle()`: a new style on the same output (none here has a
-    /// separate error output).
+    /// `getErrorStyle()`: a new style on the error output of a
+    /// `ConsoleOutputInterface`, on the same output otherwise.
     pub fn get_error_style(self) -> Result<Self> {
-        SymfonyStyle::new(self.input, self.output)
+        let (input, output) = (self.input, self.output);
+        if output.has_error_output() {
+            let error_output = output
+                .get_error_output()
+                .ok_or_else(|| ConsoleError::Runtime("The error output went away.".to_owned()))?;
+            return SymfonyStyle::new(input, error_output);
+        }
+        SymfonyStyle::new(input, output)
     }
 
     /// `createTable()`: a Table on the decorated output, in the
