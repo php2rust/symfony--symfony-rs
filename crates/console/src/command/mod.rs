@@ -5,3 +5,4 @@
 #[allow(clippy::module_inception)]
 pub mod command;
 pub mod default_commands;
+pub mod invokable_command;
