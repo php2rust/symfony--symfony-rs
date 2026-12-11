@@ -12,6 +12,11 @@
 
 pub mod configurator;
 
+#[cfg(feature = "attribute")]
+pub mod attribute_class_loader;
+#[cfg(feature = "attribute")]
+pub mod attribute_file_loader;
+
 #[cfg(feature = "config")]
 pub mod closure_loader;
 #[cfg(feature = "config")]
@@ -29,6 +34,10 @@ pub mod php_file_loader;
 #[cfg(feature = "yaml")]
 pub mod yaml_file_loader;
 
+#[cfg(feature = "attribute")]
+pub use attribute_class_loader::{AttributeClassLoader, AttributeClassLoaderSubclass};
+#[cfg(feature = "attribute")]
+pub use attribute_file_loader::AttributeFileLoader;
 #[cfg(feature = "config")]
 pub use closure_loader::{ClosureLoader, RouteClosure};
 #[cfg(feature = "config")]

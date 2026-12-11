@@ -9,6 +9,8 @@
 #   scripts/record.sh routing-url-matcher crates/routing/tests/data/url_matcher.json (UrlMatcher and RedirectableUrlMatcher)
 #   scripts/record.sh routing-compiled-url-generator crates/routing/tests/data/compiled_url_generator.json (CompiledUrlGenerator and its dumper)
 #   scripts/record.sh routing-compiled-url-matcher crates/routing/tests/data/compiled_url_matcher.json (CompiledUrlMatcher and its dumper)
+#   scripts/record.sh routing-find-class crates/routing/tests/data/find_class.tsv (AttributeFileLoader::findClass() of every upstream PHP file)
+#   scripts/record.sh routing-attribute-fixtures crates/routing/tests/data/attribute_fixtures.json (how PHP reflects the attribute loader fixtures)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
 #   scripts/record.sh second-app-w1 oracle/apps/easyadmin-demo/w1.json (second app, W1)
@@ -225,6 +227,28 @@ routing_compiled_url_matcher() {
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "compiled collections")' "$tmp"
     mv "$tmp" "$out"
     echo "CompiledUrlMatcher answers written to $out"
+}
+
+routing_attribute_fixtures() {
+    local out=crates/routing/tests/data/attribute_fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/routing_attribute_fixtures.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "classes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "routing attribute fixture reflection written to $out"
+}
+
+routing_find_class() {
+    local out=crates/routing/tests/data/find_class.tsv tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/routing_find_class.php > "$tmp"
+    wc -l < "$tmp"
+    mv "$tmp" "$out"
+    echo "findClass() results written to $out"
 }
 
 multipart() { python oracle/recorders/multipart.py; }
@@ -1513,6 +1537,8 @@ case "${1:-}" in
     routing-url-matcher) routing_url_matcher ;;
     routing-compiled-url-generator) routing_compiled_url_generator ;;
     routing-compiled-url-matcher) routing_compiled_url_matcher ;;
+    routing-attribute-fixtures) routing_attribute_fixtures ;;
+    routing-find-class) routing_find_class ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;

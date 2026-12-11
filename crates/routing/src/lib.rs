@@ -18,6 +18,7 @@
 #![forbid(unsafe_code)]
 
 pub mod alias;
+pub mod attribute;
 pub mod compiled_route;
 pub mod compiled_url_generator;
 pub mod compiled_url_generator_dumper;
@@ -30,6 +31,8 @@ pub mod generator;
 pub mod loader;
 mod ordered;
 mod php;
+#[cfg(feature = "attribute")]
+mod php_tokens;
 pub mod redirectable_url_matcher;
 pub mod request_context;
 pub mod request_context_object;
