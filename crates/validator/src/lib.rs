@@ -15,6 +15,8 @@ pub mod constraints;
 #[cfg(feature = "dependency-injection")]
 pub mod container_constraint_validator_factory;
 pub mod context;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;

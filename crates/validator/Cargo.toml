@@ -33,6 +33,10 @@ property-info = ["dep:symfony-property-info"]
 # NotCompromisedPasswordValidator's HTTP client (symfony/http-client is in
 # upstream's require-dev only).
 http-client = ["dep:symfony-http-client"]
+# The DataCollector namespace (ValidatorDataCollector), a profiler
+# collector (symfony/http-kernel and symfony/var-dumper are in upstream's
+# require-dev only).
+data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 
 [dependencies]
 # Values under validation, objects and their reflection.
@@ -74,6 +78,8 @@ symfony-stopwatch = { path = "../stopwatch" }
 # ContainerConstraintValidatorFactory's container.
 psr-container = { workspace = true, optional = true }
 symfony-http-client = { path = "../http-client", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-var-dumper = { path = "../var-dumper", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
 sha1 = "0.11.0"
@@ -81,7 +87,7 @@ encoding_rs = "0.8.44"
 
 [dev-dependencies]
 # The tests cover the YAML and XML loaders too.
-symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client"] }
+symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector"] }
 php2rust-test-support = { workspace = true }
 # The containers of the compiler pass and ContainerConstraintValidatorFactory tests.
 symfony-dependency-injection = { path = "../dependency-injection" }
@@ -90,6 +96,12 @@ php-value = { workspace = true, features = ["vectors"] }
 # Reads the recorded fixture reflection (tests/data/fixtures.json) and
 # filter_var() answers (tests/data/filter_domain.json).
 serde_json = "1.0.154"
+# ValidatorDataCollectorTest calls the collector interfaces.
+symfony-http-kernel = { path = "../http-kernel" }
+# TranslationFilesTest checks the XLIFF files with XliffUtils::validateSchema.
+symfony-translation = { path = "../translation" }
+# TranslationFilesTest reads the XLIFF files.
+php-dom = { workspace = true }
 
 [lints]
 workspace = true
