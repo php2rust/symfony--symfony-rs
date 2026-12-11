@@ -1329,8 +1329,48 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             program::current().enums,
         )))
     });
+    if registry.class(REQUEST_PAYLOAD_VALUE_RESOLVER).is_none() {
+        // the class's methods, which a lazy proxy of the service forwards
+        for (interface, method, is_static) in [
+            (
+                "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                "resolve",
+                false,
+            ),
+            (
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                "getSubscribedEvents",
+                true,
+            ),
+        ] {
+            if registry.class(interface).is_none() {
+                registry.add_class(
+                    ClassMetadata::interface(interface)
+                        .with_method(MethodMetadata::public(method).with_static(is_static)),
+                );
+            }
+        }
+        registry.add_class(
+            ClassMetadata::class(REQUEST_PAYLOAD_VALUE_RESOLVER)
+                .with_interfaces(&[
+                    "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                    "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                ])
+                .with_method(MethodMetadata::public("resolve"))
+                .with_method(MethodMetadata::public("onKernelControllerArguments"))
+                .with_method(MethodMetadata::public("getSubscribedEvents").with_static(true)),
+        );
+    }
     add(registry, REQUEST_PAYLOAD_VALUE_RESOLVER, |_| {
-        Ok(subscriber(UnportedRequestPayloadValueResolver))
+        // the dispatcher's listener closure calls the method through
+        // `PhpObject` (`[$service, 'onKernelControllerArguments']`)
+        Ok(
+            CallableObject::subscriber(Arc::new(UnportedRequestPayloadValueResolver))
+                .with_methods(&["onKernelControllerArguments"], |_, _| {
+                    Some(Ok(Value::Null))
+                })
+                .into_value(),
+        )
     });
     add(registry, DATE_TIME_VALUE_RESOLVER, |_| {
         Ok(ValueResolverObject::value(UnportedDateTimeValueResolver))
