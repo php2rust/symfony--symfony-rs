@@ -73,6 +73,7 @@ use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
 use crate::http_kernel::{HttpKernel, Options};
 use crate::kernel::HttpKernelObject;
+use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
 use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
@@ -504,6 +505,27 @@ impl PhpObject for ArgumentResolverObject {
                 "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface",
             )
     }
+}
+
+/// The entries of an iterable argument (a `RewindableGenerator` or an
+/// array), with their keys.
+fn iterable_entries(value: &Value) -> Result<Vec<(Key, Value)>> {
+    let mut entries = Vec::new();
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
+    {
+        for pair in generator.get_iterator() {
+            let (key, service) = pair?;
+            let key = match key {
+                Value::Int(i) => Key::Int(i),
+                key => Key::from_bytes(key.to_php_string().unwrap_or_default().as_bytes()),
+            };
+            entries.push((key, service));
+        }
+    } else if let Some(array) = value.as_array() {
+        entries.extend(array.iter().map(|(k, v)| (k.clone(), v.clone())));
+    }
+    Ok(entries)
 }
 
 /// The value resolvers of an iterable argument (a `RewindableGenerator`
@@ -1101,7 +1123,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// Declares to `registry` the constructors of the `HttpKernel` services:
 /// `HttpKernel`, `ContainerControllerResolver`, `ArgumentResolver` with
 /// `ArgumentMetadataFactory` and the value resolvers, the kernel's event
-/// subscribers (`ResponseListener`, `LocaleListener`,
+/// subscribers (`ResponseListener`, `LocaleListener`, `LocaleAwareListener`,
 /// `ValidateRequestListener`, `DisallowRobotsIndexingListener`,
 /// `ErrorListener`, `ControllerAttributesListener`), `ErrorController`,
 /// and `HtmlErrorRenderer` with its two factories.
@@ -1226,6 +1248,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             router,
             argument(arguments, 3, "useAcceptLanguageHeader").is_truthy(),
             &enabled,
+        )))
+    });
+    add(registry, locale_aware_listener::CLASS, |arguments| {
+        let services = argument(arguments, 0, "localeAwareServices");
+        Ok(subscriber(LocaleAwareListener::with_iterable(
+            move || iterable_entries(&services).map_err(throwable),
+            request_stack(&argument(arguments, 1, "requestStack")),
         )))
     });
     add(registry, validate_request_listener::CLASS, |_| {
