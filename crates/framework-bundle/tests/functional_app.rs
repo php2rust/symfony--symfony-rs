@@ -101,9 +101,15 @@ static CONTAINER_DEBUG: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ContainerDebug.json")
 });
 
+/// What PHP gave for the test case `ContainerLint`.
+static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ContainerLint.json"))
+        .expect("data/functional/ContainerLint.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 8] = [
+const TEST_CASES: [&str; 9] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -112,6 +118,7 @@ const TEST_CASES: [&str; 8] = [
     "RouterDebug",
     "ConfigDump",
     "ContainerDebug",
+    "ContainerLint",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -126,6 +133,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "RouterDebug" => Some(&ROUTER_DEBUG),
         "ConfigDump" => Some(&CONFIG_DUMP),
         "ContainerDebug" => Some(&CONTAINER_DEBUG),
+        "ContainerLint" => Some(&CONTAINER_LINT),
         _ => None,
     }
 }
