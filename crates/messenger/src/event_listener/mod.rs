@@ -1,0 +1,127 @@
+//! Port of the event listeners of Symfony\Component\Messenger\EventListener.
+//!
+//! Each listener has its PHP methods, and is an [`EventSubscriber`] whose
+//! [`Callable::call`] runs them by name.
+//!
+//! [`EventSubscriber`]: symfony_event_dispatcher::EventSubscriber
+//! [`Callable::call`]: symfony_event_dispatcher::Callable::call
+//!
+//! Upstream: none
+
+mod reset_services;
+mod send_failed_message_for_retry;
+mod stop_worker;
+
+pub use reset_services::ResetServicesListener;
+pub use send_failed_message_for_retry::SendFailedMessageForRetryListener;
+pub use stop_worker::{
+    StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
+    StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
+    StopWorkerOnTimeLimitListener,
+};
+use symfony_event_dispatcher::EventObject;
+
+/// The `TypeError` PHP throws when a listener method gets another event.
+#[derive(Debug)]
+pub(crate) struct ListenerTypeError(pub(crate) String);
+
+impl std::fmt::Display for ListenerTypeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ListenerTypeError {}
+
+/// `$event` as `T`, or PHP's `TypeError` for argument #1 of `$method`.
+pub(crate) fn event_as<'a, T: EventObject>(
+    event: &'a mut dyn EventObject,
+    class: &str,
+    method: &str,
+    expected: &str,
+) -> Result<&'a mut T, symfony_event_dispatcher::Throwable> {
+    let given = event.class();
+    event.downcast_mut::<T>().ok_or_else(|| {
+        Box::new(ListenerTypeError(format!(
+            "{class}::{method}(): Argument #1 ($event) must be of type {expected}, {given} given"
+        ))) as symfony_event_dispatcher::Throwable
+    })
+}
+
+/// What a listener method returns: nothing, or what it throws.
+pub(crate) trait ListenerResult {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable>;
+}
+
+impl ListenerResult for () {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable> {
+        Ok(())
+    }
+}
+
+impl ListenerResult for crate::exception::Result<()> {
+    fn into_listener_result(self) -> Result<(), symfony_event_dispatcher::Throwable> {
+        self.map_err(|e| {
+            Box::new(crate::exception::ThrowableError(e)) as symfony_event_dispatcher::Throwable
+        })
+    }
+}
+
+/// Implements [`Callable`](symfony_event_dispatcher::Callable) and
+/// [`EventSubscriber`](symfony_event_dispatcher::EventSubscriber) for a
+/// listener: its PHP methods, each with its event type and Rust method.
+macro_rules! subscriber {
+    (
+        $listener:ty, $class:expr,
+        [ $( $event:ty => $php:literal => $method:ident $(, $priority:expr)? ; )* ]
+    ) => {
+        impl symfony_event_dispatcher::Callable for $listener {
+            fn class(&self) -> &'static str {
+                $class
+            }
+
+            fn call(
+                &self,
+                method: &str,
+                event: &mut dyn symfony_event_dispatcher::EventObject,
+                _event_name: &str,
+                _dispatcher: &dyn symfony_event_dispatcher::EventDispatcherInterface,
+            ) -> std::result::Result<(), symfony_event_dispatcher::Throwable> {
+                match method {
+                    $(
+                        $php => {
+                            let event = $crate::event_listener::event_as::<$event>(
+                                event, $class, $php, <$event>::CLASS,
+                            )?;
+                            $crate::event_listener::ListenerResult::into_listener_result(
+                                self.$method(event),
+                            )
+                        }
+                    )*
+                    other => std::result::Result::Err(symfony_event_dispatcher::UndefinedMethod::error($class, other)),
+                }
+            }
+        }
+
+        impl symfony_event_dispatcher::EventSubscriber for $listener {
+            fn subscribed_events(
+                &self,
+            ) -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
+                vec![$(
+                    (
+                        <$event>::CLASS,
+                        subscriber!(@subscription $php $(, $priority)?),
+                    ),
+                )*]
+            }
+        }
+    };
+    (@subscription $php:literal) => {
+        symfony_event_dispatcher::Subscription::Method($php)
+    };
+    (@subscription $php:literal, $priority:expr) => {
+        symfony_event_dispatcher::Subscription::Prioritized($php, $priority)
+    };
+}
+
+pub(crate) use subscriber;
