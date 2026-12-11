@@ -27,7 +27,7 @@ use symfony_http_client::{
     Returned,
 };
 
-use crate::http_client_test_case::set_up;
+use crate::http_client_test_case::{port_8058, set_up};
 
 fn native() -> NativeHttpClient {
     NativeHttpClient::new(PhpArray::new(), 6).unwrap()
@@ -271,6 +271,7 @@ fn testRequestWithConsumedSeekableUnknownSizeBodyIsRestreamed() {
 #[test]
 fn testNetworkException() {
     let _guard = set_up();
+    let _port = port_8058();
     let factory = Psr17Factory;
     let client = Psr18Client::with_factories(native(), factory, factory);
 
