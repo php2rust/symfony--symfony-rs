@@ -2910,6 +2910,7 @@ dependencies = [
  "symfony-intl",
  "symfony-options-resolver",
  "symfony-property-access",
+ "symfony-security-csrf",
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
@@ -2920,6 +2921,7 @@ dependencies = [
 name = "symfony-framework-bundle"
 version = "0.1.0"
 dependencies = [
+ "md-5",
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
@@ -2942,6 +2944,7 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mime",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-routing",
@@ -3175,6 +3178,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-security-csrf"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "php2rust-value",
+ "symfony-http-foundation",
+ "twox-hash",
+]
+
+[[package]]
 name = "symfony-stopwatch"
 version = "0.1.0"
 dependencies = [
@@ -3220,15 +3233,18 @@ dependencies = [
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
+ "php2rust-intl",
  "php2rust-twig",
  "php2rust-value",
  "regex",
  "serde_json",
+ "symfony-dom-crawler",
  "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-stopwatch",
  "symfony-translation",
  "symfony-translation-contracts",
@@ -3251,6 +3267,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-property-access",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-twig-bridge",
 ]
 

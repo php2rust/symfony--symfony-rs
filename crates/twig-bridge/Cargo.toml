@@ -41,6 +41,11 @@ serde_json = "1.0.154"
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"
 serde_json = "1.0.154"
+# The form layout tests: assertMatchesXpath() (\DOMDocument, \DOMXPath),
+# the CSRF extension and token manager, \Locale::setDefault('en').
+symfony-dom-crawler = { path = "../dom-crawler" }
+symfony-security-csrf = { path = "../security-csrf" }
+php-intl = { workspace = true }
 
 [lints]
 workspace = true

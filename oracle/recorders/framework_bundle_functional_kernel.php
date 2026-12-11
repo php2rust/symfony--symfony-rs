@@ -1,0 +1,143 @@
+<?php
+// FrameworkBundle's functional test kernel (its
+// Tests/Functional/app/AppKernel.php) booted as AbstractWebTestCase boots
+// it, for one test case (the first argument), on the install of an
+// application that requires symfony/framework-bundle and what the test
+// case's configuration needs: symfony/form, symfony/validator,
+// symfony/security-csrf (forms, validation and CSRF protection are
+// enabled) and symfony/yaml (the configuration files), and the test case's
+// own packages (lib/upstream_install.php). FrameworkBundle's own
+// require-dev adds components this port has no crate for (serializer,
+// messenger, workflow, scheduler, json-streamer, translation's passes);
+// they register services these test cases do not use.
+//
+// Test cases:
+// - "TestServiceContainer" (TestServiceContainerTest,
+//   KernelTestCaseFreshCacheTest): var directory
+//   "FBTestServiceContainerTest", the root configs config.yml (environment
+//   "fbtestservicecontainertesttestservicecontainer"), test_disabled.yml
+//   (environment "test_disabled"), both without debug, and config.yml with
+//   debug (environment "fbkerneltestcasefreshcachetesttestservicecontainer",
+//   key "config.yml debug");
+// - "MimeType" (MimeTypeGuesserBootTest): symfony/mime installed too, var
+//   directory "FBMimeTypeGuesserBootTest", config.yml without debug
+//   (environment "fbmimetypeguesserboottestmimetype").
+// (scripts/record.sh framework-bundle-functional-kernel)
+//
+// The checkout is mounted read-only and the kernel writes
+// config/reference.php in its project directory (PhpConfigReferenceDumpPass),
+// so the recorder copies AppKernel.php, config/ and the test case's
+// directory to /tmp/app and loads the kernel from there.
+//
+// Records:
+// - "versions": the installed packages, their normalized versions and
+//   whether only the root's require-dev reaches them;
+// - "extensions": the loaded PHP extensions (FrameworkExtension asks
+//   whether session is loaded);
+// - "classes": every class PHP declared once the kernels booted, did what
+//   the tests do with them (TestServiceContainer: the first kernel's test
+//   container gave the services PublicService and ResettableService;
+//   MimeType: MimeTypes::getDefault() guessed the recorder's own MIME
+//   type), their services_resetter was created and the kernels shut down
+//   (lib/declared_classes.php), without the classes of the containers the
+//   kernels dumped (their namespace is a hash that changes with each
+//   build);
+// - "functions": the names of PHP's internal functions (is_callable() of a
+//   name, which CheckTypeDeclarationsPass asks for a `callable` argument
+//   such as container.getenv's 'getenv');
+// - "kernels": for each root config, getContainerClass() and the services
+//   the booted container holds, public ($services) then private
+//   ($privates), in creation order, whether it has test.service_container
+//   and (MimeType) the MIME type MimeTypes::getDefault() guessed for a file
+//   once the kernel booted.
+//
+// Paths are written from ROOT: upstream/ is ROOT/vendor, the copied app
+// directory ROOT/project, the kernels' var directory ROOT/var.
+//
+// Output: crates/framework-bundle/tests/data/functional/<test case>.json
+
+ini_set('display_errors', 'stderr');
+error_reporting(E_ALL);
+require __DIR__.'/lib/upstream_install.php';
+require __DIR__.'/lib/declared_classes.php';
+
+use Symfony\Bundle\FrameworkBundle\Tests\Functional\app\AppKernel;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Mime\MimeTypes;
+
+$cases = [
+    'TestServiceContainer' => [
+        'requires' => [],
+        'var_dir' => 'FBTestServiceContainerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbtestservicecontainertesttestservicecontainer', false],
+            'test_disabled.yml' => ['test_disabled.yml', 'test_disabled', false],
+            'config.yml debug' => ['config.yml', 'fbkerneltestcasefreshcachetesttestservicecontainer', true],
+        ],
+    ],
+    'MimeType' => [
+        'requires' => ['symfony/mime'],
+        'var_dir' => 'FBMimeTypeGuesserBootTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbmimetypeguesserboottestmimetype', false],
+        ],
+    ],
+];
+$testCase = $argv[1] ?? '';
+if (!isset($cases[$testCase])) {
+    fwrite(STDERR, "usage: framework_bundle_functional_kernel.php <".implode('|', array_keys($cases)).">\n");
+    exit(1);
+}
+$case = $cases[$testCase];
+
+$versions = upstream_install('symfony/framework-bundle', ['symfony/form', 'symfony/validator', 'symfony/security-csrf', 'symfony/yaml', ...$case['requires']]);
+
+$source = '/work/upstream/symfony/framework-bundle/Tests/Functional/app';
+$app = '/tmp/app';
+$fs = new Filesystem();
+$fs->copy($source.'/AppKernel.php', $app.'/AppKernel.php');
+$fs->mirror($source.'/config', $app.'/config');
+$fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
+require $app.'/AppKernel.php';
+
+$varDir = $case['var_dir'];
+$tmp = sys_get_temp_dir().'/'.$varDir;
+$root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstream'], ['ROOT/var', 'ROOT/project', 'ROOT/vendor'], $s);
+
+$kernels = [];
+foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
+    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+    $kernel->boot();
+    $container = $kernel->getContainer();
+    $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));
+    $kernels[$key] = [
+        'container_class' => (fn (): string => $this->getContainerClass())->call($kernel),
+        'booted' => ['services' => $property('services'), 'privates' => $property('privates')],
+        'has_test_service_container' => $container->has('test.service_container'),
+    ];
+    if (class_exists(MimeTypes::class)) {
+        $kernels[$key]['guessed_mime_type'] = MimeTypes::getDefault()->guessMimeType(__FILE__);
+    }
+    // What the tests use, so that PHP declares their classes: the test
+    // container and the services they get, then ensureKernelShutdown().
+    if ('TestServiceContainer' === $testCase && $container->has('test.service_container')) {
+        $test = $container->get('test.service_container');
+        foreach (['PublicService', 'ResettableService'] as $service) {
+            $test->get('Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\TestServiceContainer\\'.$service);
+        }
+    }
+    $container->get('services_resetter');
+    $kernel->shutdown();
+}
+
+echo json_encode([
+    'versions' => $versions,
+    'extensions' => get_loaded_extensions(),
+    'classes' => array_values(array_filter(
+        declared_classes($root),
+        static fn (array $class): bool => !str_starts_with($class['file'] ?? '', 'ROOT/var/'),
+    )),
+    'functions' => get_defined_functions()['internal'],
+    'kernels' => $kernels,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

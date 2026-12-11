@@ -39,6 +39,9 @@ symfony-form = { path = "../form", features = ["dependency-injection"] }
 symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info"] }
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
+# The mime_types service and AddMimeTypeGuesserPass (FrameworkBundle::boot()
+# gets mime_types when symfony/mime is installed).
+symfony-mime = { path = "../mime", features = ["dependency-injection"] }
 # The constructors of the property-access services (`property_accessor`).
 symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 php-pcre = { workspace = true }
@@ -52,6 +55,8 @@ sha2 = { version = "0.11.2", default-features = false }
 symfony-string = { path = "../string" }
 
 [dev-dependencies]
+# md5() for AppKernel::getContainerClass() (tests/functional_app.rs).
+md-5 = "0.11.0"
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # $_SERVER for the kernels of MicroKernelTraitTest.
