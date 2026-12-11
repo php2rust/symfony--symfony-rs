@@ -235,3 +235,39 @@ fn testGetOriginalReceiverName() {
 }
 
 // ValidationStampTest: tests/validation_middleware_test.rs
+
+#[test]
+fn testDeserialization() {
+    use symfony_messenger::Envelope;
+    use symfony_messenger::stamp::Stamp;
+    use symfony_messenger::transport::serialization::{Serializer, SerializerInterface};
+    use symfony_serializer::encoder::JsonEncoder;
+    use symfony_serializer::normalizer::{
+        ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+    };
+
+    let stamp = TransportNamesStamp::new(["foo"]);
+    let symfony = symfony_serializer::Serializer::new(
+        vec![
+            Arc::new(ArrayDenormalizer::new()),
+            Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
+        ],
+        vec![Arc::new(JsonEncoder::default())],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let serializer = Serializer::new(Some(symfony), "json", PhpArray::new(), Vec::new()).unwrap();
+
+    let envelope = Envelope::new(
+        crate::support::std_class(),
+        vec![Arc::new(stamp.clone()) as Stamp],
+    );
+    let deserialized = serializer
+        .decode(&serializer.encode(&envelope).unwrap())
+        .unwrap();
+
+    let deserialized_stamp = deserialized
+        .last_of::<TransportNamesStamp>(TransportNamesStamp::CLASS)
+        .expect("a TransportNamesStamp");
+    assert_eq!(stamp, deserialized_stamp);
+}

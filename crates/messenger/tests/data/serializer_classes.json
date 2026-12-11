@@ -1,0 +1,514 @@
+[
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\BusNameStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "busName",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "busName",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getBusName",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\DelayStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "delay",
+                "visibility": "private",
+                "type": "int",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "delay",
+                "type": "int",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getDelay",
+                "returns": "int"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\ErrorDetailsStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "exceptionClass",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "exceptionCode",
+                "visibility": "private",
+                "type": "string|int",
+                "promoted": true
+            },
+            {
+                "name": "exceptionMessage",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "flattenException",
+                "visibility": "private",
+                "type": "?Symfony\\Component\\ErrorHandler\\Exception\\FlattenException",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "exceptionClass",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "exceptionCode",
+                "type": "string|int",
+                "optional": false
+            },
+            {
+                "name": "exceptionMessage",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "flattenException",
+                "type": "?Symfony\\Component\\ErrorHandler\\Exception\\FlattenException",
+                "optional": true
+            }
+        ],
+        "getters": [
+            {
+                "name": "getExceptionClass",
+                "returns": "string"
+            },
+            {
+                "name": "getExceptionCode",
+                "returns": "string|int"
+            },
+            {
+                "name": "getExceptionMessage",
+                "returns": "string"
+            },
+            {
+                "name": "getFlattenException",
+                "returns": "?Symfony\\Component\\ErrorHandler\\Exception\\FlattenException"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\HandledStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "result",
+                "visibility": "private",
+                "type": "mixed",
+                "promoted": true
+            },
+            {
+                "name": "handlerName",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "result",
+                "type": "mixed",
+                "optional": false
+            },
+            {
+                "name": "handlerName",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getResult",
+                "returns": "mixed"
+            },
+            {
+                "name": "getHandlerName",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\MessageDecodingFailedStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [],
+        "constructor": [],
+        "getters": []
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\RedeliveryStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "redeliveredAt",
+                "visibility": "private",
+                "type": "DateTimeInterface",
+                "promoted": false
+            },
+            {
+                "name": "retryCount",
+                "visibility": "private",
+                "type": "int",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "retryCount",
+                "type": "int",
+                "optional": false
+            },
+            {
+                "name": "redeliveredAt",
+                "type": "?DateTimeInterface",
+                "optional": true
+            }
+        ],
+        "getters": [
+            {
+                "name": "getRetryCount",
+                "returns": "int"
+            },
+            {
+                "name": "getRedeliveredAt",
+                "returns": "DateTimeInterface"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\RouterContextStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "baseUrl",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "method",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "host",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "scheme",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "httpPort",
+                "visibility": "private",
+                "type": "int",
+                "promoted": true
+            },
+            {
+                "name": "httpsPort",
+                "visibility": "private",
+                "type": "int",
+                "promoted": true
+            },
+            {
+                "name": "pathInfo",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "queryString",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "baseUrl",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "method",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "host",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "scheme",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "httpPort",
+                "type": "int",
+                "optional": false
+            },
+            {
+                "name": "httpsPort",
+                "type": "int",
+                "optional": false
+            },
+            {
+                "name": "pathInfo",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "queryString",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getBaseUrl",
+                "returns": "string"
+            },
+            {
+                "name": "getMethod",
+                "returns": "string"
+            },
+            {
+                "name": "getHost",
+                "returns": "string"
+            },
+            {
+                "name": "getScheme",
+                "returns": "string"
+            },
+            {
+                "name": "getHttpPort",
+                "returns": "int"
+            },
+            {
+                "name": "getHttpsPort",
+                "returns": "int"
+            },
+            {
+                "name": "getPathInfo",
+                "returns": "string"
+            },
+            {
+                "name": "getQueryString",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\SentToFailureTransportStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "originalReceiverName",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "originalReceiverName",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getOriginalReceiverName",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\SerializerStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "context",
+                "visibility": "private",
+                "type": "array",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "context",
+                "type": "array",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getContext",
+                "returns": "array"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\TransportMessageIdStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "visibility": "private",
+                "type": "mixed",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "id",
+                "type": "mixed",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getId",
+                "returns": "mixed"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\TransportNamesStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "transportNames",
+                "visibility": "private",
+                "type": "array",
+                "promoted": false
+            }
+        ],
+        "constructor": [
+            {
+                "name": "transportNames",
+                "type": "array|string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getTransportNames",
+                "returns": "array"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\ValidationStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "groups",
+                "visibility": "private",
+                "type": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "groups",
+                "type": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getGroups",
+                "returns": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Validator\\Constraints\\GroupSequence",
+        "interfaces": [],
+        "properties": [
+            {
+                "name": "groups",
+                "visibility": "public",
+                "type": "array",
+                "promoted": false
+            },
+            {
+                "name": "cascadedGroup",
+                "visibility": "public",
+                "type": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|string",
+                "promoted": false
+            }
+        ],
+        "constructor": [
+            {
+                "name": "groups",
+                "type": "array",
+                "optional": false
+            }
+        ],
+        "getters": []
+    }
+]

@@ -4,14 +4,22 @@
 //!
 //! Upstream: symfony/messenger Transport/Serialization/SerializerInterface.php Transport/Serialization/MessageTypeAwareSerializerInterface.php
 
+#[cfg(feature = "serializer")]
+pub mod class_model;
 pub mod classes;
 #[cfg(feature = "serializer")]
 pub mod normalizer;
 pub mod php_serializer;
+#[cfg(feature = "serializer")]
+pub mod serializer;
 pub mod signing_serializer;
+#[cfg(feature = "serializer")]
+pub mod stamp_models;
 
 pub use php_serializer::PhpSerializer;
 use php_value::PhpArray;
+#[cfg(feature = "serializer")]
+pub use serializer::Serializer;
 pub use signing_serializer::SigningSerializer;
 
 use crate::Envelope;
