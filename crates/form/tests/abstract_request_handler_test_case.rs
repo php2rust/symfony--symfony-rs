@@ -2,7 +2,10 @@
 //! over a [`Subject`], which `NativeRequestHandlerTest` and
 //! `HttpFoundationRequestHandlerTest` implement.
 //!
-//! The three tests with `ChoiceType` wait for it.
+//! PHP warnings are not recorded here, so
+//! `testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning`
+//! checks the data only: `array_flip()` skips the `null` entries without a
+//! warning in this port.
 //!
 //! Upstream: symfony/form Tests/AbstractRequestHandlerTestCase.php
 
@@ -13,7 +16,9 @@ use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperRef;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{checkbox_type, collection_type, form_type, text_type};
+use symfony_form::extension::core::types::{
+    checkbox_type, choice_type, collection_type, form_type, text_type,
+};
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_error_iterator::ErrorItem;
@@ -277,6 +282,93 @@ pub fn test_submit_checkbox_form_with_empty_data<S: Subject>() -> Result<(), Err
         assert_equals(
             &Value::from(arr!["subform" => arr!["checkbox" => false]]),
             &form.get_data()?,
+        );
+    }
+    Ok(())
+}
+
+pub fn test_submit_expanded_multiple_choice_with_partial_data_does_not_emit_array_flip_warning<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let form = test.factory.create_named(
+            "roles",
+            choice_type::CLASS,
+            Value::Null,
+            arr![
+                "method" => method,
+                "multiple" => true,
+                "expanded" => true,
+                "choices" => arr![
+                    "User" => "ROLE_USER",
+                    "Admin" => "ROLE_ADMIN",
+                    "Super Admin" => "ROLE_SUPER_ADMIN",
+                ],
+            ],
+        )?;
+
+        test.set_request_data(method, arr!["roles" => list!["ROLE_USER"]], PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert_identical(&Value::from(list!["ROLE_USER"]), &form.get_data()?);
+    }
+    Ok(())
+}
+
+/// A `form` form with the `displayedColumns` checkboxes.
+fn form_with_checkboxes<S: Subject>(test: &Test<S>, method: &str) -> Result<FormRef, Error> {
+    let form = test.factory.create_named(
+        "form",
+        form_type::CLASS,
+        Value::Null,
+        arr!["method" => method],
+    )?;
+    add_named(
+        &form,
+        "displayedColumns",
+        choice_type::CLASS,
+        &arr![
+            "choices" => arr!["foo" => "foo", "bar" => "bar"],
+            "expanded" => true,
+            "multiple" => true,
+        ],
+    )?;
+    Ok(form)
+}
+
+pub fn test_do_not_submit_absent_named_form_with_checkboxes_when_request_body_contains_other_data<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS {
+        let mut test = Test::<S>::set_up();
+        let form = form_with_checkboxes(&test, method)?;
+
+        test.set_request_data(method, arr!["other_field" => "value"], PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert!(!form.is_submitted());
+    }
+    Ok(())
+}
+
+pub fn test_submit_named_form_with_missing_checkboxes_when_form_key_is_present_in_request<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let form = form_with_checkboxes(&test, method)?;
+
+        test.set_request_data(method, arr!["form" => PhpArray::new()], PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert!(form.is_submitted());
+        assert_identical(
+            &Value::from(PhpArray::new()),
+            &form.get("displayedColumns")?.get_data()?,
         );
     }
     Ok(())

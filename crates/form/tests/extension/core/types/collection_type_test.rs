@@ -9,7 +9,7 @@ use symfony_form::Form;
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    TextareaType, collection_type, file_type, form_type, text_type,
+    TextareaType, choice_type, collection_type, file_type, form_type, text_type,
 };
 use symfony_form::form_interface::{FormRef, form_of};
 use symfony_form::form_view::{FormViewRef, view_of};
@@ -308,6 +308,31 @@ fn testDontAddEmptyDataIfDeleteEmpty() -> Result<(), Error> {
     assert!(!form.has("1"));
     assert_equals(&Value::from("foo@foo.com"), &entry_data(&form, "0")?);
     assert_equals(&Value::from(list!["foo@foo.com"]), &form.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testNotDeleteEmptyIfInvalid() -> Result<(), Error> {
+    let form = create(
+        Value::Null,
+        arr![
+            "entry_type" => choice_type::CLASS,
+            "entry_options" => arr!["choices" => list!["a", "b"]],
+            "allow_add" => true,
+            "allow_delete" => true,
+            "delete_empty" => true,
+        ],
+    )?;
+
+    form.submit(Value::from(list!["a", "x", ""]), true)?;
+
+    assert_identical(&Value::from(list!["a"]), &form.get_data()?);
+    assert_eq!(2, form.count());
+    assert!(form.has("1"));
+    let entry = form.get("1")?;
+    assert!(!entry.is_valid()?);
+    assert_identical(&Value::Null, &entry.get_data()?);
+    assert_identical(&Value::from("x"), &entry.get_view_data()?);
     Ok(())
 }
 

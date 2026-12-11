@@ -425,3 +425,26 @@ fn testInvalidFilesAreRejected() {
 fn testFailedFileUploadIsTurnedIntoFormError() {
     base::test_failed_file_upload_is_turned_into_form_error::<Subject>();
 }
+
+#[test]
+fn testSubmitExpandedMultipleChoiceWithPartialDataDoesNotEmitArrayFlipWarning() -> Result<(), Error>
+{
+    base::test_submit_expanded_multiple_choice_with_partial_data_does_not_emit_array_flip_warning::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testDoNotSubmitAbsentNamedFormWithCheckboxesWhenRequestBodyContainsOtherData()
+-> Result<(), Error> {
+    base::test_do_not_submit_absent_named_form_with_checkboxes_when_request_body_contains_other_data::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest() -> Result<(), Error> {
+    base::test_submit_named_form_with_missing_checkboxes_when_form_key_is_present_in_request::<
+        Subject,
+    >()
+}

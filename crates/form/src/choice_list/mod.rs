@@ -9,6 +9,7 @@ pub mod facade;
 pub mod factory;
 pub mod lazy_choice_list;
 pub mod loader;
+pub mod values;
 pub mod view;
 
 pub use array_choice_list::ArrayChoiceList;
