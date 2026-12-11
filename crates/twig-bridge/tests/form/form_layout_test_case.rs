@@ -48,7 +48,18 @@ pub struct Layout {
     pub themes: &'static [&'static str],
     /// `getTwigGlobals()`.
     pub globals: fn() -> Vec<(&'static str, Value)>,
+    /// The test of the widget's class that `assertWidgetMatchesXpath()`
+    /// adds: [`CLASS_IS`], or [`CLASS_CONTAINS`] where the layout's test
+    /// overrides it (`FormExtensionDaisyUi5LayoutTest`).
+    pub widget_class: &'static str,
 }
+
+/// The class of the widget is `my&class` (`AbstractLayoutTestCase`).
+pub const CLASS_IS: &str = "[@class=\"my&class\"]";
+
+/// The class of the widget contains `my&class`
+/// (`FormExtensionDaisyUi5LayoutTest::assertWidgetMatchesXpath()`).
+pub const CLASS_CONTAINS: &str = "[contains(@class, \"my&class\")]";
 
 /// `$this->createStub(CsrfTokenManagerInterface::class)`: tokens without
 /// value (or the token of [`Self::will_return`]), and no token is valid.
@@ -100,6 +111,8 @@ pub struct Case {
     pub _environment: Rc<Environment>,
     /// `$this->csrfTokenManager`: the stub.
     pub csrf_stub: Arc<StubCsrfTokenManager>,
+    /// [`Layout::widget_class`].
+    pub widget_class: &'static str,
 }
 
 /// `new Environment($loader, ['strict_variables' => true])` with the
@@ -143,7 +156,9 @@ impl Case {
         let factory = builder.get_form_factory();
 
         let environment = environment(layout);
-        Self::with_environment(factory, environment, layout.themes, csrf_stub)
+        let mut case = Self::with_environment(factory, environment, layout.themes, csrf_stub);
+        case.widget_class = layout.widget_class;
+        case
     }
 
     /// The renderer of `themes` over `environment`, registered as the
@@ -177,6 +192,7 @@ impl Case {
             renderer,
             _environment: environment,
             csrf_stub,
+            widget_class: CLASS_IS,
         }
     }
 
@@ -263,7 +279,8 @@ impl Case {
             Some(Value::Array(attr)) if attr.contains_key(&"class".into())
         );
         if !has_class {
-            xpath.push_str("\n    [@class=\"my&class\"]");
+            xpath.push_str("\n    ");
+            xpath.push_str(self.widget_class);
         }
 
         self.assert_matches_xpath(&html, &xpath, 1);
