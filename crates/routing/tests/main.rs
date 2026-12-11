@@ -17,8 +17,10 @@ mod url_matcher;
 
 mod add_expression_language_providers_pass_test;
 mod attribute_class_loader_test;
+mod attribute_directory_loader_test;
 mod attribute_file_loader_test;
 mod attribute_route_test;
+mod attribute_services_loader_test;
 mod closure_loader_test;
 mod compiled_redirectable_url_matcher_test;
 mod compiled_route_test;
@@ -35,6 +37,7 @@ mod glob_file_loader_test;
 mod object_loader_test;
 mod php_file_loader_test;
 mod prefix_trait_test;
+mod psr4_directory_loader_test;
 mod redirect_in;
 mod redirectable_url_matcher_test;
 mod request_context_recorded;

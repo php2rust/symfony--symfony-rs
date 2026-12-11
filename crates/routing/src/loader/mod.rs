@@ -15,7 +15,13 @@ pub mod configurator;
 #[cfg(feature = "attribute")]
 pub mod attribute_class_loader;
 #[cfg(feature = "attribute")]
+pub mod attribute_directory_loader;
+#[cfg(feature = "attribute")]
 pub mod attribute_file_loader;
+#[cfg(feature = "attribute")]
+pub mod attribute_services_loader;
+#[cfg(feature = "attribute")]
+pub mod psr4_directory_loader;
 
 #[cfg(feature = "config")]
 pub mod closure_loader;
@@ -37,7 +43,11 @@ pub mod yaml_file_loader;
 #[cfg(feature = "attribute")]
 pub use attribute_class_loader::{AttributeClassLoader, AttributeClassLoaderSubclass};
 #[cfg(feature = "attribute")]
+pub use attribute_directory_loader::AttributeDirectoryLoader;
+#[cfg(feature = "attribute")]
 pub use attribute_file_loader::AttributeFileLoader;
+#[cfg(feature = "attribute")]
+pub use attribute_services_loader::AttributeServicesLoader;
 #[cfg(feature = "config")]
 pub use closure_loader::{ClosureLoader, RouteClosure};
 #[cfg(feature = "config")]
@@ -56,6 +66,8 @@ pub use glob_file_loader::GlobFileLoader;
 pub use object_loader::{ObjectLoader, ObjectLoaderSubclass};
 #[cfg(feature = "config")]
 pub use php_file_loader::{PhpFile, PhpFileLoader, Returned, RouteCallable};
+#[cfg(feature = "attribute")]
+pub use psr4_directory_loader::Psr4DirectoryLoader;
 #[cfg(feature = "yaml")]
 pub use yaml_file_loader::YamlFileLoader;
 

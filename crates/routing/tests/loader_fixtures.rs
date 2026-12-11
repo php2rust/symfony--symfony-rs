@@ -15,6 +15,14 @@ use symfony_routing::loader::{PhpFile, PhpFileLoader, Returned};
 use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
+/// `['path' => $path, 'namespace' => 'Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers']`.
+fn psr4_resource(path: &str) -> Value {
+    Value::Array(php_array![
+        "path" => path,
+        "namespace" => "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers",
+    ])
+}
+
 fn none() -> Value {
     Value::Null
 }
@@ -463,6 +471,60 @@ pub fn register_php_fixtures(loader: &PhpFileLoader, fixtures: &str) {
                         "path" => "/direct",
                     ],
                 ]
+            }),
+        ),
+        (
+            "class-attributes.php",
+            PhpFile::callable(|routes| {
+                routes
+                    .import(
+                        "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers\\MyController",
+                        Some("attribute"),
+                        false,
+                        &none(),
+                    )?
+                    .prefix("/my-prefix", true)?;
+                Ok(())
+            }),
+        ),
+        (
+            "psr4-attributes.php",
+            PhpFile::callable(|routes| {
+                routes
+                    .import(
+                        psr4_resource("./Psr4Controllers"),
+                        Some("attribute"),
+                        false,
+                        &none(),
+                    )?
+                    .prefix("/my-prefix", true)?;
+                Ok(())
+            }),
+        ),
+        (
+            "psr4-controllers-redirection.php",
+            PhpFile::callable(|routes| {
+                routes.import(
+                    "psr4-controllers-redirection/psr4-attributes.php",
+                    None,
+                    false,
+                    &none(),
+                )?;
+                Ok(())
+            }),
+        ),
+        (
+            "psr4-controllers-redirection/psr4-attributes.php",
+            PhpFile::callable(|routes| {
+                routes
+                    .import(
+                        psr4_resource("../Psr4Controllers"),
+                        Some("attribute"),
+                        false,
+                        &none(),
+                    )?
+                    .prefix("/my-prefix", true)?;
+                Ok(())
             }),
         ),
     ];

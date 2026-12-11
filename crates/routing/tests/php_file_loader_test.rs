@@ -3,9 +3,8 @@
 //! loader under its path. Tests skip, with a note, when `upstream/` is
 //! not fetched.
 //!
-//! Not ported here: testImportAttributesWithPsr4Prefix and
-//! testImportAttributesFromClass, which need the attribute route loaders
-//! (`AttributeClassLoader`, `Psr4DirectoryLoader`), not ported yet.
+//! The attribute route loaders read the fixture classes as PHP's
+//! reflection recorded them (`attribute_fixtures.rs`).
 //!
 //! Upstream: symfony/routing Tests/Loader/PhpFileLoaderTest.php
 
@@ -741,5 +740,71 @@ fn testYamlImportsAreResolvedWhenProcessingPhpReturnedArrays() {
     assert_eq!(
         b"/direct",
         routes.get(b"direct").unwrap().unwrap().path().as_bytes()
+    );
+}
+
+/// `new LoaderResolver([$loader, (new Psr4DirectoryLoader($locator)),
+/// new class extends AttributeClassLoader {...}])`.
+fn attribute_loader(fixtures: &str, psr4: bool) -> Arc<PhpFileLoader> {
+    use symfony_config::FileLocatorInterface;
+    use symfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
+
+    use crate::attribute_fixtures::{ControllerLoader, classes};
+
+    let locator: Arc<dyn FileLocatorInterface> = Arc::new(FileLocator::new([fixtures]));
+    let loader = PhpFileLoader::new(Arc::clone(&locator), None);
+    register_php_fixtures(&loader, fixtures);
+    let mut loaders: Vec<Arc<dyn LoaderInterface>> = vec![Arc::clone(&loader) as _];
+    if psr4 {
+        loaders.push(Psr4DirectoryLoader::new(locator, classes()));
+    }
+    loaders.push(AttributeClassLoader::new(ControllerLoader, None, classes()));
+    LoaderResolver::new(loaders);
+    loader
+}
+
+const MY_CONTROLLER: &str =
+    "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers\\MyController";
+
+#[test]
+fn testImportAttributesWithPsr4Prefix() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    for config_file in ["psr4-attributes.php", "psr4-controllers-redirection.php"] {
+        let routes = loaded(
+            &attribute_loader(&fixtures, true)
+                .load(&Value::from(config_file), None)
+                .unwrap(),
+        );
+        let route = routes.get(b"my_route").unwrap().unwrap();
+        assert_eq!(
+            b"/my-prefix/my/route",
+            route.path().as_bytes(),
+            "{config_file}"
+        );
+        assert_eq!(
+            Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
+            route.default_value(b"_controller"),
+            "{config_file}"
+        );
+    }
+}
+
+#[test]
+fn testImportAttributesFromClass() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    let routes = loaded(
+        &attribute_loader(&fixtures, false)
+            .load(&Value::from("class-attributes.php"), None)
+            .unwrap(),
+    );
+    let route = routes.get(b"my_route").unwrap().unwrap();
+    assert_eq!(b"/my-prefix/my/route", route.path().as_bytes());
+    assert_eq!(
+        Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
+        route.default_value(b"_controller")
     );
 }
