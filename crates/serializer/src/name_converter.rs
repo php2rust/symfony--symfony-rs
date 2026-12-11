@@ -72,9 +72,10 @@ fn camel_case(name: &str) -> String {
     let mut at_start = true;
     while i < chars.len() {
         let start = i;
-        // `(^|_|\.)++`: possessive, so the run takes every separator.
+        // `(^|_|\.)++`: possessive, so the run takes every separator; at
+        // the start `^` matches first, empty, which ends the repetition.
         let mut last_separator = None;
-        while i < chars.len() && (chars[i] == '_' || chars[i] == '.') {
+        while !at_start && i < chars.len() && (chars[i] == '_' || chars[i] == '.') {
             last_separator = Some(chars[i]);
             i += 1;
         }
