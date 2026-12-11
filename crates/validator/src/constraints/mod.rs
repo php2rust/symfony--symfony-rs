@@ -19,6 +19,7 @@ pub mod cidr;
 pub mod collection;
 pub mod comparisons;
 pub mod composite;
+pub mod compound;
 pub mod count;
 pub mod country;
 pub mod css_color;
@@ -51,6 +52,7 @@ pub mod locale;
 pub mod luhn;
 pub mod mac_address;
 pub mod not_blank;
+pub mod not_compromised_password;
 pub mod not_null;
 pub mod range;
 pub mod regex;
@@ -121,6 +123,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
+        "CompoundValidator" => Arc::new(compound::CompoundValidator),
         "CountValidator" => Arc::new(count::CountValidator),
         "CountryValidator" => Arc::new(country::CountryValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),
@@ -158,6 +161,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LuhnValidator" => Arc::new(luhn::LuhnValidator),
         "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
+        "NotCompromisedPasswordValidator" => {
+            Arc::new(not_compromised_password::NotCompromisedPasswordValidator::default())
+        }
         "NotEqualToValidator" => Arc::new(comparisons::NotEqualToValidator::default()),
         "NotIdenticalToValidator" => Arc::new(comparisons::NotIdenticalToValidator::default()),
         "NotNullValidator" => Arc::new(not_null::NotNullValidator),

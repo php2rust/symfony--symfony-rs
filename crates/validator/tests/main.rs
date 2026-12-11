@@ -16,6 +16,7 @@ mod dependency_injection;
 mod fixtures;
 mod mapping;
 mod php;
+mod test;
 mod util;
 mod validation_test;
 mod validator;
