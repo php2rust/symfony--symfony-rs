@@ -140,3 +140,7 @@ mod week_validator_test;
 mod when_test;
 mod when_validator_test;
 mod when_without_expression_language_test;
+mod xml_test;
+mod xml_validator_test;
+mod yaml_test;
+mod yaml_validator_test;

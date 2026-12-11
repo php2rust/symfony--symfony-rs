@@ -70,6 +70,8 @@ pub mod valid;
 pub mod video;
 pub mod week;
 pub mod when;
+pub mod xml;
+pub mod yaml;
 
 use std::sync::Arc;
 
@@ -184,6 +186,8 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "ValidValidator" => Arc::new(valid::ValidValidator),
         "VideoValidator" => Arc::new(video::VideoValidator),
         "WeekValidator" => Arc::new(week::WeekValidator),
+        "XmlValidator" => Arc::new(xml::XmlValidator),
+        "YamlValidator" => Arc::new(yaml::YamlValidator),
         "WhenValidator" => Arc::new(when::WhenValidator::default()),
         _ => return None,
     };

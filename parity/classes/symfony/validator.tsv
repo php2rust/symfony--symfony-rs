@@ -160,10 +160,10 @@ Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
 Constraints/WhenValidator.php	WhenValidator	42	ported	crates/validator/src/constraints/when.rs
 Constraints/WordCount.php	WordCount	40	pending	
 Constraints/WordCountValidator.php	WordCountValidator	42	pending	
-Constraints/Xml.php	Xml	48	pending	
-Constraints/XmlValidator.php	XmlValidator	65	pending	
-Constraints/Yaml.php	Yaml	23	pending	
-Constraints/YamlValidator.php	YamlValidator	41	pending	
+Constraints/Xml.php	Xml	48	ported	crates/validator/src/constraints/xml.rs
+Constraints/XmlValidator.php	XmlValidator	65	ported	crates/validator/src/constraints/xml.rs
+Constraints/Yaml.php	Yaml	23	ported	crates/validator/src/constraints/yaml.rs
+Constraints/YamlValidator.php	YamlValidator	41	ported	crates/validator/src/constraints/yaml.rs
 Constraints/ZeroComparisonConstraintTrait.php	ZeroComparisonConstraintTrait	16	ported	crates/validator/src/constraints/abstract_comparison.rs
 ContainerConstraintValidatorFactory.php	ContainerConstraintValidatorFactory	31	ported	crates/validator/src/container_constraint_validator_factory.rs
 Context/ExecutionContext.php	ExecutionContext	168	ported	crates/validator/src/context/context_object.rs crates/validator/src/context/execution_context.rs
