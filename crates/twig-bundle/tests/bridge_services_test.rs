@@ -228,3 +228,55 @@ fn the_app_variable_takes_the_request_stack_service() {
         wrong
     );
 }
+
+#[test]
+fn the_serializer_extension_and_runtime_have_constructors() {
+    use symfony_serializer::Component;
+    use symfony_serializer::component_object::ComponentObject;
+    use symfony_serializer::encoder::JsonEncoder;
+    use symfony_twig_bridge::extension::{SerializerExtension, SerializerRuntime};
+    use symfony_twig_bridge::service::RuntimeObject;
+
+    let registry = registry();
+    let extension = construct(&registry, SerializerExtension::CLASS, &PhpArray::new()).unwrap();
+    let twig = twig(&registry, vec![extension]);
+    assert!(
+        twig.with_environment(|environment| Ok(environment
+            .extension(SerializerExtension::CLASS)
+            .is_ok()))
+            .unwrap()
+    );
+
+    let serializer = symfony_serializer::Serializer::new(
+        Vec::new(),
+        vec![Arc::new(JsonEncoder::default()) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let runtime = construct(
+        &registry,
+        SerializerRuntime::CLASS,
+        &php_array![0 => ComponentObject::value(serializer as Component)],
+    )
+    .unwrap();
+    let runtime = RuntimeObject::of(&runtime).unwrap().runtime().unwrap();
+    let runtime = runtime.downcast::<SerializerRuntime>().unwrap();
+    assert_eq!(
+        PhpString::from("[1,2]"),
+        runtime
+            .serialize(&Value::Array(php_array![1, 2]), "json", &PhpArray::new())
+            .unwrap()
+    );
+
+    let refused = construct(
+        &registry,
+        SerializerRuntime::CLASS,
+        &php_array![0 => Value::Null],
+    )
+    .map_err(|e| e.to_string())
+    .err();
+    assert_eq!(
+        Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime::__construct(): Argument #1 ($serializer) must be of type Symfony\\Component\\Serializer\\SerializerInterface, null given".to_owned()),
+        refused
+    );
+}

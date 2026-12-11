@@ -24,7 +24,8 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
-use super::{ContainerBuilder, InlineServices, object_creation_error};
+use super::{ContainerBuilder, InlineServices, lazy, object_creation_error};
+use crate::class_metadata::ClassKind;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
@@ -78,6 +79,50 @@ impl ContainerBuilder {
         let from_callable = matches!(&factory, Value::Array(callable)
             if callable.get(&Key::Int(0)).map(text).as_deref() == Some("Closure")
                 && callable.get(&Key::Int(1)).map(text).as_deref() == Some("fromCallable"));
+        let class_name = match &class {
+            Value::Null => from_callable.then(|| "Closure".to_owned()),
+            other => Some(text(other)),
+        };
+        let as_closure = class_name.as_deref() == Some("Closure");
+        if from_callable && (!as_closure || definition.is_lazy()) {
+            let callable = self.parameter_bag.unescape_value(
+                &self
+                    .parameter_bag
+                    .resolve_value(&definition.argument(0)?, &[])?,
+            );
+            let callable = if Reference::from_value(&callable).is_some()
+                || Definition::from_value(&callable).is_some()
+            {
+                let mut pair = PhpArray::new();
+                pair.insert(Key::Int(0), callable);
+                pair.insert(Key::Int(1), Value::from("__invoke"));
+                Value::Array(pair)
+            } else {
+                callable
+            };
+            if let Value::Array(pair) = &callable {
+                let target = pair.get(&Key::Int(0)).cloned().unwrap_or_default();
+                let inline_target = Definition::from_value(&target).is_some_and(|d| {
+                    let key = match d.to_value() {
+                        Value::Object(object) => {
+                            format!("\0{:p}", Arc::as_ptr(&object).cast::<()>())
+                        }
+                        _ => String::from("\0"),
+                    };
+                    inline_services.get(&key).is_none()
+                });
+                if !as_closure || Reference::from_value(&target).is_some() || inline_target {
+                    let method = pair.get(&Key::Int(1)).map_or_default(text);
+                    let proxy = self.lazy_closure_service(
+                        class_name.as_deref().unwrap_or("Closure"),
+                        id,
+                        lazy::LazyCallable { target, method },
+                    )?;
+                    self.share_service(definition, &proxy, id, &inline_key, inline_services);
+                    return Ok(proxy);
+                }
+            }
+        }
         if definition.is_lazy() {
             return Err(object_creation_error(&format!(
                 "Creating the lazy service \"{shown}\" (a proxy)"
@@ -300,6 +345,79 @@ impl ContainerBuilder {
         } else {
             service
         })
+    }
+
+    /// `LazyClosure::getCode()` for a `Closure::fromCallable()` service of
+    /// `class` (`Closure`: a closure; else an adapter of that interface),
+    /// evaluated as `createService()` does.
+    fn lazy_closure_service(
+        &mut self,
+        class: &str,
+        id: Option<&str>,
+        callable: lazy::LazyCallable,
+    ) -> Result<Value> {
+        let Some(shared) = self.shared.clone() else {
+            return Err(object_creation_error(
+                "Creating a lazy closure of a builder that is not shared",
+            ));
+        };
+        let for_id = id.map_or_else(String::new, |id| format!(" for service \"{id}\""));
+        if class == "Closure" {
+            let target_class = if let Some(reference) = Reference::from_value(&callable.target) {
+                self.find_definition(reference.id())?.class()
+            } else {
+                Definition::from_value(&callable.target).and_then(|d| d.class())
+            };
+            let target_class = target_class
+                .map(|c| {
+                    self.parameter_bag
+                        .resolve_value(&Value::from(c), &[])
+                        .map(|v| text(&v))
+                })
+                .transpose()?;
+            let reflected = self.get_reflection_class(target_class.as_deref(), false)?;
+            let registry = self.class_registry();
+            if reflected.is_none_or(|r| registry.find_method(&r, &callable.method).is_none()) {
+                return Err(Error::runtime(format!(
+                    "Cannot create lazy closure{for_id} because its corresponding callable is invalid."
+                )));
+            }
+            return Ok(lazy::lazy_closure(shared, callable));
+        }
+        let reflected = self.get_reflection_class(Some(class), false)?;
+        let Some(interface) = reflected.filter(|r| r.kind == ClassKind::Interface) else {
+            return Err(Error::runtime(format!(
+                "Cannot create adapter{for_id} because \"{class}\" is not an interface."
+            )));
+        };
+        let registry = self.class_registry();
+        let mut interfaces = vec![interface.name.clone()];
+        interfaces.extend(registry.interface_names(&interface));
+        let mut methods: Vec<String> = Vec::new();
+        for name in &interfaces {
+            let declared = if name == &interface.name {
+                Some(Arc::clone(&interface))
+            } else {
+                registry.class(name)
+            };
+            for method in declared.iter().flat_map(|c| c.methods.iter()) {
+                if !methods.iter().any(|m| m.eq_ignore_ascii_case(&method.name)) {
+                    methods.push(method.name.clone());
+                }
+            }
+        }
+        let [method] = <[String; 1]>::try_from(methods).map_err(|_| {
+            Error::runtime(format!(
+                "Cannot create adapter{for_id} because interface \"{class}\" doesn't have exactly one method."
+            ))
+        })?;
+        Ok(lazy::lazy_adapter(
+            shared,
+            &interface.name,
+            interfaces,
+            method,
+            callable,
+        ))
     }
 
     /// `shareService($definition, $service, $id, $inlineServices)`.

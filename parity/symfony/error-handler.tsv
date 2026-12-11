@@ -96,8 +96,8 @@ Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testWhenNoF
 Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testFileLinkFormat	ported	crates/error-handler/tests/html_error_renderer_test.rs::testFileLinkFormat
 Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRender	ported	crates/error-handler/tests/html_error_renderer_test.rs::testRender
 Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRendersStackWithoutBinaryStrings	ported	crates/error-handler/tests/html_error_renderer_test.rs::testRendersStackWithoutBinaryStrings
-Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testDefaultContent	pending	
-Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	pending	
+Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testDefaultContent	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testDefaultContent
+Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testSerializerContent
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	n/a: anonymous PHP classes (@anonymous names); Rust has none	
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	ported	crates/error-handler/tests/flatten_exception_test.rs::testCode
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	ported	crates/http-kernel/tests/flatten_exception_test.rs::testCreate

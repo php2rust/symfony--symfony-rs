@@ -26,6 +26,8 @@ symfony-security-csrf = { path = "../security-csrf" }
 # The router and URL helper services the bridge extensions take.
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-routing = { path = "../routing" }
+# The serializer the `twig.runtime.serialize` service takes.
+symfony-serializer = { path = "../serializer" }
 twig = { workspace = true }
 php-value = { workspace = true }
 

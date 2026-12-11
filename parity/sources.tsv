@@ -1571,6 +1571,7 @@ crates/framework-bundle/src/routing/request_context_resetter.rs	symfony/framewor
 crates/framework-bundle/src/routing/router.rs	symfony/framework-bundle	Routing/Router.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/mod.rs	symfony/framework-bundle	Secrets/AbstractVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/sodium_vault.rs	symfony/framework-bundle	Secrets/SodiumVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/serializer_error_renderer.rs	symfony/error-handler	ErrorRenderer/SerializerErrorRenderer.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/framework-bundle/src/test/kernel_test_case.rs	symfony/framework-bundle	Test/KernelTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/test_container.rs	symfony/framework-bundle	Test/TestContainer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle	Test/BrowserKitAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1628,6 +1629,7 @@ crates/framework-bundle/tests/routing_attribute_route_controller_loader_test.rs	
 crates/framework-bundle/tests/routing_delegating_loader_test.rs	symfony/framework-bundle	Tests/Routing/DelegatingLoaderTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/routing_redirectable_compiled_url_matcher_test.rs	symfony/framework-bundle	Tests/Routing/RedirectableCompiledUrlMatcherTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/routing_router_test.rs	symfony/framework-bundle	Tests/Routing/RouterTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/serializer_error_renderer_test.rs	symfony/error-handler	Tests/ErrorRenderer/SerializerErrorRendererTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/framework-bundle/tests/sodium_vault_test.rs	symfony/framework-bundle	Tests/Secrets/SodiumVaultTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/test_service_container_ref_passes.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/TestServiceContainerRefPassesTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/test_service_container_test.rs	symfony/framework-bundle	Tests/Functional/TestServiceContainerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2864,6 +2866,8 @@ crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Ex
 crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Extension/HttpKernelRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/profiler_extension.rs	symfony/twig-bridge	Extension/ProfilerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/routing_extension.rs	symfony/twig-bridge	Extension/RoutingExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/form/twig_renderer_engine.rs	symfony/twig-bridge	Form/TwigRendererEngine.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -2899,6 +2903,7 @@ crates/twig-bridge/tests/http_foundation_extension_test.rs	symfony/twig-bridge	T
 crates/twig-bridge/tests/http_kernel_extension_test.rs	symfony/twig-bridge	Tests/Extension/HttpKernelExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/node/form_theme_test.rs	symfony/twig-bridge	Tests/Node/FormThemeTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/routing_extension_test.rs	symfony/twig-bridge	Tests/Extension/RoutingExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/serializer_extension_test.rs	symfony/twig-bridge	Tests/Extension/SerializerExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/token_parser/form_theme_token_parser_test.rs	symfony/twig-bridge	Tests/TokenParser/FormThemeTokenParserTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bundle/src/cache_warmer/template_cache_warmer.rs	symfony/twig-bundle	CacheWarmer/TemplateCacheWarmer.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/dependency_injection/compiler/attribute_extension_pass.rs	symfony/twig-bundle	DependencyInjection/Compiler/AttributeExtensionPass.php	127b678d3c8afc3639eea44a212d7db565a45509

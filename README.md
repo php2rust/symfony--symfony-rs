@@ -261,12 +261,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/console | 1,152 | 579 | 14 | 559 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
-| symfony/dependency-injection | 1,436 | 1,075 | 1 | 360 |
+| symfony/dependency-injection | 1,436 | 1,077 | 1 | 358 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 0 | 0 | 377 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
-| symfony/error-handler | 114 | 19 | 6 | 89 |
+| symfony/error-handler | 114 | 21 | 6 | 87 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
@@ -300,7 +300,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 81 | 2 | 236 |
-| symfony/twig-bridge | 2,021 | 1,484 | 8 | 529 |
+| symfony/twig-bridge | 2,021 | 1,485 | 8 | 528 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/validator | 1,399 | 1,210 | 30 | 159 |
@@ -308,7 +308,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,507** | **13,007** | **355** | **9,145** |
+| **Total** | **22,507** | **13,012** | **355** | **9,140** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
