@@ -47,6 +47,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | `messenger:setup-transports` (sets up one transport or every transport that implements `SetupableTransportInterface`), `debug:messenger` (handlers per bus with their options and the first doc-comment line of each class; the caller gives the bus mapping and the doc comments, as `MessengerPass` and reflection do in PHP), `messenger:stats` (message counts per transport in text or JSON; warnings on the error output) | `Command/SetupTransportsCommand.php`, `Command/DebugCommand.php`, `Command/StatsCommand.php` | SetupTransportsCommandTest, DebugCommandTest, StatsCommandTest |
 | `messenger:failed:show` (list, per-class stats, one message; `-vv` dumps the message and the `FlattenException` with VarDumper), `messenger:failed:remove` (by id, by class filter or `--all`, with confirmation); the failure transports are a `ServiceProviderInterface` | `Command/AbstractFailedMessagesCommand.php`, `Command/FailedMessagesShowCommand.php`, `Command/FailedMessagesRemoveCommand.php` | FailedMessagesShowCommandTest 18 of 19, FailedMessagesRemoveCommandTest |
 | `messenger:failed:retry` (by id or interactively, one worker run per message with `SingleMessageReceiver`; retry, delete or skip, a skip dispatches `WorkerMessageSkipEvent`; `handleSignal()` and `getSubscribedSignals()` as public methods) | `Command/FailedMessagesRetryCommand.php` | FailedMessagesRetryCommandTest |
+| `messenger:consume` (receivers by name or pattern, `--exclude-receivers`, limits as stop listeners, `--bus`, `--queues`, `--fetch-size`, `--no-reset`, rate limiters, completion; `handleSignal()` and `getSubscribedSignals()` as public methods) | `Command/ConsumeMessagesCommand.php` | ConsumeMessagesCommandTest |
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest (2 of 3), ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
@@ -91,7 +92,9 @@ assert_eq!(&Value::from("done"), handled.get_result());
   shows it and asks, and waits for the answer. The console has no signal
   registry yet: an application calls `handle_signal()` itself, and
   `--keepalive` keeps the alarm interval in the command, not in the
-  application.
+  application. `messenger:consume` takes the bus as the
+  `RoutableMessageBusInterface` trait (the `RoutableMessageBus::getMessageBus()`
+  method), and skips sync transports through `ReceiverInterface::is_sync_transport()`.
 - **Not yet ported.** The other transports, the other retry strategies,
-  the `Serializer` (symfony/serializer), `messenger:consume` and the DI pass are
+  the `Serializer` (symfony/serializer) and the DI pass are
   pending (`parity/symfony/messenger.tsv`).
