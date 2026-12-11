@@ -75,6 +75,17 @@ pub const DATE_INTERVAL_NORMALIZER: &str =
 /// `Symfony\Component\Serializer\Normalizer\ConstraintViolationListNormalizer`.
 pub const CONSTRAINT_VIOLATION_LIST_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\ConstraintViolationListNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\FormErrorNormalizer`.
+pub const FORM_ERROR_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\FormErrorNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\UidNormalizer`.
+pub const UID_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\UidNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\PropertyNormalizer`.
+pub const PROPERTY_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\PropertyNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\MimeMessageNormalizer`.
+pub const MIME_MESSAGE_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer";
 /// `Symfony\Component\Serializer\Encoder\XmlEncoder`.
 pub const XML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder";
 /// `Symfony\Component\Serializer\Normalizer\CustomNormalizer`.
@@ -460,6 +471,71 @@ fn construct_constraint_violation_list_normalizer(arguments: &PhpArray) -> Resul
     ))
 }
 
+/// `new FormErrorNormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_form_error_normalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::FormErrorNormalizer) as Component,
+    ))
+}
+
+/// `new UidNormalizer($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_uid_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::UidNormalizer::new(&default_context)) as Component,
+    ))
+}
+
+/// `new PropertyNormalizer($classMetadataFactory, $nameConverter,
+/// $propertyTypeExtractor, $classDiscriminatorResolver,
+/// $objectClassResolver, $defaultContext)`.
+fn construct_property_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let class = PROPERTY_NORMALIZER;
+    let property_info = |value: &Value| PropertyInfoExtractorObject::of(value);
+    let args = crate::normalizer::PropertyNormalizerArgs {
+        class_metadata_factory: object_argument(
+            arguments,
+            (class, 0, "classMetadataFactory"),
+            class_metadata_factory,
+        )?,
+        name_converter: object_argument(arguments, (class, 1, "nameConverter"), name_converter)?,
+        property_type_extractor: object_argument(
+            arguments,
+            (class, 2, "propertyTypeExtractor"),
+            |value| {
+                property_info(value)
+                    .map(|e| e as Arc<dyn symfony_property_info::PropertyTypeExtractor>)
+            },
+        )?,
+        class_discriminator_resolver: object_argument(
+            arguments,
+            (class, 3, "classDiscriminatorResolver"),
+            Shared::<dyn ClassDiscriminatorResolverInterface>::of,
+        )?,
+        object_class_resolver: argument(arguments, 4, "objectClassResolver").cloned(),
+        default_context: array_argument(arguments, 5, "defaultContext"),
+    };
+    let normalizer = crate::normalizer::PropertyNormalizer::new(args)
+        .map_err(|error| serializer_error(&error))?;
+    Ok(ComponentObject::value(Arc::new(normalizer) as Component))
+}
+
+/// `new MimeMessageNormalizer($normalizer)`: the `PropertyNormalizer`
+/// service.
+fn construct_mime_message_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let value = argument(arguments, 0, "normalizer")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let Some(normalizer) = ComponentObject::of(&value) else {
+        return Err(not_ported(MIME_MESSAGE_NORMALIZER, "normalizer", &value));
+    };
+    let normalizer = crate::normalizer::MimeMessageNormalizer::new(normalizer)
+        .map_err(|error| serializer_error(&error))?;
+    Ok(ComponentObject::value(Arc::new(normalizer) as Component))
+}
+
 /// `new CustomNormalizer()`.
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_custom_normalizer(_: &PhpArray) -> Result<Value> {
@@ -633,6 +709,10 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
         CONSTRAINT_VIOLATION_LIST_NORMALIZER,
         construct_constraint_violation_list_normalizer,
     ),
+    (FORM_ERROR_NORMALIZER, construct_form_error_normalizer),
+    (UID_NORMALIZER, construct_uid_normalizer),
+    (PROPERTY_NORMALIZER, construct_property_normalizer),
+    (MIME_MESSAGE_NORMALIZER, construct_mime_message_normalizer),
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),

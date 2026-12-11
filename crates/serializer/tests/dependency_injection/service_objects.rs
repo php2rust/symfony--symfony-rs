@@ -16,8 +16,9 @@ use symfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
     CLASS_METADATA_FACTORY, CONSTRAINT_VIOLATION_LIST_NORMALIZER, CUSTOM_NORMALIZER,
     ComponentObject, DATE_INTERVAL_NORMALIZER, DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER,
-    JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER, NUMBER_NORMALIZER,
-    OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
+    FORM_ERROR_NORMALIZER, JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER,
+    MIME_MESSAGE_NORMALIZER, NUMBER_NORMALIZER, OBJECT_NORMALIZER, PROPERTY_NORMALIZER, SERIALIZER,
+    UID_NORMALIZER, XML_ENCODER,
 };
 
 fn registry() -> ClassRegistry {
@@ -293,4 +294,99 @@ fn the_constraint_violation_list_normalizer_takes_its_default_context() {
             "violations" => PhpArray::new(),
         ])
     );
+}
+
+/// A uid object: `AbstractUid` with its string forms.
+#[derive(Debug)]
+struct Uid;
+
+impl php_value::PhpObject for Uid {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Uid\\UuidV4"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == "Symfony\\Component\\Uid\\AbstractUid"
+    }
+
+    fn to_php_string(&self) -> Option<php_value::PhpString> {
+        Some("9b7541de-6f87-43ae-ad1c-e5e6b2f5e5a1".into())
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        (name == "toBase58").then(|| Ok(Value::from("LCJtDQ4rWvWBjRp2HdvV8N")))
+    }
+}
+
+#[test]
+fn the_form_error_uid_property_and_mime_message_normalizers_have_constructors() {
+    let registry = registry();
+
+    let service = construct(&registry, FORM_ERROR_NORMALIZER, &PhpArray::new()).unwrap();
+    assert!(
+        ComponentObject::of(&service)
+            .unwrap()
+            .as_normalizer()
+            .is_some()
+    );
+
+    let service = construct(
+        &registry,
+        UID_NORMALIZER,
+        &php_array!["$defaultContext" => php_array!["uid_normalization_format" => "base58"]],
+    )
+    .unwrap();
+    assert_eq!(
+        Value::from("LCJtDQ4rWvWBjRp2HdvV8N"),
+        ComponentObject::of(&service)
+            .unwrap()
+            .as_normalizer()
+            .unwrap()
+            .normalize(&Value::new_object(Uid), None, &PhpArray::new())
+            .unwrap()
+    );
+
+    let property = construct(
+        &registry,
+        PROPERTY_NORMALIZER,
+        &php_array![
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null
+        ],
+    )
+    .unwrap();
+    let object = StdClass::object(php_array!["a" => 1]);
+    let normalizer = ComponentObject::of(&property).unwrap();
+    assert!(
+        !normalizer
+            .as_normalizer()
+            .unwrap()
+            .supports_normalization(&object, None, &PhpArray::new())
+            .unwrap(),
+        "stdClass has no declared property"
+    );
+
+    let service = construct(&registry, MIME_MESSAGE_NORMALIZER, &php_array![property]).unwrap();
+    assert_eq!(
+        "Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer",
+        ComponentObject::of(&service).unwrap().debug_type()
+    );
+    let error =
+        construct(&registry, MIME_MESSAGE_NORMALIZER, &php_array![Value::Null]).unwrap_err();
+    assert!(error.contains("MimeMessageNormalizer"), "{error}");
 }
