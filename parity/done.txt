@@ -9,3 +9,4 @@ symfony/dotenv
 symfony/expression-language
 symfony/clock
 symfony/intl
+symfony/rate-limiter

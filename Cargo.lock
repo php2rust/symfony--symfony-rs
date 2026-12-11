@@ -1840,7 +1840,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 dependencies = [
  "jiff 1.0.3",
  "php2rust-value",
@@ -1849,12 +1849,12 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 
 [[package]]
 name = "php2rust-iconv"
@@ -1867,7 +1867,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -1877,7 +1877,7 @@ dependencies = [
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 dependencies = [
  "fancy-regex",
 ]
@@ -1905,7 +1905,7 @@ version = "0.1.0"
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 dependencies = [
  "serde_json",
 ]
@@ -1928,7 +1928,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=94e09328cc904517c2ccae72f358abc21d848f69#94e09328cc904517c2ccae72f358abc21d848f69"
 dependencies = [
  "jiff 1.0.3",
  "serde_json",
@@ -2992,6 +2992,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-mime",
+ "symfony-rate-limiter",
  "symfony-stopwatch",
  "symfony-var-dumper",
 ]
@@ -3133,6 +3134,17 @@ dependencies = [
  "symfony-property-info",
  "symfony-string",
  "symfony-type-info",
+]
+
+[[package]]
+name = "symfony-rate-limiter"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "psr-cache",
+ "sha1",
+ "symfony-options-resolver",
 ]
 
 [[package]]
