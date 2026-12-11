@@ -360,15 +360,44 @@ fn listener_of(value: &Value) -> Option<Listener> {
         .map(|_| Listener::Method(object_of(&target), method))
 }
 
+/// What gives the listener object of a service that is not a
+/// [`CallableObject`] (an application kernel, whose methods its own
+/// crate knows), or `None` for another service.
+pub type ListenerResolver = fn(&Value) -> Option<Object>;
+
+static LISTENER_RESOLVERS: Mutex<Vec<ListenerResolver>> = Mutex::new(Vec::new());
+
+/// Registers `resolver`, which the container's dispatcher asks for the
+/// listener object of a service that is not a [`CallableObject`]; a
+/// resolver registered again is kept once.
+pub fn register_listener_resolver(resolver: ListenerResolver) {
+    let mut resolvers = LISTENER_RESOLVERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !resolvers.iter().any(|r| std::ptr::fn_addr_eq(*r, resolver)) {
+        resolvers.push(resolver);
+    }
+}
+
+fn resolved_listener(service: &Value) -> Option<Object> {
+    let resolvers = LISTENER_RESOLVERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    resolvers.iter().find_map(|resolve| resolve(service))
+}
+
 /// The object a listener calls: the service's, or one that gives PHP's
 /// error for a service that has no such method.
 fn object_of(service: &Value) -> Object {
-    callable_of(service).unwrap_or_else(|| {
-        Arc::new(NotCallable(intern(&match service.as_object() {
-            Some(object) => object.class().to_owned(),
-            None => service.debug_type(),
-        })))
-    })
+    callable_of(service)
+        .or_else(|| resolved_listener(service))
+        .unwrap_or_else(|| {
+            Arc::new(NotCallable(intern(&match service.as_object() {
+                Some(object) => object.class().to_owned(),
+                None => service.debug_type(),
+            })))
+        })
 }
 
 /// A service closure that threw: the listener throws it when called.

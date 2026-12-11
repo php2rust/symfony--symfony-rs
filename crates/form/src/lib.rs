@@ -6,6 +6,8 @@
 //! Upstream: none
 
 pub mod abstract_extension;
+pub mod button;
+pub mod button_builder;
 pub mod callable;
 pub mod callback_transformer;
 pub mod choice_list;
@@ -47,6 +49,8 @@ pub mod resolved_form_type_interface;
 pub mod reversed_transformer;
 pub mod util;
 
+pub use button::Button;
+pub use button_builder::ButtonBuilder;
 pub use callable::Callable;
 pub use callback_transformer::CallbackTransformer;
 pub use data_transformer_interface::{DataTransformerInterface, DataTransformerRef};

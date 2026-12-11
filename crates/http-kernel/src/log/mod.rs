@@ -125,8 +125,14 @@ fn construct(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value
     Ok(logger_object(Arc::new(logger)).into_value())
 }
 
-/// Declares to `registry` the `Logger` class with its constructor.
+/// Declares to `registry` the `Logger` class with its constructor, and its
+/// interfaces when the registry does not know them yet.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    for interface in [LOGGER_INTERFACE, DEBUG_LOGGER_INTERFACE] {
+        if registry.class(interface).is_none() {
+            registry.add_class(ClassMetadata::interface(interface));
+        }
+    }
     registry.add_implementation(
         ClassMetadata::class(LOGGER)
             .with_interfaces(&[LOGGER_INTERFACE, DEBUG_LOGGER_INTERFACE])

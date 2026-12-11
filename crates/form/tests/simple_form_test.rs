@@ -459,7 +459,7 @@ fn testValidIfSubmittedAndDisabled() -> Result<(), Error> {
 fn testNotValidIfErrors() -> Result<(), Error> {
     let form = builder()?.get_form()?;
     form.submit(Value::from("foobar"), true)?;
-    form.add_error(FormError::message("Error!"));
+    form.add_error(FormError::message("Error!"))?;
     assert!(!form.is_valid()?);
     Ok(())
 }
@@ -467,7 +467,7 @@ fn testNotValidIfErrors() -> Result<(), Error> {
 #[test]
 fn testHasErrors() -> Result<(), Error> {
     let form = create_form()?;
-    form.add_error(FormError::message("Error!"));
+    form.add_error(FormError::message("Error!"))?;
     assert_eq!(1, form.get_errors(false, true)?.count());
     Ok(())
 }
@@ -823,7 +823,7 @@ fn testEmptyDataFromClosure() -> Result<(), Error> {
 #[test]
 fn testSubmitResetsErrors() -> Result<(), Error> {
     let form = create_form()?;
-    form.add_error(FormError::message("Error!"));
+    form.add_error(FormError::message("Error!"))?;
     form.submit(Value::from("foobar"), true)?;
 
     assert_eq!(0, form.get_errors(false, true)?.count());
