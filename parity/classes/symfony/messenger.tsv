@@ -1,6 +1,6 @@
 # symfony/messenger at 68de0f2959fbdd2d4318f5523db073651a3075d9: upstream file	classes	code lines	status	rust files
 Attribute/AsMessage.php	AsMessage	10	ported	crates/messenger/src/transport/sender.rs
-Attribute/AsMessageHandler.php	AsMessageHandler	14	pending	
+Attribute/AsMessageHandler.php	AsMessageHandler	14	ported	crates/messenger/src/attribute/as_message_handler.rs
 Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	ported	crates/messenger/src/command/abstract_failed_messages_command.rs
 Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	ported	crates/messenger/src/command/consume_messages_command.rs
 Command/DebugCommand.php	DebugCommand	112	ported	crates/messenger/src/command/debug_command.rs
@@ -11,7 +11,7 @@ Command/SetupTransportsCommand.php	SetupTransportsCommand	68	ported	crates/messe
 Command/StatsCommand.php	StatsCommand	116	ported	crates/messenger/src/command/stats_command.rs
 Command/StopWorkersCommand.php	StopWorkersCommand	45	ported	crates/messenger/src/command/stop_workers_command.rs
 DataCollector/MessengerDataCollector.php	MessengerDataCollector	89	pending	
-DependencyInjection/MessengerPass.php	MessengerPass	364	pending	
+DependencyInjection/MessengerPass.php	MessengerPass	364	ported	crates/messenger/src/dependency_injection/messenger_pass.rs
 Envelope.php	Envelope	79	ported	crates/messenger/src/envelope.rs
 Event/AbstractWorkerMessageEvent.php	AbstractWorkerMessageEvent	23	ported	crates/messenger/src/event/worker.rs
 Event/MessageSentToTransportsEvent.php	MessageSentToTransportsEvent	19	ported	crates/messenger/src/event/send.rs

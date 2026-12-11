@@ -59,6 +59,8 @@ console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", 
 workspace = true
 
 [dev-dependencies]
+# phpunit_equals (assertEquals) in the MessengerPass tests.
+php-value = { workspace = true, features = ["vectors"] }
 # Reads the recorded vectors of tests/data/signing.json.
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
