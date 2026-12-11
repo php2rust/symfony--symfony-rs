@@ -31,6 +31,7 @@ mod handler_test;
 mod in_memory_transport_factory_test;
 mod in_memory_transport_test;
 mod message_bus_test;
+mod messenger_data_collector_test;
 mod messenger_pass_test;
 mod php_serializer_test;
 mod reset_services_listener_test;
