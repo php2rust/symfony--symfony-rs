@@ -19,7 +19,6 @@
 //!
 //! Upstream: symfony/error-handler ErrorRenderer/SerializerErrorRenderer.php
 
-use std::fmt::Write as _;
 use std::sync::Arc;
 
 use php_value::value::{PhpObject, Thrown};
@@ -167,15 +166,7 @@ fn union(headers: &PhpArray, other: &PhpArray) -> PhpArray {
 
 /// `rawurlencode()` of bytes.
 fn rawurlencode(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len());
-    for &b in bytes {
-        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
-            out.push(char::from(b));
-        } else {
-            let _ = write!(out, "%{b:02X}");
-        }
-    }
-    out
+    String::from_utf8_lossy(&php_value::url::rawurlencode(bytes)).into_owned()
 }
 
 impl ErrorRendererInterface for SerializerErrorRenderer {

@@ -80,6 +80,9 @@ pub const FORM_ERROR_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\FormErrorNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\UidNormalizer`.
 pub const UID_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\UidNormalizer";
+/// `DataUriNormalizer::class`.
+pub const DATA_URI_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\DataUriNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\PropertyNormalizer`.
 pub const PROPERTY_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\PropertyNormalizer";
@@ -488,6 +491,21 @@ fn construct_uid_normalizer(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new DataUriNormalizer($mimeTypeGuesser)`: any object with
+/// `guessMimeType()` (the `mime_types` service), or none.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the container calls constructors as fallible"
+)]
+fn construct_data_uri_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let guesser = argument(arguments, 0, "mimeTypeGuesser")
+        .filter(|g| !g.is_null())
+        .cloned();
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::DataUriNormalizer::new(guesser)) as Component,
+    ))
+}
+
 /// `new PropertyNormalizer($classMetadataFactory, $nameConverter,
 /// $propertyTypeExtractor, $classDiscriminatorResolver,
 /// $objectClassResolver, $defaultContext)`.
@@ -711,6 +729,7 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     ),
     (FORM_ERROR_NORMALIZER, construct_form_error_normalizer),
     (UID_NORMALIZER, construct_uid_normalizer),
+    (DATA_URI_NORMALIZER, construct_data_uri_normalizer),
     (PROPERTY_NORMALIZER, construct_property_normalizer),
     (MIME_MESSAGE_NORMALIZER, construct_mime_message_normalizer),
     #[cfg(feature = "yaml")]

@@ -541,7 +541,7 @@ Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testInterface	po
 Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSerialize	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSerialize
 Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsDenormalization	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSupportsDenormalization
 Tests/Normalizer/CustomNormalizerTest.php	CustomNormalizerTest::testSupportsNormalization	ported	crates/serializer/tests/normalizer/custom_normalizer_test.rs::testSupportsNormalization
-Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeArray	pending	
+Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeArray	ported	crates/serializer/tests/normalizer/data_uri_normalizer_test.rs::testDenormalizeArray
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeHttpFoundationFile	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeHttpFoundationFileEndingWithSlashes	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeInstanceOfType	pending	
@@ -552,10 +552,10 @@ Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormaliz
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDenormalizeUploadedFileInstances	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDeserializeFromDataWithOtherSpellingOfType	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testDeserializeUploadedFileFromData	pending	
-Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testGiveNotAccessToLocalFiles	pending	
+Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testGiveNotAccessToLocalFiles	ported	crates/serializer/tests/normalizer/data_uri_normalizer_test.rs::testGiveNotAccessToLocalFiles
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testGiveNotAccessToLocalFilesWithNonLowercaseScheme	pending	
-Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testInterface	pending	
-Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testInvalidData	pending	
+Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testInterface	ported	crates/serializer/tests/normalizer/data_uri_normalizer_test.rs::testInterface
+Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testInvalidData	ported	crates/serializer/tests/normalizer/data_uri_normalizer_test.rs::testInvalidData
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeDataStreamWithSlashes	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeDenormalizedFile	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeDenormalizedFileWithGuesser	pending	
@@ -563,7 +563,7 @@ Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeH
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeSplFileInfo	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testNormalizeText	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testSupportNormalization	pending	
-Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testSupportsDenormalization	pending	
+Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testSupportsDenormalization	ported	crates/serializer/tests/normalizer/data_uri_normalizer_test.rs::testSupportsDenormalization
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testSupportsDenormalizationOfSubclasses	pending	
 Tests/Normalizer/DataUriNormalizerTest.php	DataUriNormalizerTest::testValidData	pending	
 Tests/Normalizer/DateIntervalNormalizerTest.php	DateIntervalNormalizerTest::testDenormalize	ported	crates/serializer/tests/normalizer/date_interval_normalizer_test.rs::testDenormalize
