@@ -960,10 +960,10 @@ Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverEnabled	pending
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::test	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::test
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsRestrictsKnownEnvs	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsRestrictsKnownEnvs
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	its route's controller is a closure of a kernel method ($this->helloAction(...)): a closure in a route's defaults, through the router's compiled routes, is not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAnonymousMicroKernel
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAsEventSubscriber
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testDefaultKernel
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	its routes use [$this, 'halloweenAction'] and a closure controller, and its stdClass service a kernel-method factory: controllers that point to the kernel object are not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testFlexStyle
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParameters	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParameters
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersPopulatesBundleMetadataNamespace	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersPopulatesBundleMetadataNamespace
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
