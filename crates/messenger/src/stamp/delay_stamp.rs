@@ -5,11 +5,13 @@
 //! Upstream: symfony/messenger Stamp/DelayStamp.php
 
 use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_clock::php::{DateError, DateTimeImmutable, DateTimeZone};
 use symfony_clock::{Clock, TimeZoneInput};
 
+use super::simple::assign;
 use super::{StampInterface, private_properties, stamp_instance_of};
+use crate::transport::serialization::classes::{declared, uninitialized};
 
 /// Delay the message by a number of milliseconds.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,6 +67,25 @@ impl DelayStamp {
 /// `(int) $date->format('u')`.
 fn microseconds(date: &DateTimeImmutable) -> i64 {
     date.format("u").parse().unwrap_or(0)
+}
+
+impl DelayStamp {
+    /// The stamp `unserialize()` rebuilds: `int $delay`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `TypeError`, or an `Error` when the data did not set it.
+    pub fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        let mut delay = None;
+        for (name, value) in declared(properties, Self::CLASS) {
+            if name == "delay" {
+                delay = Some(assign(Self::CLASS, "delay", &value)?);
+            }
+        }
+        Ok(Self::new(
+            delay.ok_or_else(|| uninitialized(Self::CLASS, "delay"))?,
+        ))
+    }
 }
 
 impl PhpObject for DelayStamp {
