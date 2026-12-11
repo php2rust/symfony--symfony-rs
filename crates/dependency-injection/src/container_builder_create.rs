@@ -144,6 +144,8 @@ impl ContainerBuilder {
                 }
             }
         }
+        // the initializer of a lazy proxy, which the builder already shares
+        let proxied = definition.is_lazy() && !from_callable && !try_proxy;
         if definition.is_lazy() && !from_callable {
             if !try_proxy {
                 // the proxy's initializer: the real service
@@ -209,6 +211,7 @@ impl ContainerBuilder {
             self.do_resolve_services(&arguments, inline_services, is_constructor_argument)?;
 
         if let Some(id) = id
+            && !proxied
             && definition.is_shared()
             && let Some(service) = self.services.get(id).or_else(|| self.privates.get(id))
         {
@@ -237,6 +240,8 @@ impl ContainerBuilder {
             )?,
         };
 
+        // a proxy's real instance is not shared: the proxy is
+        let id = if proxied { None } else { id };
         match self.set_up_service(definition, service, id, &inline_key, inline_services) {
             Ok(service) => Ok(service),
             Err(e) => {

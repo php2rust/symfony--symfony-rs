@@ -90,3 +90,51 @@ fn it_listens_to_the_controller_arguments_event() {
         Subscription::Prioritized("onKernelControllerArguments", -10100)
     ));
 }
+
+#[test]
+fn its_listener_method_does_nothing_when_called_as_a_php_method() {
+    let service = service();
+    let object = service.as_object().expect("an object");
+
+    let result = object.call_method("onKernelControllerArguments", &[Value::Null]);
+
+    assert!(matches!(result, Some(Ok(Value::Null))));
+}
+
+#[test]
+fn a_lazy_proxy_of_it_forwards_the_listener_method() {
+    use symfony_dependency_injection::container_builder::ContainerBuilder;
+    use symfony_dependency_injection::container_interface::InvalidBehavior;
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(registry));
+    builder
+        .register(
+            "argument_resolver.request_payload",
+            Some(REQUEST_PAYLOAD_VALUE_RESOLVER),
+        )
+        .unwrap()
+        .set_lazy(true);
+    let shared = Arc::new(std::sync::Mutex::new(builder));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    let proxy = shared
+        .lock()
+        .unwrap()
+        .get(
+            "argument_resolver.request_payload",
+            InvalidBehavior::Exception,
+        )
+        .unwrap()
+        .unwrap();
+    assert!(is_uninitialized_lazy_object(&proxy));
+
+    let result = proxy
+        .as_object()
+        .expect("an object")
+        .call_method("onKernelControllerArguments", &[Value::Null]);
+
+    assert!(matches!(result, Some(Ok(Value::Null))));
+}
