@@ -3251,6 +3251,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-property-access",
  "symfony-routing",
+ "symfony-security-csrf",
  "symfony-twig-bridge",
 ]
 

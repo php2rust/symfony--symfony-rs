@@ -21,6 +21,8 @@ symfony-http-kernel = { path = "../http-kernel" }
 symfony-twig-bridge = { path = "../twig-bridge" }
 # The form renderer of the `twig.form.renderer` service.
 symfony-form = { path = "../form" }
+# The CSRF token manager of the `twig.form.renderer` service.
+symfony-security-csrf = { path = "../security-csrf" }
 # The router and URL helper services the bridge extensions take.
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-routing = { path = "../routing" }
