@@ -84,11 +84,36 @@ fn stat(pathname: &[u8], method: &str) -> Result<fs::Stat> {
     })
 }
 
+/// `$file instanceof $class` for a `File` or one of its subclasses.
+pub(crate) fn is_a_file(class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    [CLASS, "SplFileInfo", "Stringable"]
+        .iter()
+        .any(|parent| parent.eq_ignore_ascii_case(class))
+}
+
+impl php_value::PhpObject for File {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_a_file(class)
+    }
+}
+
 impl FileLike for File {
     fn get_pathname(&self) -> &[u8] {
         &self.pathname
     }
 }
+
+/// `File::class`.
+pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\File\\File";
 
 /// `new File($path, $checkPath)`.
 #[derive(Debug, Clone, PartialEq, Eq)]

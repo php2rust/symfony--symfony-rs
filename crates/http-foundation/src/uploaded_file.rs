@@ -64,6 +64,10 @@ impl PhpObject for UploadedFile {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS) || crate::file::is_a_file(class)
+    }
 }
 
 /// `UploadedFile::parseFilesize($size)`: an ini quantity in bytes; it

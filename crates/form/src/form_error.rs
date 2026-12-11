@@ -1,8 +1,9 @@
-//! Port of Symfony\Component\Form\FormError.php.
+//! Port of Symfony\Component\Form\FormError.php and its subclass
+//! FileUploadError.php.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormError.php
+//! Upstream: symfony/form FormError.php FileUploadError.php
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
@@ -24,7 +25,14 @@ pub struct FormError {
     message_pluralization: Option<i64>,
     cause: Value,
     origin: Mutex<Option<Weak<dyn FormInterface>>>,
+    /// The class: `FormError` or `FileUploadError`.
+    class: &'static str,
 }
+
+/// `FormError::class`.
+pub const CLASS: &str = "Symfony\\Component\\Form\\FormError";
+/// `FileUploadError::class`.
+pub const FILE_UPLOAD_ERROR: &str = "Symfony\\Component\\Form\\FileUploadError";
 
 impl FormError {
     /// `new FormError($message, $messageTemplate, $messageParameters,
@@ -48,7 +56,37 @@ impl FormError {
             message_pluralization,
             cause,
             origin: Mutex::new(None),
+            class: CLASS,
         })
+    }
+
+    /// `new FileUploadError($message, $messageTemplate, $messageParameters)`.
+    pub fn file_upload_error(
+        message: impl Into<String>,
+        message_template: Option<&str>,
+        message_parameters: PhpArray,
+    ) -> FormErrorRef {
+        let error = Self::new(
+            message,
+            message_template,
+            message_parameters,
+            None,
+            Value::Null,
+        );
+        Arc::new(Self {
+            message: error.message.clone(),
+            message_template: error.message_template.clone(),
+            message_parameters: error.message_parameters.clone(),
+            message_pluralization: None,
+            cause: Value::Null,
+            origin: Mutex::new(None),
+            class: FILE_UPLOAD_ERROR,
+        })
+    }
+
+    /// The class name: `FormError` or `FileUploadError`.
+    pub const fn class(&self) -> &'static str {
+        self.class
     }
 
     /// `new FormError($message)`.
