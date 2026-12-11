@@ -3,12 +3,18 @@
 //!
 //! Upstream: none
 
+mod abstract_failed_messages_command;
 mod debug_command;
+mod failed_messages_remove_command;
+mod failed_messages_show_command;
 mod setup_transports_command;
 mod stats_command;
 mod stop_workers_command;
 
+pub use abstract_failed_messages_command::FailureTransports;
 pub use debug_command::{BusEntry, BusMapping, ClassDocComments, DebugCommand, HandlerMapping};
+pub use failed_messages_remove_command::FailedMessagesRemoveCommand;
+pub use failed_messages_show_command::FailedMessagesShowCommand;
 use php_value::Thrown;
 use php_value::numeric::int_cast;
 pub use setup_transports_command::SetupTransportsCommand;

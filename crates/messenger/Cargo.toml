@@ -39,6 +39,8 @@ symfony-rate-limiter = { path = "../rate-limiter" }
 symfony-stopwatch = { path = "../stopwatch" }
 # The commands (feature `console`).
 symfony-console = { workspace = true, optional = true }
+# The failed-messages commands dump a message with VarDumper (`-vv`).
+symfony-var-dumper = { path = "../var-dumper", optional = true }
 # ValidationMiddleware and ValidationFailedException (feature `validator`).
 symfony-validator = { path = "../validator", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
@@ -49,7 +51,7 @@ subtle = { version = "2.6.1", default-features = false }
 # ValidationMiddleware (symfony/validator is in upstream's require-dev only).
 validator = ["dep:symfony-validator"]
 # The console commands (symfony/console is in upstream's require-dev only).
-console = ["dep:symfony-console"]
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
 
 [lints]
 workspace = true

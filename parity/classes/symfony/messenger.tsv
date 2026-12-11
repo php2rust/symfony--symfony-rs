@@ -1,12 +1,12 @@
 # symfony/messenger at 68de0f2959fbdd2d4318f5523db073651a3075d9: upstream file	classes	code lines	status	rust files
 Attribute/AsMessage.php	AsMessage	10	ported	crates/messenger/src/transport/sender.rs
 Attribute/AsMessageHandler.php	AsMessageHandler	14	pending	
-Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	pending	
+Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	175	ported	crates/messenger/src/command/abstract_failed_messages_command.rs
 Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	331	pending	
 Command/DebugCommand.php	DebugCommand	112	ported	crates/messenger/src/command/debug_command.rs
-Command/FailedMessagesRemoveCommand.php	FailedMessagesRemoveCommand	140	pending	
+Command/FailedMessagesRemoveCommand.php	FailedMessagesRemoveCommand	140	ported	crates/messenger/src/command/failed_messages_remove_command.rs
 Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	238	pending	
-Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	pending	
+Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	ported	crates/messenger/src/command/failed_messages_show_command.rs
 Command/SetupTransportsCommand.php	SetupTransportsCommand	68	ported	crates/messenger/src/command/setup_transports_command.rs
 Command/StatsCommand.php	StatsCommand	116	ported	crates/messenger/src/command/stats_command.rs
 Command/StopWorkersCommand.php	StopWorkersCommand	45	ported	crates/messenger/src/command/stop_workers_command.rs

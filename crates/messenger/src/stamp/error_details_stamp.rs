@@ -98,6 +98,11 @@ impl ErrorDetailsStamp {
         self.flatten_exception.as_deref()
     }
 
+    /// `getFlattenException()`, the shared exception.
+    pub fn get_flatten_exception_arc(&self) -> Option<Arc<FlattenException>> {
+        self.flatten_exception.clone()
+    }
+
     /// `equals($that)`.
     pub fn equals(&self, that: Option<&Self>) -> bool {
         let Some(that) = that else {
