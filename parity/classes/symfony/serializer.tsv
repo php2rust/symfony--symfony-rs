@@ -1,12 +1,12 @@
 # symfony/serializer at 64876a1e359955e31b7de07d795249e49bc4e7d0: upstream file	classes	code lines	status	rust files
-Attribute/Context.php	Context	23	pending	
-Attribute/DiscriminatorMap.php	DiscriminatorMap	21	pending	
-Attribute/ExtendsSerializationFor.php	ExtendsSerializationFor	9	pending	
-Attribute/Groups.php	Groups	19	pending	
-Attribute/Ignore.php	Ignore	5	pending	
-Attribute/MaxDepth.php	MaxDepth	13	pending	
-Attribute/SerializedName.php	SerializedName	13	pending	
-Attribute/SerializedPath.php	SerializedPath	17	pending	
+Attribute/Context.php	Context	23	ported	crates/serializer/src/attribute.rs
+Attribute/DiscriminatorMap.php	DiscriminatorMap	21	ported	crates/serializer/src/attribute.rs
+Attribute/ExtendsSerializationFor.php	ExtendsSerializationFor	9	ported	crates/serializer/src/attribute.rs
+Attribute/Groups.php	Groups	19	ported	crates/serializer/src/attribute.rs
+Attribute/Ignore.php	Ignore	5	ported	crates/serializer/src/attribute.rs
+Attribute/MaxDepth.php	MaxDepth	13	ported	crates/serializer/src/attribute.rs
+Attribute/SerializedName.php	SerializedName	13	ported	crates/serializer/src/attribute.rs
+Attribute/SerializedPath.php	SerializedPath	17	ported	crates/serializer/src/attribute.rs
 Command/DebugCommand.php	DebugCommand	81	pending	
 Context/ContextBuilderInterface.php	ContextBuilderInterface	6	pending	
 Context/ContextBuilderTrait.php	ContextBuilderTrait	24	pending	
@@ -36,62 +36,62 @@ Debug/TraceableSerializer.php	TraceableSerializer	120	pending
 DependencyInjection/AttributeMetadataPass.php	AttributeMetadataPass	102	pending	
 DependencyInjection/NamedSerializerNestedNormalizersPass.php	NamedSerializerNestedNormalizersPass	149	pending	
 DependencyInjection/SerializerPass.php	SerializerPass	228	pending	
-Encoder/ChainDecoder.php	ChainDecoder	42	pending	
-Encoder/ChainEncoder.php	ChainEncoder	57	pending	
-Encoder/ContextAwareDecoderInterface.php	ContextAwareDecoderInterface	5	pending	
-Encoder/ContextAwareEncoderInterface.php	ContextAwareEncoderInterface	5	pending	
+Encoder/ChainDecoder.php	ChainDecoder	42	ported	crates/serializer/src/encoder.rs
+Encoder/ChainEncoder.php	ChainEncoder	57	ported	crates/serializer/src/encoder.rs
+Encoder/ContextAwareDecoderInterface.php	ContextAwareDecoderInterface	5	ported	crates/serializer/src/encoder.rs
+Encoder/ContextAwareEncoderInterface.php	ContextAwareEncoderInterface	5	ported	crates/serializer/src/encoder.rs
 Encoder/CsvEncoder.php	CsvEncoder	249	pending	
-Encoder/DecoderInterface.php	DecoderInterface	7	pending	
-Encoder/EncoderInterface.php	EncoderInterface	7	pending	
-Encoder/JsonDecode.php	JsonDecode	50	pending	
-Encoder/JsonEncode.php	JsonEncode	33	pending	
-Encoder/JsonEncoder.php	JsonEncoder	34	pending	
-Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	pending	
+Encoder/DecoderInterface.php	DecoderInterface	7	ported	crates/serializer/src/encoder.rs
+Encoder/EncoderInterface.php	EncoderInterface	7	ported	crates/serializer/src/encoder.rs
+Encoder/JsonDecode.php	JsonDecode	50	ported	crates/serializer/src/encoder.rs
+Encoder/JsonEncode.php	JsonEncode	33	ported	crates/serializer/src/encoder.rs
+Encoder/JsonEncoder.php	JsonEncoder	34	ported	crates/serializer/src/encoder.rs
+Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	ported	crates/serializer/src/encoder.rs
 Encoder/XmlEncoder.php	XmlEncoder	370	pending	
 Encoder/YamlEncoder.php	YamlEncoder	62	pending	
-Exception/BadMethodCallException.php	BadMethodCallException	4	pending	
-Exception/CircularReferenceException.php	CircularReferenceException	4	pending	
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/ExtraAttributesException.php	ExtraAttributesException	15	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/MappingException.php	MappingException	4	pending	
-Exception/MissingConstructorArgumentsException.php	MissingConstructorArgumentsException	21	pending	
-Exception/NotEncodableValueException.php	NotEncodableValueException	4	pending	
-Exception/NotNormalizableValueException.php	NotNormalizableValueException	36	pending	
-Exception/PartialDenormalizationException.php	PartialDenormalizationException	35	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
-Exception/UnexpectedPropertyException.php	UnexpectedPropertyException	11	pending	
-Exception/UnexpectedValueException.php	UnexpectedValueException	4	pending	
-Exception/UnsupportedException.php	UnsupportedException	4	pending	
-Exception/UnsupportedFormatException.php	UnsupportedFormatException	4	pending	
+Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/serializer/src/exception.rs
+Exception/CircularReferenceException.php	CircularReferenceException	4	ported	crates/serializer/src/exception.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/serializer/src/exception.rs
+Exception/ExtraAttributesException.php	ExtraAttributesException	15	ported	crates/serializer/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/serializer/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/serializer/src/exception.rs
+Exception/MappingException.php	MappingException	4	ported	crates/serializer/src/exception.rs
+Exception/MissingConstructorArgumentsException.php	MissingConstructorArgumentsException	21	ported	crates/serializer/src/exception.rs
+Exception/NotEncodableValueException.php	NotEncodableValueException	4	ported	crates/serializer/src/exception.rs
+Exception/NotNormalizableValueException.php	NotNormalizableValueException	36	ported	crates/serializer/src/exception.rs
+Exception/PartialDenormalizationException.php	PartialDenormalizationException	35	ported	crates/serializer/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/serializer/src/exception.rs
+Exception/UnexpectedPropertyException.php	UnexpectedPropertyException	11	ported	crates/serializer/src/exception.rs
+Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/serializer/src/exception.rs
+Exception/UnsupportedException.php	UnsupportedException	4	ported	crates/serializer/src/exception.rs
+Exception/UnsupportedFormatException.php	UnsupportedFormatException	4	ported	crates/serializer/src/exception.rs
 Extractor/ObjectPropertyListExtractor.php	ObjectPropertyListExtractor	17	pending	
 Extractor/ObjectPropertyListExtractorInterface.php	ObjectPropertyListExtractorInterface	5	pending	
-Mapping/AttributeMetadata.php	AttributeMetadata	134	pending	
-Mapping/AttributeMetadataInterface.php	AttributeMetadataInterface	23	pending	
-Mapping/ClassDiscriminatorFromClassMetadata.php	ClassDiscriminatorFromClassMetadata	53	pending	
-Mapping/ClassDiscriminatorMapping.php	ClassDiscriminatorMapping	44	pending	
-Mapping/ClassDiscriminatorResolverInterface.php	ClassDiscriminatorResolverInterface	7	pending	
-Mapping/ClassMetadata.php	ClassMetadata	55	pending	
-Mapping/ClassMetadataInterface.php	ClassMetadataInterface	11	pending	
+Mapping/AttributeMetadata.php	AttributeMetadata	134	ported	crates/serializer/src/mapping.rs
+Mapping/AttributeMetadataInterface.php	AttributeMetadataInterface	23	ported	crates/serializer/src/mapping.rs
+Mapping/ClassDiscriminatorFromClassMetadata.php	ClassDiscriminatorFromClassMetadata	53	ported	crates/serializer/src/mapping/class_discriminator.rs
+Mapping/ClassDiscriminatorMapping.php	ClassDiscriminatorMapping	44	ported	crates/serializer/src/mapping/class_discriminator.rs
+Mapping/ClassDiscriminatorResolverInterface.php	ClassDiscriminatorResolverInterface	7	ported	crates/serializer/src/mapping/class_discriminator.rs
+Mapping/ClassMetadata.php	ClassMetadata	55	ported	crates/serializer/src/mapping.rs
+Mapping/ClassMetadataInterface.php	ClassMetadataInterface	11	ported	crates/serializer/src/mapping.rs
 Mapping/Factory/CacheClassMetadataFactory.php	CacheClassMetadataFactory	32	pending	
-Mapping/Factory/ClassMetadataFactory.php	ClassMetadataFactory	34	pending	
-Mapping/Factory/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	8	pending	
-Mapping/Factory/ClassResolverTrait.php	ClassResolverTrait	15	pending	
-Mapping/Loader/AccessorCollisionResolverTrait.php	AccessorCollisionResolverTrait	72	pending	
-Mapping/Loader/AttributeLoader.php	AttributeLoader	202	pending	
+Mapping/Factory/ClassMetadataFactory.php	ClassMetadataFactory	34	ported	crates/serializer/src/mapping/factory.rs
+Mapping/Factory/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	8	ported	crates/serializer/src/mapping/factory.rs
+Mapping/Factory/ClassResolverTrait.php	ClassResolverTrait	15	ported	crates/serializer/src/mapping/factory.rs
+Mapping/Loader/AccessorCollisionResolverTrait.php	AccessorCollisionResolverTrait	72	ported	crates/serializer/src/mapping/loader/accessor_collision_resolver.rs
+Mapping/Loader/AttributeLoader.php	AttributeLoader	202	ported	crates/serializer/src/mapping/loader/attribute_loader.rs
 Mapping/Loader/FileLoader.php	FileLoader	15	pending	
-Mapping/Loader/LoaderChain.php	LoaderChain	26	pending	
-Mapping/Loader/LoaderInterface.php	LoaderInterface	6	pending	
+Mapping/Loader/LoaderChain.php	LoaderChain	26	ported	crates/serializer/src/mapping/loader.rs
+Mapping/Loader/LoaderInterface.php	LoaderInterface	6	ported	crates/serializer/src/mapping/loader.rs
 Mapping/Loader/XmlFileLoader.php	XmlFileLoader	123	pending	
 Mapping/Loader/YamlFileLoader.php	YamlFileLoader	117	pending	
-NameConverter/CamelCaseToSnakeCaseNameConverter.php	CamelCaseToSnakeCaseNameConverter	35	pending	
-NameConverter/MetadataAwareNameConverter.php	MetadataAwareNameConverter	103	pending	
-NameConverter/NameConverterInterface.php	NameConverterInterface	6	pending	
-NameConverter/SnakeCaseToCamelCaseNameConverter.php	SnakeCaseToCamelCaseNameConverter	33	pending	
-Normalizer/AbstractNormalizer.php	AbstractNormalizer	347	pending	
-Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	873	pending	
-Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	pending	
+NameConverter/CamelCaseToSnakeCaseNameConverter.php	CamelCaseToSnakeCaseNameConverter	35	ported	crates/serializer/src/name_converter.rs
+NameConverter/MetadataAwareNameConverter.php	MetadataAwareNameConverter	103	ported	crates/serializer/src/name_converter.rs
+NameConverter/NameConverterInterface.php	NameConverterInterface	6	ported	crates/serializer/src/name_converter.rs
+NameConverter/SnakeCaseToCamelCaseNameConverter.php	SnakeCaseToCamelCaseNameConverter	33	ported	crates/serializer/src/name_converter.rs
+Normalizer/AbstractNormalizer.php	AbstractNormalizer	347	ported	crates/serializer/src/normalizer/abstract_normalizer.rs
+Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	873	ported	crates/serializer/src/normalizer/abstract_object_normalizer.rs
+Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	ported	crates/serializer/src/normalizer/array_denormalizer.rs
 Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	pending	
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	pending	
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	pending	
@@ -100,26 +100,26 @@ Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	pending
 Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	pending	
 Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	pending	
 Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	pending	
-Normalizer/DenormalizerAwareInterface.php	DenormalizerAwareInterface	5	pending	
-Normalizer/DenormalizerAwareTrait.php	DenormalizerAwareTrait	9	pending	
-Normalizer/DenormalizerInterface.php	DenormalizerInterface	16	pending	
+Normalizer/DenormalizerAwareInterface.php	DenormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
+Normalizer/DenormalizerAwareTrait.php	DenormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
+Normalizer/DenormalizerInterface.php	DenormalizerInterface	16	ported	crates/serializer/src/normalizer.rs
 Normalizer/FormErrorNormalizer.php	FormErrorNormalizer	56	pending	
 Normalizer/GetSetMethodNormalizer.php	GetSetMethodNormalizer	156	pending	
 Normalizer/JsonSerializableNormalizer.php	JsonSerializableNormalizer	37	pending	
 Normalizer/MimeMessageNormalizer.php	MimeMessageNormalizer	103	pending	
 Normalizer/NormalizableInterface.php	NormalizableInterface	5	pending	
-Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	pending	
-Normalizer/NormalizerAwareTrait.php	NormalizerAwareTrait	9	pending	
-Normalizer/NormalizerInterface.php	NormalizerInterface	11	pending	
+Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
+Normalizer/NormalizerAwareTrait.php	NormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
+Normalizer/NormalizerInterface.php	NormalizerInterface	11	ported	crates/serializer/src/normalizer.rs
 Normalizer/NumberNormalizer.php	NumberNormalizer	54	pending	
-Normalizer/ObjectNormalizer.php	ObjectNormalizer	187	pending	
-Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	pending	
+Normalizer/ObjectNormalizer.php	ObjectNormalizer	187	ported	crates/serializer/src/normalizer/object_normalizer.rs
+Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	ported	crates/serializer/src/normalizer.rs
 Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	pending	
 Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	pending	
 Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	pending	
 Normalizer/UidNormalizer.php	UidNormalizer	58	pending	
 Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	pending	
-Serializer.php	Serializer	277	pending	
-SerializerAwareInterface.php	SerializerAwareInterface	5	pending	
-SerializerAwareTrait.php	SerializerAwareTrait	9	pending	
-SerializerInterface.php	SerializerInterface	9	pending	
+Serializer.php	Serializer	277	ported	crates/serializer/src/serializer.rs
+SerializerAwareInterface.php	SerializerAwareInterface	5	ported	crates/serializer/src/lib.rs
+SerializerAwareTrait.php	SerializerAwareTrait	9	ported	crates/serializer/src/lib.rs
+SerializerInterface.php	SerializerInterface	9	ported	crates/serializer/src/lib.rs

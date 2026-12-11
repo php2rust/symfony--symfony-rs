@@ -1,0 +1,50 @@
+# Symfony Serializer
+
+Private workspace crate: a port of `symfony/serializer` v8.1.13
+(`64876a1e`). MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+This first part holds what the Symfony UX live components use: the
+`Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, the JSON encoder,
+the class metadata with its `AttributeLoader`, and the name converters.
+
+```rust
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use symfony_serializer::encoder::JsonEncoder;
+use symfony_serializer::serializer::Serializer;
+use symfony_serializer::{Component, SerializerInterface};
+
+let serializer = Serializer::new(
+    Vec::new(),
+    vec![Arc::new(JsonEncoder::default()) as Component],
+    PhpArray::new(),
+)?;
+let json = serializer.serialize(&Value::from("a"), "json", &PhpArray::new())?;
+assert_eq!(json.to_string_lossy(), "\"a\"");
+# Ok::<(), symfony_serializer::Error>(())
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The attributes (`Context`, `DiscriminatorMap`, `Groups`, `MaxDepth`, `SerializedName`, `SerializedPath`, `Ignore`) with upstream's argument checks and messages | `Attribute/*.php` | ContextTest, DiscriminatorMapTest, GroupsTest, MaxDepthTest, SerializedNameTest, SerializedPathTest |
+| The name converters: camel case to snake case and back, with `require_snake_case_properties` | `NameConverter/*.php` | CamelCaseToSnakeCaseNameConverterTest, SnakeCaseToCamelCaseNameConverterTest |
+| `JsonEncode`, `JsonDecode`, `JsonEncoder`, `ChainEncoder`, `ChainDecoder` (encoders cached per format unless context aware) | `Encoder/*.php` | JsonEncodeTest, JsonDecodeTest, JsonEncoderTest, ChainEncoderTest, ChainDecoderTest |
+| `ArrayDenormalizer`: `Foo[]` through the nested denormalizer, key types, `object_to_populate` per item | `Normalizer/ArrayDenormalizer.php` | ArrayDenormalizerTest |
+| `AttributeMetadata`, `ClassMetadata`, `ClassDiscriminatorMapping` | `Mapping/*.php` | AttributeMetadataTest, ClassMetadataTest |
+| `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
+
+How the Rust form differs from PHP's:
+
+- A normalizer, encoder or serializer is a `SerializerComponent`; its
+  `as_*` methods answer `instanceof` for the component's interfaces.
+- A `Serializer` gives itself to its normalizers as a weak link (PHP
+  collects the cycle; Rust does not).
+- `ObjectNormalizer` keeps its readable/writable attribute caches per
+  instance (PHP keeps some of them static).
+- `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
+  it throws upstream's `UnsupportedException`.
+- `CustomNormalizer`, the other normalizers and encoders (XML, CSV,
+  YAML), the PSR-6 metadata cache and the debug (traceable) classes are
+  not ported yet.
