@@ -36,16 +36,6 @@ impl NativeRequestHandler {
     pub fn shared() -> RequestHandlerRef {
         Arc::clone(&SHARED)
     }
-
-    /// `getUploadFileError($data)`.
-    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
-    pub fn get_upload_file_error(&self, data: &Value) -> Option<i64> {
-        match error_of(data) {
-            Some(Value::Int(0) | Value::Null) | None => None,
-            Some(Value::Int(error)) => Some(*error),
-            Some(_) => None,
-        }
-    }
 }
 
 impl RequestHandlerInterface for NativeRequestHandler {
@@ -63,6 +53,15 @@ impl RequestHandlerInterface for NativeRequestHandler {
     /// `\is_array($data) && isset($data['error']) && \is_int($data['error'])`.
     fn is_file_upload(&self, data: &Value) -> bool {
         matches!(error_of(data), Some(Value::Int(_)))
+    }
+
+    /// `getUploadFileError($data)`.
+    fn get_upload_file_error(&self, data: &Value) -> Option<i64> {
+        match error_of(data) {
+            Some(Value::Int(0) | Value::Null) | None => None,
+            Some(Value::Int(error)) => Some(*error),
+            Some(_) => None,
+        }
     }
 
     fn as_any(&self) -> &dyn Any {

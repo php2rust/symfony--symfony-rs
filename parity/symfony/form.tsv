@@ -975,8 +975,8 @@ Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testDontAdd
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testEntriesBlockPrefixes	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testEntriesBlockPrefixes
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testEntriesBlockPrefixesWithCustomBlockPrefix	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testEntriesBlockPrefixesWithCustomBlockPrefix
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testEntriesBlockPrefixesWithCustomBlockPrefixedType	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testEntriesBlockPrefixesWithCustomBlockPrefixedType
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testGetDataDoesNotContainsPrototypeNameAfterDataAreSet	pending	
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testGetDataDoesNotContainsPrototypeNameBeforeDataAreSet	pending	
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testGetDataDoesNotContainsPrototypeNameAfterDataAreSet	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testGetDataDoesNotContainsPrototypeNameAfterDataAreSet
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testGetDataDoesNotContainsPrototypeNameBeforeDataAreSet	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testGetDataDoesNotContainsPrototypeNameBeforeDataAreSet
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testInheritAttrTranslationParametersFromParent
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testInheritLabelTranslationParametersFromParent
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testInheritTranslationDomainFromParent
@@ -998,15 +998,15 @@ Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPreferO
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPreferOwnTranslationDomain
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeBlockPrefixesWithCustomBlockPrefix	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeBlockPrefixesWithCustomBlockPrefix
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeData	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeData
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeDefaultLabel	pending	
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeDefaultRequired	pending	
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeMultipartPropagation	pending	
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeDefaultLabel	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeDefaultLabel
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeDefaultRequired	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeDefaultRequired
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeMultipartPropagation	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeMultipartPropagation
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeNameOption	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeNameOption
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeNotOverrideRequiredByEntryOptionsInFavorOfParent	pending	
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeNotOverrideRequiredByEntryOptionsInFavorOfParent	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeNotOverrideRequiredByEntryOptionsInFavorOfParent
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeOptionsAppliedToNewFields	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeOptionsAppliedToNewFields
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeOptionsOverrideEntryOptions	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeOptionsOverrideEntryOptions
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeSetNotRequired	pending	
-Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeSetNotRequiredIfParentNotRequired	pending	
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeSetNotRequired	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeSetNotRequired
+Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testPrototypeSetNotRequiredIfParentNotRequired	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testPrototypeSetNotRequiredIfParentNotRequired
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testResizedDownIfSubmittedWithCompoundEmptyDataAndDeleteEmpty	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testResizedDownIfSubmittedWithCompoundEmptyDataAndDeleteEmpty
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testResizedDownIfSubmittedWithCompoundEmptyDataDeleteEmptyAndNoDataClass	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testResizedDownIfSubmittedWithCompoundEmptyDataDeleteEmptyAndNoDataClass
 Tests/Extension/Core/Type/CollectionTypeTest.php	CollectionTypeTest::testResizedDownIfSubmittedWithEmptyDataAndDeleteEmpty	ported	crates/form/tests/extension/core/types/collection_type_test.rs::testResizedDownIfSubmittedWithEmptyDataAndDeleteEmpty
@@ -1339,39 +1339,39 @@ Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpa
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testTranslatableChoiceLabelDoesNotInheritLabelTranslationParameters	pending	
 Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoiceLoaderIsOverridden	pending	
 Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoicesAreOverridden	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDontPassValueToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testFailedFileUploadIsTurnedIntoFormErrorUsingHttpFoundationRequestHandler	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testFailedFileUploadIsTurnedIntoFormErrorUsingNativeRequestHandler	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingHttpFoundationRequestHandler	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingNativeRequestHandler	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFilePathsAreDropped	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSetData	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSetDataMultiple	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmit	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitMultiple	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNonArrayValueWhenMultiple	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullWhenMultiple	pending	
-Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmittedFilePathsAreDropped	pending	
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDontPassValueToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDontPassValueToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testFailedFileUploadIsTurnedIntoFormErrorUsingHttpFoundationRequestHandler	ported	crates/form/tests/extension/core/types/file_type_test.rs::testFailedFileUploadIsTurnedIntoFormErrorUsingHttpFoundationRequestHandler
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testFailedFileUploadIsTurnedIntoFormErrorUsingNativeRequestHandler	ported	crates/form/tests/extension/core/types/file_type_test.rs::testFailedFileUploadIsTurnedIntoFormErrorUsingNativeRequestHandler
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/file_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/file_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/file_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingHttpFoundationRequestHandler	ported	crates/form/tests/extension/core/types/file_type_test.rs::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingHttpFoundationRequestHandler
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingNativeRequestHandler	ported	crates/form/tests/extension/core/types/file_type_test.rs::testMultipleSubmittedFailedFileUploadsAreTurnedIntoFormErrorUsingNativeRequestHandler
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testMultipleSubmittedFilePathsAreDropped	ported	crates/form/tests/extension/core/types/file_type_test.rs::testMultipleSubmittedFilePathsAreDropped
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/file_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSetData	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSetData
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSetDataMultiple	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSetDataMultiple
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmit	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmit
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitMultiple	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmitMultiple
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNonArrayValueWhenMultiple	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmitNonArrayValueWhenMultiple
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmitNullWhenMultiple	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmitNullWhenMultiple
+Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testSubmittedFilePathsAreDropped	ported	crates/form/tests/extension/core/types/file_type_test.rs::testSubmittedFilePathsAreDropped
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testActionCannotBeNull	ported	crates/form/tests/extension/core/types/form_type_test.rs::testActionCannotBeNull
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testAttributesException	ported	crates/form/tests/extension/core/types/form_type_test.rs::testAttributesException
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testCreateFormInstances	ported	crates/form/tests/extension/core/types/form_type_test.rs::testCreateFormInstances
@@ -1415,7 +1415,7 @@ Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelToView	por
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassLabelTranslationParametersToView
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMaxLengthToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassMaxLengthToView
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassMultipartFalseToView
-Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartTrueIfAnyChildIsMultipartToView	pending	
+Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassMultipartTrueIfAnyChildIsMultipartToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassMultipartTrueIfAnyChildIsMultipartToView
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassRequiredAsOption	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassRequiredAsOption
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassTranslationDomainToView
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testPassZeroLabelToView	ported	crates/form/tests/extension/core/types/form_type_test.rs::testPassZeroLabelToView

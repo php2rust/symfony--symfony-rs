@@ -117,7 +117,7 @@ Extension/Core/Type/DateTimeType.php	DateTimeType	301	pending
 Extension/Core/Type/DateType.php	DateType	335	pending	
 Extension/Core/Type/EmailType.php	EmailType	20	pending	
 Extension/Core/Type/EnumType.php	EnumType	40	pending	
-Extension/Core/Type/FileType.php	FileType	158	pending	
+Extension/Core/Type/FileType.php	FileType	158	ported	crates/form/src/extension/core/types/file_type.rs
 Extension/Core/Type/FormType.php	FormType	160	ported	crates/form/src/extension/core/types/form_type.rs
 Extension/Core/Type/HiddenType.php	HiddenType	19	pending	
 Extension/Core/Type/IntegerType.php	IntegerType	42	pending	
@@ -159,7 +159,7 @@ Extension/DependencyInjection/DependencyInjectionExtension.php	DependencyInjecti
 Extension/HtmlSanitizer/HtmlSanitizerExtension.php	HtmlSanitizerExtension	17	pending	
 Extension/HtmlSanitizer/Type/TextTypeHtmlSanitizerExtension.php	TextTypeHtmlSanitizerExtension	45	pending	
 Extension/HttpFoundation/HttpFoundationExtension.php	HttpFoundationExtension	12	pending	
-Extension/HttpFoundation/HttpFoundationRequestHandler.php	HttpFoundationRequestHandler	89	pending	
+Extension/HttpFoundation/HttpFoundationRequestHandler.php	HttpFoundationRequestHandler	89	ported	crates/form/src/extension/http_foundation/http_foundation_request_handler.rs
 Extension/HttpFoundation/Type/FormFlowTypeSessionDataStorageExtension.php	FormFlowTypeSessionDataStorageExtension	29	pending	
 Extension/HttpFoundation/Type/FormTypeHttpFoundationExtension.php	FormTypeHttpFoundationExtension	22	pending	
 Extension/PasswordHasher/EventListener/PasswordHasherListener.php	PasswordHasherListener	76	pending	
@@ -182,7 +182,7 @@ Extension/Validator/ViolationMapper/ViolationMapper.php	ViolationMapper	268	pend
 Extension/Validator/ViolationMapper/ViolationMapperInterface.php	ViolationMapperInterface	7	pending	
 Extension/Validator/ViolationMapper/ViolationPath.php	ViolationPath	130	pending	
 Extension/Validator/ViolationMapper/ViolationPathIterator.php	ViolationPathIterator	13	pending	
-FileUploadError.php	FileUploadError	4	pending	
+FileUploadError.php	FileUploadError	4	ported	crates/form/src/form_error.rs
 Flow/AbstractButtonFlowType.php	AbstractButtonFlowType	10	pending	
 Flow/AbstractFlowType.php	AbstractFlowType	43	pending	
 Flow/ButtonFlow.php	ButtonFlow	58	pending	

@@ -5,6 +5,7 @@
 mod base_type_test_case;
 mod button_type_test;
 mod collection_type_test;
+mod file_type_test;
 mod form_type_test;
 mod password_type_test;
 mod submit_type_test;

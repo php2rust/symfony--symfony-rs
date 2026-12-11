@@ -1153,6 +1153,7 @@ crates/form/src/extension/core/event_listener/trim_listener.rs	symfony/form	Exte
 crates/form/src/extension/core/types/base_type.rs	symfony/form	Extension/Core/Type/BaseType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/button_type.rs	symfony/form	Extension/Core/Type/ButtonType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/collection_type.rs	symfony/form	Extension/Core/Type/CollectionType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/core/types/file_type.rs	symfony/form	Extension/Core/Type/FileType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/form_type.rs	symfony/form	Extension/Core/Type/FormType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/password_type.rs	symfony/form	Extension/Core/Type/PasswordType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/range_type.rs	symfony/form	Extension/Core/Type/RangeType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1161,6 +1162,7 @@ crates/form/src/extension/core/types/submit_type.rs	symfony/form	Extension/Core/
 crates/form/src/extension/core/types/text_type.rs	symfony/form	Extension/Core/Type/TextType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/textarea_type.rs	symfony/form	Extension/Core/Type/TextareaType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/transformation_failure_extension.rs	symfony/form	Extension/Core/Type/TransformationFailureExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/http_foundation/http_foundation_request_handler.rs	symfony/form	Extension/HttpFoundation/HttpFoundationRequestHandler.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form.rs	symfony/form	Form.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form.rs	symfony/form	Util/InheritDataAwareIterator.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_builder.rs	symfony/form	FormBuilder.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1169,6 +1171,7 @@ crates/form/src/form_config_builder.rs	symfony/form	FormConfigBuilder.php	999df9
 crates/form/src/form_config_interface.rs	symfony/form	FormConfigInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_config_interface.rs	symfony/form	FormConfigBuilderInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_error.rs	symfony/form	FormError.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/form_error.rs	symfony/form	FileUploadError.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_error_iterator.rs	symfony/form	FormErrorIterator.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_event.rs	symfony/form	FormEvent.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/form_event.rs	symfony/form	Event/PreSetDataEvent.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1236,6 +1239,7 @@ crates/form/tests/extension/core/types/base_type_test_case.rs	symfony/form	Test/
 crates/form/tests/extension/core/types/base_type_test_case.rs	symfony/form	Test/FormIntegrationTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/button_type_test.rs	symfony/form	Tests/Extension/Core/Type/ButtonTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/collection_type_test.rs	symfony/form	Tests/Extension/Core/Type/CollectionTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/types/file_type_test.rs	symfony/form	Tests/Extension/Core/Type/FileTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/form_type_test.rs	symfony/form	Tests/Extension/Core/Type/FormTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/password_type_test.rs	symfony/form	Tests/Extension/Core/Type/PasswordTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/submit_type_test.rs	symfony/form	Tests/Extension/Core/Type/SubmitTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
