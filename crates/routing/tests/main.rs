@@ -10,11 +10,15 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod attribute_fixtures;
 mod common;
 mod loader_fixtures;
 mod url_matcher;
 
 mod add_expression_language_providers_pass_test;
+mod attribute_class_loader_test;
+mod attribute_file_loader_test;
+mod attribute_route_test;
 mod closure_loader_test;
 mod compiled_redirectable_url_matcher_test;
 mod compiled_route_test;
@@ -25,6 +29,7 @@ mod compiled_url_matcher_recorded;
 mod compiled_url_matcher_test;
 mod container_loader_test;
 mod directory_loader_test;
+mod find_class_recorded;
 mod from_request_recorded;
 mod glob_file_loader_test;
 mod object_loader_test;
