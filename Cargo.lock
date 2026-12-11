@@ -3071,6 +3071,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-messenger"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "psr-log",
+ "symfony-clock",
+ "symfony-dependency-injection",
+ "symfony-error-handler",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
+ "symfony-rate-limiter",
+ "symfony-stopwatch",
+]
+
+[[package]]
 name = "symfony-mime"
 version = "0.1.0"
 dependencies = [
