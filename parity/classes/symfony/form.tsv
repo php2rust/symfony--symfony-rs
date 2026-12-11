@@ -68,14 +68,14 @@ Extension/Core/CoreExtension.php	CoreExtension	76	ported	crates/form/src/extensi
 Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	ported	crates/form/src/extension/core/data_accessor/callback_accessor.rs
 Extension/Core/DataAccessor/ChainAccessor.php	ChainAccessor	48	ported	crates/form/src/extension/core/data_accessor/chain_accessor.rs
 Extension/Core/DataAccessor/PropertyPathAccessor.php	PropertyPathAccessor	80	ported	crates/form/src/extension/core/data_accessor/property_path_accessor.rs
-Extension/Core/DataMapper/CheckboxListMapper.php	CheckboxListMapper	29	pending	
+Extension/Core/DataMapper/CheckboxListMapper.php	CheckboxListMapper	29	ported	crates/form/src/extension/core/data_mapper/checkbox_list_mapper.rs
 Extension/Core/DataMapper/DataMapper.php	DataMapper	52	ported	crates/form/src/extension/core/data_mapper/data_mapper.rs
-Extension/Core/DataMapper/RadioListMapper.php	RadioListMapper	32	pending	
+Extension/Core/DataMapper/RadioListMapper.php	RadioListMapper	32	ported	crates/form/src/extension/core/data_mapper/radio_list_mapper.rs
 Extension/Core/DataTransformer/ArrayToPartsTransformer.php	ArrayToPartsTransformer	51	ported	crates/form/src/extension/core/data_transformer/array_to_parts_transformer.rs
 Extension/Core/DataTransformer/BaseDateTimeTransformer.php	BaseDateTimeTransformer	30	pending	
 Extension/Core/DataTransformer/BooleanToStringTransformer.php	BooleanToStringTransformer	35	ported	crates/form/src/extension/core/data_transformer/boolean_to_string_transformer.rs
-Extension/Core/DataTransformer/ChoiceToValueTransformer.php	ChoiceToValueTransformer	29	pending	
-Extension/Core/DataTransformer/ChoicesToValuesTransformer.php	ChoicesToValuesTransformer	35	pending	
+Extension/Core/DataTransformer/ChoiceToValueTransformer.php	ChoiceToValueTransformer	29	ported	crates/form/src/extension/core/data_transformer/choice_to_value_transformer.rs
+Extension/Core/DataTransformer/ChoicesToValuesTransformer.php	ChoicesToValuesTransformer	35	ported	crates/form/src/extension/core/data_transformer/choices_to_values_transformer.rs
 Extension/Core/DataTransformer/DataTransformerChain.php	DataTransformerChain	27	ported	crates/form/src/extension/core/data_transformer/data_transformer_chain.rs
 Extension/Core/DataTransformer/DateIntervalToArrayTransformer.php	DateIntervalToArrayTransformer	123	pending	
 Extension/Core/DataTransformer/DateIntervalToStringTransformer.php	DateIntervalToStringTransformer	50	pending	
@@ -99,7 +99,7 @@ Extension/Core/DataTransformer/UuidToStringTransformer.php	UuidToStringTransform
 Extension/Core/DataTransformer/ValueToDuplicatesTransformer.php	ValueToDuplicatesTransformer	42	ported	crates/form/src/extension/core/data_transformer/value_to_duplicates_transformer.rs
 Extension/Core/DataTransformer/WeekToArrayTransformer.php	WeekToArrayTransformer	53	pending	
 Extension/Core/EventListener/FixUrlProtocolListener.php	FixUrlProtocolListener	22	pending	
-Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	pending	
+Extension/Core/EventListener/MergeCollectionListener.php	MergeCollectionListener	66	ported	crates/form/src/extension/core/event_listener/merge_collection_listener.rs
 Extension/Core/EventListener/ResizeFormListener.php	ResizeFormListener	144	ported	crates/form/src/extension/core/event_listener/resize_form_listener.rs
 Extension/Core/EventListener/TransformationFailureListener.php	TransformationFailureListener	40	ported	crates/form/src/extension/core/event_listener/transformation_failure_listener.rs
 Extension/Core/EventListener/TrimListener.php	TrimListener	20	ported	crates/form/src/extension/core/event_listener/trim_listener.rs
@@ -127,7 +127,7 @@ Extension/Core/Type/MoneyType.php	MoneyType	102	pending
 Extension/Core/Type/NumberType.php	NumberType	70	pending	
 Extension/Core/Type/PasswordType.php	PasswordType	30	ported	crates/form/src/extension/core/types/password_type.rs
 Extension/Core/Type/PercentType.php	PercentType	58	pending	
-Extension/Core/Type/RadioType.php	RadioType	20	pending	
+Extension/Core/Type/RadioType.php	RadioType	20	ported	crates/form/src/extension/core/types/radio_type.rs
 Extension/Core/Type/RangeType.php	RangeType	20	ported	crates/form/src/extension/core/types/range_type.rs
 Extension/Core/Type/RepeatedType.php	RepeatedType	45	pending	
 Extension/Core/Type/ResetType.php	ResetType	14	ported	crates/form/src/extension/core/types/reset_type.rs

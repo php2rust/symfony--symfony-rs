@@ -91,7 +91,7 @@ fn name_of(key: &Key) -> String {
 }
 
 /// `\is_array($data) || ($data instanceof \Traversable && $data instanceof \ArrayAccess)`.
-fn is_collection(data: &Value) -> bool {
+pub(super) fn is_collection(data: &Value) -> bool {
     match data {
         Value::Array(_) => true,
         Value::Object(object) => {
@@ -102,7 +102,7 @@ fn is_collection(data: &Value) -> bool {
 }
 
 /// `foreach ($data as $key => $value)`.
-fn entries(data: &Value) -> Result<Vec<(Key, Value)>, Error> {
+pub(super) fn entries(data: &Value) -> Result<Vec<(Key, Value)>, Error> {
     match data {
         Value::Array(array) => Ok(array
             .iter()
@@ -121,7 +121,7 @@ fn entries(data: &Value) -> Result<Vec<(Key, Value)>, Error> {
 }
 
 /// `isset($data[$key])`.
-fn isset(data: &Value, key: &Key) -> Result<bool, Error> {
+pub(super) fn isset(data: &Value, key: &Key) -> Result<bool, Error> {
     match data {
         Value::Object(object) => match object.offset_exists(&key.to_value()) {
             Some(exists) => exists.map_err(Error::php),
@@ -132,7 +132,7 @@ fn isset(data: &Value, key: &Key) -> Result<bool, Error> {
 }
 
 /// `unset($data[$key])`.
-fn unset(data: &mut Value, key: &Key) -> Result<(), Error> {
+pub(super) fn unset(data: &mut Value, key: &Key) -> Result<(), Error> {
     match data {
         Value::Array(array) => {
             array.remove(key);
@@ -147,7 +147,7 @@ fn unset(data: &mut Value, key: &Key) -> Result<(), Error> {
 }
 
 /// `$data[$key] = $value`.
-fn set(data: &mut Value, key: Key, value: Value) -> Result<(), Error> {
+pub(super) fn set(data: &mut Value, key: Key, value: Value) -> Result<(), Error> {
     match data {
         Value::Array(array) => {
             array.insert(key, value);
