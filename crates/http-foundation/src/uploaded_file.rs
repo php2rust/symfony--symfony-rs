@@ -20,7 +20,7 @@
 use std::ops::Deref;
 
 use php_value::numeric::string_to_int;
-use php_value::{Number, PhpArray, PhpObject, PhpString};
+use php_value::{Number, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_mime::MimeTypes;
 
 use crate::exception::{Class, Error, Result};
@@ -68,7 +68,49 @@ impl PhpObject for UploadedFile {
     fn instance_of(&self, class: &str) -> bool {
         class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS) || crate::file::is_a_file(class)
     }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.file.get_pathname().to_vec()))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        crate::file::FILE_METHODS
+            .iter()
+            .chain(UPLOADED_FILE_METHODS)
+            .map(|m| (*m).to_owned())
+            .collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let value = match name.to_ascii_lowercase().as_str() {
+            "getclientoriginalname" => Value::String(self.original_name.clone()),
+            "getclientoriginalextension" => Value::String(self.get_client_original_extension()),
+            "getclientoriginalpath" => Value::String(self.original_path.clone()),
+            "getclientmimetype" => Value::String(self.mime_type.clone()),
+            "geterror" => Value::Int(self.error),
+            "isvalid" => Value::Bool(self.is_valid()),
+            "geterrormessage" => Value::String(self.get_error_message()),
+            _ => return crate::file::call_file_method(&self.file, name),
+        };
+        Some(Ok(value))
+    }
 }
+
+/// The methods [`UploadedFile`]'s PHP object answers besides the
+/// [`File`] ones.
+const UPLOADED_FILE_METHODS: &[&str] = &[
+    "getClientOriginalName",
+    "getClientOriginalExtension",
+    "getClientOriginalPath",
+    "getClientMimeType",
+    "getError",
+    "isValid",
+    "getErrorMessage",
+];
 
 /// `UploadedFile::parseFilesize($size)`: an ini quantity in bytes; it
 /// becomes a float when the multiplication passes `PHP_INT_MAX`.

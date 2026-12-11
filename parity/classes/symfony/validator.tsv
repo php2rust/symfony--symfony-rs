@@ -63,8 +63,8 @@ Constraints/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	ported	
 Constraints/ExpressionSyntax.php	ExpressionSyntax	28	ported	crates/validator/src/constraints/expression_syntax.rs
 Constraints/ExpressionSyntaxValidator.php	ExpressionSyntaxValidator	41	ported	crates/validator/src/constraints/expression_syntax.rs
 Constraints/ExpressionValidator.php	ExpressionValidator	39	ported	crates/validator/src/constraints/expression.rs
-Constraints/File.php	File	162	pending	
-Constraints/FileValidator.php	FileValidator	252	pending	
+Constraints/File.php	File	162	ported	crates/validator/src/constraints/file.rs
+Constraints/FileValidator.php	FileValidator	252	ported	crates/validator/src/constraints/file.rs
 Constraints/GreaterThan.php	GreaterThan	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GreaterThanOrEqual.php	GreaterThanOrEqual	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GreaterThanOrEqualValidator.php	GreaterThanOrEqualValidator	12	ported	crates/validator/src/constraints/comparisons.rs
