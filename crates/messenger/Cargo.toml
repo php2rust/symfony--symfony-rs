@@ -35,9 +35,15 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-rate-limiter = { path = "../rate-limiter" }
 # TraceableMiddleware times the middleware.
 symfony-stopwatch = { path = "../stopwatch" }
+# ValidationMiddleware and ValidationFailedException (feature `validator`).
+symfony-validator = { path = "../validator", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
+
+[features]
+# ValidationMiddleware (symfony/validator is in upstream's require-dev only).
+validator = ["dep:symfony-validator"]
 
 [lints]
 workspace = true
@@ -45,3 +51,4 @@ workspace = true
 [dev-dependencies]
 # Reads the recorded vectors of tests/data/signing.json.
 serde_json = "1.0.154"
+symfony-messenger = { path = ".", features = ["validator"] }

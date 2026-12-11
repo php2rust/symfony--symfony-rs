@@ -49,7 +49,7 @@
 #   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh messenger-signing crates/messenger/tests/data/signing.json (SigningSerializer signatures and verdicts)
-#   scripts/record.sh messenger-error-details crates/messenger/tests/data/error_details.json (serialized ErrorDetailsStamps)
+#   scripts/record.sh messenger-error-details crates/messenger/tests/data/error_details.json (serialized ErrorDetailsStamps and ValidationStamps)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh cache-php-array-adapter crates/cache/tests/data/php_array_adapter.json (PhpArrayAdapter::warmUp() files, hash('xxh128'))
 #   scripts/record.sh cache-php-files-adapter crates/cache/tests/data/php_files_adapter.json (PhpFilesAdapter files, ValueWrapper export)

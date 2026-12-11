@@ -10,6 +10,8 @@
 
 mod messenger_exception;
 mod throwable;
+#[cfg(feature = "validator")]
+mod validation_failed;
 mod wrapped;
 
 pub use messenger_exception::{ExceptionClass, MessengerException};
@@ -17,6 +19,8 @@ pub use throwable::{
     Throwable, ThrowableError, ThrowableInterface, builtin_is_a, downcast, from_dispatcher_error,
     thrown,
 };
+#[cfg(feature = "validator")]
+pub use validation_failed::{ValidationFailedException, ValidatorException};
 pub use wrapped::{
     DelayedMessageHandlingException, HandlerFailedException, WrappedExceptions, WrappedList,
     envelope_of, wrapped_exceptions,

@@ -109,6 +109,13 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
         }),
         None,
     );
+    #[cfg(feature = "validator")]
+    insert(
+        classes,
+        symfony_validator::constraints::group_sequence::GroupSequence::CLASS,
+        Arc::new(group_sequence),
+        None,
+    );
     stamp::register_builtin_stamps(&mut |class, StampBuild(build, stamp)| {
         insert(classes, class, build, Some(stamp));
     });
@@ -442,4 +449,40 @@ pub fn uninitialized(class: &str, property: &str) -> Thrown {
         format!("Typed property {class}::${property} must not be accessed before initialization"),
         0,
     )
+}
+
+/// A `GroupSequence` from `unserialize()` data: `public array $groups`
+/// and `public string|GroupSequence $cascadedGroup` (a string here).
+#[cfg(feature = "validator")]
+fn group_sequence(properties: &PhpArray) -> Result<Object, Thrown> {
+    use symfony_validator::constraints::group_sequence::GroupSequence;
+
+    let class = GroupSequence::CLASS;
+    let mut sequence = None;
+    let mut cascaded_group = None;
+    for (name, value) in declared(properties, class) {
+        match name.as_str() {
+            "groups" => {
+                sequence = Some(
+                    GroupSequence::from_value(&value)
+                        .ok_or_else(|| type_error(class, "groups", "array", &value))?,
+                );
+            }
+            "cascadedGroup" => match &value {
+                Value::String(s) => cascaded_group = Some(s.to_string_lossy().into_owned()),
+                other => {
+                    return Err(type_error(
+                        class,
+                        "cascadedGroup",
+                        "Symfony\\Component\\Validator\\Constraints\\GroupSequence|string",
+                        other,
+                    ));
+                }
+            },
+            _ => {}
+        }
+    }
+    let mut sequence = sequence.ok_or_else(|| uninitialized(class, "groups"))?;
+    sequence.cascaded_group = cascaded_group;
+    Ok(Arc::new(sequence))
 }
