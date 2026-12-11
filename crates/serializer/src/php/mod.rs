@@ -210,6 +210,50 @@ pub fn register_class(class: &str, instantiate: Instantiator) {
         .insert(key(class), instantiate);
 }
 
+/// The cases of the registered enums, by class name.
+static ENUMS: LazyLock<RwLock<HashMap<String, Vec<Object>>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Declares `enum $class` (in the class table, with `interfaces`) and its
+/// cases in declaration order, each with its backing value for a backed
+/// enum; the serializer then finds them for `$class::from()` and
+/// `$class::cases()`. Gives back the case objects (PHP's singletons): the
+/// serializer answers these same objects.
+pub fn register_enum(
+    class: &str,
+    cases: &[(String, Option<Value>)],
+    interfaces: &[&str],
+) -> Vec<Object> {
+    let backing =
+        cases
+            .iter()
+            .find_map(|(_, value)| value.as_ref())
+            .and_then(|value| match value {
+                Value::Int(_) => Some(symfony_type_info::TypeIdentifier::Int),
+                Value::String(_) => Some(symfony_type_info::TypeIdentifier::String),
+                _ => None,
+            });
+    class_table::declare_enum(class, backing, interfaces);
+    let objects: Vec<Object> = php_value::object::EnumCase::declare(class, cases)
+        .into_iter()
+        .map(php_value::object::EnumCase::object)
+        .collect();
+    ENUMS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(key(class), objects.clone());
+    objects
+}
+
+/// `$class::cases()` of an enum given to [`register_enum`].
+pub fn enum_cases(class: &str) -> Option<Vec<Object>> {
+    ENUMS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&key(class))
+        .cloned()
+}
+
 fn is_registered(class: &str) -> bool {
     CLASSES
         .read()

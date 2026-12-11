@@ -30,8 +30,8 @@ use crate::name_converter::{
     SnakeCaseToCamelCaseNameConverter,
 };
 use crate::normalizer::{
-    ArrayDenormalizer, DateTimeNormalizer, DateTimeZoneNormalizer, ObjectNormalizer,
-    ObjectNormalizerArgs,
+    ArrayDenormalizer, BackedEnumNormalizer, DateTimeNormalizer, DateTimeZoneNormalizer,
+    JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, UnwrappingDenormalizer,
 };
 use crate::serializer::Serializer;
 
@@ -44,12 +44,21 @@ pub const OBJECT_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\
 /// `Symfony\Component\Serializer\Normalizer\ArrayDenormalizer`.
 pub const ARRAY_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\ArrayDenormalizer";
+/// `Symfony\Component\Serializer\Normalizer\BackedEnumNormalizer`.
+pub const BACKED_ENUM_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\BackedEnumNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\DateTimeNormalizer`.
 pub const DATE_TIME_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer";
 /// `Symfony\Component\Serializer\Normalizer\DateTimeZoneNormalizer`.
 pub const DATE_TIME_ZONE_NORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\DateTimeZoneNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\JsonSerializableNormalizer`.
+pub const JSON_SERIALIZABLE_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\JsonSerializableNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\UnwrappingDenormalizer`.
+pub const UNWRAPPING_DENORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
 pub const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder";
 /// `Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory`.
@@ -349,6 +358,14 @@ fn construct_array_denormalizer(_: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new BackedEnumNormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_backed_enum_normalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(BackedEnumNormalizer) as Component
+    ))
+}
+
 /// `new DateTimeNormalizer($defaultContext)`.
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_date_time_normalizer(arguments: &PhpArray) -> Result<Value> {
@@ -363,6 +380,38 @@ fn construct_date_time_normalizer(arguments: &PhpArray) -> Result<Value> {
 fn construct_date_time_zone_normalizer(_: &PhpArray) -> Result<Value> {
     Ok(ComponentObject::value(
         Arc::new(DateTimeZoneNormalizer) as Component
+    ))
+}
+
+/// `new JsonSerializableNormalizer($classMetadataFactory, $nameConverter,
+/// $defaultContext)`.
+fn construct_json_serializable_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let class = JSON_SERIALIZABLE_NORMALIZER;
+    let normalizer = JsonSerializableNormalizer::new(
+        object_argument(
+            arguments,
+            (class, 0, "classMetadataFactory"),
+            class_metadata_factory,
+        )?,
+        object_argument(arguments, (class, 1, "nameConverter"), name_converter)?,
+        &array_argument(arguments, 2, "defaultContext"),
+    )
+    .map_err(|error| serializer_error(&error))?;
+    Ok(ComponentObject::value(Arc::new(normalizer) as Component))
+}
+
+/// `new UnwrappingDenormalizer($propertyAccessor)`.
+fn construct_unwrapping_denormalizer(arguments: &PhpArray) -> Result<Value> {
+    let property_accessor = object_argument(
+        arguments,
+        (UNWRAPPING_DENORMALIZER, 0, "propertyAccessor"),
+        |value| {
+            PropertyAccessorObject::of(value)
+                .map(|a| a as crate::normalizer::object_normalizer::SharedPropertyAccessor)
+        },
+    )?;
+    Ok(ComponentObject::value(
+        Arc::new(UnwrappingDenormalizer::new(property_accessor)) as Component,
     ))
 }
 
@@ -507,11 +556,17 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (SERIALIZER, construct_serializer),
     (OBJECT_NORMALIZER, construct_object_normalizer),
     (ARRAY_DENORMALIZER, construct_array_denormalizer),
+    (BACKED_ENUM_NORMALIZER, construct_backed_enum_normalizer),
     (DATE_TIME_NORMALIZER, construct_date_time_normalizer),
     (
         DATE_TIME_ZONE_NORMALIZER,
         construct_date_time_zone_normalizer,
     ),
+    (
+        JSON_SERIALIZABLE_NORMALIZER,
+        construct_json_serializable_normalizer,
+    ),
+    (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
     (JSON_ENCODER, construct_json_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
     (LOADER_CHAIN, construct_loader_chain),

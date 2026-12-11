@@ -9,17 +9,23 @@
 pub mod abstract_normalizer;
 pub mod abstract_object_normalizer;
 pub mod array_denormalizer;
+pub mod backed_enum_normalizer;
 pub mod date_time_normalizer;
 pub mod date_time_zone_normalizer;
+pub mod json_serializable_normalizer;
 pub mod object_normalizer;
+pub mod unwrapping_denormalizer;
 
 pub use abstract_normalizer::AbstractNormalizer;
 pub use abstract_object_normalizer::{AbstractObjectNormalizer, ObjectNormalizerBehavior};
 pub use array_denormalizer::ArrayDenormalizer;
+pub use backed_enum_normalizer::BackedEnumNormalizer;
 pub use date_time_normalizer::DateTimeNormalizer;
 pub use date_time_zone_normalizer::DateTimeZoneNormalizer;
+pub use json_serializable_normalizer::JsonSerializableNormalizer;
 pub use object_normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
 use php_value::Value;
+pub use unwrapping_denormalizer::UnwrappingDenormalizer;
 
 use crate::{Context, Link, Result};
 

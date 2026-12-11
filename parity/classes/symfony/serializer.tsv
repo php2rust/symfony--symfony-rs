@@ -92,7 +92,7 @@ NameConverter/SnakeCaseToCamelCaseNameConverter.php	SnakeCaseToCamelCaseNameConv
 Normalizer/AbstractNormalizer.php	AbstractNormalizer	347	ported	crates/serializer/src/normalizer/abstract_normalizer.rs
 Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	873	ported	crates/serializer/src/normalizer/abstract_object_normalizer.rs
 Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	103	ported	crates/serializer/src/normalizer/array_denormalizer.rs
-Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	pending	
+Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	ported	crates/serializer/src/normalizer/backed_enum_normalizer.rs
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	pending	
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	pending	
 Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
@@ -105,7 +105,7 @@ Normalizer/DenormalizerAwareTrait.php	DenormalizerAwareTrait	9	ported	crates/ser
 Normalizer/DenormalizerInterface.php	DenormalizerInterface	16	ported	crates/serializer/src/normalizer.rs
 Normalizer/FormErrorNormalizer.php	FormErrorNormalizer	56	pending	
 Normalizer/GetSetMethodNormalizer.php	GetSetMethodNormalizer	156	pending	
-Normalizer/JsonSerializableNormalizer.php	JsonSerializableNormalizer	37	pending	
+Normalizer/JsonSerializableNormalizer.php	JsonSerializableNormalizer	37	ported	crates/serializer/src/normalizer/json_serializable_normalizer.rs
 Normalizer/MimeMessageNormalizer.php	MimeMessageNormalizer	103	pending	
 Normalizer/NormalizableInterface.php	NormalizableInterface	5	pending	
 Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
@@ -118,7 +118,7 @@ Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	pending
 Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	pending	
 Normalizer/TranslatableNormalizer.php	TranslatableNormalizer	33	pending	
 Normalizer/UidNormalizer.php	UidNormalizer	58	pending	
-Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	pending	
+Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	ported	crates/serializer/src/normalizer/unwrapping_denormalizer.rs
 Serializer.php	Serializer	277	ported	crates/serializer/src/serializer.rs
 SerializerAwareInterface.php	SerializerAwareInterface	5	ported	crates/serializer/src/lib.rs
 SerializerAwareTrait.php	SerializerAwareTrait	9	ported	crates/serializer/src/lib.rs
