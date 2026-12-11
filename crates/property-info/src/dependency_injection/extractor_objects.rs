@@ -1,0 +1,359 @@
+//! The `property_info` and `property_info.constructor_extractor` services:
+//! `PropertyInfoExtractor` and [`ConstructorExtractor`] as PHP objects,
+//! over the extractor services the container gives (iterables of
+//! [`ReflectionExtractorObject`]s and [`ConstructorExtractorObject`]s),
+//! read at their first use. The services that take the
+//! property info extractor (`PropertyInfoLoader`) read it with
+//! [`PropertyInfoExtractorObject::of`].
+//!
+//! Upstream: none
+
+use std::sync::{Arc, OnceLock};
+
+use php_value::{Key, PhpArray, PhpObject, Value};
+use symfony_dependency_injection::Result;
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_type_info::{Exception, Type};
+
+use super::reflection_extractor_object::ReflectionExtractorObject;
+use crate::extractor::constructor_extractor::ConstructorExtractor;
+use crate::extractor::reflection_extractor::ReflectionExtractor;
+use crate::{
+    ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
+    PropertyDescriptionExtractor, PropertyInitializableExtractor, PropertyListExtractor,
+    PropertyTypeExtractor,
+};
+
+/// `Symfony\Component\PropertyInfo\PropertyInfoExtractor`.
+pub const PROPERTY_INFO_EXTRACTOR: &str = "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractor";
+
+/// `Symfony\Component\PropertyInfo\Extractor\ConstructorExtractor`.
+pub const CONSTRUCTOR_EXTRACTOR: &str =
+    "Symfony\\Component\\PropertyInfo\\Extractor\\ConstructorExtractor";
+
+/// The classes and interfaces a `PropertyInfoExtractor` is an instance of.
+const PROPERTY_INFO_TYPES: &[&str] = &[
+    PROPERTY_INFO_EXTRACTOR,
+    "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyListExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyTypeExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyDescriptionExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyAccessExtractorInterface",
+    "Symfony\\Component\\PropertyInfo\\PropertyInitializableExtractorInterface",
+];
+
+/// The classes and interfaces a `ConstructorExtractor` is an instance of.
+const CONSTRUCTOR_TYPES: &[&str] = &[
+    CONSTRUCTOR_EXTRACTOR,
+    "Symfony\\Component\\PropertyInfo\\PropertyTypeExtractorInterface",
+];
+
+fn is_one_of(types: &[&str], class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    types.iter().any(|c| c.eq_ignore_ascii_case(class))
+}
+
+/// The extractors of an iterable argument, read at their first use: the
+/// container cannot resolve an iterator while it creates a service.
+/// An extractor the port does not know makes the questions unanswered
+/// (and `get_type()` throw a `LogicException`).
+struct Lazy<T: ?Sized> {
+    iterable: Value,
+    role: &'static str,
+    cast: fn(&Value) -> Option<Arc<T>>,
+    extractors: OnceLock<std::result::Result<Vec<Arc<T>>, String>>,
+}
+
+impl<T: ?Sized> Lazy<T> {
+    fn new(
+        arguments: &PhpArray,
+        (position, name, role): (i64, &str, &'static str),
+        cast: fn(&Value) -> Option<Arc<T>>,
+    ) -> Self {
+        Self {
+            iterable: argument(arguments, position, name),
+            role,
+            cast,
+            extractors: OnceLock::new(),
+        }
+    }
+
+    fn get(&self) -> std::result::Result<&[Arc<T>], &str> {
+        self.extractors
+            .get_or_init(|| {
+                values_of(&self.iterable)
+                    .and_then(|values| {
+                        values
+                            .iter()
+                            .map(|value| {
+                                (self.cast)(value).ok_or_else(|| unknown(value, self.role))
+                            })
+                            .collect()
+                    })
+                    .map_err(|error| error.message())
+            })
+            .as_deref()
+            .map_err(String::as_str)
+    }
+
+    /// The extractors, or none when they cannot be read.
+    fn list(&self) -> &[Arc<T>] {
+        self.get().unwrap_or(&[])
+    }
+}
+
+/// `PropertyInfoExtractor` over the iterables the container gives.
+pub struct LazyPropertyInfoExtractor {
+    list: Lazy<dyn PropertyListExtractor>,
+    types: Lazy<dyn PropertyTypeExtractor>,
+    descriptions: Lazy<dyn PropertyDescriptionExtractor>,
+    access: Lazy<dyn PropertyAccessExtractor>,
+    initializable: Lazy<dyn PropertyInitializableExtractor>,
+}
+
+impl std::fmt::Debug for LazyPropertyInfoExtractor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LazyPropertyInfoExtractor")
+            .finish_non_exhaustive()
+    }
+}
+
+impl PropertyListExtractor for LazyPropertyInfoExtractor {
+    fn get_properties(&self, class: &str, context: &Context) -> Option<Vec<String>> {
+        self.list
+            .list()
+            .iter()
+            .find_map(|e| e.get_properties(class, context))
+    }
+}
+
+impl PropertyDescriptionExtractor for LazyPropertyInfoExtractor {
+    fn get_short_description(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Option<String> {
+        self.descriptions
+            .list()
+            .iter()
+            .find_map(|e| e.get_short_description(class, property, context))
+    }
+
+    fn get_long_description(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Option<String> {
+        self.descriptions
+            .list()
+            .iter()
+            .find_map(|e| e.get_long_description(class, property, context))
+    }
+}
+
+impl PropertyTypeExtractor for LazyPropertyInfoExtractor {
+    fn get_type(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<Type>, Exception> {
+        for extractor in self
+            .types
+            .get()
+            .map_err(|e| Exception::Logic(e.to_owned()))?
+        {
+            if let Some(value) = extractor.get_type(class, property, context)? {
+                return Ok(Some(value));
+            }
+        }
+        Ok(None)
+    }
+}
+
+impl PropertyAccessExtractor for LazyPropertyInfoExtractor {
+    fn is_readable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.access
+            .list()
+            .iter()
+            .find_map(|e| e.is_readable(class, property, context))
+    }
+
+    fn is_writable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.access
+            .list()
+            .iter()
+            .find_map(|e| e.is_writable(class, property, context))
+    }
+}
+
+impl PropertyInitializableExtractor for LazyPropertyInfoExtractor {
+    fn is_initializable(&self, class: &str, property: &str, context: &Context) -> Option<bool> {
+        self.initializable
+            .list()
+            .iter()
+            .find_map(|e| e.is_initializable(class, property, context))
+    }
+}
+
+/// The `property_info` service as a PHP object.
+#[derive(Debug, Clone)]
+pub struct PropertyInfoExtractorObject(pub Arc<LazyPropertyInfoExtractor>);
+
+impl PropertyInfoExtractorObject {
+    /// The extractor of a value that holds a `PropertyInfoExtractorObject`.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<LazyPropertyInfoExtractor>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.0))
+    }
+}
+
+impl PhpObject for PropertyInfoExtractorObject {
+    fn class(&self) -> &str {
+        PROPERTY_INFO_EXTRACTOR
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(PROPERTY_INFO_TYPES, class)
+    }
+}
+
+/// `ConstructorExtractor` over the iterable the container gives.
+pub struct LazyConstructorExtractor(Lazy<dyn ConstructorArgumentTypeExtractor>);
+
+impl std::fmt::Debug for LazyConstructorExtractor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LazyConstructorExtractor")
+            .finish_non_exhaustive()
+    }
+}
+
+impl PropertyTypeExtractor for LazyConstructorExtractor {
+    fn get_type(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> std::result::Result<Option<Type>, Exception> {
+        let extractors = self.0.get().map_err(|e| Exception::Logic(e.to_owned()))?;
+        ConstructorExtractor::new(extractors.to_vec()).get_type(class, property, context)
+    }
+}
+
+/// The `property_info.constructor_extractor` service as a PHP object.
+#[derive(Debug, Clone)]
+pub struct ConstructorExtractorObject(pub Arc<LazyConstructorExtractor>);
+
+impl PhpObject for ConstructorExtractorObject {
+    fn class(&self) -> &str {
+        CONSTRUCTOR_EXTRACTOR
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(CONSTRUCTOR_TYPES, class)
+    }
+}
+
+fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
+    arguments
+        .get(&Key::Int(position))
+        .or_else(|| arguments.get(&Key::from(name)))
+        .cloned()
+        .unwrap_or_else(|| Value::Array(PhpArray::new()))
+}
+
+/// The values of an `iterable` argument (an array or the container's
+/// `RewindableGenerator`).
+fn values_of(iterable: &Value) -> Result<Vec<Value>> {
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(iterable)
+    {
+        return generator
+            .get_iterator()
+            .map(|item| item.map(|(_, value)| value))
+            .collect();
+    }
+    match iterable {
+        Value::Array(array) => Ok(array.values().cloned().collect()),
+        _ => Err(Error::new(
+            ErrorKind::Other("TypeError".to_owned()),
+            format!(
+                "Argument must be of type iterable, {} given",
+                iterable.debug_type()
+            ),
+        )),
+    }
+}
+
+/// An extractor service the port does not know.
+fn unknown(value: &Value, role: &str) -> Error {
+    Error::logic(format!(
+        "A {role} of class \"{}\" is not ported: only the ported extractors can be used.",
+        value.debug_type()
+    ))
+}
+
+fn reflection<T: ?Sized>(
+    value: &Value,
+    cast: impl Fn(Arc<ReflectionExtractor>) -> Arc<T>,
+) -> Option<Arc<T>> {
+    ReflectionExtractorObject::of(value).map(cast)
+}
+
+/// `new PropertyInfoExtractor($listExtractors, $typeExtractors,
+/// $descriptionExtractors, $accessExtractors, $initializableExtractors)`.
+pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
+    let extractor = LazyPropertyInfoExtractor {
+        list: Lazy::new(arguments, (0, "listExtractors", "list extractor"), |v| {
+            reflection(v, |e| e as Arc<dyn PropertyListExtractor>)
+        }),
+        types: Lazy::new(arguments, (1, "typeExtractors", "type extractor"), |v| {
+            reflection(v, |e| e as Arc<dyn PropertyTypeExtractor>).or_else(|| {
+                let object = v
+                    .as_object()?
+                    .downcast_ref::<ConstructorExtractorObject>()?;
+                Some(Arc::clone(&object.0) as Arc<dyn PropertyTypeExtractor>)
+            })
+        }),
+        descriptions: Lazy::new(
+            arguments,
+            (2, "descriptionExtractors", "description extractor"),
+            |_| None,
+        ),
+        access: Lazy::new(
+            arguments,
+            (3, "accessExtractors", "access extractor"),
+            |v| reflection(v, |e| e as Arc<dyn PropertyAccessExtractor>),
+        ),
+        initializable: Lazy::new(
+            arguments,
+            (4, "initializableExtractors", "initializable extractor"),
+            |v| reflection(v, |e| e as Arc<dyn PropertyInitializableExtractor>),
+        ),
+    };
+    Value::new_object(PropertyInfoExtractorObject(Arc::new(extractor)))
+}
+
+/// `new ConstructorExtractor($extractors)`.
+pub fn construct_constructor_extractor(arguments: &PhpArray) -> Value {
+    let extractors = Lazy::new(
+        arguments,
+        (0, "extractors", "constructor argument type extractor"),
+        |v| reflection(v, |e| e as Arc<dyn ConstructorArgumentTypeExtractor>),
+    );
+    Value::new_object(ConstructorExtractorObject(Arc::new(
+        LazyConstructorExtractor(extractors),
+    )))
+}

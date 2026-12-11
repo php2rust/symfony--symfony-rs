@@ -25,7 +25,7 @@ Exception/RedirectionException.php	RedirectionException	6	ported	crates/http-cli
 Exception/ServerException.php	ServerException	6	ported	crates/http-client/src/exception.rs
 Exception/TimeoutException.php	TimeoutException	5	ported	crates/http-client/src/exception.rs
 Exception/TransportException.php	TransportException	5	ported	crates/http-client/src/exception.rs
-GuzzleHttpHandler.php	GuzzleHttpHandler	447	pending	
+GuzzleHttpHandler.php	GuzzleHttpHandler	447	ported	crates/http-client/src/guzzle_http_handler.rs
 HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
 HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs

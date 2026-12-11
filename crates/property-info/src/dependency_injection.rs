@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+pub mod extractor_objects;
 mod property_info_constructor_pass;
 mod property_info_pass;
 pub mod reflection_extractor_object;
@@ -18,7 +19,8 @@ const COMPILER_PASS_INTERFACE: &str =
 /// Gives `registry` the constructors of [`PropertyInfoPass`] and
 /// [`PropertyInfoConstructorPass`], which `FrameworkBundle::build()`
 /// creates by class name (`new $class()`), and of the
-/// `ReflectionExtractor` service. A class the registry already has keeps
+/// `ReflectionExtractor`, `PropertyInfoExtractor` and
+/// `ConstructorExtractor` services. A class the registry already has keeps
 /// its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
@@ -46,4 +48,21 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
         .with_constructor(reflection_extractor_object::construct);
     registry.add_class(extractor);
+    for (class, construct) in [
+        (
+            extractor_objects::PROPERTY_INFO_EXTRACTOR,
+            extractor_objects::construct_property_info_extractor
+                as fn(&php_value::PhpArray) -> php_value::Value,
+        ),
+        (
+            extractor_objects::CONSTRUCTOR_EXTRACTOR,
+            extractor_objects::construct_constructor_extractor,
+        ),
+    ] {
+        let metadata = registry
+            .class(class)
+            .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+            .with_constructor(move |arguments| Ok(construct(arguments)));
+        registry.add_class(metadata);
+    }
 }
