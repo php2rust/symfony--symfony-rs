@@ -342,3 +342,22 @@ fn the_form_factory_validates_as_php_does() {
         .collect();
     assert_eq!(php_privates, privates);
 }
+
+/// `FrameworkBundle::build()` merges `FormEvents::ALIASES` into the event
+/// aliases when the `FormEvents` class exists, as PHP's does.
+#[test]
+fn the_event_aliases_hold_the_form_events() {
+    let kernel = boot();
+    let container = kernel.get_container().expect("container");
+    let aliases = container
+        .get_parameter("event_dispatcher.event_aliases")
+        .expect("event_dispatcher.event_aliases");
+    let aliases = aliases.as_array().expect("an array");
+    for (class, name) in symfony_form::form_events::ALIASES {
+        assert_eq!(
+            Some(&Value::from(name)),
+            aliases.get(&php_value::Key::from(class)),
+            "{class}"
+        );
+    }
+}

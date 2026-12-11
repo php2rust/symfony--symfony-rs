@@ -14,8 +14,8 @@
 //! come from the registry. symfony-config has no
 //! `ClassExistenceResource`, so `addCompilerPassIfExists()` tracks no
 //! resource (see symfony-dependency-injection's `ContainerBuilder`).
-//! `FormEvents::ALIASES` and `WorkflowEvents::ALIASES` are not merged:
-//! neither component is ported.
+//! `WorkflowEvents::ALIASES` is not merged: symfony/workflow is not
+//! ported.
 //!
 //! `boot()` does not set `$_ENV['DOCTRINE_DEPRECATIONS']` (a bundle cannot
 //! reach the kernel's globals, and Rust cannot change the process
@@ -182,6 +182,9 @@ impl FrameworkBundle {
     }
 }
 
+/// `Symfony\Component\Form\FormEvents`.
+const FORM_EVENTS: &str = "Symfony\\Component\\Form\\FormEvents";
+
 /// `class_exists($class)` through the class registry.
 fn class_exists(registry: &ClassRegistry, class: &str) -> bool {
     registry
@@ -294,8 +297,15 @@ impl BundleSubclass for FrameworkBundle {
         classes.adopt_implementations(&crate::run_time_classes());
         container.set_class_registry(std::sync::Arc::new(classes));
 
+        let form_events = class_exists(&container.class_registry(), FORM_EVENTS);
+        let form_aliases: &[(&str, &str)] = if form_events {
+            &symfony_form::form_events::ALIASES
+        } else {
+            &[]
+        };
         let aliases: PhpArray = KernelEvents::ALIASES
             .iter()
+            .chain(form_aliases)
             .map(|(class, name)| (Key::from(*class), Value::from(*name)))
             .collect();
         add(
