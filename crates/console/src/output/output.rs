@@ -82,6 +82,15 @@ pub trait OutputInterface {
     fn has_error_output(&self) -> bool {
         false
     }
+
+    /// The output itself and its error output, both at once, when this
+    /// output has an error output (what a command that keeps `$io` and
+    /// `$io->getErrorStyle()` side by side writes to).
+    fn split_error_output(
+        &mut self,
+    ) -> Option<(&mut dyn OutputInterface, &mut dyn OutputInterface)> {
+        None
+    }
 }
 
 /// `doWrite($message, $newline)`.
