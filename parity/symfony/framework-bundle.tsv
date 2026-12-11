@@ -960,10 +960,10 @@ Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverEnabled	pending
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::test	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::test
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsRestrictsKnownEnvs	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsRestrictsKnownEnvs
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	boots a kernel (micro_kernel_trait.rs boots one), then handles requests through routes MicroKernelTrait::loadRoutes() loads: symfony/routing's loaders are not ported
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	pending	the kernel is its own kernel.exception subscriber: a kernel service as an event listener (its onKernelException() called with the event) is not ported
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	pending	boots a kernel (micro_kernel_trait.rs boots one), then handles requests through routes MicroKernelTrait::loadRoutes() loads: symfony/routing's loaders are not ported
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	boots a kernel (micro_kernel_trait.rs boots one), then handles requests through routes MicroKernelTrait::loadRoutes() loads: symfony/routing's loaders are not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAnonymousMicroKernel	pending	its route's controller is a closure of a kernel method ($this->helloAction(...)): a closure in a route's defaults, through the router's compiled routes, is not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAsEventSubscriber	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAsEventSubscriber
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testDefaultKernel	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testDefaultKernel
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testFlexStyle	pending	loads the #[Route] attribute routes of the kernel class (FrameworkBundle's attribute route loaders only answer supports()) and has a closure controller
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParameters	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParameters
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersPopulatesBundleMetadataNamespace	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersPopulatesBundleMetadataNamespace
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testGetKernelParametersWithBundlesFile	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testGetKernelParametersWithBundlesFile
@@ -975,7 +975,7 @@ Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRebootDumpsDebug
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRelativeEnvDirsAreResolvedFromProjectDir	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRelativeEnvDirsAreResolvedFromProjectDir
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testRoutingRouteLoaderTagIsAdded	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testRoutingRouteLoaderTagIsAdded
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSecretLoadedFromExtension	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testSecretLoadedFromExtension
-Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	boots a kernel (micro_kernel_trait.rs boots one), then handles requests through routes MicroKernelTrait::loadRoutes() loads: symfony/routing's loaders are not ported
+Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testSimpleKernel	pending	loads a #[Route] attribute route on the kernel's __invoke(): FrameworkBundle's attribute route loaders only answer supports()
 Tests/KernelBrowserTest.php	KernelBrowserTest::testDisabledRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testDisabledRebootKernel
 Tests/KernelBrowserTest.php	KernelBrowserTest::testEnableRebootKernel	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testEnableRebootKernel
 Tests/KernelBrowserTest.php	KernelBrowserTest::testGetProfileWithoutRequest	ported	crates/framework-bundle/tests/kernel_browser_test.rs::testGetProfileWithoutRequest

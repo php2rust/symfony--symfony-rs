@@ -2,8 +2,10 @@
 //! A kernel boots on the compiled `ContainerBuilder`, with the classes of
 //! the recorded install (`kernel_recorded.rs`) and the run-time classes
 //! this port has, and handles requests with the controllers of the
-//! declared program (`symfony_http_kernel::program`). The tests that boot
-//! a debug kernel, or that need the kernel as its own event subscriber,
+//! declared program (`symfony_http_kernel::program`). The kernel is its
+//! own `kernel.exception` subscriber through
+//! `MicroKernelSubclass::call_listener`. The tests that boot a debug
+//! kernel, load `#[Route]` attribute routes or use closure controllers
 //! are pending.
 //!
 //! Upstream: symfony/framework-bundle Tests/Kernel/MicroKernelTraitTest.php
@@ -25,6 +27,7 @@ use symfony_dependency_injection::kernel::{
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{ClosureLoader, SharedContainer};
 use symfony_dotenv::Globals;
+use symfony_event_dispatcher::EventObject;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -33,10 +36,12 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry as HttpClassRegistry, Method};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::event::ExceptionEvent;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::Kernel;
 use symfony_http_kernel::program::{self, Program};
+use symfony_http_kernel::user_exception::{ExceptionClass, ParentClass, UserException};
 use symfony_routing::loader::configurator::RoutingConfigurator;
 use symfony_routing::loader::configurator::traits::{AddTrait as _, RouteTrait as _};
 
@@ -143,6 +148,7 @@ fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_dependency_injection::logger_object::register_classes(&mut classes);
     symfony_dependency_injection::services_resetter::register_classes(&mut classes);
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut classes);
+    symfony_http_kernel::log::register_classes(&mut classes);
     symfony_framework_bundle::http_services::register_classes(&mut classes);
     symfony_framework_bundle::request_services::register_classes(&mut classes);
     for fixture in fixtures {
@@ -294,6 +300,33 @@ impl MicroKernelSubclass for ConcreteMicroKernel {
         self.classes.clone()
     }
 
+    /// `onKernelException(ExceptionEvent $event)`: a response for a
+    /// `Danger`.
+    fn call_listener(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+    ) -> Option<std::result::Result<(), Throwable>> {
+        if !method.eq_ignore_ascii_case("onKernelException") {
+            return None;
+        }
+        let event = event.downcast_mut::<ExceptionEvent>()?;
+        if instance_of(event.get_throwable().as_ref(), DANGER) {
+            let response = Response::new(
+                Some(PhpString::from("It's dangerous to go alone. Take this ⚔")),
+                200,
+                ResponseHeaderBag::empty(),
+            );
+            match response {
+                Ok(response) => event.set_response(Handle::new(response)),
+                Err(e) => return Some(Err(Arc::new(e))),
+            }
+        }
+        Some(Ok(()))
+    }
+
     fn configure_routes(
         &self,
         kernel: &MicroAppKernel<Self>,
@@ -324,18 +357,33 @@ fn concrete_micro_kernel_program() -> Program {
         .throwable())
     })
     .with_name(format!("{CONCRETE_MICRO_KERNEL}::halloweenAction"));
+    let unbound_danger = Controller::new(|_| {
+        Err(PhpException::new(
+            PhpClass::Error,
+            format!("Non-static method {CONCRETE_MICRO_KERNEL}::dangerousAction() cannot be called statically"),
+        )
+        .throwable())
+    })
+    .with_name(format!("{CONCRETE_MICRO_KERNEL}::dangerousAction"));
+    let danger = Arc::new(
+        ExceptionClass::new(DANGER).extends(ParentClass::Builtin(PhpClass::RuntimeException)),
+    );
     classes
-        .declare_class(Class::new(CONCRETE_MICRO_KERNEL).with_method(
-            Method::new("halloweenAction", unbound).with_this(|_, _| {
-                let response = Response::new(
-                    Some(PhpString::from("halloween")),
-                    200,
-                    ResponseHeaderBag::empty(),
-                )
-                .map_err(|e| Arc::new(e) as Throwable)?;
-                Ok(ControllerResult::Response(Handle::new(response)))
-            }),
-        ))
+        .declare_class(
+            Class::new(CONCRETE_MICRO_KERNEL)
+                .with_method(Method::new("dangerousAction", unbound_danger).with_this(
+                    move |_, _| Err(UserException::new(Arc::clone(&danger), "").throwable()),
+                ))
+                .with_method(Method::new("halloweenAction", unbound).with_this(|_, _| {
+                    let response = Response::new(
+                        Some(PhpString::from("halloween")),
+                        200,
+                        ResponseHeaderBag::empty(),
+                    )
+                    .map_err(|e| Arc::new(e) as Throwable)?;
+                    Ok(ControllerResult::Response(Handle::new(response)))
+                })),
+        )
         .unwrap();
     Program::new(classes, Registry::default())
 }
@@ -369,6 +417,24 @@ fn test() {
         .unwrap()
         .unwrap();
     assert_eq!("stdClass", halloween.as_object().unwrap().class());
+}
+
+#[test]
+fn testAsEventSubscriber() {
+    let dir = TempDir::new("sf_micro_kernel_as_event_subscriber");
+    program::declare(concrete_micro_kernel_program());
+    let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
+    kernel.boot().unwrap();
+
+    let request: RequestHandle = Handle::new(Request::create("/danger").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("It's dangerous to go alone. Take this ⚔")),
+        response.with(|r| r.get_content().cloned())
+    );
 }
 
 #[test]
@@ -1023,5 +1089,122 @@ fn booted_kernel_renders_the_error_page_of_a_missing_route() {
     assert!(
         content.contains("The server returned a \"404 Not Found\"."),
         "{content}"
+    );
+}
+
+const DEFAULT_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\DefaultKernel";
+
+/// `DefaultKernel`: the trait's defaults, with upstream's `default/`
+/// directory as its project (`config/bundles.php`, `routes.yaml`,
+/// `services.yaml`), and `__invoke()` as its controller.
+struct DefaultKernel {
+    project_dir: String,
+    cache_dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for DefaultKernel {
+    fn class(&self) -> &'static str {
+        DEFAULT_KERNEL
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.project_dir.clone())
+    }
+
+    fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.cache_dir.clone())
+    }
+
+    fn get_log_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<Option<String>> {
+        Ok(Some(self.cache_dir.clone()))
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    /// `config/bundles.php`: `[FrameworkBundle::class => ['all' => true]]`.
+    fn bundles_file(&self, path: &str) -> Option<PhpArray> {
+        path.ends_with("/config/bundles.php").then(|| {
+            php_array![
+                "Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle" => php_array!["all" => true],
+            ]
+        })
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+/// `DefaultKernel`'s program: `__invoke()` is `new Response('OK')`.
+fn default_kernel_program() -> Program {
+    let mut classes = HttpClassRegistry::new();
+    let unbound = Controller::new(|_| {
+        Err(PhpException::new(
+            PhpClass::Error,
+            format!("Non-static method {DEFAULT_KERNEL}::__invoke() cannot be called statically"),
+        )
+        .throwable())
+    })
+    .with_name(format!("{DEFAULT_KERNEL}::__invoke"));
+    classes
+        .declare_class(Class::new(DEFAULT_KERNEL).with_method(
+            Method::new("__invoke", unbound).with_this(|_, _| {
+                let response =
+                    Response::new(Some(PhpString::from("OK")), 200, ResponseHeaderBag::empty())
+                        .map_err(|e| Arc::new(e) as Throwable)?;
+                Ok(ControllerResult::Response(Handle::new(response)))
+            }),
+        ))
+        .unwrap();
+    Program::new(classes, Registry::default())
+}
+
+#[test]
+fn testDefaultKernel() {
+    let project_dir = format!(
+        "{}/../../upstream/symfony/framework-bundle/Tests/Kernel/default",
+        env!("CARGO_MANIFEST_DIR")
+    )
+    .replace('\\', "/");
+    if !std::path::Path::new(&project_dir).is_dir() {
+        eprintln!("skipped: upstream/ is not fetched ({project_dir})");
+        return;
+    }
+    let dir = TempDir::new("sf_default_kernel");
+    program::declare(default_kernel_program());
+    let mut class = ClassMetadata::class(DEFAULT_KERNEL)
+        .with_parent("Symfony\\Component\\HttpKernel\\Kernel")
+        .with_method(method(
+            "__invoke",
+            Some("Symfony\\Component\\HttpFoundation\\Response"),
+            vec![],
+        ));
+    class.traits = vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+    let subclass = DefaultKernel {
+        project_dir,
+        cache_dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&[class])),
+    };
+    let kernel = kernel("test", subclass, &[]);
+    kernel.boot().unwrap();
+
+    assert!(kernel.get_container().unwrap().has("foo_service"));
+
+    let request: RequestHandle = Handle::new(Request::create("/").unwrap());
+    let response = kernel
+        .handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, false)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("OK")),
+        response.with(|r| r.get_content().cloned())
     );
 }
