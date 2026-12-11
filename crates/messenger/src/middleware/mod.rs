@@ -11,6 +11,7 @@ use crate::Envelope;
 use crate::exception::Result;
 
 mod add_default_stamps_middleware;
+mod decode_failed_message_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
 mod send_message_middleware;
@@ -19,6 +20,7 @@ mod stack_middleware;
 mod traceable_middleware;
 
 pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
+pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
 pub use send_message_middleware::SendMessageMiddleware;

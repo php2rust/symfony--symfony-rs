@@ -101,6 +101,14 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
         }),
         None,
     );
+    insert(
+        classes,
+        symfony_error_handler::FlattenException::CLASS,
+        Arc::new(|properties| {
+            Ok(Arc::new(stamp::FlattenExceptionObject::from_properties(properties)?) as Object)
+        }),
+        None,
+    );
     stamp::register_builtin_stamps(&mut |class, StampBuild(build, stamp)| {
         insert(classes, class, build, Some(stamp));
     });
