@@ -1,12 +1,14 @@
 //! `FrameworkBundle`'s functional test bundle, `TestBundle`, with its
 //! extension (`TestExtension`, alias `test`), the extension's
 //! `Configuration` and `CustomConfig`, the test case `MimeType`'s
-//! service `CustomMimeTypeGuesser`, and `AnnotatedController`'s actions as
+//! service `CustomMimeTypeGuesser`, `ConfigDump`'s env var services
+//! (`StatefulEnvVarLoader`, whose static state is per thread here, since
+//! Rust runs the tests at the same time, and `VaultEnvVarPrimer`), and `AnnotatedController`'s actions as
 //! the program a kernel's controller resolver finds
 //! (`symfony_http_kernel::program`; the `#[Route]` attributes are the
 //! recorded class metadata).
 //!
-//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/TestBundle.php Tests/Functional/Bundle/TestBundle/Controller/AnnotatedController.php Tests/Functional/Bundle/TestBundle/DependencyInjection/TestExtension.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Configuration.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Config/CustomConfig.php Tests/Functional/Bundle/TestBundle/MimeType/CustomMimeTypeGuesser.php
+//! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/TestBundle.php Tests/Functional/Bundle/TestBundle/Controller/AnnotatedController.php Tests/Functional/Bundle/TestBundle/DependencyInjection/TestExtension.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Configuration.php Tests/Functional/Bundle/TestBundle/DependencyInjection/Config/CustomConfig.php Tests/Functional/Bundle/TestBundle/MimeType/CustomMimeTypeGuesser.php Tests/Functional/Bundle/TestBundle/EnvVarLoader/StatefulEnvVarLoader.php Tests/Functional/Bundle/TestBundle/EnvVarLoader/VaultEnvVarPrimer.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -55,6 +57,58 @@ pub fn custom_mime_type_guesser() -> Value {
         .implements("Symfony\\Component\\Mime\\MimeTypeGuesserInterface")
         .method("isGuesserSupported", |_, _| Ok(Value::Bool(true)))
         .method("guessMimeType", |_, _| Ok(Value::from(FAKE_MIME_TYPE)))
+        .into_value()
+}
+
+/// `StatefulEnvVarLoader::class`.
+pub const STATEFUL_ENV_VAR_LOADER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\EnvVarLoader\\StatefulEnvVarLoader";
+
+/// `VaultEnvVarPrimer::class`.
+pub const VAULT_ENV_VAR_PRIMER: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\EnvVarLoader\\VaultEnvVarPrimer";
+
+thread_local! {
+    /// `StatefulEnvVarLoader::$envVars`.
+    static STATEFUL_ENV_VARS: std::cell::RefCell<PhpArray> =
+        std::cell::RefCell::new(PhpArray::new());
+}
+
+/// `StatefulEnvVarLoader`'s static methods.
+pub struct StatefulEnvVarLoader;
+
+impl StatefulEnvVarLoader {
+    /// `setEnvVar($name, $value)`.
+    pub fn set_env_var(name: &str, value: &str) {
+        STATEFUL_ENV_VARS.with(|vars| vars.borrow_mut().insert(name, Value::from(value)));
+    }
+
+    /// `reset()`.
+    pub fn reset() {
+        STATEFUL_ENV_VARS.with(|vars| *vars.borrow_mut() = PhpArray::new());
+    }
+
+    /// `new StatefulEnvVarLoader()`: `loadEnvVars()` gives the static
+    /// env vars.
+    pub fn service() -> Value {
+        ServiceObject::new(STATEFUL_ENV_VAR_LOADER)
+            .implements("Symfony\\Component\\DependencyInjection\\EnvVarLoaderInterface")
+            .method("loadEnvVars", |_, _| {
+                Ok(Value::Array(
+                    STATEFUL_ENV_VARS.with(|vars| vars.borrow().clone()),
+                ))
+            })
+            .into_value()
+    }
+}
+
+/// `new VaultEnvVarPrimer($value)`: the public `value`.
+pub fn vault_env_var_primer(arguments: &PhpArray) -> Value {
+    let value = arguments
+        .get(&php_value::Key::Int(0))
+        .or_else(|| arguments.get(&php_value::Key::from("value")))
+        .cloned()
+        .unwrap_or_default();
+    ServiceObject::new(VAULT_ENV_VAR_PRIMER)
+        .with_property("value", value)
         .into_value()
 }
 
