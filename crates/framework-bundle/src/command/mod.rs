@@ -12,6 +12,7 @@ pub mod cache_pool_list_command;
 pub mod cache_pool_prune_command;
 pub mod cache_warmup_command;
 pub mod config_debug_command;
+pub mod config_dump_reference_command;
 pub mod router_debug_command;
 
 use std::sync::Arc;
@@ -40,6 +41,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     cache_pool_prune_command::register_classes(registry);
     cache_warmup_command::register_classes(registry);
     config_debug_command::register_classes(registry);
+    config_dump_reference_command::register_classes(registry);
     router_debug_command::register_classes(registry);
 }
 

@@ -20,6 +20,7 @@ mod cache_pool_list_functional_test;
 mod cache_prune_command_test;
 mod command_mocks;
 mod config_debug_command_test;
+mod config_dump_reference_command_test;
 mod configuration_recorded;
 mod configuration_test;
 mod console_application_test;
