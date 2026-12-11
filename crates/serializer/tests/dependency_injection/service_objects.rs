@@ -14,9 +14,9 @@ use symfony_property_access::dependency_injection as property_access_dependency_
 use symfony_serializer::dependency_injection::register_classes;
 use symfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
-    CLASS_METADATA_FACTORY, CUSTOM_NORMALIZER, ComponentObject, DATE_TIME_NORMALIZER,
-    DATE_TIME_ZONE_NORMALIZER, JSON_ENCODER, LOADER_CHAIN, METADATA_AWARE_NAME_CONVERTER,
-    OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
+    CLASS_METADATA_FACTORY, CUSTOM_NORMALIZER, ComponentObject, DATE_INTERVAL_NORMALIZER,
+    DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER, JSON_ENCODER, LOADER_CHAIN,
+    METADATA_AWARE_NAME_CONVERTER, NUMBER_NORMALIZER, OBJECT_NORMALIZER, SERIALIZER, XML_ENCODER,
 };
 
 fn registry() -> ClassRegistry {
@@ -224,4 +224,45 @@ fn the_xml_encoder_takes_its_default_context() {
     let component = ComponentObject::of(&service).unwrap();
     assert!(component.as_normalizer().is_some());
     assert!(component.as_denormalizer().is_some());
+}
+
+#[test]
+fn the_number_and_date_interval_normalizers_have_constructors() {
+    let registry = registry();
+    let service = construct(&registry, NUMBER_NORMALIZER, &PhpArray::new()).unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let number = component
+        .as_denormalizer()
+        .unwrap()
+        .denormalize(Value::from("1.5"), "BcMath\\Number", None, &PhpArray::new())
+        .unwrap();
+    assert_eq!(
+        component
+            .as_normalizer()
+            .unwrap()
+            .normalize(&number, None, &PhpArray::new())
+            .unwrap(),
+        Value::from("1.5")
+    );
+
+    let service = construct(
+        &registry,
+        DATE_INTERVAL_NORMALIZER,
+        &php_array!["$defaultContext" => php_array!["dateinterval_format" => "%d days"]],
+    )
+    .unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    let interval = Value::new_object(
+        php_value::date_interval::DateInterval::new(b"P3D")
+            .unwrap()
+            .unwrap(),
+    );
+    assert_eq!(
+        component
+            .as_normalizer()
+            .unwrap()
+            .normalize(&interval, None, &PhpArray::new())
+            .unwrap(),
+        Value::from("3 days")
+    );
 }

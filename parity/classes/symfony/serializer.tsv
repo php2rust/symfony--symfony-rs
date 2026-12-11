@@ -96,7 +96,7 @@ Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	57	ported	crates/serial
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	pending	
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	pending	
-Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	pending	
+Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	ported	crates/serializer/src/normalizer/date_interval_normalizer.rs
 Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
 Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	ported	crates/serializer/src/normalizer/date_time_zone_normalizer.rs
 Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	pending	
@@ -111,7 +111,7 @@ Normalizer/NormalizableInterface.php	NormalizableInterface	5	pending
 Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerAwareTrait.php	NormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerInterface.php	NormalizerInterface	11	ported	crates/serializer/src/normalizer.rs
-Normalizer/NumberNormalizer.php	NumberNormalizer	54	pending	
+Normalizer/NumberNormalizer.php	NumberNormalizer	54	ported	crates/serializer/src/normalizer/number_normalizer.rs
 Normalizer/ObjectNormalizer.php	ObjectNormalizer	187	ported	crates/serializer/src/normalizer/object_normalizer.rs
 Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	ported	crates/serializer/src/normalizer.rs
 Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	ported	crates/serializer/src/normalizer/problem_normalizer.rs

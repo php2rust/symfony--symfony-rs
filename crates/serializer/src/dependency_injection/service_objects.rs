@@ -5,7 +5,7 @@
 //! [`ComponentObject::of`] and [`Shared::of`].
 //!
 //! Only the classes this crate ports get a constructor; a container that
-//! creates another one (a `UidNormalizer`, a `NumberNormalizer`, ...)
+//! creates another one (a `UidNormalizer`, a `DataUriNormalizer`, ...)
 //! fails as for any class with no constructor.
 //!
 //! Upstream: none
@@ -67,6 +67,11 @@ pub const UNWRAPPING_DENORMALIZER: &str =
     "Symfony\\Component\\Serializer\\Normalizer\\UnwrappingDenormalizer";
 /// `Symfony\Component\Serializer\Encoder\CsvEncoder`.
 pub const CSV_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder";
+/// `Symfony\Component\Serializer\Normalizer\NumberNormalizer`.
+pub const NUMBER_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\NumberNormalizer";
+/// `Symfony\Component\Serializer\Normalizer\DateIntervalNormalizer`.
+pub const DATE_INTERVAL_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\DateIntervalNormalizer";
 /// `Symfony\Component\Serializer\Encoder\XmlEncoder`.
 pub const XML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder";
 /// `Symfony\Component\Serializer\Normalizer\CustomNormalizer`.
@@ -420,6 +425,25 @@ fn construct_xml_encoder(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// `new NumberNormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_number_normalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::NumberNormalizer) as Component,
+    ))
+}
+
+/// `new DateIntervalNormalizer($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_date_interval_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    Ok(ComponentObject::value(
+        Arc::new(crate::normalizer::DateIntervalNormalizer::new(
+            &default_context,
+        )) as Component,
+    ))
+}
+
 /// `new CustomNormalizer()`.
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_custom_normalizer(_: &PhpArray) -> Result<Value> {
@@ -587,6 +611,8 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (CSV_ENCODER, construct_csv_encoder),
     (XML_ENCODER, construct_xml_encoder),
     (CUSTOM_NORMALIZER, construct_custom_normalizer),
+    (NUMBER_NORMALIZER, construct_number_normalizer),
+    (DATE_INTERVAL_NORMALIZER, construct_date_interval_normalizer),
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),

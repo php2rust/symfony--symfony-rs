@@ -38,11 +38,12 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | `TranslatableNormalizer`: a translatable object's `trans($translator, $locale)` | `Normalizer/TranslatableNormalizer.php` | TranslatableNormalizerTest |
 | `CsvEncoder`: dotted headers for nested arrays, formulas escaping, BOM, the depth and size limits; `fgetcsv()`/`fputcsv()` in `php::csv` | `Encoder/CsvEncoder.php` | CsvEncoderTest; `tests/php/csv_test.rs` (recorded `fgetcsv()`/`fputcsv()`) |
 | `XmlEncoder`: elements and `@` attributes, `#` text, `#comment`, CDATA wrapping, numeric keys as `item`, namespaces, `DOMNode` and `SimpleXMLElement` values; a `DOMDocument` model with libxml's `saveXML()` (`php::dom`, from probes of PHP 8.4.27 on libxml 2.9.14) and php-dom's `loadXML()` for decoding | `Encoder/XmlEncoder.php` | XmlEncoderTest |
+| `DateIntervalNormalizer` (php-value's `DateInterval`, `dateinterval_format`) and `NumberNormalizer` (php-value's `BcMath\Number`; no `\GMP` class, as PHP without the gmp extension: the gmp tests stay pending) | `Normalizer/DateIntervalNormalizer.php`, `Normalizer/NumberNormalizer.php` | DateIntervalNormalizerTest, NumberNormalizerTest |
 | `CustomNormalizer`: an object's own `normalize()`/`denormalize()`, called with the serializer as a `ComponentObject` | `Normalizer/CustomNormalizer.php` | CustomNormalizerTest |
 | `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
 | `AttributeMetadata`, `ClassMetadata`, `ClassDiscriminatorMapping` | `Mapping/*.php` | AttributeMetadataTest, ClassMetadataTest |
 | `SerializerPass` (feature `dependency-injection`): normalizers and encoders by tag and priority, named serializers and their child definitions, default context bindings, debug wrappers | `DependencyInjection/SerializerPass.php` | SerializerPassTest (24) |
-| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `BackedEnumNormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonSerializableNormalizer`, `ProblemNormalizer`, `TranslatableNormalizer`, `UnwrappingDenormalizer`, `CustomNormalizer`, `JsonEncoder`, `CsvEncoder`, `XmlEncoder`, `YamlEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
+| The service constructors (feature `dependency-injection`) of `Serializer`, `ObjectNormalizer`, `ArrayDenormalizer`, `BackedEnumNormalizer`, `DateTimeNormalizer`, `DateTimeZoneNormalizer`, `JsonSerializableNormalizer`, `ProblemNormalizer`, `TranslatableNormalizer`, `UnwrappingDenormalizer`, `CustomNormalizer`, `NumberNormalizer`, `DateIntervalNormalizer`, `JsonEncoder`, `CsvEncoder`, `XmlEncoder`, `YamlEncoder`, `ClassMetadataFactory`, `LoaderChain`, `AttributeLoader`, `ClassDiscriminatorFromClassMetadata` and the name converters, for `FrameworkBundle`'s `serializer.php` | none | `tests/dependency_injection/service_objects.rs` |
 | `Serializer`, `AbstractNormalizer`, `AbstractObjectNormalizer`, `ObjectNormalizer`, the class metadata factory and `AttributeLoader` | `Serializer.php`, `Normalizer/*.php`, `Mapping/**/*.php` | used by the tests above; their own tests follow with recorded fixture classes |
 
 How the Rust form differs from PHP's:
@@ -72,6 +73,6 @@ How the Rust form differs from PHP's:
   `LIBXML_NONET`, `LIBXML_NOBLANKS` and `LIBXML_COMPACT` (other load
   options are refused). Decoding parses the data twice: php-dom's
   `loadXML()` for libxml's errors, its `Dom\XMLDocument` for the tree.
-- The other normalizers (constraint violations, form errors, number,
-  data URI, UID, date interval, MIME message), the PSR-6 metadata cache
+- The other normalizers (constraint violations, form errors, data URI,
+  UID, MIME message), the PSR-6 metadata cache
   and the debug (traceable) classes are not ported yet.
