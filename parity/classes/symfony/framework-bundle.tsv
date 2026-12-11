@@ -22,7 +22,7 @@ Command/ContainerDebugCommand.php	ContainerDebugCommand	301	pending
 Command/ContainerLintCommand.php	ContainerLintCommand	91	pending	
 Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	pending	
 Command/EventDispatcherDebugCommand.php	EventDispatcherDebugCommand	121	pending	
-Command/RouterDebugCommand.php	RouterDebugCommand	148	pending	
+Command/RouterDebugCommand.php	RouterDebugCommand	148	ported	crates/framework-bundle/src/command/router_debug_command.rs
 Command/RouterMatchCommand.php	RouterMatchCommand	82	pending	
 Command/SecretsDecryptToLocalCommand.php	SecretsDecryptToLocalCommand	74	pending	
 Command/SecretsEncryptFromLocalCommand.php	SecretsEncryptFromLocalCommand	47	pending	
@@ -36,12 +36,12 @@ Command/TranslationExtractCommand.php	TranslationExtractCommand	383	pending
 Command/XliffLintCommand.php	XliffLintCommand	30	pending	
 Command/YamlLintCommand.php	YamlLintCommand	30	pending	
 Console/Application.php	Application	148	ported	crates/framework-bundle/src/console/application.rs
-Console/Descriptor/Descriptor.php	Descriptor	350	pending	
-Console/Descriptor/JsonDescriptor.php	JsonDescriptor	375	pending	
-Console/Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	363	pending	
-Console/Descriptor/TextDescriptor.php	TextDescriptor	608	pending	
-Console/Descriptor/XmlDescriptor.php	XmlDescriptor	492	pending	
-Console/Helper/DescriptorHelper.php	DescriptorHelper	19	pending	
+Console/Descriptor/Descriptor.php	Descriptor	350	ported	crates/framework-bundle/src/console/descriptor/descriptor.rs
+Console/Descriptor/JsonDescriptor.php	JsonDescriptor	375	ported	crates/framework-bundle/src/console/descriptor/json_descriptor.rs
+Console/Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	363	ported	crates/framework-bundle/src/console/descriptor/markdown_descriptor.rs
+Console/Descriptor/TextDescriptor.php	TextDescriptor	608	ported	crates/framework-bundle/src/console/descriptor/text_descriptor.rs
+Console/Descriptor/XmlDescriptor.php	XmlDescriptor	492	ported	crates/framework-bundle/src/console/descriptor/xml_descriptor.rs
+Console/Helper/DescriptorHelper.php	DescriptorHelper	19	ported	crates/framework-bundle/src/console/helper/descriptor_helper.rs
 Controller/AbstractController.php	AbstractController	285	pending	
 Controller/ControllerHelper.php	ControllerHelper	280	pending	
 Controller/ControllerResolver.php	ControllerResolver	16	pending	

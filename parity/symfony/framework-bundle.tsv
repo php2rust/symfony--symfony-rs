@@ -131,9 +131,9 @@ Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribe
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeContainerParameters	pending	
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeDeprecatedCallable	pending	
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeEventDispatcher	pending	
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRoute	pending	
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRouteCollection	pending	
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	pending	
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRoute	ported	crates/framework-bundle/tests/descriptor/json_descriptor.rs::testDescribeRoute
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRouteCollection	ported	crates/framework-bundle/tests/descriptor/json_descriptor.rs::testDescribeRouteCollection
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	ported	crates/framework-bundle/tests/descriptor/json_descriptor.rs::testDescribeRouteCollectionWithHttpMethodFilter
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testGetClassDescription	pending	
 Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testGetDeprecations	pending	
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeCallable	pending	
@@ -149,9 +149,9 @@ Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::test
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeContainerParameters	pending	
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeDeprecatedCallable	pending	
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeEventDispatcher	pending	
-Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRoute	pending	
-Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRouteCollection	pending	
-Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	pending	
+Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRoute	ported	crates/framework-bundle/tests/descriptor/markdown_descriptor.rs::testDescribeRoute
+Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRouteCollection	ported	crates/framework-bundle/tests/descriptor/markdown_descriptor.rs::testDescribeRouteCollection
+Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	ported	crates/framework-bundle/tests/descriptor/markdown_descriptor.rs::testDescribeRouteCollectionWithHttpMethodFilter
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testGetClassDescription	pending	
 Tests/Console/Descriptor/MarkdownDescriptorTest.php	MarkdownDescriptorTest::testGetDeprecations	pending	
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeCallable	pending	
@@ -167,13 +167,13 @@ Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribe
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeContainerParameters	pending	
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeDeprecatedCallable	pending	
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeEventDispatcher	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRoute	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollection	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithControllerLink	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithControllerLinkInRawMode	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteWithControllerLink	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteWithControllerLinkInRawMode	pending	
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRoute	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRoute
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollection	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteCollection
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithControllerLink	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteCollectionWithControllerLink
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithControllerLinkInRawMode	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteCollectionWithControllerLinkInRawMode
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteCollectionWithHttpMethodFilter
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteWithControllerLink	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteWithControllerLink
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeRouteWithControllerLinkInRawMode	ported	crates/framework-bundle/tests/descriptor/text_descriptor.rs::testDescribeRouteWithControllerLinkInRawMode
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testGetClassDescription	pending	
 Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testGetDeprecations	pending	
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeCallable	pending	
@@ -189,9 +189,9 @@ Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeCo
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeContainerParameters	pending	
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeDeprecatedCallable	pending	
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeEventDispatcher	pending	
-Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRoute	pending	
-Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRouteCollection	pending	
-Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	pending	
+Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRoute	ported	crates/framework-bundle/tests/descriptor/xml_descriptor.rs::testDescribeRoute
+Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRouteCollection	ported	crates/framework-bundle/tests/descriptor/xml_descriptor.rs::testDescribeRouteCollection
+Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testDescribeRouteCollectionWithHttpMethodFilter	ported	crates/framework-bundle/tests/descriptor/xml_descriptor.rs::testDescribeRouteCollectionWithHttpMethodFilter
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testGetClassDescription	pending	
 Tests/Console/Descriptor/XmlDescriptorTest.php	XmlDescriptorTest::testGetDeprecations	pending	
 Tests/Controller/AbstractControllerTest.php	AbstractControllerTest::testAddFlash	pending	
@@ -900,16 +900,16 @@ Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerCollectParameter	pen
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerIsDisabled	pending	
 Tests/Functional/PropertyInfoTest.php	PropertyInfoTest::testPhpDocPriority	pending	
 Tests/Functional/Psr4RoutingTest.php	Psr4RoutingTest::testAnnotatedController	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testComplete	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpAllRoutes	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpOneRoute	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchMultipleRoutes	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchMultipleRoutesWithoutInteraction	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchWithThrow	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testShowAliases	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesByName	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesByPath	pending	
-Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesInvalidColumn	pending	
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testComplete	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testComplete
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpAllRoutes	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testDumpAllRoutes
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpOneRoute	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testDumpOneRoute
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchMultipleRoutes	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSearchMultipleRoutes
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchMultipleRoutesWithoutInteraction	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSearchMultipleRoutesWithoutInteraction
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSearchWithThrow	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSearchWithThrow
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testShowAliases	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testShowAliases
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesByName	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSortRoutesByName
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesByPath	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSortRoutesByPath
+Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testSortRoutesInvalidColumn	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testSortRoutesInvalidColumn
 Tests/Functional/RoutingConditionServiceTest.php	RoutingConditionServiceTest::testCondition	pending	
 Tests/Functional/RoutingConditionServiceTest.php	RoutingConditionServiceTest::testContextIsResetOutsideOfRequests	pending	
 Tests/Functional/RoutingConditionServiceTest.php	RoutingConditionServiceTest::testContextParametersAreResetBetweenRequests	pending	

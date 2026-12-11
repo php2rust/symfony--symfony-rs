@@ -8981,6 +8981,278 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\FrameworkBundle\\Console\\Application",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/framework-bundle/Console/Application.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Application",
+            "interfaces": [
+                "Symfony\\Contracts\\Service\\ContainerProviderInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kernel",
+                            "type": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getKernel",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                    "doc": "/**\n     * Gets the Kernel associated with this Console.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getContainer",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Psr\\Container\\ContainerInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "doRun",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Runs the current application.\n     *\n     * @return int 0 if everything went fine, or an error code\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRunCommand",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "command",
+                            "type": "Symfony\\Component\\Console\\Command\\Command",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "find",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Command\\Command",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Command\\Command",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "all",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "namespace",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getLongVersion",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "addCommand",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "command",
+                            "type": "Symfony\\Component\\Console\\Command\\Command|callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Console\\Command\\Command",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerCommands",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "commandsRegistered",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "kernel",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\FrameworkBundle\\Controller\\ControllerHelper",
             "kind": "class",
             "internal": false,
@@ -35923,6 +36195,197 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/CommandLoader/CommandLoaderInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Command\\Command",
+                    "doc": "/**\n     * Loads a command.\n     *\n     * @throws CommandNotFoundException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "has",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Checks if a command exists.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getNames",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\CommandLoader\\ContainerCommandLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/CommandLoader/ContainerCommandLoader.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Loads commands from a PSR-11 container.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Psr\\Container\\ContainerInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "commandMap",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array $commandMap An array with command names as keys and service ids as values\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Command\\Command",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "has",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getNames",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "container",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "commandMap",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Console\\Command\\Command",
             "kind": "class",
             "internal": false,
@@ -37007,6 +37470,536 @@
             ]
         },
         {
+            "name": "Symfony\\Component\\Console\\Command\\CompleteCommand",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Command/CompleteCommand.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\Console\\Command\\Command",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Responsible for providing the values to the shell completion.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "attributes": [
+                [
+                    "Symfony\\Component\\Console\\Attribute\\AsCommand",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "bmFtZQ=="
+                                ],
+                                [
+                                    "string",
+                                    "fF9jb21wbGV0ZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZGVzY3JpcHRpb24="
+                                ],
+                                [
+                                    "string",
+                                    "SW50ZXJuYWwgY29tbWFuZCB0byBwcm92aWRlIHNoZWxsIGNvbXBsZXRpb24gc3VnZ2VzdGlvbnM="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "completionOutputs",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, class-string<CompletionOutputInterface>> $completionOutputs A list of additional completion outputs, with shell name as key and FQCN as value\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "configure",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initialize",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "execute",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createCompletionInput",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Completion\\CompletionInput",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "findCommand",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "completionInput",
+                            "type": "Symfony\\Component\\Console\\Completion\\CompletionInput",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Console\\Command\\Command",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "log",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "messages",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "completionOutputs",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "isDebug",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                }
+            ],
+            "constants": [
+                [
+                    "COMPLETION_API_VERSION",
+                    [
+                        "string",
+                        "MQ=="
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Command\\DumpCompletionCommand",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Command/DumpCompletionCommand.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\Console\\Command\\Command",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Dumps the completion script for the current shell.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "attributes": [
+                [
+                    "Symfony\\Component\\Console\\Attribute\\AsCommand",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "bmFtZQ=="
+                                ],
+                                [
+                                    "string",
+                                    "Y29tcGxldGlvbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZGVzY3JpcHRpb24="
+                                ],
+                                [
+                                    "string",
+                                    "RHVtcCB0aGUgc2hlbGwgY29tcGxldGlvbiBzY3JpcHQ="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "configure",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "execute",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "guessShell",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "tailDebugLog",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "commandName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSupportedShells",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "supportedShells",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Command\\HelpCommand",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Command/HelpCommand.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Command\\Command",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * HelpCommand displays the help for a given command.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "configure",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setCommand",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "command",
+                            "type": "Symfony\\Component\\Console\\Command\\Command",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "execute",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "command",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Console\\Command\\Command",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Command\\ListCommand",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Command/ListCommand.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Command\\Command",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * ListCommand displays the list of all available commands for the application.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "configure",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "execute",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Console\\Command\\SignalableCommandInterface",
             "kind": "interface",
             "internal": false,
@@ -37944,6 +38937,2959 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Console\\Helper\\DebugFormatterHelper",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/DebugFormatterHelper.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Helper\\Helper",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Helps outputting debug information when running an external program from a command.\n *\n * An external program can be a Process, an HTTP request, or anything else.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "start",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "prefix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "UlVO"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Starts a debug formatting session.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "progress",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "buffer",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "error",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "prefix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "T1VU"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "errorPrefix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "RVJS"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Adds progress to a formatting session.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "stop",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "successful",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "prefix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "UkVT"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Stops a formatting session.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getBorder",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "started",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "count",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        -1
+                    ]
+                }
+            ],
+            "constants": [
+                [
+                    "COLORS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "YmxhY2s="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "cmVk"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "Z3JlZW4="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "eWVsbG93"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "Ymx1ZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "bWFnZW50YQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "Y3lhbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "d2hpdGU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "ZGVmYXVsdA=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\FormatterHelper",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/FormatterHelper.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Helper\\Helper",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * The Formatter class provides helpers to format messages.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "formatSection",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "section",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "style",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "aW5mbw=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Formats a message within a section.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "formatBlock",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "messages",
+                            "type": "array|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "style",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "large",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Formats a message as a block of text.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "truncate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "length",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "suffix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "Li4u"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Truncates a message to the given length.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\Helper",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/Helper.php",
+            "abstract": true,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Console\\Helper\\HelperInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Helper is the base class for all helper classes.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "setHelperSet",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "helperSet",
+                            "type": "?Symfony\\Component\\Console\\Helper\\HelperSet",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getHelperSet",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\Console\\Helper\\HelperSet",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "width",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "string",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the width of a string, using mb_strwidth if it is available.\n     * The width is how many characters positions the string will use.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "length",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "string",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the length of a string, using mb_strlen if it is available.\n     * The length is related to how many bytes the string will use.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "substr",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "string",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "from",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "length",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the subset of a string, using mb_substr if it is available.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "formatTime",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "secs",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "precision",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                1
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatMemory",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "memory",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "removeDecoration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "formatter",
+                            "type": "Symfony\\Component\\Console\\Formatter\\OutputFormatterInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "string",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "helperSet",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Console\\Helper\\HelperSet",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\HelperInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/HelperInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * HelperInterface is the interface all helpers must implement.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "setHelperSet",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "helperSet",
+                            "type": "?Symfony\\Component\\Console\\Helper\\HelperSet",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the helper set associated with this helper.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getHelperSet",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\Console\\Helper\\HelperSet",
+                    "doc": "/**\n     * Gets the helper set associated with this helper.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the canonical name of this helper.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\HelperSet",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/HelperSet.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable"
+            ],
+            "traits": [],
+            "doc": "/**\n * HelperSet represents a set of helpers to be used with a command.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @implements \\IteratorAggregate<string, HelperInterface>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "helpers",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param HelperInterface[] $helpers\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "set",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "helper",
+                            "type": "Symfony\\Component\\Console\\Helper\\HelperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "alias",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "has",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the helper if defined.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Helper\\HelperInterface",
+                    "doc": "/**\n     * Gets a helper value.\n     *\n     * @throws InvalidArgumentException if the helper is not defined\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getIterator",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Traversable",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "helpers",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\ProcessHelper",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/ProcessHelper.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Helper\\Helper",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * The ProcessHelper class provides helpers to run external processes.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @final\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "run",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cmd",
+                            "type": "Symfony\\Component\\Process\\Process|array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "error",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callback",
+                            "type": "?callable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "verbosity",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                128
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Process\\Process",
+                    "doc": "/**\n     * Runs an external process.\n     *\n     * @param array|Process $cmd      An instance of Process or an array of the command and arguments\n     * @param callable|null $callback A PHP callback to run whenever there is some\n     *                                output available on STDOUT or STDERR\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "mustRun",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cmd",
+                            "type": "Symfony\\Component\\Process\\Process|array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "error",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callback",
+                            "type": "?callable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "verbosity",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                128
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Process\\Process",
+                    "doc": "/**\n     * Runs the process.\n     *\n     * This is identical to run() except that an exception is thrown if the process\n     * exits with a non-zero exit code.\n     *\n     * @param array|Process $cmd      An instance of Process or a command to run\n     * @param callable|null $callback A PHP callback to run whenever there is some\n     *                                output available on STDOUT or STDERR\n     *\n     * @throws ProcessFailedException\n     *\n     * @see run()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "wrapCallback",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "process",
+                            "type": "Symfony\\Component\\Process\\Process",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callback",
+                            "type": "?callable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "callable",
+                    "doc": "/**\n     * Wraps a Process callback to add debugging output.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "escapeString",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "str",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Helper\\QuestionHelper",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Helper/QuestionHelper.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Console\\Helper\\Helper",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * The QuestionHelper class provides helpers to interact with the user.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dispatcher",
+                            "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "ask",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Asks a question to the user.\n     *\n     * @return mixed The user answer\n     *\n     * @throws RuntimeException If there is no data to read in the input stream\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "disableStty",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Prevents usage of stty.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doAsk",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Asks the question to the user.\n     *\n     * @param resource $inputStream\n     *\n     * @throws RuntimeException In case the fallback is deactivated and the response cannot be hidden\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDefaultAnswer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "writePrompt",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Outputs the question prompt.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "formatChoiceQuestionChoices",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\ChoiceQuestion",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tag",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "writeError",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "error",
+                            "type": "Exception",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Outputs an error message.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "autocomplete",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "autocomplete",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Autocompletes a question.\n     *\n     * @param resource                      $inputStream\n     * @param callable(string):list<string> $autocomplete\n     *\n     * @param-immediately-invoked-callable $autocomplete\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "mostRecentlyEnteredValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "entered",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getHiddenResponse",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "trimmable",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Gets a hidden response from user.\n     *\n     * @param resource $inputStream The handler resource\n     * @param bool     $trimmable   Is the answer trimmable\n     *\n     * @throws RuntimeException In case the fallback is deactivated and the response cannot be hidden\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateAttempts",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "interviewer",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Validates an attempt.\n     *\n     * @param callable $interviewer A callable that will ask for a question and return the result\n     *\n     * @param-immediately-invoked-callable $interviewer\n     *\n     * @throws \\Exception In case the max number of attempts has been reached and no valid response has been given\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateConstraints",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraints",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isInteractiveInput",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "readInput",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "question",
+                            "type": "Symfony\\Component\\Console\\Question\\Question",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string|false",
+                    "doc": "/**\n     * Reads one or more lines of input and returns what is read.\n     *\n     * @param resource $inputStream The handler resource\n     * @param Question $question    The question being asked\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setIOCodepage",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resetIOCodepage",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cp",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "input",
+                            "type": "string|false",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string|false",
+                    "doc": "/**\n     * Sets console I/O to the specified code page and converts the user input.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cloneInputStream",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * Clones an input stream in order to act on one instance of the same\n     * stream without affecting the other instance.\n     *\n     * @param resource $inputStream The handler resource\n     *\n     * @return resource|null The cloned resource, null in case it could not be cloned\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doReadInput",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "inputStream",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exitChar",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "helper",
+                            "type": "?Symfony\\Component\\Console\\Helper\\TerminalInputHelper",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param resource $inputStream\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "stty",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "name": "stdinIsInteractive",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "dispatcher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Input\\InputArgument",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Input/InputArgument.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Represents a command line argument.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mode",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "description",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "suggestedValues",
+                            "type": "Closure|array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string                                                                        $name            The argument name\n     * @param int-mask-of<InputArgument::*>|null                                            $mode            The argument mode: a bit mask of self::REQUIRED, self::OPTIONAL and self::IS_ARRAY\n     * @param string                                                                        $description     A description text\n     * @param mixed                                                                         $default         The default value (for self::OPTIONAL mode only)\n     * @param array|\\Closure(CompletionInput,CompletionSuggestions):list<string|Suggestion> $suggestedValues The values used for input completion\n     *\n     * @throws InvalidArgumentException When argument mode is not valid\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the argument name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isRequired",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the argument is required.\n     *\n     * @return bool true if parameter mode is self::REQUIRED, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isArray",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the argument can take multiple values.\n     *\n     * @return bool true if mode is self::IS_ARRAY, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setDefault",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the default value.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDefault",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "mixed",
+                    "doc": "/**\n     * Returns the default value.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasCompletion",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the argument has values for input completion.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "complete",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Completion\\CompletionInput",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "suggestions",
+                            "type": "Symfony\\Component\\Console\\Completion\\CompletionSuggestions",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Supplies suggestions when command resolves possible completion options for input.\n     *\n     * @see Command::complete()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDescription",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the description text.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "mode",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "default",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "mixed",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "name",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "description",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "suggestedValues",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Closure|array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "REQUIRED",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                [
+                    "OPTIONAL",
+                    [
+                        "int",
+                        2
+                    ]
+                ],
+                [
+                    "IS_ARRAY",
+                    [
+                        "int",
+                        4
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Input\\InputDefinition",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Input/InputDefinition.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * A InputDefinition represents a set of valid command line arguments and options.\n *\n * Usage:\n *\n *     $definition = new InputDefinition([\n *         new InputArgument('name', InputArgument::REQUIRED),\n *         new InputOption('foo', 'f', InputOption::VALUE_REQUIRED),\n *     ]);\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "definition",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array $definition An array of InputArgument and InputOption instance\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setDefinition",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "definition",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the definition of the input.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setArguments",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the InputArgument objects.\n     *\n     * @param InputArgument[] $arguments An array of InputArgument objects\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addArguments",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "?array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Adds an array of InputArgument objects.\n     *\n     * @param InputArgument[] $arguments An array of InputArgument objects\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addArgument",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "Symfony\\Component\\Console\\Input\\InputArgument",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @throws LogicException When incorrect argument is given\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArgument",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string|int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Input\\InputArgument",
+                    "doc": "/**\n     * Returns an InputArgument by name or by position.\n     *\n     * @throws InvalidArgumentException When argument given doesn't exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasArgument",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string|int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if an InputArgument object exists by name or position.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArguments",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Gets the array of InputArgument objects.\n     *\n     * @return InputArgument[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArgumentCount",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the number of InputArguments.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArgumentRequiredCount",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the number of required InputArguments.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getArgumentDefaults",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return array<string|bool|int|float|array|null>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setOptions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the InputOption objects.\n     *\n     * @param InputOption[] $options An array of InputOption objects\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addOptions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Adds an array of InputOption objects.\n     *\n     * @param InputOption[] $options An array of InputOption objects\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addOption",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "option",
+                            "type": "Symfony\\Component\\Console\\Input\\InputOption",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @throws LogicException When option given already exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getOption",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Input\\InputOption",
+                    "doc": "/**\n     * Returns an InputOption by name.\n     *\n     * @throws InvalidArgumentException When option given doesn't exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasOption",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if an InputOption object exists by name.\n     *\n     * This method can't be used to check if the user included the option when\n     * executing the command (use getOption() instead).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getOptions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Gets the array of InputOption objects.\n     *\n     * @return InputOption[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasShortcut",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if an InputOption object exists by shortcut.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasNegation",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if an InputOption object exists by negated name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getOptionForShortcut",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "shortcut",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Console\\Input\\InputOption",
+                    "doc": "/**\n     * Gets an InputOption by shortcut.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getOptionDefaults",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return array<string|bool|int|float|array|null>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "shortcutToName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "shortcut",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the InputOption name given a shortcut.\n     *\n     * @throws InvalidArgumentException When option given does not exist\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "negationToName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "negation",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the InputOption name given a negation.\n     *\n     * @throws InvalidArgumentException When option given does not exist\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSynopsis",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "short",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Gets the synopsis.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "arguments",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "requiredCount",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "lastArrayArgument",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Console\\Input\\InputArgument",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "lastOptionalArgument",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Console\\Input\\InputArgument",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "options",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "negations",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "shortcuts",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Input\\InputOption",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Input/InputOption.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Represents a command line option.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "shortcut",
+                            "type": "array|string|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mode",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "description",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "suggestedValues",
+                            "type": "Closure|array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string|array|null                                                             $shortcut        The shortcuts, can be null, a string of shortcuts delimited by | or an array of shortcuts\n     * @param int-mask-of<InputOption::*>|null                                              $mode            The option mode: One of the VALUE_* constants\n     * @param mixed                                                                         $default         The default value (must be null for self::VALUE_NONE)\n     * @param array|\\Closure(CompletionInput,CompletionSuggestions):list<string|Suggestion> $suggestedValues The values used for input completion\n     *\n     * @throws InvalidArgumentException If option mode is invalid or incompatible\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getShortcut",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the option shortcut.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getName",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the option name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "acceptValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option accepts a value.\n     *\n     * @return bool true if value mode is not self::VALUE_NONE, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isValueRequired",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option requires a value.\n     *\n     * @return bool true if value mode is self::VALUE_REQUIRED, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isValueOptional",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option takes an optional value.\n     *\n     * @return bool true if value mode is self::VALUE_OPTIONAL, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isArray",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option can take multiple values.\n     *\n     * @return bool true if mode is self::VALUE_IS_ARRAY, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNegatable",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option allows passing a negated variant.\n     *\n     * @return bool true if mode is self::VALUE_NEGATABLE, false otherwise\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setDefault",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the default value.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDefault",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "mixed",
+                    "doc": "/**\n     * Returns the default value.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDescription",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the description text.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasCompletion",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the option has values for input completion.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "complete",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Completion\\CompletionInput",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "suggestions",
+                            "type": "Symfony\\Component\\Console\\Completion\\CompletionSuggestions",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Supplies suggestions when command resolves possible completion options for input.\n     *\n     * @see Command::complete()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "equals",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "option",
+                            "type": "self",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Checks whether the given option equals this one.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "name",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "shortcut",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "mode",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "default",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "mixed",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "description",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "suggestedValues",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Closure|array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "VALUE_NONE",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                [
+                    "VALUE_REQUIRED",
+                    [
+                        "int",
+                        2
+                    ]
+                ],
+                [
+                    "VALUE_OPTIONAL",
+                    [
+                        "int",
+                        4
+                    ]
+                ],
+                [
+                    "VALUE_IS_ARRAY",
+                    [
+                        "int",
+                        8
+                    ]
+                ],
+                [
+                    "VALUE_NEGATABLE",
+                    [
+                        "int",
+                        16
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler",
             "kind": "class",
             "internal": false,
@@ -38011,6 +41957,511 @@
                 }
             ],
             "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+            "kind": "enum",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Output/AnsiColorMode.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "UnitEnum"
+            ],
+            "traits": [],
+            "doc": "/**\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Julien Boudry <julien@condorcet.vote>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "convertFromHexToAnsiColorCode",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "hexColor",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Converts an RGB hexadecimal color to the corresponding Ansi code.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "convertFromRGB",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "g",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "b",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "degradeHexColorToAnsi4",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "g",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "b",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "degradeHexColorToAnsi8",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "g",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "b",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Inspired from https://github.com/ajalt/colormath/blob/e464e0da1b014976736cf97250063248fc77b8e7/colormath/src/commonMain/kotlin/com/github/ajalt/colormath/model/Ansi256.kt code (MIT license).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cases",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "name",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "Ansi4",
+                    [
+                        "enum",
+                        "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                        "Ansi4",
+                        null
+                    ]
+                ],
+                [
+                    "Ansi8",
+                    [
+                        "enum",
+                        "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                        "Ansi8",
+                        null
+                    ]
+                ],
+                [
+                    "Ansi24",
+                    [
+                        "enum",
+                        "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                        "Ansi24",
+                        null
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\Console\\Terminal",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/console/Terminal.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getColorMode",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                    "doc": "/**\n     * About Ansi color types: https://en.wikipedia.org/wiki/ANSI_escape_code#Colors\n     * For more information about true color support with terminals https://github.com/termstandard/colors/.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setColorMode",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "colorMode",
+                            "type": "?Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Force a terminal color mode rendering.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getWidth",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getHeight",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasSttyAvailable",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "supportsKittyGraphics",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supportsITerm2Images",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supportsImageProtocol",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setKittyGraphicsSupport",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "supported",
+                            "type": "?bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setITerm2ImagesSupport",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "supported",
+                            "type": "?bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initDimensions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initDimensionsUsingStty",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getConsoleMode",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?array",
+                    "doc": "/**\n     * Runs and parses mode CON if it's available, suppressing any error output.\n     *\n     * @return int[]|null An array composed of the width and the height or null if it could not be parsed\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSttyColumns",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "readFromProcess",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "command",
+                            "type": "array|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "colorMode",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "width",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?int",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "height",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?int",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "stty",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?bool",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "kittyGraphics",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?bool",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "iterm2Images",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?bool",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                }
+            ],
+            "constants": [
+                [
+                    "DEFAULT_COLOR_MODE",
+                    [
+                        "enum",
+                        "Symfony\\Component\\Console\\Output\\AnsiColorMode",
+                        "Ansi4",
+                        null
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\DependencyInjection\\Alias",
@@ -121576,6 +126027,34 @@
                     ],
                     "return": "object",
                     "doc": "/**\n     * Dispatches an event to all registered listeners.\n     *\n     * @template T of object\n     *\n     * @param T           $event     The event to pass to the event handlers/listeners\n     * @param string|null $eventName The name of the event to dispatch. If not supplied,\n     *                               the class of $event should be used instead.\n     *\n     * @return T The passed $event MUST be returned\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Contracts\\Service\\ContainerProviderInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/service-contracts/ContainerProviderInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Implemented by objects that expose a service container.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getContainer",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [],
+                    "return": "Psr\\Container\\ContainerInterface",
+                    "doc": null,
                     "attributes": []
                 }
             ],

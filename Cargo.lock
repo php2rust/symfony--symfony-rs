@@ -2938,6 +2938,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-dom-crawler",
  "symfony-dotenv",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-filesystem",
  "symfony-finder",
