@@ -1,5 +1,6 @@
 //! Port of symfony/cache: [`CacheItem`], the component's exceptions, the
-//! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], [`PhpArrayAdapter`], and the
+//! adapter interfaces, [`ArrayAdapter`], [`NullAdapter`], [`PhpArrayAdapter`],
+//! [`PhpFilesAdapter`], [`FilesystemAdapter`] with [`DefaultMarshaller`], and the
 //! `ResettableInterface` and
 //! `PruneableInterface` markers.
 //!
@@ -19,6 +20,9 @@ pub mod cache_item;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
+pub mod filesystem_adapter;
+pub mod filesystem_common;
+pub mod marshaller;
 pub mod null_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
@@ -29,6 +33,8 @@ pub use adapter::{AdapterInterface, TagAwareAdapterInterface};
 pub use array_adapter::ArrayAdapter;
 pub use cache_item::CacheItem;
 pub use exception::Exception;
+pub use filesystem_adapter::FilesystemAdapter;
+pub use marshaller::{DefaultMarshaller, MarshallerInterface};
 pub use null_adapter::NullAdapter;
 pub use php_array_adapter::PhpArrayAdapter;
 pub use php_files_adapter::PhpFilesAdapter;

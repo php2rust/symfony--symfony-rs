@@ -1,0 +1,77 @@
+//! DefaultMarshallerTest.php at symfony/cache. The igbinary tests are
+//! `n/a` (upstream needs the extension; this port has none).
+//! `testNativeUnserializeInvalid` stays pending: its message has the
+//! offset of PHP's `unserialize()` notice, which php-value's
+//! `unserialize()` does not give.
+//!
+//! Upstream: symfony/cache Tests/Marshaller/DefaultMarshallerTest.php
+
+use php_value::object::Closure;
+use php_value::serialize::serialize;
+use php_value::{PhpString, Value, php_array};
+use symfony_cache::marshaller::{PhpException, to_array};
+use symfony_cache::{DefaultMarshaller, MarshallerInterface};
+
+#[test]
+fn testSerialize() {
+    let marshaller = DefaultMarshaller::new(None, false).unwrap();
+    let values = [
+        (b"a".to_vec(), Value::Int(123)),
+        (b"b".to_vec(), Closure::object(|_| Value::Null)),
+    ];
+
+    let expected = php_array!["a" => Value::String(serialize(&Value::Int(123)))];
+    let (serialized, failed) = marshaller.marshall(&values).unwrap();
+    assert_eq!(expected, to_array(&serialized));
+    assert_eq!(vec![b"b".to_vec()], failed);
+}
+
+#[test]
+fn testNativeUnserialize() {
+    let marshaller = DefaultMarshaller::new(None, false).unwrap();
+    assert_eq!(
+        Value::Null,
+        marshaller
+            .unmarshall(serialize(&Value::Null).as_bytes())
+            .unwrap()
+    );
+    assert_eq!(
+        Value::Bool(false),
+        marshaller
+            .unmarshall(serialize(&Value::Bool(false)).as_bytes())
+            .unwrap()
+    );
+    assert_eq!(
+        Value::String(PhpString::from("")),
+        marshaller
+            .unmarshall(serialize(&Value::from("")).as_bytes())
+            .unwrap()
+    );
+    assert_eq!(
+        Value::Int(0),
+        marshaller
+            .unmarshall(serialize(&Value::Int(0)).as_bytes())
+            .unwrap()
+    );
+}
+
+#[test]
+fn testNativeUnserializeNotFoundClass() {
+    let e = DefaultMarshaller::new(None, false)
+        .unwrap()
+        .unmarshall(b"O:16:\"NotExistingClass\":0:{}")
+        .unwrap_err();
+    let e = PhpException::of(&*e).expect("a DomainException");
+    assert_eq!("DomainException", e.class);
+    assert_eq!("Class not found: NotExistingClass", e.message);
+}
+
+#[test]
+fn testSerializeDebug() {
+    let marshaller = DefaultMarshaller::new(Some(false), true).unwrap();
+    let values = [(b"a".to_vec(), Closure::object(|_| Value::Null))];
+
+    let e = marshaller.marshall(&values).unwrap_err();
+    let e = PhpException::of(&*e).expect("a ValueError");
+    assert_eq!("ValueError", e.class);
+}

@@ -120,24 +120,24 @@ Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testRecursive
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSaveWithinActiveTransactionUsesSavepoint	pending	
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSavepointIsRolledBackOnFailure	pending	
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefix	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testExpiration	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGet	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGetMetadata	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNamespaces	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testPrune	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefix	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearPrefix
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/filesystem_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/filesystem_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/filesystem_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testExpiration	ported	crates/cache/tests/filesystem_adapter_test.rs::testExpiration
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGet	ported	crates/cache/tests/filesystem_adapter_test.rs::testGet
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGetMetadata	ported	crates/cache/tests/filesystem_adapter_test.rs::testGetMetadata
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNamespaces	ported	crates/cache/tests/filesystem_adapter_test.rs::testNamespaces
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNotUnserializable	ported	crates/cache/tests/filesystem_adapter_test.rs::testNotUnserializable
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNullByteInKey	ported	crates/cache/tests/filesystem_adapter_test.rs::testNullByteInKey
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/filesystem_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testPrune	ported	crates/cache/tests/filesystem_adapter_test.rs::testPrune
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testRecursiveGet	ported	crates/cache/tests/filesystem_adapter_test.rs::testRecursiveGet
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/filesystem_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testClearPrefix	pending	
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testClearWithInvalidPrefix	pending	
@@ -1037,15 +1037,15 @@ Tests/LockRegistryTest.php	LockRegistryTest::testFiles	pending
 Tests/LockRegistryTest.php	LockRegistryTest::testLockIsDisabledOnCli	pending	
 Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsAtOnceWhenMaxExecutionTimeIsNear	pending	
 Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsBeforeMaxExecutionTime	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinarySerialize	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserialize	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeInvalid	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeNotFoundClass	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserialize	pending	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinarySerialize	n/a: upstream needs the igbinary extension, which this port has not	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserialize	n/a: upstream needs the igbinary extension, which this port has not	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeInvalid	n/a: upstream needs the igbinary extension, which this port has not	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeNotFoundClass	n/a: upstream needs the igbinary extension, which this port has not	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserialize	ported	crates/cache/tests/default_marshaller_test.rs::testNativeUnserialize
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeInvalid	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeNotFoundClass	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerialize	pending	
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerializeDebug	pending	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeNotFoundClass	ported	crates/cache/tests/default_marshaller_test.rs::testNativeUnserializeNotFoundClass
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerialize	ported	crates/cache/tests/default_marshaller_test.rs::testSerialize
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerializeDebug	ported	crates/cache/tests/default_marshaller_test.rs::testSerializeDebug
 Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testMarshall	pending	
 Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testUnmarshall	pending	
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testMarshall	pending	
