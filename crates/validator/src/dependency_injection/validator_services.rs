@@ -300,14 +300,36 @@ impl PhpObject for ValidatorObject {
 
 /// `Validation::createValidatorBuilder()`, as a PHP object: the method
 /// calls of `validator.builder` configure it.
+///
+/// `setMappingCache($cache)` keeps the pool (`FrameworkBundle` sets
+/// `validator.mapping.cache.adapter` when the kernel is not in debug
+/// mode), but a PSR-6 metadata cache is not ported: `getValidator()` then
+/// throws a `LogicException`.
 #[derive(Debug, Default)]
-pub struct ValidatorBuilderObject(Mutex<ValidatorBuilder>);
+pub struct ValidatorBuilderObject {
+    builder: Mutex<ValidatorBuilder>,
+    /// `$this->mappingCache`.
+    mapping_cache: Mutex<Option<Value>>,
+}
+
+/// The message of `getValidator()` on a builder with a mapping cache.
+const MAPPING_CACHE_NOT_PORTED: &str = "A PSR-6 metadata cache (setMappingCache()) is not ported.";
 
 impl ValidatorBuilderObject {
-    /// The validator of the builder a value holds (`getValidator()`).
+    /// The validator of the builder a value holds (`getValidator()`);
+    /// `None` also for a builder with a mapping cache (not ported).
     pub fn validator_of(value: &Value) -> Option<Arc<RecursiveValidator>> {
         let object = value.as_object()?.downcast_ref::<Self>()?;
+        if object.mapping_cache().is_some() {
+            return None;
+        }
         Some(object.builder().get_validator())
+    }
+
+    fn mapping_cache(&self) -> std::sync::MutexGuard<'_, Option<Value>> {
+        self.mapping_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The loaders of the builder a value holds (`getLoaders()`).
@@ -317,7 +339,7 @@ impl ValidatorBuilderObject {
     }
 
     fn builder(&self) -> std::sync::MutexGuard<'_, ValidatorBuilder> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.builder.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     #[expect(clippy::too_many_lines, reason = "one arm per method of the builder")]
@@ -327,6 +349,13 @@ impl ValidatorBuilderObject {
         let mut builder = self.builder();
         let result: Result<(), Thrown> = match name.to_ascii_lowercase().as_str() {
             "getvalidator" => {
+                if self.mapping_cache().is_some() {
+                    return Some(Err(Thrown::new(
+                        "LogicException",
+                        MAPPING_CACHE_NOT_PORTED,
+                        0,
+                    )));
+                }
                 return Some(Ok(Value::new_object(ValidatorObject(
                     builder.get_validator(),
                 ))));
@@ -428,11 +457,10 @@ impl ValidatorBuilderObject {
                 builder.add_object_initializers(initializers);
                 Ok(())
             }
-            "setmappingcache" => Err(Thrown::new(
-                "LogicException",
-                "A PSR-6 metadata cache (setMappingCache()) is not ported.",
-                0,
-            )),
+            "setmappingcache" => {
+                *self.mapping_cache() = first.cloned();
+                Ok(())
+            }
             _ => return None,
         };
         Some(result.map(|()| Value::Null))
@@ -523,7 +551,9 @@ fn construct_property_info_loader(arguments: &PhpArray) -> Result<Value, DiError
         arguments: &PhpArray,
         position: i64,
         name: &str,
-        from_info: impl Fn(Arc<symfony_property_info::dependency_injection::extractor_objects::LazyPropertyInfoExtractor>) -> Arc<T>,
+        from_info: impl Fn(
+            Arc<dyn symfony_property_info::dependency_injection::extractor_objects::PropertyInfoService>,
+        ) -> Arc<T>,
         from_reflection: impl Fn(
             Arc<symfony_property_info::extractor::reflection_extractor::ReflectionExtractor>,
         ) -> Arc<T>,

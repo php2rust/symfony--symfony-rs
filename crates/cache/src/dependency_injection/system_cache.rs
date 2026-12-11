@@ -1,7 +1,10 @@
 //! The class metadata a container creates the system cache pools from:
 //! `AbstractAdapter::createSystemCache()` (the factory of `FrameworkBundle`'s
 //! `cache.adapter.system`) and `new PhpFilesAdapter(...)`, giving a
-//! [`PhpFilesAdapterObject`]. A logger argument is a container object:
+//! [`PhpFilesAdapterObject`], `new ArrayAdapter(...)`, and
+//! `PhpArrayAdapter::create($file, $fallbackPool)` (the factory of
+//! `validator.mapping.cache.adapter`), giving a [`PhpArrayAdapterObject`]
+//! over one of those pools. A logger argument is a container object:
 //! the pool logs through its `log()` method.
 //!
 //! Upstream: none
@@ -14,8 +17,10 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
 use crate::abstract_adapter::{self, AbstractAdapter};
+use crate::adapter::{AdapterInterface, SharedAdapter};
 use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
 use crate::exception::Exception;
+use crate::php_array_adapter::{PhpArrayAdapter, PhpArrayAdapterObject};
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
 
 /// A logger the container gives: its `log($level, $message, $context)`.
@@ -130,9 +135,43 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(ArrayAdapterObject(adapter)))
 }
 
-/// Registers `AbstractAdapter::createSystemCache()` and the
-/// `PhpFilesAdapter` and `ArrayAdapter` constructors; the metadata the registry already has
-/// (recorded from PHP) is kept.
+/// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`
+/// or a `PhpArrayAdapter` made here.
+pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
+    let object = value.as_object()?;
+    if let Some(pool) = object.downcast_ref::<PhpFilesAdapterObject>() {
+        return Some(pool.0.clone());
+    }
+    if let Some(pool) = object.downcast_ref::<ArrayAdapterObject>() {
+        return Some(Arc::new(pool.0.clone()));
+    }
+    object
+        .downcast_ref::<PhpArrayAdapterObject>()
+        .map(|pool| pool.0.clone() as Arc<dyn AdapterInterface>)
+}
+
+/// `PhpArrayAdapter::create(string $file, CacheItemPoolInterface
+/// $fallbackPool)`; a fallback pool of another class (which upstream wraps
+/// in a `ProxyAdapter`) is not ported.
+fn create_php_array_adapter(arguments: &PhpArray) -> Result<Value> {
+    let fallback = argument(arguments, 1, "fallbackPool").unwrap_or_default();
+    let Some(pool) = pool_of(&fallback) else {
+        return Err(Error::logic(format!(
+            "A fallback pool of type \"{}\" is not ported: PhpArrayAdapter::create() takes a PhpFilesAdapter, an ArrayAdapter or a PhpArrayAdapter.",
+            fallback.debug_type()
+        )));
+    };
+    let adapter = PhpArrayAdapter::create(
+        string_argument(arguments, 0, "file", b""),
+        SharedAdapter(pool),
+    );
+    Ok(Value::new_object(PhpArrayAdapterObject(Arc::new(adapter))))
+}
+
+/// Registers `AbstractAdapter::createSystemCache()`,
+/// `PhpArrayAdapter::create()` and the `PhpFilesAdapter` and `ArrayAdapter`
+/// constructors; the metadata the registry already has (recorded from PHP)
+/// is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let mut abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
         || ClassMetadata::class(abstract_adapter::CLASS).with_abstract(true),
@@ -177,4 +216,34 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
         .with_constructor(new_array_adapter);
     registry.add_class(array);
+
+    let class = PhpArrayAdapter::<SharedAdapter>::CLASS;
+    let mut php_array = registry.class(class).map_or_else(
+        || {
+            ClassMetadata::class(class).with_interfaces(&[
+                "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+                "Symfony\\Contracts\\Cache\\CacheInterface",
+                super::PRUNEABLE_INTERFACE,
+                "Symfony\\Component\\Cache\\ResettableInterface",
+            ])
+        },
+        |c| (*c).clone(),
+    );
+    let implementation = MethodMetadata::default()
+        .with_implementation(create_php_array_adapter)
+        .implementation;
+    match php_array
+        .methods
+        .iter_mut()
+        .find(|m| m.name.eq_ignore_ascii_case("create"))
+    {
+        Some(method) => method.implementation = implementation,
+        None => php_array.methods.push(
+            MethodMetadata::public("create")
+                .with_static(true)
+                .with_return_type("Psr\\Cache\\CacheItemPoolInterface")
+                .with_implementation(create_php_array_adapter),
+        ),
+    }
+    registry.add_class(php_array);
 }
