@@ -207,9 +207,24 @@ $cases = [
                 [null, ['name' => 'FooBundle', '--format' => 'json']],
                 [null, ['name' => 'tset_dump', '--format' => 'json']],
             ],
+            // ConfigDumpReferenceCommandTest's runs that render no
+            // block, and a few more.
+            'reference' => [
+                [null, ['name' => 'foo']],
+                [null, ['name' => 'TestBundle']],
+                [null, ['name' => 'test_dump']],
+                [null, ['name' => 'test', 'path' => 'array']],
+                [null, ['name' => 'framework', '--format' => 'yaml']],
+                [null, ['name' => 'framework', '--format' => 'xml']],
+                [null, ['name' => 'DefaultConfigTestBundle', '--format' => 'xml']],
+                [null, ['name' => 'test', '--format' => 'json']],
+                [null, ['name' => 'test', 'path' => 'unknown']],
+                [null, ['name' => 'ExtensionWithoutConfigTestBundle']],
+            ],
         ],
         'completions' => [
             'debug:config' => [[''], ['framework', ''], ['--format', '']],
+            'config:dump-reference' => [[''], ['--format', '']],
         ],
     ],
 ];
@@ -266,6 +281,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
             if ('router' === $name || 'config' === $name) {
                 $command = $application->get('debug:'.$name);
+            } elseif ('reference' === $name) {
+                $command = $application->get('config:dump-reference');
             } else {
                 $command = 'clear' === $name
                     ? new Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand($container->get('test.service_container')->get('cache.global_clearer'), $poolNames)

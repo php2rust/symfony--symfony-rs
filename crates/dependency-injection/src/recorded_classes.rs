@@ -152,13 +152,17 @@ pub fn registry(classes: &Json, root: &str) -> ClassRegistry {
 }
 
 /// The recorded `installed.php` versions (a JSON object of package name
-/// to normalized version or null), for
+/// to normalized version or null, or to an object with that `version` and
+/// `dev_requirement`), for
 /// `symfony_config::composer::set_installed_versions()`.
 pub fn installed_versions(versions: &Json) -> Vec<(String, Option<String>)> {
     versions.as_object().map_or_else(Vec::new, |versions| {
         versions
             .iter()
-            .map(|(name, version)| (name.clone(), text(version)))
+            .map(|(name, version)| {
+                let version = version.get("version").unwrap_or(version);
+                (name.clone(), text(version))
+            })
             .collect()
     })
 }
