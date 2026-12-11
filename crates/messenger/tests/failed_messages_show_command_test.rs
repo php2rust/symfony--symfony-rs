@@ -736,7 +736,7 @@ fn testPendingMessageCountGoesToStdout() {
 struct Payload(&'static str);
 
 impl PhpObject for Payload {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "stdClass"
     }
 
