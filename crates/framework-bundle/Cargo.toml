@@ -20,7 +20,8 @@ symfony-console = { package = "php2rust-symfony-console", path = "../console" }
 # also ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
 symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }
-symfony-config = { path = "../config" }
+# YamlReferenceDumper (config:dump-reference).
+symfony-config = { path = "../config", features = ["yaml"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 symfony-filesystem = { path = "../filesystem" }
@@ -72,8 +73,6 @@ serde_json = "1.0.154"
 # A cache pool's getItem() and save() in the functional
 # CachePoolClearCommandTest (tests/cache_pool_clear_functional_test.rs).
 psr-cache = { workspace = true }
-# YamlReferenceDumper, for the reference dumps.
-symfony-config = { path = "../config", features = ["yaml"] }
 symfony-deprecation-contracts = { workspace = true }
 # HttpClientPass, for the asset-mapper test kernel (tests/test_kernel_recorded.rs).
 symfony-http-client = { path = "../http-client", features = ["dependency-injection"] }
