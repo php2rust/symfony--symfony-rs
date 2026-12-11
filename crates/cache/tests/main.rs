@@ -16,6 +16,8 @@ mod cache_item;
 mod cache_pool_clearer_pass_test;
 mod cache_pool_pass_test;
 mod cache_pool_pruner_pass_test;
+mod default_marshaller_test;
+mod filesystem_adapter_test;
 mod null_adapter;
 mod php;
 mod php_array_adapter_test;

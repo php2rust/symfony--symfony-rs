@@ -1,0 +1,294 @@
+//! Port of Symfony\Component\Cache\Marshaller\MarshallerInterface.php and
+//! DefaultMarshaller.php: values to strings with PHP's `serialize()`, and
+//! back with `unserialize()` (php-value's, which writes and reads PHP's
+//! format byte for byte).
+//!
+//! PHP can build an object of any class it can autoload; this port builds
+//! `stdClass`, the pools' `ValueWrapper` and the classes given to
+//! [`register_class`]. Any other class is one PHP cannot find: upstream's
+//! `unserialize_callback_func` handler throws
+//! `DomainException('Class not found: <class>')`, and so does
+//! [`DefaultMarshaller::unmarshall`]. A value that holds a closure or a
+//! generator cannot be serialized, as PHP's `serialize()` throws for them.
+//! The `igbinary` extension is not there: asking for it throws
+//! upstream's `CacheException`, and a string in igbinary's format gives
+//! upstream's `RuntimeException`.
+//!
+//! When `unserialize()` fails, PHP's notice gives the offset where it
+//! failed (`unserialize(): Error at offset X of Y bytes`); php-value's
+//! `unserialize()` gives no offset, so the `DomainException` says
+//! "Failed to unserialize values.", upstream's message when there is no
+//! last error.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/cache Marshaller/MarshallerInterface.php Marshaller/DefaultMarshaller.php
+
+use std::error::Error;
+use std::fmt;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+
+use php_value::constants::Registry;
+use php_value::object::GenericObject;
+use php_value::serialize::{Classes, Constructor, serialize, unserialize};
+use php_value::{PhpArray, PhpString, Value};
+use psr_cache::Throwable;
+
+use crate::exception::{Exception, Kind};
+use crate::value_wrapper::{self, Packed, ValueWrapper};
+
+/// A PHP exception of a built-in class that the marshaller throws
+/// (`DomainException`, `RuntimeException`, `ValueError`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhpException {
+    /// The class name.
+    pub class: &'static str,
+    /// `getMessage()`.
+    pub message: String,
+}
+
+impl PhpException {
+    fn thrown(class: &'static str, message: impl Into<String>) -> Throwable {
+        Arc::new(Self {
+            class,
+            message: message.into(),
+        })
+    }
+
+    /// The exception behind a thrown error, if it is one.
+    pub fn of<'a>(error: &'a (dyn Error + Send + Sync + 'static)) -> Option<&'a Self> {
+        error.downcast_ref::<Self>()
+    }
+}
+
+impl fmt::Display for PhpException {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl Error for PhpException {}
+
+/// The serialized values, by id, and the ids that failed.
+pub type Marshalled = (Vec<(Vec<u8>, PhpString)>, Vec<Vec<u8>>);
+
+/// `MarshallerInterface`: serializes and unserializes the values of a
+/// pool.
+pub trait MarshallerInterface: Send + Sync + fmt::Debug {
+    /// `marshall($values, $failed)`: the values that could be serialized,
+    /// and the ids of those that could not.
+    ///
+    /// # Errors
+    ///
+    /// What the marshaller throws for a value it cannot serialize, when
+    /// it is set to throw.
+    fn marshall(&self, values: &[(Vec<u8>, Value)]) -> Result<Marshalled, Throwable>;
+
+    /// `unmarshall($value)`.
+    ///
+    /// # Errors
+    ///
+    /// The value cannot be unserialized.
+    fn unmarshall(&self, value: &[u8]) -> Result<Value, Throwable>;
+}
+
+/// The name the wrapper's class takes inside php-value: PHP's is the
+/// single byte `0xA9`, which a Rust `&str` cannot hold.
+const WRAPPER_CLASS: &str = "\u{a9}";
+
+/// The classes `unserialize()` may build.
+static CLASSES: LazyLock<RwLock<Classes>> = LazyLock::new(|| {
+    let mut classes = Classes::new();
+    classes.allow("stdClass");
+    classes.allow(WRAPPER_CLASS);
+    RwLock::new(classes)
+});
+
+/// Lets `unmarshall()` build objects of a class, as PHP builds those of
+/// any class it can load.
+pub fn register_class(class: &str, constructor: Constructor) {
+    CLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .allow_with(class, constructor);
+}
+
+/// `DefaultMarshaller`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DefaultMarshaller {
+    throw_on_serialization_failure: bool,
+}
+
+impl DefaultMarshaller {
+    /// `new DefaultMarshaller($useIgbinarySerialize,
+    /// $throwOnSerializationFailure)`.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `CacheException` when igbinary is asked for: the
+    /// extension is not there.
+    pub fn new(
+        use_igbinary_serialize: Option<bool>,
+        throw_on_serialization_failure: bool,
+    ) -> Result<Self, Throwable> {
+        if use_igbinary_serialize == Some(true) {
+            return Err(Exception::new(
+                Kind::Cache,
+                "The \"igbinary\" PHP extension is not loaded.",
+            )
+            .thrown());
+        }
+        Ok(Self {
+            throw_on_serialization_failure,
+        })
+    }
+}
+
+/// The exception `serialize()` throws for a value, if any: PHP refuses
+/// closures and generators.
+fn not_serializable(value: &Value) -> Option<String> {
+    match value {
+        Value::Array(array) => array.iter().find_map(|(_, v)| not_serializable(v)),
+        Value::Object(object) => {
+            let class = object.class();
+            if class == "Closure" || class == "Generator" {
+                return Some(format!("Serialization of '{class}' is not allowed"));
+            }
+            object
+                .properties()
+                .iter()
+                .find_map(|(_, v)| not_serializable(v))
+        }
+        _ => None,
+    }
+}
+
+impl MarshallerInterface for DefaultMarshaller {
+    fn marshall(&self, values: &[(Vec<u8>, Value)]) -> Result<Marshalled, Throwable> {
+        let mut serialized = Vec::new();
+        let mut failed = Vec::new();
+        for (id, value) in values {
+            if let Some(message) = not_serializable(value) {
+                if self.throw_on_serialization_failure {
+                    return Err(PhpException::thrown("ValueError", message));
+                }
+                failed.push(id.clone());
+                continue;
+            }
+            serialized.push((id.clone(), serialize(value)));
+        }
+        Ok((serialized, failed))
+    }
+
+    fn unmarshall(&self, value: &[u8]) -> Result<Value, Throwable> {
+        if value == b"b:0;" {
+            return Ok(Value::Bool(false));
+        }
+        if value == b"N;" {
+            return Ok(Value::Null);
+        }
+        if value.get(1).is_some_and(|&c| c != b':') {
+            return Err(PhpException::thrown(
+                "RuntimeException",
+                "Failed to unserialize values, did you forget to install the \"igbinary\" extension?",
+            ));
+        }
+        let classes = CLASSES.read().unwrap_or_else(PoisonError::into_inner);
+        let Some(unserialized) = unserialize(value, &classes, &Registry::empty()) else {
+            return Err(PhpException::thrown(
+                "DomainException",
+                "Failed to unserialize values.",
+            ));
+        };
+        if let Some(class) = incomplete_class(&unserialized) {
+            return Err(PhpException::thrown(
+                "DomainException",
+                format!("Class not found: {class}"),
+            ));
+        }
+        Ok(unserialized)
+    }
+}
+
+/// The class of the first object PHP could not find.
+fn incomplete_class(value: &Value) -> Option<String> {
+    match value {
+        Value::Array(array) => array.iter().find_map(|(_, v)| incomplete_class(v)),
+        Value::Object(object) => {
+            let properties = object.properties();
+            if object.class() == "__PHP_Incomplete_Class" {
+                return Some(
+                    properties
+                        .get(&php_value::Key::from("__PHP_Incomplete_Class_Name"))
+                        .and_then(Value::to_php_string)
+                        .map_or_else(String::new, |s| {
+                            String::from_utf8_lossy(s.as_bytes()).into_owned()
+                        }),
+                );
+            }
+            properties.iter().find_map(|(_, v)| incomplete_class(v))
+        }
+        _ => None,
+    }
+}
+
+/// The value a pool marshalls for what it stores: a wrapper is the object
+/// of class `"\xA9"` with its `__serialize()` array.
+pub(crate) fn pack(packed: &Packed) -> Value {
+    match packed {
+        Packed::Value(value) => value.clone(),
+        Packed::Wrapped(wrapper) => {
+            Value::new_object(GenericObject::new(WRAPPER_CLASS, wrapper.serialize()))
+        }
+    }
+}
+
+/// PHP's bytes for a value [`pack`] gave: the wrapper's class name is the
+/// byte `0xA9` (php-value writes it in UTF-8).
+pub(crate) fn php_bytes(serialized: &[u8]) -> Vec<u8> {
+    let utf8 = format!("O:{}:\"{WRAPPER_CLASS}\":", WRAPPER_CLASS.len());
+    match serialized.strip_prefix(utf8.as_bytes()) {
+        Some(rest) => {
+            let mut out = b"O:1:\"".to_vec();
+            out.extend_from_slice(value_wrapper::CLASS);
+            out.extend_from_slice(b"\":");
+            out.extend_from_slice(rest);
+            out
+        }
+        None => serialized.to_vec(),
+    }
+}
+
+/// The inverse of [`php_bytes`].
+pub(crate) fn from_php_bytes(bytes: &[u8]) -> Vec<u8> {
+    let mut php = b"O:1:\"".to_vec();
+    php.extend_from_slice(value_wrapper::CLASS);
+    php.extend_from_slice(b"\":");
+    match bytes.strip_prefix(php.as_slice()) {
+        Some(rest) => {
+            let mut out = format!("O:{}:\"{WRAPPER_CLASS}\":", WRAPPER_CLASS.len()).into_bytes();
+            out.extend_from_slice(rest);
+            out
+        }
+        None => bytes.to_vec(),
+    }
+}
+
+/// The inverse of [`pack`]: `None` for a malformed wrapper.
+pub(crate) fn unpack(value: Value) -> Option<Packed> {
+    if let Value::Object(object) = &value
+        && object.class() == WRAPPER_CLASS
+    {
+        return ValueWrapper::unserialize(&object.properties()).map(Packed::Wrapped);
+    }
+    Some(Packed::Value(value))
+}
+
+/// A `PhpArray` of what `marshall()` gave, keyed by id (`assertSame()`
+/// on upstream's array).
+pub fn to_array(serialized: &[(Vec<u8>, PhpString)]) -> PhpArray {
+    serialized
+        .iter()
+        .map(|(id, s)| (PhpString::from(id.clone()), Value::String(s.clone())))
+        .collect()
+}

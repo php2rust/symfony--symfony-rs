@@ -13,7 +13,7 @@ use symfony_cache::value_wrapper::{Packed, ValueWrapper};
 use symfony_cache::{NullAdapter, PhpArrayAdapter};
 use symfony_var_exporter::VarExporter;
 
-use crate::php_files_adapter_cases::create_cache_pool;
+use crate::php_files_adapter_cases::{Case, PhpFilesCase, create_cache_pool};
 
 fn value() -> Value {
     Value::Array(php_array![
@@ -26,18 +26,21 @@ fn exported(value: &Value) -> String {
     VarExporter::export(value).unwrap()
 }
 
+fn stores_objects<C: Case>() {
+    let pool = create_cache_pool::<C>("objects");
+    let mut item = pool.cache.get_item(b"foo").unwrap();
+    item.set(value());
+    assert!(pool.cache.save(&item));
+
+    let item = pool.cache.get_item(b"foo").unwrap();
+    assert!(item.is_hit(), "{}", C::LABEL);
+    assert_eq!(exported(&item.get()), exported(&value()));
+}
+
 #[test]
 fn php_files_adapter_stores_objects() {
-    for append_only in [false, true] {
-        let pool = create_cache_pool(append_only, "objects");
-        let mut item = pool.cache.get_item(b"foo").unwrap();
-        item.set(value());
-        assert!(pool.cache.save(&item));
-
-        let item = pool.cache.get_item(b"foo").unwrap();
-        assert!(item.is_hit(), "append-only: {append_only}");
-        assert_eq!(exported(&item.get()), exported(&value()));
-    }
+    stores_objects::<PhpFilesCase<false>>();
+    stores_objects::<PhpFilesCase<true>>();
 }
 
 #[test]

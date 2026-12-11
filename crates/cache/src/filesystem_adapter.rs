@@ -1,0 +1,220 @@
+//! Port of Symfony\Component\Cache\Adapter\FilesystemAdapter.php, with
+//! `Traits/FilesystemTrait.php`: one file per item, which holds its
+//! expiry, its key (`rawurlencode()`d) and the value the marshaller gave
+//! (PHP's `serialize()` with the [`DefaultMarshaller`]), as upstream
+//! writes them, so a pool can read files that PHP wrote and the other way
+//! round (for the classes [`crate::marshaller`] can build).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/cache Adapter/FilesystemAdapter.php Traits/FilesystemTrait.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+use psr_cache::Throwable;
+use symfony_filesystem::php as fs;
+use symfony_finder::fs as finder;
+
+use crate::PruneableInterface;
+use crate::abstract_adapter::{AbstractAdapter, Backend};
+use crate::filesystem_common::FilesystemCommon;
+use crate::marshaller::{self, DefaultMarshaller, MarshallerInterface, PhpException};
+use crate::value_wrapper::Packed;
+
+/// `FilesystemAdapter::class`.
+pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter";
+
+/// `FilesystemAdapter`: an [`AbstractAdapter`] over files.
+pub type FilesystemAdapter = AbstractAdapter<Filesystem>;
+
+/// The storage of a [`FilesystemAdapter`].
+#[derive(Debug)]
+pub struct Filesystem {
+    /// `FilesystemCommonTrait`'s state.
+    common: FilesystemCommon,
+    /// `$this->marshaller`.
+    marshaller: Arc<dyn MarshallerInterface>,
+}
+
+impl AbstractAdapter<Filesystem> {
+    /// `new FilesystemAdapter($namespace, $defaultLifetime, $directory,
+    /// $marshaller)`. Errs when the namespace holds a character other than
+    /// `[-+_.A-Za-z0-9]`.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `InvalidArgumentException` for such a namespace.
+    pub fn create(
+        namespace: &[u8],
+        default_lifetime: i64,
+        directory: Option<&[u8]>,
+        marshaller: Option<Arc<dyn MarshallerInterface>>,
+    ) -> Result<Self, Throwable> {
+        let marshaller = marshaller.unwrap_or_else(|| Arc::new(DefaultMarshaller::default()));
+        let common = FilesystemCommon::init(CLASS, namespace, directory.unwrap_or_default())?;
+        Self::new(Filesystem { common, marshaller }, b"", default_lifetime)
+    }
+}
+
+/// The lines of a file: the expiry (`(int) fgets($h)`), the key line
+/// and the rest.
+fn split_file(data: &[u8]) -> (i64, &[u8], &[u8]) {
+    let (first, rest) = line(data);
+    let (key, value) = line(rest);
+    (php_value::numeric::string_to_int(first), key, value)
+}
+
+/// `fgets($h)`: a line with its `"\n"`, and what follows.
+fn line(data: &[u8]) -> (&[u8], &[u8]) {
+    data.iter()
+        .position(|&c| c == b'\n')
+        .map_or((data, &[][..]), |i| data.split_at(i + 1))
+}
+
+/// `rtrim($line)`.
+fn rtrim(text: &[u8]) -> &[u8] {
+    let end = text
+        .iter()
+        .rposition(|c| !b" \t\n\r\0\x0B".contains(c))
+        .map_or(0, |i| i + 1);
+    &text[..end]
+}
+
+impl Filesystem {
+    /// The directory the files are in (with a trailing `/`).
+    pub fn directory(&self) -> &[u8] {
+        self.common.directory()
+    }
+
+    /// `getFile($id, $mkdir)`.
+    pub fn get_file(&self, id: &[u8], mkdir: bool) -> Vec<u8> {
+        self.common.get_file(id, mkdir)
+    }
+
+    /// `getFileKey($file)`: the key the second line of the file names.
+    fn get_file_key(file: &[u8]) -> Vec<u8> {
+        let Ok(data) = fs::file_get_contents(file) else {
+            return Vec::new();
+        };
+        let (_, key, _) = split_file(&data);
+        php_value::url::rawurldecode(rtrim(key))
+    }
+
+    /// `doUnlink($file)`.
+    fn do_unlink(file: &[u8]) -> bool {
+        fs::unlink(file)
+    }
+}
+
+impl Backend for Filesystem {
+    const CLASS: &'static str = CLASS;
+
+    fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
+        let mut values = Vec::new();
+        let now = php_value::clock::time();
+        for id in ids {
+            let file = self.common.get_file(id, false);
+            if !finder::is_file(&file) {
+                continue;
+            }
+            let Ok(data) = fs::file_get_contents(&file) else {
+                continue;
+            };
+            let (expires_at, key, value) = split_file(&data);
+            if expires_at != 0 && now >= expires_at {
+                let _ = fs::unlink(&file);
+                continue;
+            }
+            let i = php_value::url::rawurldecode(rtrim(key));
+            if i == *id {
+                let value = self
+                    .marshaller
+                    .unmarshall(&marshaller::from_php_bytes(value))?;
+                let packed = marshaller::unpack(value).ok_or_else(|| {
+                    Arc::new(PhpException {
+                        class: "DomainException",
+                        message: "Failed to unserialize values.".to_owned(),
+                    }) as Throwable
+                })?;
+                values.push((id.clone(), packed));
+            }
+        }
+        Ok(values)
+    }
+
+    fn do_have(&self, id: &[u8]) -> Result<bool, Throwable> {
+        let file = self.common.get_file(id, false);
+        Ok(finder::is_file(&file)
+            && (fs::filemtime(&file).is_some_and(|mtime| mtime > php_value::clock::time())
+                || !self.do_fetch(&[id.to_vec()])?.is_empty()))
+    }
+
+    fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
+        Ok(self
+            .common
+            .do_clear(namespace, Self::get_file_key, Self::do_unlink))
+    }
+
+    fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
+        Ok(self.common.do_delete(ids, Self::do_unlink))
+    }
+
+    fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable> {
+        let expires_at = if lifetime == 0 {
+            0
+        } else {
+            php_value::clock::time() + lifetime
+        };
+        let values: Vec<(Vec<u8>, Value)> = values
+            .iter()
+            .map(|(id, packed)| (id.clone(), marshaller::pack(packed)))
+            .collect();
+        let (values, failed) = self.marshaller.marshall(&values)?;
+        let mut ok = failed.is_empty();
+
+        for (id, value) in values {
+            let mut data = expires_at.to_string().into_bytes();
+            data.push(b'\n');
+            data.extend_from_slice(&php_value::url::rawurlencode(&id));
+            data.push(b'\n');
+            data.extend_from_slice(&marshaller::php_bytes(value.as_bytes()));
+            if !self
+                .common
+                .write(&self.common.get_file(&id, true), &data, Some(expires_at))?
+            {
+                ok = false;
+            }
+        }
+
+        if !ok && let Some(e) = self.common.not_writable() {
+            return Err(e);
+        }
+        Ok(ok)
+    }
+
+    fn duplicate(&self) -> Self {
+        Self {
+            common: self.common.duplicate(),
+            marshaller: Arc::clone(&self.marshaller),
+        }
+    }
+}
+
+impl PruneableInterface for Filesystem {
+    /// `prune()`: deletes the files that expired.
+    fn prune(&self) -> bool {
+        let time = php_value::clock::time();
+        let mut pruned = true;
+        for file in self.common.scan_hash_dir() {
+            let Ok(data) = fs::file_get_contents(&file) else {
+                continue;
+            };
+            let (expires_at, _, _) = split_file(&data);
+            if expires_at != 0 && time >= expires_at {
+                pruned = (fs::unlink(&file) || !finder::file_exists(&file)) && pruned;
+            }
+        }
+        pruned
+    }
+}
