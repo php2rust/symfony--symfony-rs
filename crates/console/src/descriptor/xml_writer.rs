@@ -9,7 +9,8 @@
 //! children are all elements has each child on its own line, indented by
 //! two spaces a level; an element with a text child is written as it is,
 //! without new lines or indentation inside it. In text `&`, `<`, `>` and
-//! CR are escaped; in attribute values also `"`, LF and TAB.
+//! CR are escaped; in attribute values also `"`, LF and TAB. A CDATA
+//! section is written as it is.
 //!
 //! Upstream: none
 
@@ -18,6 +19,8 @@
 pub enum Node {
     Element(Element),
     Text(String),
+    /// `createCDATASection($data)`.
+    CData(String),
 }
 
 /// `DOMElement`.
@@ -63,11 +66,16 @@ impl Element {
         self.children.push(Node::Text(text.to_owned()));
     }
 
+    /// `appendChild(createCDATASection($data))`.
+    pub fn append_cdata(&mut self, data: &str) {
+        self.children.push(Node::CData(data.to_owned()));
+    }
+
     /// The elements among the children, as `childNodes` holds them.
     pub fn child_elements(&self) -> impl Iterator<Item = &Self> {
         self.children.iter().filter_map(|node| match node {
             Node::Element(element) => Some(element),
-            Node::Text(_) => None,
+            Node::Text(_) | Node::CData(_) => None,
         })
     }
 }
@@ -137,6 +145,11 @@ fn write_element(element: &Element, level: usize, format: bool, out: &mut String
                 write_element(child, level + 1, format, out);
             }
             Node::Text(text) => escape_text(text, out),
+            Node::CData(data) => {
+                out.push_str("<![CDATA[");
+                out.push_str(data);
+                out.push_str("]]>");
+            }
         }
     }
     if format {

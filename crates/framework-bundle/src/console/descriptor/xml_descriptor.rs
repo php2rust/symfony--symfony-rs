@@ -6,14 +6,30 @@
 //!
 //! Upstream: symfony/framework-bundle Console/Descriptor/XmlDescriptor.php
 
+use php_value::array::Key;
+use php_value::value::Thrown;
+use php_value::{PhpArray, Value};
 use symfony_console::descriptor::xml_writer::{Document, Element};
-use symfony_console::exception::Result;
+use symfony_console::exception::{ConsoleError, Result};
+use symfony_dependency_injection::argument::{
+    AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
+    ServiceLocatorArgument,
+};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::parameter_bag::ParameterBag;
+use symfony_dependency_injection::reference::Reference;
+use symfony_dependency_injection::{Alias, Definition};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    DescribeOptions, Descriptor, DescriptorOutput, aliases_of, compile, format_value,
-    get_reverse_aliases, key_string, route_class, string,
+    DescribeOptions, Descriptor, DescriptorOutput, Factory, ParameterDeprecationText, Service,
+    aliases_of, all_deprecated, compile, deprecation_logs, deprecation_message, deprecation_of,
+    di_error, factory_of, find_definitions_by_tag, format_parameter, format_value,
+    get_class_description, get_decoration_stack, get_reverse_aliases, get_service_edges,
+    invalid_argument, is_hidden, key_string, log_count, log_field, method_calls, object_class,
+    resolve_priority_service_tags, resolve_service_definition, route_class, sort_parameters,
+    sort_service_ids, sort_tagged_services_by_priority, sort_tags_by_priority, string,
 };
 
 /// `XmlDescriptor`.
@@ -165,4 +181,561 @@ impl Descriptor for XmlDescriptor {
         dom.append(get_route_document(route, options.name, options)?);
         write_document(output, &dom)
     }
+
+    fn describe_container_parameters(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameters: &ParameterBag,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        write_document(output, &get_container_parameters_document(parameters))
+    }
+
+    fn describe_container_tags(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let dom = get_container_tags_document(container, options.show_hidden)?;
+        write_document(output, &dom)
+    }
+
+    fn describe_container_service(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        service: &Service,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        let Some(id) = options.id else {
+            return Err(invalid_argument(
+                "An \"id\" option must be provided.".to_owned(),
+            ));
+        };
+
+        let dom = get_container_service_document(service, id, container)?;
+        write_document(output, &dom)
+    }
+
+    fn describe_container_services(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let dom = get_container_services_document(
+            container,
+            options.tag,
+            options.show_hidden,
+            options.filter,
+        )?;
+        write_document(output, &dom)
+    }
+
+    fn describe_container_definition(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        definition: &Definition,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        let mut dom = Document::default();
+        dom.append(get_container_definition_document(
+            definition,
+            options.id,
+            options.omit_tags,
+            container,
+        )?);
+        write_document(output, &dom)
+    }
+
+    fn describe_container_alias(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        alias: &Alias,
+        options: &DescribeOptions<'_>,
+        container: Option<&mut ContainerBuilder>,
+    ) -> Result<()> {
+        let mut dom = Document::default();
+        dom.append(get_container_alias_document(alias, options.id));
+        if let Some(container) = container {
+            let id = alias.id();
+            let definition = container.get_definition(&id).map_err(|e| di_error(&e))?;
+            dom.append(get_container_definition_document(
+                &definition,
+                Some(&id),
+                false,
+                Some(container),
+            )?);
+        }
+
+        write_document(output, &dom)
+    }
+
+    #[expect(clippy::similar_names, reason = "upstream's variable names")]
+    fn describe_container_deprecations(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        container: &mut ContainerBuilder,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let Some(logs) = deprecation_logs(container)? else {
+            return Err(ConsoleError::Thrown(Thrown::new(
+                "Symfony\\Component\\Console\\Exception\\RuntimeException",
+                "The deprecation file does not exist, please try warming the cache first."
+                    .to_owned(),
+                0,
+            )));
+        };
+
+        let mut dom = Document::default();
+        let mut deprecations_xml = Element::new("deprecations");
+
+        let mut remaining_count = 0;
+        for log in &logs {
+            let mut deprecation_xml = Element::new("deprecation");
+            deprecation_xml.set_attribute("count", &log_field(log, "count"));
+            deprecation_xml.append(Element::with_text("message", &log_field(log, "message")));
+            deprecation_xml.append(Element::with_text("file", &log_field(log, "file")));
+            deprecation_xml.append(Element::with_text("line", &log_field(log, "line")));
+            deprecations_xml.append(deprecation_xml);
+            remaining_count += log_count(log);
+        }
+
+        deprecations_xml.set_attribute("remainingCount", &remaining_count.to_string());
+        dom.append(deprecations_xml);
+
+        write_document(output, &dom)
+    }
+
+    fn describe_container_parameter(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        parameter: &Value,
+        deprecation: Option<&ParameterDeprecationText>,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut dom = Document::default();
+        let mut parameter_xml = Element::new("parameter");
+
+        if let Some(key) = options.parameter {
+            parameter_xml.set_attribute("key", key);
+
+            if let Some(deprecation) = deprecation {
+                parameter_xml.set_attribute("deprecated", &deprecation.since());
+            }
+        }
+
+        parameter_xml.append_text(&format_parameter(parameter));
+        dom.append(parameter_xml);
+
+        write_document(output, &dom)
+    }
+}
+
+/// `getContainerParametersDocument($parameters)`.
+#[expect(clippy::similar_names, reason = "upstream's variable names")]
+fn get_container_parameters_document(parameters: &ParameterBag) -> Document {
+    let mut dom = Document::default();
+    let mut parameters_xml = Element::new("parameters");
+
+    let deprecated_parameters = all_deprecated(parameters);
+
+    for (key, value) in sort_parameters(parameters) {
+        let key = key_string(&key);
+        let mut parameter_xml = Element::new("parameter");
+        parameter_xml.set_attribute("key", &key);
+        parameter_xml.append_text(&format_parameter(&value));
+
+        if let Some(deprecation) = deprecation_of(&deprecated_parameters, &key) {
+            parameter_xml.set_attribute("deprecated", &deprecation.since());
+        }
+        parameters_xml.append(parameter_xml);
+    }
+
+    dom.append(parameters_xml);
+    dom
+}
+
+/// `getContainerTagsDocument($container, $showHidden)`.
+fn get_container_tags_document(
+    container: &mut ContainerBuilder,
+    show_hidden: bool,
+) -> Result<Document> {
+    let mut dom = Document::default();
+    let mut container_xml = Element::new("container");
+
+    for (tag, definitions) in find_definitions_by_tag(container, show_hidden)? {
+        let mut tag_xml = Element::new("tag");
+        tag_xml.set_attribute("name", &tag);
+
+        for (service_id, definition) in definitions {
+            if let Service::Definition(definition) = definition {
+                tag_xml.append(get_container_definition_document(
+                    &definition,
+                    Some(&service_id),
+                    true,
+                    Some(container),
+                )?);
+            }
+        }
+        container_xml.append(tag_xml);
+    }
+
+    dom.append(container_xml);
+    Ok(dom)
+}
+
+/// `getContainerServiceDocument($service, $id, $container)`.
+fn get_container_service_document(
+    service: &Service,
+    id: &str,
+    container: Option<&mut ContainerBuilder>,
+) -> Result<Document> {
+    let mut dom = Document::default();
+
+    match service {
+        Service::Alias(alias) => {
+            dom.append(get_container_alias_document(alias, Some(id)));
+            if let Some(container) = container {
+                let alias_id = alias.id();
+                let definition = container
+                    .get_definition(&alias_id)
+                    .map_err(|e| di_error(&e))?;
+                dom.append(get_container_definition_document(
+                    &definition,
+                    Some(&alias_id),
+                    false,
+                    Some(container),
+                )?);
+            }
+        }
+        Service::Definition(definition) => {
+            dom.append(get_container_definition_document(
+                definition,
+                Some(id),
+                false,
+                container,
+            )?);
+        }
+        Service::Object(object) => {
+            let mut service_xml = Element::new("service");
+            service_xml.set_attribute("id", id);
+            service_xml.set_attribute("class", &object_class(object));
+            dom.append(service_xml);
+        }
+    }
+
+    Ok(dom)
+}
+
+/// `getContainerServicesDocument($container, $tag, $showHidden, $filter)`.
+fn get_container_services_document(
+    container: &mut ContainerBuilder,
+    tag: Option<&str>,
+    show_hidden: bool,
+    filter: Option<&dyn Fn(&str) -> bool>,
+) -> Result<Document> {
+    let mut dom = Document::default();
+    let mut container_xml = Element::new("container");
+
+    let mut service_ids = match tag.filter(|tag| !tag.is_empty() && *tag != "0") {
+        Some(tag) => {
+            let tagged: Vec<(String, PhpArray)> = container
+                .find_tagged_service_ids(tag, false)
+                .map_err(|e| di_error(&e))?
+                .iter()
+                .map(|(id, tags)| (id.to_string(), tags.clone()))
+                .collect();
+            sort_tagged_services_by_priority(&tagged)
+        }
+        None => sort_service_ids(container.get_service_ids()),
+    };
+    if let Some(filter) = filter {
+        service_ids.retain(|id| filter(id));
+    }
+
+    for service_id in service_ids {
+        let service = resolve_service_definition(container, &service_id)?;
+
+        if show_hidden ^ is_hidden(&service_id) {
+            continue;
+        }
+
+        if let Service::Definition(definition) = &service
+            && definition.has_tag("container.excluded")
+        {
+            continue;
+        }
+
+        let with_container = matches!(service, Service::Definition(_));
+        let service_xml = get_container_service_document(
+            &service,
+            &service_id,
+            if with_container {
+                Some(&mut *container)
+            } else {
+                None
+            },
+        )?;
+        if let Some(first) = service_xml.children.into_iter().next() {
+            container_xml.append(first);
+        }
+    }
+
+    dom.append(container_xml);
+    Ok(dom)
+}
+
+/// `getContainerDefinitionDocument($definition, $id, $omitTags,
+/// $container)`: its `<definition>` element.
+#[expect(
+    clippy::too_many_lines,
+    clippy::similar_names,
+    reason = "upstream's method, with its variable names"
+)]
+fn get_container_definition_document(
+    definition: &Definition,
+    id: Option<&str>,
+    omit_tags: bool,
+    mut container: Option<&mut ContainerBuilder>,
+) -> Result<Element> {
+    let mut service_xml = Element::new("definition");
+
+    if let Some(id) = id.filter(|id| !id.is_empty() && *id != "0") {
+        service_xml.set_attribute("id", id);
+    }
+
+    let class = definition.class();
+    let class_description = get_class_description(
+        class.as_deref().unwrap_or_default(),
+        container
+            .as_deref()
+            .map(ContainerBuilder::class_registry)
+            .as_deref(),
+    );
+    if !class_description.is_empty() {
+        let mut description_xml = Element::new("description");
+        description_xml.append_cdata(&class_description);
+        service_xml.append(description_xml);
+    }
+
+    service_xml.set_attribute("class", class.as_deref().unwrap_or_default());
+
+    if let Some(factory) = factory_of(definition) {
+        let mut factory_xml = Element::new("factory");
+        match factory {
+            Factory::Service(service, method) => {
+                factory_xml.set_attribute("service", &service);
+                factory_xml.set_attribute("method", &method);
+            }
+            Factory::InlineService(class, method) => {
+                factory_xml.set_attribute(
+                    "service",
+                    &format!(
+                        "inline factory service ({})",
+                        class.as_deref().unwrap_or("not configured")
+                    ),
+                );
+                factory_xml.set_attribute("method", &method);
+            }
+            Factory::Class(class, method) => {
+                factory_xml.set_attribute("class", &class);
+                factory_xml.set_attribute("method", &method);
+            }
+            Factory::Function(function) => factory_xml.set_attribute("function", &function),
+        }
+        service_xml.append(factory_xml);
+    }
+
+    let bool_text = |b: bool| if b { "true" } else { "false" };
+    service_xml.set_attribute("public", bool_text(definition.is_public()));
+    service_xml.set_attribute("synthetic", bool_text(definition.is_synthetic()));
+    service_xml.set_attribute("lazy", bool_text(definition.is_lazy()));
+    service_xml.set_attribute("shared", bool_text(definition.is_shared()));
+    service_xml.set_attribute("abstract", bool_text(definition.is_abstract()));
+    service_xml.set_attribute("autowired", bool_text(definition.is_autowired()));
+    service_xml.set_attribute("autoconfigured", bool_text(definition.is_autoconfigured()));
+    if definition.is_deprecated() {
+        service_xml.set_attribute("deprecated", "true");
+        service_xml.set_attribute("deprecation_message", &deprecation_message(definition, id));
+    } else {
+        service_xml.set_attribute("deprecated", "false");
+    }
+    service_xml.set_attribute("file", &definition.file().unwrap_or_default());
+
+    let calls = method_calls(definition);
+    if !calls.is_empty() {
+        let mut calls_xml = Element::new("calls");
+        for (method, returns_clone) in calls {
+            let mut call_xml = Element::new("call");
+            call_xml.set_attribute("method", &method);
+            if returns_clone {
+                call_xml.set_attribute("returns-clone", "true");
+            }
+            calls_xml.append(call_xml);
+        }
+        service_xml.append(calls_xml);
+    }
+
+    for node in get_argument_nodes(&definition.arguments(), container.as_deref_mut())? {
+        service_xml.append(node);
+    }
+
+    if !omit_tags {
+        let tags = match container.as_deref_mut() {
+            Some(container) => resolve_priority_service_tags(container, definition, None)?,
+            None => definition.tags(),
+        };
+        let tags = sort_tags_by_priority(&tags);
+        if !tags.is_empty() {
+            let mut tags_xml = Element::new("tags");
+            for (tag_name, tag_data) in &tags {
+                let Value::Array(tag_data) = tag_data else {
+                    continue;
+                };
+                for parameters in tag_data.values() {
+                    let mut tag_xml = Element::new("tag");
+                    tag_xml.set_attribute("name", &key_string(tag_name));
+                    if let Value::Array(parameters) = parameters {
+                        for (name, value) in parameters {
+                            let mut parameter_xml = Element::new("parameter");
+                            parameter_xml.set_attribute("name", &key_string(name));
+                            parameter_xml.append_text(&format_parameter(value));
+                            tag_xml.append(parameter_xml);
+                        }
+                    }
+                    tags_xml.append(tag_xml);
+                }
+            }
+            service_xml.append(tags_xml);
+        }
+    }
+
+    if let (Some(container), Some(id)) = (container, id) {
+        let edges = get_service_edges(container, id);
+        if !edges.is_empty() {
+            let mut usages_xml = Element::new("usages");
+            for edge in edges {
+                usages_xml.append(Element::with_text("usage", &edge));
+            }
+            service_xml.append(usages_xml);
+        }
+
+        let stack = get_decoration_stack(container, id);
+        if stack.len() > 1 {
+            let mut stack_xml = Element::new("decoration-stack");
+            for item in stack {
+                let mut item_xml = Element::new("service");
+                item_xml.set_attribute("id", &item.id);
+                item_xml.set_attribute("class", &item.class.unwrap_or_default());
+                item_xml.set_attribute("priority", &item.priority.to_string());
+                stack_xml.append(item_xml);
+            }
+            service_xml.append(stack_xml);
+        }
+    }
+
+    Ok(service_xml)
+}
+
+/// `getArgumentNodes($arguments, $dom, $container)`.
+fn get_argument_nodes(
+    arguments: &PhpArray,
+    mut container: Option<&mut ContainerBuilder>,
+) -> Result<Vec<Element>> {
+    let mut nodes = Vec::new();
+
+    for (argument_key, argument) in arguments {
+        let mut argument_xml = Element::new("argument");
+
+        if let Key::Str(key) = argument_key {
+            argument_xml.set_attribute("key", &key.to_string_lossy());
+        }
+
+        let argument = match ServiceClosureArgument::from_value(argument) {
+            Some(closure) => closure
+                .values()
+                .values()
+                .next()
+                .cloned()
+                .unwrap_or(Value::Null),
+            None => argument.clone(),
+        };
+
+        let iterator = IteratorArgument::from_value(&argument);
+        let locator = ServiceLocatorArgument::from_value(&argument);
+        if let Some(reference) = Reference::from_value(&argument) {
+            argument_xml.set_attribute("type", "service");
+            argument_xml.set_attribute("id", reference.id());
+        } else if iterator.is_some() || locator.is_some() {
+            argument_xml.set_attribute(
+                "type",
+                if iterator.is_some() {
+                    "iterator"
+                } else {
+                    "service_locator"
+                },
+            );
+
+            let values = match (&iterator, &locator) {
+                (Some(iterator), _) => iterator.values(),
+                (None, Some(locator)) => locator.values(),
+                (None, None) => PhpArray::new(),
+            };
+            for child_argument_xml in get_argument_nodes(&values, container.as_deref_mut())? {
+                argument_xml.append(child_argument_xml);
+            }
+        } else if let Some(env_closure) = EnvClosureArgument::from_value(&argument) {
+            argument_xml.set_attribute("type", "env_closure");
+            if env_closure.is_stringable() {
+                argument_xml.set_attribute("stringable", "true");
+            }
+            if !env_closure.default_value().is_null() {
+                argument_xml
+                    .set_attribute("default", &format_parameter(env_closure.default_value()));
+            }
+            argument_xml.append_text(env_closure.value());
+        } else if let Some(definition) = Definition::from_value(&argument) {
+            argument_xml.append(get_container_definition_document(
+                &definition,
+                None,
+                false,
+                container.as_deref_mut(),
+            )?);
+        } else if let Some(abstract_argument) = AbstractArgument::from_value(&argument) {
+            argument_xml.set_attribute("type", "abstract");
+            argument_xml.append_text(&abstract_argument.text());
+        } else if let Value::Array(array) = &argument {
+            argument_xml.set_attribute("type", "collection");
+
+            for child_argument_xml in get_argument_nodes(array, container.as_deref_mut())? {
+                argument_xml.append(child_argument_xml);
+            }
+        } else if matches!(&argument, Value::Object(object) if object.instance_of("UnitEnum")) {
+            argument_xml.set_attribute("type", "constant");
+            argument_xml.append_text(&format_value(&argument));
+        } else {
+            argument_xml.append_text(&string(&argument));
+        }
+
+        nodes.push(argument_xml);
+    }
+
+    Ok(nodes)
+}
+
+/// `getContainerAliasDocument($alias, $id)`: its `<alias>` element.
+fn get_container_alias_document(alias: &Alias, id: Option<&str>) -> Element {
+    let mut alias_xml = Element::new("alias");
+
+    if let Some(id) = id.filter(|id| !id.is_empty() && *id != "0") {
+        alias_xml.set_attribute("id", id);
+    }
+
+    alias_xml.set_attribute("service", &alias.id());
+    alias_xml.set_attribute("public", if alias.is_public() { "true" } else { "false" });
+
+    alias_xml
 }
