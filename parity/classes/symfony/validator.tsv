@@ -124,8 +124,8 @@ Constraints/NotIdenticalToValidator.php	NotIdenticalToValidator	12	ported	crates
 Constraints/NotNull.php	NotNull	20	ported	crates/validator/src/constraints/not_null.rs
 Constraints/NotNullValidator.php	NotNullValidator	19	ported	crates/validator/src/constraints/not_null.rs
 Constraints/Optional.php	Optional	4	ported	crates/validator/src/constraints/existence.rs
-Constraints/PasswordStrength.php	PasswordStrength	32	pending	
-Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	pending	
+Constraints/PasswordStrength.php	PasswordStrength	32	ported	crates/validator/src/constraints/password_strength.rs
+Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	ported	crates/validator/src/constraints/password_strength.rs
 Constraints/Positive.php	Positive	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/PositiveOrZero.php	PositiveOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Range.php	Range	73	ported	crates/validator/src/constraints/range.rs
@@ -160,10 +160,10 @@ Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
 Constraints/WhenValidator.php	WhenValidator	42	ported	crates/validator/src/constraints/when.rs
 Constraints/WordCount.php	WordCount	40	pending	
 Constraints/WordCountValidator.php	WordCountValidator	42	pending	
-Constraints/Xml.php	Xml	48	pending	
-Constraints/XmlValidator.php	XmlValidator	65	pending	
-Constraints/Yaml.php	Yaml	23	pending	
-Constraints/YamlValidator.php	YamlValidator	41	pending	
+Constraints/Xml.php	Xml	48	ported	crates/validator/src/constraints/xml.rs
+Constraints/XmlValidator.php	XmlValidator	65	ported	crates/validator/src/constraints/xml.rs
+Constraints/Yaml.php	Yaml	23	ported	crates/validator/src/constraints/yaml.rs
+Constraints/YamlValidator.php	YamlValidator	41	ported	crates/validator/src/constraints/yaml.rs
 Constraints/ZeroComparisonConstraintTrait.php	ZeroComparisonConstraintTrait	16	ported	crates/validator/src/constraints/abstract_comparison.rs
 ContainerConstraintValidatorFactory.php	ContainerConstraintValidatorFactory	31	ported	crates/validator/src/container_constraint_validator_factory.rs
 Context/ExecutionContext.php	ExecutionContext	168	ported	crates/validator/src/context/context_object.rs crates/validator/src/context/execution_context.rs

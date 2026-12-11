@@ -3093,8 +3093,10 @@ dependencies = [
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
+ "symfony-messenger",
  "symfony-rate-limiter",
  "symfony-stopwatch",
+ "symfony-validator",
 ]
 
 [[package]]

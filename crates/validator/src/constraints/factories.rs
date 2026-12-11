@@ -21,8 +21,9 @@ use crate::constraints::{
     cidr, collection, comparisons, count, country, css_color, currency, date, divisible_by, email,
     existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false, is_null,
     is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address, not_blank,
-    not_compromised_password, not_null, range, regex, sequentially, time, timezone, traverse,
-    type_constraint, ulid, unique, url, uuid, valid, video, week, when,
+    not_compromised_password, not_null, password_strength, range, regex, sequentially, time,
+    timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video, week, when, xml,
+    yaml,
 };
 use crate::exception::{Class, Error};
 
@@ -500,6 +501,21 @@ pub fn built_in(class: &str) -> Option<Factory> {
             |b: &mut Bound| {
                 let constraints = b.nested("constraints");
                 Ok(shared(existence::Optional::new(constraints, b.common()?)?))
+            }
+        ),
+        "passwordstrength" => factory!(
+            "PasswordStrength",
+            ["options", "minScore", "groups", "payload", "message"],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(password_strength::PasswordStrength::new(
+                    password_strength::PasswordStrengthOptions {
+                        min_score: b.int("minScore")?,
+                        common: b.common()?,
+                        message: b.string("message")?,
+                    },
+                )?))
             }
         ),
         "range" => factory!(
@@ -1373,6 +1389,43 @@ pub fn built_in(class: &str) -> Option<Factory> {
                         common,
                     },
                 )?))
+            }
+        ),
+        "xml" => factory!(
+            "Xml",
+            [
+                "formatMessage",
+                "schemaMessage",
+                "tooLargeMessage",
+                "schemaPath",
+                "schemaFlags",
+                "maxSize",
+                "groups",
+                "payload"
+            ],
+            0,
+            |b: &mut Bound| {
+                Ok(shared(xml::Xml::new(xml::XmlOptions {
+                    format_message: b.string_with_default("formatMessage")?,
+                    schema_message: b.string_with_default("schemaMessage")?,
+                    too_large_message: b.string_with_default("tooLargeMessage")?,
+                    schema_path: b.string("schemaPath")?,
+                    schema_flags: b.int("schemaFlags")?,
+                    max_size: b.int("maxSize")?,
+                    common: b.common()?,
+                })?))
+            }
+        ),
+        "yaml" => factory!(
+            "Yaml",
+            ["message", "flags", "groups", "payload"],
+            0,
+            |b: &mut Bound| {
+                Ok(shared(yaml::Yaml::new(yaml::YamlOptions {
+                    message: b.string_with_default("message")?,
+                    flags: b.int("flags")?,
+                    common: b.common()?,
+                })?))
             }
         ),
         _ => return None,

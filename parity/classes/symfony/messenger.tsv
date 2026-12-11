@@ -58,7 +58,7 @@ Exception/StopWorkerExceptionInterface.php	StopWorkerExceptionInterface	4	ported
 Exception/TransportException.php	TransportException	4	ported	crates/messenger/src/exception/messenger_exception.rs
 Exception/UnrecoverableExceptionInterface.php	UnrecoverableExceptionInterface	4	ported	crates/messenger/src/exception/messenger_exception.rs
 Exception/UnrecoverableMessageHandlingException.php	UnrecoverableMessageHandlingException	4	ported	crates/messenger/src/exception/messenger_exception.rs
-Exception/ValidationFailedException.php	ValidationFailedException	23	pending	
+Exception/ValidationFailedException.php	ValidationFailedException	23	ported	crates/messenger/src/exception/validation_failed.rs
 Exception/WrappedExceptionsInterface.php	WrappedExceptionsInterface	5	ported	crates/messenger/src/exception/wrapped.rs
 Exception/WrappedExceptionsTrait.php	WrappedExceptionsTrait	24	ported	crates/messenger/src/exception/wrapped.rs
 Execution/DeferredBatchMessageQueue.php	DeferredBatchMessageQueue	87	ported	crates/messenger/src/execution/deferred_batch_message_queue.rs
@@ -93,7 +93,7 @@ Middleware/SendMessageMiddleware.php	SendMessageMiddleware	55	ported	crates/mess
 Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middleware/mod.rs
 Middleware/StackMiddleware.php	StackMiddleware MiddlewareStack	54	ported	crates/messenger/src/middleware/stack_middleware.rs
 Middleware/TraceableMiddleware.php	TraceableMiddleware TraceableStack	57	ported	crates/messenger/src/middleware/traceable_middleware.rs
-Middleware/ValidationMiddleware.php	ValidationMiddleware	22	pending	
+Middleware/ValidationMiddleware.php	ValidationMiddleware	22	ported	crates/messenger/src/middleware/validation_middleware.rs
 Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	ported	crates/messenger/src/retry/mod.rs
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	ported	crates/messenger/src/retry/mod.rs
 RoutableMessageBus.php	RoutableMessageBus	33	ported	crates/messenger/src/routable_message_bus.rs

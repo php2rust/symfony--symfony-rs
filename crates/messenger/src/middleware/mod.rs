@@ -18,6 +18,8 @@ mod send_message_middleware;
 mod simple;
 mod stack_middleware;
 mod traceable_middleware;
+#[cfg(feature = "validator")]
+mod validation_middleware;
 
 pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
 pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
@@ -29,6 +31,8 @@ pub use simple::{
 };
 pub use stack_middleware::StackMiddleware;
 pub use traceable_middleware::{StopwatchInterface, TraceableMiddleware, TraceableStack};
+#[cfg(feature = "validator")]
+pub use validation_middleware::ValidationMiddleware;
 
 /// `MiddlewareInterface`.
 pub trait MiddlewareInterface: Send + Sync {

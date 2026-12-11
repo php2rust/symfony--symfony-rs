@@ -20,5 +20,15 @@
             "name": "constructed",
             "serialized": "Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXEVycm9yRGV0YWlsc1N0YW1wIjo0OntzOjY3OiIAU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXEVycm9yRGV0YWlsc1N0YW1wAGV4Y2VwdGlvbkNsYXNzIjtzOjIzOiJTdHJpbmdDb2RlVGVzdEV4Y2VwdGlvbiI7czo2NjoiAFN5bWZvbnlcQ29tcG9uZW50XE1lc3NlbmdlclxTdGFtcFxFcnJvckRldGFpbHNTdGFtcABleGNlcHRpb25Db2RlIjtzOjU6IjIzMDAwIjtzOjY5OiIAU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXEVycm9yRGV0YWlsc1N0YW1wAGV4Y2VwdGlvbk1lc3NhZ2UiO3M6MTE6InN0cmluZyBjb2RlIjtzOjY5OiIAU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXEVycm9yRGV0YWlsc1N0YW1wAGZsYXR0ZW5FeGNlcHRpb24iO047fQ=="
         }
+    ],
+    "validation": [
+        {
+            "name": "group names",
+            "serialized": "Tzo0OToiU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXFZhbGlkYXRpb25TdGFtcCI6MTp7czo1NzoiAFN5bWZvbnlcQ29tcG9uZW50XE1lc3NlbmdlclxTdGFtcFxWYWxpZGF0aW9uU3RhbXAAZ3JvdXBzIjthOjI6e2k6MDtzOjc6IkRlZmF1bHQiO2k6MTtzOjU6IkV4dHJhIjt9fQ=="
+        },
+        {
+            "name": "group sequence",
+            "serialized": "Tzo0OToiU3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXFN0YW1wXFZhbGlkYXRpb25TdGFtcCI6MTp7czo1NzoiAFN5bWZvbnlcQ29tcG9uZW50XE1lc3NlbmdlclxTdGFtcFxWYWxpZGF0aW9uU3RhbXAAZ3JvdXBzIjtPOjUzOiJTeW1mb255XENvbXBvbmVudFxWYWxpZGF0b3JcQ29uc3RyYWludHNcR3JvdXBTZXF1ZW5jZSI6MTp7czo2OiJncm91cHMiO2E6Mjp7aTowO3M6NzoiRGVmYXVsdCI7aToxO2E6Mjp7aTowO3M6MToiQSI7aToxO3M6MToiQiI7fX19fQ=="
+        }
     ]
 }
