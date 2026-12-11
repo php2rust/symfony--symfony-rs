@@ -288,6 +288,141 @@ impl FlattenException {
         self
     }
 
+    /// The private properties `serialize()` writes, in declaration order
+    /// (`dataRepresentation` is never set here, so it is left out as PHP
+    /// leaves out an uninitialized property). `previous` is given to
+    /// `previous_value`, which makes the object a serializer writes.
+    pub fn serialized_properties(&self, previous_value: &dyn Fn(&Arc<Self>) -> Value) -> PhpArray {
+        let name = |property: &str| format!("\0{}\0{property}", Self::CLASS);
+        let mut properties = PhpArray::new();
+        properties.insert(name("message"), Value::String(self.message.clone()));
+        properties.insert(name("code"), self.code.clone());
+        properties.insert(
+            name("previous"),
+            self.previous.as_ref().map_or(Value::Null, previous_value),
+        );
+        properties.insert(name("trace"), Value::Array(self.trace_array()));
+        properties.insert(
+            name("traceAsString"),
+            Value::String(self.trace_as_string.clone()),
+        );
+        properties.insert(
+            name("class"),
+            Value::String(PhpString::from(self.class.as_str())),
+        );
+        properties.insert(name("statusCode"), Value::Int(self.status_code));
+        properties.insert(name("statusText"), Value::String(self.status_text.clone()));
+        properties.insert(name("headers"), Value::Array(self.headers.clone()));
+        properties.insert(name("file"), Value::String(self.file.clone()));
+        properties.insert(name("line"), Value::Int(self.line));
+        properties.insert(
+            name("asString"),
+            self.as_string.clone().map_or(Value::Null, Value::String),
+        );
+        properties
+    }
+
+    /// An exception from the properties `unserialize()` read (by their
+    /// declared names), as PHP assigns them; `previous` is what
+    /// `previous_of` finds in the value of that property.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `TypeError` for a value its typed property refuses, and its
+    /// `Error` for a property the data leaves unset.
+    pub fn from_serialized_properties(
+        properties: &[(String, Value)],
+        previous_of: &dyn Fn(&Value) -> Option<Arc<Self>>,
+    ) -> Result<Self, Thrown> {
+        let type_error = |property: &str, declared: &str, value: &Value| {
+            Thrown::new(
+                "TypeError",
+                format!(
+                    "Cannot assign {} to property {}::${property} of type {declared}",
+                    type_name(value),
+                    Self::CLASS
+                ),
+                0,
+            )
+        };
+        let mut message = None;
+        let mut code = None;
+        let mut previous = None;
+        let mut trace = None;
+        let mut trace_as_string = None;
+        let mut class = None;
+        let mut status_code = None;
+        let mut status_text = None;
+        let mut headers = None;
+        let mut file = None;
+        let mut line = None;
+        let mut as_string = None;
+        for (name, value) in properties {
+            match (name.as_str(), value) {
+                ("message", Value::String(s)) => message = Some(s.clone()),
+                ("code", Value::Int(_) | Value::String(_)) => code = Some(value.clone()),
+                ("previous", Value::Null) => previous = None,
+                ("previous", value) => {
+                    previous = Some(
+                        previous_of(value).ok_or_else(|| type_error("previous", "?self", value))?,
+                    );
+                }
+                ("trace", Value::Array(frames)) => {
+                    trace = Some(
+                        frames
+                            .values()
+                            .map(|frame| match frame {
+                                Value::Array(frame) => frame.clone(),
+                                _ => PhpArray::new(),
+                            })
+                            .collect::<Vec<_>>(),
+                    );
+                }
+                ("traceAsString", Value::String(s)) => trace_as_string = Some(s.clone()),
+                ("class", Value::String(s)) => class = Some(s.to_string_lossy().into_owned()),
+                ("statusCode", Value::Int(i)) => status_code = Some(*i),
+                ("statusText", Value::String(s)) => status_text = Some(s.clone()),
+                ("headers", Value::Array(a)) => headers = Some(a.clone()),
+                ("file", Value::String(s)) => file = Some(s.clone()),
+                ("line", Value::Int(i)) => line = Some(*i),
+                ("asString", Value::Null) => as_string = None,
+                ("asString", Value::String(s)) => as_string = Some(s.clone()),
+                ("message" | "traceAsString" | "class" | "statusText" | "file", value) => {
+                    return Err(type_error(name, "string", value));
+                }
+                ("code", value) => return Err(type_error(name, "string|int", value)),
+                ("trace" | "headers", value) => return Err(type_error(name, "array", value)),
+                ("statusCode" | "line", value) => return Err(type_error(name, "int", value)),
+                ("asString", value) => return Err(type_error(name, "?string", value)),
+                _ => {}
+            }
+        }
+        let uninitialized = |property: &str| {
+            Thrown::new(
+                "Error",
+                format!(
+                    "Typed property {}::${property} must not be accessed before initialization",
+                    Self::CLASS
+                ),
+                0,
+            )
+        };
+        Ok(Self {
+            message: message.ok_or_else(|| uninitialized("message"))?,
+            code: code.ok_or_else(|| uninitialized("code"))?,
+            previous,
+            trace: trace.ok_or_else(|| uninitialized("trace"))?,
+            trace_as_string: trace_as_string.ok_or_else(|| uninitialized("traceAsString"))?,
+            class: class.ok_or_else(|| uninitialized("class"))?,
+            status_code: status_code.ok_or_else(|| uninitialized("statusCode"))?,
+            status_text: status_text.ok_or_else(|| uninitialized("statusText"))?,
+            headers: headers.ok_or_else(|| uninitialized("headers"))?,
+            file: file.ok_or_else(|| uninitialized("file"))?,
+            line: line.ok_or_else(|| uninitialized("line"))?,
+            as_string,
+        })
+    }
+
     /// `getTraceAsString()`.
     pub fn get_trace_as_string(&self) -> &PhpString {
         &self.trace_as_string
@@ -396,6 +531,21 @@ impl PhpObject for FlattenException {
             "getTraceAsString" => Value::String(self.trace_as_string.clone()),
             _ => Value::String(self.get_as_string()),
         }))
+    }
+}
+
+/// How PHP names a value's type in a `TypeError`.
+fn type_name(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_owned(),
+        Value::Bool(true) => "true".to_owned(),
+        Value::Bool(false) => "false".to_owned(),
+        Value::Int(_) => "int".to_owned(),
+        Value::Float(_) => "float".to_owned(),
+        Value::String(_) => "string".to_owned(),
+        Value::Array(_) => "array".to_owned(),
+        Value::Object(o) => o.class().to_owned(),
+        Value::Resource(_) => "resource".to_owned(),
     }
 }
 

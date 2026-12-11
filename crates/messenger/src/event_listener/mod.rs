@@ -8,12 +8,16 @@
 //!
 //! Upstream: none
 
+mod add_error_details_stamp;
 mod reset_services;
 mod send_failed_message_for_retry;
+mod send_failed_message_to_failure_transport;
 mod stop_worker;
 
+pub use add_error_details_stamp::AddErrorDetailsStampListener;
 pub use reset_services::ResetServicesListener;
 pub use send_failed_message_for_retry::SendFailedMessageForRetryListener;
+pub use send_failed_message_to_failure_transport::SendFailedMessageToFailureTransportListener;
 pub use stop_worker::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
     StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,

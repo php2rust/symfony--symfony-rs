@@ -54,7 +54,7 @@ impl PhpObject for ChildDummyMessage {
 }
 
 /// The fixtures, and the parents and interfaces `is_a()` reads.
-fn load() {
+pub(crate) fn load() {
     static ONCE: Once = Once::new();
     load_fixtures();
     ONCE.call_once(|| {
