@@ -130,4 +130,10 @@ impl OutputInterface for ConsoleOutput {
     fn has_error_output(&self) -> bool {
         true
     }
+
+    fn split_error_output(
+        &mut self,
+    ) -> Option<(&mut dyn OutputInterface, &mut dyn OutputInterface)> {
+        Some((&mut self.stdout, &mut *self.stderr))
+    }
 }

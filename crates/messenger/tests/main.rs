@@ -11,6 +11,7 @@
 )]
 
 mod add_default_stamps_middleware_test;
+mod debug_command_test;
 mod decode_failed_message_middleware_test;
 mod deferred_batch_message_queue_test;
 mod dispatch_after_current_bus_middleware_test;
@@ -33,10 +34,12 @@ mod send_failed_message_for_retry_listener_test;
 mod send_failed_message_to_failure_transport_listener_test;
 mod send_message_middleware_test;
 mod senders_locator_test;
+mod setup_transports_command_test;
 mod signing_serializer_test;
 mod simple_middleware_test;
 mod single_message_receiver_test;
 mod stamp_test;
+mod stats_command_test;
 mod stop_worker_listeners_test;
 mod stop_worker_on_restart_signal_listener_test;
 mod stop_workers_command_test;
