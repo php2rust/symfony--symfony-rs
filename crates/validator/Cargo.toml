@@ -40,8 +40,12 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 # Command/DebugCommand.php (symfony/console and symfony/finder are in
 # upstream's require-dev only); the options are dumped with var-dumper.
 console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder"]
+# Email's strict mode (egulias/email-validator is in upstream's suggest
+# only); without it a strict validation is an error.
+email-strict = ["dep:egulias-email-validator"]
 
 [dependencies]
+egulias-email-validator = { workspace = true, optional = true }
 # Values under validation, objects and their reflection.
 php-value = { workspace = true }
 # The declared classes: class_exists(), parents, interfaces, members.

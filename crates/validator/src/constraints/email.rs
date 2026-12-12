@@ -3,8 +3,9 @@
 //! pattern (with or without a top-level domain) or, in `strict` mode, by
 //! egulias/email-validator.
 //!
-//! egulias/email-validator is not ported: a `strict` mode validation is
-//! an error, never an answer.
+//! The strict mode uses the port of egulias/email-validator (feature
+//! `email-strict`; upstream only suggests the package); without it a
+//! `strict` mode validation is an error, never an answer.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -130,6 +131,28 @@ impl EmailValidator {
     }
 }
 
+/// `(new EguliasEmailValidator())->isValid($value, new
+/// NoRFCWarningsValidation())`.
+#[cfg(feature = "email-strict")]
+#[expect(clippy::unnecessary_wraps, reason = "the same signature as without the feature")]
+fn strict_is_valid(value: &[u8]) -> Result<bool, Error> {
+    use email_validator::EmailValidator as EguliasEmailValidator;
+    use email_validator::validation::NoRfcWarningsValidation;
+
+    let mut strict_validator = EguliasEmailValidator::new();
+    Ok(strict_validator.is_valid(value, &mut NoRfcWarningsValidation::new()))
+}
+
+/// Without egulias/email-validator: an error.
+#[cfg(not(feature = "email-strict"))]
+fn strict_is_valid(_value: &[u8]) -> Result<bool, Error> {
+    Err(Error::php(Thrown::new(
+        "Unsupported",
+        "Email: the strict mode needs egulias/email-validator (feature email-strict)",
+        0,
+    )))
+}
+
 /// `preg_match($pattern, $value)` of one of the HTML5 patterns, which
 /// php-pcre compiles.
 fn matches(pattern: &str, value: &[u8]) -> Result<bool, Error> {
@@ -172,16 +195,12 @@ impl ConstraintValidatorInterface for EmailValidator {
         // `$constraint->mode = $this->defaultMode` when it has none.
         let mode = constraint.mode.as_deref().unwrap_or(&self.default_mode);
 
-        let pattern = match mode {
-            Email::VALIDATION_MODE_HTML5 => PATTERN_HTML5,
-            Email::VALIDATION_MODE_HTML5_ALLOW_NO_TLD => PATTERN_HTML5_ALLOW_NO_TLD,
-            Email::VALIDATION_MODE_STRICT => {
-                return Err(Error::php(Thrown::new(
-                    "Unsupported",
-                    "Email: the strict mode needs egulias/email-validator, which is not ported",
-                    0,
-                )));
+        let valid = match mode {
+            Email::VALIDATION_MODE_HTML5 => matches(PATTERN_HTML5, string.as_bytes())?,
+            Email::VALIDATION_MODE_HTML5_ALLOW_NO_TLD => {
+                matches(PATTERN_HTML5_ALLOW_NO_TLD, string.as_bytes())?
             }
+            Email::VALIDATION_MODE_STRICT => strict_is_valid(string.as_bytes())?,
             _ => {
                 return Err(Error::new(
                     Class::InvalidArgument,
@@ -193,7 +212,7 @@ impl ConstraintValidatorInterface for EmailValidator {
             }
         };
 
-        if !matches(pattern, string.as_bytes())? {
+        if !valid {
             context
                 .build_violation(constraint.message.as_str())?
                 .set_parameter(
