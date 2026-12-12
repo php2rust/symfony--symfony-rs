@@ -4,6 +4,8 @@
 
 pub mod authenticated_voter;
 pub mod role_voter;
+#[cfg(feature = "event-dispatcher")]
+pub mod traceable_voter;
 #[expect(
     clippy::module_inception,
     reason = "the PHP class Voter in the namespace Voter"

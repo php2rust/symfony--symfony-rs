@@ -31,7 +31,7 @@ Authorization/Strategy/AffirmativeStrategy.php	AffirmativeStrategy	30	ported	cra
 Authorization/Strategy/ConsensusStrategy.php	ConsensusStrategy	37	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/PriorityStrategy.php	PriorityStrategy	26	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/UnanimousStrategy.php	UnanimousStrategy	30	ported	crates/security-core/src/authorization/strategy/mod.rs
-Authorization/TraceableAccessDecisionManager.php	TraceableAccessDecisionManager	68	pending	
+Authorization/TraceableAccessDecisionManager.php	TraceableAccessDecisionManager	68	ported	crates/security-core/src/authorization/traceable_access_decision_manager.rs
 Authorization/UserAuthorizationCheckerInterface.php	UserAuthorizationCheckerInterface	6	ported	crates/security-core/src/authorization/authorization_checker.rs
 Authorization/Voter/AuthenticatedVoter.php	AuthenticatedVoter	83	ported	crates/security-core/src/authorization/voter/authenticated_voter.rs
 Authorization/Voter/CacheableVoterInterface.php	CacheableVoterInterface	6	ported	crates/security-core/src/authorization/voter/voter_interface.rs
@@ -39,7 +39,7 @@ Authorization/Voter/ClosureVoter.php	ClosureVoter	42	pending
 Authorization/Voter/ExpressionVoter.php	ExpressionVoter	70	pending	
 Authorization/Voter/RoleHierarchyVoter.php	RoleHierarchyVoter	16	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/RoleVoter.php	RoleVoter	42	ported	crates/security-core/src/authorization/voter/role_voter.rs
-Authorization/Voter/TraceableVoter.php	TraceableVoter	30	pending	
+Authorization/Voter/TraceableVoter.php	TraceableVoter	30	ported	crates/security-core/src/authorization/voter/traceable_voter.rs
 Authorization/Voter/Vote.php	Vote	12	ported	crates/security-core/src/authorization/voter/voter_interface.rs
 Authorization/Voter/Voter.php	Voter	45	ported	crates/security-core/src/authorization/voter/voter.rs
 Authorization/Voter/VoterInterface.php	VoterInterface	9	ported	crates/security-core/src/authorization/voter/voter_interface.rs
@@ -47,7 +47,7 @@ Dumper/MermaidDirection.php	MermaidDirection	9	pending
 Dumper/MermaidDumper.php	MermaidDumper	86	pending	
 Event/AuthenticationEvent.php	AuthenticationEvent	14	pending	
 Event/AuthenticationSuccessEvent.php	AuthenticationSuccessEvent	4	pending	
-Event/VoteEvent.php	VoteEvent	34	pending	
+Event/VoteEvent.php	VoteEvent	34	ported	crates/security-core/src/event/vote_event.rs
 Exception/AccessDeniedException.php	AccessDeniedException	38	ported	crates/security-core/src/exception.rs
 Exception/AccountExpiredException.php	AccountExpiredException	8	ported	crates/security-core/src/exception.rs
 Exception/AccountStatusException.php	AccountStatusException	23	ported	crates/security-core/src/exception.rs

@@ -16,6 +16,9 @@ mod authorization_checker_test;
 mod common;
 mod mocks;
 mod token_test;
+mod traceable_access_decision_manager_test;
+#[cfg(feature = "event-dispatcher")]
+mod traceable_voter_test;
 #[cfg(feature = "http-foundation")]
 mod usage_tracking_token_storage_test;
 mod user_test;

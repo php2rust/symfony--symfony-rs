@@ -14,6 +14,7 @@ struct ReadmeExample;
 pub mod access_map;
 pub mod attribute;
 pub mod authentication;
+pub mod authenticator;
 pub mod authorization;
 pub mod controller;
 pub mod entry_point;

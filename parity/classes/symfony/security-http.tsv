@@ -36,7 +36,7 @@ Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticated
 Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
 Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	93	pending	
-Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	pending	
+Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	ported	crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs
 Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	pending	
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	pending	

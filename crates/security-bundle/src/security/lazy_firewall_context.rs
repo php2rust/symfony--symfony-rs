@@ -63,6 +63,13 @@ impl LazyFirewallContext {
     }
 }
 
+impl LazyFirewallContext {
+    /// The `FirewallContext` it extends.
+    pub fn parent(&self) -> &FirewallContext {
+        &self.parent
+    }
+}
+
 impl FirewallContextInterface for LazyFirewallContext {
     fn get_config(&self) -> Option<Arc<FirewallConfig>> {
         self.parent.get_config()
@@ -85,6 +92,10 @@ impl FirewallContextInterface for LazyFirewallContext {
 }
 
 impl FirewallListenerInterface for LazyFirewallContext {
+    fn class(&self) -> &'static str {
+        LAZY_FIREWALL_CONTEXT
+    }
+
     fn supports(&self, _request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         Ok(Some(true))
     }

@@ -34,6 +34,10 @@ impl AuthenticatorManagerListener {
 }
 
 impl FirewallListenerInterface for AuthenticatorManagerListener {
+    fn class(&self) -> &'static str {
+        AUTHENTICATOR_MANAGER_LISTENER
+    }
+
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         self.authenticator_manager.supports(request)
     }

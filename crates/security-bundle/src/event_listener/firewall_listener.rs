@@ -15,6 +15,7 @@ use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_security_http::Firewall;
+use symfony_security_http::firewall::CallListeners;
 use symfony_security_http::firewall_map::FirewallMapInterface;
 use symfony_security_http::logout::LogoutUrlGenerator;
 
@@ -91,6 +92,19 @@ impl FirewallListener {
     /// What the firewall throws.
     pub fn on_kernel_request(&self, event: &mut RequestEvent) -> Result<(), Throwable> {
         self.parent.on_kernel_request(event)
+    }
+
+    /// `onKernelRequest($event)` with a subclass's `callListeners()`.
+    ///
+    /// # Errors
+    ///
+    /// What the firewall or `call_listeners` throws.
+    pub fn on_kernel_request_with(
+        &self,
+        event: &mut RequestEvent,
+        call_listeners: &CallListeners<'_>,
+    ) -> Result<(), Throwable> {
+        self.parent.on_kernel_request_with(event, call_listeners)
     }
 
     /// `onKernelFinishRequest($event)`.

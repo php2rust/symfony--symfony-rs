@@ -30,6 +30,10 @@ const ATTRIBUTE_FIREWALL_CONTEXT: &str = "_firewall_context";
 pub struct StubListener;
 
 impl FirewallListenerInterface for StubListener {
+    fn class(&self) -> &'static str {
+        "StubListener"
+    }
+
     fn supports(&self, _: &RequestHandle) -> Result<Option<bool>, Throwable> {
         Ok(Some(true))
     }

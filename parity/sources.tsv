@@ -2774,6 +2774,8 @@ crates/routing/tests/url_matcher/mod.rs	symfony/routing	Tests/Matcher/UrlMatcher
 crates/routing/tests/url_matcher_test.rs	symfony/routing	Tests/Matcher/UrlMatcherTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/yaml_file_loader_test.rs	symfony/routing	Tests/Loader/YamlFileLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/runtime/src/http_kernel_runner.rs	symfony/runtime	Runner/Symfony/HttpKernelRunner.php	8670c7b20dacb5b1bcc07891dc35546376685af1
+crates/security-bundle/src/debug/traceable_firewall_listener.rs	symfony/security-bundle	Debug/TraceableFirewallListener.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/src/debug/wrapped_lazy_listener.rs	symfony/security-bundle	Debug/WrappedLazyListener.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/dependency_injection/compiler/add_expression_language_providers_pass.rs	symfony/security-bundle	DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/dependency_injection/compiler/add_security_voters_pass.rs	symfony/security-bundle	DependencyInjection/Compiler/AddSecurityVotersPass.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/dependency_injection/compiler/add_session_domain_constraint_pass.rs	symfony/security-bundle	DependencyInjection/Compiler/AddSessionDomainConstraintPass.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -2794,6 +2796,7 @@ crates/security-bundle/src/dependency_injection/security/user_provider/in_memory
 crates/security-bundle/src/dependency_injection/security/user_provider/user_provider_factory_interface.rs	symfony/security-bundle	DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/dependency_injection/security_extension.rs	symfony/security-bundle	DependencyInjection/SecurityExtension.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/event_listener/firewall_listener.rs	symfony/security-bundle	EventListener/FirewallListener.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/src/event_listener/vote_listener.rs	symfony/security-bundle	EventListener/VoteListener.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/collectors.rs	symfony/security-bundle	Resources/config/collectors.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/console.rs	symfony/security-bundle	Resources/config/console.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/debug_console.rs	symfony/security-bundle	Resources/config/debug_console.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -2816,6 +2819,8 @@ crates/security-bundle/tests/compiler/add_session_domain_constraint_pass_test.rs
 crates/security-bundle/tests/compiler/register_entry_points_pass_test.rs	symfony/security-bundle	Tests/DependencyInjection/Compiler/RegisterEntryPointsPassTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/compiler/register_token_usage_tracking_pass_test.rs	symfony/security-bundle	Tests/DependencyInjection/Compiler/RegisterTokenUsageTrackingPassTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/compiler/sort_firewall_listeners_pass_test.rs	symfony/security-bundle	Tests/DependencyInjection/Compiler/SortFirewallListenersPassTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/debug/traceable_firewall_listener_test.rs	symfony/security-bundle	Tests/Debug/TraceableFirewallListenerTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/event_listener/vote_listener_test.rs	symfony/security-bundle	Tests/EventListener/VoteListenerTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/main_configuration_test.rs	symfony/security-bundle	Tests/DependencyInjection/MainConfigurationTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_config_test.rs	symfony/security-bundle	Tests/Security/FirewallConfigTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_context_test.rs	symfony/security-bundle	Tests/Security/FirewallContextTest.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -2845,13 +2850,16 @@ crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Aut
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/ConsensusStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/PriorityStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/UnanimousStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/traceable_access_decision_manager.rs	symfony/security-core	Authorization/TraceableAccessDecisionManager.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/authenticated_voter.rs	symfony/security-core	Authorization/Voter/AuthenticatedVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleHierarchyVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/voter/traceable_voter.rs	symfony/security-core	Authorization/Voter/TraceableVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/voter.rs	symfony/security-core	Authorization/Voter/Voter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/voter_interface.rs	symfony/security-core	Authorization/Voter/VoterInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/voter_interface.rs	symfony/security-core	Authorization/Voter/CacheableVoterInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/voter_interface.rs	symfony/security-core	Authorization/Voter/Vote.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/event/vote_event.rs	symfony/security-core	Event/VoteEvent.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/exception.rs	symfony/security-core	Exception/AccessDeniedException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/exception.rs	symfony/security-core	Exception/AccountExpiredException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/exception.rs	symfony/security-core	Exception/AccountStatusException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -2905,6 +2913,9 @@ crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authenticat
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/SwitchUserTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/UsernamePasswordTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/Storage/TokenStorageTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/traceable_access_decision_manager_test.rs	symfony/security-core	Tests/Authorization/TraceableAccessDecisionManagerTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/traceable_access_decision_manager_test.rs	symfony/security-core	Tests/Fixtures/DummyVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/traceable_voter_test.rs	symfony/security-core	Tests/Authorization/Voter/TraceableVoterTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/usage_tracking_token_storage_test.rs	symfony/security-core	Tests/Authentication/Token/Storage/UsageTrackingTokenStorageTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/user_test.rs	symfony/security-core	Tests/User/InMemoryUserTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/user_test.rs	symfony/security-core	Tests/User/InMemoryUserProviderTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -2943,6 +2954,7 @@ crates/security-http/src/authentication/authenticator_manager.rs	symfony/securit
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/AuthenticatorManagerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authenticator/AuthenticatorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/expose_security_level.rs	symfony/security-http	Authentication/ExposeSecurityLevel.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs	symfony/security-http	Authenticator/Debug/TraceableAuthenticatorManagerListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authorization/mod.rs	symfony/security-http	Authorization/AccessDeniedHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/controller/user_value_resolver.rs	symfony/security-http	Controller/UserValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/AuthenticationEntryPointInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
