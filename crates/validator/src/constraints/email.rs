@@ -134,7 +134,10 @@ impl EmailValidator {
 /// `(new EguliasEmailValidator())->isValid($value, new
 /// NoRFCWarningsValidation())`.
 #[cfg(feature = "email-strict")]
-#[expect(clippy::unnecessary_wraps, reason = "the same signature as without the feature")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the same signature as without the feature"
+)]
 fn strict_is_valid(value: &[u8]) -> Result<bool, Error> {
     use email_validator::EmailValidator as EguliasEmailValidator;
     use email_validator::validation::NoRfcWarningsValidation;

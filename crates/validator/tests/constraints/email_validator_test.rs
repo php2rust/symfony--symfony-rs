@@ -253,10 +253,7 @@ fn testInvalidAllowNoTldEmails() -> Result<(), Error> {
 #[cfg(feature = "email-strict")]
 #[test]
 fn testModeStrict() -> Result<(), Error> {
-    assert_valid(
-        "example@mywebsite.tld",
-        mode(Email::VALIDATION_MODE_STRICT),
-    )
+    assert_valid("example@mywebsite.tld", mode(Email::VALIDATION_MODE_STRICT))
 }
 
 /// `getInvalidEmailsForStrictChecks()`.
@@ -331,7 +328,10 @@ fn testStrictWithInvalidEmails() -> Result<(), Error> {
     for email_bytes in invalid_emails_for_strict_checks() {
         let constraint = email(with_message(mode(Email::VALIDATION_MODE_STRICT)));
         let mut test = test_case();
-        test.validate(&Value::String(PhpString::from(email_bytes.as_slice())), &constraint)?;
+        test.validate(
+            &Value::String(PhpString::from(email_bytes.as_slice())),
+            &constraint,
+        )?;
         let quoted = [&b"\""[..], &email_bytes, b"\""].concat();
         test.build_violation("myMessage")
             .set_parameter("{{ value }}", Value::String(PhpString::from(quoted)))
