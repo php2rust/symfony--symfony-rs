@@ -101,10 +101,10 @@ impl MacAddress {
         self.base.properties(&mut properties);
         properties.insert(
             "normalizer",
+            // `$normalizer(...)`: PHP keeps a `Closure`
             self.normalizer
                 .as_ref()
-                .and_then(Normalizer::name)
-                .map_or(Value::Null, Value::from),
+                .map_or(Value::Null, Normalizer::closure),
         );
         properties.insert("message", Value::from(self.message.as_str()));
         properties.insert("type", Value::from(self.r#type.as_str()));

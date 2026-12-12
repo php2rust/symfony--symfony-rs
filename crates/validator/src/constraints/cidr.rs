@@ -126,13 +126,7 @@ impl Cidr {
         );
         properties.insert("netmaskMin", Value::from(self.netmask_min));
         properties.insert("netmaskMax", Value::from(self.netmask_max));
-        properties.insert(
-            "normalizer",
-            self.normalizer
-                .as_ref()
-                .and_then(Normalizer::name)
-                .map_or(Value::Null, Value::from),
-        );
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties
     }
 }

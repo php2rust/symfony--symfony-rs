@@ -1,6 +1,4 @@
 //! Port of ConstraintValidatorTestCaseTest.php.
-//! `testAssertingContextualValidatorRemainingExpectationsThrow` is
-//! pending: it uses the `DateTime` constraint, which is not ported.
 //!
 //! Upstream: symfony/validator Tests/Test/ConstraintValidatorTestCaseTest.php
 
@@ -10,6 +8,7 @@ use php_value::Value;
 use symfony_validator::constraint::{Constraint, ConstraintRef};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraints::Common;
+use symfony_validator::constraints::date_time::DateTime;
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::test::ConstraintValidatorTestCase;
@@ -46,4 +45,46 @@ fn testSetGroupAllowsNull() {
 
     assert_eq!(test.group, "Other");
     assert_eq!(test.context.get_group(), None);
+}
+
+#[test]
+fn testAssertingContextualValidatorRemainingExpectationsThrow()
+-> Result<(), symfony_validator::Error> {
+    let mut test = test_case();
+    let not_null: ConstraintRef = Arc::new(NotNull::new(None, Common::default()));
+    let date_time = || -> ConstraintRef { Arc::new(DateTime::default()) };
+    test.expect_validate_value_at(
+        0,
+        "k1",
+        Value::from("ccc"),
+        Constraints::List(vec![not_null]),
+        None,
+    );
+    test.expect_validate_value_at(
+        1,
+        "k2",
+        Value::from("ccc"),
+        Constraints::List(vec![date_time()]),
+        None,
+    );
+
+    let constraint = test.constraint.clone();
+    test.validate(&Value::from("ccc"), &*constraint)?;
+
+    // Simulate __destruct to assert it throws
+    assert_eq!(
+        test.verify_expectations(),
+        Err("Some expected validation calls for paths were not done.".to_owned())
+    );
+
+    // Actually fulfill expectations so real __destruct doesn't throw
+    let validator = test.context.get_validator();
+    let mut contextual = validator.in_context(&mut test.context);
+    contextual.at_path("k2")?;
+    contextual.validate(
+        &Value::from("ccc"),
+        Some(Constraints::List(vec![date_time()])),
+        None,
+    )?;
+    Ok(())
 }

@@ -8,4 +8,5 @@ mod filter_ip_test;
 mod filter_mac_test;
 mod getimagesize_test;
 mod mb_detect_encoding_test;
+mod spoofchecker_test;
 mod word_parts_test;

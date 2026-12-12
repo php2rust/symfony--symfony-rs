@@ -57,7 +57,7 @@ impl NotBlank {
         self.base.properties(&mut properties);
         properties.insert("message", Value::from(self.message.as_str()));
         properties.insert("allowNull", Value::Bool(self.allow_null));
-        properties.insert("normalizer", Value::Null);
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties
     }
 }

@@ -1,0 +1,84 @@
+//! Port of ConstraintValidatorTest.php: `formatValue()` through a
+//! validator subclass's proxy, here the public `format_value()`.
+//!
+//! Upstream: symfony/validator Tests/ConstraintValidatorTest.php
+
+use php_date::{DateTimeImmutable, DateTimeZone};
+use php_value::object::{EnumCase, StringableObject};
+use php_value::{Value, stream};
+use symfony_validator::constraint_validator::{Format, format_value};
+
+use crate::common::TestResult;
+
+/// `new \DateTimeImmutable($text)`, in `$zone` when the text names none
+/// (the provider sets the default zone to Europe/Moscow).
+fn date(text: &str) -> Result<DateTimeImmutable, Box<dyn std::error::Error>> {
+    let moscow = DateTimeZone::new("Europe/Moscow").map_err(|e| format!("{e:?}"))?;
+    DateTimeImmutable::new(text, Some(&moscow)).map_err(|e| format!("{e:?}").into())
+}
+
+#[test]
+fn testFormatValue() -> TestResult {
+    php_intl::Locale::set_default("en");
+
+    let resource = stream::fopen(b"php://memory", b"r")
+        .map_err(|e| format!("{e:?}"))?
+        .ok_or("php://memory")?;
+    let to_string = Value::new_object(StringableObject::new(
+        "Symfony\\Component\\Validator\\Tests\\TestToStringObject",
+        "ccc",
+    ));
+    let date_time = date("1971-02-02T08:00:00UTC")?;
+    let new_york = DateTimeZone::new("America/New_York").map_err(|e| format!("{e:?}"))?;
+    let none = Format::default();
+
+    let cases: Vec<(&str, Value, Format)> = vec![
+        ("true", Value::Bool(true), none),
+        ("false", Value::Bool(false), none),
+        ("null", Value::Null, none),
+        ("resource", Value::Resource(resource), none),
+        ("\"foo\"", Value::from("foo"), none),
+        ("array", Value::Array(php_value::PhpArray::new()), none),
+        ("object", to_string.clone(), none),
+        ("ccc", to_string, Format::OBJECT_TO_STRING),
+        ("object", Value::new_object(date_time.clone()), none),
+        (
+            "Oct 4, 2019, 11:02\u{202F}AM",
+            Value::new_object(date("2019-10-04T11:02:03+09:00")?),
+            Format::PRETTY_DATE,
+        ),
+        (
+            "Feb 2, 1971, 8:00\u{202F}AM",
+            Value::new_object(date_time),
+            Format::PRETTY_DATE,
+        ),
+        (
+            "Jan 1, 1970, 6:00\u{202F}AM",
+            Value::new_object(date("1970-01-01T06:00:00Z")?),
+            Format::PRETTY_DATE,
+        ),
+        (
+            "Jan 1, 1970, 3:00\u{202F}PM",
+            Value::new_object(date("1970-01-01T23:00:00")?.set_timezone(&new_york)),
+            Format::PRETTY_DATE,
+        ),
+        (
+            "FirstCase",
+            Value::new_object(EnumCase::new(
+                "Symfony\\Component\\Validator\\Tests\\Fixtures\\TestEnum",
+                "FirstCase",
+                None,
+            )),
+            none,
+        ),
+    ];
+
+    for (expected, value, format) in cases {
+        assert_eq!(
+            format_value(&value, format).to_string_lossy(),
+            expected,
+            "{value:?}"
+        );
+    }
+    Ok(())
+}

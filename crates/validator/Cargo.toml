@@ -66,6 +66,8 @@ symfony-intl = { path = "../intl" }
 php-intl = { workspace = true }
 # The Expression, ExpressionSyntax and When constraints.
 symfony-expression-language = { path = "../expression-language" }
+# The PSR-6 pool of the metadata factory (setMappingCache()).
+psr-cache = { workspace = true }
 symfony-yaml = { path = "../yaml", optional = true }
 symfony-config = { path = "../config", optional = true }
 # The DOM of an XML mapping file, as XmlUtils::loadFile() returns it.
@@ -91,10 +93,17 @@ symfony-finder = { path = "../finder", optional = true }
 # boundaries for WordCount"); the same ICU4X line as php-intl's collator.
 icu_segmenter = "~2.3"
 icu_locale_core = "~2.3"
+# NoSuspiciousCharacters: Spoofchecker (PLAN.md stack row "Spoofchecker"):
+# Script and Script_Extensions, NFD and likely subtags.
+icu_locale = "~2.3"
+icu_normalizer = "~2.3"
+icu_properties = "~2.3"
 sha1 = "0.11.0"
 encoding_rs = "0.8.44"
 
 [dev-dependencies]
+# The metadata cache tests keep metadata in an ArrayAdapter.
+symfony-cache = { path = "../cache" }
 # The tests cover the YAML and XML loaders too.
 symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector", "console"] }
 php2rust-test-support = { workspace = true }

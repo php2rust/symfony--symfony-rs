@@ -30,6 +30,8 @@
 #   scripts/record.sh validator-filter-mac crates/validator/tests/data/filter_mac.json (filter_var() FILTER_VALIDATE_MAC)
 #   scripts/record.sh validator-getimagesize crates/validator/tests/data/getimagesize.json (getimagesize() on image headers)
 #   scripts/record.sh validator-mb-detect-encoding crates/validator/tests/data/mb_detect_encoding.json (mb_detect_encoding() strict)
+#   scripts/record.sh validator-serialize crates/validator/tests/data/serialize.json (serialize() of metadata and constraints)
+#   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
@@ -521,6 +523,26 @@ validator_mb_detect_encoding() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "mb_detect_encoding() answers written to $out"
+}
+
+validator_serialize() {
+    local out=crates/validator/tests/data/serialize.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_serialize.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "serialize() strings written to $out"
+}
+
+validator_spoofchecker() {
+    local out=crates/validator/tests/data/spoofchecker.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_spoofchecker.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Spoofchecker answers written to $out"
 }
 
 validator_word_parts() {
@@ -1702,6 +1724,8 @@ case "${1:-}" in
     validator-filter-mac) validator_filter_mac ;;
     validator-getimagesize) validator_getimagesize ;;
     validator-mb-detect-encoding) validator_mb_detect_encoding ;;
+    validator-serialize) validator_serialize ;;
+    validator-spoofchecker) validator_spoofchecker ;;
     validator-word-parts) validator_word_parts ;;
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;

@@ -53,6 +53,7 @@ pub mod length;
 pub mod locale;
 pub mod luhn;
 pub mod mac_address;
+pub mod no_suspicious_characters;
 pub mod not_blank;
 pub mod not_compromised_password;
 pub mod not_null;
@@ -168,6 +169,9 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "LocaleValidator" => Arc::new(locale::LocaleValidator),
         "LuhnValidator" => Arc::new(luhn::LuhnValidator),
         "MacAddressValidator" => Arc::new(mac_address::MacAddressValidator),
+        "NoSuspiciousCharactersValidator" => {
+            Arc::new(no_suspicious_characters::NoSuspiciousCharactersValidator::default())
+        }
         "NotBlankValidator" => Arc::new(not_blank::NotBlankValidator),
         "NotCompromisedPasswordValidator" => {
             Arc::new(not_compromised_password::NotCompromisedPasswordValidator::default())
@@ -410,6 +414,29 @@ impl Normalizer {
     /// `'trim'`.
     pub fn name(&self) -> Option<&'static str> {
         self.name
+    }
+
+    /// The option as PHP keeps it in the constraint's property: the
+    /// function name (`'trim'`), or a `Closure` for another callable.
+    pub fn to_value(normalizer: Option<&Self>) -> Value {
+        match normalizer {
+            None => Value::Null,
+            Some(normalizer) => normalizer
+                .name
+                .map_or_else(|| normalizer.closure(), Value::from),
+        }
+    }
+
+    /// `$normalizer(...)`: the callable as a `Closure` object.
+    pub fn closure(&self) -> Value {
+        let function = Arc::clone(&self.function);
+        php_value::object::Closure::object(move |arguments| {
+            let value = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            function(&value).unwrap_or(Value::Null)
+        })
     }
 
     /// `($normalizer)($value)`.

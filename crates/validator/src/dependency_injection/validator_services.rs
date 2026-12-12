@@ -303,8 +303,9 @@ impl PhpObject for ValidatorObject {
 ///
 /// `setMappingCache($cache)` keeps the pool (`FrameworkBundle` sets
 /// `validator.mapping.cache.adapter` when the kernel is not in debug
-/// mode), but a PSR-6 metadata cache is not ported: `getValidator()` then
-/// throws a `LogicException`.
+/// mode), but a container's pool service is not yet given to
+/// [`ValidatorBuilder::set_mapping_cache`]: `getValidator()` then throws a
+/// `LogicException`.
 #[derive(Debug, Default)]
 pub struct ValidatorBuilderObject {
     builder: Mutex<ValidatorBuilder>,
@@ -313,7 +314,8 @@ pub struct ValidatorBuilderObject {
 }
 
 /// The message of `getValidator()` on a builder with a mapping cache.
-const MAPPING_CACHE_NOT_PORTED: &str = "A PSR-6 metadata cache (setMappingCache()) is not ported.";
+const MAPPING_CACHE_NOT_PORTED: &str =
+    "A pool service as the metadata cache (setMappingCache()) is not ported.";
 
 impl ValidatorBuilderObject {
     /// The validator of the builder a value holds (`getValidator()`);

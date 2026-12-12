@@ -31,11 +31,11 @@ pub enum AutoMappingStrategy {
 /// `GenericMetadata`.
 #[derive(Debug, Clone)]
 pub struct GenericMetadata {
-    constraints: Vec<ConstraintRef>,
-    constraints_by_group: Vec<(String, Vec<ConstraintRef>)>,
+    pub(crate) constraints: Vec<ConstraintRef>,
+    pub(crate) constraints_by_group: Vec<(String, Vec<ConstraintRef>)>,
     pub(crate) cascading_strategy: CascadingStrategy,
     pub(crate) traversal_strategy: TraversalStrategy,
-    auto_mapping_strategy: AutoMappingStrategy,
+    pub(crate) auto_mapping_strategy: AutoMappingStrategy,
 }
 
 impl Default for GenericMetadata {

@@ -3,13 +3,24 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/MemberMetadataTest.php
 
+use php_value::{Key, Value};
+use symfony_validator::constraints::Common;
+use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use symfony_validator::constraints::existence::Required;
+use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::Class;
 use symfony_validator::mapping::MetadataInterface;
 use symfony_validator::mapping::member_metadata::MemberMetadata;
+use symfony_validator::mapping::serialization::{
+    serialize_member_metadata, unserialize_member_metadata,
+};
 
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::{TestResult, shared};
-use crate::fixtures::{ClassConstraint, NestedComposite, PropertyConstraint};
+use crate::fixtures::{
+    ClassConstraint, ConstraintA, ConstraintB, NestedComposite, PropertyConstraint,
+};
+use crate::mapping::serialization_test::recorded;
 
 /// `setUp()`: `new TestMemberMetadata(Entity::class, 'getLastName',
 /// 'lastName')`.
@@ -56,4 +67,79 @@ fn testAddCompositeConstraintAcceptsNestedPropertyConstraints() -> TestResult {
     assert_eq!(constraints.len(), 1);
     assert!(std::sync::Arc::ptr_eq(&constraints[0], &constraint));
     Ok(())
+}
+
+/// `new Collection(['field1' => new Required([$constraint])])`.
+fn collection_of(
+    constraint: symfony_validator::ConstraintRef,
+) -> Result<symfony_validator::ConstraintRef, symfony_validator::Error> {
+    let required = shared(Required::new(vec![constraint.into()], Common::default())?);
+    Ok(shared(Collection::new(
+        Some(vec![(Key::from("field1"), Field::One(required.into()))]),
+        CollectionOptions::default(),
+    )?))
+}
+
+#[test]
+fn testAddCompositeConstraintRejectsDeepNestedClassConstraints() -> TestResult {
+    let mut metadata = metadata()?;
+    let result = metadata.add_constraint(collection_of(shared(ClassConstraint::default()))?);
+    assert!(matches!(
+        result,
+        Err(e) if e.class == Class::ConstraintDefinition
+            && e.message == "The constraint \"Symfony\\Component\\Validator\\Tests\\Fixtures\\ClassConstraint\" cannot be put on properties or getters."
+    ));
+    Ok(())
+}
+
+#[test]
+fn testAddCompositeConstraintAcceptsDeepNestedPropertyConstraints() -> TestResult {
+    let mut metadata = metadata()?;
+    let constraint = collection_of(shared(PropertyConstraint::default()))?;
+    metadata.add_constraint(constraint.clone())?;
+    let constraints = metadata.get_constraints();
+    assert_eq!(constraints.len(), 1);
+    assert!(std::sync::Arc::ptr_eq(&constraints[0], &constraint));
+    Ok(())
+}
+
+/// `unserialize(serialize($this->metadata))` equals the metadata, and the
+/// serialized form is PHP's (`scripts/record.sh validator-serialize`).
+fn assert_round_trip(metadata: &MemberMetadata, case: &str) -> TestResult {
+    let serialized = serialize_member_metadata(metadata)?;
+    assert_eq!(
+        serialized.to_string_lossy(),
+        String::from_utf8_lossy(&recorded(case))
+    );
+    assert_eq!(
+        *metadata,
+        unserialize_member_metadata(serialized.as_bytes())?
+    );
+    Ok(())
+}
+
+#[test]
+fn testSerialize() -> TestResult {
+    let mut metadata = metadata()?;
+    metadata.add_constraint(shared(ConstraintA::new(
+        Value::from("A"),
+        Value::Null,
+        None,
+    )))?;
+    metadata.add_constraint(shared(ConstraintB::new(Some(vec!["TestGroup".to_owned()]))))?;
+    assert_round_trip(&metadata, "member")
+}
+
+#[test]
+fn testSerializeCollectionCascaded() -> TestResult {
+    let mut metadata = metadata()?;
+    metadata.add_constraint(shared(Valid::new(Common::default(), Some(true))))?;
+    assert_round_trip(&metadata, "member Valid(traverse: true)")
+}
+
+#[test]
+fn testSerializeCollectionNotCascaded() -> TestResult {
+    let mut metadata = metadata()?;
+    metadata.add_constraint(shared(Valid::new(Common::default(), Some(false))))?;
+    assert_round_trip(&metadata, "member Valid(traverse: false)")
 }

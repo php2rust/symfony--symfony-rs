@@ -999,6 +999,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "icu_locale"
+version = "2.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "785f595c61ef57169a467eeed7b4b6936a66f6cacbb116a96ee86da983251bf4"
+dependencies = [
+ "icu_collections",
+ "icu_locale_core",
+ "icu_locale_data",
+ "icu_locale_fallback",
+ "icu_provider",
+ "tinystr",
+ "zerovec",
+]
+
+[[package]]
 name = "icu_locale_core"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1011,6 +1026,12 @@ dependencies = [
  "writeable",
  "zerovec",
 ]
+
+[[package]]
+name = "icu_locale_data"
+version = "2.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d37d91460e362a5cf58907cd7ce871411775ee6294e49a5cc8e6cec16dfa75ea"
 
 [[package]]
 name = "icu_locale_fallback"
@@ -1896,7 +1917,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "jiff 1.0.3",
  "php2rust-value",
@@ -1905,12 +1926,12 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 
 [[package]]
 name = "php2rust-iconv"
@@ -1923,7 +1944,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -1933,7 +1954,7 @@ dependencies = [
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "fancy-regex",
 ]
@@ -1962,7 +1983,7 @@ version = "0.1.0"
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "serde_json",
 ]
@@ -1985,7 +2006,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=f7d0c502f6b46bcaa71864ac4f24f41253024587#f7d0c502f6b46bcaa71864ac4f24f41253024587"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "jiff 1.0.3",
  "serde_json",
@@ -3534,7 +3555,10 @@ name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
  "encoding_rs",
+ "icu_locale",
  "icu_locale_core",
+ "icu_normalizer",
+ "icu_properties",
  "icu_segmenter",
  "php2rust-date",
  "php2rust-dom",
@@ -3543,9 +3567,11 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
+ "psr-cache",
  "psr-container",
  "serde_json",
  "sha1",
+ "symfony-cache",
  "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",

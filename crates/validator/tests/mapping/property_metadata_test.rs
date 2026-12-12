@@ -5,6 +5,7 @@
 use php_value::Value;
 use symfony_validator::exception::Class;
 use symfony_validator::mapping::member_metadata::MemberMetadata;
+use symfony_validator::mapping::serialization::unserialize_member_metadata;
 
 use crate::class_def::{declare_fixtures, entity, entity_74, entity_with_hook, fixture};
 use crate::common::TestResult;
@@ -86,5 +87,18 @@ fn testGetPropertyValueFromUninitializedPropertyWithHookReferencingItself() -> T
     let metadata = MemberMetadata::property(&fixture("EntityWithHook"), "withHookOnSelf")?;
 
     assert_eq!(metadata.get_property_value(&entity)?, Value::Null);
+    Ok(())
+}
+
+#[test]
+fn testGetPropertyValueFromRemovedProperty() -> TestResult {
+    let entity = entity().value(&[Value::string("foobar")])?;
+
+    // simulate out-of-sync metadata
+    let metadata = r#"O:52:"Symfony\Component\Validator\Mapping\PropertyMetadata":3:{s:5:"class";s:65:"Symfony\Component\Validator\Tests\Fixtures\NestedAttribute\Entity";s:4:"name";s:7:"missing";s:8:"property";s:7:"missing";}"#;
+    let metadata = unserialize_member_metadata(metadata.as_bytes())?;
+
+    let result = metadata.get_property_value(&entity);
+    assert!(matches!(result, Err(e) if e.class == Class::Validator));
     Ok(())
 }

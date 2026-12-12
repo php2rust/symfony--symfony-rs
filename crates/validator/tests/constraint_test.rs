@@ -3,10 +3,49 @@
 //! Upstream: symfony/validator Tests/ConstraintTest.php
 
 use php_value::Value;
+use symfony_validator::ConstraintRef;
 use symfony_validator::constraint::{Constraint, Target, Targets, get_error_name};
+use symfony_validator::constraints::regex::{Regex, RegexOptions};
 use symfony_validator::exception::Class;
+use symfony_validator::mapping::serialization::{serialize_constraint, unserialize_constraint};
 
+use crate::class_def::declare_fixtures;
+use crate::common::{TestResult, shared};
 use crate::fixtures::{ClassConstraint, ConstraintA};
+use crate::mapping::serialization_test::recorded;
+
+/// `new ConstraintA('foo', 'bar', $groups)`.
+fn foo_bar(groups: Option<&[&str]>) -> ConstraintRef {
+    declare_fixtures();
+    shared(ConstraintA::new(
+        Value::from("foo"),
+        Value::from("bar"),
+        groups.map(|groups| groups.iter().map(|g| (*g).to_owned()).collect()),
+    ))
+}
+
+/// `unserialize(serialize($constraint))`, the serialized form checked
+/// against PHP's (`scripts/record.sh validator-serialize`).
+fn round_trip(
+    constraint: &ConstraintRef,
+    case: &str,
+) -> Result<ConstraintA, symfony_validator::Error> {
+    let serialized = serialize_constraint(constraint)?;
+    assert_eq!(serialized.as_bytes(), recorded(case));
+    let restored = unserialize_constraint(serialized.as_bytes())?;
+    Ok(restored
+        .downcast_ref::<ConstraintA>()
+        .cloned()
+        .unwrap_or_else(|| panic!("a ConstraintA, got {}", restored.class())))
+}
+
+/// `$constraint` as a `ConstraintA`.
+fn as_a(constraint: &ConstraintRef) -> ConstraintA {
+    constraint
+        .downcast_ref::<ConstraintA>()
+        .cloned()
+        .unwrap_or_else(|| panic!("a ConstraintA"))
+}
 
 #[test]
 fn testAddDefaultGroupAddsGroup() {
@@ -36,4 +75,51 @@ fn testGetErrorNameForUnknownCode() {
     // Constraint::getErrorName(1): `Constraint` has no error names.
     let error = get_error_name("Symfony\\Component\\Validator\\Constraint", &[], "1").unwrap_err();
     assert_eq!(error.class, Class::InvalidArgument);
+}
+
+#[test]
+fn testSerialize() -> TestResult {
+    let constraint = foo_bar(None);
+    let restored = round_trip(&constraint, "ConstraintA(foo, bar)")?;
+    assert_eq!(as_a(&constraint), restored);
+    Ok(())
+}
+
+#[test]
+fn testSerializeInitializesGroupsOptionToDefault() -> TestResult {
+    let constraint = round_trip(&foo_bar(None), "ConstraintA(foo, bar)")?;
+    let expected = foo_bar(Some(&["Default"]));
+    assert_eq!(as_a(&expected), constraint);
+    // the same bytes as `new ConstraintA('foo', 'bar', ['Default'])`
+    assert_eq!(
+        recorded("ConstraintA(foo, bar)"),
+        recorded("ConstraintA(foo, bar, [Default])")
+    );
+    Ok(())
+}
+
+#[test]
+fn testSerializeKeepsCustomGroups() -> TestResult {
+    let constraint = round_trip(
+        &foo_bar(Some(&["MyGroup"])),
+        "ConstraintA(foo, bar, [MyGroup])",
+    )?;
+    assert_eq!(constraint.base.groups(), ["MyGroup"]);
+    Ok(())
+}
+
+/// `CustomRegex extends Regex`: its constructor calls
+/// `parent::__construct(pattern: '/^xxxxx$/')`.
+fn custom_regex() -> Result<Regex, symfony_validator::Error> {
+    Regex::new(RegexOptions {
+        pattern: Some("/^xxxxx$/".to_owned()),
+        ..RegexOptions::default()
+    })
+}
+
+#[test]
+fn testChildConstraintCanSatisfyRequiredOptionsOfParent() -> TestResult {
+    let constraint = custom_regex()?;
+    assert_eq!(constraint.pattern, "/^xxxxx$/");
+    Ok(())
 }

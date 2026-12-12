@@ -2,7 +2,9 @@
 //! builds the metadata of a class on first use, with a loader, and adds
 //! the constraints of its parent class and interfaces.
 //!
-//! The PSR-6 cache of the metadata is not ported yet.
+//! The metadata is kept in a PSR-6 pool when one is given
+//! ([`MetadataCache`]): stored before the constraints of the parents are
+//! merged in, merged again when it is read back.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -22,6 +24,9 @@ use crate::mapping::class_metadata::{
     ClassMetadata, GROUP_SEQUENCE_PROVIDER_INTERFACE, MemberId, SharedClassMetadata,
 };
 use crate::mapping::factory::MetadataFactoryInterface;
+use crate::mapping::factory::metadata_cache::{
+    ClassMetadataObject, MetadataCache, escape_class_name,
+};
 use crate::mapping::generic_metadata::AutoMappingStrategy;
 use crate::mapping::loader::LoaderInterface;
 use crate::mapping::member_metadata::MemberKind;
@@ -30,6 +35,7 @@ use crate::mapping::member_metadata::MemberKind;
 #[derive(Default)]
 pub struct LazyLoadingMetadataFactory {
     loader: Option<Arc<dyn LoaderInterface>>,
+    cache: Option<Arc<dyn MetadataCache>>,
     loaded_classes: Mutex<HashMap<String, Arc<SharedClassMetadata>>>,
 }
 
@@ -37,6 +43,7 @@ impl std::fmt::Debug for LazyLoadingMetadataFactory {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("LazyLoadingMetadataFactory")
             .field("loader", &self.loader.is_some())
+            .field("cache", &self.cache.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -60,8 +67,17 @@ fn class_of(value: &Value) -> Result<String, Error> {
 impl LazyLoadingMetadataFactory {
     /// `new LazyLoadingMetadataFactory($loader)`.
     pub fn new(loader: Option<Arc<dyn LoaderInterface>>) -> Self {
+        Self::with_cache(loader, None)
+    }
+
+    /// `new LazyLoadingMetadataFactory($loader, $cache)`.
+    pub fn with_cache(
+        loader: Option<Arc<dyn LoaderInterface>>,
+        cache: Option<Arc<dyn MetadataCache>>,
+    ) -> Self {
         Self {
             loader,
+            cache,
             loaded_classes: Mutex::new(HashMap::new()),
         }
     }
@@ -86,6 +102,18 @@ impl LazyLoadingMetadataFactory {
             ));
         }
 
+        let key = escape_class_name(class);
+        if let Some(cache) = &self.cache
+            && let Some(cached) = cache.fetch(key.as_bytes())?
+        {
+            let mut metadata = ClassMetadataObject::metadata_of(&cached)?;
+
+            // Include constraints from the parent class
+            self.merge_constraints(&mut metadata)?;
+
+            return Ok(self.keep(class, metadata));
+        }
+
         let mut metadata = ClassMetadata::new(class);
 
         if let Some(loader) = &self.loader {
@@ -98,15 +126,24 @@ impl LazyLoadingMetadataFactory {
             metadata.remove_unused_auto_mapping_placeholders(&placeholders);
         }
 
+        if let Some(cache) = &self.cache {
+            cache.store(key.as_bytes(), ClassMetadataObject::value(metadata.clone()))?;
+        }
+
         // Include constraints from the parent class
         self.merge_constraints(&mut metadata)?;
 
+        Ok(self.keep(class, metadata))
+    }
+
+    /// `$this->loadedClasses[$class] = $metadata`.
+    fn keep(&self, class: &str, metadata: ClassMetadata) -> Arc<SharedClassMetadata> {
         let shared = SharedClassMetadata::new(metadata);
         self.loaded_classes
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .insert(class.to_ascii_lowercase(), shared.clone());
-        Ok(shared)
+        shared
     }
 
     fn loaded(&self, class: &str) -> Option<Arc<SharedClassMetadata>> {
