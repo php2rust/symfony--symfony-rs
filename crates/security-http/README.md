@@ -48,6 +48,9 @@ assert_eq!(resolved.len(), 1);
 | `AccessListener`: the access map's attributes in `_access_control_attributes`, lazy for `PUBLIC_ACCESS`, `decide()` with several attributes allowed and a `NullToken` without a token, `AccessDeniedException` with attributes, subject and access decision; refuses `$exceptionOnNoToken` | `Firewall/AccessListener.php` | AccessListenerTest (9) |
 | `LazyResponseEvent` (listeners run on a copy of the event; a response is thrown in a `LazyResponseException`) | `Event/LazyResponseEvent.php` | AccessListenerTest |
 | `AuthenticatorManager` up to the choice of authenticators (`supports()`: lazy, supported, skipped, `_security_authenticators` and `_security_skipped_authenticators` attributes; `authenticateRequest()` rechecks support) and `AuthenticatorManagerListener` | `Authentication/AuthenticatorManager.php`, `Authentication/AuthenticatorManagerInterface.php`, `Firewall/AuthenticatorManagerListener.php` | AuthenticatorManagerTest (8 runs of 3 of 19) |
+| `HttpUtils`: redirect responses (paths, absolute URLs, route names; foreign hosts refused by the domain patterns), sub-requests (cookies, server, session, security attributes, `_format`, locale; trusted proxy prefixes dropped from the generator's base URL), `checkRequestPath()` (paths, route names and aliases through the URL generator and matcher), `generateUri()` (scalar and stringable attributes as route parameters, no query string, fragment kept) | `HttpUtils.php`, `SecurityRequestAttributes.php` | HttpUtilsTest (33) |
+| `ExceptionListener`: the first security exception of the thrown chain; authentication exceptions to the entry point (or a 401 `HttpException`), access denied to an `AccessDeniedHttpException` with the entry point for a user not fully authenticated, the access denied handler or the error page sub-request; lazy responses; logout exceptions; the target path in the session; `register()`/`unregister()` on `kernel.exception` | `Firewall/ExceptionListener.php`, `EntryPoint/AuthenticationEntryPointInterface.php`, `EntryPoint/Exception/NotAnEntryPointException.php`, `Authorization/AccessDeniedHandlerInterface.php`, `Util/TargetPathTrait.php` | ExceptionListenerTest (8) |
+| `LogoutUrlGenerator` (registered listeners; the firewall from the key, the token, the current firewall or its context; paths, URLs and routes, CSRF token parameter) | `Logout/LogoutUrlGenerator.php` | LogoutUrlGeneratorTest (9) |
 | `ExposeSecurityLevel` (the cases as PHP enum objects, one per case, for the bundle's configuration) | `Authentication/ExposeSecurityLevel.php` | security-bundle MainConfigurationTest |
 | `#[CurrentUser]` (a `ValueResolver` attribute) and `UserValueResolver`: the token's user for a `UserInterface` argument or one with the attribute, the default value or `null` without a user, `AccessDeniedException` for no user or a user of another type (union types too) | `Attribute/CurrentUser.php`, `Controller/UserValueResolver.php` | UserValueResolverTest (13) |
 
@@ -55,7 +58,7 @@ Not ported: `Expression` and closure attributes and subjects of
 `#[IsGranted]` (no expression language in security-core yet; six
 IsGrantedAttributeListenerTest tests and the expression cases of
 `testAccessDeniedMessages` stay out), and the rest of the component
-(the exception and logout listeners, authenticators and
+(the logout listener, authenticators and
 `executeAuthenticator()`, which fails with a `LogicException` for an
 authenticator that still supports the request, remember-me, login
 links, ...). Pending ContextListenerTest tests need token classes of the
@@ -63,5 +66,5 @@ test (`NullUserToken`, `CustomToken`); five are `n/a` (Rust types refuse
 a provider or a dispatcher of the wrong type; PHP lazy objects).
 
 The kernel sees a security-core exception (`AccessDeniedException`, ...)
-as a plain `\Exception` until the firewall's `ExceptionListener` is
-ported.
+as a plain `\Exception` (http-kernel has no hook for its class chain);
+the firewall's `ExceptionListener` turns it into an HTTP exception.
