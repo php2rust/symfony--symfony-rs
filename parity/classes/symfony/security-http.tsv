@@ -15,9 +15,9 @@ AccessToken/Oidc/OidcTokenHandler.php	OidcTokenHandler	276	pending
 AccessToken/Oidc/OidcTrait.php	OidcTrait	39	pending	
 AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	pending	
 AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	pending	
-Attribute/CurrentUser.php	CurrentUser	11	pending	
+Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
-Attribute/IsGranted.php	IsGranted	21	pending	
+Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
 Attribute/IsGrantedContext.php	IsGrantedContext	31	pending	
 Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	pending	
 Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	pending	
@@ -61,7 +61,7 @@ Authenticator/X509Authenticator.php	X509Authenticator	42	pending
 Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	pending	
 Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
 Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	pending	
-Controller/UserValueResolver.php	UserValueResolver	40	pending	
+Controller/UserValueResolver.php	UserValueResolver	40	ported	crates/security-http/src/controller/user_value_resolver.rs
 EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	pending	
 EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	pending	
 Event/AuthenticationTokenCreatedEvent.php	AuthenticationTokenCreatedEvent	24	pending	
@@ -81,7 +81,7 @@ EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	pending
 EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListener	25	pending	
 EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	pending	
 EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	pending	
-EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	pending	
+EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
 EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	pending	
 EventListener/RememberMeListener.php	RememberMeListener	46	pending	

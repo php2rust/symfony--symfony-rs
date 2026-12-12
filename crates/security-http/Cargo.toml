@@ -1,0 +1,32 @@
+[package]
+name = "symfony-security-http"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/security-http component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# PHP values: attributes, subjects, serialized tokens.
+php-value = { workspace = true }
+# Debug logs of the context listener.
+psr-log = { workspace = true }
+# Listeners and the firewall's subscriptions.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# Requests, sessions and responses.
+symfony-http-foundation = { path = "../http-foundation" }
+# Kernel events, value resolvers and HttpException.
+symfony-http-kernel = { path = "../http-kernel" }
+# Tokens, users and the authorization checker.
+symfony-security-core = { path = "../security-core" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true
