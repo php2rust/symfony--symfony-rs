@@ -105,6 +105,10 @@ phpdocumentor-type-resolver = { git = "https://github.com/php2rust/phpdocumentor
 # egulias/email-validator (php2rust/egulias--email-validator-rs; library
 # name `email_validator`), for symfony/validator's Email strict mode.
 egulias-email-validator = { git = "https://github.com/php2rust/egulias--email-validator-rs", rev = "457557bb775144b2cc014cc86fdb90e8a7425672" }
+# opis/json-schema (php2rust/opis--json-schema-rs; library name
+# `opis_json_schema`), for the YAML schema tests of validator, routing and
+# dependency-injection.
+opis-json-schema = { git = "https://github.com/php2rust/opis--json-schema-rs", rev = "fe0414d467cfc114929c9a7711f0eebd819312ab" }
 # phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "09ef49ce82f0ccc860978029557b527bc5df34c0" }

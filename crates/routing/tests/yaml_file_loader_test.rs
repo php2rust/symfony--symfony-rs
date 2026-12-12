@@ -10,11 +10,15 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use opis_json_schema::error_formatter::Multiple;
+use opis_json_schema::{ErrorFormatter, StopAt, Validator};
+use php_value::object::{EnumCase, StdClass};
+use php_value::{PhpArray, Value, json, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_config::{Error as ConfigError, FileLocator, FileLocatorInterface, Located};
 use symfony_routing::loader::YamlFileLoader;
 use symfony_routing::route_collection::RouteCollection;
+use symfony_yaml::{Flags, TaggedValue};
 
 use crate::common::{assert_collection_eq, list, loaded, routing_fixtures};
 use crate::loader_fixtures;
@@ -723,4 +727,144 @@ fn testImportAttributesFromClass() {
         Some(&Value::string(format!("{MY_CONTROLLER}::__invoke"))),
         route.default_value(b"_controller")
     );
+}
+
+#[test]
+fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
+    use symfony_config::loader::LoaderResolver;
+    use symfony_routing::loader::{DirectoryLoader, PhpFileLoader, Psr4DirectoryLoader};
+
+    use crate::attribute_fixtures::{classes, traceable};
+    use crate::loader_fixtures::register_php_fixtures;
+
+    let Some(fixtures_path) = routing_fixtures() else {
+        return;
+    };
+    let validator = Validator::new(None, 100, StopAt::MaxErrors);
+    let schema = routing_schema();
+    let mut failures = PhpArray::new();
+
+    for file in yaml_files(std::path::Path::new(&fixtures_path)) {
+        let dir = file
+            .parent()
+            .map_or_default(|dir| dir.to_string_lossy().into_owned());
+        let name = file
+            .file_name()
+            .map_or_default(|name| name.to_string_lossy().into_owned());
+        let locator: Arc<dyn FileLocatorInterface> = Arc::new(FileLocator::new([dir.as_str()]));
+        let loader = YamlFileLoader::new(Arc::clone(&locator), Some("some-env"));
+        let php_file_loader = PhpFileLoader::new(Arc::clone(&locator), None);
+        register_php_fixtures(&php_file_loader, &fixtures_path);
+        LoaderResolver::new(vec![
+            Arc::clone(&loader) as Arc<dyn LoaderInterface>,
+            php_file_loader,
+            DirectoryLoader::new(Arc::clone(&locator), None),
+            Psr4DirectoryLoader::new(locator, classes()),
+            traceable(None),
+        ]);
+
+        if loader.load(&Value::from(name.as_str()), None).is_err() {
+            continue;
+        }
+
+        let Ok(data) = symfony_yaml::parse_file(
+            &file.to_string_lossy(),
+            Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS | Flags::PARSE_OBJECT_FOR_MAP,
+        ) else {
+            continue;
+        };
+        if data.is_null() {
+            continue;
+        }
+
+        let result = validator
+            .validate(&to_json_data(&data), schema.clone(), None, None)
+            .unwrap();
+
+        if let Some(error) = result.error() {
+            failures.insert(
+                name,
+                Value::Array(ErrorFormatter::new().format(error, Multiple::First, None, None)),
+            );
+        }
+    }
+
+    assert_eq!(failures, PhpArray::new());
+}
+
+#[test]
+fn testSchemaRejectsTheDeprecatedKeyOnRouteDefinitions() {
+    let schema = routing_schema();
+    let data = StdClass::object(php_array![
+        "blog_show" => StdClass::object(php_array![
+            "path" => "/blog/{slug}",
+            "deprecated" => StdClass::object(php_array!["package" => "acme/blog", "version" => "1.2"]),
+        ]),
+    ]);
+
+    assert!(
+        !Validator::default()
+            .validate(&data, schema, None, None)
+            .unwrap()
+            .is_valid()
+    );
+}
+
+/// `json_decode(file_get_contents(.../Loader/schema/routing.schema.json))`.
+fn routing_schema() -> Value {
+    let bytes = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/resources/schema/routing.schema.json"
+    ))
+    .unwrap();
+    json::decode_object(&bytes, 512, false).unwrap()
+}
+
+/// The `yml` and `yaml` files under `dir`, as `RecursiveDirectoryIterator`
+/// finds them (sorted here, for stable output).
+fn yaml_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut files = Vec::new();
+    let mut dirs = vec![dir.to_path_buf()];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|ext| ext == "yml" || ext == "yaml")
+            {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    files
+}
+
+/// `self::toJsonData($value)`.
+fn to_json_data(value: &Value) -> Value {
+    let object = value.as_object();
+    if let Some(tagged) = object.and_then(|o| o.downcast_ref::<TaggedValue>()) {
+        return to_json_data(tagged.get_value());
+    }
+    if let Some(case) = object.and_then(|o| o.downcast_ref::<EnumCase>()) {
+        return Value::from(case.name());
+    }
+    if let Some(object) = object.filter(|o| o.downcast_ref::<StdClass>().is_some()) {
+        return StdClass::object(map(&object.properties()));
+    }
+    match value {
+        Value::Array(array) => Value::Array(map(array)),
+        _ => value.clone(),
+    }
+}
+
+/// `array_map(self::toJsonData(...), $array)`.
+fn map(array: &PhpArray) -> PhpArray {
+    let mut out = PhpArray::new();
+    for (key, value) in array.iter() {
+        out.insert(key.clone(), to_json_data(value));
+    }
+    out
 }
