@@ -116,6 +116,17 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
         Arc::new(group_sequence),
         None,
     );
+    #[cfg(feature = "lock")]
+    insert(
+        classes,
+        symfony_lock::key::CLASS,
+        Arc::new(|properties| {
+            symfony_lock::Key::unserialize_data(properties)
+                .map(|key| key.to_object())
+                .map_err(|e| e.to_thrown())
+        }),
+        None,
+    );
     stamp::register_builtin_stamps(&mut |class, StampBuild(build, stamp)| {
         insert(classes, class, build, Some(stamp));
     });

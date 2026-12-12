@@ -40,6 +40,9 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-rate-limiter = { path = "../rate-limiter" }
+# DeduplicateMiddleware, DeduplicateStamp and their listener (symfony/lock
+# is in upstream's require-dev only).
+symfony-lock = { path = "../lock", optional = true }
 # RouterContextMiddleware reads the router's context (feature `routing`).
 symfony-routing = { path = "../routing", optional = true }
 # TraceableMiddleware times the middleware.
@@ -63,7 +66,9 @@ subtle = { version = "2.6.1", default-features = false }
 validator = ["dep:symfony-validator"]
 # The Symfony Serializer transport serializer (symfony/serializer is in
 # upstream's require-dev only).
-serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info"]
+serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info", "symfony-lock?/serializer"]
+# Deduplication with symfony/lock.
+lock = ["dep:symfony-lock"]
 # MessengerDataCollector (symfony/http-kernel is in upstream's
 # require-dev only).
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-var-dumper"]
@@ -83,4 +88,4 @@ php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
 php-date = { workspace = true }
-symfony-messenger = { path = ".", features = ["console", "data-collector", "routing", "serializer", "validator"] }
+symfony-messenger = { path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }

@@ -100,11 +100,14 @@ assert_eq!(&Value::from("done"), handled.get_result());
   application. `messenger:consume` takes the bus as the
   `RoutableMessageBusInterface` trait (the `RoutableMessageBus::getMessageBus()`
   method), and skips sync transports through `ReceiverInterface::is_sync_transport()`.
-- **Serializer.** `Serializer::create()` has no `LockKeyNormalizer`
-  (symfony/lock is not ported). A `MessageDecodingFailedException` that is
+- **Serializer.** `Serializer::create()` puts symfony-lock's
+  `LockKeyNormalizer` first when the `lock` feature is on. A
+  `MessageDecodingFailedException` that is
   encoded itself has no file, line or trace in Rust: `""`, `0` and
   `"#0 {main}"`. A class that the serializer creates must be declared as
   a `ClassModel` (PHP reflects on any loaded class).
-- **Not yet ported.** The other transports, the other retry strategies,
-  `DeduplicateStamp` and the deduplication middleware (symfony/lock) are
-  pending (`parity/symfony/messenger.tsv`).
+- **Deduplication.** `DeduplicateStamp`, `DeduplicateMiddleware` and
+  `ReleaseDeduplicationLockOnFailureListener` need the `lock` feature
+  (symfony-lock).
+- **Not yet ported.** The other transports and the other retry strategies
+  are pending (`parity/symfony/messenger.tsv`).

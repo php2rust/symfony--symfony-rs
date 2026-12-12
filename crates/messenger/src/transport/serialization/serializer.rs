@@ -864,12 +864,21 @@ fn default_serializer() -> Result<Component> {
         ..ObjectNormalizerArgs::default()
     })
     .map_err(|e| serializer_throwable(&e))?;
-    let normalizers: Vec<Component> = vec![
+    #[cfg_attr(
+        not(feature = "lock"),
+        expect(unused_mut, reason = "lock adds a normalizer")
+    )]
+    let mut normalizers: Vec<Component> = vec![
         Arc::new(FlattenExceptionNormalizer::new()),
         Arc::new(DateTimeNormalizer::new(&PhpArray::new())),
         Arc::new(ArrayDenormalizer::new()),
         Arc::new(object_normalizer),
     ];
+    #[cfg(feature = "lock")]
+    normalizers.insert(
+        0,
+        Arc::new(symfony_lock::serializer::LockKeyNormalizer::new()),
+    );
     let encoders: Vec<Component> = vec![
         Arc::new(XmlEncoder::new(&PhpArray::new())),
         Arc::new(JsonEncoder::default()),

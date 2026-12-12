@@ -27,7 +27,7 @@ Event/WorkerStartedEvent.php	WorkerStartedEvent	23	ported	crates/messenger/src/e
 Event/WorkerStoppedEvent.php	WorkerStoppedEvent	13	ported	crates/messenger/src/event/worker.rs
 EventListener/AddErrorDetailsStampListener.php	AddErrorDetailsStampListener	21	ported	crates/messenger/src/event_listener/add_error_details_stamp.rs
 EventListener/DispatchPcntlSignalListener.php	DispatchPcntlSignalListener	22	pending	
-EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	30	pending	
+EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	30	ported	crates/messenger/src/event_listener/release_deduplication_lock_on_failure.rs
 EventListener/ResetMemoryUsageListener.php	ResetMemoryUsageListener	27	pending	
 EventListener/ResetServicesListener.php	ResetServicesListener	38	ported	crates/messenger/src/event_listener/reset_services.rs
 EventListener/SendFailedMessageForRetryListener.php	SendFailedMessageForRetryListener	137	ported	crates/messenger/src/event_listener/send_failed_message_for_retry.rs
@@ -82,7 +82,7 @@ Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messen
 Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	crates/messenger/src/middleware/simple.rs
 Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	ported	crates/messenger/src/middleware/add_default_stamps_middleware.rs
 Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	52	ported	crates/messenger/src/middleware/decode_failed_message_middleware.rs
-Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	39	pending	
+Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	39	ported	crates/messenger/src/middleware/deduplicate_middleware.rs
 Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	75	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
 Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	14	ported	crates/messenger/src/middleware/simple.rs
 Middleware/HandleMessageMiddleware.php	HandleMessageMiddleware	121	ported	crates/messenger/src/middleware/handle_message_middleware.rs
@@ -100,7 +100,7 @@ RoutableMessageBus.php	RoutableMessageBus	33	ported	crates/messenger/src/routabl
 Stamp/AckStamp.php	AckStamp	13	ported	crates/messenger/src/stamp/ack_stamp.rs
 Stamp/BusNameStamp.php	BusNameStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ConsumedByWorkerStamp.php	ConsumedByWorkerStamp	4	ported	crates/messenger/src/stamp/simple.rs
-Stamp/DeduplicateStamp.php	DeduplicateStamp	29	pending	
+Stamp/DeduplicateStamp.php	DeduplicateStamp	29	ported	crates/messenger/src/stamp/deduplicate_stamp.rs
 Stamp/DelayStamp.php	DelayStamp	26	ported	crates/messenger/src/stamp/delay_stamp.rs
 Stamp/DispatchAfterCurrentBusStamp.php	DispatchAfterCurrentBusStamp	5	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ErrorDetailsStamp.php	ErrorDetailsStamp	60	ported	crates/messenger/src/stamp/error_details_stamp.rs

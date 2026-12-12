@@ -3113,6 +3113,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-lock"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "php2rust-value",
+ "psr-log",
+ "sha2",
+ "symfony-lock",
+ "symfony-serializer",
+]
+
+[[package]]
 name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
@@ -3137,6 +3149,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-lock",
  "symfony-messenger",
  "symfony-property-info",
  "symfony-rate-limiter",

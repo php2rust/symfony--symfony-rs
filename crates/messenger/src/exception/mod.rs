@@ -8,12 +8,16 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "lock")]
+mod lock_exception;
 mod messenger_exception;
 mod throwable;
 #[cfg(feature = "validator")]
 mod validation_failed;
 mod wrapped;
 
+#[cfg(feature = "lock")]
+pub use lock_exception::LockThrowable;
 pub use messenger_exception::{ExceptionClass, MessengerException};
 pub use throwable::{
     Throwable, ThrowableError, ThrowableInterface, builtin_is_a, downcast, from_dispatcher_error,

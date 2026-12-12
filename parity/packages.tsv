@@ -33,6 +33,7 @@ symfony/http-client-contracts	v3.7.3	35be0019e2c2c9fba80f9dc033290a5240f7b44f	ht
 symfony/http-foundation	v8.1.11	30fa3efe6e736b0d06f5331cc6abe813582c0a26	https://github.com/symfony/http-foundation.git
 symfony/http-kernel	v8.1.11	460658504e26a2794aa614b4fbe6cf9bac2076fe	https://github.com/symfony/http-kernel.git
 symfony/intl	v8.1.5	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02	https://github.com/symfony/intl.git
+symfony/lock	v8.1.12	2af660644c6a52d5fbb65b459b55f63c13c37066	https://github.com/symfony/lock.git
 symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git

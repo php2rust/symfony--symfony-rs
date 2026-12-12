@@ -8,10 +8,10 @@
 // ObjectNormalizer reads, in declaration order).
 //
 // Only the official php:8.4.27-cli-bookworm image is needed: the classes
-// are loaded from upstream/symfony/{messenger,validator}.
+// are loaded from upstream/symfony/{messenger,validator,lock}.
 
 spl_autoload_register(static function (string $class): void {
-    foreach (['Symfony\\Component\\Messenger\\' => 'messenger', 'Symfony\\Component\\Validator\\' => 'validator'] as $prefix => $package) {
+    foreach (['Symfony\\Component\\Messenger\\' => 'messenger', 'Symfony\\Component\\Validator\\' => 'validator', 'Symfony\\Component\\Lock\\' => 'lock'] as $prefix => $package) {
         if (str_starts_with($class, $prefix)) {
             $file = __DIR__.'/../../upstream/symfony/'.$package.'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
             if (is_file($file)) {
@@ -34,6 +34,7 @@ $classes = [
     'Symfony\\Component\\Messenger\\Stamp\\TransportMessageIdStamp',
     'Symfony\\Component\\Messenger\\Stamp\\TransportNamesStamp',
     'Symfony\\Component\\Messenger\\Stamp\\ValidationStamp',
+    'Symfony\\Component\\Messenger\\Stamp\\DeduplicateStamp',
     'Symfony\\Component\\Validator\\Constraints\\GroupSequence',
 ];
 

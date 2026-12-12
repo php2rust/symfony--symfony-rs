@@ -1,0 +1,387 @@
+# symfony/lock at 2af660644c6a52d5fbb65b459b55f63c13c37066: upstream test	method	status	rust test
+Tests/KeyTest.php	KeyTest::testLegacyPayloadCanBeUnserialized	ported	crates/lock/tests/key_test.rs::testLegacyPayloadCanBeUnserialized
+Tests/KeyTest.php	KeyTest::testSerialize	ported	crates/lock/tests/key_test.rs::testSerialize
+Tests/KeyTest.php	KeyTest::testUnserialize	ported	crates/lock/tests/key_test.rs::testUnserialize
+Tests/KeyTest.php	KeyTest::testUnserializeRejectsStringableTrampoline	ported	crates/lock/tests/key_test.rs::testUnserializeRejectsStringableTrampoline
+Tests/LockFactoryTest.php	LockFactoryTest::testCreateLock	ported	crates/lock/tests/lock_factory_test.rs::testCreateLock
+Tests/LockFactoryTest.php	LockFactoryTest::testCreateLockFromKey	ported	crates/lock/tests/lock_factory_test.rs::testCreateLockFromKey
+Tests/LockTest.php	LockTest::testAcquireBlockingRetryWithPersistingStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireBlockingRetryWithPersistingStoreInterface
+Tests/LockTest.php	LockTest::testAcquireBlockingWithBlockingStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireBlockingWithBlockingStoreInterface
+Tests/LockTest.php	LockTest::testAcquireBlockingWithPersistingStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireBlockingWithPersistingStoreInterface
+Tests/LockTest.php	LockTest::testAcquireNoBlocking	ported	crates/lock/tests/lock_test.rs::testAcquireNoBlocking
+Tests/LockTest.php	LockTest::testAcquireNoBlockingWithPersistingStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireNoBlockingWithPersistingStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadBlockingWithBlockingLockStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReadBlockingWithBlockingLockStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadBlockingWithBlockingSharedLockStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReadBlockingWithBlockingSharedLockStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadBlockingWithPersistingStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReadBlockingWithPersistingStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadBlockingWithSharedLockStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReadBlockingWithSharedLockStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadNoBlockingWithSharedLockStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReadNoBlockingWithSharedLockStoreInterface
+Tests/LockTest.php	LockTest::testAcquireReadTwiceWithExpiration	ported	crates/lock/tests/lock_test.rs::testAcquireReadTwiceWithExpiration
+Tests/LockTest.php	LockTest::testAcquireReturnsFalse	ported	crates/lock/tests/lock_test.rs::testAcquireReturnsFalse
+Tests/LockTest.php	LockTest::testAcquireReturnsFalseStoreInterface	ported	crates/lock/tests/lock_test.rs::testAcquireReturnsFalseStoreInterface
+Tests/LockTest.php	LockTest::testAcquireSetsTtl	ported	crates/lock/tests/lock_test.rs::testAcquireSetsTtl
+Tests/LockTest.php	LockTest::testAcquireTwiceWithExpiration	ported	crates/lock/tests/lock_test.rs::testAcquireTwiceWithExpiration
+Tests/LockTest.php	LockTest::testExpiration	ported	crates/lock/tests/lock_test.rs::testExpiration
+Tests/LockTest.php	LockTest::testExpirationStoreInterface	ported	crates/lock/tests/lock_test.rs::testExpirationStoreInterface
+Tests/LockTest.php	LockTest::testIsAquired	ported	crates/lock/tests/lock_test.rs::testIsAquired
+Tests/LockTest.php	LockTest::testNoAutoReleaseWhenNotConfigured	ported	crates/lock/tests/lock_test.rs::testNoAutoReleaseWhenNotConfigured
+Tests/LockTest.php	LockTest::testRefresh	ported	crates/lock/tests/lock_test.rs::testRefresh
+Tests/LockTest.php	LockTest::testRefreshCustom	ported	crates/lock/tests/lock_test.rs::testRefreshCustom
+Tests/LockTest.php	LockTest::testRelease	ported	crates/lock/tests/lock_test.rs::testRelease
+Tests/LockTest.php	LockTest::testReleaseOnDestruction	ported	crates/lock/tests/lock_test.rs::testReleaseOnDestruction
+Tests/LockTest.php	LockTest::testReleaseOnDestructionAfterFailedDemotion	ported	crates/lock/tests/lock_test.rs::testReleaseOnDestructionAfterFailedDemotion
+Tests/LockTest.php	LockTest::testReleaseOnDestructionAfterFailedPromotion	ported	crates/lock/tests/lock_test.rs::testReleaseOnDestructionAfterFailedPromotion
+Tests/LockTest.php	LockTest::testReleaseStoreInterface	ported	crates/lock/tests/lock_test.rs::testReleaseStoreInterface
+Tests/LockTest.php	LockTest::testReleaseThrowsAndLog	ported	crates/lock/tests/lock_test.rs::testReleaseThrowsAndLog
+Tests/LockTest.php	LockTest::testReleaseThrowsExceptionIfNotWellDeleted	ported	crates/lock/tests/lock_test.rs::testReleaseThrowsExceptionIfNotWellDeleted
+Tests/LockTest.php	LockTest::testReleaseThrowsExceptionWhenDeletionFail	ported	crates/lock/tests/lock_test.rs::testReleaseThrowsExceptionWhenDeletionFail
+Tests/LockTest.php	LockTest::testReleaseThrowsExceptionWhenExistsFail	ported	crates/lock/tests/lock_test.rs::testReleaseThrowsExceptionWhenExistsFail
+Tests/LockTest.php	LockTest::testSuccessReleaseLog	ported	crates/lock/tests/lock_test.rs::testSuccessReleaseLog
+Tests/Serializer/LockKeyNormalizerTest.php	LockKeyNormalizerTest::testDenormalizeXml	ported	crates/lock/tests/lock_key_normalizer_test.rs::testDenormalizeXml
+Tests/Serializer/LockKeyNormalizerTest.php	LockKeyNormalizerTest::testNormalizeAndDenormalize	ported	crates/lock/tests/lock_key_normalizer_test.rs::testNormalizeAndDenormalize
+Tests/Serializer/LockKeyNormalizerTest.php	LockKeyNormalizerTest::testNormalizingUnserializableLockThrows	ported	crates/lock/tests/lock_key_normalizer_test.rs::testNormalizingUnserializableLockThrows
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testDeleteDontStopOnFailure	ported	crates/lock/tests/combined_store_test.rs::testDeleteDontStopOnFailure
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testDeleteIsolated	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExistsAbortWhenStrategyCantBeMet	ported	crates/lock/tests/combined_store_test.rs::testExistsAbortWhenStrategyCantBeMet
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExistsDontAskToEveryBody	ported	crates/lock/tests/combined_store_test.rs::testExistsDontAskToEveryBody
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExistsDontStopOnFailure	ported	crates/lock/tests/combined_store_test.rs::testExistsDontStopOnFailure
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExpiration	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testPutOffExpirationIgnoreNonExpiringStorage	ported	crates/lock/tests/combined_store_test.rs::testPutOffExpirationIgnoreNonExpiringStorage
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testRefreshLock	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSave	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveAbortWhenStrategyCantBeMet	ported	crates/lock/tests/combined_store_test.rs::testSaveAbortWhenStrategyCantBeMet
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveCleanupOnFailure	ported	crates/lock/tests/combined_store_test.rs::testSaveCleanupOnFailure
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveReadWithCompatibleStore	ported	crates/lock/tests/combined_store_test.rs::testSaveReadWithCompatibleStore
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveThrowsExceptionOnFailure	ported	crates/lock/tests/combined_store_test.rs::testSaveThrowsExceptionOnFailure
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveTwice	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSetExpiration	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockDemote	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockPromote	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockPromoteAllowed	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockReadFirst	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSharedLockWriteFirst	pending	
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testputOffExpirationAbortWhenStrategyCantBeMet	ported	crates/lock/tests/combined_store_test.rs::testputOffExpirationAbortWhenStrategyCantBeMet
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testputOffExpirationCleanupOnFailure	ported	crates/lock/tests/combined_store_test.rs::testputOffExpirationCleanupOnFailure
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testputOffExpirationThrowsExceptionOnFailure	ported	crates/lock/tests/combined_store_test.rs::testputOffExpirationThrowsExceptionOnFailure
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testBlockingLocks	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testDeleteIsolated	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testFailedBlockingPromotionKeepsTheReadLock	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testFailedDemotionKeepsTheWriteLock	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testFailedPromotionKeepsTheReadLock	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testInternalStoreIsFreedWithTheConnection	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testInvalidDriver	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSave	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveAfterConflict	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveAfterTheSessionIsLost	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveAfterTheSessionIsLostWithAReadLock	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveAfterTheSessionIsLostWithoutDelete	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveTwice	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockDemote	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockPromote	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockPromoteAllowed	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockReadFirst	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockWriteFirst	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testWaitAndSaveAfterConflictReleasesLockFromInternalStore	pending	
+Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testWaitAndSaveReadAfterConflictReleasesLockFromInternalStore	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaDifferentDatabase	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaSameDatabase	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaTableExists	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableInTransaction	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableOutsideTransaction	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDeleteIsolated	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnIsNotExposedInTrace	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithPostgreSQL	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithSQLite	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiration	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testOracleClockCountsTheTimeOfDayOnce	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testRefreshLock	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSave	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveTwice	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSetExpiration	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testTableCreationInTransactionNotSupported	pending	
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testBlockingLocks	ported	crates/lock/tests/flock_store_test.rs::testBlockingLocks
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testConstructWhenRepositoryCannotBeCreated	ported	crates/lock/tests/flock_store_test.rs::testConstructWhenRepositoryCannotBeCreated
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testConstructWhenRepositoryIsNotWriteable	ported	crates/lock/tests/flock_store_test.rs::testConstructWhenRepositoryIsNotWriteable
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testConstructWithSubdir	ported	crates/lock/tests/flock_store_test.rs::testConstructWithSubdir
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testDeleteIsolated	ported	crates/lock/tests/flock_store_test.rs::testDeleteIsolated
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testFailedPromotionReleasesTheReadLock	ported	crates/lock/tests/flock_store_test.rs::testFailedPromotionReleasesTheReadLock
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSave	ported	crates/lock/tests/flock_store_test.rs::testSave
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSaveSanitizeLongName	ported	crates/lock/tests/flock_store_test.rs::testSaveSanitizeLongName
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSaveSanitizeName	ported	crates/lock/tests/flock_store_test.rs::testSaveSanitizeName
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSaveTwice	ported	crates/lock/tests/flock_store_test.rs::testSaveTwice
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/flock_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/flock_store_test.rs::testSaveWithDifferentResources
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockDemote	ported	crates/lock/tests/flock_store_test.rs::testSharedLockDemote
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockPromote	ported	crates/lock/tests/flock_store_test.rs::testSharedLockPromote
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockPromoteAllowed	ported	crates/lock/tests/flock_store_test.rs::testSharedLockPromoteAllowed
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockReadFirst	ported	crates/lock/tests/flock_store_test.rs::testSharedLockReadFirst
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	ported	crates/lock/tests/flock_store_test.rs::testSharedLockReleaseReadLockFirstWriteSecondReadThird
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testSharedLockWriteFirst	ported	crates/lock/tests/flock_store_test.rs::testSharedLockWriteFirst
+Tests/Store/FlockStoreTest.php	FlockStoreTest::testUnserializableKey	ported	crates/lock/tests/flock_store_test.rs::testUnserializableKey
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testDeleteIsolated	ported	crates/lock/tests/in_memory_store_test.rs::testDeleteIsolated
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSave	ported	crates/lock/tests/in_memory_store_test.rs::testSave
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSaveTwice	ported	crates/lock/tests/in_memory_store_test.rs::testSaveTwice
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/in_memory_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/in_memory_store_test.rs::testSaveWithDifferentResources
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockDemote	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockDemote
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockPromote	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockPromote
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockPromoteAllowed	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockPromoteAllowed
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockReadFirst	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockReadFirst
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockReleaseReadLockFirstWriteSecondReadThird
+Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockWriteFirst	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockWriteFirst
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testDeleteIsolated	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiration	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testInvalidTtl	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysAcceptedByMemcachedAreNotHashed	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysRejectedByMemcachedAreHashed	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testRefreshLock	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSave	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveTwice	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSetExpiration	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlEndingAfter2038	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlLongerThanThirtyDays	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testCredentialsAreNotExposedInTrace	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathIsDecoded	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathOverridesOptions	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testEmptyDatabasePathUsesOptions	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testInvalidUriIsNotExposedInExceptionMessage	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testMissingDatabaseRequiresAnOption	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testZeroDatabasePath	pending	
+Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStore	pending	
+Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStoreAsDsn	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithClient	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithCollection	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithDatabase	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructionMethods	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testCreateIndex	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testDeleteIsolated	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiration	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testInvalidConstructionMethods	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testRefreshLock	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSave	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveTwice	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSetExpiration	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriCollectionStrip	pending	
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriPrecedence	pending	
+Tests/Store/NullStoreTest.php	NullStoreTest::testExistsAlwaysReturnsFalse	ported	crates/lock/tests/null_store_test.rs::testExistsAlwaysReturnsFalse
+Tests/Store/NullStoreTest.php	NullStoreTest::testSaveDoesNothing	ported	crates/lock/tests/null_store_test.rs::testSaveDoesNothing
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDeleteIsolated	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithPostgreSQL	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithSQLite	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiration	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtl	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtlConstruct	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testOracleClockCountsTheTimeOfDayOnce	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testRefreshLock	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSave	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveTwice	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSetExpiration	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testBlockingLocks	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testDeleteIsolated	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testFailedBlockingPromotionKeepsTheReadLock	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testFailedDemotionKeepsTheWriteLock	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testFailedPromotionKeepsTheReadLock	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testInvalidDriver	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSave	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSaveAfterConflict	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSaveAfterTheSessionLostTheLock	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSaveTwice	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockDemote	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockPromote	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockPromoteAllowed	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockReadFirst	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testSharedLockWriteFirst	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testWaitAndSaveAfterConflictReleasesLockFromInternalStore	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testWaitAndSaveOnANewConnectionAfterTheOldOneIsFreed	pending	
+Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testWaitAndSaveReadAfterConflictReleasesLockFromInternalStore	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testAbortAfterExpiration	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testBackwardCompatibility	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testDeleteIsolated	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testExistsReportsErrorReplies	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testExpiration	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testExpiredLockCleaned	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testRefreshLock	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSave	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSaveReportsErrorReplies	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSaveTwice	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSaveWithDifferentResources	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testSetExpiration	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/PredisStoreWithExceptionsTest.php	PredisStoreWithExceptionsTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testAbortAfterExpiration	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testBackwardCompatibility	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testDeleteIsolated	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testExistsReportsErrorReplies	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testExpiration	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testExpiredLockCleaned	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testRefreshLock	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSave	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSaveReportsErrorReplies	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSaveReportsErrorRepliesReturnedAsServerExceptions	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSaveTwice	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSaveWithDifferentResources	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testSetExpiration	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/PredisStoreWithoutExceptionsTest.php	PredisStoreWithoutExceptionsTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testBackwardCompatibility	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testDeleteIsolated	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testExistsReportsErrorReplies	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testExpiration	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testRefreshLock	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSave	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSaveReportsErrorReplies	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSaveTwice	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testSetExpiration	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/RedisArrayStoreTest.php	RedisArrayStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testBackwardCompatibility	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testDeleteIsolated	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testExistsReportsErrorReplies	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testExpiration	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testRefreshLock	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSave	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveReportsErrorReplies	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveTwice	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSetExpiration	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RedisProxyStoreFactoryTest.php	RedisProxyStoreFactoryTest::testCreateStore	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testBackwardCompatibility	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testDeleteIsolated	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testExistsReportsErrorReplies	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testExpiration	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testInvalidTtl	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testRefreshLock	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSave	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveReportsErrorReplies	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveTwice	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSetExpiration	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockDemote	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockPromote	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockPromoteAllowed	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockReadFirst	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testSharedLockWriteFirst	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/RedisStoreTest.php	RedisStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testBackwardCompatibility	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testDeleteIsolated	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExistsReportsErrorReplies	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiration	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testRefreshLock	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSave	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveReportsErrorReplies	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwice	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSetExpiration	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testAbortAfterExpiration	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testBackwardCompatibility	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testDeleteIsolated	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExistsReportsErrorReplies	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiration	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testRefreshLock	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSave	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveReportsErrorReplies	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwice	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSetExpiration	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockDemote	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromote	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockPromoteAllowed	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReadFirst	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSharedLockWriteFirst	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberCannotBeDeletedByAnotherKey	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberDoesNotGrantASecondWriteLock	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testWriteMemberIsNotOwnedByTheKeyThatNamesIt	pending	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testBlockingLocks	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testDeleteIsolated	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testProjectIdSeparatesLocks	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testResourceRemoval	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testSameProjectIdCollidesOnSameKey	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testSave	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testSaveTwice	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testSaveWithDifferentKeysOnSameResources	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testSaveWithDifferentResources	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testUnserializableKey	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateSemaphoreStoreDecodesProjectId	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
+Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStore	ported	crates/lock/tests/store_factory_test.rs::testCreateStore
+Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/lock/tests/store_factory_test.rs::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStore	pending	
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreAsDsn	pending	
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreWithMultipleHosts	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testCreateConnection	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testDeleteIsolated	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testEmptyStringIsLockable	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testRootPathIsLockable	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSave	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsMoreThanOneNode	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsOneNode	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathsContainSameFirstNode	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveTwice	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentResources	pending	
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testUnserializableKey	pending	
+Tests/Strategy/ConsensusStrategyTest.php	ConsensusStrategyTest::testCanBeMet	ported	crates/lock/tests/consensus_strategy_test.rs::testCanBeMet
+Tests/Strategy/ConsensusStrategyTest.php	ConsensusStrategyTest::testMet	ported	crates/lock/tests/consensus_strategy_test.rs::testMet
+Tests/Strategy/UnanimousStrategyTest.php	UnanimousStrategyTest::testCanBeMet	ported	crates/lock/tests/unanimous_strategy_test.rs::testCanBeMet
+Tests/Strategy/UnanimousStrategyTest.php	UnanimousStrategyTest::testMet	ported	crates/lock/tests/unanimous_strategy_test.rs::testMet

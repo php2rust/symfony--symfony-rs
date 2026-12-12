@@ -9,6 +9,8 @@
 //! Upstream: none
 
 mod add_error_details_stamp;
+#[cfg(feature = "lock")]
+mod release_deduplication_lock_on_failure;
 mod reset_services;
 mod send_failed_message_for_retry;
 mod send_failed_message_to_failure_transport;
@@ -16,6 +18,8 @@ mod stop_worker;
 mod stop_worker_on_restart_signal;
 
 pub use add_error_details_stamp::AddErrorDetailsStampListener;
+#[cfg(feature = "lock")]
+pub use release_deduplication_lock_on_failure::ReleaseDeduplicationLockOnFailureListener;
 pub use reset_services::ResetServicesListener;
 pub use send_failed_message_for_retry::SendFailedMessageForRetryListener;
 pub use send_failed_message_to_failure_transport::SendFailedMessageToFailureTransportListener;

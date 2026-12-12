@@ -486,6 +486,63 @@
         ]
     },
     {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\DeduplicateStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "key",
+                "visibility": "private",
+                "type": "Symfony\\Component\\Lock\\Key",
+                "promoted": false
+            },
+            {
+                "name": "ttl",
+                "visibility": "private",
+                "type": "?float",
+                "promoted": true
+            },
+            {
+                "name": "onlyDeduplicateInQueue",
+                "visibility": "private",
+                "type": "bool",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "key",
+                "type": "Symfony\\Component\\Lock\\Key|string",
+                "optional": false
+            },
+            {
+                "name": "ttl",
+                "type": "?float",
+                "optional": true
+            },
+            {
+                "name": "onlyDeduplicateInQueue",
+                "type": "bool",
+                "optional": true
+            }
+        ],
+        "getters": [
+            {
+                "name": "onlyDeduplicateInQueue",
+                "returns": "bool"
+            },
+            {
+                "name": "getKey",
+                "returns": "Symfony\\Component\\Lock\\Key"
+            },
+            {
+                "name": "getTtl",
+                "returns": "?float"
+            }
+        ]
+    },
+    {
         "class": "Symfony\\Component\\Validator\\Constraints\\GroupSequence",
         "interfaces": [],
         "properties": [

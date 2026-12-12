@@ -1,0 +1,35 @@
+//! Port of the symfony/lock component. See README.md for the contract.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+#![forbid(unsafe_code)]
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExample;
+
+pub mod exception;
+pub mod key;
+pub mod lock;
+pub mod lock_factory;
+pub mod lock_interface;
+pub mod no_lock;
+pub mod persisting_store_interface;
+pub mod php;
+#[cfg(feature = "serializer")]
+pub mod serializer;
+pub mod store;
+pub mod strategy;
+
+pub use exception::{Exception, ExceptionClass};
+pub use key::Key;
+pub use lock::{Lock, Logger, Store};
+pub use lock_factory::LockFactory;
+pub use lock_interface::{LockInterface, SharedLockInterface};
+pub use no_lock::NoLock;
+pub use persisting_store_interface::{
+    BlockingSharedLockStoreInterface, BlockingStoreInterface, PersistingStoreInterface,
+    SharedLockStoreInterface,
+};

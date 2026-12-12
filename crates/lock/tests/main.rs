@@ -1,0 +1,28 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+mod abstract_store_test_case;
+mod blocking_store_test_trait;
+mod combined_store_test;
+mod consensus_strategy_test;
+mod flock_store_test;
+mod in_memory_store_test;
+mod key_test;
+mod lock_factory_test;
+mod lock_key_normalizer_test;
+mod lock_test;
+mod null_store_test;
+mod shared_lock_store_test_trait;
+mod store_factory_test;
+mod support;
+mod unanimous_strategy_test;
+mod unserializable_test_trait;

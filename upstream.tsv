@@ -19,7 +19,6 @@ psr/log	https://github.com/php-fig/log.git	f16e1d5863e37f8d8c2a01719f5b34baa2b71
 # 11, from parity/packages.tsv)
 # (oracle/recorders/lib/extra_packages.php) to record the sections that
 # need them. Read-only like the packages; never mounted into the demo.
-symfony/lock	https://github.com/symfony/lock.git	v8.1.12
 symfony/semaphore	https://github.com/symfony/semaphore.git	v8.1.12
 symfony/workflow	https://github.com/symfony/workflow.git	v8.1.12
 symfony/scheduler	https://github.com/symfony/scheduler.git	v8.1.12

@@ -17,9 +17,9 @@ use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Throwable, ThrowableInterface,
 };
 use symfony_messenger::stamp::{
-    BusNameStamp, ErrorDetailsStamp, HandledStamp, NON_SENDABLE_STAMP_INTERFACE, ReceivedStamp,
-    RedeliveryStamp, STAMP_INTERFACE, SerializedMessageStamp, SerializerStamp, Stamp,
-    ValidationStamp,
+    BusNameStamp, DeduplicateStamp, ErrorDetailsStamp, HandledStamp, NON_SENDABLE_STAMP_INTERFACE,
+    ReceivedStamp, RedeliveryStamp, STAMP_INTERFACE, SerializedMessageStamp, SerializerStamp,
+    Stamp, ValidationStamp,
 };
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
 use symfony_messenger::transport::serialization::{
@@ -275,6 +275,40 @@ fn testEncodedIsDecodable() {
         ))],
         &[decoded.last(SerializedMessageStamp::CLASS).unwrap()],
     );
+}
+
+/// `ObjectNormalizer::GROUPS`.
+const GROUPS: &str = symfony_serializer::normalizer::abstract_normalizer::GROUPS;
+
+#[test]
+fn testEncodedWithStampsIsDecodable() {
+    let serializer = serializer();
+
+    let envelope = envelope(dummy("Hello"), vec![])
+        .with([stamp(SerializerStamp::new(
+            php_array![GROUPS => php_array!["foo"]],
+        ))])
+        .with([validation(&["foo", "bar"])])
+        .with([stamp(DeduplicateStamp::with_options(
+            "someKey",
+            Some(42.0),
+            true,
+        ))])
+        .with([stamp(SerializedMessageStamp::new(
+            "{\"message\":\"Hello\"}",
+        ))]);
+
+    let decoded = serializer
+        .decode(&serializer.encode(&envelope).unwrap())
+        .unwrap();
+
+    // assertEquals($envelope, $decoded)
+    assert_object_equals(envelope.get_message(), decoded.get_message());
+    let classes = |e: &Envelope| e.all().iter().map(|(c, _)| c.clone()).collect::<Vec<_>>();
+    assert_eq!(classes(&envelope), classes(&decoded));
+    for (class, stamps) in envelope.all() {
+        assert_stamps_equal(stamps, decoded.all_of(class));
+    }
 }
 
 #[test]
