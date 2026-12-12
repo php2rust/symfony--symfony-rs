@@ -72,7 +72,7 @@ fn testIsGranted(#[case] decide: bool) {
     .unwrap()
     .into_ref();
 
-    token_storage.set_token(Some(token));
+    token_storage.set_token(Some(token)).unwrap();
     assert_eq!(
         decide,
         authorization_checker
@@ -95,7 +95,7 @@ fn testIsGrantedWithObjectAttribute() {
     .unwrap()
     .into_ref();
 
-    token_storage.set_token(Some(Arc::clone(&token)));
+    token_storage.set_token(Some(Arc::clone(&token))).unwrap();
     assert!(
         authorization_checker
             .is_granted(&attribute, &Value::Null, None)

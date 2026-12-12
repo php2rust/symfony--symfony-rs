@@ -1,6 +1,6 @@
 # symfony/security-http at f3733837bb5ac0b0eed6895b14e374892547c97e: upstream file	classes	code lines	status	rust files
-AccessMap.php	AccessMap	20	pending	
-AccessMapInterface.php	AccessMapInterface	6	pending	
+AccessMap.php	AccessMap	20	ported	crates/security-http/src/access_map.rs
+AccessMapInterface.php	AccessMapInterface	6	ported	crates/security-http/src/access_map.rs
 AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	pending	
 AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	pending	
 AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	pending	
@@ -22,8 +22,8 @@ Attribute/IsGrantedContext.php	IsGrantedContext	31	pending
 Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	pending	
 Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	pending	
 Authentication/AuthenticationUtils.php	AuthenticationUtils	42	pending	
-Authentication/AuthenticatorManager.php	AuthenticatorManager	184	pending	
-Authentication/AuthenticatorManagerInterface.php	AuthenticatorManagerInterface	9	pending	
+Authentication/AuthenticatorManager.php	AuthenticatorManager	184	ported	crates/security-http/src/authentication/authenticator_manager.rs
+Authentication/AuthenticatorManagerInterface.php	AuthenticatorManagerInterface	9	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authentication/CustomAuthenticationFailureHandler.php	CustomAuthenticationFailureHandler	19	pending	
 Authentication/CustomAuthenticationSuccessHandler.php	CustomAuthenticationSuccessHandler	23	pending	
 Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFailureHandler	58	pending	
@@ -34,7 +34,7 @@ Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	pending
 Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	pending	
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	pending	
 Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
-Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	pending	
+Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	93	pending	
 Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	pending	
 Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
@@ -67,7 +67,7 @@ EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	pen
 Event/AuthenticationTokenCreatedEvent.php	AuthenticationTokenCreatedEvent	24	pending	
 Event/CheckPassportEvent.php	CheckPassportEvent	21	pending	
 Event/InteractiveLoginEvent.php	InteractiveLoginEvent	20	pending	
-Event/LazyResponseEvent.php	LazyResponseEvent	35	pending	
+Event/LazyResponseEvent.php	LazyResponseEvent	35	ported	crates/security-http/src/event/lazy_response_event.rs
 Event/LoginFailureEvent.php	LoginFailureEvent	48	pending	
 Event/LoginSuccessEvent.php	LoginSuccessEvent	58	pending	
 Event/LogoutEvent.php	LogoutEvent	30	pending	
@@ -91,9 +91,9 @@ EventListener/UserCheckerListener.php	UserCheckerListener	37	pending
 EventListener/UserProviderListener.php	UserProviderListener	23	pending	
 Firewall.php	Firewall	75	ported	crates/security-http/src/firewall/mod.rs
 Firewall/AbstractListener.php	AbstractListener	8	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
-Firewall/AccessListener.php	AccessListener	57	pending	
-Firewall/AuthenticatorManagerListener.php	AuthenticatorManagerListener	24	pending	
-Firewall/ChannelListener.php	ChannelListener	59	pending	
+Firewall/AccessListener.php	AccessListener	57	ported	crates/security-http/src/firewall/access_listener.rs
+Firewall/AuthenticatorManagerListener.php	AuthenticatorManagerListener	24	ported	crates/security-http/src/firewall/authenticator_manager_listener.rs
+Firewall/ChannelListener.php	ChannelListener	59	ported	crates/security-http/src/firewall/channel_listener.rs
 Firewall/ContextListener.php	ContextListener	255	ported	crates/security-http/src/firewall/context_listener.rs
 Firewall/ExceptionListener.php	ExceptionListener	151	pending	
 Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs

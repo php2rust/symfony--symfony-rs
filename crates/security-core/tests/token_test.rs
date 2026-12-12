@@ -331,7 +331,7 @@ fn username_password_testToString() {
 #[test]
 fn testGetSetToken() {
     let token_storage = TokenStorage::new();
-    assert!(token_storage.get_token().is_none());
+    assert!(token_storage.get_token().unwrap().is_none());
     let token = UsernamePasswordToken::new(
         user("username", Some("password"), &[]),
         "provider",
@@ -339,10 +339,10 @@ fn testGetSetToken() {
     )
     .unwrap()
     .into_ref();
-    token_storage.set_token(Some(Arc::clone(&token)));
-    assert!(same(&token, &token_storage.get_token().unwrap()));
-    token_storage.set_token(None);
-    assert!(token_storage.get_token().is_none());
+    token_storage.set_token(Some(Arc::clone(&token))).unwrap();
+    assert!(same(&token, &token_storage.get_token().unwrap().unwrap()));
+    token_storage.set_token(None).unwrap();
+    assert!(token_storage.get_token().unwrap().is_none());
 }
 
 #[test]

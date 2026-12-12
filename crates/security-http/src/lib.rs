@@ -11,6 +11,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod access_map;
 pub mod attribute;
 pub mod authentication;
 pub mod controller;

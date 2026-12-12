@@ -47,20 +47,20 @@ fn testGetSetToken() {
     let (request_stack, session) = request_stack();
     let tracking_storage = UsageTrackingTokenStorage::new(token_storage.clone(), request_stack);
 
-    assert!(tracking_storage.get_token().is_none());
+    assert!(tracking_storage.get_token().unwrap().is_none());
     let token = NullToken::new_ref();
 
-    tracking_storage.set_token(Some(token.clone()));
-    assert!(same(tracking_storage.get_token(), &token));
-    assert!(same(token_storage.get_token(), &token));
+    tracking_storage.set_token(Some(token.clone())).unwrap();
+    assert!(same(tracking_storage.get_token().unwrap(), &token));
+    assert!(same(token_storage.get_token().unwrap(), &token));
     assert_eq!(usage_index(&session), 0);
 
     tracking_storage.enable_usage_tracking();
-    assert!(same(tracking_storage.get_token(), &token));
+    assert!(same(tracking_storage.get_token().unwrap(), &token));
     assert_eq!(usage_index(&session), 1);
 
     tracking_storage.disable_usage_tracking();
-    assert!(same(tracking_storage.get_token(), &token));
+    assert!(same(tracking_storage.get_token().unwrap(), &token));
     assert_eq!(usage_index(&session), 1);
 }
 
@@ -81,10 +81,10 @@ fn testGetTokenTracksUsageEnabledByTheInitializer() {
     );
     token_storage.set_initializer(Some(Box::new(move || {
         tracking.enable_usage_tracking();
-        storage.set_token(Some(initial));
+        storage.set_token(Some(initial))
     })));
 
-    assert!(same(tracking_storage.get_token(), &token));
+    assert!(same(tracking_storage.get_token().unwrap(), &token));
     assert_eq!(usage_index(&session), 1);
 }
 
@@ -94,5 +94,5 @@ fn testWithoutMainRequest() {
         UsageTrackingTokenStorage::new(Arc::new(TokenStorage::new()), RequestStack::default());
     tracking_storage.enable_usage_tracking();
 
-    assert!(tracking_storage.get_token().is_none());
+    assert!(tracking_storage.get_token().unwrap().is_none());
 }

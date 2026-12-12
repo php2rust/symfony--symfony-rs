@@ -8,18 +8,32 @@
 use std::sync::{Mutex, PoisonError};
 
 use crate::authentication::token::TokenRef;
+use crate::exception::Error;
 
 /// `interface TokenStorageInterface`.
+///
+/// Reading or setting the token can throw: the initializer of a
+/// [`TokenStorage`] runs first, and what it throws comes out of the call
+/// as in PHP.
 pub trait TokenStorageInterface: Send + Sync {
     /// `getToken()`.
-    fn get_token(&self) -> Option<TokenRef>;
+    ///
+    /// # Errors
+    ///
+    /// What the storage's initializer throws.
+    fn get_token(&self) -> Result<Option<TokenRef>, Error>;
 
     /// `setToken($token)`.
-    fn set_token(&self, token: Option<TokenRef>);
+    ///
+    /// # Errors
+    ///
+    /// What the storage's initializer throws.
+    fn set_token(&self, token: Option<TokenRef>) -> Result<(), Error>;
 }
 
-/// A `setInitializer()` callable.
-pub type Initializer = Box<dyn FnOnce() + Send>;
+/// A `setInitializer()` callable: what it throws comes out of the
+/// `getToken()` that calls it.
+pub type Initializer = Box<dyn FnOnce() -> Result<(), Error> + Send>;
 
 /// `class TokenStorage`.
 #[derive(Default)]
@@ -52,31 +66,37 @@ impl TokenStorage {
 
     /// `reset()`.
     pub fn reset(&self) {
-        self.set_token(None);
+        // `setToken(null)` runs no initializer, so it cannot fail.
+        *self
+            .initializer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
+        *self.token.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 }
 
 impl TokenStorageInterface for TokenStorage {
-    fn get_token(&self) -> Option<TokenRef> {
+    fn get_token(&self) -> Result<Option<TokenRef>, Error> {
         let initializer = self
             .initializer
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .take();
         if let Some(initializer) = initializer {
-            initializer();
+            initializer()?;
         }
 
-        self.token
+        Ok(self
+            .token
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+            .clone())
     }
 
-    fn set_token(&self, token: Option<TokenRef>) {
+    fn set_token(&self, token: Option<TokenRef>) -> Result<(), Error> {
         if token.is_some() {
             // ensure any initializer is called
-            self.get_token();
+            self.get_token()?;
         }
 
         *self
@@ -84,5 +104,6 @@ impl TokenStorageInterface for TokenStorage {
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = None;
         *self.token.lock().unwrap_or_else(PoisonError::into_inner) = token;
+        Ok(())
     }
 }

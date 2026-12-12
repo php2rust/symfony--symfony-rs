@@ -36,6 +36,25 @@ pub trait AccessDecisionManagerInterface: Send + Sync {
         object: &Value,
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error>;
+
+    /// `decide($token, $attributes, $object, $accessDecision,
+    /// $allowMultipleAttributes)`: the extra argument `AccessListener`
+    /// passes, which a manager that does not read it ignores.
+    ///
+    /// # Errors
+    ///
+    /// What [`AccessDecisionManagerInterface::decide`] throws.
+    fn decide_allowing(
+        &self,
+        token: &TokenRef,
+        attributes: &[Value],
+        object: &Value,
+        access_decision: Option<&mut AccessDecision>,
+        allow_multiple_attributes: MultipleAttributes,
+    ) -> Result<bool, Error> {
+        let _ = allow_multiple_attributes;
+        self.decide(token, attributes, object, access_decision)
+    }
 }
 
 /// The `$allowMultipleAttributes` argument of
@@ -195,6 +214,23 @@ impl AccessDecisionManagerInterface for AccessDecisionManager {
             object,
             access_decision,
             MultipleAttributes::Refuse,
+        )
+    }
+
+    fn decide_allowing(
+        &self,
+        token: &TokenRef,
+        attributes: &[Value],
+        object: &Value,
+        access_decision: Option<&mut AccessDecision>,
+        allow_multiple_attributes: MultipleAttributes,
+    ) -> Result<bool, Error> {
+        self.decide_with(
+            token,
+            attributes,
+            object,
+            access_decision,
+            allow_multiple_attributes,
         )
     }
 }

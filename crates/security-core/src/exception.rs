@@ -8,7 +8,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-core Exception/AccessDeniedException.php Exception/AccountExpiredException.php Exception/AccountStatusException.php Exception/AuthenticationCredentialsNotFoundException.php Exception/AuthenticationException.php Exception/AuthenticationExpiredException.php Exception/AuthenticationServiceException.php Exception/BadCredentialsException.php Exception/CookieTheftException.php Exception/CredentialsExpiredException.php Exception/CustomUserMessageAccountStatusException.php Exception/CustomUserMessageAuthenticationException.php Exception/DisabledException.php Exception/ExceptionInterface.php Exception/InsufficientAuthenticationException.php Exception/InvalidArgumentException.php Exception/InvalidCsrfTokenException.php Exception/LockedException.php Exception/LogicException.php Exception/LogoutException.php Exception/ProviderNotFoundException.php Exception/RuntimeException.php Exception/SessionUnavailableException.php Exception/TokenNotFoundException.php Exception/TooManyLoginAttemptsAuthenticationException.php Exception/UnsupportedUserException.php Exception/UserNotFoundException.php
+//! Upstream: symfony/security-core Exception/AccessDeniedException.php Exception/AccountExpiredException.php Exception/AccountStatusException.php Exception/AuthenticationCredentialsNotFoundException.php Exception/AuthenticationException.php Exception/AuthenticationExpiredException.php Exception/AuthenticationServiceException.php Exception/BadCredentialsException.php Exception/CookieTheftException.php Exception/CredentialsExpiredException.php Exception/CustomUserMessageAccountStatusException.php Exception/CustomUserMessageAuthenticationException.php Exception/DisabledException.php Exception/ExceptionInterface.php Exception/InsufficientAuthenticationException.php Exception/InvalidArgumentException.php Exception/InvalidCsrfTokenException.php Exception/LockedException.php Exception/LazyResponseException.php Exception/LogicException.php Exception/LogoutException.php Exception/ProviderNotFoundException.php Exception/RuntimeException.php Exception/SessionUnavailableException.php Exception/TokenNotFoundException.php Exception/TooManyLoginAttemptsAuthenticationException.php Exception/UnsupportedUserException.php Exception/UserNotFoundException.php
 
 use std::fmt;
 
@@ -39,6 +39,18 @@ pub struct SafeMessage {
     pub key: String,
     /// `getMessageData()`.
     pub data: PhpArray,
+}
+
+/// `LazyResponseException`'s response.
+#[cfg(feature = "http-foundation")]
+#[derive(Clone)]
+pub struct LazyResponse(pub php_value::Handle<symfony_http_foundation::response::Response>);
+
+#[cfg(feature = "http-foundation")]
+impl std::fmt::Debug for LazyResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("LazyResponse").finish_non_exhaustive()
+    }
 }
 
 /// The class of an [`Error`], with the data its getters return.
@@ -77,6 +89,10 @@ pub enum Class {
     InvalidArgument,
     /// `InvalidCsrfTokenException`.
     InvalidCsrfToken,
+    /// `LazyResponseException` (extends `\Exception`): the response a lazy
+    /// firewall listener set.
+    #[cfg(feature = "http-foundation")]
+    LazyResponse(LazyResponse),
     /// `LockedException` (extends `AccountStatusException`).
     Locked,
     /// `LogicException` (extends `\LogicException`).
@@ -122,6 +138,8 @@ impl Class {
             Self::InsufficientAuthentication => "InsufficientAuthenticationException",
             Self::InvalidArgument => "InvalidArgumentException",
             Self::InvalidCsrfToken => "InvalidCsrfTokenException",
+            #[cfg(feature = "http-foundation")]
+            Self::LazyResponse(_) => "LazyResponseException",
             Self::Locked => "LockedException",
             Self::Logic => "LogicException",
             Self::Logout => "LogoutException",
@@ -181,6 +199,8 @@ impl Class {
                 "\\Exception",
             ],
             Self::Logic => vec!["LogicException", "\\LogicException", "\\Exception"],
+            #[cfg(feature = "http-foundation")]
+            Self::LazyResponse(_) => vec!["LazyResponseException", "\\Exception"],
             Self::Runtime => RUNTIME.to_vec(),
             _ => [&[self.short_name()][..], &AUTHENTICATION].concat(),
         };
@@ -284,6 +304,25 @@ impl Error {
         Self {
             code,
             ..Self::new(Class::Php(Box::new(thrown)), message)
+        }
+    }
+
+    /// `new LazyResponseException($response)`.
+    #[cfg(feature = "http-foundation")]
+    pub fn lazy_response(
+        response: php_value::Handle<symfony_http_foundation::response::Response>,
+    ) -> Self {
+        Self::new(Class::LazyResponse(LazyResponse(response)), "")
+    }
+
+    /// `getResponse()` of a `LazyResponseException`.
+    #[cfg(feature = "http-foundation")]
+    pub fn lazy_response_of(
+        &self,
+    ) -> Option<&php_value::Handle<symfony_http_foundation::response::Response>> {
+        match &self.class {
+            Class::LazyResponse(LazyResponse(response)) => Some(response),
+            _ => None,
         }
     }
 

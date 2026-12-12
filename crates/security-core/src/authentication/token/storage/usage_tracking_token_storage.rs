@@ -18,6 +18,7 @@ use symfony_http_foundation::request_stack::RequestStack;
 
 use crate::authentication::token::TokenRef;
 use crate::authentication::token::storage::TokenStorageInterface;
+use crate::exception::Error;
 
 /// `final class UsageTrackingTokenStorage`.
 pub struct UsageTrackingTokenStorage {
@@ -68,18 +69,19 @@ impl UsageTrackingTokenStorage {
 }
 
 impl TokenStorageInterface for UsageTrackingTokenStorage {
-    fn get_token(&self) -> Option<TokenRef> {
+    fn get_token(&self) -> Result<Option<TokenRef>, Error> {
         // reading the token can enable usage tracking, e.g. when a lazy firewall loads it from the session
-        let token = self.storage.get_token();
+        let token = self.storage.get_token()?;
         self.track_usage();
-        token
+        Ok(token)
     }
 
-    fn set_token(&self, token: Option<TokenRef>) {
+    fn set_token(&self, token: Option<TokenRef>) -> Result<(), Error> {
         let has_token = token.is_some();
-        self.storage.set_token(token);
+        self.storage.set_token(token)?;
         if has_token {
             self.track_usage();
         }
+        Ok(())
     }
 }
