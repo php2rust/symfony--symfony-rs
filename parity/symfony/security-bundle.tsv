@@ -299,12 +299,12 @@ Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchedUserCanSwitchToO
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchedUserExit	pending	
 Tests/LoginLink/FirewallAwareLoginLinkHandlerTest.php	FirewallAwareLoginLinkHandlerTest::testSuccessfulDecoration	pending	
 Tests/Routing/LogoutRouteLoaderTest.php	LogoutRouteLoaderTest::testLoad	pending	
-Tests/Security/FirewallConfigTest.php	FirewallConfigTest::testGetters	pending	
-Tests/Security/FirewallContextTest.php	FirewallContextTest::testGetters	pending	
-Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListeners	pending	
-Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithEmptyMap	pending	
-Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithInvalidParameter	pending	
-Tests/Security/LazyFirewallContextTest.php	LazyFirewallContextTest::testPostRequestWithOnlyLazyAuthenticatorsIsHandledLazily	pending	
+Tests/Security/FirewallConfigTest.php	FirewallConfigTest::testGetters	ported	crates/security-bundle/tests/security/firewall_config_test.rs::testGetters
+Tests/Security/FirewallContextTest.php	FirewallContextTest::testGetters	ported	crates/security-bundle/tests/security/firewall_context_test.rs::testGetters
+Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListeners	ported	crates/security-bundle/tests/security/firewall_map_test.rs::testGetListeners
+Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithEmptyMap	ported	crates/security-bundle/tests/security/firewall_map_test.rs::testGetListenersWithEmptyMap
+Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithInvalidParameter	ported	crates/security-bundle/tests/security/firewall_map_test.rs::testGetListenersWithInvalidParameter
+Tests/Security/LazyFirewallContextTest.php	LazyFirewallContextTest::testPostRequestWithOnlyLazyAuthenticatorsIsHandledLazily	ported	crates/security-bundle/tests/security/lazy_firewall_context_test.rs::testPostRequestWithOnlyLazyAuthenticatorsIsHandledLazily
 Tests/Security/UserAuthenticatorTest.php	UserAuthenticatorTest::testThrowsLogicExceptionIfCurrentRequestIsNull	pending	
 Tests/SecurityTest.php	SecurityTest::testAccessDecision	pending	
 Tests/SecurityTest.php	SecurityTest::testAccessDecisionForUser	pending	

@@ -3360,7 +3360,9 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-finder",
+ "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-security-core",
  "symfony-security-http",
 ]
 
