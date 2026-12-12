@@ -58,6 +58,10 @@ impl UrlGenerator for StubGenerator {
     fn set_context_base_url(&self, _base_url: &[u8]) {}
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "HttpUtils::new() takes optional collaborators"
+)]
 fn get_url_generator(generated_url: &'static str) -> Option<Arc<dyn UrlGenerator>> {
     Some(Arc::new(StubGenerator {
         url: generated_url,
@@ -66,6 +70,10 @@ fn get_url_generator(generated_url: &'static str) -> Option<Arc<dyn UrlGenerator
     }))
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "HttpUtils::new() takes optional collaborators"
+)]
 fn generator(routes: RouteCollection, request: &mut Request) -> Option<Arc<dyn UrlGenerator>> {
     let mut context = RequestContext::default();
     context.from_request(request).unwrap();
@@ -128,6 +136,10 @@ impl UrlMatcher for StubMatcher {
     }
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "HttpUtils::new() takes optional collaborators"
+)]
 fn matcher(matcher: &Arc<StubMatcher>) -> Option<Arc<dyn UrlMatcher>> {
     Some(matcher.clone())
 }
@@ -179,7 +191,10 @@ fn testCreateRedirectResponseWithAbsoluteUrl() {
 
 #[test]
 fn testCreateRedirectResponseWithDomainRegexp() {
-    let utils = utils(get_url_generator("/foo/bar"), Some("#^https?://symfony\\.com$#i"));
+    let utils = utils(
+        get_url_generator("/foo/bar"),
+        Some("#^https?://symfony\\.com$#i"),
+    );
     is_redirect(&utils, "http://symfony.com/blog", "http://symfony.com/blog");
 }
 
@@ -268,7 +283,10 @@ fn testCreateRequestWithPath() {
     let mut sub_request = utils.create_request(&mut request, b"/foobar").unwrap();
 
     assert_eq!("GET", sub_request.get_method().unwrap().to_string_lossy());
-    assert_eq!("/foobar", sub_request.get_path_info().unwrap().to_string_lossy());
+    assert_eq!(
+        "/foobar",
+        sub_request.get_path_info().unwrap().to_string_lossy()
+    );
     assert_eq!(
         Value::from("bar"),
         sub_request.server().get("Foo", Value::Null)
@@ -288,7 +306,10 @@ fn testCreateRequestWithRouteName() {
         .create_request(&mut get_request("/"), b"foobar")
         .unwrap();
 
-    assert_eq!("/foo/bar", sub_request.get_path_info().unwrap().to_string_lossy());
+    assert_eq!(
+        "/foo/bar",
+        sub_request.get_path_info().unwrap().to_string_lossy()
+    );
     assert_eq!(1, url_generator.calls.load(Ordering::SeqCst));
 }
 
@@ -330,9 +351,7 @@ fn testCreateRequestPassesSecurityRequestAttributesToTheNewRequest(#[case] attri
     let utils = utils(get_url_generator("/foo/bar"), None);
     let sub_request = utils.create_request(&mut request, b"/foobar").unwrap();
 
-    assert!(
-        Value::from("foo").identical(&sub_request.attributes().get(attribute, Value::Null))
-    );
+    assert!(Value::from("foo").identical(&sub_request.attributes().get(attribute, Value::Null)));
 }
 
 /// `Request::setTrustedProxies(['127.0.0.1'], HEADER_X_FORWARDED_PREFIX)`,
@@ -426,7 +445,10 @@ fn testCreateRequestFromRoutePreservesScriptNameBaseUrl() {
         .create_request(&mut request, b"app_login")
         .unwrap();
 
-    assert_eq!("/myapp", sub_request.get_base_url().unwrap().to_string_lossy());
+    assert_eq!(
+        "/myapp",
+        sub_request.get_base_url().unwrap().to_string_lossy()
+    );
     assert_eq!(
         "http://localhost/myapp/login",
         sub_request.get_uri().unwrap().to_string_lossy()
@@ -518,7 +540,10 @@ fn testCheckRequestPathWithUrlMatcherAndResourceNotFound() {
             .check_request_path(&mut get_request("/"), b"foobar")
             .unwrap()
     );
-    assert_eq!(vec![PhpString::from("/")], *url_matcher.paths.lock().unwrap());
+    assert_eq!(
+        vec![PhpString::from("/")],
+        *url_matcher.paths.lock().unwrap()
+    );
     assert_eq!(1, url_matcher.calls());
 }
 
@@ -587,7 +612,11 @@ fn testCheckRequestPathWithRequestAlreadyMatchedBefore() {
         .set("_route", Value::from("route_name"));
 
     let utils = HttpUtils::new(None, matcher(&url_matcher), None, None);
-    assert!(utils.check_request_path(&mut request, b"route_name").unwrap());
+    assert!(
+        utils
+            .check_request_path(&mut request, b"route_name")
+            .unwrap()
+    );
     assert!(!utils.check_request_path(&mut request, b"foobar").unwrap());
     assert_eq!(0, url_matcher.calls());
 }
@@ -604,7 +633,9 @@ fn alias_routes(path: &str) -> RouteCollection {
 #[test]
 fn testCheckRequestPathWithRouteAlias() {
     let mut request = get_request("/foo/bar");
-    request.attributes_mut().set("_route", Value::from("foobar"));
+    request
+        .attributes_mut()
+        .set("_route", Value::from("foobar"));
 
     let mut routes = alias_routes("/foo/bar");
     routes.add("other", Route::new("/other").unwrap(), 0);
@@ -617,7 +648,11 @@ fn testCheckRequestPathWithRouteAlias() {
             .unwrap()
     );
     assert!(!utils.check_request_path(&mut request, b"other").unwrap());
-    assert!(!utils.check_request_path(&mut request, b"undefined").unwrap());
+    assert!(
+        !utils
+            .check_request_path(&mut request, b"undefined")
+            .unwrap()
+    );
 }
 
 #[test]
@@ -644,7 +679,9 @@ fn testCheckRequestPathWithRouteAliasAndUrlMatcher() {
 #[test]
 fn testCheckRequestPathWithRouteAliasAndParameters() {
     let mut request = get_request("/foo/bar");
-    request.attributes_mut().set("_route", Value::from("foobar"));
+    request
+        .attributes_mut()
+        .set("_route", Value::from("foobar"));
     request
         .attributes_mut()
         .set("_route_params", Value::Array(php_array!["name" => "bar"]));
@@ -742,7 +779,7 @@ struct StringableUser {
 }
 
 impl PhpObject for StringableUser {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "class@anonymous"
     }
 

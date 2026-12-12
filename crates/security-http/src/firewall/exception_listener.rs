@@ -241,10 +241,7 @@ impl ExceptionListener {
                 &insufficient_authentication_exception,
             ) {
                 Ok(response) => event.set_response(Handle::new(response)),
-                Err(e) => match catch_exception(e) {
-                    Ok(e) => event.set_throwable(e),
-                    Err(e) => return Err(e),
-                },
+                Err(e) => event.set_throwable(catch_exception(e)?),
             }
 
             return Ok(());
@@ -266,8 +263,10 @@ impl ExceptionListener {
                 }
             } else if let Some(error_page) = &self.error_page {
                 let request = event.get_request().clone();
-                let mut sub_request = request
-                    .with_mut(|request| self.http_utils.create_request(request, error_page.as_bytes()))?;
+                let mut sub_request = request.with_mut(|request| {
+                    self.http_utils
+                        .create_request(request, error_page.as_bytes())
+                })?;
                 sub_request.attributes_mut().set(
                     SecurityRequestAttributes::ACCESS_DENIED_ERROR,
                     ExceptionObject::value(exception.clone()),

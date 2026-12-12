@@ -58,12 +58,12 @@ Authenticator/RememberMeAuthenticator.php	RememberMeAuthenticator	75	pending
 Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	pending	
 Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	pending	
 Authenticator/X509Authenticator.php	X509Authenticator	42	pending	
-Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	pending	
+Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	ported	crates/security-http/src/authorization/mod.rs
 Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
 Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	pending	
 Controller/UserValueResolver.php	UserValueResolver	40	ported	crates/security-http/src/controller/user_value_resolver.rs
-EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	pending	
-EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	pending	
+EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	ported	crates/security-http/src/entry_point/mod.rs
+EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	ported	crates/security-http/src/entry_point/mod.rs
 Event/AuthenticationTokenCreatedEvent.php	AuthenticationTokenCreatedEvent	24	pending	
 Event/CheckPassportEvent.php	CheckPassportEvent	21	pending	
 Event/InteractiveLoginEvent.php	InteractiveLoginEvent	20	pending	
@@ -95,13 +95,13 @@ Firewall/AccessListener.php	AccessListener	57	ported	crates/security-http/src/fi
 Firewall/AuthenticatorManagerListener.php	AuthenticatorManagerListener	24	ported	crates/security-http/src/firewall/authenticator_manager_listener.rs
 Firewall/ChannelListener.php	ChannelListener	59	ported	crates/security-http/src/firewall/channel_listener.rs
 Firewall/ContextListener.php	ContextListener	255	ported	crates/security-http/src/firewall/context_listener.rs
-Firewall/ExceptionListener.php	ExceptionListener	151	pending	
+Firewall/ExceptionListener.php	ExceptionListener	151	ported	crates/security-http/src/firewall/exception_listener.rs
 Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/LogoutListener.php	LogoutListener	57	pending	
 Firewall/SwitchUserListener.php	SwitchUserListener	141	pending	
 FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
-HttpUtils.php	HttpUtils	133	pending	
+HttpUtils.php	HttpUtils	133	ported	crates/security-http/src/http_utils.rs
 Impersonate/ImpersonateUrlGenerator.php	ImpersonateUrlGenerator	56	pending	
 LoginLink/Exception/ExpiredLoginLinkException.php	ExpiredLoginLinkException	5	pending	
 LoginLink/Exception/InvalidLoginLinkAuthenticationException.php	InvalidLoginLinkAuthenticationException	9	pending	
@@ -111,7 +111,7 @@ LoginLink/LoginLinkDetails.php	LoginLinkDetails	21	pending
 LoginLink/LoginLinkHandler.php	LoginLinkHandler	92	pending	
 LoginLink/LoginLinkHandlerInterface.php	LoginLinkHandlerInterface	8	pending	
 LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending	
-Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	pending	
+Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
 ParameterBagUtils.php	ParameterBagUtils	48	pending	
 RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	pending	
 RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	pending	
@@ -121,7 +121,7 @@ RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	pending
 RememberMe/ResponseListener.php	ResponseListener	23	pending	
 RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	pending	
 SecurityEvents.php	SecurityEvents	12	pending	
-SecurityRequestAttributes.php	SecurityRequestAttributes	7	pending	
+SecurityRequestAttributes.php	SecurityRequestAttributes	7	ported	crates/security-http/src/security_request_attributes.rs
 Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	pending	
 Session/SessionAuthenticationStrategyInterface.php	SessionAuthenticationStrategyInterface	7	pending	
-Util/TargetPathTrait.php	TargetPathTrait	17	pending	
+Util/TargetPathTrait.php	TargetPathTrait	17	ported	crates/security-http/src/util/target_path_trait.rs

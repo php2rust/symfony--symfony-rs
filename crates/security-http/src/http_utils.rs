@@ -213,8 +213,11 @@ impl HttpUtils {
     pub fn create_request(&self, request: &mut Request, path: &[u8]) -> Result<Request, Throwable> {
         let trusted_proxies = Request::get_trusted_proxies();
         if !trusted_proxies.is_empty() {
-            Request::set_trusted_proxies(Vec::<PhpString>::new(), Request::get_trusted_header_set())
-                .map_err(boxed)?;
+            Request::set_trusted_proxies(
+                Vec::<PhpString>::new(),
+                Request::get_trusted_header_set(),
+            )
+            .map_err(boxed)?;
         }
 
         // Trusted proxies are disabled above, so getBaseUrl() now returns only the
@@ -286,7 +289,11 @@ impl HttpUtils {
     ///
     /// What the URL matcher throws, other than "not found" and "method not
     /// allowed".
-    pub fn check_request_path(&self, request: &mut Request, path: &[u8]) -> Result<bool, Throwable> {
+    pub fn check_request_path(
+        &self,
+        request: &mut Request,
+        path: &[u8],
+    ) -> Result<bool, Throwable> {
         if path.first() != Some(&b'/') {
             // Shortcut if request has already been matched before
             if request.attributes().has("_route") {
@@ -304,7 +311,7 @@ impl HttpUtils {
                 return self.generates_request_path(request, path, parameters);
             }
 
-            let Some(matcher) = &self.url_matcher else {
+            let Some(url_matcher) = &self.url_matcher else {
                 return Err(PhpException::new(
                     PhpClass::Error,
                     "Call to a member function match() on null",
@@ -312,14 +319,13 @@ impl HttpUtils {
                 .throwable());
             };
             // matching a request is more powerful than matching a URL path + context, so try that first
-            let matched = match matcher.match_request(request) {
-                Some(matched) => matched,
-                None => {
-                    let pathinfo = request.get_path_info().map_err(boxed)?;
-                    matcher.match_path(pathinfo.as_bytes())
-                }
+            let result = if let Some(result) = url_matcher.match_request(request) {
+                result
+            } else {
+                let pathinfo = request.get_path_info().map_err(boxed)?;
+                url_matcher.match_path(pathinfo.as_bytes())
             };
-            let parameters = match matched {
+            let parameters = match result {
                 Ok(parameters) => parameters,
                 Err(e) => {
                     return match e.downcast_ref::<RoutingError>() {

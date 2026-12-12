@@ -55,7 +55,9 @@ impl PhpObject for ExceptionObject {
         _arguments: &[Value],
     ) -> Option<Result<Value, php_value::Thrown>> {
         match name.to_ascii_lowercase().as_str() {
-            "getmessage" => Some(Ok(Value::String(PhpString::from(self.error.message.as_str())))),
+            "getmessage" => Some(Ok(Value::String(PhpString::from(
+                self.error.message.as_str(),
+            )))),
             "getcode" => Some(Ok(Value::Int(self.error.code))),
             _ => None,
         }

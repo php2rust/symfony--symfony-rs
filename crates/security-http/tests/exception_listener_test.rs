@@ -12,15 +12,13 @@ use std::sync::{Arc, Mutex};
 use php_value::{Handle, PhpString};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ExceptionEvent;
-use symfony_http_kernel::exception::{
-    HttpException, PhpClass, PhpException, Throwable, same,
-};
+use symfony_http_kernel::exception::{HttpException, PhpClass, PhpException, Throwable, same};
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolverInterface;
@@ -38,7 +36,12 @@ use crate::common::kernel;
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
 fn response(content: &str, status: i64) -> Response {
-    Response::new(Some(content), status, ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).unwrap()).unwrap()
+    Response::new(
+        Some(content),
+        status,
+        ResponseHeaderBag::new(Vec::<(&str, &str)>::new()).unwrap(),
+    )
+    .unwrap()
 }
 
 fn content(response: &ResponseHandle) -> String {
@@ -205,7 +208,8 @@ fn get_authentication_exception_provider(case: usize) -> (Throwable, Throwable, 
         }
         _ => {
             let e = shared(
-                authentication_exception("random").with_previous(Error::php("\\LogicException", "")),
+                authentication_exception("random")
+                    .with_previous(Error::php("\\LogicException", "")),
             );
             (Arc::clone(&e), e, "random")
         }

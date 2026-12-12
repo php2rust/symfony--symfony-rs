@@ -26,6 +26,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 # HttpUtils: URL generation and matching.
 symfony-routing = { path = "../routing" }
+# LogoutUrlGenerator's CSRF tokens.
+symfony-security-csrf = { path = "../security-csrf" }
 # Tokens, users and the authorization checker.
 symfony-security-core = { path = "../security-core", features = ["http-foundation"] }
 

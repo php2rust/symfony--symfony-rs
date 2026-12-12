@@ -34,7 +34,10 @@ pub fn save_target_path(
 /// # Errors
 ///
 /// What the session throws.
-pub fn get_target_path(session: &dyn SessionInterface, firewall_name: &str) -> Result<Option<Value>> {
+pub fn get_target_path(
+    session: &dyn SessionInterface,
+    firewall_name: &str,
+) -> Result<Option<Value>> {
     let value = session.get(&key(firewall_name), Value::Null)?;
     Ok((!value.is_null()).then_some(value))
 }
