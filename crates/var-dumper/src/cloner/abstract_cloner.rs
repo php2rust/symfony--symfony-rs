@@ -3,9 +3,10 @@
 //! a dump shows.
 //!
 //! The default casters are the ones whose caster classes are ported:
-//! `Caster::castPhpIncompleteClass()` and `StubCaster`'s. The other
-//! default casters (dates, exceptions, reflection, SPL, resources, ...)
-//! are not ported yet. PHP's error handler around a clone and the garbage
+//! `Caster::castPhpIncompleteClass()`, `StubCaster`'s and the
+//! `ExceptionCaster` ones for traces, frames, `FlattenException` and
+//! `SilencedErrorContext`. The other default casters (dates, reflection,
+//! SPL, resources, ...) are not ported yet. PHP's error handler around a clone and the garbage
 //! collector switch have no counterpart.
 //!
 //! Upstream: symfony/var-dumper Cloner/AbstractCloner.php
@@ -18,7 +19,7 @@ use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use super::data::Data;
 use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
-use crate::caster::stub_caster;
+use crate::caster::{exception_caster, stub_caster};
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
 
@@ -86,6 +87,26 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
             caster(|c, a, stub, _, _| Ok(stub_caster::cast_scalar(c, a, stub))),
         ),
     ];
+    casters.extend([
+        (
+            "Symfony\\Component\\VarDumper\\Caster\\TraceStub".to_owned(),
+            caster(|c, a, stub, nested, _| {
+                Ok(exception_caster::cast_trace_stub(c, a, stub, nested))
+            }),
+        ),
+        (
+            "Symfony\\Component\\VarDumper\\Caster\\FrameStub".to_owned(),
+            caster(|c, a, _, nested, _| Ok(exception_caster::cast_frame_stub(c, a, nested))),
+        ),
+        (
+            exception_caster::FLATTEN_EXCEPTION.to_owned(),
+            caster(|_, a, _, nested, _| Ok(exception_caster::cast_flatten_exception(a, nested))),
+        ),
+        (
+            exception_caster::SILENCED_ERROR_CONTEXT.to_owned(),
+            caster(|_, a, _, _, _| Ok(exception_caster::cast_silenced_error_context(a))),
+        ),
+    ]);
     for class in STUB_CASTER_CUT_INTERNALS {
         casters.push((
             class.to_owned(),

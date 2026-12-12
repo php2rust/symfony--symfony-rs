@@ -4,10 +4,18 @@
 //! registers the location it wants shown (the casters' `file` and `line`
 //! attributes); an unregistered class has none, as an internal class.
 //!
+//! The same holds for functions and methods: `ArgsStub` and the source
+//! excerpts of `ExceptionCaster` name the parameters and show the
+//! signature of a function that was registered with [`register_function`]
+//! (`new ReflectionMethod()`/`new ReflectionFunction()`); for any other
+//! function they act as PHP does on a `ReflectionException`.
+//!
 //! Upstream: none
 
 use std::collections::HashMap;
 use std::sync::{PoisonError, RwLock};
+
+use php_value::reflection::MethodInfo;
 
 /// A class's declaring file and start line.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,5 +48,85 @@ pub fn class_location(class: &str) -> Option<ClassLocation> {
         .unwrap_or_else(PoisonError::into_inner)
         .as_ref()?
         .get(&class.trim_start_matches('\\').to_ascii_lowercase())
+        .cloned()
+}
+
+/// A function or method as `ReflectionFunctionAbstract` gives it: its
+/// parameters and return type, the parameters taken by reference (which
+/// `ParameterInfo` does not hold), and where it is declared.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FunctionInfo {
+    pub info: MethodInfo,
+    /// The names of the parameters declared `&$name`.
+    pub by_reference: Vec<String>,
+    /// `getFileName()` and `getStartLine()`; `None` for an internal
+    /// function.
+    pub location: Option<ClassLocation>,
+}
+
+impl FunctionInfo {
+    /// A function without by-reference parameters or location.
+    pub const fn new(info: MethodInfo) -> Self {
+        Self {
+            info,
+            by_reference: Vec::new(),
+            location: None,
+        }
+    }
+
+    /// The parameter `name` as taken by reference.
+    #[must_use]
+    pub fn by_reference(mut self, name: &str) -> Self {
+        self.by_reference.push(name.to_owned());
+        self
+    }
+
+    /// The function as declared at `file`:`line`.
+    #[must_use]
+    pub fn declared_at(mut self, file: &[u8], line: i64) -> Self {
+        self.location = Some(ClassLocation {
+            file: file.to_vec(),
+            line,
+        });
+        self
+    }
+
+    /// Whether the parameter `name` is taken by reference.
+    pub fn is_passed_by_reference(&self, name: &str) -> bool {
+        self.by_reference.iter().any(|p| p == name)
+    }
+}
+
+static FUNCTIONS: RwLock<Option<HashMap<String, FunctionInfo>>> = RwLock::new(None);
+
+fn function_key(class: Option<&str>, function: &str) -> String {
+    match class {
+        Some(class) => format!(
+            "{}::{}",
+            class.trim_start_matches('\\').to_ascii_lowercase(),
+            function.to_ascii_lowercase()
+        ),
+        None => function.trim_start_matches('\\').to_ascii_lowercase(),
+    }
+}
+
+/// Records the method `function` of `class`, or the function `function`
+/// when `class` is `None`.
+pub fn register_function(class: Option<&str>, function: &str, info: FunctionInfo) {
+    FUNCTIONS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_or_insert_with(HashMap::new)
+        .insert(function_key(class, function), info);
+}
+
+/// `new ReflectionMethod($class, $function)` (or `ReflectionFunction`),
+/// when the function was registered.
+pub fn function(class: Option<&str>, function: &str) -> Option<FunctionInfo> {
+    FUNCTIONS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_ref()?
+        .get(&function_key(class, function))
         .cloned()
 }

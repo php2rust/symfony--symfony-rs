@@ -18,6 +18,7 @@ use symfony_messenger::stamp::{
 use symfony_messenger::transport::receiver::{
     ListableReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
+use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 
 use crate::support::std_class;
 
@@ -234,6 +235,57 @@ fn failed_envelope() -> (Envelope, RedeliveryStamp) {
         ],
     );
     (envelope, redelivery_stamp)
+}
+
+#[test]
+fn testVeryVerboseOutputForSingleMessageContainsExceptionWithTraceWithServiceLocator() {
+    let exception_line = i64::from(line!()) + 9;
+    let envelope = Envelope::new(
+        std_class(),
+        vec![
+            Arc::new(TransportMessageIdStamp::new(Value::Int(15))),
+            Arc::new(SentToFailureTransportStamp::new("async")),
+            Arc::new(RedeliveryStamp::new(0, None)),
+            Arc::new(ErrorDetailsStamp::create(&exception(
+                "RuntimeException",
+                "Things are bad!",
+                0,
+                exception_line,
+            ))),
+        ],
+    );
+    let receiver = Arc::new(MockReceiver::finding(Some(envelope)));
+
+    let failure_transport_name = "failure_receiver";
+    let mut tester = command(
+        failure_transport_name,
+        locator(&[(failure_transport_name, &receiver)]),
+    );
+    tester
+        .execute(input(&[("id", Value::Int(42))]), very_verbose(None))
+        .unwrap();
+    assert_called_with(&[Value::Int(42)], &receiver.finds());
+    let expected = format!(
+        concat!(
+            "%A\n",
+            "Exception:\n",
+            "==========\n",
+            "\n",
+            "RuntimeException {{\n",
+            "  message: \"Things are bad!\"\n",
+            "  code: 0\n",
+            "  file: \"{}\"\n",
+            "  line: %d\n",
+            "  trace: {{\n",
+            "%A",
+        ),
+        file!()
+    );
+    let display = tester.get_display(true).unwrap();
+    assert!(
+        string_matches_format(expected.as_bytes(), display.as_bytes()),
+        "{display}"
+    );
 }
 
 #[test]

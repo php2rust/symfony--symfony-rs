@@ -48,7 +48,7 @@ Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnE
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testExcludeVerbosity	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFlattenException	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValue	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineEndings	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineEndings	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithCrlfLineEndings
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	pending	
@@ -145,10 +145,10 @@ Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageIsntModified	
 Tests/Caster/SplCasterTest.php	SplCasterTest::testCastSplDoublyLinkedList	pending	
 Tests/Caster/SplCasterTest.php	SplCasterTest::testWeakMap	pending	
 Tests/Caster/SqliteCasterTest.php	SqliteCasterTest::testSqlite3Result	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithDefaults	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithExtraArgs	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubNoParamWithExtraArgs
+Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithClosure
+Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithDefaults	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithDefaults
+Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithExtraArgs
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	pending	
