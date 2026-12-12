@@ -25,9 +25,13 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-finder = { path = "../finder" }
 # AddEventAliasesPass.
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
-# Bundle and BundleSubclass.
+# Requests and request matchers of the firewall map.
+symfony-http-foundation = { path = "../http-foundation" }
+# Bundle and BundleSubclass; kernel events of the firewall listener.
 symfony-http-kernel = { path = "../http-kernel" }
-# ExposeSecurityLevel.
+# The token storage of the lazy firewall context.
+symfony-security-core = { path = "../security-core", features = ["http-foundation"] }
+# ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
 
 [dev-dependencies]

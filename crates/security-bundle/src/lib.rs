@@ -12,8 +12,10 @@
 struct ReadmeExample;
 
 pub mod dependency_injection;
+pub mod event_listener;
 mod php;
 pub mod resources;
+pub mod security;
 mod security_bundle;
 
 pub use security_bundle::SecurityBundle;
