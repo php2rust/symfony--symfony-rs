@@ -12,6 +12,7 @@
 struct ReadmeExample;
 
 pub mod attribute;
+pub mod authentication;
 pub mod controller;
 pub mod event;
 pub mod event_listener;

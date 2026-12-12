@@ -1,0 +1,33 @@
+[package]
+name = "symfony-security-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/security-bundle (configuration, extension, service files)"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# PHP values: the processed configuration and service arguments.
+php-value = { workspace = true }
+# The firewall pattern check of `check_path` (preg_match()).
+php-pcre = { workspace = true }
+# The `security` configuration tree.
+symfony-config = { path = "../config" }
+# Service definitions, the extension and the compiler passes.
+symfony-dependency-injection = { path = "../dependency-injection" }
+# ExposeSecurityLevel.
+symfony-security-http = { path = "../security-http" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+# The deprecation of `erase_credentials`.
+symfony-deprecation-contracts = { workspace = true }
+
+[lints]
+workspace = true

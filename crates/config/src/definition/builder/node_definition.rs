@@ -1136,6 +1136,14 @@ impl<C: class::Marker, P: Clone> Definition<C, P> {
         self.def.parent_node(constructor)
     }
 
+    /// The same definition, its `end()` typed as `()`: for a method that
+    /// takes a `NodeDefinition` (as a factory's `addConfiguration()`)
+    /// whatever builder it came from. The parent PHP reads when it
+    /// creates the node is kept.
+    pub fn detached(&self) -> Definition<C> {
+        Definition::from_def(self.def.clone(), ())
+    }
+
     /// The same definition as a `NodeDefinition`.
     pub fn erase(&self) -> NodeDefinition<P> {
         Definition::from_def(self.def.clone(), self.parent.clone())
