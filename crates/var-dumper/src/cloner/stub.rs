@@ -12,8 +12,10 @@
 //! Upstream: symfony/var-dumper Cloner/Stub.php
 
 use std::any::Any;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
+use php_value::reflection::{ClassInfo, PropertyInfo};
 use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
 
 /// The properties of a `Stub`.
@@ -107,6 +109,37 @@ pub enum Kind {
     ScalarStub,
     UninitializedStub,
     VirtualStub,
+    /// `TraceStub`'s own properties.
+    TraceStub(TraceOptions),
+    /// `FrameStub::$keepArgs` and `FrameStub::$inTraceStub` (its
+    /// `dumpKeys` is always `true`).
+    FrameStub {
+        keep_args: bool,
+        in_trace_stub: bool,
+    },
+    /// `ArgsStub`: `EnumStub::$dumpKeys`.
+    ArgsStub(bool),
+}
+
+/// The properties `TraceStub` adds to `Stub`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraceOptions {
+    pub keep_args: bool,
+    pub slice_offset: i64,
+    pub slice_length: Option<i64>,
+    pub numbering_offset: i64,
+}
+
+impl Default for TraceOptions {
+    /// `new TraceStub($trace)`: arguments kept, no slice.
+    fn default() -> Self {
+        Self {
+            keep_args: true,
+            slice_offset: 0,
+            slice_length: None,
+            numbering_offset: 0,
+        }
+    }
 }
 
 impl Kind {
@@ -123,7 +156,36 @@ impl Kind {
             Self::ScalarStub => "Symfony\\Component\\VarDumper\\Caster\\ScalarStub",
             Self::UninitializedStub => "Symfony\\Component\\VarDumper\\Caster\\UninitializedStub",
             Self::VirtualStub => "Symfony\\Component\\VarDumper\\Caster\\VirtualStub",
+            Self::TraceStub(_) => "Symfony\\Component\\VarDumper\\Caster\\TraceStub",
+            Self::FrameStub { .. } => "Symfony\\Component\\VarDumper\\Caster\\FrameStub",
+            Self::ArgsStub(_) => "Symfony\\Component\\VarDumper\\Caster\\ArgsStub",
         }
+    }
+
+    /// The `&'static` name of a stub class given by name.
+    fn class_of(name: &str) -> &'static str {
+        [
+            Self::Stub,
+            Self::CutStub,
+            Self::CutArrayStub(PhpArray::new()),
+            Self::ConstStub,
+            Self::ClassStub,
+            Self::LinkStub(false),
+            Self::EnumStub(true),
+            Self::ScalarStub,
+            Self::UninitializedStub,
+            Self::VirtualStub,
+            Self::TraceStub(TraceOptions::default()),
+            Self::FrameStub {
+                keep_args: true,
+                in_trace_stub: false,
+            },
+            Self::ArgsStub(true),
+        ]
+        .iter()
+        .map(Self::class)
+        .find(|class| *class == name)
+        .unwrap_or("")
     }
 
     /// The parent classes, nearest first (`class_parents()`).
@@ -131,13 +193,28 @@ impl Kind {
         const STUB: &str = "Symfony\\Component\\VarDumper\\Cloner\\Stub";
         const CUT: &str = "Symfony\\Component\\VarDumper\\Caster\\CutStub";
         const CONST: &str = "Symfony\\Component\\VarDumper\\Caster\\ConstStub";
+        const ENUM: &str = "Symfony\\Component\\VarDumper\\Caster\\EnumStub";
         match self {
             Self::Stub => &[],
-            Self::CutStub | Self::ConstStub | Self::EnumStub(_) | Self::ScalarStub => &[STUB],
+            Self::CutStub
+            | Self::ConstStub
+            | Self::EnumStub(_)
+            | Self::ScalarStub
+            | Self::TraceStub(_) => &[STUB],
+            Self::FrameStub { .. } | Self::ArgsStub(_) => &[ENUM, STUB],
             Self::CutArrayStub(_) => &[CUT, STUB],
             Self::ClassStub | Self::LinkStub(_) | Self::UninitializedStub | Self::VirtualStub => {
                 &[CONST, STUB]
             }
+        }
+    }
+
+    /// `EnumStub::$dumpKeys`, for an `EnumStub` or a subclass of it.
+    pub const fn dump_keys(&self) -> Option<bool> {
+        match self {
+            Self::EnumStub(dump_keys) | Self::ArgsStub(dump_keys) => Some(*dump_keys),
+            Self::FrameStub { .. } => Some(true),
+            _ => None,
         }
     }
 
@@ -210,6 +287,10 @@ impl PhpObject for StubObject {
         self.kind.class()
     }
 
+    fn class_info(&self) -> Option<&ClassInfo> {
+        CLASS_INFO.get(self.kind.class())
+    }
+
     fn properties(&self) -> PhpArray {
         let mut a = self.lock().to_array();
         match &self.kind {
@@ -217,7 +298,26 @@ impl PhpObject for StubObject {
                 a.insert("preservedSubset", Value::Array(preserved.clone()));
             }
             Kind::LinkStub(in_vendor) => a.insert("inVendor", Value::Bool(*in_vendor)),
-            Kind::EnumStub(dump_keys) => a.insert("dumpKeys", Value::Bool(*dump_keys)),
+            Kind::EnumStub(dump_keys) | Kind::ArgsStub(dump_keys) => {
+                a.insert("dumpKeys", Value::Bool(*dump_keys));
+            }
+            Kind::FrameStub {
+                keep_args,
+                in_trace_stub,
+            } => {
+                a.insert("dumpKeys", Value::Bool(true));
+                a.insert("keepArgs", Value::Bool(*keep_args));
+                a.insert("inTraceStub", Value::Bool(*in_trace_stub));
+            }
+            Kind::TraceStub(options) => {
+                a.insert("keepArgs", Value::Bool(options.keep_args));
+                a.insert("sliceOffset", Value::Int(options.slice_offset));
+                a.insert(
+                    "sliceLength",
+                    options.slice_length.map_or(Value::Null, Value::Int),
+                );
+                a.insert("numberingOffset", Value::Int(options.numbering_offset));
+            }
             _ => {}
         }
         a
@@ -239,3 +339,70 @@ impl PhpObject for StubObject {
             || (self.kind.is_const_stub() && class.eq_ignore_ascii_case("Stringable"))
     }
 }
+
+/// The declared (public) properties of `Stub` and its subclasses, so a
+/// stub dumped on its own shows them as declared, not dynamic, ones.
+static CLASS_INFO: LazyLock<HashMap<&'static str, ClassInfo>> = LazyLock::new(|| {
+    let declare = |info: ClassInfo, properties: &[(&str, &str)]| {
+        properties.iter().fold(info, |info, (name, ty)| {
+            info.property(PropertyInfo::new(name).typed(ty))
+        })
+    };
+    let stub = declare(
+        ClassInfo::new(Kind::Stub.class()),
+        &[
+            ("type", "int"),
+            ("class", "string|int|null"),
+            ("value", "mixed"),
+            ("cut", "int"),
+            ("handle", "int"),
+            ("refCount", "int"),
+            ("position", "int"),
+            ("attr", "array"),
+        ],
+    );
+    let child = |kind: &Kind, parent: &ClassInfo, properties: &[(&str, &str)]| {
+        declare(ClassInfo::new(kind.class()).extends(parent), properties)
+    };
+    let cut = child(&Kind::CutStub, &stub, &[]);
+    let const_stub = child(&Kind::ConstStub, &stub, &[]);
+    let enum_stub = child(&Kind::EnumStub(true), &stub, &[("dumpKeys", "bool")]);
+    let mut all = vec![
+        child(
+            &Kind::CutArrayStub(PhpArray::new()),
+            &cut,
+            &[("preservedSubset", "array")],
+        ),
+        child(&Kind::ClassStub, &const_stub, &[]),
+        child(&Kind::LinkStub(false), &const_stub, &[("inVendor", "bool")]),
+        child(&Kind::ScalarStub, &stub, &[]),
+        child(&Kind::UninitializedStub, &const_stub, &[]),
+        child(&Kind::VirtualStub, &const_stub, &[]),
+        child(
+            &Kind::TraceStub(TraceOptions::default()),
+            &stub,
+            &[
+                ("keepArgs", "bool"),
+                ("sliceOffset", "int"),
+                ("sliceLength", "?int"),
+                ("numberingOffset", "int"),
+            ],
+        ),
+        child(
+            &Kind::FrameStub {
+                keep_args: true,
+                in_trace_stub: false,
+            },
+            &enum_stub,
+            &[("keepArgs", "bool"), ("inTraceStub", "bool")],
+        ),
+        child(&Kind::ArgsStub(true), &enum_stub, &[]),
+    ];
+    all.extend([stub, cut, const_stub, enum_stub]);
+    all.into_iter()
+        .map(|info| {
+            let class = Kind::class_of(&info.name);
+            (class, info)
+        })
+        .collect()
+});

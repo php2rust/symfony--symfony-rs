@@ -73,7 +73,7 @@ pub fn cast_enum(c: &Value, a: PhpArray, stub: &mut Stub, is_nested: bool) -> Ph
     let Some(object) = StubObject::from_value(c) else {
         return a;
     };
-    let dump_keys = matches!(object.kind(), Kind::EnumStub(true));
+    let dump_keys = object.kind().dump_keys() == Some(true);
     let c = object.get();
     stub.class = if dump_keys {
         Value::from("")

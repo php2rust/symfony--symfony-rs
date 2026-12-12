@@ -3,9 +3,8 @@
 //!
 //! The commands hold a [`FailedMessagesBase`] (PHP's parent class).
 //! `createCloner()`'s `FlattenException` caster shows the exception's
-//! class, message, code, file, line, trace and previous exception; the
-//! trace is the plain array of frames, as symfony-var-dumper has no
-//! `TraceStub` caster yet.
+//! class, message, code, file, line, trace (a `TraceStub`) and previous
+//! exception.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -26,6 +25,8 @@ use symfony_console::question::question::Question;
 use symfony_console::style::symfony_style::{StyleWithErrorStyle, SymfonyStyle};
 use symfony_error_handler::exception::flatten_exception::FlattenException;
 use symfony_var_dumper::caster::caster::Caster;
+use symfony_var_dumper::caster::trace_stub;
+use symfony_var_dumper::cloner::stub::TraceOptions;
 use symfony_var_dumper::{VarCloner, caster};
 
 use super::{Result, console_error};
@@ -440,13 +441,17 @@ fn create_cloner() -> VarCloner {
             );
             a.insert(
                 virtual_key("trace"),
-                Value::Array(PhpArray::list(
-                    flatten_exception
-                        .get_trace()
-                        .iter()
-                        .cloned()
-                        .map(Value::Array),
-                )),
+                trace_stub::new(
+                    PhpArray::list(
+                        flatten_exception
+                            .get_trace()
+                            .iter()
+                            .cloned()
+                            .map(Value::Array),
+                    ),
+                    TraceOptions::default(),
+                )
+                .to_value(),
             );
             a.insert(
                 virtual_key("previous"),

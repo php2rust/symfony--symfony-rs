@@ -1,0 +1,737 @@
+//! Port of Symfony\Component\VarDumper\Caster\ExceptionCaster.php: the
+//! casters of backtraces (`TraceStub`, `FrameStub`), of a
+//! `FlattenException` and of a `SilencedErrorContext`.
+//!
+//! Rust errors are not PHP `\Exception`/`\Error` objects, so
+//! `castError()`, `castException()`, `castErrorException()` and
+//! `castThrowingCasterException()` have nothing to cast. A frame of a
+//! Twig template (`is_subclass_of($class, 'Twig\Template')`) is not
+//! recognized: Twig templates are not PHP classes here, so the excerpt is
+//! the one of the PHP file. A function's signature in an excerpt comes
+//! from [`crate::reflection::function`].
+//!
+//! `$srcContext` and `$traceArgs` are static properties in PHP; here they
+//! are kept per thread ([`set_src_context`], [`set_trace_args`]), as is
+//! the cache of source excerpts.
+//!
+//! Upstream: symfony/var-dumper Caster/ExceptionCaster.php
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::fmt::Write as _;
+use std::sync::Arc;
+
+use php_value::path::to_path;
+use php_value::reflection::ParameterKind;
+use php_value::url::rawurlencode;
+use php_value::{Key, PhpArray, PhpString, Value};
+
+use super::caster::Caster;
+use super::{
+    args_stub, class_stub, const_stub, cut_stub, enum_stub, frame_stub, link_stub, trace_stub,
+};
+use crate::cloner::stub::{Kind, Stub, StubObject, TraceOptions};
+use crate::reflection::{self, FunctionInfo};
+
+/// The class `castFlattenException()` is registered for.
+pub const FLATTEN_EXCEPTION: &str = "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException";
+
+/// The class `castSilencedErrorContext()` is registered for.
+pub const SILENCED_ERROR_CONTEXT: &str =
+    "Symfony\\Component\\ErrorHandler\\Exception\\SilencedErrorContext";
+
+/// `ExceptionCaster::$errorTypes`.
+pub const ERROR_TYPES: [(i64, &str); 15] = [
+    (8192, "E_DEPRECATED"),
+    (16384, "E_USER_DEPRECATED"),
+    (4096, "E_RECOVERABLE_ERROR"),
+    (1, "E_ERROR"),
+    (2, "E_WARNING"),
+    (4, "E_PARSE"),
+    (8, "E_NOTICE"),
+    (16, "E_CORE_ERROR"),
+    (32, "E_CORE_WARNING"),
+    (64, "E_COMPILE_ERROR"),
+    (128, "E_COMPILE_WARNING"),
+    (256, "E_USER_ERROR"),
+    (512, "E_USER_WARNING"),
+    (1024, "E_USER_NOTICE"),
+    (2048, "E_STRICT"),
+];
+
+thread_local! {
+    static SRC_CONTEXT: Cell<i64> = const { Cell::new(1) };
+    static TRACE_ARGS: Cell<bool> = const { Cell::new(true) };
+    static FRAMES_CACHE: RefCell<HashMap<Vec<u8>, Arc<StubObject>>> = RefCell::new(HashMap::new());
+}
+
+/// `ExceptionCaster::$srcContext`: the lines shown around a frame's line
+/// (negative: no source).
+pub fn src_context() -> i64 {
+    SRC_CONTEXT.with(Cell::get)
+}
+
+/// `ExceptionCaster::$srcContext = $lines`.
+pub fn set_src_context(lines: i64) {
+    SRC_CONTEXT.with(|c| c.set(lines));
+}
+
+/// `ExceptionCaster::$traceArgs`: whether traces show the arguments.
+pub fn trace_args() -> bool {
+    TRACE_ARGS.with(Cell::get)
+}
+
+/// `ExceptionCaster::$traceArgs = $keep`.
+pub fn set_trace_args(keep: bool) {
+    TRACE_ARGS.with(|c| c.set(keep));
+}
+
+fn virtual_key(name: &str) -> Key {
+    Key::from_bytes(format!("{}{name}", Caster::PREFIX_VIRTUAL).as_bytes())
+}
+
+fn field<'a>(frame: &'a PhpArray, name: &str) -> Option<&'a Value> {
+    frame.get(&Key::from(name)).filter(|v| !v.is_null())
+}
+
+fn text(frame: &PhpArray, name: &str) -> Vec<u8> {
+    field(frame, name).map_or_else(Vec::new, |v| crate::string(v).as_bytes().to_vec())
+}
+
+/// `substr_replace($s, $insert, 2, 0)`.
+fn insert_at_2(s: &[u8], insert: &[u8]) -> Vec<u8> {
+    let at = s.len().min(2);
+    [&s[..at], insert, &s[at..]].concat()
+}
+
+/// `castSilencedErrorContext()`.
+pub fn cast_silenced_error_context(mut a: PhpArray) -> PhpArray {
+    let s_prefix = format!("\0{SILENCED_ERROR_CONTEXT}\0");
+    let key = |name: &str| Key::from_bytes(format!("{s_prefix}{name}").as_bytes());
+
+    let Some(severity) = a.get(&key("severity")).filter(|v| !v.is_null()).cloned() else {
+        return a;
+    };
+    if let Value::Int(severity) = severity
+        && let Some((_, name)) = ERROR_TYPES.iter().find(|(t, _)| *t == severity)
+    {
+        a.insert(
+            key("severity"),
+            const_stub::new(name, Some(Value::Int(severity))).to_value(),
+        );
+    }
+
+    let mut first = PhpArray::new();
+    first.insert("file", a.get(&key("file")).cloned().unwrap_or(Value::Null));
+    first.insert("line", a.get(&key("line")).cloned().unwrap_or(Value::Null));
+    let mut trace = vec![Value::Array(first)];
+    if let Some(Value::Array(rest)) = a.get(&key("trace")) {
+        trace.extend(rest.values().cloned());
+    }
+
+    a.remove(&key("file"));
+    a.remove(&key("line"));
+    a.remove(&key("trace"));
+    a.insert(
+        virtual_key("trace"),
+        trace_stub::new(
+            PhpArray::list(trace),
+            TraceOptions {
+                keep_args: trace_args(),
+                ..TraceOptions::default()
+            },
+        )
+        .to_value(),
+    );
+    a
+}
+
+/// `castTraceStub()`: a nested trace as one entry per frame, labeled with
+/// the call it made and its stack level.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, ported statement by statement"
+)]
+pub fn cast_trace_stub(trace: &Value, a: PhpArray, stub: &mut Stub, is_nested: bool) -> PhpArray {
+    if !is_nested {
+        return a;
+    }
+    let Some(trace) = StubObject::from_value(trace) else {
+        return a;
+    };
+    let Kind::TraceStub(options) = *trace.kind() else {
+        return a;
+    };
+    stub.class = Value::from("");
+    stub.handle = 0;
+    let mut frames: Vec<PhpArray> = match trace.get().value {
+        Value::Array(frames) => frames
+            .values()
+            .map(|f| match f {
+                Value::Array(f) => f.clone(),
+                _ => PhpArray::new(),
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+
+    let mut a = PhpArray::new();
+    let mut j = i64::try_from(frames.len()).unwrap_or(i64::MAX);
+    let mut i = options.slice_offset;
+    if i < 0 {
+        i = (j + i).max(0);
+    }
+    let Some(start) = usize::try_from(i).ok().filter(|i| *i < frames.len()) else {
+        return PhpArray::new();
+    };
+    let mut last_call: Vec<u8> = if field(&frames[start], "function").is_some() {
+        let mut call = if field(&frames[start], "class").is_some() {
+            [text(&frames[0], "class"), text(&frames[start], "type")].concat()
+        } else {
+            Vec::new()
+        };
+        call.extend(text(&frames[start], "function"));
+        call.extend(b"()");
+        call
+    } else {
+        Vec::new()
+    };
+    let mut sentinel = PhpArray::new();
+    sentinel.insert("function", Value::from(""));
+    frames.push(sentinel);
+    let mut collapse = false;
+
+    j += options.numbering_offset - i;
+    let mut i = start + 1;
+    while i < frames.len() {
+        let f = &frames[i];
+        let call: Vec<u8> = if field(f, "function").is_some() {
+            let mut call = if field(f, "class").is_some() {
+                [text(f, "class"), text(f, "type")].concat()
+            } else {
+                Vec::new()
+            };
+            call.extend(text(f, "function"));
+            call
+        } else {
+            b"???".to_vec()
+        };
+
+        let mut frame_array = PhpArray::new();
+        for name in ["object", "class", "type", "function"] {
+            frame_array.insert(name, field(f, name).cloned().unwrap_or(Value::Null));
+        }
+        for (k, v) in frames[i - 1].iter() {
+            if !frame_array.contains_key(k) {
+                frame_array.insert(k.clone(), v.clone());
+            }
+        }
+        let frame_stub = frame_stub::new(frame_array, false, true);
+        let cast = cast_frame_stub(&frame_stub.to_value(), PhpArray::new(), true);
+
+        let (label, frame) = if let Some(src) = cast
+            .get(&virtual_key("src"))
+            .and_then(StubObject::from_value)
+        {
+            let mut label = Vec::new();
+            let mut frame = Value::Null;
+            if let Value::Array(entries) = src.get().value {
+                for (k, v) in entries.iter() {
+                    label = k.bytes().to_vec();
+                    frame = v.clone();
+                    if label.starts_with(b"\0~collapse=0") {
+                        if collapse {
+                            label[11] = b'1';
+                        } else {
+                            collapse = true;
+                        }
+                    }
+                    label = insert_at_2(&label, format!("title=Stack level {j}.&").as_bytes());
+                }
+            }
+            let f = &frames[i - 1];
+            if let Some(source) = StubObject::from_value(&frame)
+                && source.kind().dump_keys().is_some()
+                && options.keep_args
+                && let Some(Value::Array(args)) = field(f, "args")
+                && !args.is_empty()
+            {
+                let function = text(f, "function");
+                let class =
+                    field(f, "class").map(|c| crate::string(c).to_string_lossy().into_owned());
+                let arguments =
+                    args_stub::new(args, &String::from_utf8_lossy(&function), class.as_deref());
+                if let Value::Array(values) = &mut source.lock().value {
+                    values.insert("arguments", arguments.to_value());
+                }
+            }
+            (label, frame)
+        } else if last_call != b"???" {
+            let class = class_stub::new(&String::from_utf8_lossy(&last_call)).get();
+            let value = crate::string(&class.value).as_bytes().to_vec();
+            let label = if let Some(Value::Int(ellipsis)) = class.attr.get(&Key::from("ellipsis")) {
+                let ellipsis = ellipsis + 2;
+                let attrs = format!(
+                    "ellipsis-type=class&ellipsis={ellipsis}&ellipsis-tail=1&title=Stack level {j}."
+                );
+                [
+                    insert_at_2(Caster::PREFIX_VIRTUAL.as_bytes(), attrs.as_bytes()),
+                    value,
+                    b"()".to_vec(),
+                ]
+                .concat()
+            } else {
+                let attrs = format!("title=Stack level {j}.");
+                [
+                    insert_at_2(Caster::PREFIX_VIRTUAL.as_bytes(), attrs.as_bytes()),
+                    value,
+                    b"()".to_vec(),
+                ]
+                .concat()
+            };
+            (label, frame_stub.to_value())
+        } else {
+            let attrs = format!("title=Stack level {j}.");
+            let label = [
+                insert_at_2(Caster::PREFIX_VIRTUAL.as_bytes(), attrs.as_bytes()),
+                last_call.clone(),
+            ]
+            .concat();
+            (label, frame_stub.to_value())
+        };
+        let is_enum =
+            StubObject::from_value(&frame).is_some_and(|s| s.kind().dump_keys().is_some());
+        let separator = format!("separator={}&", if is_enum { ' ' } else { ':' });
+        a.insert(
+            Key::from_bytes(&insert_at_2(&label, separator.as_bytes())),
+            frame,
+        );
+
+        last_call = call;
+        i += 1;
+        j -= 1;
+    }
+    if let Some(length) = options.slice_length {
+        let n = i64::try_from(a.len()).unwrap_or(i64::MAX);
+        let keep = if length < 0 {
+            (n + length).max(0)
+        } else {
+            length.min(n)
+        };
+        a = a
+            .iter()
+            .take(usize::try_from(keep).unwrap_or(0))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+    }
+    a
+}
+
+/// `castFrameStub()`: a nested frame with an excerpt of its source.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, ported statement by statement"
+)]
+pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpArray {
+    if !is_nested {
+        return a;
+    }
+    let Some(frame) = StubObject::from_value(frame) else {
+        return a;
+    };
+    let Kind::FrameStub {
+        keep_args,
+        in_trace_stub,
+    } = *frame.kind()
+    else {
+        return a;
+    };
+    let mut f = match frame.get().value {
+        Value::Array(f) => f,
+        _ => PhpArray::new(),
+    };
+
+    if field(&f, "file").is_some() && field(&f, "line").is_some() {
+        let context = src_context();
+        let cache_key = [
+            text(&f, "file"),
+            b"-".to_vec(),
+            text(&f, "line"),
+            b"-".to_vec(),
+            text(&f, "class"),
+            b"-".to_vec(),
+            text(&f, "type"),
+            b"-".to_vec(),
+            text(&f, "function"),
+            format!("-{context}").into_bytes(),
+        ]
+        .concat();
+
+        if let Some(cached) = FRAMES_CACHE.with(|c| c.borrow().get(&cache_key).cloned()) {
+            a.insert(virtual_key("src"), cached.to_value());
+        } else {
+            if let Some((file, line)) = eval_origin(&text(&f, "file")) {
+                f.insert("file", Value::String(PhpString::from(file.as_slice())));
+                f.insert("line", Value::Int(line));
+            }
+            let file = text(&f, "file");
+            let line_value = f.get(&Key::from("line")).cloned().unwrap_or(Value::Null);
+            let line = php_value::ops::to_int(&line_value);
+            let mut src = line_value;
+            let mut src_key = file.clone();
+            let ellipsis_stub = link_stub::new(&src_key, 0, None);
+            let in_vendor = matches!(ellipsis_stub.kind(), Kind::LinkStub(true));
+            let mut src_attr = format!("collapse={}", i32::from(in_vendor));
+            let link_attr = ellipsis_stub.get().attr;
+            let int_attr = |name: &str| match link_attr.get(&Key::from(name)) {
+                Some(Value::Int(v)) => *v,
+                _ => 0,
+            };
+            let ellipsis_tail = int_attr("ellipsis-tail");
+            let mut ellipsis = int_attr("ellipsis");
+
+            let is_file = to_path(&file).is_some_and(|p| p.is_file());
+            if is_file && 0 <= context {
+                let contents = to_path(&file)
+                    .and_then(|p| std::fs::read(p).ok())
+                    .unwrap_or_default();
+                src = extract_source(&contents, line, context, "php", Some(&file), &f).to_value();
+                src_key.extend(format!(":{line}").into_bytes());
+                if ellipsis != 0 {
+                    ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
+                }
+                src_attr.push_str("&separator= &file=");
+                src_attr.push_str(&String::from_utf8_lossy(&rawurlencode(&file)));
+                let _ = write!(src_attr, "&line={line}");
+            } else {
+                src_attr.push_str("&separator=:");
+            }
+            if ellipsis != 0 {
+                let _ = write!(
+                    src_attr,
+                    "&ellipsis-type=path&ellipsis={ellipsis}&ellipsis-tail={ellipsis_tail}"
+                );
+            }
+            let mut entries = PhpArray::new();
+            entries.insert(
+                Key::from_bytes(&[b"\0~", src_attr.as_bytes(), b"\0", &src_key].concat()),
+                src,
+            );
+            let stub = enum_stub::new(entries, true);
+            FRAMES_CACHE.with(|c| c.borrow_mut().insert(cache_key, Arc::clone(&stub)));
+            a.insert(virtual_key("src"), stub.to_value());
+        }
+    }
+
+    a.remove(&virtual_key("args"));
+    a.remove(&virtual_key("line"));
+    a.remove(&virtual_key("file"));
+    if in_trace_stub {
+        a.remove(&virtual_key("class"));
+        a.remove(&virtual_key("type"));
+        a.remove(&virtual_key("function"));
+    }
+    a = a
+        .iter()
+        .filter(|(_, v)| v.is_truthy())
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    if keep_args
+        && let Some(Value::Array(args)) = field(&f, "args")
+        && !args.is_empty()
+    {
+        let function = text(&f, "function");
+        let class = field(&f, "class").map(|c| crate::string(c).to_string_lossy().into_owned());
+        a.insert(
+            virtual_key("arguments"),
+            args_stub::new(args, &String::from_utf8_lossy(&function), class.as_deref()).to_value(),
+        );
+    }
+    a
+}
+
+/// `castFlattenException()`: a nested exception's trace as a string is
+/// cut.
+pub fn cast_flatten_exception(mut a: PhpArray, is_nested: bool) -> PhpArray {
+    if is_nested {
+        let k = Caster::private_key(FLATTEN_EXCEPTION, "traceAsString");
+        let value = a.get(&k).cloned().unwrap_or(Value::Null);
+        a.insert(k, cut_stub::new(&value).to_value());
+    }
+    a
+}
+
+/// The file and line of `eval()`'d code or of a runtime-created function:
+/// `/\((\d+)\)(?:\([\da-f]{32}\))? : (?:eval\(\)'d code|runtime-created function)$/`.
+fn eval_origin(file: &[u8]) -> Option<(Vec<u8>, i64)> {
+    let rest = file
+        .strip_suffix(b" : eval()'d code")
+        .or_else(|| file.strip_suffix(b" : runtime-created function"))?;
+    let hash = |s: &[u8]| -> Option<usize> {
+        let s = s.strip_suffix(b")")?;
+        let open = s.len().checked_sub(33)?;
+        (s[open] == b'('
+            && s[open + 1..]
+                .iter()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(b)))
+        .then_some(open)
+    };
+    let line_paren = |s: &[u8]| -> Option<(usize, i64)> {
+        let s = s.strip_suffix(b")")?;
+        let open = s.iter().rposition(|b| *b == b'(')?;
+        let digits = &s[open + 1..];
+        if digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+            return None;
+        }
+        Some((open, str::from_utf8(digits).ok()?.parse().ok()?))
+    };
+    let (open, line) = line_paren(rest).or_else(|| line_paren(&rest[..hash(rest)?]))?;
+    Some((rest[..open].to_vec(), line))
+}
+
+/// `extractSource()`: the lines around `line`, without their common
+/// indentation, as `ConstStub`s (the frame's own line has the call as its
+/// value), after the called function's signature.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream method, ported statement by statement"
+)]
+fn extract_source(
+    src_lines: &[u8],
+    line: i64,
+    src_context: i64,
+    lang: &str,
+    file: Option<&[u8]>,
+    frame: &PhpArray,
+) -> Arc<StubObject> {
+    let bytes = normalize_line_endings(src_lines);
+    let all_lines: Vec<&[u8]> = bytes.split(|b| *b == b'\n').collect();
+    let mut src: Vec<Vec<u8>> = Vec::new();
+    for i in (line - 1 - src_context)..=(line - 1 + src_context) {
+        let mut l = usize::try_from(i)
+            .ok()
+            .and_then(|i| all_lines.get(i))
+            .map_or_else(Vec::new, |l| l.to_vec());
+        l.push(b'\n');
+        src.push(l);
+    }
+
+    let mut out = PhpArray::new();
+    let signature_stub = if field(frame, "function").is_some_and(Value::is_truthy) {
+        let object = php_value::object::StdClass::object(PhpArray::new());
+        let stub = cut_stub::new(&object);
+        {
+            let mut s = stub.lock();
+            let mut class = if field(frame, "class").is_some() {
+                [text(frame, "class"), text(frame, "type")].concat()
+            } else {
+                Vec::new()
+            };
+            class.extend(text(frame, "function"));
+            s.r#type = Stub::TYPE_OBJECT;
+            s.attr.insert("cut_hash", Value::Bool(true));
+            s.attr.insert(
+                "file",
+                frame
+                    .get(&Key::from("file"))
+                    .cloned()
+                    .unwrap_or(Value::Null),
+            );
+            s.attr.insert(
+                "line",
+                frame
+                    .get(&Key::from("line"))
+                    .cloned()
+                    .unwrap_or(Value::Null),
+            );
+
+            let class_name =
+                field(frame, "class").map(|c| crate::string(c).to_string_lossy().into_owned());
+            let function = String::from_utf8_lossy(&text(frame, "function")).into_owned();
+            if let Some(caller) = reflection::function(class_name.as_deref(), &function) {
+                class.extend(signature(&caller).into_bytes());
+                if let Some(location) = &caller.location {
+                    s.attr.insert(
+                        "file",
+                        Value::String(PhpString::from(location.file.as_slice())),
+                    );
+                    s.attr.insert("line", Value::Int(location.line));
+                }
+            }
+            s.class = Value::String(PhpString::from(class.as_slice()));
+        }
+        out.insert(Key::from_bytes(b"\0~separator=\0"), stub.to_value());
+        Some(stub)
+    } else {
+        None
+    };
+
+    let mut ltrim = 0usize;
+    loop {
+        let mut pad: Option<u8> = None;
+        let mut broke = false;
+        for l in src.iter().rev() {
+            if let Some(&c) = l.get(ltrim)
+                && c != b'\n'
+            {
+                let p = *pad.get_or_insert(c);
+                if (c != b' ' && c != b'\t') || p != c {
+                    broke = true;
+                    break;
+                }
+            }
+        }
+        ltrim += 1;
+        if broke || pad.is_none() {
+            break;
+        }
+    }
+    ltrim -= 1;
+
+    let in_call = signature_stub
+        .as_ref()
+        .map_or_else(PhpString::default, |stub| {
+            let mut text = b"in ".to_vec();
+            text.extend(crate::string(&stub.lock().class).as_bytes());
+            PhpString::from(text.as_slice())
+        });
+    let context = usize::try_from(src_context).unwrap_or(0);
+    for (i, c) in src.into_iter().enumerate() {
+        let mut c = if ltrim > 0 {
+            if c.len() > ltrim {
+                c[ltrim..].to_vec()
+            } else {
+                let start = c
+                    .iter()
+                    .position(|b| *b != b' ' && *b != b'\t')
+                    .unwrap_or(c.len());
+                c[start..].to_vec()
+            }
+        } else {
+            c
+        };
+        c.pop();
+        let text = Value::String(PhpString::from(c.as_slice()));
+        let stub = if i == context {
+            let stub = const_stub::new(
+                &String::from_utf8_lossy(&c),
+                Some(Value::String(in_call.clone())),
+            );
+            if let Some(file) = file {
+                let mut s = stub.lock();
+                s.attr.insert("file", Value::String(PhpString::from(file)));
+                s.attr.insert("line", Value::Int(line));
+            }
+            stub
+        } else {
+            const_stub::new("default", Some(text))
+        };
+        stub.lock().attr.insert("lang", Value::from(lang));
+        let number = i64::try_from(i).unwrap_or(0) + line - src_context;
+        out.insert(
+            Key::from_bytes(format!("\0~separator=› &{number}\0").as_bytes()),
+            stub.to_value(),
+        );
+    }
+    enum_stub::new(out, true)
+}
+
+/// `str_replace(["\r\n", "\r"], "\n", $srcLines)`.
+fn normalize_line_endings(bytes: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'\r' {
+            out.push(b'\n');
+            if bytes.get(i + 1) == Some(&b'\n') {
+                i += 1;
+            }
+        } else {
+            out.push(bytes[i]);
+        }
+        i += 1;
+    }
+    out
+}
+
+/// `ReflectionCaster::getSignature(ReflectionCaster::castFunctionAbstract(...))`:
+/// `($a, ?int $b = null): Type`.
+fn signature(function: &FunctionInfo) -> String {
+    let mut signature = String::new();
+    for parameter in &function.info.parameters {
+        signature.push_str(", ");
+        if let Some(ty) = &parameter.ty {
+            if let Some(name) = ty.name() {
+                if ty.allows_null() && name != "mixed" && name != "null" {
+                    signature.push('?');
+                }
+                signature.push_str(short_name(name));
+            } else {
+                signature.push_str(&ty.to_string());
+            }
+            signature.push(' ');
+        }
+        let mut k = format!("${}", parameter.name);
+        if parameter.kind == ParameterKind::Variadic {
+            k = format!("...{k}");
+        }
+        if function.is_passed_by_reference(&parameter.name) {
+            k = format!("&{k}");
+        }
+        signature.push_str(&k);
+
+        let Some(default) = parameter
+            .default
+            .as_ref()
+            .filter(|_| parameter.kind == ParameterKind::Optional)
+        else {
+            continue;
+        };
+        signature.push_str(" = ");
+        match default {
+            Value::Null => signature.push_str("null"),
+            Value::Array(v) if v.is_empty() => signature.push_str("[]"),
+            Value::Array(v) => {
+                let _ = write!(signature, "[…{}]", v.len());
+            }
+            Value::String(v) => {
+                let bytes = v.as_bytes();
+                if bytes.len() < 10 && !bytes.contains(&b'\\') {
+                    let _ = write!(signature, "'{}'", v.to_string_lossy());
+                } else {
+                    let _ = write!(signature, "'…{}'", bytes.len());
+                }
+            }
+            Value::Bool(v) => signature.push_str(if *v { "true" } else { "false" }),
+            Value::Object(o) => {
+                signature.push_str("new ");
+                signature.push_str(short_name(php_value::value::debug_class_name(o.class())));
+            }
+            other => signature.push_str(&crate::string(other).to_string_lossy()),
+        }
+    }
+    let mut out = String::new();
+    if function.info.returns_reference {
+        out.push('&');
+    }
+    out.push('(');
+    out.push_str(signature.get(2..).unwrap_or_default());
+    out.push(')');
+    if let Some(ty) = &function.info.return_type {
+        let name = match ty.name() {
+            Some(name) if ty.allows_null() && name != "mixed" && name != "null" => {
+                format!("?{name}")
+            }
+            Some(name) => name.to_owned(),
+            None => ty.to_string(),
+        };
+        out.push_str(": ");
+        out.push_str(short_name(&name));
+    }
+    out
+}
+
+/// `substr(strrchr('\\'.$name, '\\'), 1)`.
+fn short_name(name: &str) -> &str {
+    name.rfind('\\').map_or(name, |i| &name[i + 1..])
+}

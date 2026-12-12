@@ -50,6 +50,7 @@
 #   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh messenger-signing crates/messenger/tests/data/signing.json (SigningSerializer signatures and verdicts)
+#   scripts/record.sh var-dumper-traces crates/var-dumper/tests/data/traces.json (TraceStub, FrameStub and ArgsStub dumps)
 #   scripts/record.sh messenger-error-details crates/messenger/tests/data/error_details.json (serialized ErrorDetailsStamps and ValidationStamps)
 #   scripts/record.sh messenger-serializer-classes crates/messenger/tests/data/serializer_classes.json (stamp declarations the Serializer reflects on)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
@@ -1550,6 +1551,16 @@ messenger_signing() {
     echo "SigningSerializer vectors written to $out"
 }
 
+var_dumper_traces() {
+    local out=crates/var-dumper/tests/data/traces.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/var_dumper_traces.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "var-dumper trace dumps written to $out"
+}
+
 messenger_serializer_classes() {
     local out=crates/messenger/tests/data/serializer_classes.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1673,6 +1684,7 @@ case "${1:-}" in
     dom-crawler-charsets) dom_crawler_charsets ;;
     clock) clock ;;
     messenger-signing) messenger_signing ;;
+    var-dumper-traces) var_dumper_traces ;;
     messenger-error-details) messenger_error_details ;;
     messenger-serializer-classes) messenger_serializer_classes ;;
     cache) cache ;;

@@ -84,12 +84,6 @@ assert_eq!(&Value::from("done"), handled.get_result());
   that RustCrypto gives here (`md5`, `sha1`, `sha224`, `sha256`,
   `sha384`, `sha512/224`, `sha512/256`, `sha512`); another name throws
   the `\ValueError` PHP throws for an unknown algorithm.
-- **Dump of a failed message's exception.** symfony-var-dumper has no
-  `TraceStub` caster yet, so the `trace` of the exception that
-  `messenger:failed:show -vv` dumps is the plain array of frames
-  (FailedMessagesShowCommandTest
-  `testVeryVerboseOutputForSingleMessageContainsExceptionWithTraceWithServiceLocator`
-  stays pending).
 - **`messenger:failed:retry` asks while the worker runs.** PHP's
   `WorkerMessageReceivedEvent` listener writes to the output and asks
   for an action inside `Worker::run()`. Here the worker runs on a scoped

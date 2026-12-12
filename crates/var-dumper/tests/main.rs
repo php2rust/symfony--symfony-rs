@@ -13,6 +13,7 @@ mod caster_test;
 mod cli_dumper_test;
 mod common;
 mod data_test;
+mod exception_caster_test;
 mod stub_caster_test;
 mod var_cloner_test;
 mod var_dumper_test_trait_test;
