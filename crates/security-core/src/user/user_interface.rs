@@ -1,0 +1,96 @@
+//! Port of Symfony\Component\Security\Core\User\UserInterface.php: the
+//! user of a token, with the other interfaces a user class may implement
+//! (`EquatableInterface`, `PasswordAuthenticatedUserInterface`).
+//!
+//! A user is a PHP object ([`PhpObject`]): templates and controllers call
+//! its methods. [`user_of`] gives back the user of an object that a
+//! registered class ([`register_user_class`]) made.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-core User/UserInterface.php User/EquatableInterface.php User/PasswordAuthenticatedUserInterface.php
+
+use std::any::Any;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+
+use php_value::{Object, PhpObject, Value};
+
+/// `UserInterface::class`.
+pub const USER_INTERFACE: &str = "Symfony\\Component\\Security\\Core\\User\\UserInterface";
+/// `EquatableInterface::class`.
+pub const EQUATABLE_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\EquatableInterface";
+/// `PasswordAuthenticatedUserInterface::class`.
+pub const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
+
+/// A user, shared as PHP shares objects.
+pub type UserRef = Arc<dyn UserInterface>;
+
+/// `interface UserInterface`.
+pub trait UserInterface: PhpObject {
+    /// `getRoles()`.
+    fn get_roles(&self) -> Vec<String>;
+
+    /// `getUserIdentifier()`.
+    fn get_user_identifier(&self) -> String;
+
+    /// The user as an `EquatableInterface`, when its class implements it.
+    fn as_equatable(&self) -> Option<&dyn EquatableInterface> {
+        None
+    }
+
+    /// The user as a `PasswordAuthenticatedUserInterface`, when its class
+    /// implements it.
+    fn as_password_authenticated(&self) -> Option<&dyn PasswordAuthenticatedUserInterface> {
+        None
+    }
+}
+
+/// `interface PasswordAuthenticatedUserInterface`.
+pub trait PasswordAuthenticatedUserInterface {
+    /// `getPassword()`.
+    fn get_password(&self) -> Option<String>;
+}
+
+/// `interface EquatableInterface`.
+pub trait EquatableInterface {
+    /// `isEqualTo($user)`.
+    fn is_equal_to(&self, user: &dyn UserInterface) -> bool;
+}
+
+/// The user as a PHP value.
+pub fn user_value(user: &UserRef) -> Value {
+    let object: Object = Arc::clone(user) as Object;
+    Value::Object(object)
+}
+
+/// Gives back the user an object holds, when its class is registered.
+type UserCast = fn(Object) -> Option<UserRef>;
+
+static USER_CLASSES: LazyLock<RwLock<Vec<UserCast>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+
+/// Lets [`user_of`] find users of the class `T`.
+pub fn register_user_class<T: UserInterface>() {
+    fn cast<T: UserInterface>(object: Object) -> Option<UserRef> {
+        let any: Arc<dyn Any + Send + Sync> = object;
+        any.downcast::<T>().ok().map(|user| user as UserRef)
+    }
+    let mut classes = USER_CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+    let cast: UserCast = cast::<T>;
+    if !classes.iter().any(|c| std::ptr::fn_addr_eq(*c, cast)) {
+        classes.push(cast);
+    }
+}
+
+/// The user a PHP value holds: an object of a registered user class.
+pub fn user_of(value: &Value) -> Option<UserRef> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    USER_CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find_map(|cast| cast(Arc::clone(object)))
+}

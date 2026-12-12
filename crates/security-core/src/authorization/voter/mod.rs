@@ -1,0 +1,17 @@
+//! Port of Symfony\Component\Security\Core\Authorization\Voter.
+//!
+//! Upstream: none
+
+pub mod authenticated_voter;
+pub mod role_voter;
+#[expect(
+    clippy::module_inception,
+    reason = "the PHP class Voter in the namespace Voter"
+)]
+pub mod voter;
+pub mod voter_interface;
+
+pub use authenticated_voter::AuthenticatedVoter;
+pub use role_voter::RoleVoter;
+pub use voter::Voter;
+pub use voter_interface::{CacheableVoterInterface, Vote, VoterInterface};

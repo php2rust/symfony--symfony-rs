@@ -1,0 +1,22 @@
+[package]
+name = "symfony-security-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/security-core component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# PHP values: users and tokens are PHP objects; subjects and attributes.
+php-value = { workspace = true }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

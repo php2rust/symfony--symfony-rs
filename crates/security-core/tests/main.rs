@@ -1,0 +1,20 @@
+//! Tests of symfony-security-core: the upstream tests, ported. One binary;
+//! each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+mod access_decision_manager_test;
+mod authentication_trust_resolver_test;
+mod authorization_checker_test;
+mod common;
+mod mocks;
+mod token_test;
+mod user_test;
+mod voter_test;

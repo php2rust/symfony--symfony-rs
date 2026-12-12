@@ -1,0 +1,440 @@
+//! Port of Symfony\Component\Security\Core\Exception: the exception
+//! classes as one [`Error`] type whose [`Class`] tells them apart.
+//!
+//! `instanceof` is [`Error::is_a`], over each class's parents. The
+//! authentication exceptions carry their token ([`Error::token`]);
+//! `getMessageKey()` and `getMessageData()` are [`Error::message_key`] and
+//! [`Error::message_data`].
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-core Exception/AccessDeniedException.php Exception/AccountExpiredException.php Exception/AccountStatusException.php Exception/AuthenticationCredentialsNotFoundException.php Exception/AuthenticationException.php Exception/AuthenticationExpiredException.php Exception/AuthenticationServiceException.php Exception/BadCredentialsException.php Exception/CookieTheftException.php Exception/CredentialsExpiredException.php Exception/CustomUserMessageAccountStatusException.php Exception/CustomUserMessageAuthenticationException.php Exception/DisabledException.php Exception/ExceptionInterface.php Exception/InsufficientAuthenticationException.php Exception/InvalidArgumentException.php Exception/InvalidCsrfTokenException.php Exception/LockedException.php Exception/LogicException.php Exception/LogoutException.php Exception/ProviderNotFoundException.php Exception/RuntimeException.php Exception/SessionUnavailableException.php Exception/TokenNotFoundException.php Exception/TooManyLoginAttemptsAuthenticationException.php Exception/UnsupportedUserException.php Exception/UserNotFoundException.php
+
+use std::fmt;
+
+use php_value::{PhpArray, Thrown, Value};
+
+use crate::authentication::token::TokenRef;
+use crate::authorization::access_decision::AccessDecision;
+use crate::user::UserRef;
+
+/// The namespace of this component's exception classes.
+const NAMESPACE: &str = "Symfony\\Component\\Security\\Core\\Exception\\";
+
+/// What an `AccessDeniedException` carries.
+#[derive(Debug, Clone, Default)]
+pub struct AccessDenied {
+    /// `getAttributes()`.
+    pub attributes: Vec<Value>,
+    /// `getSubject()`.
+    pub subject: Value,
+    /// `getAccessDecision()`.
+    pub access_decision: Option<AccessDecision>,
+}
+
+/// The safe message of a `CustomUserMessage*Exception`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SafeMessage {
+    /// `getMessageKey()`.
+    pub key: String,
+    /// `getMessageData()`.
+    pub data: PhpArray,
+}
+
+/// The class of an [`Error`], with the data its getters return.
+#[derive(Debug, Clone)]
+pub enum Class {
+    /// `AccessDeniedException` (extends `RuntimeException`).
+    AccessDenied(Box<AccessDenied>),
+    /// `AccountExpiredException` (extends `AccountStatusException`).
+    AccountExpired,
+    /// `AccountStatusException` (extends `AuthenticationException`;
+    /// abstract upstream).
+    AccountStatus,
+    /// `AuthenticationCredentialsNotFoundException`.
+    AuthenticationCredentialsNotFound,
+    /// `AuthenticationException` (extends `RuntimeException`).
+    Authentication,
+    /// `AuthenticationExpiredException` (extends `AccountStatusException`).
+    AuthenticationExpired,
+    /// `AuthenticationServiceException`.
+    AuthenticationService,
+    /// `BadCredentialsException`.
+    BadCredentials,
+    /// `CookieTheftException`.
+    CookieTheft,
+    /// `CredentialsExpiredException` (extends `AccountStatusException`).
+    CredentialsExpired,
+    /// `CustomUserMessageAccountStatusException`.
+    CustomUserMessageAccountStatus(Box<SafeMessage>),
+    /// `CustomUserMessageAuthenticationException`.
+    CustomUserMessageAuthentication(Box<SafeMessage>),
+    /// `DisabledException` (extends `AccountStatusException`).
+    Disabled,
+    /// `InsufficientAuthenticationException`.
+    InsufficientAuthentication,
+    /// `InvalidArgumentException` (extends `\InvalidArgumentException`).
+    InvalidArgument,
+    /// `InvalidCsrfTokenException`.
+    InvalidCsrfToken,
+    /// `LockedException` (extends `AccountStatusException`).
+    Locked,
+    /// `LogicException` (extends `\LogicException`).
+    Logic,
+    /// `LogoutException` (extends `RuntimeException`).
+    Logout,
+    /// `ProviderNotFoundException`.
+    ProviderNotFound,
+    /// `RuntimeException` (extends `\RuntimeException`).
+    Runtime,
+    /// `SessionUnavailableException`.
+    SessionUnavailable,
+    /// `TokenNotFoundException`.
+    TokenNotFound,
+    /// `TooManyLoginAttemptsAuthenticationException`: its threshold (in
+    /// minutes).
+    TooManyLoginAttempts(Option<i64>),
+    /// `UnsupportedUserException` (extends `AuthenticationServiceException`).
+    UnsupportedUser,
+    /// `UserNotFoundException`: `getUserIdentifier()`.
+    UserNotFound(Option<String>),
+    /// What user code or the engine threw, as it was thrown.
+    Php(Box<Thrown>),
+}
+
+impl Class {
+    /// The short name, without the namespace.
+    fn short_name(&self) -> &'static str {
+        match self {
+            Self::AccessDenied(_) => "AccessDeniedException",
+            Self::AccountExpired => "AccountExpiredException",
+            Self::AccountStatus => "AccountStatusException",
+            Self::AuthenticationCredentialsNotFound => "AuthenticationCredentialsNotFoundException",
+            Self::Authentication => "AuthenticationException",
+            Self::AuthenticationExpired => "AuthenticationExpiredException",
+            Self::AuthenticationService => "AuthenticationServiceException",
+            Self::BadCredentials => "BadCredentialsException",
+            Self::CookieTheft => "CookieTheftException",
+            Self::CredentialsExpired => "CredentialsExpiredException",
+            Self::CustomUserMessageAccountStatus(_) => "CustomUserMessageAccountStatusException",
+            Self::CustomUserMessageAuthentication(_) => "CustomUserMessageAuthenticationException",
+            Self::Disabled => "DisabledException",
+            Self::InsufficientAuthentication => "InsufficientAuthenticationException",
+            Self::InvalidArgument => "InvalidArgumentException",
+            Self::InvalidCsrfToken => "InvalidCsrfTokenException",
+            Self::Locked => "LockedException",
+            Self::Logic => "LogicException",
+            Self::Logout => "LogoutException",
+            Self::ProviderNotFound => "ProviderNotFoundException",
+            Self::Runtime => "RuntimeException",
+            Self::SessionUnavailable => "SessionUnavailableException",
+            Self::TokenNotFound => "TokenNotFoundException",
+            Self::TooManyLoginAttempts(_) => "TooManyLoginAttemptsAuthenticationException",
+            Self::UnsupportedUser => "UnsupportedUserException",
+            Self::UserNotFound(_) => "UserNotFoundException",
+            Self::Php(_) => "",
+        }
+    }
+
+    /// The class name, as `$e::class` gives it.
+    pub fn name(&self) -> String {
+        match self {
+            Self::Php(thrown) => thrown.class.clone(),
+            _ => format!("{NAMESPACE}{}", self.short_name()),
+        }
+    }
+
+    /// The class and its parents: short names for this component's
+    /// classes, `\`-prefixed names for PHP's.
+    fn ancestry(&self) -> Vec<&'static str> {
+        const RUNTIME: [&str; 3] = ["RuntimeException", "\\RuntimeException", "\\Exception"];
+        const AUTHENTICATION: [&str; 4] = [
+            "AuthenticationException",
+            "RuntimeException",
+            "\\RuntimeException",
+            "\\Exception",
+        ];
+        let mut classes: Vec<&'static str> = match self {
+            Self::Php(thrown) => return php_ancestry(&thrown.class),
+            Self::AccessDenied(_) | Self::Logout => [&[self.short_name()][..], &RUNTIME].concat(),
+            Self::Authentication => AUTHENTICATION.to_vec(),
+            Self::AccountStatus => [&["AccountStatusException"][..], &AUTHENTICATION].concat(),
+            Self::AccountExpired
+            | Self::AuthenticationExpired
+            | Self::CredentialsExpired
+            | Self::CustomUserMessageAccountStatus(_)
+            | Self::Disabled
+            | Self::Locked => [
+                &[self.short_name(), "AccountStatusException"][..],
+                &AUTHENTICATION,
+            ]
+            .concat(),
+            Self::UnsupportedUser => [
+                &["UnsupportedUserException", "AuthenticationServiceException"][..],
+                &AUTHENTICATION,
+            ]
+            .concat(),
+            Self::InvalidArgument => vec![
+                "InvalidArgumentException",
+                "\\InvalidArgumentException",
+                "\\LogicException",
+                "\\Exception",
+            ],
+            Self::Logic => vec!["LogicException", "\\LogicException", "\\Exception"],
+            Self::Runtime => RUNTIME.to_vec(),
+            _ => [&[self.short_name()][..], &AUTHENTICATION].concat(),
+        };
+        classes.extend(["ExceptionInterface", "\\Throwable"]);
+        classes
+    }
+}
+
+/// The parents of one of PHP's own exception classes.
+fn php_ancestry(class: &str) -> Vec<&'static str> {
+    let chain: &[&'static str] = match class.trim_start_matches('\\') {
+        "ArgumentCountError" => &["\\ArgumentCountError", "\\TypeError", "\\Error"],
+        "TypeError" => &["\\TypeError", "\\Error"],
+        "ValueError" => &["\\ValueError", "\\Error"],
+        "Error" => &["\\Error"],
+        "InvalidArgumentException" => &[
+            "\\InvalidArgumentException",
+            "\\LogicException",
+            "\\Exception",
+        ],
+        "BadMethodCallException" => &[
+            "\\BadMethodCallException",
+            "\\BadFunctionCallException",
+            "\\LogicException",
+            "\\Exception",
+        ],
+        "LogicException" => &["\\LogicException", "\\Exception"],
+        "RuntimeException" => &["\\RuntimeException", "\\Exception"],
+        _ => &["\\Exception"],
+    };
+    let mut classes = chain.to_vec();
+    classes.push("\\Throwable");
+    classes
+}
+
+/// An exception security-core throws.
+#[derive(Debug, Clone)]
+pub struct Error {
+    /// The class and its data.
+    pub class: Class,
+    /// `getMessage()`.
+    pub message: String,
+    /// `getCode()`.
+    pub code: i64,
+    /// `getPrevious()`.
+    pub previous: Option<Box<Self>>,
+    /// `getToken()` of an authentication exception.
+    pub token: Option<TokenRef>,
+    /// `getUser()` of an account status exception.
+    pub user: Option<UserRef>,
+}
+
+impl Error {
+    /// `new $class($message)`.
+    pub fn new(class: Class, message: impl Into<String>) -> Self {
+        Self {
+            class,
+            message: message.into(),
+            code: 0,
+            previous: None,
+            token: None,
+            user: None,
+        }
+    }
+
+    /// `new AccessDeniedException($message)` (code 403).
+    pub fn access_denied(message: impl Into<String>) -> Self {
+        Self {
+            code: 403,
+            ..Self::new(Class::AccessDenied(Box::default()), message)
+        }
+    }
+
+    /// `new CustomUserMessageAuthenticationException($message,
+    /// $messageData)`.
+    pub fn custom_user_message(message: impl Into<String>, data: PhpArray) -> Self {
+        let message = message.into();
+        Self::new(
+            Class::CustomUserMessageAuthentication(Box::new(SafeMessage {
+                key: message.clone(),
+                data,
+            })),
+            message,
+        )
+    }
+
+    /// PHP's `new $class($message)` for one of its own classes
+    /// (`\InvalidArgumentException`, `\BadMethodCallException`, ...).
+    pub fn php(class: &str, message: impl Into<String>) -> Self {
+        let message = message.into();
+        Self::new(
+            Class::Php(Box::new(Thrown::new(class, message.as_str(), 0))),
+            message,
+        )
+    }
+
+    /// What PHP code threw, passed through.
+    pub fn thrown(thrown: Thrown) -> Self {
+        let message = thrown.message.to_string_lossy().into_owned();
+        let code = thrown.code;
+        Self {
+            code,
+            ..Self::new(Class::Php(Box::new(thrown)), message)
+        }
+    }
+
+    /// With `$previous`.
+    #[must_use]
+    pub fn with_previous(mut self, previous: Self) -> Self {
+        self.previous = Some(Box::new(previous));
+        self
+    }
+
+    /// With `$code`.
+    #[must_use]
+    pub fn with_code(mut self, code: i64) -> Self {
+        self.code = code;
+        self
+    }
+
+    /// `$e instanceof $class`: a short name for this component's classes
+    /// (`AuthenticationException`), a `\`-prefixed name for PHP's
+    /// (`\RuntimeException`), or a fully qualified name.
+    pub fn is_a(&self, class: &str) -> bool {
+        let short = class
+            .strip_prefix(NAMESPACE)
+            .or_else(|| class.strip_prefix(&NAMESPACE[1..]))
+            .unwrap_or(class);
+        let php = if class.contains('\\') && !class.starts_with('\\') && short == class {
+            format!("\\{class}")
+        } else {
+            short.to_owned()
+        };
+        if let Class::Php(thrown) = &self.class
+            && thrown.class.trim_start_matches('\\') == class.trim_start_matches('\\')
+        {
+            return true;
+        }
+        self.class
+            .ancestry()
+            .iter()
+            .any(|c| *c == short || *c == php)
+    }
+
+    /// `$e instanceof AuthenticationException`.
+    pub fn is_authentication_exception(&self) -> bool {
+        self.is_a("AuthenticationException")
+    }
+
+    /// `getMessageKey()` of an authentication exception.
+    pub fn message_key(&self) -> String {
+        match &self.class {
+            Class::CustomUserMessageAccountStatus(safe)
+            | Class::CustomUserMessageAuthentication(safe) => safe.key.clone(),
+            Class::AccountExpired => "Account has expired.".to_owned(),
+            Class::AuthenticationCredentialsNotFound => {
+                "Authentication credentials could not be found.".to_owned()
+            }
+            Class::AuthenticationExpired => {
+                "Authentication expired because your account information has changed.".to_owned()
+            }
+            Class::AuthenticationService | Class::UnsupportedUser => {
+                "Authentication request could not be processed due to a system problem.".to_owned()
+            }
+            Class::BadCredentials => "Invalid credentials.".to_owned(),
+            Class::CookieTheft => "Cookie has already been used by someone else.".to_owned(),
+            Class::CredentialsExpired => "Credentials have expired.".to_owned(),
+            Class::Disabled => "Account is disabled.".to_owned(),
+            Class::InsufficientAuthentication => {
+                "Not privileged to request the resource.".to_owned()
+            }
+            Class::InvalidCsrfToken => "Invalid CSRF token.".to_owned(),
+            Class::Locked => "Account is locked.".to_owned(),
+            Class::ProviderNotFound => {
+                "No authentication provider found to support the authentication token.".to_owned()
+            }
+            Class::SessionUnavailable => {
+                "No session available, it either timed out or cookies are not enabled.".to_owned()
+            }
+            Class::TokenNotFound => "No token could be found.".to_owned(),
+            Class::TooManyLoginAttempts(threshold) => match threshold {
+                Some(threshold) if *threshold != 0 => format!(
+                    "Too many failed login attempts, please try again in %minutes% minute{}.",
+                    if *threshold > 1 { "s" } else { "" }
+                ),
+                _ => "Too many failed login attempts, please try again later.".to_owned(),
+            },
+            Class::UserNotFound(_) => "Username could not be found.".to_owned(),
+            _ => "An authentication exception occurred.".to_owned(),
+        }
+    }
+
+    /// `getMessageData()` of an authentication exception.
+    pub fn message_data(&self) -> PhpArray {
+        match &self.class {
+            Class::CustomUserMessageAccountStatus(safe)
+            | Class::CustomUserMessageAuthentication(safe) => safe.data.clone(),
+            Class::TooManyLoginAttempts(threshold) => {
+                let mut data = PhpArray::new();
+                data.insert("%minutes%", threshold.map_or(Value::Null, Value::Int));
+                data.insert("%count%", threshold.map_or(Value::Null, Value::Int));
+                data
+            }
+            Class::UserNotFound(identifier) => {
+                let identifier = identifier.clone().map_or(Value::Null, Value::from);
+                let mut data = PhpArray::new();
+                data.insert("{{ username }}", identifier.clone());
+                data.insert("{{ user_identifier }}", identifier);
+                data
+            }
+            _ => PhpArray::new(),
+        }
+    }
+
+    /// `setSafeMessage($messageKey, $messageData)` of a
+    /// `CustomUserMessage*Exception`; nothing for another class.
+    pub fn set_safe_message(&mut self, key: impl Into<String>, data: PhpArray) {
+        if let Class::CustomUserMessageAccountStatus(safe)
+        | Class::CustomUserMessageAuthentication(safe) = &mut self.class
+        {
+            safe.key = key.into();
+            safe.data = data;
+        }
+    }
+
+    /// `setToken($token)` of an authentication exception.
+    pub fn set_token(&mut self, token: TokenRef) {
+        self.token = Some(token);
+    }
+
+    /// The exception as PHP code sees it thrown.
+    pub fn to_thrown(&self) -> Thrown {
+        if let Class::Php(thrown) = &self.class {
+            return (**thrown).clone();
+        }
+        let mut thrown = Thrown::new(self.class.name(), self.message.as_str(), self.code);
+        thrown.previous = self
+            .previous
+            .as_ref()
+            .map(|previous| Box::new(previous.to_thrown()));
+        thrown
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.class.name(), self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl From<Thrown> for Error {
+    fn from(thrown: Thrown) -> Self {
+        Self::thrown(thrown)
+    }
+}
