@@ -12,6 +12,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# HttpUtils' domain patterns.
+php-pcre = { workspace = true }
 # PHP values: attributes, subjects, serialized tokens.
 php-value = { workspace = true }
 # Debug logs of the context listener.
@@ -22,6 +24,8 @@ symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-http-foundation = { path = "../http-foundation" }
 # Kernel events, value resolvers and HttpException.
 symfony-http-kernel = { path = "../http-kernel" }
+# HttpUtils: URL generation and matching.
+symfony-routing = { path = "../routing" }
 # Tokens, users and the authorization checker.
 symfony-security-core = { path = "../security-core", features = ["http-foundation"] }
 

@@ -19,5 +19,7 @@ pub mod event;
 pub mod event_listener;
 pub mod firewall;
 pub mod firewall_map;
+pub mod http_utils;
+pub mod security_request_attributes;
 
 pub use firewall::{FIREWALL, Firewall};
