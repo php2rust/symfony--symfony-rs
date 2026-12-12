@@ -1,0 +1,20 @@
+//! Port of Symfony\Component\Security\Core\User\UserProviderInterface.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-core User/UserProviderInterface.php
+
+use super::user_interface::UserRef;
+use crate::exception::Error;
+
+/// `interface UserProviderInterface`.
+pub trait UserProviderInterface: Send + Sync {
+    /// `refreshUser($user)`.
+    fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error>;
+
+    /// `supportsClass($class)`.
+    fn supports_class(&self, class: &str) -> bool;
+
+    /// `loadUserByIdentifier($identifier)`.
+    fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error>;
+}

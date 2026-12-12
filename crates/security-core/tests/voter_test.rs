@@ -1,0 +1,694 @@
+//! Port of the upstream tests `Tests/Authorization/Voter/RoleVoterTest.php`,
+//! `RoleHierarchyVoterTest.php`, `AuthenticatedVoterTest.php`,
+//! `VoterTest.php` and `Tests/Role/RoleHierarchyTest.php`.
+//!
+//! Upstream: symfony/security-core Tests/Authorization/Voter/RoleVoterTest.php Tests/Authorization/Voter/RoleHierarchyVoterTest.php Tests/Authorization/Voter/AuthenticatedVoterTest.php Tests/Authorization/Voter/VoterTest.php Tests/Role/RoleHierarchyTest.php
+
+use std::sync::{Arc, Mutex};
+
+use php_value::object::StdClass;
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use rstest::rstest;
+use symfony_security_core::authentication::AuthenticationTrustResolver;
+use symfony_security_core::authentication::token::abstract_token::{
+    ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass, call_token_method, token_methods,
+};
+use symfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
+use symfony_security_core::authentication::token::{
+    NullToken, RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
+};
+use symfony_security_core::authorization::authorization_checker::OfflineToken;
+use symfony_security_core::authorization::voter::authenticated_voter::{
+    IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_REMEMBERED, IS_IMPERSONATOR,
+    IS_REMEMBERED, PUBLIC_ACCESS,
+};
+use symfony_security_core::authorization::voter::voter::{Voter, string_attribute, vote};
+use symfony_security_core::authorization::voter::voter_interface::{
+    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,
+};
+use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use symfony_security_core::exception::Error;
+use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
+
+use crate::common::{ConcreteToken, roles, user};
+
+/// `createMock(AbstractToken::class)` whose `getRoleNames()` returns
+/// `$roles` (once).
+#[derive(Debug)]
+struct RoleNamesToken {
+    roles: Vec<String>,
+    calls: Mutex<usize>,
+    base: AbstractToken,
+}
+
+impl AbstractTokenSubclass for RoleNamesToken {
+    fn abstract_token(&self) -> &AbstractToken {
+        &self.base
+    }
+}
+
+impl PhpObject for RoleNamesToken {
+    fn class(&self) -> &'static str {
+        "MockObject_AbstractToken"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(""))
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [ABSTRACT_TOKEN, TOKEN_INTERFACE].contains(&class.trim_start_matches('\\'))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        token_methods(false)
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_token_method(self, name, arguments)
+    }
+}
+
+/// The mocked `getRoleNames()`, checked to be called once.
+struct ExpectOnce(Arc<RoleNamesToken>);
+
+impl Drop for ExpectOnce {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert_eq!(
+                1,
+                *self.0.calls.lock().unwrap(),
+                "getRoleNames() called once"
+            );
+        }
+    }
+}
+
+/// `getTokenWithRoleNames($roles)`: the token and its expectation.
+fn get_token_with_role_names(roles: &[&str]) -> (TokenRef, ExpectOnce) {
+    let token = Arc::new(RoleNamesToken {
+        roles: crate::common::roles(roles),
+        calls: Mutex::new(0),
+        base: AbstractToken::new(Vec::new()),
+    });
+    let expectation = ExpectOnce(Arc::clone(&token));
+    (Arc::new(Mocked(token)), expectation)
+}
+
+/// The mock as a token whose `getRoleNames()` is mocked.
+#[derive(Debug)]
+struct Mocked(Arc<RoleNamesToken>);
+
+impl PhpObject for Mocked {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+impl TokenInterface for Mocked {
+    fn to_string(&self) -> String {
+        String::new()
+    }
+
+    fn get_user_identifier(&self) -> String {
+        String::new()
+    }
+
+    fn get_role_names(&self) -> Vec<String> {
+        *self.0.calls.lock().unwrap() += 1;
+        self.0.roles.clone()
+    }
+
+    fn get_user(&self) -> Option<symfony_security_core::user::UserRef> {
+        None
+    }
+
+    fn set_user(&self, _user: symfony_security_core::user::UserRef) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn get_attributes(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn set_attributes(&self, _attributes: PhpArray) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn has_attribute(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn get_attribute(&self, _name: &str) -> Result<Value, Error> {
+        Ok(Value::Null)
+    }
+
+    fn set_attribute(&self, _name: &str, _value: Value) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn serialize_data(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+fn std_class() -> Value {
+    Value::new_object(StdClass::default())
+}
+
+/// `RoleVoterTest::getVoteTests()`.
+fn get_vote_tests() -> Vec<(Vec<&'static str>, Vec<Value>, i32)> {
+    vec![
+        (vec![], vec![], ACCESS_ABSTAIN),
+        (vec![], vec![Value::from("FOO")], ACCESS_ABSTAIN),
+        (vec![], vec![Value::from("ROLE_FOO")], ACCESS_DENIED),
+        (
+            vec!["ROLE_FOO"],
+            vec![Value::from("ROLE_FOO")],
+            ACCESS_GRANTED,
+        ),
+        (
+            vec!["ROLE_FOO"],
+            vec![Value::from("FOO"), Value::from("ROLE_FOO")],
+            ACCESS_GRANTED,
+        ),
+        (
+            vec!["ROLE_BAR", "ROLE_FOO"],
+            vec![Value::from("ROLE_FOO")],
+            ACCESS_GRANTED,
+        ),
+        // Test mixed Types
+        (vec![], vec![Value::Array(PhpArray::new())], ACCESS_ABSTAIN),
+        (vec![], vec![std_class()], ACCESS_ABSTAIN),
+    ]
+}
+
+#[test]
+fn role_testVoteUsingTokenThatReturnsRoleNames() {
+    for (roles, attributes, expected) in get_vote_tests() {
+        let voter = RoleVoter::default();
+
+        let (token, _once) = get_token_with_role_names(&roles);
+        assert_eq!(
+            expected,
+            voter.vote(&token, &Value::Null, &attributes, None).unwrap()
+        );
+    }
+}
+
+#[rstest]
+#[case::role_foo("ROLE_", "ROLE_foo", true)]
+#[case::role("ROLE_", "ROLE_", true)]
+#[case::foo_bar("FOO_", "FOO_bar", true)]
+#[case::empty("ROLE_", "", false)]
+#[case::foo("ROLE_", "foo", false)]
+fn role_testSupportsAttribute(
+    #[case] prefix: &str,
+    #[case] attribute: &str,
+    #[case] expected: bool,
+) {
+    let voter = RoleVoter::new(prefix);
+
+    assert_eq!(expected, voter.supports_attribute(attribute));
+}
+
+#[test]
+fn role_testSupportsType() {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+
+    assert!(voter.supports_type(&Value::from("foo").debug_type()));
+    assert!(voter.supports_type(&Value::Null.debug_type()));
+    assert!(voter.supports_type(&std_class().debug_type()));
+}
+
+#[test]
+fn role_hierarchy_testVoteUsingTokenThatReturnsRoleNames() {
+    let mut tests = get_vote_tests();
+    tests.push((
+        vec!["ROLE_FOO"],
+        vec![Value::from("ROLE_FOOBAR")],
+        ACCESS_GRANTED,
+    ));
+    for (roles, attributes, expected) in tests {
+        let voter = RoleVoter::with_hierarchy(
+            Box::new(RoleHierarchy::new(vec![(
+                "ROLE_FOO".to_owned(),
+                crate::common::roles(&["ROLE_FOOBAR"]),
+            )])),
+            "ROLE_",
+        );
+
+        let (token, _once) = get_token_with_role_names(&roles);
+        assert_eq!(
+            expected,
+            voter.vote(&token, &Value::Null, &attributes, None).unwrap()
+        );
+    }
+}
+
+#[test]
+fn role_hierarchy_testVoteWithEmptyHierarchyUsingTokenThatReturnsRoleNames() {
+    for (roles, attributes, expected) in get_vote_tests() {
+        let voter = RoleVoter::with_hierarchy(Box::new(RoleHierarchy::new(Vec::new())), "ROLE_");
+
+        let (token, _once) = get_token_with_role_names(&roles);
+        assert_eq!(
+            expected,
+            voter.vote(&token, &Value::Null, &attributes, None).unwrap()
+        );
+    }
+}
+
+#[rstest]
+#[case::role_foo("ROLE_", "ROLE_foo", true)]
+#[case::role("ROLE_", "ROLE_", true)]
+#[case::foo_bar("FOO_", "FOO_bar", true)]
+#[case::empty("ROLE_", "", false)]
+#[case::foo("ROLE_", "foo", false)]
+fn role_hierarchy_testSupportsAttribute(
+    #[case] prefix: &str,
+    #[case] attribute: &str,
+    #[case] expected: bool,
+) {
+    let voter = RoleVoter::with_hierarchy(Box::new(RoleHierarchy::new(Vec::new())), prefix);
+
+    assert_eq!(expected, voter.supports_attribute(attribute));
+}
+
+#[test]
+fn role_hierarchy_testSupportsType() {
+    role_testSupportsType();
+}
+
+/// `AuthenticatedVoterTest::getToken($authenticated)`.
+fn get_token(authenticated: &str) -> TokenRef {
+    let user = user("wouter", Some(""), &["ROLE_USER"]);
+
+    match authenticated {
+        "fully" => {
+            let token = ConcreteToken::new(Vec::new());
+            token.set_user(user).unwrap();
+            token.into_ref()
+        }
+        "remembered" => RememberMeToken::new(user, "foo").unwrap().into_ref(),
+        "impersonated" => SwitchUserToken::new(
+            crate::common::user("John", Some("password"), &[]),
+            "main",
+            roles(&["ROLE_USER"]),
+            NullToken::new_ref(),
+            None,
+        )
+        .unwrap()
+        .into_ref(),
+        "offline" => OfflineToken::new_ref(user.get_roles(), None),
+        _ => NullToken::new_ref(),
+    }
+}
+
+#[rstest]
+#[case::fully_none("fully", &[], ACCESS_ABSTAIN)]
+#[case::fully_foo("fully", &["FOO"], ACCESS_ABSTAIN)]
+#[case::remembered_none("remembered", &[], ACCESS_ABSTAIN)]
+#[case::remembered_foo("remembered", &["FOO"], ACCESS_ABSTAIN)]
+#[case::fully_remembered("fully", &["IS_AUTHENTICATED_REMEMBERED"], ACCESS_GRANTED)]
+#[case::remembered_remembered("remembered", &["IS_AUTHENTICATED_REMEMBERED"], ACCESS_GRANTED)]
+#[case::fully_fully("fully", &["IS_AUTHENTICATED_FULLY"], ACCESS_GRANTED)]
+#[case::remembered_fully("remembered", &["IS_AUTHENTICATED_FULLY"], ACCESS_DENIED)]
+#[case::fully_impersonator("fully", &["IS_IMPERSONATOR"], ACCESS_DENIED)]
+#[case::remembered_impersonator("remembered", &["IS_IMPERSONATOR"], ACCESS_DENIED)]
+#[case::impersonated_impersonator("impersonated", &["IS_IMPERSONATOR"], ACCESS_GRANTED)]
+fn authenticated_testVote(
+    #[case] authenticated: &str,
+    #[case] attributes: &[&str],
+    #[case] expected: i32,
+) {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+
+    let attributes: Vec<Value> = attributes.iter().map(|a| Value::from(*a)).collect();
+    assert_eq!(
+        expected,
+        voter
+            .vote(&get_token(authenticated), &Value::Null, &attributes, None)
+            .unwrap()
+    );
+}
+
+#[rstest]
+#[case::fully(IS_AUTHENTICATED_FULLY, true)]
+#[case::remembered(IS_AUTHENTICATED_REMEMBERED, true)]
+#[case::authenticated(IS_AUTHENTICATED, true)]
+#[case::impersonator(IS_IMPERSONATOR, true)]
+#[case::is_remembered(IS_REMEMBERED, true)]
+#[case::public(PUBLIC_ACCESS, true)]
+#[case::empty("", false)]
+#[case::foo("foo", false)]
+fn authenticated_testSupportsAttribute(#[case] attribute: &str, #[case] expected: bool) {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+
+    assert_eq!(expected, voter.supports_attribute(attribute));
+}
+
+#[test]
+fn authenticated_testSupportsType() {
+    role_testSupportsType();
+}
+
+#[rstest]
+#[case::public(PUBLIC_ACCESS, ACCESS_GRANTED)]
+#[case::role("ROLE_FOO", ACCESS_ABSTAIN)]
+fn authenticated_testOfflineToken(#[case] attribute: &str, #[case] expected: i32) {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+
+    assert_eq!(
+        expected,
+        voter
+            .vote(
+                &get_token("offline"),
+                &Value::Null,
+                &[Value::from(attribute)],
+                None
+            )
+            .unwrap()
+    );
+}
+
+#[rstest]
+#[case::fully(IS_AUTHENTICATED_FULLY)]
+#[case::remembered(IS_AUTHENTICATED_REMEMBERED)]
+#[case::authenticated(IS_AUTHENTICATED)]
+#[case::impersonator(IS_IMPERSONATOR)]
+#[case::is_remembered(IS_REMEMBERED)]
+fn authenticated_testUnsupportedOfflineToken(#[case] attribute: &str) {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+
+    let e = voter
+        .vote(
+            &get_token("offline"),
+            &Value::Null,
+            &[Value::from(attribute)],
+            None,
+        )
+        .unwrap_err();
+    assert!(e.is_a("InvalidArgumentException"));
+}
+
+// VoterTest
+
+/// `VoterTest_Voter`.
+struct VoterTestVoter;
+
+impl Voter for VoterTestVoter {
+    fn vote_on_attribute(
+        &self,
+        attribute: &Value,
+        _subject: &Value,
+        _token: &TokenRef,
+        _vote: Option<&mut Vote>,
+    ) -> Result<bool, Error> {
+        let attribute = string_attribute(attribute, "VoterTest_Voter", "voteOnAttribute")?;
+        Ok(attribute == "EDIT")
+    }
+
+    fn supports(&self, attribute: &Value, subject: &Value) -> Result<bool, Error> {
+        let attribute = string_attribute(attribute, "VoterTest_Voter", "supports")?;
+        let is_std_class = matches!(subject, Value::Object(o) if o.class() == "stdClass");
+        Ok(is_std_class && ["EDIT", "CREATE"].contains(&attribute.as_str()))
+    }
+}
+
+/// `IntegerVoterTest_Voter`.
+struct IntegerVoterTestVoter;
+
+impl Voter for IntegerVoterTestVoter {
+    fn vote_on_attribute(
+        &self,
+        attribute: &Value,
+        _subject: &Value,
+        _token: &TokenRef,
+        _vote: Option<&mut Vote>,
+    ) -> Result<bool, Error> {
+        Ok(matches!(attribute, Value::Int(42)))
+    }
+
+    fn supports(&self, attribute: &Value, subject: &Value) -> Result<bool, Error> {
+        let is_std_class = matches!(subject, Value::Object(o) if o.class() == "stdClass");
+        Ok(is_std_class && matches!(attribute, Value::Int(_)))
+    }
+}
+
+/// `TypeErrorVoterTest_Voter`.
+struct TypeErrorVoterTestVoter;
+
+impl Voter for TypeErrorVoterTestVoter {
+    fn vote_on_attribute(
+        &self,
+        _attribute: &Value,
+        _subject: &Value,
+        _token: &TokenRef,
+        _vote: Option<&mut Vote>,
+    ) -> Result<bool, Error> {
+        Ok(false)
+    }
+
+    fn supports(&self, _attribute: &Value, _subject: &Value) -> Result<bool, Error> {
+        Err(Error::php("TypeError", "Should error"))
+    }
+}
+
+/// `class StringableAttribute`.
+#[derive(Debug)]
+struct StringableAttribute;
+
+impl PhpObject for StringableAttribute {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Core\\Tests\\Authorization\\Voter\\StringableAttribute"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from("EDIT"))
+    }
+}
+
+/// `class@anonymous`.
+#[derive(Debug)]
+struct Anonymous;
+
+impl PhpObject for Anonymous {
+    fn class(&self) -> &'static str {
+        "class@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+#[test]
+fn testVote() {
+    let token = NullToken::new_ref();
+    let edit = || Value::from("EDIT");
+    let create = || Value::from("CREATE");
+    let delete = || Value::from("DELETE");
+    let tests: Vec<(&dyn Voter, Vec<Value>, i32, Value)> = vec![
+        (&VoterTestVoter, vec![edit()], ACCESS_GRANTED, std_class()),
+        (&VoterTestVoter, vec![create()], ACCESS_DENIED, std_class()),
+        (
+            &VoterTestVoter,
+            vec![delete(), edit()],
+            ACCESS_GRANTED,
+            std_class(),
+        ),
+        (
+            &VoterTestVoter,
+            vec![delete(), create()],
+            ACCESS_DENIED,
+            std_class(),
+        ),
+        (
+            &VoterTestVoter,
+            vec![create(), edit()],
+            ACCESS_GRANTED,
+            std_class(),
+        ),
+        (&VoterTestVoter, vec![delete()], ACCESS_ABSTAIN, std_class()),
+        (
+            &VoterTestVoter,
+            vec![edit()],
+            ACCESS_ABSTAIN,
+            Value::new_object(Anonymous),
+        ),
+        (&VoterTestVoter, vec![edit()], ACCESS_ABSTAIN, Value::Null),
+        (&VoterTestVoter, vec![], ACCESS_ABSTAIN, std_class()),
+        (
+            &VoterTestVoter,
+            vec![Value::new_object(StringableAttribute)],
+            ACCESS_GRANTED,
+            std_class(),
+        ),
+        (
+            &VoterTestVoter,
+            vec![std_class()],
+            ACCESS_ABSTAIN,
+            std_class(),
+        ),
+        (
+            &IntegerVoterTestVoter,
+            vec![Value::Int(42)],
+            ACCESS_GRANTED,
+            std_class(),
+        ),
+    ];
+    for (voter, attributes, expected, object) in tests {
+        // without a Vote, then with one
+        assert_eq!(
+            expected,
+            vote(voter, &token, &object, &attributes, None).unwrap()
+        );
+        let mut v = Vote::default();
+        assert_eq!(
+            expected,
+            vote(voter, &token, &object, &attributes, Some(&mut v)).unwrap()
+        );
+        assert_eq!(expected, v.result);
+    }
+}
+
+#[test]
+fn testVoteWithTypeError() {
+    let e = vote(
+        &TypeErrorVoterTestVoter,
+        &NullToken::new_ref(),
+        &std_class(),
+        &[Value::from("EDIT")],
+        None,
+    )
+    .unwrap_err();
+    assert!(e.is_a("\\TypeError"));
+    assert_eq!("Should error", e.message);
+}
+
+// RoleHierarchyTest
+
+fn canonical(mut roles: Vec<String>) -> Vec<String> {
+    roles.sort();
+    roles
+}
+
+fn hierarchy(entries: &[(&str, &[&str])]) -> RoleHierarchy {
+    RoleHierarchy::new(
+        entries
+            .iter()
+            .map(|(main, roles)| ((*main).to_owned(), crate::common::roles(roles)))
+            .collect(),
+    )
+}
+
+#[test]
+fn testGetReachableRoleNames() {
+    let role = hierarchy(&[
+        ("ROLE_ADMIN", &["ROLE_USER"]),
+        ("ROLE_SUPER_ADMIN", &["ROLE_ADMIN", "ROLE_FOO"]),
+    ]);
+    let reachable = |r: &[&str]| canonical(role.get_reachable_role_names(&roles(r)));
+
+    assert_eq!(canonical(roles(&["ROLE_USER"])), reachable(&["ROLE_USER"]));
+    assert_eq!(canonical(roles(&["ROLE_FOO"])), reachable(&["ROLE_FOO"]));
+    assert_eq!(
+        canonical(roles(&["ROLE_ADMIN", "ROLE_USER"])),
+        reachable(&["ROLE_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&["ROLE_FOO", "ROLE_ADMIN", "ROLE_USER"])),
+        reachable(&["ROLE_FOO", "ROLE_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&[
+            "ROLE_SUPER_ADMIN",
+            "ROLE_ADMIN",
+            "ROLE_FOO",
+            "ROLE_USER"
+        ])),
+        reachable(&["ROLE_SUPER_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&[
+            "ROLE_SUPER_ADMIN",
+            "ROLE_ADMIN",
+            "ROLE_FOO",
+            "ROLE_USER"
+        ])),
+        reachable(&["ROLE_SUPER_ADMIN", "ROLE_SUPER_ADMIN"])
+    );
+}
+
+#[test]
+fn testGetParentRoleNames() {
+    let role = hierarchy(&[
+        ("ROLE_ADMIN", &["ROLE_USER"]),
+        ("ROLE_SUPER_ADMIN", &["ROLE_ADMIN", "ROLE_FOO"]),
+        ("ROLE_USER", &["ROLE_BAR"]),
+    ]);
+    let parents = |r: &[&str]| canonical(role.get_parent_role_names(&roles(r)));
+
+    assert_eq!(
+        canonical(roles(&["ROLE_SUPER_ADMIN"])),
+        parents(&["ROLE_SUPER_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&["ROLE_ADMIN", "ROLE_SUPER_ADMIN"])),
+        parents(&["ROLE_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&["ROLE_USER", "ROLE_ADMIN", "ROLE_SUPER_ADMIN"])),
+        parents(&["ROLE_USER"])
+    );
+    assert_eq!(
+        canonical(roles(&[
+            "ROLE_BAR",
+            "ROLE_ADMIN",
+            "ROLE_SUPER_ADMIN",
+            "ROLE_USER"
+        ])),
+        parents(&["ROLE_BAR"])
+    );
+    assert_eq!(
+        canonical(roles(&["ROLE_SUPER_ADMIN"])),
+        parents(&["ROLE_SUPER_ADMIN", "ROLE_SUPER_ADMIN"])
+    );
+    assert_eq!(
+        canonical(roles(&["ROLE_SUPER_ADMIN", "ROLE_USER", "ROLE_ADMIN"])),
+        parents(&["ROLE_SUPER_ADMIN", "ROLE_USER"])
+    );
+    assert_eq!(
+        canonical(roles(&[
+            "ROLE_BAR",
+            "ROLE_FOO",
+            "ROLE_ADMIN",
+            "ROLE_SUPER_ADMIN",
+            "ROLE_USER"
+        ])),
+        parents(&["ROLE_BAR", "ROLE_FOO"])
+    );
+}
+
+#[test]
+fn std_class_is_not_a_string_attribute() {
+    // the TypeError message `string_attribute()` gives PHP's text
+    let e = string_attribute(&std_class(), "V", "supports").unwrap_err();
+    assert_eq!(
+        "V::supports(): Argument #1 ($attribute) must be of type string, stdClass given",
+        e.message
+    );
+}
