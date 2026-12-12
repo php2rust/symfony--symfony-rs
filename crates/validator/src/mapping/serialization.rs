@@ -630,6 +630,30 @@ fn key_name(key: &Key) -> String {
     }
 }
 
+/// The properties of upstream's `ClassMetadata::__serialize()`, as the
+/// object `serialize()` writes holds them.
+///
+/// # Errors
+///
+/// PHP's `Exception` for a closure in a constraint.
+pub fn class_metadata_properties(metadata: &ClassMetadata) -> Result<PhpArray, Error> {
+    match Writer::default().class(metadata)? {
+        Value::Object(object) => Ok(object.properties()),
+        _ => Ok(PhpArray::new()),
+    }
+}
+
+/// The class metadata of an object that `unserialize()` made (upstream's
+/// `__unserialize()`).
+///
+/// # Errors
+///
+/// A value that is not class metadata, and what the constructor of one
+/// of its constraints throws.
+pub fn class_metadata_of(value: &Value) -> Result<ClassMetadata, Error> {
+    Reader::default().class(object_of(value, "class metadata")?)
+}
+
 /// `unserialize($data)` of a serialized constraint.
 ///
 /// # Errors

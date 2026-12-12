@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use php_value::Object;
+use symfony_cache::ArrayAdapter;
 use symfony_translation_contracts::TranslatorTrait;
 use symfony_validator::ValidatorBuilder;
 use symfony_validator::constraint::Constraint;
@@ -166,4 +167,16 @@ fn testEnablePropertyMetadataExistenceCheck() {
 fn testGetValidator() {
     let validator: Arc<RecursiveValidator> = builder().get_validator();
     let _: Arc<dyn ValidatorInterface> = validator;
+}
+
+#[test]
+fn testSetMappingCache() -> TestResult {
+    let mut builder = builder();
+    let this = &raw const builder;
+    // createStub(CacheItemPoolInterface::class)
+    assert_same(
+        this,
+        builder.set_mapping_cache(Arc::new(ArrayAdapter::new()))?,
+    );
+    Ok(())
 }

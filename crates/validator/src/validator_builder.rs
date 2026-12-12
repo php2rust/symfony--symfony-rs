@@ -3,8 +3,7 @@
 //!
 //! The XML and YAML mappings need the features `xml` and `yaml` (upstream
 //! needs symfony/config and symfony/yaml installed for them).
-//! `setMappingCache()` is not ported yet: [`LazyLoadingMetadataFactory`]
-//! has no PSR-6 cache.
+//! `setMappingCache()` takes any psr-cache pool ([`MetadataCache`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -22,6 +21,7 @@ use crate::context::execution_context_factory::ExecutionContextFactory;
 use crate::exception::{Class, Error};
 use crate::mapping::factory::MetadataFactoryInterface;
 use crate::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
+use crate::mapping::factory::metadata_cache::MetadataCache;
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface, StaticMethodLoader};
 use crate::object_initializer_interface::ObjectInitializerInterface;
 use crate::validator::recursive_contextual_validator::GroupProviderLocator;
@@ -46,6 +46,7 @@ pub struct ValidatorBuilder {
     attribute_mappings: Vec<(String, Vec<String>)>,
     enable_attribute_mapping: bool,
     metadata_factory: Option<Arc<dyn MetadataFactoryInterface>>,
+    mapping_cache: Option<Arc<dyn MetadataCache>>,
     validator_factory: Option<Arc<dyn ConstraintValidatorFactoryInterface>>,
     group_provider_locator: Option<Arc<dyn GroupProviderLocator>>,
     translator: Option<TranslatorRef>,
@@ -245,6 +246,19 @@ impl ValidatorBuilder {
         Ok(self)
     }
 
+    /// `setMappingCache($cache)`.
+    ///
+    /// # Errors
+    ///
+    /// A `ValidatorException` once a metadata factory is set.
+    pub fn set_mapping_cache(&mut self, cache: Arc<dyn MetadataCache>) -> Result<&mut Self, Error> {
+        self.check_no_metadata_factory(
+            "You cannot set a custom mapping cache after setting a custom metadata factory. Configure your metadata factory instead.",
+        )?;
+        self.mapping_cache = Some(cache);
+        Ok(self)
+    }
+
     /// `setConstraintValidatorFactory($validatorFactory)`.
     pub fn set_constraint_validator_factory(
         &mut self,
@@ -338,7 +352,10 @@ impl ValidatorBuilder {
                 1 => loaders.pop(),
                 _ => Some(Arc::new(LoaderChain::new(loaders))),
             };
-            Arc::new(LazyLoadingMetadataFactory::new(loader))
+            Arc::new(LazyLoadingMetadataFactory::with_cache(
+                loader,
+                self.mapping_cache.clone(),
+            ))
         });
 
         let validator_factory = self

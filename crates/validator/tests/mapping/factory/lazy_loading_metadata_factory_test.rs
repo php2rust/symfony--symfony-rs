@@ -2,17 +2,28 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/Factory/LazyLoadingMetadataFactoryTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Value;
+use psr_cache::CacheItemPoolInterface;
+use symfony_cache::ArrayAdapter;
 use symfony_validator::constraint::constraints_eq;
+use symfony_validator::constraints::Common;
 use symfony_validator::constraints::auto_mapping::{DisableAutoMapping, EnableAutoMapping};
+use symfony_validator::constraints::callback::{Callback, CallbackTarget};
+use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::traverse::Traverse;
+use symfony_validator::exception::Class;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::factory::LazyLoadingMetadataFactory;
+use symfony_validator::mapping::factory::{
+    LazyLoadingMetadataFactory, MetadataCache, MetadataFactoryInterface,
+};
 use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
-use symfony_validator::mapping::loader::LoaderInterface;
+use symfony_validator::mapping::loader::{
+    LoaderInterface, StaticMethodLoader, static_method_loader,
+};
 use symfony_validator::mapping::{MetadataInterface, TraversalStrategy};
 use symfony_validator::{ConstraintRef, Error};
 
@@ -223,5 +234,175 @@ fn testMultipathInterfaceConstraint() -> TestResult {
     let constraints = metadata.read().get_property_metadata("property").len();
 
     assert_eq!(constraints, 1);
+    Ok(())
+}
+
+/// A pool that counts its `getItem()` calls (PHPUnit's
+/// `expects($this->never())->method('getItem')`), over an `ArrayAdapter`.
+#[derive(Default)]
+struct CountingPool {
+    pool: ArrayAdapter,
+    get_item_calls: AtomicUsize,
+}
+
+impl CacheItemPoolInterface for CountingPool {
+    type Item = <ArrayAdapter as CacheItemPoolInterface>::Item;
+
+    fn get_item(&self, key: &[u8]) -> Result<Self::Item, psr_cache::Throwable> {
+        self.get_item_calls.fetch_add(1, Ordering::SeqCst);
+        self.pool.get_item(key)
+    }
+
+    fn get_items(&self, keys: &[&[u8]]) -> Result<Vec<Self::Item>, psr_cache::Throwable> {
+        self.pool.get_items(keys)
+    }
+
+    fn has_item(&self, key: &[u8]) -> Result<bool, psr_cache::Throwable> {
+        self.pool.has_item(key)
+    }
+
+    fn clear(&self) -> bool {
+        self.pool.clear()
+    }
+
+    fn delete_item(&self, key: &[u8]) -> Result<bool, psr_cache::Throwable> {
+        self.pool.delete_item(key)
+    }
+
+    fn delete_items(&self, keys: &[&[u8]]) -> Result<bool, psr_cache::Throwable> {
+        self.pool.delete_items(keys)
+    }
+
+    fn save(&self, item: &Self::Item) -> bool {
+        self.pool.save(item)
+    }
+
+    fn save_deferred(&self, item: &Self::Item) -> bool {
+        self.pool.save_deferred(item)
+    }
+
+    fn commit(&self) -> bool {
+        self.pool.commit()
+    }
+}
+
+#[test]
+fn testCachedMetadata() -> TestResult {
+    declare_fixtures();
+    let cache: Arc<dyn MetadataCache> = Arc::new(ArrayAdapter::new());
+    let factory = LazyLoadingMetadataFactory::with_cache(Some(test_loader()), Some(cache.clone()));
+
+    let expected_constraints = [
+        a_in(&["Default", "EntityParent"]),
+        a_in(&["Default", "EntityInterfaceA", "EntityParent"]),
+    ];
+
+    let metadata = factory.class_metadata(&parent_class())?;
+
+    assert_eq!(metadata.read().get_class_name(), parent_class());
+    assert!(constraints_eq(
+        &expected_constraints,
+        &metadata.get_constraints()
+    ));
+
+    // $loader->expects($this->never())->method('loadClassMetadata')
+    let loader = Arc::new(FnLoader(|_: &mut ClassMetadata| -> Result<bool, Error> {
+        panic!("loadClassMetadata() must not be called")
+    }));
+    let factory = LazyLoadingMetadataFactory::with_cache(Some(loader), Some(cache));
+
+    let metadata = factory.class_metadata(&parent_class())?;
+
+    assert_eq!(metadata.read().get_class_name(), parent_class());
+    assert!(constraints_eq(
+        &expected_constraints,
+        &metadata.get_constraints()
+    ));
+    Ok(())
+}
+
+#[test]
+fn testNonClassNameStringValues() {
+    declare_fixtures();
+    let tested_value = Value::from("error@example.com");
+    let cache = Arc::new(CountingPool::default());
+
+    let factory = LazyLoadingMetadataFactory::with_cache(
+        Some(Arc::new(StaticMethodLoader::default())),
+        Some(cache.clone()),
+    );
+
+    let result = factory.get_metadata_for(&tested_value);
+    assert!(matches!(result, Err(e) if e.class == Class::NoSuchMetadata));
+    assert_eq!(cache.get_item_calls.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn testMetadataCacheWithRuntimeConstraint() -> TestResult {
+    declare_fixtures();
+    let cache: Arc<dyn MetadataCache> = Arc::new(ArrayAdapter::new());
+    let factory = LazyLoadingMetadataFactory::with_cache(Some(test_loader()), Some(cache));
+
+    let metadata = factory.class_metadata(&parent_class())?;
+    metadata.write().add_constraint(shared(Callback::new(
+        CallbackTarget::closure(|_, _, _| Ok(())),
+        Common::default(),
+    )))?;
+
+    assert_eq!(metadata.get_constraints().len(), 3);
+
+    let metadata = factory.class_metadata(&class_name())?;
+
+    assert_eq!(metadata.get_constraints().len(), 6);
+    Ok(())
+}
+
+/// The `loadValidatorMetadata()` of `EntityStaticVehicle`, `EntityStaticCar`
+/// and `EntityStaticCarTurbo`: `addPropertyConstraint('wheels', new
+/// Length(max: 99))` each.
+fn register_static_cars() {
+    for class in [
+        "EntityStaticVehicle",
+        "EntityStaticCar",
+        "EntityStaticCarTurbo",
+    ] {
+        static_method_loader::register(&fixture(class), "loadValidatorMetadata", |metadata| {
+            metadata.add_property_constraint(
+                "wheels",
+                shared(Length::new(LengthOptions {
+                    max: Some(99),
+                    ..LengthOptions::default()
+                })?),
+            )?;
+            Ok(())
+        });
+    }
+}
+
+#[test]
+fn testGroupsFromParent() -> TestResult {
+    declare_fixtures();
+    register_static_cars();
+    let reader = Arc::new(StaticMethodLoader::default());
+    let factory = LazyLoadingMetadataFactory::new(Some(reader));
+    let metadata = factory.class_metadata(&fixture("EntityStaticCarTurbo"))?;
+    let mut groups: Vec<String> = Vec::new();
+
+    for property_metadata in metadata.read().get_property_metadata("wheels") {
+        let constraints = property_metadata.get_constraints();
+        // array_replace($groups, $constraints[0]->groups)
+        for (i, group) in constraints[0].groups().into_iter().enumerate() {
+            match groups.get_mut(i) {
+                Some(slot) => *slot = group,
+                None => groups.push(group),
+            }
+        }
+    }
+
+    assert_eq!(groups.len(), 4);
+    assert!(groups.iter().any(|g| g == "Default"));
+    assert!(groups.iter().any(|g| g == "EntityStaticCarTurbo"));
+    assert!(groups.iter().any(|g| g == "EntityStaticCar"));
+    assert!(groups.iter().any(|g| g == "EntityStaticVehicle"));
     Ok(())
 }
