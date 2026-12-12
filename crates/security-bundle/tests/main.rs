@@ -8,5 +8,11 @@
 )]
 #![allow(clippy::unwrap_used, clippy::expect_used, reason = "tests")]
 
+// The recorders' dump of a container, shared with symfony-framework-bundle's
+// tests.
+mod compiler;
+#[path = "../../framework-bundle/tests/dump.rs"]
+mod dump;
+mod extension_recorded;
 mod in_memory_factory_test;
 mod main_configuration_test;

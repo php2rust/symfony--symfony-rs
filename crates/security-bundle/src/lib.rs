@@ -13,3 +13,7 @@ struct ReadmeExample;
 
 pub mod dependency_injection;
 mod php;
+pub mod resources;
+mod security_bundle;
+
+pub use security_bundle::SecurityBundle;

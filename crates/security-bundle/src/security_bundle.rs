@@ -1,0 +1,182 @@
+//! Port of Symfony\Bundle\SecurityBundle\SecurityBundle.php: the bundle,
+//! which adds the factories to the `security` extension and registers
+//! the compiler passes.
+//!
+//! Only the factories that this crate ports are added: the in-memory
+//! user provider. The authenticator factories (form login, JSON login,
+//! HTTP basic, remember-me, X.509, remote user, custom authenticators,
+//! login throttling, login link, access token) and the LDAP user provider
+//! are not ported, so a configuration that uses their keys fails with an
+//! "Unrecognized option" error.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-bundle SecurityBundle.php
+
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, Value};
+use symfony_dependency_injection::compiler::{Pass, PassType};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_event_dispatcher::dependency_injection::AddEventAliasesPass;
+use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
+
+use crate::dependency_injection::SecurityExtension;
+use crate::dependency_injection::compiler::{
+    AddExpressionLanguageProvidersPass, AddSecurityVotersPass, AddSessionDomainConstraintPass,
+    CleanRememberMeVerifierPass, MakeFirewallsEventDispatcherTraceablePass,
+    RegisterCsrfFeaturesPass, RegisterEntryPointPass, RegisterGlobalSecurityEventListenersPass,
+    RegisterLdapLocatorPass, RegisterTokenUsageTrackingPass, ReplaceDecoratedRememberMeHandlerPass,
+    SortFirewallListenersPass,
+};
+use crate::dependency_injection::security::user_provider::InMemoryFactory;
+
+/// `array_merge(AuthenticationEvents::ALIASES, SecurityEvents::ALIASES)`.
+const EVENT_ALIASES: [(&str, &str); 3] = [
+    (
+        "Symfony\\Component\\Security\\Core\\Event\\AuthenticationSuccessEvent",
+        "security.authentication.success",
+    ),
+    (
+        "Symfony\\Component\\Security\\Http\\Event\\InteractiveLoginEvent",
+        "security.interactive_login",
+    ),
+    (
+        "Symfony\\Component\\Security\\Http\\Event\\SwitchUserEvent",
+        "security.switch_user",
+    ),
+];
+
+/// `class SecurityBundle extends Bundle`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct SecurityBundle;
+
+impl SecurityBundle {
+    /// `SecurityBundle::class`.
+    pub const CLASS: &'static str = "Symfony\\Bundle\\SecurityBundle\\SecurityBundle";
+
+    /// `new SecurityBundle()`.
+    pub fn new() -> Bundle<Self> {
+        Bundle::new(Self::CLASS, Self)
+    }
+}
+
+impl BundleSubclass for SecurityBundle {
+    fn file_name(&self) -> String {
+        "vendor://symfony/security-bundle/SecurityBundle.php".to_owned()
+    }
+
+    fn build(bundle: &Bundle<Self>, container: &mut ContainerBuilder) -> Result<()> {
+        // parent::build($container) does nothing. The factories are added
+        // in create_container_extension(), as the extension is made.
+        let _ = bundle;
+
+        let add = |container: &mut ContainerBuilder, pass: Pass, type_: PassType, priority: i64| {
+            container
+                .add_compiler_pass(pass, type_, priority)
+                .map(|_| ())
+        };
+        add(
+            container,
+            Pass::new(AddExpressionLanguageProvidersPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(AddSecurityVotersPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(AddSessionDomainConstraintPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(CleanRememberMeVerifierPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterCsrfFeaturesPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterTokenUsageTrackingPass::new()),
+            PassType::BeforeOptimization,
+            200,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterLdapLocatorPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterEntryPointPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        // must be registered after RegisterListenersPass (in the FrameworkBundle)
+        add(
+            container,
+            Pass::new(RegisterGlobalSecurityEventListenersPass::new()),
+            PassType::BeforeRemoving,
+            -200,
+        )?;
+        // execute after ResolveChildDefinitionsPass optimization pass, to ensure class names are set
+        add(
+            container,
+            Pass::new(SortFirewallListenersPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(ReplaceDecoratedRememberMeHandlerPass::new()),
+            PassType::Optimize,
+            0,
+        )?;
+
+        let aliases: PhpArray = EVENT_ALIASES
+            .iter()
+            .map(|(class, name)| (Key::from(*class), Value::from(*name)))
+            .collect();
+        add(
+            container,
+            Pass::new(AddEventAliasesPass::new(
+                aliases,
+                PhpArray::new(),
+                PhpArray::new(),
+            )),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+
+        // must be registered before DecoratorServicePass
+        add(
+            container,
+            Pass::new(MakeFirewallsEventDispatcherTraceablePass::new()),
+            PassType::BeforeOptimization,
+            10,
+        )?;
+        Ok(())
+    }
+
+    fn create_container_extension(
+        _bundle: &Bundle<Self>,
+    ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        let extension = SecurityExtension::new();
+        extension.add_user_provider_factory(Arc::new(InMemoryFactory));
+        Ok(Some(Arc::new(extension)))
+    }
+}
