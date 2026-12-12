@@ -600,7 +600,7 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
 
 /// Declares the static `getExtendedTypes()` of the type extension class
 /// `class`, which returns `types`.
-fn extended_types(registry: &mut ClassRegistry, class: &str, types: &[String]) {
+pub fn extended_types(registry: &mut ClassRegistry, class: &str, types: &[String]) {
     let metadata = registry
         .class(class)
         .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());

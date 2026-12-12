@@ -18,7 +18,7 @@ AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	pending
 Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
 Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
-Attribute/IsGrantedContext.php	IsGrantedContext	31	pending	
+Attribute/IsGrantedContext.php	IsGrantedContext	31	ported	crates/security-http/src/attribute/is_granted_context.rs
 Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	pending	
 Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	pending	
 Authentication/AuthenticationUtils.php	AuthenticationUtils	42	pending	
@@ -102,7 +102,7 @@ Firewall/SwitchUserListener.php	SwitchUserListener	141	pending
 FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
 HttpUtils.php	HttpUtils	133	ported	crates/security-http/src/http_utils.rs
-Impersonate/ImpersonateUrlGenerator.php	ImpersonateUrlGenerator	56	pending	
+Impersonate/ImpersonateUrlGenerator.php	ImpersonateUrlGenerator	56	ported	crates/security-http/src/impersonate/impersonate_url_generator.rs
 LoginLink/Exception/ExpiredLoginLinkException.php	ExpiredLoginLinkException	5	pending	
 LoginLink/Exception/InvalidLoginLinkAuthenticationException.php	InvalidLoginLinkAuthenticationException	9	pending	
 LoginLink/Exception/InvalidLoginLinkException.php	InvalidLoginLinkException	4	pending	

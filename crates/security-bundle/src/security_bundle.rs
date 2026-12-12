@@ -57,8 +57,15 @@ impl SecurityBundle {
     /// `SecurityBundle::class`.
     pub const CLASS: &'static str = "Symfony\\Bundle\\SecurityBundle\\SecurityBundle";
 
-    /// `new SecurityBundle()`.
+    /// `new SecurityBundle()`. The bundle's `Resources/views` directory
+    /// exists under `vendor://`, as in PHP's install: `TwigBundle` adds it
+    /// to the Twig loader as the `Security` namespace. Its profiler
+    /// template is not ported: only its presence is embedded.
     pub fn new() -> Bundle<Self> {
+        symfony_finder::embedded::embed(
+            "symfony/security-bundle/Resources/views/Collector/security.html.twig",
+            b"",
+        );
         Bundle::new(Self::CLASS, Self)
     }
 }

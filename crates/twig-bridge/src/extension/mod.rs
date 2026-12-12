@@ -5,15 +5,19 @@
 pub mod form_extension;
 pub mod http_foundation_extension;
 pub mod http_kernel_extension;
+pub mod logout_url_extension;
 pub mod profiler_extension;
 pub mod routing_extension;
+pub mod security_extension;
 pub mod serializer_extension;
 pub mod translation_extension;
 
 pub use form_extension::FormExtension;
 pub use http_foundation_extension::HttpFoundationExtension;
 pub use http_kernel_extension::{HttpKernelExtension, HttpKernelRuntime};
+pub use logout_url_extension::LogoutUrlExtension;
 pub use profiler_extension::ProfilerExtension;
 pub use routing_extension::RoutingExtension;
+pub use security_extension::SecurityExtension;
 pub use serializer_extension::{SerializerExtension, SerializerRuntime};
 pub use translation_extension::TranslationExtension;

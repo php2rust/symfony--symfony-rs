@@ -58,10 +58,10 @@ Tests/Authorization/Voter/AuthenticatedVoterTest.php	AuthenticatedVoterTest::tes
 Tests/Authorization/Voter/AuthenticatedVoterTest.php	AuthenticatedVoterTest::testSupportsType	ported	crates/security-core/tests/voter_test.rs::authenticated_testSupportsType
 Tests/Authorization/Voter/AuthenticatedVoterTest.php	AuthenticatedVoterTest::testUnsupportedOfflineToken	ported	crates/security-core/tests/voter_test.rs::authenticated_testUnsupportedOfflineToken
 Tests/Authorization/Voter/AuthenticatedVoterTest.php	AuthenticatedVoterTest::testVote	ported	crates/security-core/tests/voter_test.rs::authenticated_testVote
-Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testArgumentsContent	pending	
-Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testClosureReturningFalseDeniesAccess	pending	
-Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testClosureReturningTrueGrantsAccess	pending	
-Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testEmptyAttributeAbstains	pending	
+Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testArgumentsContent	ported	crates/security-http/tests/closure_voter_test.rs::testArgumentsContent
+Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testClosureReturningFalseDeniesAccess	ported	crates/security-http/tests/closure_voter_test.rs::testClosureReturningFalseDeniesAccess
+Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testClosureReturningTrueGrantsAccess	ported	crates/security-http/tests/closure_voter_test.rs::testClosureReturningTrueGrantsAccess
+Tests/Authorization/Voter/ClosureVoterTest.php	ClosureVoterTest::testEmptyAttributeAbstains	ported	crates/security-http/tests/closure_voter_test.rs::testEmptyAttributeAbstains
 Tests/Authorization/Voter/ExpressionVoterTest.php	ExpressionVoterTest::testVoteWithTokenThatReturnsRoleNames	pending	
 Tests/Authorization/Voter/RoleHierarchyVoterTest.php	RoleHierarchyVoterTest::testSupportsAttribute	ported	crates/security-core/tests/voter_test.rs::role_hierarchy_testSupportsAttribute
 Tests/Authorization/Voter/RoleHierarchyVoterTest.php	RoleHierarchyVoterTest::testSupportsType	ported	crates/security-core/tests/voter_test.rs::role_hierarchy_testSupportsType

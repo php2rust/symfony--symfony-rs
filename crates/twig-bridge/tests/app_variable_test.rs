@@ -1,8 +1,7 @@
 //! AppVariableTest.php at symfony/twig-bridge 934f61e2. Names and
 //! assertions are PHPUnit's. `new Session()` (a native session, run in a
 //! separate process upstream) is a session on a `MockArraySessionStorage`
-//! here. The token, user and locale tests wait for symfony/security-core
-//! and `LocaleSwitcher`.
+//! here. The locale tests wait for `LocaleSwitcher`.
 //!
 //! Upstream: symfony/twig-bridge Tests/AppVariableTest.php
 
@@ -16,6 +15,9 @@ use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
+use symfony_security_core::authentication::token::{NullToken, UsernamePasswordToken};
+use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::app_variable::Error;
 
@@ -426,4 +428,70 @@ fn template_getters() {
             .is_err_and(|e| e.class == "RuntimeException")
     );
     assert!(app_variable.call_method("getSession", &[]).is_none());
+}
+
+/// `setTokenStorage($user)`: a token storage that holds a
+/// `UsernamePasswordToken` of `user` on the firewall `main`.
+fn set_token_storage(app_variable: &AppVariable, user: UserRef) {
+    let token_storage = Arc::new(TokenStorage::new());
+    app_variable.set_token_storage(token_storage.clone());
+
+    let token = UsernamePasswordToken::new(user, "main", Vec::new()).unwrap();
+    token_storage.set_token(Some(Arc::new(token))).unwrap();
+}
+
+#[test]
+fn testGetToken() {
+    let app_variable = set_up();
+    let token_storage = Arc::new(TokenStorage::new());
+    app_variable.set_token_storage(token_storage.clone());
+
+    let token = NullToken::new_ref();
+    token_storage.set_token(Some(token.clone())).unwrap();
+
+    assert!(Arc::ptr_eq(
+        &app_variable.get_token().unwrap().unwrap(),
+        &token
+    ));
+}
+
+#[test]
+fn testGetUser() {
+    let app_variable = set_up();
+    let user: UserRef =
+        Arc::new(InMemoryUser::new(Some("john"), Some("password"), Vec::new(), true).unwrap());
+    set_token_storage(&app_variable, user.clone());
+
+    assert!(Arc::ptr_eq(
+        &app_variable.get_user().unwrap().unwrap(),
+        &user
+    ));
+}
+
+#[test]
+fn testGetTokenWithNoToken() {
+    let app_variable = set_up();
+    app_variable.set_token_storage(Arc::new(TokenStorage::new()));
+
+    assert!(app_variable.get_token().unwrap().is_none());
+}
+
+#[test]
+fn testGetUserWithNoToken() {
+    let app_variable = set_up();
+    app_variable.set_token_storage(Arc::new(TokenStorage::new()));
+
+    assert!(app_variable.get_user().unwrap().is_none());
+}
+
+#[test]
+fn testGetTokenWithTokenStorageNotSet() {
+    let app_variable = set_up();
+    assert_runtime(app_variable.get_token(), None);
+}
+
+#[test]
+fn testGetUserWithTokenStorageNotSet() {
+    let app_variable = set_up();
+    assert_runtime(app_variable.get_user(), None);
 }

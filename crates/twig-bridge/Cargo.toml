@@ -26,6 +26,9 @@ symfony-finder = { path = "../finder" }
 # The fragment handler of the HttpKernel extension.
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing" }
+# The SecurityExtension and LogoutUrlExtension.
+symfony-security-core = { path = "../security-core" }
+symfony-security-http = { path = "../security-http" }
 # The SerializerExtension's runtime.
 symfony-serializer = { path = "../serializer" }
 symfony-stopwatch = { path = "../stopwatch" }
@@ -51,6 +54,8 @@ php-intl = { workspace = true }
 # SerializerExtensionTest: the YAML encoder.
 symfony-serializer = { path = "../serializer", features = ["yaml"] }
 symfony-type-info = { path = "../type-info" }
+# SecurityExtensionTest's data provider.
+rstest = "0.26.1"
 
 [lints]
 workspace = true

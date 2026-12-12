@@ -19,10 +19,10 @@ Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-brid
 Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
 Extension/ImportMapExtension.php	ImportMapExtension	12	pending	
 Extension/ImportMapRuntime.php	ImportMapRuntime	13	pending	
-Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	pending	
+Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	ported	crates/twig-bridge/src/extension/logout_url_extension.rs
 Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Extension/RoutingExtension.php	RoutingExtension	41	ported	crates/twig-bridge/src/extension/routing_extension.rs
-Extension/SecurityExtension.php	SecurityExtension	117	pending	
+Extension/SecurityExtension.php	SecurityExtension	117	ported	crates/twig-bridge/src/extension/security_extension.rs
 Extension/SerializerExtension.php	SerializerExtension	12	ported	crates/twig-bridge/src/extension/serializer_extension.rs
 Extension/SerializerRuntime.php	SerializerRuntime	14	ported	crates/twig-bridge/src/extension/serializer_extension.rs
 Extension/StopwatchExtension.php	StopwatchExtension	23	pending	

@@ -1,0 +1,287 @@
+//! Port of Symfony\Component\Form\Tests\Extension\PasswordHasher\Type\PasswordTypePasswordHasherExtensionTest.php.
+//!
+//! testPasswordHashOnInvalidForm stays pending: it adds an `IntegerType`
+//! field, which is not ported.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use symfony_form::Callable;
+use symfony_form::abstract_extension::AbstractExtension;
+use symfony_form::exception::Error;
+use symfony_form::extension::core::core_extension::CoreLoader;
+use symfony_form::extension::core::types::{form_type, password_type, repeated_type};
+use symfony_form::extension::password_hasher::{PasswordHasherListener, password_hasher_extension};
+use symfony_form::form_builder_interface::BuilderChild;
+use symfony_form::form_factory_builder::FormFactoryBuilder;
+use symfony_form::form_factory_interface::FormFactoryRef;
+use symfony_password_hasher::hasher::message_digest_password_hasher::MessageDigestPasswordHasher;
+use symfony_password_hasher::{HasherConfig, PasswordHasherFactory, UserPasswordHasher};
+
+use crate::common::assert_exception;
+use crate::fixtures::user::{RepeatedPasswordField, USER, User};
+
+/// `md5('PlainPassword')` as `MessageDigestPasswordHasher('md5', false)`
+/// hashes it.
+const HASHED_PASSWORD: &str = "ec2d1846a8e988d344750b904739e19b";
+
+/// `setUp()`: the factory with the core extension and
+/// `PasswordHasherExtension` over a `UserPasswordHasher` that hashes
+/// `User` passwords with MD5.
+fn factory() -> FormFactoryRef {
+    User::register();
+    let password_hasher = UserPasswordHasher::new(Arc::new(PasswordHasherFactory::new([(
+        USER,
+        HasherConfig::Hasher(Arc::new(MessageDigestPasswordHasher::new(
+            "md5", false, 5000,
+        ))),
+    )])));
+    let mut builder = FormFactoryBuilder::new(true);
+    builder.add_extension(Arc::new(AbstractExtension::new(CoreLoader::new(
+        None, None, None,
+    ))));
+    builder.add_extension(Arc::new(password_hasher_extension(Arc::new(
+        PasswordHasherListener::new(Arc::new(password_hasher), None),
+    ))));
+    builder.add_type(Arc::new(RepeatedPasswordField));
+    builder.get_form_factory()
+}
+
+fn options(entries: &[(&str, Value)]) -> PhpArray {
+    let mut options = PhpArray::new();
+    for (key, value) in entries {
+        options.insert(*key, value.clone());
+    }
+    options
+}
+
+#[test]
+fn testPasswordHashSuccess() -> Result<(), Error> {
+    let factory = factory();
+    let user = User::object();
+
+    let plain_password = "PlainPassword";
+
+    assert!(User::get_password(&user).is_null());
+
+    let builder = factory.create_builder(form_type::CLASS, user.clone(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+        ]),
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(options(&[("plainPassword", Value::from(plain_password))])),
+        true,
+    )?;
+
+    assert!(form.is_valid()?);
+    assert!(User::get_password(&user).identical(&Value::from(HASHED_PASSWORD)));
+    Ok(())
+}
+
+#[test]
+fn testPasswordHashSkippedWithEmptyPassword() -> Result<(), Error> {
+    let factory = factory();
+    let old_hashed_password = "PreviousHashedPassword";
+
+    let user = User::object();
+    User::set_password(&user, old_hashed_password);
+
+    assert!(User::get_password(&user).identical(&Value::from(old_hashed_password)));
+
+    let builder = factory.create_builder(form_type::CLASS, user.clone(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+            ("required", Value::Bool(false)),
+        ]),
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(options(&[("plainPassword", Value::from(""))])),
+        true,
+    )?;
+
+    assert!(form.is_valid()?);
+    assert!(User::get_password(&user).identical(&Value::from(old_hashed_password)));
+    Ok(())
+}
+
+#[test]
+fn testPasswordHashSuccessWithEmptyData() -> Result<(), Error> {
+    let factory = factory();
+    let user = User::object();
+
+    let plain_password = "PlainPassword";
+
+    assert!(User::get_password(&user).is_null());
+
+    let empty_data_user = user.clone();
+    let builder = factory.create_builder(
+        form_type::CLASS,
+        Value::Null,
+        options(&[
+            ("data_class", Value::from(USER)),
+            (
+                "empty_data",
+                Callable::new(move |_| Ok(empty_data_user.clone())).to_value(),
+            ),
+        ]),
+    )?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+        ]),
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(options(&[("plainPassword", Value::from(plain_password))])),
+        true,
+    )?;
+
+    assert!(form.is_valid()?);
+    assert!(User::get_password(&user).identical(&Value::from(HASHED_PASSWORD)));
+    Ok(())
+}
+
+/// `provideRepeatedPasswordField()`.
+fn provide_repeated_password_field() -> Vec<(&'static str, PhpArray)> {
+    vec![
+        // 'RepeatedType'
+        (
+            repeated_type::CLASS,
+            options(&[
+                ("type", Value::from(password_type::CLASS)),
+                (
+                    "first_options",
+                    Value::Array(options(&[("hash_property_path", Value::from("password"))])),
+                ),
+                ("mapped", Value::Bool(false)),
+            ]),
+        ),
+        // 'RepeatedType child'
+        (RepeatedPasswordField::CLASS, PhpArray::new()),
+    ]
+}
+
+#[test]
+fn testRepeatedPasswordField() -> Result<(), Error> {
+    for (type_, field_options) in provide_repeated_password_field() {
+        repeated_password_field(type_, field_options)?;
+    }
+    Ok(())
+}
+
+fn repeated_password_field(type_: &str, field_options: PhpArray) -> Result<(), Error> {
+    let factory = factory();
+    let user = User::object();
+
+    let plain_password = "PlainPassword";
+
+    assert!(User::get_password(&user).is_null());
+
+    let builder = factory.create_builder(form_type::CLASS, user.clone(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(type_),
+        field_options,
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(options(&[(
+            "plainPassword",
+            Value::Array(options(&[
+                ("first", Value::from(plain_password)),
+                ("second", Value::from(plain_password)),
+            ])),
+        )])),
+        true,
+    )?;
+
+    assert!(form.is_valid()?);
+    assert!(User::get_password(&user).identical(&Value::from(HASHED_PASSWORD)));
+    Ok(())
+}
+
+#[test]
+fn testPasswordHashOnInvalidData() -> Result<(), Error> {
+    let factory = factory();
+    let builder = factory.create_builder(
+        form_type::CLASS,
+        Value::Array(PhpArray::new()),
+        PhpArray::new(),
+    )?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+        ]),
+    )?;
+    let form = builder.get_form()?;
+
+    let result = form.submit(
+        Value::Array(options(&[("plainPassword", Value::from("PlainPassword"))])),
+        true,
+    );
+    let message = match &result {
+        Err(error) => error.to_thrown().message.to_string_lossy().into_owned(),
+        Ok(()) => String::new(),
+    };
+    assert_exception("InvalidConfigurationException", result);
+    assert_eq!(
+        message,
+        "The \"hash_property_path\" option only supports \"Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface\" objects, \"array\" given."
+    );
+    Ok(())
+}
+
+#[test]
+fn testPasswordHashOnMappedFieldForbidden() -> Result<(), Error> {
+    let factory = factory();
+    let builder = factory.create_builder(form_type::CLASS, User::object(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("password"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(true)),
+        ]),
+    )?;
+    let form = builder.get_form()?;
+
+    let result = form.submit(
+        Value::Array(options(&[("password", Value::from("PlainPassword"))])),
+        true,
+    );
+    let message = match &result {
+        Err(error) => error.to_thrown().message.to_string_lossy().into_owned(),
+        Ok(()) => String::new(),
+    };
+    assert_exception("InvalidConfigurationException", result);
+    assert_eq!(
+        message,
+        "The \"hash_property_path\" option cannot be used on mapped field."
+    );
+    Ok(())
+}
