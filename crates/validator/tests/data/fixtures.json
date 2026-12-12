@@ -418,6 +418,110 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\CharsetDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/CharsetTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\CharsetDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\CharsetDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Charset",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "VVRGLTg="
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Charset",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "QVNDSUk="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "VVRGLTg="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\ChoiceDummy",
         "kind": "class",
         "abstract": false,
@@ -1713,6 +1817,157 @@
                         {
                             "name": "Symfony\\Component\\Validator\\Constraints\\Date",
                             "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bXlfZ3JvdXA="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cGF5bG9hZA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZSBhdHRhY2hlZCBkYXRh"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\DateTimeDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/DateTimeTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "a",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\DateTimeDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "b",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\DateTimeDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "c",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\DateTimeDummy",
+                "visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": null,
+                "default": [
+                    "null"
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "a",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DateTime",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "b",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DateTime",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Zm9ybWF0"
+                                    ],
+                                    [
+                                        "string",
+                                        "ZC5tLlk="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bWVzc2FnZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "bXlNZXNzYWdl"
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "c",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\DateTime",
+                            "arguments": [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "bS9kL1k="
+                                    ]
+                                ],
                                 [
                                     [
                                         "string",

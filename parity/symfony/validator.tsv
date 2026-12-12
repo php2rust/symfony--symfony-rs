@@ -101,13 +101,13 @@ Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValid
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValidNumbersWithNewLine	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testValidNumbersWithNewLine
 Tests/Constraints/CascadeTest.php	CascadeTest::testCascadeAttribute	ported	crates/validator/tests/constraints/cascade_test.rs::testCascadeAttribute
 Tests/Constraints/CascadeTest.php	CascadeTest::testExcludeProperties	ported	crates/validator/tests/constraints/cascade_test.rs::testExcludeProperties
-Tests/Constraints/CharsetTest.php	CharsetTest::testAttributes	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testMultipleEncodingCanBeSet	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testSingleEncodingCanBeSet	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testThrowsOnNoCharset	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testEncodingIsValid	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testInvalidValues	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testNonStringValues	pending	
+Tests/Constraints/CharsetTest.php	CharsetTest::testAttributes	ported	crates/validator/tests/constraints/charset_test.rs::testAttributes
+Tests/Constraints/CharsetTest.php	CharsetTest::testMultipleEncodingCanBeSet	ported	crates/validator/tests/constraints/charset_test.rs::testMultipleEncodingCanBeSet
+Tests/Constraints/CharsetTest.php	CharsetTest::testSingleEncodingCanBeSet	ported	crates/validator/tests/constraints/charset_test.rs::testSingleEncodingCanBeSet
+Tests/Constraints/CharsetTest.php	CharsetTest::testThrowsOnNoCharset	ported	crates/validator/tests/constraints/charset_test.rs::testThrowsOnNoCharset
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testEncodingIsValid	ported	crates/validator/tests/constraints/charset_validator_test.rs::testEncodingIsValid
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/charset_validator_test.rs::testInvalidValues
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testNonStringValues	ported	crates/validator/tests/constraints/charset_validator_test.rs::testNonStringValues
 Tests/Constraints/ChoiceTest.php	ChoiceTest::testAttributes	ported	crates/validator/tests/constraints/choice_test.rs::testAttributes
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testChoicesOrCallbackExpected	ported	crates/validator/tests/constraints/choice_validator_test.rs::testChoicesOrCallbackExpected
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testExpectArrayIfMultipleIsTrue	ported	crates/validator/tests/constraints/choice_validator_test.rs::testExpectArrayIfMultipleIsTrue
@@ -310,15 +310,15 @@ Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testNullIsVal
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testValidCurrencies	ported	crates/validator/tests/constraints/currency_validator_test.rs::testValidCurrencies
 Tests/Constraints/CurrencyValidatorTest.php	CurrencyValidatorTest::testValidCurrenciesWithCountrySpecificLocale	ported	crates/validator/tests/constraints/currency_validator_test.rs::testValidCurrenciesWithCountrySpecificLocale
 Tests/Constraints/DateTest.php	DateTest::testAttributes	ported	crates/validator/tests/constraints/date_test.rs::testAttributes
-Tests/Constraints/DateTimeTest.php	DateTimeTest::testAttributes	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithDefaultFormat	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithTrailingData	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testEmptyStringIsValid	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testExpectsStringCompatibleType	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDateTimeNamed	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDateTimes	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testNullIsValid	pending	
-Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testValidDateTimes	pending	
+Tests/Constraints/DateTimeTest.php	DateTimeTest::testAttributes	ported	crates/validator/tests/constraints/date_time_test.rs::testAttributes
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithDefaultFormat	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testDateTimeWithDefaultFormat
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testDateTimeWithTrailingData	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testDateTimeWithTrailingData
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testEmptyStringIsValid
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testExpectsStringCompatibleType
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDateTimeNamed	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testInvalidDateTimeNamed
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testInvalidDateTimes	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testInvalidDateTimes
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testNullIsValid
+Tests/Constraints/DateTimeValidatorTest.php	DateTimeValidatorTest::testValidDateTimes	ported	crates/validator/tests/constraints/date_time_validator_test.rs::testValidDateTimes
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testEmptyStringIsValid	ported	crates/validator/tests/constraints/date_validator_test.rs::testEmptyStringIsValid
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testExpectsStringCompatibleType	ported	crates/validator/tests/constraints/date_validator_test.rs::testExpectsStringCompatibleType
 Tests/Constraints/DateValidatorTest.php	DateValidatorTest::testInvalidDateNamed	ported	crates/validator/tests/constraints/date_validator_test.rs::testInvalidDateNamed

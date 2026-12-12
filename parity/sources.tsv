@@ -3263,6 +3263,8 @@ crates/validator/src/constraints/callback.rs	symfony/validator	Constraints/Callb
 crates/validator/src/constraints/card_scheme.rs	symfony/validator	Constraints/CardScheme.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/card_scheme.rs	symfony/validator	Constraints/CardSchemeValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/cascade.rs	symfony/validator	Constraints/Cascade.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/charset.rs	symfony/validator	Constraints/Charset.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/charset.rs	symfony/validator	Constraints/CharsetValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/choice.rs	symfony/validator	Constraints/Choice.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/choice.rs	symfony/validator	Constraints/ChoiceValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/cidr.rs	symfony/validator	Constraints/Cidr.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3302,6 +3304,8 @@ crates/validator/src/constraints/currency.rs	symfony/validator	Constraints/Curre
 crates/validator/src/constraints/currency.rs	symfony/validator	Constraints/CurrencyValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/date.rs	symfony/validator	Constraints/Date.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/date.rs	symfony/validator	Constraints/DateValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/date_time.rs	symfony/validator	Constraints/DateTime.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/constraints/date_time.rs	symfony/validator	Constraints/DateTimeValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/divisible_by.rs	symfony/validator	Constraints/DivisibleBy.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/divisible_by.rs	symfony/validator	Constraints/DivisibleByValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraints/email.rs	symfony/validator	Constraints/Email.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3488,6 +3492,8 @@ crates/validator/tests/constraints/callback_validator_test.rs	symfony/validator	
 crates/validator/tests/constraints/card_scheme_test.rs	symfony/validator	Tests/Constraints/CardSchemeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/card_scheme_validator_test.rs	symfony/validator	Tests/Constraints/CardSchemeValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/cascade_test.rs	symfony/validator	Tests/Constraints/CascadeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/charset_test.rs	symfony/validator	Tests/Constraints/CharsetTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/charset_validator_test.rs	symfony/validator	Tests/Constraints/CharsetValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/choice_test.rs	symfony/validator	Tests/Constraints/ChoiceTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/choice_validator_test.rs	symfony/validator	Tests/Constraints/ChoiceValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/cidr_test.rs	symfony/validator	Tests/Constraints/CidrTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
@@ -3513,6 +3519,8 @@ crates/validator/tests/constraints/css_color_validator_test.rs	symfony/validator
 crates/validator/tests/constraints/currency_test.rs	symfony/validator	Tests/Constraints/CurrencyTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/currency_validator_test.rs	symfony/validator	Tests/Constraints/CurrencyValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/date_test.rs	symfony/validator	Tests/Constraints/DateTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/date_time_test.rs	symfony/validator	Tests/Constraints/DateTimeTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/tests/constraints/date_time_validator_test.rs	symfony/validator	Tests/Constraints/DateTimeValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/date_validator_test.rs	symfony/validator	Tests/Constraints/DateValidatorTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/disable_auto_mapping_test.rs	symfony/validator	Tests/Constraints/DisableAutoMappingTest.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/tests/constraints/divisible_by_test.rs	symfony/validator	Tests/Constraints/DivisibleByTest.php	020b0f92a34367a36ffad5956501f971545a3b9b

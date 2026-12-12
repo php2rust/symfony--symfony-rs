@@ -14,6 +14,7 @@ pub mod blank;
 pub mod callback;
 pub mod card_scheme;
 pub mod cascade;
+pub mod charset;
 pub mod choice;
 pub mod cidr;
 pub mod collection;
@@ -25,6 +26,7 @@ pub mod country;
 pub mod css_color;
 pub mod currency;
 pub mod date;
+pub mod date_time;
 pub mod divisible_by;
 pub mod email;
 pub mod existence;
@@ -124,6 +126,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
         "CardSchemeValidator" => Arc::new(card_scheme::CardSchemeValidator),
+        "CharsetValidator" => Arc::new(charset::CharsetValidator),
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
@@ -132,6 +135,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "CountryValidator" => Arc::new(country::CountryValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),
         "CurrencyValidator" => Arc::new(currency::CurrencyValidator),
+        "DateTimeValidator" => Arc::new(date_time::DateTimeValidator),
         "DateValidator" => Arc::new(date::DateValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
