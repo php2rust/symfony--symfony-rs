@@ -29,8 +29,9 @@ symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependen
 symfony-http-foundation = { path = "../http-foundation" }
 # Bundle and BundleSubclass; kernel events of the firewall listener.
 symfony-http-kernel = { path = "../http-kernel" }
-# The token storage of the lazy firewall context.
-symfony-security-core = { path = "../security-core", features = ["http-foundation"] }
+# The token storage of the lazy firewall context; the traceable access
+# decision manager and its votes.
+symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "http-foundation"] }
 # ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
 

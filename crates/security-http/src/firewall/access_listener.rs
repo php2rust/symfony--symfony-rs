@@ -75,6 +75,10 @@ impl AccessListener {
 }
 
 impl FirewallListenerInterface for AccessListener {
+    fn class(&self) -> &'static str {
+        ACCESS_LISTENER
+    }
+
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         let (attributes, _) = self.map.get_patterns(request)?;
         let value = attributes.clone().map_or(Value::Null, Value::Array);

@@ -86,6 +86,10 @@ impl ChannelListener {
 }
 
 impl FirewallListenerInterface for ChannelListener {
+    fn class(&self) -> &'static str {
+        CHANNEL_LISTENER
+    }
+
     /// Handles channel management.
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         let (_, channel) = self.map.get_patterns(request)?;

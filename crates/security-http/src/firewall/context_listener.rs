@@ -390,6 +390,10 @@ impl ContextListener {
 }
 
 impl FirewallListenerInterface for ContextListener {
+    fn class(&self) -> &'static str {
+        CONTEXT_LISTENER
+    }
+
     fn supports(&self, _request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         Ok(None) // always run authenticate() lazily with lazy firewalls
     }

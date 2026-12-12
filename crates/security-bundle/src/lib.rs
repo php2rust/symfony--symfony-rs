@@ -11,6 +11,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod debug;
 pub mod dependency_injection;
 pub mod event_listener;
 mod php;

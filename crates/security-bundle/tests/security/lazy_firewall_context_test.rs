@@ -24,6 +24,10 @@ struct LazyListener {
 }
 
 impl FirewallListenerInterface for LazyListener {
+    fn class(&self) -> &'static str {
+        "AbstractListener@anonymous"
+    }
+
     fn supports(&self, _: &RequestHandle) -> Result<Option<bool>, Throwable> {
         self.supports.fetch_add(1, Ordering::SeqCst);
         Ok(None)

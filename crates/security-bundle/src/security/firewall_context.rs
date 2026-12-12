@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/security-bundle Security/FirewallContext.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use symfony_security_http::firewall::FirewallListenerInterface;
 use symfony_security_http::firewall_map::RegisteredListener;
@@ -35,9 +35,9 @@ pub trait FirewallContextInterface: Send + Sync {
 }
 
 /// `class FirewallContext`.
-#[derive(Clone, Default)]
+#[derive(Default)]
 pub struct FirewallContext {
-    listeners: Vec<Arc<dyn FirewallListenerInterface>>,
+    listeners: Mutex<Vec<Arc<dyn FirewallListenerInterface>>>,
     exception_listener: Option<Arc<dyn RegisteredListener>>,
     logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
     config: Option<Arc<FirewallConfig>>,
@@ -53,11 +53,20 @@ impl FirewallContext {
         config: Option<Arc<FirewallConfig>>,
     ) -> Self {
         Self {
-            listeners,
+            listeners: Mutex::new(listeners),
             exception_listener,
             logout_listener,
             config,
         }
+    }
+
+    /// `$this->listeners = $listeners`, as `TraceableFirewallListener`
+    /// does through a bound closure.
+    pub fn set_listeners(&self, listeners: Vec<Arc<dyn FirewallListenerInterface>>) {
+        *self
+            .listeners
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = listeners;
     }
 }
 
@@ -67,7 +76,10 @@ impl FirewallContextInterface for FirewallContext {
     }
 
     fn get_listeners(&self) -> Vec<Arc<dyn FirewallListenerInterface>> {
-        self.listeners.clone()
+        self.listeners
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>> {

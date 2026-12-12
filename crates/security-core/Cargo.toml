@@ -16,9 +16,12 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 # The request stack and its session for UsageTrackingTokenStorage.
 symfony-http-foundation = { path = "../http-foundation", optional = true }
+# The event TraceableVoter dispatches.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts", optional = true }
 
 [features]
 http-foundation = ["dep:symfony-http-foundation"]
+event-dispatcher = ["dep:symfony-event-dispatcher-contracts"]
 
 [dev-dependencies]
 rstest = "0.26.1"

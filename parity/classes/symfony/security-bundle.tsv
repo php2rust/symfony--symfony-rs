@@ -3,8 +3,8 @@ CacheWarmer/ExpressionCacheWarmer.php	ExpressionCacheWarmer	23	pending
 Command/DebugFirewallCommand.php	DebugFirewallCommand	199	pending	
 Command/SecurityRoleHierarchyDumpCommand.php	SecurityRoleHierarchyDumpCommand	55	pending	
 DataCollector/SecurityDataCollector.php	SecurityDataCollector	271	pending	
-Debug/TraceableFirewallListener.php	TraceableFirewallListener	66	pending	
-Debug/WrappedLazyListener.php	WrappedLazyListener	49	pending	
+Debug/TraceableFirewallListener.php	TraceableFirewallListener	66	ported	crates/security-bundle/src/debug/traceable_firewall_listener.rs
+Debug/WrappedLazyListener.php	WrappedLazyListener	49	ported	crates/security-bundle/src/debug/wrapped_lazy_listener.rs
 DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	20	ported	crates/security-bundle/src/dependency_injection/compiler/add_expression_language_providers_pass.rs
 DependencyInjection/Compiler/AddSecurityVotersPass.php	AddSecurityVotersPass	45	ported	crates/security-bundle/src/dependency_injection/compiler/add_security_voters_pass.rs
 DependencyInjection/Compiler/AddSessionDomainConstraintPass.php	AddSessionDomainConstraintPass	24	ported	crates/security-bundle/src/dependency_injection/compiler/add_session_domain_constraint_pass.rs
@@ -47,7 +47,7 @@ DependencyInjection/Security/UserProvider/LdapFactory.php	LdapFactory	51	pending
 DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	UserProviderFactoryInterface	9	ported	crates/security-bundle/src/dependency_injection/security/user_provider/user_provider_factory_interface.rs
 DependencyInjection/SecurityExtension.php	SecurityExtension	855	ported	crates/security-bundle/src/dependency_injection/security_extension.rs
 EventListener/FirewallListener.php	FirewallListener	45	ported	crates/security-bundle/src/event_listener/firewall_listener.rs
-EventListener/VoteListener.php	VoteListener	19	pending	
+EventListener/VoteListener.php	VoteListener	19	ported	crates/security-bundle/src/event_listener/vote_listener.rs
 LoginLink/FirewallAwareLoginLinkHandler.php	FirewallAwareLoginLinkHandler	28	pending	
 RememberMe/DecoratedRememberMeHandler.php	DecoratedRememberMeHandler	23	pending	
 RememberMe/FirewallAwareRememberMeHandler.php	FirewallAwareRememberMeHandler	31	pending	

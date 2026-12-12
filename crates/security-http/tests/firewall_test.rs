@@ -73,6 +73,10 @@ struct NamedListener {
 }
 
 impl FirewallListenerInterface for NamedListener {
+    fn class(&self) -> &'static str {
+        "NamedListener"
+    }
+
     fn supports(&self, _: &RequestHandle) -> Result<Option<bool>, Throwable> {
         Ok(Some(true))
     }
