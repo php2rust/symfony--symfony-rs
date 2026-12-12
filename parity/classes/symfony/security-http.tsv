@@ -60,7 +60,7 @@ Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	pendi
 Authenticator/X509Authenticator.php	X509Authenticator	42	pending	
 Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	ported	crates/security-http/src/authorization/mod.rs
 Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
-Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	pending	
+Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	ported	crates/security-http/src/controller/security_token_value_resolver.rs
 Controller/UserValueResolver.php	UserValueResolver	40	ported	crates/security-http/src/controller/user_value_resolver.rs
 EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	ported	crates/security-http/src/entry_point/mod.rs
 EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	ported	crates/security-http/src/entry_point/mod.rs

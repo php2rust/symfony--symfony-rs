@@ -52,10 +52,40 @@ const FIREWALL_RUN: &str = "_security_firewall_run";
 /// The `$sessionTrackerEnabler` callable.
 pub type SessionTrackerEnabler = Arc<dyn Fn() + Send + Sync>;
 
+/// What gives the user providers of an `iterable` (the container's
+/// iterator), at each use.
+pub type UserProviderFactory =
+    dyn Fn() -> Result<Vec<Arc<dyn UserProviderInterface>>, Throwable> + Send + Sync;
+
+/// The `$userProviders` of a [`ContextListener`]: an array, or an
+/// iterator iterated at each use (as PHP's `foreach` does).
+pub enum UserProviders {
+    /// An array.
+    List(Vec<Arc<dyn UserProviderInterface>>),
+    /// An iterator.
+    Iterable(Arc<UserProviderFactory>),
+}
+
+impl From<Vec<Arc<dyn UserProviderInterface>>> for UserProviders {
+    fn from(providers: Vec<Arc<dyn UserProviderInterface>>) -> Self {
+        Self::List(providers)
+    }
+}
+
+impl UserProviders {
+    /// The providers, iterated now.
+    fn all(&self) -> Result<Vec<Arc<dyn UserProviderInterface>>, Throwable> {
+        match self {
+            Self::List(providers) => Ok(providers.clone()),
+            Self::Iterable(factory) => factory(),
+        }
+    }
+}
+
 /// `ContextListener`.
 pub struct ContextListener {
     token_storage: Arc<dyn TokenStorageInterface>,
-    user_providers: Vec<Arc<dyn UserProviderInterface>>,
+    user_providers: UserProviders,
     session_key: String,
     logger: Option<Arc<dyn LoggerInterface>>,
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
@@ -75,7 +105,7 @@ impl ContextListener {
     /// `\InvalidArgumentException` for an empty context key.
     pub fn new(
         token_storage: Arc<dyn TokenStorageInterface>,
-        user_providers: Vec<Arc<dyn UserProviderInterface>>,
+        user_providers: impl Into<UserProviders>,
         context_key: &str,
         logger: Option<Arc<dyn LoggerInterface>>,
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
@@ -92,7 +122,7 @@ impl ContextListener {
 
         Ok(Arc::new_cyclic(|this| Self {
             token_storage,
-            user_providers,
+            user_providers: user_providers.into(),
             session_key: format!("_security_{context_key}"),
             logger,
             dispatcher,
@@ -198,7 +228,7 @@ impl ContextListener {
         let mut user_deauthenticated = false;
         let user_class = user.class().to_owned();
 
-        for provider in &self.user_providers {
+        for provider in &self.user_providers.all()? {
             if !provider.supports_class(&user_class) {
                 continue;
             }

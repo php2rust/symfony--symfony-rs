@@ -54,6 +54,7 @@ assert_eq!(resolved.len(), 1);
 | `TraceableAuthenticatorManagerListener`: collects the skipped and supported authenticators of each request (unwrapped: `TraceableAuthenticator` is not ported); `FirewallListenerInterface::class()` and downcasts for `instanceof`; `Firewall::on_kernel_request_with()` for a subclass's `callListeners()` | `Authenticator/Debug/TraceableAuthenticatorManagerListener.php`, `Firewall.php` | security-bundle TraceableFirewallListenerTest |
 | `ExposeSecurityLevel` (the cases as PHP enum objects, one per case, for the bundle's configuration) | `Authentication/ExposeSecurityLevel.php` | security-bundle MainConfigurationTest |
 | `#[CurrentUser]` (a `ValueResolver` attribute) and `UserValueResolver`: the token's user for a `UserInterface` argument or one with the attribute, the default value or `null` without a user, `AccessDeniedException` for no user or a user of another type (union types too) | `Attribute/CurrentUser.php`, `Controller/UserValueResolver.php` | UserValueResolverTest (13) |
+| `SecurityTokenValueResolver`: the token storage's token for an argument typed `TokenInterface` or a token class (security-core's, and those declared with `register_token_type()`), nothing for a nullable argument without a token, a 401 `HttpException` otherwise | `Controller/SecurityTokenValueResolver.php` | SecurityTokenValueResolverTest (7) |
 
 Not ported: `Expression` and closure attributes and subjects of
 `#[IsGranted]` (no expression language in security-core yet; six

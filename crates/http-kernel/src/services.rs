@@ -737,6 +737,19 @@ impl ArgumentResolverInterface for LazyArgumentResolver {
         controller: &Controller,
         reflector: &[Parameter],
     ) -> std::result::Result<Vec<Value>, Throwable> {
+        // PHP iterates the value resolvers once per argument: a
+        // controller without arguments leaves their services uncreated.
+        let has_arguments = match &self.factory {
+            Some(factory) => !factory
+                .create_argument_metadata(controller, Some(reflector))
+                .is_empty(),
+            None => !ArgumentMetadataFactory
+                .create_argument_metadata(controller, Some(reflector))
+                .is_empty(),
+        };
+        if !has_arguments {
+            return Ok(Vec::new());
+        }
         self.resolver()?
             .get_arguments(request, controller, Some(reflector))
     }

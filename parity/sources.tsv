@@ -2956,6 +2956,7 @@ crates/security-http/src/authentication/authenticator_manager.rs	symfony/securit
 crates/security-http/src/authentication/expose_security_level.rs	symfony/security-http	Authentication/ExposeSecurityLevel.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs	symfony/security-http	Authenticator/Debug/TraceableAuthenticatorManagerListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authorization/mod.rs	symfony/security-http	Authorization/AccessDeniedHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/controller/security_token_value_resolver.rs	symfony/security-http	Controller/SecurityTokenValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/controller/user_value_resolver.rs	symfony/security-http	Controller/UserValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/AuthenticationEntryPointInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/Exception/NotAnEntryPointException.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -2988,6 +2989,7 @@ crates/security-http/tests/firewall_test.rs	symfony/security-http	Tests/Firewall
 crates/security-http/tests/http_utils_test.rs	symfony/security-http	Tests/HttpUtilsTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/is_granted_attribute_listener_test.rs	symfony/security-http	Tests/EventListener/IsGrantedAttributeListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/logout_url_generator_test.rs	symfony/security-http	Tests/Logout/LogoutUrlGeneratorTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/security_token_value_resolver_test.rs	symfony/security-http	Tests/Controller/SecurityTokenValueResolverTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/user_value_resolver_test.rs	symfony/security-http	Tests/Controller/UserValueResolverTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/Context.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/DiscriminatorMap.php	64876a1e359955e31b7de07d795249e49bc4e7d0

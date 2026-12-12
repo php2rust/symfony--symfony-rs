@@ -73,6 +73,13 @@ impl BundleSubclass for SecurityBundle {
         // in create_container_extension(), as the extension is made.
         let _ = bundle;
 
+        // Rust only: the bundle's run-time classes get their Rust
+        // constructors, as PHP's autoloader finds them once the bundle is
+        // installed.
+        let mut classes = (*container.class_registry()).clone();
+        classes.adopt_implementations(&crate::run_time_classes());
+        container.set_class_registry(std::sync::Arc::new(classes));
+
         let add = |container: &mut ContainerBuilder, pass: Pass, type_: PassType, priority: i64| {
             container
                 .add_compiler_pass(pass, type_, priority)

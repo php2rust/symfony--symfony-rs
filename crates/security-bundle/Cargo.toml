@@ -17,10 +17,14 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 # The firewall pattern check of `check_path` (preg_match()).
 php-pcre = { workspace = true }
+# The loggers that the run-time service constructors pass on.
+psr-log = { workspace = true }
 # The `security` configuration tree.
 symfony-config = { path = "../config" }
 # Service definitions, the extension and the compiler passes.
 symfony-dependency-injection = { path = "../dependency-injection" }
+# The router behind HttpUtils (generated URLs, matched paths).
+symfony-routing = { path = "../routing" }
 # The embedded service files (vendor:// URLs).
 symfony-finder = { path = "../finder" }
 # AddEventAliasesPass.

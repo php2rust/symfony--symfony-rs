@@ -18,5 +18,16 @@ mod php;
 pub mod resources;
 pub mod security;
 mod security_bundle;
+pub mod services;
 
 pub use security_bundle::SecurityBundle;
+
+/// The Rust constructors of the security services that a request uses
+/// (see [`services`]). `SecurityBundle::build()` gives them to the
+/// classes its container's registry declares.
+#[must_use]
+pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
+    let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
+    services::register_classes(&mut registry);
+    registry
+}

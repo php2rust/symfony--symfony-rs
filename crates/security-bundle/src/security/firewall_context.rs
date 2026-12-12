@@ -3,7 +3,9 @@
 //!
 //! The bundle's firewall map gets a context from the container: a
 //! [`FirewallContext`] or a `LazyFirewallContext`, both
-//! [`FirewallContextInterface`]s here.
+//! [`FirewallContextInterface`]s here. Its listeners are a list or, as
+//! the container's iterable is, made on each `getListeners()`
+//! ([`FirewallContext::lazy`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -11,6 +13,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use symfony_http_kernel::exception::Throwable;
 use symfony_security_http::firewall::FirewallListenerInterface;
 use symfony_security_http::firewall_map::RegisteredListener;
 
@@ -25,7 +28,11 @@ pub trait FirewallContextInterface: Send + Sync {
     fn get_config(&self) -> Option<Arc<FirewallConfig>>;
 
     /// `getListeners()`.
-    fn get_listeners(&self) -> Vec<Arc<dyn FirewallListenerInterface>>;
+    ///
+    /// # Errors
+    ///
+    /// What making a listener of the container's iterable throws.
+    fn get_listeners(&self) -> Result<Vec<Arc<dyn FirewallListenerInterface>>, Throwable>;
 
     /// `getExceptionListener()`.
     fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>>;
@@ -34,10 +41,26 @@ pub trait FirewallContextInterface: Send + Sync {
     fn get_logout_listener(&self) -> Option<Arc<dyn FirewallListenerInterface>>;
 }
 
+/// What makes the listeners of a lazy context: the container's iterable.
+pub type ListenerFactory =
+    dyn Fn() -> Result<Vec<Arc<dyn FirewallListenerInterface>>, Throwable> + Send + Sync;
+
+/// `$this->listeners`: a list, or the iterable that makes them.
+enum Listeners {
+    List(Vec<Arc<dyn FirewallListenerInterface>>),
+    Iterable(Arc<ListenerFactory>),
+}
+
+impl Default for Listeners {
+    fn default() -> Self {
+        Self::List(Vec::new())
+    }
+}
+
 /// `class FirewallContext`.
 #[derive(Default)]
 pub struct FirewallContext {
-    listeners: Mutex<Vec<Arc<dyn FirewallListenerInterface>>>,
+    listeners: Mutex<Listeners>,
     exception_listener: Option<Arc<dyn RegisteredListener>>,
     logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
     config: Option<Arc<FirewallConfig>>,
@@ -53,7 +76,23 @@ impl FirewallContext {
         config: Option<Arc<FirewallConfig>>,
     ) -> Self {
         Self {
-            listeners: Mutex::new(listeners),
+            listeners: Mutex::new(Listeners::List(listeners)),
+            exception_listener,
+            logout_listener,
+            config,
+        }
+    }
+
+    /// `new FirewallContext($listeners, ...)` with an iterable: `listeners`
+    /// makes them on each `getListeners()`.
+    pub fn lazy(
+        listeners: Arc<ListenerFactory>,
+        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
+        config: Option<Arc<FirewallConfig>>,
+    ) -> Self {
+        Self {
+            listeners: Mutex::new(Listeners::Iterable(listeners)),
             exception_listener,
             logout_listener,
             config,
@@ -66,7 +105,7 @@ impl FirewallContext {
         *self
             .listeners
             .lock()
-            .unwrap_or_else(PoisonError::into_inner) = listeners;
+            .unwrap_or_else(PoisonError::into_inner) = Listeners::List(listeners);
     }
 }
 
@@ -75,11 +114,16 @@ impl FirewallContextInterface for FirewallContext {
         self.config.clone()
     }
 
-    fn get_listeners(&self) -> Vec<Arc<dyn FirewallListenerInterface>> {
-        self.listeners
+    fn get_listeners(&self) -> Result<Vec<Arc<dyn FirewallListenerInterface>>, Throwable> {
+        let factory = match &*self
+            .listeners
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        {
+            Listeners::List(listeners) => return Ok(listeners.clone()),
+            Listeners::Iterable(factory) => Arc::clone(factory),
+        };
+        factory()
     }
 
     fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>> {
