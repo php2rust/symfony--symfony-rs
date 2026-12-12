@@ -35,7 +35,7 @@ Authorization/TraceableAccessDecisionManager.php	TraceableAccessDecisionManager	
 Authorization/UserAuthorizationCheckerInterface.php	UserAuthorizationCheckerInterface	6	ported	crates/security-core/src/authorization/authorization_checker.rs
 Authorization/Voter/AuthenticatedVoter.php	AuthenticatedVoter	83	ported	crates/security-core/src/authorization/voter/authenticated_voter.rs
 Authorization/Voter/CacheableVoterInterface.php	CacheableVoterInterface	6	ported	crates/security-core/src/authorization/voter/voter_interface.rs
-Authorization/Voter/ClosureVoter.php	ClosureVoter	42	pending	
+Authorization/Voter/ClosureVoter.php	ClosureVoter	42	ported	crates/security-core/src/authorization/voter/closure_voter.rs
 Authorization/Voter/ExpressionVoter.php	ExpressionVoter	70	pending	
 Authorization/Voter/RoleHierarchyVoter.php	RoleHierarchyVoter	16	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/RoleVoter.php	RoleVoter	42	ported	crates/security-core/src/authorization/voter/role_voter.rs

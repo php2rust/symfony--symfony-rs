@@ -24,6 +24,7 @@ pub mod exception_object;
 pub mod firewall;
 pub mod firewall_map;
 pub mod http_utils;
+pub mod impersonate;
 pub mod logout;
 pub mod security_request_attributes;
 pub mod util;

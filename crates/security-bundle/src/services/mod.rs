@@ -20,6 +20,7 @@
 //!
 //! Upstream: none
 
+mod bridge;
 pub mod lazy;
 pub mod object;
 pub mod router;
@@ -55,8 +56,11 @@ use symfony_security_core::authorization::strategy::{
     AccessDecisionStrategyInterface, AffirmativeStrategy, AllAbstain, ConsensusStrategy,
     PriorityStrategy, UnanimousStrategy,
 };
+use symfony_security_core::authorization::voter::closure_voter::CLOSURE_VOTER;
 use symfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter, VoterInterface};
+use symfony_security_core::authorization::voter::{
+    AuthenticatedVoter, ClosureVoter, RoleVoter, VoterInterface,
+};
 use symfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
     TraceableAccessDecisionManager,
@@ -64,6 +68,7 @@ use symfony_security_core::authorization::{
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::access_map::{AccessMap, AccessMapInterface};
+use symfony_security_http::attribute::IsGrantedContext;
 use symfony_security_http::authentication::ExposeSecurityLevel;
 use symfony_security_http::authentication::authenticator_manager::{
     AuthenticatorManager, AuthenticatorManagerInterface,
@@ -573,6 +578,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             )))) as Arc<dyn VoterInterface>,
         ))
     });
+    add(registry, CLOSURE_VOTER, |arguments| {
+        let checker = required(
+            arguments,
+            CLOSURE_VOTER,
+            0,
+            "authorizationChecker",
+            "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+            authorization_checker_of,
+        )?;
+        Ok(ServiceObject::value(
+            CLOSURE_VOTER,
+            VOTER_INTERFACES,
+            Arc::new(ClosureVoter::new(checker, IsGrantedContext::object))
+                as Arc<dyn VoterInterface>,
+        ))
+    });
     add(registry, ROLE_VOTER, |arguments| {
         let prefix = string(arguments, 0, "prefix").unwrap_or_else(|| "ROLE_".to_owned());
         Ok(ServiceObject::value(
@@ -677,6 +698,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 
     register_http_classes(registry);
     register_bundle_classes(registry);
+    bridge::register_classes(registry);
+    symfony_security_core::authentication::token::storage::token_storage::register_token_storage_of(
+        token_storage_of,
+    );
 }
 
 /// The `$tokenStorage` argument at `position`.

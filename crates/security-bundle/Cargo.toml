@@ -38,6 +38,14 @@ symfony-http-kernel = { path = "../http-kernel" }
 symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "http-foundation"] }
 # ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
+# The services of password_hasher.php (password hasher, form
+# PasswordHasher extension) and templating_twig.php (twig-bridge's
+# LogoutUrlExtension and SecurityExtension).
+symfony-password-hasher = { path = "../password-hasher" }
+symfony-form = { path = "../form", features = ["dependency-injection"] }
+symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
+symfony-twig-bridge = { path = "../twig-bridge" }
+twig = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"

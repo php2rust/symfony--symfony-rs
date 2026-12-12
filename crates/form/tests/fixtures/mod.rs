@@ -16,6 +16,7 @@ pub mod fixed_filter_listener;
 pub mod map;
 pub mod organization;
 pub mod types;
+pub mod user;
 
 /// An options resolver error, as a form error.
 fn resolver_error(

@@ -6,10 +6,9 @@
 //! values (`app.environment`, `app.debug`, `app.enabled_locales`,
 //! `app.current_route`, `app.current_route_parameters`, `app.flashes`),
 //! `app.request` (a [`RequestObject`]) and a container its setters of
-//! values. `app.session`, `app.token`, `app.user` and `app.locale` are
-//! Rust methods only: the session is not a PHP value yet, and symfony/security-core
-//! (`TokenStorage`) and the translation component's `LocaleSwitcher` are
-//! not ported.
+//! values, `app.token` and `app.user`. `app.session` and `app.locale`
+//! are Rust methods only: the session is not a PHP value yet, and the
+//! translation component's `LocaleSwitcher` is not ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -26,6 +25,12 @@ use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::{self, RequestStackObject};
 use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_security_core::authentication::token::TokenRef;
+use symfony_security_core::authentication::token::storage::TokenStorageInterface;
+use symfony_security_core::authentication::token::storage::token_storage::token_storage_of;
+use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_interface::user_value;
 
 /// What `AppVariable`'s getters throw.
 #[derive(Debug)]
@@ -34,6 +39,8 @@ pub enum Error {
     Runtime(String),
     /// An exception of the request or the session.
     Http(HttpError),
+    /// An exception of the token storage.
+    Security(symfony_security_core::Error),
 }
 
 impl fmt::Display for Error {
@@ -41,6 +48,7 @@ impl fmt::Display for Error {
         match self {
             Self::Runtime(message) => f.write_str(message),
             Self::Http(error) => error.fmt(f),
+            Self::Security(error) => f.write_str(&error.message),
         }
     }
 }
@@ -57,8 +65,9 @@ fn not_available(name: &str) -> Error {
     Error::Runtime(format!("The \"app.{name}\" variable is not available."))
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 struct State {
+    token_storage: Option<Arc<dyn TokenStorageInterface>>,
     request_stack: Option<RequestStack>,
     environment: Option<String>,
     debug: Option<bool>,
@@ -84,6 +93,11 @@ impl AppVariable {
 
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `setTokenStorage($tokenStorage)`.
+    pub fn set_token_storage(&self, token_storage: Arc<dyn TokenStorageInterface>) {
+        self.state().token_storage = Some(token_storage);
     }
 
     /// `setRequestStack($requestStack)`.
@@ -116,6 +130,37 @@ impl AppVariable {
             .request_stack
             .clone()
             .ok_or_else(|| not_available(name))
+    }
+
+    fn token_storage(&self, name: &str) -> Result<Arc<dyn TokenStorageInterface>, Error> {
+        self.state()
+            .token_storage
+            .clone()
+            .ok_or_else(|| not_available(name))
+    }
+
+    /// `getToken()`: the current token.
+    ///
+    /// # Errors
+    ///
+    /// A `\RuntimeException` when the token storage is not available.
+    pub fn get_token(&self) -> Result<Option<TokenRef>, Error> {
+        self.token_storage("token")?
+            .get_token()
+            .map_err(Error::Security)
+    }
+
+    /// `getUser()`: the current user.
+    ///
+    /// # Errors
+    ///
+    /// A `\RuntimeException` when the token storage is not available.
+    pub fn get_user(&self) -> Result<Option<UserRef>, Error> {
+        Ok(self
+            .token_storage("user")?
+            .get_token()
+            .map_err(Error::Security)?
+            .and_then(|token| token.get_user()))
     }
 
     /// `getRequest()`.
@@ -224,6 +269,17 @@ fn thrown(error: Error) -> Thrown {
         Error::Http(error) => {
             Thrown::new("RuntimeException", PhpString::from(error.to_string()), 0)
         }
+        Error::Security(error) => error.to_thrown(),
+    }
+}
+
+impl fmt::Debug for State {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("State")
+            .field("token_storage", &self.token_storage.is_some())
+            .field("environment", &self.environment)
+            .field("debug", &self.debug)
+            .finish_non_exhaustive()
     }
 }
 
@@ -238,6 +294,9 @@ impl PhpObject for AppVariable {
 
     fn methods(&self) -> Vec<String> {
         [
+            "setTokenStorage",
+            "getToken",
+            "getUser",
             "setRequestStack",
             "setEnvironment",
             "setDebug",
@@ -258,6 +317,29 @@ impl PhpObject for AppVariable {
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let argument = arguments.first().cloned().unwrap_or(Value::Null);
         let result = match name.to_ascii_lowercase().as_str() {
+            "settokenstorage" => match token_storage_of(&argument) {
+                Some(storage) => {
+                    self.set_token_storage(storage);
+                    Ok(Value::Null)
+                }
+                None => {
+                    return Some(Err(Thrown::new(
+                        "TypeError",
+                        PhpString::from(format!(
+                            "{}::setTokenStorage(): Argument #1 ($tokenStorage) must be of type Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface, {} given",
+                            Self::CLASS,
+                            argument.debug_type()
+                        )),
+                        0,
+                    )));
+                }
+            },
+            "gettoken" => self
+                .get_token()
+                .map(|token| token.map_or(Value::Null, |token| token_value(&token))),
+            "getuser" => self
+                .get_user()
+                .map(|user| user.map_or(Value::Null, |user| user_value(&user))),
             "setrequeststack" => match RequestStackObject::stack(&argument) {
                 Some(stack) => {
                     self.set_request_stack(stack);

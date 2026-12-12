@@ -1229,6 +1229,10 @@ crates/form/src/extension/csrf/types/form_type_csrf_extension.rs	symfony/form	Ex
 crates/form/src/extension/dependency_injection/dependency_injection_extension.rs	symfony/form	Extension/DependencyInjection/DependencyInjectionExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/http_foundation/form_type_http_foundation_extension.rs	symfony/form	Extension/HttpFoundation/Type/FormTypeHttpFoundationExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/http_foundation/http_foundation_request_handler.rs	symfony/form	Extension/HttpFoundation/HttpFoundationRequestHandler.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/password_hasher/event_listener/password_hasher_listener.rs	symfony/form	Extension/PasswordHasher/EventListener/PasswordHasherListener.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/password_hasher/password_hasher_extension.rs	symfony/form	Extension/PasswordHasher/PasswordHasherExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/password_hasher/types/form_type_password_hasher_extension.rs	symfony/form	Extension/PasswordHasher/Type/FormTypePasswordHasherExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/password_hasher/types/password_type_password_hasher_extension.rs	symfony/form	Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/validator/constraints/form.rs	symfony/form	Extension/Validator/Constraints/Form.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/validator/constraints/form_validator.rs	symfony/form	Extension/Validator/Constraints/FormValidator.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/validator/event_listener/validation_listener.rs	symfony/form	Extension/Validator/EventListener/ValidationListener.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1368,6 +1372,7 @@ crates/form/tests/extension/csrf/event_listener/csrf_validation_listener_test.rs
 crates/form/tests/extension/csrf/types/form_type_csrf_extension_test.rs	symfony/form	Tests/Extension/Csrf/Type/FormTypeCsrfExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/dependency_injection/dependency_injection_extension_test.rs	symfony/form	Tests/Extension/DependencyInjection/DependencyInjectionExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/http_foundation/http_foundation_request_handler_test.rs	symfony/form	Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/password_hasher/types/password_type_password_hasher_extension_test.rs	symfony/form	Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/constraints/form_validator_functional_test.rs	symfony/form	Tests/Extension/Validator/Constraints/FormValidatorFunctionalTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/constraints/form_validator_performance_test.rs	symfony/form	Tests/Extension/Validator/Constraints/FormValidatorPerformanceTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/constraints/form_validator_test.rs	symfony/form	Tests/Extension/Validator/Constraints/FormValidatorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1431,6 +1436,8 @@ crates/form/tests/fixtures/types.rs	symfony/form	Tests/Fixtures/FooTypeBazExtens
 crates/form/tests/fixtures/types.rs	symfony/form	Tests/Fixtures/NullFormTypeGuesser.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/types.rs	symfony/form	Tests/Fixtures/TestExtension.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/types.rs	symfony/form	Tests/Fixtures/NotMappedType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/fixtures/user.rs	symfony/form	Tests/Fixtures/User.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/fixtures/user.rs	symfony/form	Tests/Fixtures/RepeatedPasswordField.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_builder_test.rs	symfony/form	Tests/FormBuilderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_config_test.rs	symfony/form	Tests/FormConfigTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_factory_builder_test.rs	symfony/form	Tests/FormFactoryBuilderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -2854,6 +2861,7 @@ crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Aut
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/UnanimousStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/traceable_access_decision_manager.rs	symfony/security-core	Authorization/TraceableAccessDecisionManager.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/authenticated_voter.rs	symfony/security-core	Authorization/Voter/AuthenticatedVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/voter/closure_voter.rs	symfony/security-core	Authorization/Voter/ClosureVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleHierarchyVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/traceable_voter.rs	symfony/security-core	Authorization/Voter/TraceableVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -2952,6 +2960,7 @@ crates/security-http/src/access_map.rs	symfony/security-http	AccessMap.php	f3733
 crates/security-http/src/access_map.rs	symfony/security-http	AccessMapInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/attribute/current_user.rs	symfony/security-http	Attribute/CurrentUser.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/attribute/is_granted.rs	symfony/security-http	Attribute/IsGranted.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/attribute/is_granted_context.rs	symfony/security-http	Attribute/IsGrantedContext.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/AuthenticatorManager.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/AuthenticatorManagerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authenticator/AuthenticatorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -2976,6 +2985,7 @@ crates/security-http/src/firewall/mod.rs	symfony/security-http	Firewall.php	f373
 crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMap.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMapInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/http_utils.rs	symfony/security-http	HttpUtils.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/impersonate/impersonate_url_generator.rs	symfony/security-http	Impersonate/ImpersonateUrlGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/logout/logout_url_generator.rs	symfony/security-http	Logout/LogoutUrlGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/security_request_attributes.rs	symfony/security-http	SecurityRequestAttributes.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/util/target_path_trait.rs	symfony/security-http	Util/TargetPathTrait.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -2984,6 +2994,7 @@ crates/security-http/tests/access_map_test.rs	symfony/security-http	Tests/Access
 crates/security-http/tests/authenticator_manager_test.rs	symfony/security-http	Tests/Authentication/AuthenticatorManagerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/authenticator_manager_test.rs	symfony/security-http	Tests/Fixtures/DummySupportsAuthenticator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/channel_listener_test.rs	symfony/security-http	Tests/Firewall/ChannelListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/closure_voter_test.rs	symfony/security-core	Tests/Authorization/Voter/ClosureVoterTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-http/tests/context_listener_test.rs	symfony/security-http	Tests/Firewall/ContextListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/exception_listener_test.rs	symfony/security-http	Tests/Firewall/ExceptionListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/firewall_test.rs	symfony/security-http	Tests/FirewallTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -3202,8 +3213,10 @@ crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridg
 crates/twig-bridge/src/extension/http_foundation_extension.rs	symfony/twig-bridge	Extension/HttpFoundationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Extension/HttpKernelExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Extension/HttpKernelRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/logout_url_extension.rs	symfony/twig-bridge	Extension/LogoutUrlExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/profiler_extension.rs	symfony/twig-bridge	Extension/ProfilerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/routing_extension.rs	symfony/twig-bridge	Extension/RoutingExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/security_extension.rs	symfony/twig-bridge	Extension/SecurityExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -3241,6 +3254,7 @@ crates/twig-bridge/tests/http_foundation_extension_test.rs	symfony/twig-bridge	T
 crates/twig-bridge/tests/http_kernel_extension_test.rs	symfony/twig-bridge	Tests/Extension/HttpKernelExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/node/form_theme_test.rs	symfony/twig-bridge	Tests/Node/FormThemeTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/routing_extension_test.rs	symfony/twig-bridge	Tests/Extension/RoutingExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/security_extension_test.rs	symfony/twig-bridge	Tests/Extension/SecurityExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/serializer_extension_test.rs	symfony/twig-bridge	Tests/Extension/SerializerExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/token_parser/form_theme_token_parser_test.rs	symfony/twig-bridge	Tests/TokenParser/FormThemeTokenParserTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bundle/src/cache_warmer/template_cache_warmer.rs	symfony/twig-bundle	CacheWarmer/TemplateCacheWarmer.php	127b678d3c8afc3639eea44a212d7db565a45509

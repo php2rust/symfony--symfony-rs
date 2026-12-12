@@ -107,3 +107,33 @@ impl TokenStorageInterface for TokenStorage {
         Ok(())
     }
 }
+
+/// What reads the token storage a PHP value holds: the code that makes
+/// token storage services registers it ([`register_token_storage_of`]).
+pub type TokenStorageOf =
+    fn(&php_value::Value) -> Option<std::sync::Arc<dyn TokenStorageInterface>>;
+
+static TOKEN_STORAGE_OF: std::sync::RwLock<Vec<TokenStorageOf>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers `of`, which [`token_storage_of`] asks.
+pub fn register_token_storage_of(of: TokenStorageOf) {
+    let mut readers = TOKEN_STORAGE_OF
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !readers.iter().any(|r| std::ptr::fn_addr_eq(*r, of)) {
+        readers.push(of);
+    }
+}
+
+/// The token storage a PHP value holds (`$tokenStorage instanceof
+/// TokenStorageInterface`), as a registered reader gives it.
+pub fn token_storage_of(
+    value: &php_value::Value,
+) -> Option<std::sync::Arc<dyn TokenStorageInterface>> {
+    TOKEN_STORAGE_OF
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find_map(|of| of(value))
+}

@@ -14,6 +14,7 @@ mod access_listener_test;
 mod access_map_test;
 mod authenticator_manager_test;
 mod channel_listener_test;
+mod closure_voter_test;
 mod common;
 mod context_listener_test;
 mod exception_listener_test;

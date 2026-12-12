@@ -149,3 +149,21 @@ impl FirewallMapInterface for FirewallMap {
         })
     }
 }
+
+impl symfony_security_http::impersonate::SwitchUserConfigs for FirewallMap {
+    /// `$this->getFirewallConfig($request)->getSwitchUser()`, as
+    /// `ImpersonateUrlGenerator` calls it.
+    fn get_switch_user(
+        &self,
+        request: &RequestHandle,
+    ) -> Result<Option<php_value::PhpArray>, Throwable> {
+        let Some(config) = self.get_firewall_config(request)? else {
+            return Err(Arc::new(php_value::Thrown::new(
+                "Error",
+                "Call to a member function getSwitchUser() on null",
+                0,
+            )) as Throwable);
+        };
+        Ok(config.get_switch_user().cloned())
+    }
+}
