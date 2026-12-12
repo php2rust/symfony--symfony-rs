@@ -3,20 +3,20 @@ CacheWarmer/ExpressionCacheWarmer.php	ExpressionCacheWarmer	23	pending
 Command/DebugFirewallCommand.php	DebugFirewallCommand	199	pending	
 Command/SecurityRoleHierarchyDumpCommand.php	SecurityRoleHierarchyDumpCommand	55	pending	
 DataCollector/SecurityDataCollector.php	SecurityDataCollector	271	pending	
-Debug/TraceableFirewallListener.php	TraceableFirewallListener	66	pending	
-Debug/WrappedLazyListener.php	WrappedLazyListener	49	pending	
-DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	20	pending	
-DependencyInjection/Compiler/AddSecurityVotersPass.php	AddSecurityVotersPass	45	pending	
-DependencyInjection/Compiler/AddSessionDomainConstraintPass.php	AddSessionDomainConstraintPass	24	pending	
-DependencyInjection/Compiler/CleanRememberMeVerifierPass.php	CleanRememberMeVerifierPass	12	pending	
-DependencyInjection/Compiler/MakeFirewallsEventDispatcherTraceablePass.php	MakeFirewallsEventDispatcherTraceablePass	48	pending	
-DependencyInjection/Compiler/RegisterCsrfFeaturesPass.php	RegisterCsrfFeaturesPass	47	pending	
-DependencyInjection/Compiler/RegisterEntryPointPass.php	RegisterEntryPointPass	55	pending	
-DependencyInjection/Compiler/RegisterGlobalSecurityEventListenersPass.php	RegisterGlobalSecurityEventListenersPass	54	pending	
-DependencyInjection/Compiler/RegisterLdapLocatorPass.php	RegisterLdapLocatorPass	20	pending	
-DependencyInjection/Compiler/RegisterTokenUsageTrackingPass.php	RegisterTokenUsageTrackingPass	30	pending	
-DependencyInjection/Compiler/ReplaceDecoratedRememberMeHandlerPass.php	ReplaceDecoratedRememberMeHandlerPass	28	pending	
-DependencyInjection/Compiler/SortFirewallListenersPass.php	SortFirewallListenersPass	47	pending	
+Debug/TraceableFirewallListener.php	TraceableFirewallListener	66	ported	crates/security-bundle/src/debug/traceable_firewall_listener.rs
+Debug/WrappedLazyListener.php	WrappedLazyListener	49	ported	crates/security-bundle/src/debug/wrapped_lazy_listener.rs
+DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	20	ported	crates/security-bundle/src/dependency_injection/compiler/add_expression_language_providers_pass.rs
+DependencyInjection/Compiler/AddSecurityVotersPass.php	AddSecurityVotersPass	45	ported	crates/security-bundle/src/dependency_injection/compiler/add_security_voters_pass.rs
+DependencyInjection/Compiler/AddSessionDomainConstraintPass.php	AddSessionDomainConstraintPass	24	ported	crates/security-bundle/src/dependency_injection/compiler/add_session_domain_constraint_pass.rs
+DependencyInjection/Compiler/CleanRememberMeVerifierPass.php	CleanRememberMeVerifierPass	12	ported	crates/security-bundle/src/dependency_injection/compiler/clean_remember_me_verifier_pass.rs
+DependencyInjection/Compiler/MakeFirewallsEventDispatcherTraceablePass.php	MakeFirewallsEventDispatcherTraceablePass	48	ported	crates/security-bundle/src/dependency_injection/compiler/make_firewalls_event_dispatcher_traceable_pass.rs
+DependencyInjection/Compiler/RegisterCsrfFeaturesPass.php	RegisterCsrfFeaturesPass	47	ported	crates/security-bundle/src/dependency_injection/compiler/register_csrf_features_pass.rs
+DependencyInjection/Compiler/RegisterEntryPointPass.php	RegisterEntryPointPass	55	ported	crates/security-bundle/src/dependency_injection/compiler/register_entry_point_pass.rs
+DependencyInjection/Compiler/RegisterGlobalSecurityEventListenersPass.php	RegisterGlobalSecurityEventListenersPass	54	ported	crates/security-bundle/src/dependency_injection/compiler/register_global_security_event_listeners_pass.rs
+DependencyInjection/Compiler/RegisterLdapLocatorPass.php	RegisterLdapLocatorPass	20	ported	crates/security-bundle/src/dependency_injection/compiler/register_ldap_locator_pass.rs
+DependencyInjection/Compiler/RegisterTokenUsageTrackingPass.php	RegisterTokenUsageTrackingPass	30	ported	crates/security-bundle/src/dependency_injection/compiler/register_token_usage_tracking_pass.rs
+DependencyInjection/Compiler/ReplaceDecoratedRememberMeHandlerPass.php	ReplaceDecoratedRememberMeHandlerPass	28	ported	crates/security-bundle/src/dependency_injection/compiler/replace_decorated_remember_me_handler_pass.rs
+DependencyInjection/Compiler/SortFirewallListenersPass.php	SortFirewallListenersPass	47	ported	crates/security-bundle/src/dependency_injection/compiler/sort_firewall_listeners_pass.rs
 DependencyInjection/MainConfiguration.php	MainConfiguration	394	ported	crates/security-bundle/src/dependency_injection/main_configuration.rs
 DependencyInjection/Security/AccessToken/CasTokenHandlerFactory.php	CasTokenHandlerFactory	45	pending	
 DependencyInjection/Security/AccessToken/OAuth2TokenHandlerFactory.php	OAuth2TokenHandlerFactory	19	pending	
@@ -45,31 +45,31 @@ DependencyInjection/Security/Factory/X509Factory.php	X509Factory	41	pending
 DependencyInjection/Security/UserProvider/InMemoryFactory.php	InMemoryFactory	43	ported	crates/security-bundle/src/dependency_injection/security/user_provider/in_memory_factory.rs
 DependencyInjection/Security/UserProvider/LdapFactory.php	LdapFactory	51	pending	
 DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	UserProviderFactoryInterface	9	ported	crates/security-bundle/src/dependency_injection/security/user_provider/user_provider_factory_interface.rs
-DependencyInjection/SecurityExtension.php	SecurityExtension	855	pending	
-EventListener/FirewallListener.php	FirewallListener	45	pending	
-EventListener/VoteListener.php	VoteListener	19	pending	
+DependencyInjection/SecurityExtension.php	SecurityExtension	855	ported	crates/security-bundle/src/dependency_injection/security_extension.rs
+EventListener/FirewallListener.php	FirewallListener	45	ported	crates/security-bundle/src/event_listener/firewall_listener.rs
+EventListener/VoteListener.php	VoteListener	19	ported	crates/security-bundle/src/event_listener/vote_listener.rs
 LoginLink/FirewallAwareLoginLinkHandler.php	FirewallAwareLoginLinkHandler	28	pending	
 RememberMe/DecoratedRememberMeHandler.php	DecoratedRememberMeHandler	23	pending	
 RememberMe/FirewallAwareRememberMeHandler.php	FirewallAwareRememberMeHandler	31	pending	
-Resources/config/collectors.php	-	20	pending	
-Resources/config/console.php	-	12	pending	
-Resources/config/debug_console.php	-	15	pending	
-Resources/config/password_hasher.php	-	36	pending	
-Resources/config/security.php	-	272	pending	
-Resources/config/security_authenticator.php	-	134	pending	
-Resources/config/security_authenticator_access_token.php	-	166	pending	
+Resources/config/collectors.php	-	20	ported	crates/security-bundle/src/resources/config/collectors.rs
+Resources/config/console.php	-	12	ported	crates/security-bundle/src/resources/config/console.rs
+Resources/config/debug_console.php	-	15	ported	crates/security-bundle/src/resources/config/debug_console.rs
+Resources/config/password_hasher.php	-	36	ported	crates/security-bundle/src/resources/config/password_hasher.rs
+Resources/config/security.php	-	272	ported	crates/security-bundle/src/resources/config/security.rs
+Resources/config/security_authenticator.php	-	134	ported	crates/security-bundle/src/resources/config/security_authenticator.rs
+Resources/config/security_authenticator_access_token.php	-	166	ported	crates/security-bundle/src/resources/config/security_authenticator_access_token.rs
 Resources/config/security_authenticator_login_link.php	-	53	pending	
 Resources/config/security_authenticator_remember_me.php	-	81	pending	
-Resources/config/security_debug.php	-	28	pending	
-Resources/config/security_listeners.php	-	144	pending	
-Resources/config/security_role_hierarchy_dump_command.php	-	11	pending	
-Resources/config/templating_twig.php	-	18	pending	
+Resources/config/security_debug.php	-	28	ported	crates/security-bundle/src/resources/config/security_debug.rs
+Resources/config/security_listeners.php	-	144	ported	crates/security-bundle/src/resources/config/security_listeners.rs
+Resources/config/security_role_hierarchy_dump_command.php	-	11	ported	crates/security-bundle/src/resources/config/security_role_hierarchy_dump_command.rs
+Resources/config/templating_twig.php	-	18	ported	crates/security-bundle/src/resources/config/templating_twig.rs
 Routing/LogoutRouteLoader.php	LogoutRouteLoader	28	pending	
 Security.php	Security	169	pending	
 Security/FirewallAwareTrait.php	FirewallAwareTrait	29	pending	
-Security/FirewallConfig.php	FirewallConfig	72	pending	
-Security/FirewallContext.php	FirewallContext	30	pending	
-Security/FirewallMap.php	FirewallMap	43	pending	
-Security/LazyFirewallContext.php	LazyFirewallContext	59	pending	
+Security/FirewallConfig.php	FirewallConfig	72	ported	crates/security-bundle/src/security/firewall_config.rs
+Security/FirewallContext.php	FirewallContext	30	ported	crates/security-bundle/src/security/firewall_context.rs
+Security/FirewallMap.php	FirewallMap	43	ported	crates/security-bundle/src/security/firewall_map.rs
+Security/LazyFirewallContext.php	LazyFirewallContext	59	ported	crates/security-bundle/src/security/lazy_firewall_context.rs
 Security/UserAuthenticator.php	UserAuthenticator	22	pending	
-SecurityBundle.php	SecurityBundle	85	pending	
+SecurityBundle.php	SecurityBundle	85	ported	crates/security-bundle/src/security_bundle.rs

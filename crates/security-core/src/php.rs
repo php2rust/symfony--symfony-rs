@@ -7,7 +7,7 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::serialize::{Classes, TryConstructor};
 use php_value::{Key, Object, PhpArray, Thrown, Value};
@@ -74,9 +74,32 @@ fn token_object(token: TokenRef) -> Object {
     token as Object
 }
 
-/// Adds the users and tokens of this crate to an `unserialize()` class
-/// table.
+/// What adds more classes to an `unserialize()` class table.
+pub type AddClasses = fn(&mut Classes);
+
+/// The classes of other crates (a bundle's token class) that
+/// [`allow_classes`] adds too.
+static MORE_CLASSES: LazyLock<RwLock<Vec<AddClasses>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+
+/// Lets [`allow_classes`] add the classes `add` adds (a token class of
+/// another crate, as PHP's autoloader finds every class).
+pub fn register_classes(add: AddClasses) {
+    let mut more = MORE_CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+    if !more.iter().any(|a| std::ptr::fn_addr_eq(*a, add)) {
+        more.push(add);
+    }
+}
+
+/// Adds the users and tokens of this crate, and those of
+/// [`register_classes`], to an `unserialize()` class table.
 pub fn allow_classes(classes: &mut Classes) -> &mut Classes {
+    for add in MORE_CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+    {
+        add(classes);
+    }
     classes.allow_with_try(
         IN_MEMORY_USER,
         constructor(|data| in_memory_user(data).map(|user| Arc::new(user) as Object)),

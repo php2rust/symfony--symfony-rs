@@ -17,15 +17,35 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 # The firewall pattern check of `check_path` (preg_match()).
 php-pcre = { workspace = true }
+# The loggers that the run-time service constructors pass on.
+psr-log = { workspace = true }
 # The `security` configuration tree.
 symfony-config = { path = "../config" }
 # Service definitions, the extension and the compiler passes.
 symfony-dependency-injection = { path = "../dependency-injection" }
-# ExposeSecurityLevel.
+# The router behind HttpUtils (generated URLs, matched paths).
+symfony-routing = { path = "../routing" }
+# The embedded service files (vendor:// URLs).
+symfony-finder = { path = "../finder" }
+# AddEventAliasesPass.
+symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
+# Requests and request matchers of the firewall map.
+symfony-http-foundation = { path = "../http-foundation" }
+# Bundle and BundleSubclass; kernel events of the firewall listener.
+symfony-http-kernel = { path = "../http-kernel" }
+# The token storage of the lazy firewall context; the traceable access
+# decision manager and its votes.
+symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "http-foundation"] }
+# ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
 
 [dev-dependencies]
 rstest = "0.26.1"
+# Reading the oracle's vectors (tests/data/extension.json).
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
+# YamlReferenceDumper, for the reference of the tree.
+symfony-config = { path = "../config", features = ["yaml"] }
 # The deprecation of `erase_credentials`.
 symfony-deprecation-contracts = { workspace = true }
 

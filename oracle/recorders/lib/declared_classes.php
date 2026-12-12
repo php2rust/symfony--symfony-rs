@@ -92,7 +92,7 @@ function declared_classes(callable $root): array
             $returns = null;
             if ($method->isStatic() && $method->isPublic() && !$method->isAbstract()
                 && 0 === $method->getNumberOfRequiredParameters()
-                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats'], true)
+                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats', 'getPriority'], true)
                     || str_starts_with($method->name, 'getDefault'))) {
                 try {
                     $returns = typed_value($method->invoke(null));

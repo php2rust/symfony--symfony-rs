@@ -52,6 +52,13 @@ pub trait ValueResolverInterface: Send + Sync {
         request: &RequestHandle,
         argument: &ArgumentMetadata,
     ) -> Result<Vec<Value>, Throwable>;
+
+    /// The name of a resolver that stands for one made on first use (the
+    /// string key of its iterable): what `$name` is where the resolver
+    /// list gives none.
+    fn key_name(&self) -> Option<String> {
+        None
+    }
 }
 
 /// `#[ValueResolver($resolver, $disabled)]`: defines which value resolver
@@ -241,8 +248,11 @@ impl ArgumentResolver {
             let mut value_resolver_exceptions: Vec<Throwable> = Vec::new();
             let mut resolved = false;
             for (name, resolver) in &argument_value_resolvers {
-                let key = name.as_deref().unwrap_or_else(|| resolver.class());
-                if disabled_resolvers.contains(key) {
+                let key = name
+                    .clone()
+                    .or_else(|| resolver.key_name())
+                    .unwrap_or_else(|| resolver.class().to_owned());
+                if disabled_resolvers.contains(&key) {
                     continue;
                 }
 

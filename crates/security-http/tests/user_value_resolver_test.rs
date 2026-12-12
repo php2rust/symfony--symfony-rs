@@ -32,7 +32,7 @@ fn in_memory_user() -> UserRef {
 fn storage_with(user: &UserRef) -> Arc<TokenStorage> {
     let storage = Arc::new(TokenStorage::new());
     let token = UsernamePasswordToken::new(Arc::clone(user), "provider", Vec::new()).unwrap();
-    storage.set_token(Some(token.into_ref()));
+    storage.set_token(Some(token.into_ref())).unwrap();
     storage
 }
 
@@ -118,7 +118,7 @@ fn testResolveSucceedsWithSubclassType() {
 #[test]
 fn testResolveSucceedsWithNullableParamAndNoUser() {
     let storage = Arc::new(TokenStorage::new());
-    storage.set_token(Some(NullToken::new_ref()));
+    storage.set_token(Some(NullToken::new_ref())).unwrap();
     let resolver = UserValueResolver::new(storage);
     let metadata = metadata(
         Some(IN_MEMORY_USER),

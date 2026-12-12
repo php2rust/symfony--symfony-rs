@@ -21,7 +21,7 @@ use symfony_security_http::controller::UserValueResolver;
 # let request = php_value::Handle::new(symfony_http_foundation::request::Request::create("/")?);
 let user = InMemoryUser::new(Some("kevin"), Some("pass"), vec!["ROLE_USER".into()], true)?.into_ref();
 let storage = Arc::new(TokenStorage::new());
-storage.set_token(Some(UsernamePasswordToken::new(user, "main", vec![])?.into_ref()));
+storage.set_token(Some(UsernamePasswordToken::new(user, "main", vec![])?.into_ref()))?;
 
 // fn action(#[CurrentUser] InMemoryUser $user)
 let argument = ArgumentMetadata::new(
@@ -43,18 +43,30 @@ assert_eq!(resolved.len(), 1);
 | `IsGrantedAttributeListener`: the `kernel.controller_arguments.IsGranted` attribute event and the internal `onKernelControllerArguments()` (`IsGranted` attributes and subclasses by `instanceof`), subjects from the named arguments (`RuntimeException` for a missing one), `AccessDeniedException` with attributes, subject and access decision, or `HttpException` with the attribute's status code | `EventListener/IsGrantedAttributeListener.php` | IsGrantedAttributeListenerTest (21 of 27) |
 | `Firewall` (`kernel.request` at priority 8 runs the matched firewall's listeners by priority, the logout listener last, stops at a response; `kernel.finish_request` unregisters the exception listener) and `FirewallMap` (request matchers, listeners, exception and logout listeners) | `Firewall.php`, `FirewallMap.php`, `FirewallMapInterface.php`, `Firewall/FirewallListenerInterface.php` | FirewallTest (4), FirewallMapTest (3) |
 | `ContextListener`: reads the token from the session (`_security_<context>`, `unserialize()` with allowed classes, invalid values logged without the session content), refreshes the user with the user providers (unsupported users, not found users, changed users and impersonators, hashed passwords with crc32c), `TokenDeauthenticatedEvent`, and on `kernel.response` writes or removes the token, with the session usage tracker kept off for its own reads and writes | `Firewall/ContextListener.php`, `Event/TokenDeauthenticatedEvent.php` | ContextListenerTest (26 of 33) |
+| `AccessMap` (request matchers to attributes and a channel, the first match wins) | `AccessMap.php`, `AccessMapInterface.php` | AccessMapTest (2) |
+| `ChannelListener`: a 301 redirect to the access map's channel (`http`/`https`, custom ports, query string kept; log lines for forwarded HTTPS headers) | `Firewall/ChannelListener.php` | ChannelListenerTest (5) |
+| `AccessListener`: the access map's attributes in `_access_control_attributes`, lazy for `PUBLIC_ACCESS`, `decide()` with several attributes allowed and a `NullToken` without a token, `AccessDeniedException` with attributes, subject and access decision; refuses `$exceptionOnNoToken` | `Firewall/AccessListener.php` | AccessListenerTest (9) |
+| `LazyResponseEvent` (listeners run on a copy of the event; a response is thrown in a `LazyResponseException`) | `Event/LazyResponseEvent.php` | AccessListenerTest |
+| `AuthenticatorManager` up to the choice of authenticators (`supports()`: lazy, supported, skipped, `_security_authenticators` and `_security_skipped_authenticators` attributes; `authenticateRequest()` rechecks support) and `AuthenticatorManagerListener` | `Authentication/AuthenticatorManager.php`, `Authentication/AuthenticatorManagerInterface.php`, `Firewall/AuthenticatorManagerListener.php` | AuthenticatorManagerTest (8 runs of 3 of 19) |
+| `HttpUtils`: redirect responses (paths, absolute URLs, route names; foreign hosts refused by the domain patterns), sub-requests (cookies, server, session, security attributes, `_format`, locale; trusted proxy prefixes dropped from the generator's base URL), `checkRequestPath()` (paths, route names and aliases through the URL generator and matcher), `generateUri()` (scalar and stringable attributes as route parameters, no query string, fragment kept) | `HttpUtils.php`, `SecurityRequestAttributes.php` | HttpUtilsTest (33) |
+| `ExceptionListener`: the first security exception of the thrown chain; authentication exceptions to the entry point (or a 401 `HttpException`), access denied to an `AccessDeniedHttpException` with the entry point for a user not fully authenticated, the access denied handler or the error page sub-request; lazy responses; logout exceptions; the target path in the session; `register()`/`unregister()` on `kernel.exception` | `Firewall/ExceptionListener.php`, `EntryPoint/AuthenticationEntryPointInterface.php`, `EntryPoint/Exception/NotAnEntryPointException.php`, `Authorization/AccessDeniedHandlerInterface.php`, `Util/TargetPathTrait.php` | ExceptionListenerTest (8) |
+| `LogoutUrlGenerator` (registered listeners; the firewall from the key, the token, the current firewall or its context; paths, URLs and routes, CSRF token parameter) | `Logout/LogoutUrlGenerator.php` | LogoutUrlGeneratorTest (9) |
+| `TraceableAuthenticatorManagerListener`: collects the skipped and supported authenticators of each request (unwrapped: `TraceableAuthenticator` is not ported); `FirewallListenerInterface::class()` and downcasts for `instanceof`; `Firewall::on_kernel_request_with()` for a subclass's `callListeners()` | `Authenticator/Debug/TraceableAuthenticatorManagerListener.php`, `Firewall.php` | security-bundle TraceableFirewallListenerTest |
 | `ExposeSecurityLevel` (the cases as PHP enum objects, one per case, for the bundle's configuration) | `Authentication/ExposeSecurityLevel.php` | security-bundle MainConfigurationTest |
 | `#[CurrentUser]` (a `ValueResolver` attribute) and `UserValueResolver`: the token's user for a `UserInterface` argument or one with the attribute, the default value or `null` without a user, `AccessDeniedException` for no user or a user of another type (union types too) | `Attribute/CurrentUser.php`, `Controller/UserValueResolver.php` | UserValueResolverTest (13) |
+| `SecurityTokenValueResolver`: the token storage's token for an argument typed `TokenInterface` or a token class (security-core's, and those declared with `register_token_type()`), nothing for a nullable argument without a token, a 401 `HttpException` otherwise | `Controller/SecurityTokenValueResolver.php` | SecurityTokenValueResolverTest (7) |
 
 Not ported: `Expression` and closure attributes and subjects of
 `#[IsGranted]` (no expression language in security-core yet; six
 IsGrantedAttributeListenerTest tests and the expression cases of
 `testAccessDeniedMessages` stay out), and the rest of the component
-(the exception and logout listeners, authenticators, remember-me, login
+(the logout listener, authenticators and
+`executeAuthenticator()`, which fails with a `LogicException` for an
+authenticator that still supports the request, remember-me, login
 links, ...). Pending ContextListenerTest tests need token classes of the
 test (`NullUserToken`, `CustomToken`); five are `n/a` (Rust types refuse
 a provider or a dispatcher of the wrong type; PHP lazy objects).
 
 The kernel sees a security-core exception (`AccessDeniedException`, ...)
-as a plain `\Exception` until the firewall's `ExceptionListener` is
-ported.
+as a plain `\Exception` (http-kernel has no hook for its class chain);
+the firewall's `ExceptionListener` turns it into an HTTP exception.

@@ -39,13 +39,29 @@ assert_eq!(main.get(&Key::from("user_checker")), Some(&Value::from("security.use
 |---|---|---|
 | The `security` configuration tree: access denied URL, session fixation strategy, `expose_security_errors` (strings become `ExposeSecurityLevel` cases), deprecated `erase_credentials`, access decision manager, password hashers, user providers (`id`, `chain` and the factories' keys), firewalls (logout with CSRF defaults, cookies and `Clear-Site-Data` directives, switch user, required badges, the factories' keys, unreachable `check_path`s), access control, role hierarchy | `DependencyInjection/MainConfiguration.php` | MainConfigurationTest (14) |
 | `AuthenticatorFactoryInterface` (with `AbstractFactory`, `StatelessAuthenticatorFactoryInterface`, `FirewallListenerFactoryInterface` and `PrependExtensionInterface` as methods with defaults), `UserProviderFactoryInterface`, `InMemoryFactory` (the `memory` provider: its configuration and the `security.user.provider.in_memory` child definition with the users) | `DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php`, `DependencyInjection/Security/UserProvider/*.php` | MainConfigurationTest, `in_memory_factory_test.rs` |
+| `SecurityExtension`: `load()` (the service files, password hashers with the `auto`/`bcrypt`/`argon2i`/`argon2id`/`native`/`sodium`/`plaintext`/`pbkdf2` algorithms and migrations, user providers, firewalls with their contexts, context listeners, logout, switch user, user checkers, event dispatchers and the lazy firewall listeners, access control request matchers, role hierarchy, access decision strategies), `prepend()`, `getConfiguration()` | `DependencyInjection/SecurityExtension.php` | `extension_recorded.rs`: the `YamlReferenceDumper` reference, 7 `processConfiguration()` calls and 15 `load()`s recorded from PHP (`scripts/record.sh security-bundle-extension`) |
+| The service files the extension loads | `Resources/config/*.php` | `extension_recorded.rs` |
+| `SecurityBundle` (the compiler passes and the in-memory user provider factory) | `SecurityBundle.php` | `extension_recorded.rs` |
+| `FirewallMap` (the `_firewall_context` attribute, contexts from the container), `FirewallContext`, `LazyFirewallContext` (listeners that only tell lazily run in the token storage's initializer through `LazyResponseEvent`), `FirewallConfig`, and the `FirewallListener` (the logout URL generator's current firewall) | `Security/FirewallMap.php`, `Security/FirewallContext.php`, `Security/LazyFirewallContext.php`, `Security/FirewallConfig.php`, `EventListener/FirewallListener.php` | FirewallMapTest (3), FirewallContextTest (1), FirewallConfigTest (1), LazyFirewallContextTest (1) |
+| Debug: `TraceableFirewallListener` (wraps each listener, also those of a lazy context, in a `WrappedLazyListener` that keeps its response, time and class), `VoteListener` (votes to the `TraceableAccessDecisionManager`) | `Debug/TraceableFirewallListener.php`, `Debug/WrappedLazyListener.php`, `EventListener/VoteListener.php` | TraceableFirewallListenerTest (1 of 2), VoteListenerTest (1) |
+| Run-time constructors (`services::register_classes()`, given by `SecurityBundle::build()` through `run_time_classes()`) of the services a request uses: token storages, trust resolver, the in-memory user provider, voters (also traceable), strategies, access decision managers (voters iterated at each decision), authorization checker, access map, channel, context (user providers iterated at each use), access and exception listeners, authenticator manager and its (traceable) listener, `HttpUtils` over the router, logout URL generator, value resolvers, `IsGrantedAttributeListener`, firewall configs, contexts (listeners iterated at each use) and map, (traceable) firewall listener, `VoteListener`. Not supported: firewall request matchers, logout listeners, entry points and access denied handlers | none | symfony-framework-bundle tests/security_recorded.rs (a recorded kernel with `SecurityBundle`) |
+| The compiler passes: `AddExpressionLanguageProvidersPass`, `AddSecurityVotersPass`, `AddSessionDomainConstraintPass`, `CleanRememberMeVerifierPass`, `MakeFirewallsEventDispatcherTraceablePass`, `RegisterCsrfFeaturesPass`, `RegisterEntryPointPass`, `RegisterGlobalSecurityEventListenersPass`, `RegisterLdapLocatorPass`, `RegisterTokenUsageTrackingPass`, `ReplaceDecoratedRememberMeHandlerPass`, `SortFirewallListenersPass` | `DependencyInjection/Compiler/*.php` | AddExpressionLanguageProvidersPassTest (2), AddSecurityVotersPassTest (7), AddSessionDomainConstraintPassTest (1), RegisterEntryPointsPassTest (1), RegisterTokenUsageTrackingPassTest (3), SortFirewallListenersPassTest (1) |
 
 Differences from PHP:
 
 - `required_badges` knows the badge classes of symfony/security-http only:
   PHP's `class_exists()` also accepts any other loaded class.
+- `class_exists()`, `is_a()` and `method_exists()` look the class up in the
+  container's class registry; `SortFirewallListenersPass` takes a
+  listener's `getPriority()` from the registry (its implementation or its
+  recorded return value).
+- `SecurityBundle` adds only the in-memory user provider factory: the
+  authenticator factories and the LDAP user provider are not ported, so a
+  firewall with `form_login`, `http_basic`, `json_login`, `remember_me`,
+  `access_token` and the like fails with "Unrecognized option".
 
-Not ported (their tests stay `pending`): `SecurityExtension`,
-`SecurityBundle`, the service files, the compiler passes, the
-authenticator factories, the LDAP user provider, the firewall map and
-contexts, the commands, the data collector and the rest of the bundle.
+Not ported (their tests stay `pending`): the authenticator factories, the
+LDAP user provider, the run-time services (firewall map and contexts,
+`Security`, the listeners the firewalls run), the commands, the data
+collector and the rest of the bundle. The tests that boot a kernel or
+configure an authenticator stay `pending`.

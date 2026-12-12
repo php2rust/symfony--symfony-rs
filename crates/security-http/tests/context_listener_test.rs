@@ -190,7 +190,7 @@ fn handle_event_with_previous_session(
         usage_index += 1;
     }
     assert_eq!(usage_index, usage(&session));
-    token_storage.get_token();
+    token_storage.get_token().unwrap();
     assert_eq!(1 + usage_index, usage(&session));
 
     Ok(token_storage)
@@ -246,7 +246,7 @@ fn run_session_on_kernel_response(
         Arc::new(TokenStorage::new()),
         request_stack,
     ));
-    token_storage.set_token(new_token);
+    token_storage.set_token(new_token).unwrap();
 
     request
         .with_mut(|r| r.cookies_mut().set("MOCKSESSID", Value::Bool(true)))
@@ -337,11 +337,13 @@ fn testOnKernelResponseWillRemoveSession() {
 #[test]
 fn testOnKernelResponseWithoutSession() {
     let token_storage = Arc::new(TokenStorage::new());
-    token_storage.set_token(Some(password_token(
-        user("test1", "pass1"),
-        "phpunit",
-        &["ROLE_USER"],
-    )));
+    token_storage
+        .set_token(Some(password_token(
+            user("test1", "pass1"),
+            "phpunit",
+            &["ROLE_USER"],
+        )))
+        .unwrap();
     let session = session();
     let request = request_with(&session, false);
     request.with_mut(|r| {
@@ -395,12 +397,13 @@ struct RecordingTokenStorage {
 }
 
 impl TokenStorageInterface for RecordingTokenStorage {
-    fn get_token(&self) -> Option<TokenRef> {
-        None
+    fn get_token(&self) -> Result<Option<TokenRef>, Error> {
+        Ok(None)
     }
 
-    fn set_token(&self, token: Option<TokenRef>) {
+    fn set_token(&self, token: Option<TokenRef>) -> Result<(), Error> {
         self.set.lock().unwrap().push(token);
+        Ok(())
     }
 }
 
@@ -568,7 +571,7 @@ fn testIfTokenIsDeauthenticated() {
         None,
     )
     .unwrap();
-    assert!(token_storage.get_token().is_none());
+    assert!(token_storage.get_token().unwrap().is_none());
 }
 
 #[test]
@@ -583,7 +586,10 @@ fn testIfTokenIsNotDeauthenticated() {
         Some(good_refreshed_user.clone()),
     )
     .unwrap();
-    assert!(same_user(token_storage.get_token(), &good_refreshed_user));
+    assert!(same_user(
+        token_storage.get_token().unwrap(),
+        &good_refreshed_user
+    ));
 }
 
 /// A session with `$token` under `_security_context_key`, its request
@@ -651,7 +657,7 @@ fn testSwitchUserTokenIsNotDeauthenticated() {
     });
     let token_storage = authenticate(vec![provider], &request);
 
-    let token = token_storage.get_token().unwrap();
+    let token = token_storage.get_token().unwrap().unwrap();
     assert!(is_instance_of(
         &*token,
         "Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken"
@@ -723,7 +729,7 @@ fn testImpersonatorIsRefreshed() {
         *user_provider.refreshed_identifiers.lock().unwrap(),
         ["admin", "user"]
     );
-    let token = token_storage.get_token().unwrap();
+    let token = token_storage.get_token().unwrap().unwrap();
     let switch = (&*token as &dyn php_value::PhpObject)
         .downcast_ref::<SwitchUserToken>()
         .unwrap();
@@ -743,7 +749,7 @@ fn testTokenIsDeauthenticatedWhenImpersonatorHasChanged() {
 
     let token_storage = authenticate(vec![user_provider], &impersonation_request());
 
-    assert!(token_storage.get_token().is_none());
+    assert!(token_storage.get_token().unwrap().is_none());
 }
 
 #[test]
@@ -758,7 +764,10 @@ fn testTryAllUserProvidersUntilASupportingUserProviderIsFound() {
         Some(refreshed_user.clone()),
     )
     .unwrap();
-    assert!(same_user(token_storage.get_token(), &refreshed_user));
+    assert!(same_user(
+        token_storage.get_token().unwrap(),
+        &refreshed_user
+    ));
 }
 
 #[test]
@@ -773,7 +782,10 @@ fn testNextSupportingUserProviderIsTriedIfPreviousSupportingUserProviderDidNotLo
         Some(refreshed_user.clone()),
     )
     .unwrap();
-    assert!(same_user(token_storage.get_token(), &refreshed_user));
+    assert!(same_user(
+        token_storage.get_token().unwrap(),
+        &refreshed_user
+    ));
 }
 
 #[test]
@@ -787,7 +799,7 @@ fn testTokenIsSetToNullIfNoUserWasLoadedByTheRegisteredUserProviders() {
         None,
     )
     .unwrap();
-    assert!(token_storage.get_token().is_none());
+    assert!(token_storage.get_token().unwrap().is_none());
 }
 
 #[test]
@@ -813,7 +825,10 @@ fn testAcceptsProvidersAsTraversable() {
         Some(refreshed_user.clone()),
     )
     .unwrap();
-    assert!(same_user(token_storage.get_token(), &refreshed_user));
+    assert!(same_user(
+        token_storage.get_token().unwrap(),
+        &refreshed_user
+    ));
 }
 
 #[test]
@@ -832,7 +847,7 @@ fn testWithPreviousNotStartedSession() {
         None,
         None,
         Some(Arc::new(move || {
-            reader.get_token();
+            reader.get_token().unwrap();
         })),
     )
     .unwrap();
@@ -865,7 +880,7 @@ fn testSessionIsNotReported() {
         None,
         None,
         Some(Arc::new(move || {
-            reader.get_token();
+            reader.get_token().unwrap();
         })),
     )
     .unwrap();
@@ -878,11 +893,13 @@ fn testSessionIsNotReported() {
 #[test]
 fn testOnKernelResponseRemoveListener() {
     let token_storage = Arc::new(TokenStorage::new());
-    token_storage.set_token(Some(password_token(
-        user("test1", "pass1"),
-        "phpunit",
-        &["ROLE_USER"],
-    )));
+    token_storage
+        .set_token(Some(password_token(
+            user("test1", "pass1"),
+            "phpunit",
+            &["ROLE_USER"],
+        )))
+        .unwrap();
     let session = session();
     let request = request_with(&session, false);
     request.with_mut(|r| {
@@ -900,7 +917,7 @@ fn testOnKernelResponseRemoveListener() {
         Some(dispatcher.clone()),
         None,
         Some(Arc::new(move || {
-            reader.get_token();
+            reader.get_token().unwrap();
         })),
     )
     .unwrap();
@@ -943,7 +960,7 @@ fn testNullOrHashedPasswordInSessionDoesntInvalidateTheToken(
         handle_event_with_previous_session(vec![user_provider], Some(user.clone())).unwrap();
 
     assert_eq!(*calls.lock().unwrap(), (1, 1));
-    let token = token_storage.get_token();
+    let token = token_storage.get_token().unwrap();
     assert!(token.as_ref().is_some_and(|t| is_instance_of(
         &**t,
         "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken"
@@ -967,7 +984,7 @@ fn testHashedPasswordInSessionInvalidatesTheTokenWhenThePasswordChanged(
 
     let token_storage = authenticate(vec![user_provider], &previous_session_request(&token));
 
-    assert!(token_storage.get_token().is_none());
+    assert!(token_storage.get_token().unwrap().is_none());
 }
 
 #[test]

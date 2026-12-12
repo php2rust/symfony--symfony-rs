@@ -3070,6 +3070,7 @@ dependencies = [
  "sha2",
  "symfony-browser-kit",
  "symfony-cache",
+ "symfony-clock",
  "symfony-config",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",
@@ -3087,6 +3088,9 @@ dependencies = [
  "symfony-property-access",
  "symfony-property-info",
  "symfony-routing",
+ "symfony-security-bundle",
+ "symfony-security-core",
+ "symfony-security-http",
  "symfony-serializer",
  "symfony-string",
  "symfony-validator",
@@ -3375,9 +3379,17 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "psr-log",
  "rstest",
+ "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-event-dispatcher",
+ "symfony-finder",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-routing",
+ "symfony-security-core",
  "symfony-security-http",
 ]
 
@@ -3387,6 +3399,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "rstest",
+ "symfony-event-dispatcher-contracts",
  "symfony-http-foundation",
 ]
 
@@ -3407,13 +3420,16 @@ dependencies = [
 name = "symfony-security-http"
 version = "0.1.0"
 dependencies = [
+ "php2rust-regex",
  "php2rust-value",
  "psr-log",
  "rstest",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-routing",
  "symfony-security-core",
+ "symfony-security-csrf",
 ]
 
 [[package]]

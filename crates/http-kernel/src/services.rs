@@ -28,7 +28,7 @@
 //!
 //! Upstream: none
 
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
 use php_value::value::{PhpObject, Thrown};
 use php_value::{Handle, Key, PhpArray, PhpString, Value};
@@ -656,26 +656,30 @@ fn value_resolvers(value: &Value) -> Result<Resolvers> {
             pairs.push((key, resolver.clone()));
         }
     }
-    let mut resolvers = Vec::new();
-    for (key, resolver) in pairs {
-        // a lazy service's proxy: its real instance, made now
-        let resolver = initialize_lazy_object(&resolver)?;
-        let Some(resolver) = ValueResolverObject::of(&resolver) else {
-            return Err(Error::new(
-                ErrorKind::Other("TypeError".to_owned()),
-                format!(
-                    "{ARGUMENT_RESOLVER}::getArguments(): a value resolver must implement ValueResolverInterface, {} given",
-                    resolver.debug_type()
-                ),
-            ));
-        };
-        let name = match key {
-            Value::String(name) => Some(String::from_utf8_lossy(name.as_bytes()).into_owned()),
-            _ => None,
-        };
-        resolvers.push((name, resolver));
-    }
-    Ok(resolvers)
+    pairs
+        .into_iter()
+        .map(|(key, resolver)| value_resolver_entry(key, &resolver))
+        .collect()
+}
+
+/// One value resolver of an iterable, with its name (a string key).
+fn value_resolver_entry(key: Value, resolver: &Value) -> Result<ResolverEntry> {
+    // a lazy service's proxy: its real instance, made now
+    let resolver = initialize_lazy_object(resolver)?;
+    let Some(resolver) = ValueResolverObject::of(&resolver) else {
+        return Err(Error::new(
+            ErrorKind::Other("TypeError".to_owned()),
+            format!(
+                "{ARGUMENT_RESOLVER}::getArguments(): a value resolver must implement ValueResolverInterface, {} given",
+                resolver.debug_type()
+            ),
+        ));
+    };
+    let name = match key {
+        Value::String(name) => Some(String::from_utf8_lossy(name.as_bytes()).into_owned()),
+        _ => None,
+    };
+    Ok((name, resolver))
 }
 
 /// The named resolvers of a `ServiceLocator` argument, made when asked
@@ -707,10 +711,101 @@ fn named_resolvers(value: &Value) -> Option<NamedResolvers> {
     Some(NamedResolvers::lazy_locator(factories))
 }
 
+/// `Symfony\Component\HttpKernel\Controller\ValueResolverInterface`.
+const VALUE_RESOLVER_INTERFACE: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface";
+
+/// A value resolver with its name (a string key of its iterable).
+type ResolverEntry = (Option<String>, Arc<dyn ValueResolverInterface>);
+
+/// The value resolvers of the container's iterator, made one at a time
+/// in their order as the argument resolver reaches them, as PHP's
+/// `foreach` over the iterator makes them.
+struct ResolverRun {
+    /// The container's `RewindableGenerator`.
+    resolvers: Value,
+    made: Mutex<Vec<ResolverEntry>>,
+}
+
+impl ResolverRun {
+    /// The resolver at `index`, made now (with those before it) if it is
+    /// not made yet.
+    fn get(&self, index: usize) -> std::result::Result<ResolverEntry, Throwable> {
+        let mut made = self.made.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(entry) = made.get(index) {
+            return Ok(entry.clone());
+        }
+        let Some(generator) =
+            symfony_dependency_injection::object::downcast::<RewindableGenerator>(&self.resolvers)
+        else {
+            return Err(PhpException::new(
+                PhpClass::LogicException,
+                "The value resolvers are not the container's iterator.",
+            )
+            .throwable());
+        };
+        for (position, pair) in generator.get_iterator().enumerate() {
+            if position < made.len() {
+                continue;
+            }
+            let (key, resolver) = pair.map_err(throwable)?;
+            made.push(value_resolver_entry(key, &resolver).map_err(throwable)?);
+            if position == index {
+                break;
+            }
+        }
+        made.get(index).cloned().ok_or_else(|| {
+            PhpException::new(
+                PhpClass::LogicException,
+                format!("The value resolver iterator has no element {index}."),
+            )
+            .throwable()
+        })
+    }
+}
+
+/// The value resolver at `index` of a [`ResolverRun`], made on first use.
+struct LazyValueResolver {
+    run: Arc<ResolverRun>,
+    index: usize,
+    made: OnceLock<ResolverEntry>,
+}
+
+impl LazyValueResolver {
+    fn made(&self) -> std::result::Result<&ResolverEntry, Throwable> {
+        if let Some(made) = self.made.get() {
+            return Ok(made);
+        }
+        let entry = self.run.get(self.index)?;
+        Ok(self.made.get_or_init(|| entry))
+    }
+}
+
+impl ValueResolverInterface for LazyValueResolver {
+    fn class(&self) -> &str {
+        self.made()
+            .map_or(VALUE_RESOLVER_INTERFACE, |(_, r)| r.class())
+    }
+
+    fn resolve(
+        &self,
+        request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> std::result::Result<Vec<Value>, Throwable> {
+        self.made()?.1.resolve(request, argument)
+    }
+
+    fn key_name(&self) -> Option<String> {
+        self.made().ok().and_then(|(name, _)| name.clone())
+    }
+}
+
 /// `new ArgumentResolver($argumentMetadataFactory,
 /// $argumentValueResolvers, $namedResolvers)` from the container's
 /// arguments, made on first use: the container gives the value resolvers
-/// as an iterator, which it cannot run while it creates a service.
+/// as an iterator, which it cannot run while it creates a service; each
+/// resolver of the iterator is made when the argument resolver reaches
+/// it.
 struct LazyArgumentResolver {
     factory: Option<Arc<dyn ArgumentMetadataFactoryInterface>>,
     resolvers: Value,
@@ -723,7 +818,31 @@ impl LazyArgumentResolver {
         if let Some(resolver) = self.resolver.get() {
             return Ok(resolver);
         }
-        let resolvers = value_resolvers(&self.resolvers).map_err(throwable)?;
+        let resolvers = match symfony_dependency_injection::object::downcast::<RewindableGenerator>(
+            &self.resolvers,
+        ) {
+            Some(generator) => {
+                let count =
+                    usize::try_from(generator.count().map_err(throwable)?).unwrap_or_default();
+                let run = Arc::new(ResolverRun {
+                    resolvers: self.resolvers.clone(),
+                    made: Mutex::new(Vec::new()),
+                });
+                (0..count)
+                    .map(|index| {
+                        (
+                            None,
+                            Arc::new(LazyValueResolver {
+                                run: Arc::clone(&run),
+                                index,
+                                made: OnceLock::new(),
+                            }) as Arc<dyn ValueResolverInterface>,
+                        )
+                    })
+                    .collect()
+            }
+            None => value_resolvers(&self.resolvers).map_err(throwable)?,
+        };
         Ok(self.resolver.get_or_init(|| {
             ArgumentResolver::new(self.factory.clone(), resolvers, self.named.clone())
         }))
@@ -737,6 +856,19 @@ impl ArgumentResolverInterface for LazyArgumentResolver {
         controller: &Controller,
         reflector: &[Parameter],
     ) -> std::result::Result<Vec<Value>, Throwable> {
+        // PHP iterates the value resolvers once per argument: a
+        // controller without arguments leaves their services uncreated.
+        let has_arguments = match &self.factory {
+            Some(factory) => !factory
+                .create_argument_metadata(controller, Some(reflector))
+                .is_empty(),
+            None => !ArgumentMetadataFactory
+                .create_argument_metadata(controller, Some(reflector))
+                .is_empty(),
+        };
+        if !has_arguments {
+            return Ok(Vec::new());
+        }
         self.resolver()?
             .get_arguments(request, controller, Some(reflector))
     }

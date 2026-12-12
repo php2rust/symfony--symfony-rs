@@ -6,7 +6,11 @@
 //!
 //! Upstream: symfony/security-http Firewall.php
 
+pub mod access_listener;
+pub mod authenticator_manager_listener;
+pub mod channel_listener;
 pub mod context_listener;
+pub mod exception_listener;
 pub mod firewall_listener_interface;
 
 use std::sync::{Arc, Mutex, PoisonError};
@@ -19,9 +23,17 @@ use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
 
+pub use crate::firewall::access_listener::AccessListener;
+pub use crate::firewall::authenticator_manager_listener::AuthenticatorManagerListener;
+pub use crate::firewall::channel_listener::ChannelListener;
 pub use crate::firewall::context_listener::ContextListener;
+pub use crate::firewall::exception_listener::{ExceptionListener, ExceptionListenerOptions};
 pub use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 use crate::firewall_map::{FirewallMapInterface, RegisteredListener};
+
+/// A `callListeners($event, $listeners)` method.
+pub type CallListeners<'a> =
+    dyn Fn(&mut RequestEvent, &[Arc<dyn FirewallListenerInterface>]) -> Result<(), Throwable> + 'a;
 
 /// `Firewall::class`.
 pub const FIREWALL: &str = "Symfony\\Component\\Security\\Http\\Firewall";
@@ -55,6 +67,19 @@ impl Firewall {
     ///
     /// What the map or a listener throws.
     pub fn on_kernel_request(&self, event: &mut RequestEvent) -> Result<(), Throwable> {
+        self.on_kernel_request_with(event, &Self::call_listeners)
+    }
+
+    /// `onKernelRequest($event)` with a subclass's `callListeners()`.
+    ///
+    /// # Errors
+    ///
+    /// What the map or `call_listeners` throws.
+    pub fn on_kernel_request_with(
+        &self,
+        event: &mut RequestEvent,
+        call_listeners: &CallListeners<'_>,
+    ) -> Result<(), Throwable> {
         if !event.is_main_request() {
             return Ok(());
         }
@@ -87,7 +112,7 @@ impl Firewall {
         // When LogoutListener has the lowest priority of all listeners
         ordered.extend(logout_listener);
 
-        Self::call_listeners(event, &ordered)
+        call_listeners(event, &ordered)
     }
 
     /// `onKernelFinishRequest($event)`: unregisters the request's
@@ -130,7 +155,11 @@ impl Firewall {
     }
 
     /// `callListeners($event, $listeners)`.
-    fn call_listeners(
+    ///
+    /// # Errors
+    ///
+    /// What a listener throws.
+    pub fn call_listeners(
         event: &mut RequestEvent,
         listeners: &[Arc<dyn FirewallListenerInterface>],
     ) -> Result<(), Throwable> {

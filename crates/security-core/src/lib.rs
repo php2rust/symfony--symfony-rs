@@ -13,6 +13,8 @@ struct ReadmeExample;
 
 pub mod authentication;
 pub mod authorization;
+#[cfg(feature = "event-dispatcher")]
+pub mod event;
 pub mod exception;
 pub mod php;
 pub mod role;

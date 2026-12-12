@@ -10,9 +10,17 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod access_listener_test;
+mod access_map_test;
+mod authenticator_manager_test;
+mod channel_listener_test;
 mod common;
 mod context_listener_test;
+mod exception_listener_test;
 mod firewall_test;
 mod fixtures;
+mod http_utils_test;
 mod is_granted_attribute_listener_test;
+mod logout_url_generator_test;
+mod security_token_value_resolver_test;
 mod user_value_resolver_test;

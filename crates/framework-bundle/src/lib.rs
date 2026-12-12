@@ -16,6 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cache_warmer;
+pub mod clock_services;
 pub mod command;
 pub mod console;
 pub mod data_collector;
@@ -31,6 +32,7 @@ pub mod resources;
 pub mod routing;
 pub mod secrets;
 pub mod serializer_error_renderer;
+pub mod session_services;
 pub mod string_services;
 pub mod test;
 
@@ -103,6 +105,8 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);
     string_services::register_classes(&mut registry);
+    session_services::register_classes(&mut registry);
+    clock_services::register_classes(&mut registry);
     registry
 }
 
