@@ -584,6 +584,25 @@ fn list_check(constraints: Vec<ConstraintRef>) -> ConstraintsCheck {
     })
 }
 
+impl ConstraintValidatorTestCase {
+    /// `AssertingContextualValidator::__destruct()`: every expected nested
+    /// call was made, else the message of its `ExpectationFailedException`.
+    ///
+    /// # Errors
+    ///
+    /// The message when an expected call was not made.
+    pub fn verify_expectations(&self) -> Result<(), String> {
+        let expectations = lock(&self.expectations);
+        if !expectations.expected_at_path.is_empty() {
+            return Err("Some expected validation calls for paths were not done.".to_owned());
+        }
+        if !expectations.expected_validate.is_empty() {
+            return Err("Some expected validation calls for values were not done.".to_owned());
+        }
+        Ok(())
+    }
+}
+
 /// `tearDown()` and `__destruct()`: every expected nested call was made.
 impl Drop for ConstraintValidatorTestCase {
     fn drop(&mut self) {
@@ -591,15 +610,7 @@ impl Drop for ConstraintValidatorTestCase {
         if std::thread::panicking() {
             return;
         }
-        let expectations = lock(&self.expectations);
-        assert!(
-            expectations.expected_at_path.is_empty(),
-            "Some expected validation calls for paths were not done."
-        );
-        assert!(
-            expectations.expected_validate.is_empty(),
-            "Some expected validation calls for values were not done."
-        );
+        assert_eq!(self.verify_expectations(), Ok(()));
     }
 }
 
