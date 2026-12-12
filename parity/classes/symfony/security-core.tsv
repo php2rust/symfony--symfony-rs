@@ -14,7 +14,7 @@ Authentication/Token/PreAuthenticatedToken.php	PreAuthenticatedToken	32	ported	c
 Authentication/Token/RememberMeToken.php	RememberMeToken	32	ported	crates/security-core/src/authentication/token/remember_me_token.rs
 Authentication/Token/Storage/TokenStorage.php	TokenStorage	32	ported	crates/security-core/src/authentication/token/storage/token_storage.rs
 Authentication/Token/Storage/TokenStorageInterface.php	TokenStorageInterface	7	ported	crates/security-core/src/authentication/token/storage/token_storage.rs
-Authentication/Token/Storage/UsageTrackingTokenStorage.php	UsageTrackingTokenStorage	52	pending	
+Authentication/Token/Storage/UsageTrackingTokenStorage.php	UsageTrackingTokenStorage	52	ported	crates/security-core/src/authentication/token/storage/usage_tracking_token_storage.rs
 Authentication/Token/SwitchUserToken.php	SwitchUserToken	40	ported	crates/security-core/src/authentication/token/switch_user_token.rs
 Authentication/Token/TokenInterface.php	TokenInterface	17	ported	crates/security-core/src/authentication/token/token_interface.rs
 Authentication/Token/UsernamePasswordToken.php	UsernamePasswordToken	32	ported	crates/security-core/src/authentication/token/username_password_token.rs

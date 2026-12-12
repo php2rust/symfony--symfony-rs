@@ -13,4 +13,9 @@ struct ReadmeExample;
 
 pub mod attribute;
 pub mod controller;
+pub mod event;
 pub mod event_listener;
+pub mod firewall;
+pub mod firewall_map;
+
+pub use firewall::{FIREWALL, Firewall};

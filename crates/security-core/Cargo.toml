@@ -14,6 +14,11 @@ path = "tests/main.rs"
 [dependencies]
 # PHP values: users and tokens are PHP objects; subjects and attributes.
 php-value = { workspace = true }
+# The request stack and its session for UsageTrackingTokenStorage.
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+
+[features]
+http-foundation = ["dep:symfony-http-foundation"]
 
 [dev-dependencies]
 rstest = "0.26.1"

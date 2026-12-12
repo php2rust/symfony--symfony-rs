@@ -41,13 +41,18 @@ assert_eq!(resolved.len(), 1);
 |---|---|---|
 | `#[IsGranted]` as an attribute object (string attribute; subject a controller argument's name, an array of them, or `null`; message, status code, exception code; methods upper-cased, `HEAD` with `GET`) | `Attribute/IsGranted.php` | IsGrantedAttributeListenerTest |
 | `IsGrantedAttributeListener`: the `kernel.controller_arguments.IsGranted` attribute event and the internal `onKernelControllerArguments()` (`IsGranted` attributes and subclasses by `instanceof`), subjects from the named arguments (`RuntimeException` for a missing one), `AccessDeniedException` with attributes, subject and access decision, or `HttpException` with the attribute's status code | `EventListener/IsGrantedAttributeListener.php` | IsGrantedAttributeListenerTest (21 of 27) |
+| `Firewall` (`kernel.request` at priority 8 runs the matched firewall's listeners by priority, the logout listener last, stops at a response; `kernel.finish_request` unregisters the exception listener) and `FirewallMap` (request matchers, listeners, exception and logout listeners) | `Firewall.php`, `FirewallMap.php`, `FirewallMapInterface.php`, `Firewall/FirewallListenerInterface.php` | FirewallTest (4), FirewallMapTest (3) |
+| `ContextListener`: reads the token from the session (`_security_<context>`, `unserialize()` with allowed classes, invalid values logged without the session content), refreshes the user with the user providers (unsupported users, not found users, changed users and impersonators, hashed passwords with crc32c), `TokenDeauthenticatedEvent`, and on `kernel.response` writes or removes the token, with the session usage tracker kept off for its own reads and writes | `Firewall/ContextListener.php`, `Event/TokenDeauthenticatedEvent.php` | ContextListenerTest (26 of 33) |
 | `#[CurrentUser]` (a `ValueResolver` attribute) and `UserValueResolver`: the token's user for a `UserInterface` argument or one with the attribute, the default value or `null` without a user, `AccessDeniedException` for no user or a user of another type (union types too) | `Attribute/CurrentUser.php`, `Controller/UserValueResolver.php` | UserValueResolverTest (13) |
 
 Not ported: `Expression` and closure attributes and subjects of
 `#[IsGranted]` (no expression language in security-core yet; six
 IsGrantedAttributeListenerTest tests and the expression cases of
 `testAccessDeniedMessages` stay out), and the rest of the component
-(firewall, authenticators, logout, remember-me, login links, ...).
+(the exception and logout listeners, authenticators, remember-me, login
+links, ...). Pending ContextListenerTest tests need token classes of the
+test (`NullUserToken`, `CustomToken`); five are `n/a` (Rust types refuse
+a provider or a dispatcher of the wrong type; PHP lazy objects).
 
 The kernel sees a security-core exception (`AccessDeniedException`, ...)
 as a plain `\Exception` until the firewall's `ExceptionListener` is

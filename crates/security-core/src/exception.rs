@@ -325,6 +325,14 @@ impl Error {
             .any(|c| *c == short || *c == php)
     }
 
+    /// `getUserIdentifier()` of a `UserNotFoundException`.
+    pub fn user_identifier(&self) -> Option<String> {
+        match &self.class {
+            Class::UserNotFound(identifier) => identifier.clone(),
+            _ => None,
+        }
+    }
+
     /// `$e instanceof AuthenticationException`.
     pub fn is_authentication_exception(&self) -> bool {
         self.is_a("AuthenticationException")

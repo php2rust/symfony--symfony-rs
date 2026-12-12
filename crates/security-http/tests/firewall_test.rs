@@ -1,0 +1,281 @@
+//! Port of `Tests/FirewallTest.php` and `Tests/FirewallMapTest.php`.
+//!
+//! The listeners PHPUnit mocks are recording listeners; a request matcher
+//! mock answers a fixed value and counts its calls.
+//!
+//! Upstream: symfony/security-http Tests/FirewallTest.php Tests/FirewallMapTest.php
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use php_value::Handle;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::streamed_response::Throwable as MatcherThrowable;
+use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_security_http::Firewall;
+use symfony_security_http::firewall::FirewallListenerInterface;
+use symfony_security_http::firewall_map::{
+    FirewallListeners, FirewallMap, FirewallMapInterface, RegisteredListener,
+};
+
+use crate::common::{kernel, request};
+
+/// `createMock(ExceptionListener::class)`: counts `register()` calls.
+#[derive(Default)]
+struct MockExceptionListener {
+    registered: AtomicUsize,
+}
+
+impl RegisteredListener for MockExceptionListener {
+    fn register(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+        self.registered.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn unregister(&self, _: &dyn EventDispatcherInterface) -> Result<(), Throwable> {
+        Ok(())
+    }
+}
+
+/// `createMock(FirewallMapInterface::class)`: gives `listeners` and
+/// counts the calls.
+struct MockMap {
+    listeners: FirewallListeners,
+    calls: AtomicUsize,
+}
+
+impl MockMap {
+    fn new(listeners: FirewallListeners) -> Arc<Self> {
+        Arc::new(Self {
+            listeners,
+            calls: AtomicUsize::new(0),
+        })
+    }
+}
+
+impl FirewallMapInterface for MockMap {
+    fn get_listeners(&self, _: &RequestHandle) -> Result<FirewallListeners, Throwable> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.listeners.clone())
+    }
+}
+
+/// A listener that supports every request and records its name.
+struct NamedListener {
+    name: &'static str,
+    called: Arc<Mutex<Vec<&'static str>>>,
+}
+
+impl FirewallListenerInterface for NamedListener {
+    fn supports(&self, _: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        Ok(Some(true))
+    }
+
+    fn authenticate(&self, _: &mut RequestEvent) -> Result<(), Throwable> {
+        self.called.lock().unwrap().push(self.name);
+        Ok(())
+    }
+}
+
+fn main_request_event() -> RequestEvent {
+    RequestEvent::new(
+        kernel(),
+        request(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    )
+}
+
+#[test]
+fn testOnKernelRequestRegistersExceptionListener() {
+    let listener = Arc::new(MockExceptionListener::default());
+    let map = MockMap::new(FirewallListeners {
+        exception: Some(listener.clone()),
+        ..FirewallListeners::default()
+    });
+
+    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
+    firewall
+        .on_kernel_request(&mut main_request_event())
+        .unwrap();
+
+    assert_eq!(map.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(listener.registered.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn testOnKernelRequestStopsWhenThereIsAResponse() {
+    let called = Arc::new(Mutex::new(Vec::new()));
+    let listener: Arc<dyn FirewallListenerInterface> = Arc::new(NamedListener {
+        name: "listener",
+        called: called.clone(),
+    });
+    let map = MockMap::new(FirewallListeners {
+        authentication: vec![listener.clone(), listener],
+        ..FirewallListeners::default()
+    });
+
+    let mut event = main_request_event();
+    event.set_response(Handle::new(Response::default()));
+
+    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
+    firewall.on_kernel_request(&mut event).unwrap();
+
+    assert_eq!(map.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(called.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn testOnKernelRequestWithSubRequest() {
+    let map = MockMap::new(FirewallListeners::default());
+    let mut event = RequestEvent::new(
+        kernel(),
+        request(),
+        Some(<dyn HttpKernelInterface>::SUB_REQUEST),
+    );
+
+    let firewall = Firewall::new(map.clone(), Arc::new(EventDispatcher::new()));
+    firewall.on_kernel_request(&mut event).unwrap();
+
+    assert_eq!(map.calls.load(Ordering::SeqCst), 0);
+    assert!(!event.has_response());
+}
+
+#[test]
+fn testFirewallListenersAreCalled() {
+    let called = Arc::new(Mutex::new(Vec::new()));
+    let listener = |name| -> Arc<dyn FirewallListenerInterface> {
+        Arc::new(NamedListener {
+            name,
+            called: called.clone(),
+        })
+    };
+    let map = MockMap::new(FirewallListeners {
+        authentication: vec![
+            listener("firewallListener"),
+            listener("callableFirewallListener"),
+        ],
+        ..FirewallListeners::default()
+    });
+
+    let firewall = Firewall::new(map, Arc::new(EventDispatcher::new()));
+    firewall
+        .on_kernel_request(&mut main_request_event())
+        .unwrap();
+
+    assert_eq!(
+        *called.lock().unwrap(),
+        ["firewallListener", "callableFirewallListener"]
+    );
+}
+
+/// `createMock(RequestMatcherInterface::class)` answering `matches`.
+#[derive(Debug)]
+struct MockMatcher {
+    matches: bool,
+    calls: AtomicUsize,
+}
+
+impl MockMatcher {
+    fn new(matches: bool) -> Arc<Self> {
+        Arc::new(Self {
+            matches,
+            calls: AtomicUsize::new(0),
+        })
+    }
+
+    fn calls(&self) -> usize {
+        self.calls.load(Ordering::SeqCst)
+    }
+}
+
+impl RequestMatcherInterface for MockMatcher {
+    fn matches(&self, _: &mut Request) -> Result<bool, MatcherThrowable> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.matches)
+    }
+}
+
+/// `[static function () {}]`: one listener.
+fn listeners(exception: Option<Arc<dyn RegisteredListener>>) -> FirewallListeners {
+    let listener: Arc<dyn FirewallListenerInterface> = Arc::new(NamedListener {
+        name: "listener",
+        called: Arc::default(),
+    });
+    FirewallListeners {
+        authentication: vec![listener],
+        exception,
+        logout: None,
+    }
+}
+
+/// The map's answer is the entry `expected`: same listener and
+/// exception listener objects.
+fn assert_same_listeners(actual: &FirewallListeners, expected: &FirewallListeners) {
+    assert_eq!(actual.authentication.len(), 1);
+    assert!(Arc::ptr_eq(
+        &actual.authentication[0],
+        &expected.authentication[0]
+    ));
+    let (Some(a), Some(e)) = (&actual.exception, &expected.exception) else {
+        panic!("an exception listener");
+    };
+    assert!(Arc::ptr_eq(a, e));
+}
+
+#[test]
+fn testGetListeners() {
+    let mut map = FirewallMap::new();
+    let not_matching = MockMatcher::new(false);
+    map.add(Some(not_matching.clone()), listeners(None));
+
+    let matching = MockMatcher::new(true);
+    let the_exception: Arc<dyn RegisteredListener> = Arc::new(MockExceptionListener::default());
+    let expected = listeners(Some(the_exception));
+    map.add(Some(matching.clone()), expected.clone());
+
+    let too_late = MockMatcher::new(true);
+    map.add(Some(too_late.clone()), listeners(None));
+
+    let actual = map.get_listeners(&request()).unwrap();
+    assert_same_listeners(&actual, &expected);
+    assert_eq!(
+        (not_matching.calls(), matching.calls(), too_late.calls()),
+        (1, 1, 0)
+    );
+}
+
+#[test]
+fn testGetListenersWithAnEntryHavingNoRequestMatcher() {
+    let mut map = FirewallMap::new();
+    let not_matching = MockMatcher::new(false);
+    map.add(Some(not_matching.clone()), listeners(None));
+
+    let the_exception: Arc<dyn RegisteredListener> = Arc::new(MockExceptionListener::default());
+    let expected = listeners(Some(the_exception));
+    map.add(None, expected.clone());
+
+    let too_late = MockMatcher::new(true);
+    map.add(Some(too_late.clone()), listeners(None));
+
+    let actual = map.get_listeners(&request()).unwrap();
+    assert_same_listeners(&actual, &expected);
+    assert_eq!((not_matching.calls(), too_late.calls()), (1, 0));
+}
+
+#[test]
+fn testGetListenersWithNoMatchingEntry() {
+    let mut map = FirewallMap::new();
+    let not_matching = MockMatcher::new(false);
+    map.add(Some(not_matching.clone()), listeners(None));
+
+    let actual = map.get_listeners(&request()).unwrap();
+    assert_eq!(actual.authentication.len(), 0);
+    assert!(actual.exception.is_none());
+    assert_eq!(not_matching.calls(), 1);
+}

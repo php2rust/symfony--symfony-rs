@@ -4,11 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::serialize::{Classes, TryConstructor};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use symfony_security_core::user::user_interface::{
     PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordAuthenticatedUserInterface, USER_INTERFACE,
     UserInterface, UserRef, register_user_class,
 };
+use symfony_security_http::firewall::context_listener::crc32c_hex;
 
 /// `CustomUser::class`.
 pub const CUSTOM_USER: &str = "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\CustomUser";
@@ -59,10 +61,18 @@ impl PhpObject for CustomUser {
                 self.roles.iter().map(|r| Value::from(r.as_str())),
             )),
         );
-        properties.insert(
-            private("password").as_str(),
-            self.password.as_deref().map_or(Value::Null, Value::from),
-        );
+        // `__serialize()`: hashes the password with crc32c, or drops it.
+        match self.hash_password {
+            Some(true) => properties.insert(
+                private("password").as_str(),
+                Value::from(crc32c_hex(self.password.as_deref().unwrap_or("").as_bytes()).as_str()),
+            ),
+            Some(false) => {}
+            None => properties.insert(
+                private("password").as_str(),
+                self.password.as_deref().map_or(Value::Null, Value::from),
+            ),
+        }
         properties.insert(
             private("hashPassword").as_str(),
             self.hash_password.map_or(Value::Null, Value::Bool),
@@ -78,6 +88,41 @@ impl PhpObject for CustomUser {
         ]
         .contains(&class)
     }
+}
+
+/// A private property's key in `(array) $this`.
+fn private(name: &str) -> String {
+    format!("\0{CUSTOM_USER}\0{name}")
+}
+
+/// Lets `unserialize()` create `CustomUser`s (no `__unserialize()`: the
+/// properties are set; a left-out password stays unset, so `null`).
+pub fn allow_custom_user(classes: &mut Classes) {
+    let constructor: TryConstructor = Arc::new(|data: PhpArray| {
+        let get = |name: &str| data.get(&Key::from(private(name).as_str())).cloned();
+        let string = |value: Option<Value>| match value {
+            Some(Value::String(s)) => Some(String::from_utf8_lossy(s.as_bytes()).into_owned()),
+            _ => None,
+        };
+        let roles = match get("roles") {
+            Some(Value::Array(roles)) => roles
+                .iter()
+                .filter_map(|(_, role)| string(Some(role.clone())))
+                .collect(),
+            _ => Vec::new(),
+        };
+        let user = CustomUser {
+            username: string(get("username")).unwrap_or_default(),
+            roles,
+            password: string(get("password")),
+            hash_password: match get("hashPassword") {
+                Some(Value::Bool(b)) => Some(b),
+                _ => None,
+            },
+        };
+        Ok(Arc::new(user) as Object)
+    });
+    classes.allow_with_try(CUSTOM_USER, constructor);
 }
 
 impl UserInterface for CustomUser {

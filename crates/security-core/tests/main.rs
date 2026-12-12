@@ -16,5 +16,7 @@ mod authorization_checker_test;
 mod common;
 mod mocks;
 mod token_test;
+#[cfg(feature = "http-foundation")]
+mod usage_tracking_token_storage_test;
 mod user_test;
 mod voter_test;

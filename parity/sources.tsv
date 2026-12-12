@@ -2782,6 +2782,7 @@ crates/security-core/src/authentication/token/pre_authenticated_token.rs	symfony
 crates/security-core/src/authentication/token/remember_me_token.rs	symfony/security-core	Authentication/Token/RememberMeToken.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/storage/token_storage.rs	symfony/security-core	Authentication/Token/Storage/TokenStorage.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/storage/token_storage.rs	symfony/security-core	Authentication/Token/Storage/TokenStorageInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authentication/token/storage/usage_tracking_token_storage.rs	symfony/security-core	Authentication/Token/Storage/UsageTrackingTokenStorage.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/switch_user_token.rs	symfony/security-core	Authentication/Token/SwitchUserToken.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/token_interface.rs	symfony/security-core	Authentication/Token/TokenInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/token_interface.rs	symfony/security-core	Authentication/Token/OfflineTokenInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -2856,6 +2857,7 @@ crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authenticat
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/SwitchUserTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/UsernamePasswordTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/Storage/TokenStorageTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/usage_tracking_token_storage_test.rs	symfony/security-core	Tests/Authentication/Token/Storage/UsageTrackingTokenStorageTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/user_test.rs	symfony/security-core	Tests/User/InMemoryUserTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/user_test.rs	symfony/security-core	Tests/User/InMemoryUserProviderTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/user_test.rs	symfony/security-core	Tests/User/InMemoryUserCheckerTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -2888,7 +2890,17 @@ crates/security-csrf/tests/token_storage/session_token_storage_test.rs	symfony/s
 crates/security-http/src/attribute/current_user.rs	symfony/security-http	Attribute/CurrentUser.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/attribute/is_granted.rs	symfony/security-http	Attribute/IsGranted.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/controller/user_value_resolver.rs	symfony/security-http	Controller/UserValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/token_deauthenticated_event.rs	symfony/security-http	Event/TokenDeauthenticatedEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event_listener/is_granted_attribute_listener.rs	symfony/security-http	EventListener/IsGrantedAttributeListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall/context_listener.rs	symfony/security-http	Firewall/ContextListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall/firewall_listener_interface.rs	symfony/security-http	Firewall/FirewallListenerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall/firewall_listener_interface.rs	symfony/security-http	Firewall/AbstractListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall/mod.rs	symfony/security-http	Firewall.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMap.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMapInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/context_listener_test.rs	symfony/security-http	Tests/Firewall/ContextListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/firewall_test.rs	symfony/security-http	Tests/FirewallTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/firewall_test.rs	symfony/security-http	Tests/FirewallMapTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/is_granted_attribute_listener_test.rs	symfony/security-http	Tests/EventListener/IsGrantedAttributeListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/user_value_resolver_test.rs	symfony/security-http	Tests/Controller/UserValueResolverTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/serializer/src/attribute.rs	symfony/serializer	Attribute/Context.php	64876a1e359955e31b7de07d795249e49bc4e7d0

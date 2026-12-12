@@ -72,7 +72,7 @@ Event/LoginFailureEvent.php	LoginFailureEvent	48	pending
 Event/LoginSuccessEvent.php	LoginSuccessEvent	58	pending	
 Event/LogoutEvent.php	LogoutEvent	30	pending	
 Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
-Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	pending	
+Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
 EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	pending	
 EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	pending	
 EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	pending	
@@ -89,18 +89,18 @@ EventListener/SessionLogoutListener.php	SessionLogoutListener	18	pending
 EventListener/SessionStrategyListener.php	SessionStrategyListener	32	pending	
 EventListener/UserCheckerListener.php	UserCheckerListener	37	pending	
 EventListener/UserProviderListener.php	UserProviderListener	23	pending	
-Firewall.php	Firewall	75	pending	
-Firewall/AbstractListener.php	AbstractListener	8	pending	
+Firewall.php	Firewall	75	ported	crates/security-http/src/firewall/mod.rs
+Firewall/AbstractListener.php	AbstractListener	8	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/AccessListener.php	AccessListener	57	pending	
 Firewall/AuthenticatorManagerListener.php	AuthenticatorManagerListener	24	pending	
 Firewall/ChannelListener.php	ChannelListener	59	pending	
-Firewall/ContextListener.php	ContextListener	255	pending	
+Firewall/ContextListener.php	ContextListener	255	ported	crates/security-http/src/firewall/context_listener.rs
 Firewall/ExceptionListener.php	ExceptionListener	151	pending	
-Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	pending	
+Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/LogoutListener.php	LogoutListener	57	pending	
 Firewall/SwitchUserListener.php	SwitchUserListener	141	pending	
-FirewallMap.php	FirewallMap	23	pending	
-FirewallMapInterface.php	FirewallMapInterface	9	pending	
+FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
+FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
 HttpUtils.php	HttpUtils	133	pending	
 Impersonate/ImpersonateUrlGenerator.php	ImpersonateUrlGenerator	56	pending	
 LoginLink/Exception/ExpiredLoginLinkException.php	ExpiredLoginLinkException	5	pending	
