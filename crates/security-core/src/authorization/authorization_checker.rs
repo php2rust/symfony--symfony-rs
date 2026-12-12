@@ -120,8 +120,11 @@ impl AuthorizationCheckerInterface for AuthorizationChecker {
             .unwrap_or_else(PoisonError::into_inner)
             .last()
             .cloned();
-        let token = stacked
-            .or_else(|| self.token_storage.get_token())
+        let token = match stacked {
+            Some(token) => Some(token),
+            None => self.token_storage.get_token()?,
+        };
+        let token = token
             .filter(|token| token.get_user().is_some())
             .unwrap_or_else(NullToken::new_ref);
 

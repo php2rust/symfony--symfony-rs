@@ -10,6 +10,10 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod access_listener_test;
+mod access_map_test;
+mod authenticator_manager_test;
+mod channel_listener_test;
 mod common;
 mod context_listener_test;
 mod firewall_test;

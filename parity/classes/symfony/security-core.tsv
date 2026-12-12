@@ -65,7 +65,7 @@ Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/security-cor
 Exception/InsufficientAuthenticationException.php	InsufficientAuthenticationException	8	ported	crates/security-core/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/security-core/src/exception.rs
 Exception/InvalidCsrfTokenException.php	InvalidCsrfTokenException	8	ported	crates/security-core/src/exception.rs
-Exception/LazyResponseException.php	LazyResponseException	13	pending	
+Exception/LazyResponseException.php	LazyResponseException	13	ported	crates/security-core/src/exception.rs
 Exception/LockedException.php	LockedException	8	ported	crates/security-core/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/security-core/src/exception.rs
 Exception/LogoutException.php	LogoutException	8	ported	crates/security-core/src/exception.rs

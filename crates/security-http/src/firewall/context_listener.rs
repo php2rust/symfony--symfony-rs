@@ -146,7 +146,10 @@ impl ContextListener {
         let session = session_of(request)?;
         let session_id = session.get_id();
         let usage = UsageIndex::suspend(&*session);
-        let token = self.token_storage.get_token();
+        let token = self
+            .token_storage
+            .get_token()
+            .map_err(|e| Arc::new(e) as Throwable)?;
 
         let stored = (|| {
             if self.trust_resolver.is_authenticated(token.as_deref()) {
@@ -428,7 +431,9 @@ impl FirewallListenerInterface for ContextListener {
                 enable();
             }
 
-            self.token_storage.set_token(None);
+            self.token_storage
+                .set_token(None)
+                .map_err(|e| Arc::new(e) as Throwable)?;
 
             return Ok(());
         }
@@ -460,7 +465,9 @@ impl FirewallListenerInterface for ContextListener {
             enable();
         }
 
-        self.token_storage.set_token(token);
+        self.token_storage
+            .set_token(token)
+            .map_err(|e| Arc::new(e) as Throwable)?;
 
         Ok(())
     }

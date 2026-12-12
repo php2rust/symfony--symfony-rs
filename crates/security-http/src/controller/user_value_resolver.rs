@@ -55,7 +55,12 @@ impl ValueResolverInterface for UserValueResolver {
             return Ok(Vec::new());
         }
 
-        let Some(user) = self.token_storage.get_token().and_then(|t| t.get_user()) else {
+        let Some(user) = self
+            .token_storage
+            .get_token()
+            .map_err(|e| Arc::new(e) as Throwable)?
+            .and_then(|t| t.get_user())
+        else {
             // if no user is present but a default value exists we use it to prevent the EntityValueResolver or others
             // from attempting resolution of the User as the current logged in user was requested here
             if argument.has_default_value() {
