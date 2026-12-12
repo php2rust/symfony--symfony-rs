@@ -10,22 +10,31 @@
 //! between requests and the profiler switch. [`KernelBrowser::browser`]
 //! gives the `AbstractBrowser`; [`KernelBrowserMethods`] holds the
 //! methods upstream adds to it. `gc_collect_cycles()` has no counterpart:
-//! a service is dropped when the container forgets it. Not ported:
-//! `getProfile()` of a kernel with a profiler (no `profiler` service),
-//! `getSession()` and `loginUser()` (sessions and symfony/security-core
-//! are not in a container here), and the insulated `doRequestInProcess()`.
+//! a service is dropped when the container forgets it. `loginUser()`
+//! takes a [`UserRef`] (a `UserInterface` by its type), and the token it
+//! serializes always serializes. Not ported: `getProfile()` of a kernel
+//! with a profiler (no `profiler` service) and the insulated
+//! `doRequestInProcess()`.
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
-use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History, Request, Response};
+use php_value::serialize::serialize;
+use php_value::{PhpArray, Thrown, Value};
+use symfony_browser_kit::{
+    AbstractBrowser, Client, Cookie, CookieJar, Error, History, Request, Response,
+};
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session_object::SessionObject;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::http_kernel_browser::HttpKernelBrowser;
 use symfony_http_kernel::kernel::{HttpKernelObject, KernelInterface};
+use symfony_security_core::authentication::token::abstract_token::AbstractTokenSubclass as _;
+use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::user::UserRef;
 
-use crate::test::TestContainer;
+use crate::test::{TestBrowserToken, TestContainer};
 
 /// `Symfony\Bundle\FrameworkBundle\KernelBrowser`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\KernelBrowser";
@@ -230,6 +239,29 @@ pub trait KernelBrowserMethods {
 
     /// `catchExceptions($catchExceptions)`.
     fn catch_exceptions(&mut self, catch_exceptions: bool);
+
+    /// `getSession()`: the session of the container's `session.factory`,
+    /// started, with the id of the client's session cookie (set when the
+    /// client has none); `None` without a `session.factory`.
+    ///
+    /// # Errors
+    ///
+    /// What the container or the session throws.
+    fn get_session(&mut self) -> Result<Option<Arc<dyn SessionInterface>>, Error>;
+
+    /// `loginUser($user, $firewallContext, $tokenAttributes)`: a
+    /// `TestBrowserToken` of the user in `security.untracked_token_storage`
+    /// and, with a session, serialized in it.
+    ///
+    /// # Errors
+    ///
+    /// What the container, the token storage or the session throws.
+    fn login_user(
+        &mut self,
+        user: UserRef,
+        firewall_context: &str,
+        token_attributes: PhpArray,
+    ) -> Result<(), Error>;
 }
 
 impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
@@ -269,6 +301,103 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
             .parent_mut()
             .catch_exceptions(catch_exceptions);
     }
+
+    fn get_session(&mut self) -> Result<Option<Arc<dyn SessionInterface>>, Error> {
+        let container = self.get_container()?;
+
+        if !container.has("session.factory")? {
+            return Ok(None);
+        }
+
+        let factory = container.get("session.factory")?;
+        let session = call(&factory, "createSession")?;
+        let session = SessionObject::session(&session).ok_or_else(|| {
+            Error::Thrown(Thrown::new(
+                "TypeError",
+                "session.factory's createSession() did not return a SessionInterface",
+                0,
+            ))
+        })?;
+
+        let name = session.get_name();
+        let cookie_jar = self.get_cookie_jar();
+        let cookie = cookie_jar.get(&name, "/", None);
+
+        if let Some(cookie) = &cookie {
+            session
+                .set_id(&cookie.get_value().to_string_lossy())
+                .map_err(|e| session_error(&e))?;
+        }
+
+        session.start().map_err(|e| session_error(&e))?;
+
+        if cookie.is_none() {
+            let mut domains: Vec<String> = Vec::new();
+            for cookie in cookie_jar.all() {
+                let domain = if cookie.get_name() == name {
+                    cookie.get_domain().to_owned()
+                } else {
+                    String::new()
+                };
+                if !domains.contains(&domain) {
+                    domains.push(domain);
+                }
+            }
+            if domains.is_empty() {
+                domains.push(String::new());
+            }
+            let id = session.get_id();
+            for domain in domains {
+                cookie_jar.set(Cookie::with(
+                    &name,
+                    Some(&id),
+                    None,
+                    None,
+                    &domain,
+                    false,
+                    true,
+                    false,
+                    None,
+                )?);
+            }
+        }
+
+        Ok(Some(session))
+    }
+
+    fn login_user(
+        &mut self,
+        user: UserRef,
+        firewall_context: &str,
+        token_attributes: PhpArray,
+    ) -> Result<(), Error> {
+        let token = TestBrowserToken::new(user.get_roles(), Some(user), firewall_context);
+        token.abstract_token().set_attributes(token_attributes);
+        let token = token_value(&token.into_ref());
+
+        let container = self.get_container()?;
+        let storage = container.get("security.untracked_token_storage")?;
+        call_with(&storage, "setToken", std::slice::from_ref(&token))?;
+
+        let Some(session) = self.get_session()? else {
+            return Ok(());
+        };
+
+        session
+            .set(
+                &format!("_security_{firewall_context}"),
+                Value::String(serialize(&token)),
+            )
+            .map_err(|e| session_error(&e))?;
+        session.save().map_err(|e| session_error(&e))?;
+
+        Ok(())
+    }
+}
+
+/// An http-foundation error as browser-kit passes it on.
+fn session_error(e: &symfony_http_foundation::exception::Error) -> Error {
+    Error::Thrown(Thrown::new(e.class().name(), e.message().clone(), 0))
 }
 
 fn test_container(value: &Value) -> Result<&TestContainer, Error> {
@@ -283,6 +412,11 @@ fn test_container(value: &Value) -> Result<&TestContainer, Error> {
 
 /// `$service->$method()`.
 fn call(service: &Value, method: &str) -> Result<Value, Error> {
+    call_with(service, method, &[])
+}
+
+/// `$service->$method(...$arguments)`.
+fn call_with(service: &Value, method: &str, arguments: &[Value]) -> Result<Value, Error> {
     let Value::Object(object) = service else {
         return Err(Error::Thrown(Thrown::new(
             "Error",
@@ -301,7 +435,7 @@ fn call(service: &Value, method: &str) -> Result<Value, Error> {
         )));
     };
     object
-        .call_method(method, &[])
+        .call_method(method, arguments)
         .unwrap_or_else(|| {
             Err(Thrown::new(
                 "Error",

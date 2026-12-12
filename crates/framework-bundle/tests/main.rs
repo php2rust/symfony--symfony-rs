@@ -57,6 +57,7 @@ mod security_recorded;
 mod serializer_error_renderer_test;
 mod service_files_recorded;
 mod sodium_vault_test;
+mod test_browser_token_test;
 mod test_container;
 mod test_kernel_recorded;
 mod test_service_container_ref_passes;

@@ -8,8 +8,8 @@
 //! responses must be PHP's, and after each request the container must
 //! hold the services PHP's holds. The kernel here boots on the class
 //! registry PHP's autoloader gave, with the Rust constructors of the
-//! run-time classes. The request as a logged in user is not replayed yet
-//! (`KernelBrowser::loginUser()` is not ported).
+//! run-time classes. The last request is sent as a user that
+//! `KernelBrowser::loginUser()` logged in.
 //!
 //! Upstream: none
 
@@ -31,7 +31,7 @@ use symfony_dotenv::Globals;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
-use symfony_framework_bundle::kernel_browser::KernelBrowser;
+use symfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods as _};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -42,6 +42,7 @@ use symfony_http_kernel::program::{self, Program};
 use symfony_routing::loader::configurator::RoutingConfigurator;
 use symfony_routing::loader::configurator::traits::{AddTrait as _, RouteTrait as _};
 use symfony_security_bundle::SecurityBundle;
+use symfony_security_core::user::InMemoryUser;
 use symfony_security_core::user::user_interface::user_of;
 use symfony_security_http::attribute::{CurrentUser, IsGranted};
 
@@ -398,26 +399,28 @@ const REBOOT_PHP: [&str; 2] = [
     "dependency_injection.config.container_parameters_resource_checker",
 ];
 
-/// The value resolvers after `UserValueResolver` (and the service locator
-/// of `ServiceValueResolver`).
-const AFTER_USER_VALUE_RESOLVER: [&str; 4] = [
-    ".service_locator.w7Mc5fs",
-    "argument_resolver.default",
-    "argument_resolver.service",
-    "argument_resolver.variadic",
-];
-
-/// The anonymous requests: the public action answers, the secured one is
-/// refused with 401 before the action runs (the `#[CurrentUser]`
-/// argument has no user); after each, the container holds the services
-/// PHP's holds.
+/// The requests: the public action answers, the secured one is refused
+/// with 401 before the action runs (the `#[CurrentUser]` argument has no
+/// user), then answers the user `loginUser()` logged in (through the
+/// session); after each, the container holds the services PHP's holds.
 #[test]
-fn the_anonymous_requests_are_answered_as_php_does() {
+fn the_requests_are_answered_as_php_does() {
     let (kernel, mut client) = boot();
     let requests = DATA["requests"].as_array().expect("requests");
-    for (i, case) in requests.iter().filter(|case| case[3].is_null()).enumerate() {
+    for (i, case) in requests.iter().enumerate() {
         let name = case[0].as_str().expect("a name");
         let path = case[2].as_str().expect("a path");
+        if let Some(user) = case[3].as_str() {
+            // `$client->loginUser(new InMemoryUser($user, 'pass',
+            // ['ROLE_USER']))`
+            let user =
+                InMemoryUser::new(Some(user), Some("pass"), vec!["ROLE_USER".to_owned()], true)
+                    .expect("a user")
+                    .into_ref();
+            client
+                .login_user(user, "main", PhpArray::new())
+                .expect("loginUser");
+        }
         client
             .request("GET", path, RequestOptions::default())
             .expect("request");
@@ -452,13 +455,6 @@ fn the_anonymous_requests_are_answered_as_php_does() {
             services.retain(|id| !REBOOT_RUST.contains(&id.as_str()));
             privates.retain(|id| !REBOOT_RUST.contains(&id.as_str()));
             php_privates.retain(|id| !REBOOT_PHP.contains(&id.as_str()));
-        }
-        if case[4].as_i64() == Some(401) {
-            // `UserValueResolver` throws for the `#[CurrentUser]`
-            // argument: PHP's iterator stops there, before it creates the
-            // resolvers after it; the port's argument resolver makes the
-            // whole list at first use.
-            privates.retain(|id| !AFTER_USER_VALUE_RESOLVER.contains(&id.as_str()));
         }
         assert_eq!(php_services, services, "{name}");
         assert_eq!(php_privates, privates, "{name}");
