@@ -18,8 +18,6 @@
 //! - needs PHP object creation (`$container->get()` of a definition):
 //!   testCaseSensitivity, testOverriddenDefaultsBindings, testStack,
 //!   testStackDecorates, testStackDecoratesTag
-//! - needs the Opis JSON schema validator: testSchemaAcceptsTheFilesTheLoaderAccepts,
-//!   testSchemaRejectsTagsGivenAsAMap
 //!
 //! testPrototype keeps its id and resource assertions but not the two
 //! `reflection.*` ones: the port has no `ReflectionClassResource`.
@@ -31,9 +29,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 use loader_support::{assert_error, di, f, message};
-use php_value::object::EnumCase;
+use opis_json_schema::error_formatter::Multiple;
+use opis_json_schema::{ErrorFormatter, StopAt, Validator};
+use php_value::object::{EnumCase, StdClass};
 use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php_value::{Key, PhpArray, PhpObject, Value, json, php_array};
 use symfony_config::loader::LoaderInterface;
 use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
 use symfony_config::{Error as ConfigError, FileLocator};
@@ -52,7 +52,7 @@ use symfony_dependency_injection::loader::{SharedContainer, YamlFileLoader, shar
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
-use symfony_yaml::Environment;
+use symfony_yaml::{Environment, Flags, TaggedValue};
 
 use crate::loader_support;
 
@@ -149,6 +149,12 @@ fn loader(container: &SharedContainer, path: &str, env: Option<&str>) -> Arc<Yam
         env,
         false,
     );
+    loader.set_yaml_environment(yaml_environment());
+    loader
+}
+
+/// The YAML environment of the fixtures: it declares `FooUnitEnum`.
+fn yaml_environment() -> Arc<Environment> {
     let mut environment = Environment::new();
     environment.constants.define_enum(
         FOO_UNIT_ENUM,
@@ -157,8 +163,7 @@ fn loader(container: &SharedContainer, path: &str, env: Option<&str>) -> Arc<Yam
             EnumCase::new(FOO_UNIT_ENUM, "FOO", None),
         ],
     );
-    loader.set_yaml_environment(Arc::new(environment));
-    loader
+    Arc::new(environment)
 }
 
 /// A container and a loader of `Fixtures/yaml`.
@@ -1889,6 +1894,92 @@ fn testStaticConstructor() {
     assert_equals(expected.to_value(), definition.to_value(), "");
 }
 
+/// The fixtures that hold an `@=` expression.
+const EXPRESSION_FILES: [&str; 2] = ["services6.yml", "services9.yml"];
+
+#[test]
+fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let validator = Validator::new(None, 100, StopAt::MaxErrors);
+    let schema = services_schema();
+    // A service without a class cannot be compiled, so the schema rejects the short syntax for ids that are not class names.
+    let ignored = ["services_short_syntax.yml"];
+    let mut failures = PhpArray::new();
+
+    let mut files = Vec::new();
+    for extension in ["yml", "yaml"] {
+        let mut found: Vec<_> = std::fs::read_dir(format!("{fixtures}/yaml"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_file() && path.extension().is_some_and(|e| e == extension))
+            .collect();
+        found.sort();
+        files.extend(found);
+    }
+    for file in files {
+        let name = file
+            .file_name()
+            .map_or_default(|name| name.to_string_lossy().into_owned());
+        if ignored.contains(&name.as_str()) {
+            continue;
+        }
+        let dir = file
+            .parent()
+            .map_or_default(|dir| dir.to_string_lossy().into_owned());
+
+        // PHP's loader accepts the `@=` expression files (the tests have
+        // symfony/expression-language); this port's loader refuses them,
+        // so they are checked without loading.
+        if load(&loader(&container(), &dir, Some("dev")), &name).is_err()
+            && !EXPRESSION_FILES.contains(&name.as_str())
+        {
+            continue;
+        }
+
+        let Ok(data) = symfony_yaml::Parser::with_environment(yaml_environment()).parse_file(
+            &file.to_string_lossy(),
+            Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS | Flags::PARSE_OBJECT_FOR_MAP,
+        ) else {
+            continue;
+        };
+        if data.is_null() {
+            continue;
+        }
+
+        let result = validator
+            .validate(&to_json_data(&data), schema.clone(), None, None)
+            .unwrap();
+
+        if let Some(error) = result.error() {
+            failures.insert(
+                name,
+                Value::Array(ErrorFormatter::new().format(error, Multiple::First, None, None)),
+            );
+        }
+    }
+
+    assert_eq!(failures, PhpArray::new());
+}
+
+#[test]
+fn testSchemaRejectsTagsGivenAsAMap() {
+    let schema = services_schema();
+    let data = symfony_yaml::parse(
+        b"services:\n    App\\Processor:\n        tags: { name: monolog.processor, handler: main }",
+        Flags::PARSE_OBJECT_FOR_MAP,
+    )
+    .unwrap();
+
+    assert!(
+        !Validator::default()
+            .validate(&to_json_data(&data), schema, None, None)
+            .unwrap()
+            .is_valid()
+    );
+}
+
 #[test]
 fn testFromCallableTriggersDeprecationOnForbiddenKeys() {
     let provide_forbidden_keys: [(&str, Value); 7] = [
@@ -1952,4 +2043,41 @@ fn testDecoratesTag() {
             .to_string()
             .contains(".decorator.foo.")
     );
+}
+
+/// `json_decode(file_get_contents(.../Loader/schema/services.schema.json))`.
+fn services_schema() -> Value {
+    let bytes = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/resources/schema/services.schema.json"
+    ))
+    .unwrap();
+    json::decode_object(&bytes, 512, false).unwrap()
+}
+
+/// `self::toJsonData($value)`.
+fn to_json_data(value: &Value) -> Value {
+    let object = value.as_object();
+    if let Some(tagged) = object.and_then(|o| o.downcast_ref::<TaggedValue>()) {
+        return to_json_data(tagged.get_value());
+    }
+    if let Some(case) = object.and_then(|o| o.downcast_ref::<EnumCase>()) {
+        return Value::from(case.name());
+    }
+    if let Some(object) = object.filter(|o| o.downcast_ref::<StdClass>().is_some()) {
+        return StdClass::object(map(&object.properties()));
+    }
+    match value {
+        Value::Array(array) => Value::Array(map(array)),
+        _ => value.clone(),
+    }
+}
+
+/// `array_map(self::toJsonData(...), $array)`.
+fn map(array: &PhpArray) -> PhpArray {
+    let mut out = PhpArray::new();
+    for (key, value) in array.iter() {
+        out.insert(key.clone(), to_json_data(value));
+    }
+    out
 }

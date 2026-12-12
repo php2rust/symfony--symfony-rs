@@ -99,9 +99,12 @@ Known differences:
   `'trim'`, `Unique`'s only `'intval'`); `When` takes an expression
   string, not a closure. PHP's binding errors are kept, without the file and line PHP
   adds to some of them.
-- `YamlFileLoaderTest::testSchemaAcceptsTheFilesTheLoaderAccepts` is
-  pending: it needs opis/json-schema, which has no Rust port here. The
-  mapping files of the loader tests are copies in `tests/data/mapping/`.
+- `resources/schema/validation.schema.json` is upstream's
+  `Mapping/Loader/schema/validation.schema.json`;
+  `YamlFileLoaderTest::testSchemaAcceptsTheFilesTheLoaderAccepts` checks
+  it with the opis/json-schema port (php2rust/opis--json-schema-rs, a
+  dev-dependency). The mapping files of the loader tests are copies in
+  `tests/data/mapping/`.
 - `ValidatorBuilder::set_mapping_cache()` takes any psr-cache pool. The
   XML and YAML mapping methods need the features `xml` and `yaml`. The callables of `Validation` are Rust closures; the by-ref
   `$violations` is an `Option<&mut ConstraintViolationList>`.

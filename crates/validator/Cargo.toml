@@ -106,6 +106,10 @@ sha1 = "0.11.0"
 encoding_rs = "0.8.44"
 
 [dev-dependencies]
+# testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
+# the JSON schema of resources/schema (opis/json-schema).
+opis-json-schema = { workspace = true }
+symfony-yaml = { path = "../yaml" }
 # The metadata cache tests keep metadata in an ArrayAdapter.
 symfony-cache = { path = "../cache" }
 # The tests cover the YAML and XML loaders too.

@@ -261,7 +261,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/console | 1,152 | 633 | 14 | 505 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 0 | 0 | 11 |
-| symfony/dependency-injection | 1,436 | 1,079 | 1 | 356 |
+| symfony/dependency-injection | 1,436 | 1,081 | 1 | 354 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 0 | 0 | 377 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
@@ -288,7 +288,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/process | 168 | 0 | 0 | 168 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
-| symfony/routing | 896 | 728 | 3 | 165 |
+| symfony/routing | 896 | 730 | 3 | 163 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/security-bundle | 323 | 37 | 0 | 286 |
 | symfony/security-core | 158 | 91 | 0 | 67 |
@@ -303,12 +303,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 1,501 | 8 | 512 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
-| symfony/validator | 1,399 | 1,366 | 30 | 3 |
+| symfony/validator | 1,399 | 1,367 | 30 | 2 |
 | symfony/var-dumper | 237 | 28 | 11 | 198 |
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,507** | **13,320** | **355** | **8,832** |
+| **Total** | **22,507** | **13,325** | **355** | **8,827** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

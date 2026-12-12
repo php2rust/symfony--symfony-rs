@@ -40,6 +40,10 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-yaml = { path = "../yaml", optional = true }
 
 [dev-dependencies]
+# testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
+# the JSON schema of resources/schema (opis/json-schema).
+opis-json-schema = { workspace = true }
+symfony-yaml = { path = "../yaml" }
 # The tests cover RouteCollection's resources too.
 symfony-routing = { path = ".", features = ["attribute", "config", "dependency-injection", "yaml"] }
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
