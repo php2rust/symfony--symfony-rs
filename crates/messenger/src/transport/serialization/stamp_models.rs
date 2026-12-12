@@ -39,7 +39,7 @@ fn stamp(class: &str) -> ClassModel {
 
 /// The sendable stamps: what a transport carries.
 fn sendable() -> Vec<ClassModel> {
-    vec![
+    let mut models = vec![
         stamp(BusNameStamp::CLASS)
             .promoted(PRIVATE, "string", "busName")
             .getter("getBusName", "string", "busName"),
@@ -106,7 +106,10 @@ fn sendable() -> Vec<ClassModel> {
                 "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
                 "groups",
             ),
-    ]
+    ];
+    #[cfg(feature = "lock")]
+    models.push(deduplicate_stamp());
+    models
 }
 
 /// `RedeliveryStamp`: `redeliveredAt` is declared before the promoted
@@ -153,6 +156,44 @@ fn router_context_stamp() -> ClassModel {
     model
 }
 
+/// `DeduplicateStamp`: `key` is declared before the promoted `ttl` and
+/// `onlyDeduplicateInQueue`; the constructor takes `string|Key`.
+#[cfg(feature = "lock")]
+fn deduplicate_stamp() -> ClassModel {
+    use crate::stamp::DeduplicateStamp;
+    const KEY: &str = symfony_lock::key::CLASS;
+    stamp(DeduplicateStamp::CLASS)
+        .property(PRIVATE, KEY, "key")
+        .parameter(&format!("{KEY}|string"), "key", None)
+        .promoted(PRIVATE, "?float", "ttl")
+        .optional(Value::Float(300.0))
+        .promoted(PRIVATE, "bool", "onlyDeduplicateInQueue")
+        .optional(Value::Bool(false))
+        .method(MethodInfo::new("__construct"), |this, arguments| {
+            // \is_string($key) ? new Key($key) : $key
+            let key = match arguments.first() {
+                Some(Value::String(resource)) => {
+                    symfony_lock::Key::new(resource.to_string_lossy()).to_value()
+                }
+                Some(key) => key.clone(),
+                None => Value::Null,
+            };
+            this.set("key", key);
+            this.set(
+                "ttl",
+                arguments.get(1).cloned().unwrap_or(Value::Float(300.0)),
+            );
+            this.set(
+                "onlyDeduplicateInQueue",
+                arguments.get(2).cloned().unwrap_or(Value::Bool(false)),
+            );
+            Ok(Value::Null)
+        })
+        .getter("onlyDeduplicateInQueue", "bool", "onlyDeduplicateInQueue")
+        .getter("getKey", KEY, "key")
+        .getter("getTtl", "?float", "ttl")
+}
+
 /// The stamps that senders drop: only their interfaces matter.
 fn non_sendable() -> Vec<ClassModel> {
     [
@@ -195,6 +236,15 @@ pub fn declare() {
         }
         #[cfg(feature = "validator")]
         group_sequence().declare();
+        // the type of DeduplicateStamp::$key, which LockKeyNormalizer
+        // creates
+        #[cfg(feature = "lock")]
+        if !symfony_type_info::class_table::class_exists(symfony_lock::key::CLASS) {
+            symfony_type_info::class_table::declare_class(
+                php_value::reflection::ClassInfo::new(symfony_lock::key::CLASS)
+                    .implements("Stringable"),
+            );
+        }
         // the type of ErrorDetailsStamp::$flattenException, which
         // FlattenExceptionNormalizer creates
         if !symfony_type_info::class_table::class_exists(FLATTEN_EXCEPTION) {

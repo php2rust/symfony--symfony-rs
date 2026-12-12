@@ -15,6 +15,8 @@ use php_value::{PhpArray, PhpObject, Value};
 use crate::transport::serialization::classes::StampBuild;
 
 mod ack_stamp;
+#[cfg(feature = "lock")]
+mod deduplicate_stamp;
 mod delay_stamp;
 mod error_details_stamp;
 mod handled_stamp;
@@ -23,6 +25,8 @@ mod redelivery_stamp;
 pub(crate) mod simple;
 
 pub use ack_stamp::AckStamp;
+#[cfg(feature = "lock")]
+pub use deduplicate_stamp::{DeduplicateStamp, KeyArg};
 pub use delay_stamp::DelayStamp;
 pub use error_details_stamp::{ErrorDetailsStamp, FlattenExceptionObject};
 pub use handled_stamp::HandledStamp;
@@ -137,6 +141,11 @@ pub(crate) fn register_builtin_stamps(register: &mut dyn FnMut(&str, StampBuild)
     register(
         RedeliveryStamp::CLASS,
         StampBuild::of(RedeliveryStamp::from_properties),
+    );
+    #[cfg(feature = "lock")]
+    register(
+        DeduplicateStamp::CLASS,
+        StampBuild::of(DeduplicateStamp::from_properties),
     );
 }
 

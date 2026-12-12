@@ -12,6 +12,8 @@ use crate::exception::Result;
 
 mod add_default_stamps_middleware;
 mod decode_failed_message_middleware;
+#[cfg(feature = "lock")]
+mod deduplicate_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
 #[cfg(feature = "routing")]
@@ -25,6 +27,8 @@ mod validation_middleware;
 
 pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
 pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
+#[cfg(feature = "lock")]
+pub use deduplicate_middleware::DeduplicateMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
 #[cfg(feature = "routing")]

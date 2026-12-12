@@ -3149,6 +3149,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-lock",
  "symfony-messenger",
  "symfony-property-info",
  "symfony-rate-limiter",
