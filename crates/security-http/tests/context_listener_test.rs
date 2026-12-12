@@ -1,0 +1,981 @@
+//! Port of `Tests/Firewall/ContextListenerTest.php`.
+//!
+//! The user providers PHPUnit mocks or the test file declares are
+//! closures over [`TestProvider`]. Upstream checks the listener added to
+//! the dispatcher by reflection on the closure; here the dispatcher's own
+//! listeners are checked.
+//!
+//! Upstream: symfony/security-http Tests/Firewall/ContextListenerTest.php
+
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
+
+use php_value::serialize::serialize;
+use php_value::{Handle, PhpString, Value, php_array};
+use psr_log::{Context, LogLevel, LoggerInterface};
+use rstest::rstest;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
+use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_security_core::Error;
+use symfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
+};
+use symfony_security_core::authentication::token::token_interface::{is_instance_of, token_value};
+use symfony_security_core::authentication::token::{
+    SwitchUserToken, TokenRef, UsernamePasswordToken,
+};
+use symfony_security_core::exception::Class;
+use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+use symfony_security_core::user::{InMemoryUser, UserRef};
+use symfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
+
+use crate::common::kernel;
+use crate::fixtures::{CUSTOM_USER, CustomUser, allow_custom_user};
+
+const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser";
+const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
+
+fn user(name: &str, password: &str) -> UserRef {
+    InMemoryUser::new(Some(name), Some(password), Vec::new(), true)
+        .unwrap()
+        .into_ref()
+}
+
+fn session_named(name: &str) -> Arc<Session> {
+    let storage = Arc::new(MockArraySessionStorage::new(name, None));
+    Arc::new(Session::new(storage, None, None, None).unwrap())
+}
+
+fn session() -> Arc<Session> {
+    session_named("MOCKSESSID")
+}
+
+/// `new Request()` with `$session`, and the session cookie set to `true`
+/// when `previous`.
+fn request_with(session: &Arc<Session>, previous: bool) -> RequestHandle {
+    let mut request = Request::new(Parameters::default()).unwrap();
+    request.set_session(session.clone());
+    if previous {
+        let name = session.get_name();
+        request.cookies_mut().set(&name, Value::Bool(true)).unwrap();
+    }
+    Handle::new(request)
+}
+
+fn serialized(token: &TokenRef) -> Value {
+    Value::String(serialize(&token_value(token)))
+}
+
+fn password_token(user: UserRef, firewall: &str, roles: &[&str]) -> TokenRef {
+    let roles = roles.iter().map(|r| (*r).to_owned()).collect();
+    UsernamePasswordToken::new(user, firewall, roles)
+        .unwrap()
+        .into_ref()
+}
+
+fn usage(session: &Session) -> i64 {
+    session.get_usage_index().load(Ordering::SeqCst)
+}
+
+fn request_event(request: &RequestHandle) -> RequestEvent {
+    RequestEvent::new(kernel(), request.clone(), Some(MAIN_REQUEST))
+}
+
+fn response_event(request: &RequestHandle) -> ResponseEvent {
+    ResponseEvent::new(
+        kernel(),
+        request.clone(),
+        MAIN_REQUEST,
+        Handle::new(Response::default()),
+        None,
+    )
+}
+
+/// `UserProviderInterface::refreshUser()` as a closure.
+type Refresh = Box<dyn Fn(&UserRef) -> Result<UserRef, Error> + Send + Sync>;
+
+/// A user provider made of closures.
+struct TestProvider {
+    supports: Box<dyn Fn(&str) -> bool + Send + Sync>,
+    refresh: Refresh,
+}
+
+impl UserProviderInterface for TestProvider {
+    fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error> {
+        (self.refresh)(user)
+    }
+
+    fn supports_class(&self, class: &str) -> bool {
+        (self.supports)(class)
+    }
+
+    fn load_user_by_identifier(&self, _: &str) -> Result<UserRef, Error> {
+        Err(Error::new(Class::UserNotFound(None), ""))
+    }
+}
+
+/// `new NotSupportingUserProvider($throwsUnsupportedException)`.
+fn not_supporting(throws_unsupported: bool) -> Arc<dyn UserProviderInterface> {
+    Arc::new(TestProvider {
+        supports: Box::new(|_| false),
+        refresh: Box::new(move |user| {
+            if throws_unsupported {
+                Err(Error::new(Class::UnsupportedUser, ""))
+            } else {
+                Ok(Arc::clone(user))
+            }
+        }),
+    })
+}
+
+/// `new SupportingUserProvider($refreshedUser)`.
+fn supporting(refreshed_user: Option<UserRef>) -> Arc<dyn UserProviderInterface> {
+    Arc::new(TestProvider {
+        supports: Box::new(|class| class == IN_MEMORY_USER),
+        refresh: Box::new(move |user| {
+            if user.class() != IN_MEMORY_USER && !user.instance_of(IN_MEMORY_USER) {
+                return Err(Error::new(Class::UnsupportedUser, ""));
+            }
+            refreshed_user
+                .clone()
+                .ok_or_else(|| Error::new(Class::UserNotFound(None), ""))
+        }),
+    })
+}
+
+/// `handleEventWithPreviousSession($userProviders, $user)`.
+fn handle_event_with_previous_session(
+    user_providers: Vec<Arc<dyn UserProviderInterface>>,
+    user: Option<UserRef>,
+) -> Result<Arc<UsageTrackingTokenStorage>, Throwable> {
+    let has_user = user.is_some();
+    let token_user = user.unwrap_or_else(|| self::user("foo", "bar"));
+    let session = session();
+    let token = password_token(token_user, "context_key", &["ROLE_USER"]);
+    session
+        .set("_security_context_key", serialized(&token))
+        .unwrap();
+    let request = request_with(&session, true);
+    let request_stack = RequestStack::default();
+    request_stack.push(request.clone());
+
+    let mut usage_index = usage(&session);
+    let token_storage = Arc::new(UsageTrackingTokenStorage::new(
+        Arc::new(TokenStorage::new()),
+        request_stack,
+    ));
+    let tracker = token_storage.clone();
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        user_providers,
+        "context_key",
+        None,
+        None,
+        None,
+        Some(Arc::new(move || tracker.enable_usage_tracking())),
+    )?
+    .with_classes(allow_custom_user);
+    listener.authenticate(&mut request_event(&request))?;
+
+    if has_user {
+        usage_index += 1;
+    }
+    assert_eq!(usage_index, usage(&session));
+    token_storage.get_token();
+    assert_eq!(1 + usage_index, usage(&session));
+
+    Ok(token_storage)
+}
+
+fn same_user(token: Option<TokenRef>, user: &UserRef) -> bool {
+    token
+        .and_then(|t| t.get_user())
+        .is_some_and(|u| Arc::ptr_eq(&u, user))
+}
+
+#[test]
+fn testItRequiresContextKey() {
+    let Err(e) = ContextListener::new(
+        Arc::new(TokenStorage::new()),
+        Vec::new(),
+        "",
+        None,
+        None,
+        None,
+        None,
+    ) else {
+        panic!("an exception");
+    };
+    assert!(instance_of(&*e, "InvalidArgumentException"));
+    assert!(
+        String::from_utf8_lossy(message_of(&*e).as_bytes())
+            .contains("$contextKey must not be empty")
+    );
+}
+
+/// `runSessionOnKernelResponse($newToken, $original)`.
+fn run_session_on_kernel_response(
+    new_token: Option<TokenRef>,
+    original: Option<&str>,
+) -> Arc<Session> {
+    let session = session();
+    let request = request_with(&session, false);
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_security_firewall_run", Value::from("_security_session"));
+    });
+    let request_stack = RequestStack::default();
+    request_stack.push(request.clone());
+
+    if let Some(original) = original {
+        session
+            .set("_security_session", Value::from(original))
+            .unwrap();
+    }
+
+    let token_storage = Arc::new(UsageTrackingTokenStorage::new(
+        Arc::new(TokenStorage::new()),
+        request_stack,
+    ));
+    token_storage.set_token(new_token);
+
+    request
+        .with_mut(|r| r.cookies_mut().set("MOCKSESSID", Value::Bool(true)))
+        .unwrap();
+    let session_id = session.get_id();
+    let usage_index = usage(&session);
+
+    let tracker = token_storage.clone();
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "session",
+        None,
+        Some(Arc::new(EventDispatcher::new())),
+        None,
+        Some(Arc::new(move || tracker.enable_usage_tracking())),
+    )
+    .unwrap();
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+
+    if session.get_id() == session_id {
+        assert_eq!(usage_index, usage(&session));
+    } else {
+        assert_ne!(usage_index, usage(&session));
+    }
+
+    session
+}
+
+/// The token the session holds, unserialized.
+fn stored_token(session: &Session) -> TokenRef {
+    let Value::String(data) = session.get("_security_session", Value::Null).unwrap() else {
+        panic!("a serialized token");
+    };
+    let value = symfony_security_core::php::unserialize(
+        data.as_bytes(),
+        &php_value::serialize::Classes::default(),
+    )
+    .unwrap()
+    .unwrap();
+    symfony_security_core::php::unserialized_token(&value).unwrap()
+}
+
+#[test]
+fn testOnKernelResponseWillAddSession() {
+    let session = run_session_on_kernel_response(
+        Some(password_token(
+            user("test1", "pass1"),
+            "phpunit",
+            &["ROLE_USER"],
+        )),
+        None,
+    );
+    let token = stored_token(&session);
+    assert!(is_instance_of(
+        &*token,
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken"
+    ));
+    assert_eq!(token.get_user_identifier(), "test1");
+}
+
+#[test]
+fn testOnKernelResponseWillReplaceSession() {
+    let session = run_session_on_kernel_response(
+        Some(password_token(
+            user("test1", "pass1"),
+            "phpunit",
+            &["ROLE_USER"],
+        )),
+        Some("C:10:\"serialized\""),
+    );
+    let token = stored_token(&session);
+    assert!(is_instance_of(
+        &*token,
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken"
+    ));
+    assert_eq!(token.get_user_identifier(), "test1");
+}
+
+#[test]
+fn testOnKernelResponseWillRemoveSession() {
+    let session = run_session_on_kernel_response(None, Some("C:10:\"serialized\""));
+    assert!(!session.has("_security_session").unwrap());
+}
+
+#[test]
+fn testOnKernelResponseWithoutSession() {
+    let token_storage = Arc::new(TokenStorage::new());
+    token_storage.set_token(Some(password_token(
+        user("test1", "pass1"),
+        "phpunit",
+        &["ROLE_USER"],
+    )));
+    let session = session();
+    let request = request_with(&session, false);
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_security_firewall_run", Value::from("_security_session"));
+    });
+
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "session",
+        None,
+        Some(Arc::new(EventDispatcher::new())),
+        None,
+        None,
+    )
+    .unwrap();
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+
+    assert!(session.is_started());
+}
+
+#[test]
+fn testOnKernelResponseWithoutSessionNorToken() {
+    let session = session();
+    let request = request_with(&session, false);
+
+    let listener = ContextListener::new(
+        Arc::new(TokenStorage::new()),
+        Vec::new(),
+        "session",
+        None,
+        Some(Arc::new(EventDispatcher::new())),
+        None,
+        None,
+    )
+    .unwrap();
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+
+    assert!(!session.is_started());
+}
+
+/// `createMock(TokenStorageInterface::class)` recording `setToken()`.
+#[derive(Default)]
+struct RecordingTokenStorage {
+    set: Mutex<Vec<Option<TokenRef>>>,
+}
+
+impl TokenStorageInterface for RecordingTokenStorage {
+    fn get_token(&self) -> Option<TokenRef> {
+        None
+    }
+
+    fn set_token(&self, token: Option<TokenRef>) {
+        self.set.lock().unwrap().push(token);
+    }
+}
+
+#[rstest]
+#[case::foo(Value::from("foo"))]
+#[case::not_found(Value::from("O:8:\"NotFound\":0:{}"))]
+#[case::incomplete_class(Value::from("O:22:\"__PHP_Incomplete_Class\":0:{}"))]
+#[case::serialized_null(Value::from("N;"))]
+#[case::null(Value::Null)]
+fn testInvalidTokenInSession(#[case] token: Value) {
+    let token_storage = Arc::new(RecordingTokenStorage::default());
+    let session = session_named("SESSIONNAME");
+    session.set("_security_key123", token).unwrap();
+    let request = request_with(&session, true);
+
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        Vec::new(),
+        "key123",
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    let set = token_storage.set.lock().unwrap();
+    assert_eq!(set.len(), 1);
+    assert!(set[0].is_none());
+}
+
+/// A logger keeping the contexts of its warnings, without `exception`.
+#[derive(Default)]
+struct WarningLogger {
+    logged: Mutex<Vec<Context>>,
+}
+
+impl LoggerInterface for WarningLogger {
+    fn log(&self, level: LogLevel, _message: &str, context: Context) {
+        if level == LogLevel::Warning {
+            let context = context
+                .into_iter()
+                .filter(|(key, _)| key != "exception")
+                .collect();
+            self.logged.lock().unwrap().push(context);
+        }
+    }
+}
+
+#[rstest]
+#[case::not_unserializable("O:8:\"NotFound\":1:{s:8:\"password\";s:11:\"$2y$13$hash\";}")]
+#[case::not_a_token("a:1:{s:8:\"password\";s:11:\"$2y$13$hash\";}")]
+fn testInvalidTokenInSessionIsNotCopiedIntoTheLogs(#[case] session_value: &str) {
+    let session = session_named("SESSIONNAME");
+    session
+        .set("_security_key123", Value::from(session_value))
+        .unwrap();
+    let request = request_with(&session, true);
+    let logger = Arc::new(WarningLogger::default());
+
+    let listener = ContextListener::new(
+        Arc::new(TokenStorage::new()),
+        Vec::new(),
+        "key123",
+        Some(logger.clone()),
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    let logged = logger.logged.lock().unwrap();
+    assert_eq!(logged.len(), 1);
+    assert!(!format!("{logged:?}").contains("$2y$13$hash"));
+}
+
+#[test]
+fn testHandleAddsKernelResponseListener() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let listener = ContextListener::new(
+        Arc::new(TokenStorage::new()),
+        Vec::new(),
+        "key123",
+        None,
+        Some(dispatcher.clone()),
+        None,
+        None,
+    )
+    .unwrap();
+    let request = Handle::new(Request::new(Parameters::default()).unwrap());
+
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    let listeners = dispatcher.get_listeners(KernelEvents::RESPONSE);
+    assert_eq!(listeners.len(), 1);
+    assert_eq!(listeners[0].method_name(), Some("onKernelResponse"));
+}
+
+#[test]
+fn testOnKernelResponseListenerRemovesItself() {
+    let session = session_named("SESSIONNAME");
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let listener = ContextListener::new(
+        Arc::new(TokenStorage::new()),
+        Vec::new(),
+        "key123",
+        None,
+        Some(dispatcher.clone()),
+        None,
+        None,
+    )
+    .unwrap();
+    let request = request_with(&session, false);
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_security_firewall_run", Value::from("_security_key123"));
+    });
+    listener
+        .authenticate(&mut request_event(&Handle::new(
+            Request::new(Parameters::default()).unwrap(),
+        )))
+        .unwrap();
+    assert_eq!(dispatcher.get_listeners(KernelEvents::RESPONSE).len(), 1);
+
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+
+    assert_eq!(dispatcher.get_listeners(KernelEvents::RESPONSE).len(), 0);
+}
+
+#[test]
+fn testHandleRemovesTokenIfNoPreviousSessionWasFound() {
+    let token_storage = Arc::new(RecordingTokenStorage::default());
+    let request = Handle::new(Request::new(Parameters::default()).unwrap());
+
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        Vec::new(),
+        "key123",
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    let set = token_storage.set.lock().unwrap();
+    assert_eq!(set.len(), 1);
+    assert!(set[0].is_none());
+}
+
+#[test]
+fn testIfTokenIsDeauthenticated() {
+    let refreshed_user = user("foobar", "baz");
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(Some(refreshed_user)),
+        ],
+        None,
+    )
+    .unwrap();
+    assert!(token_storage.get_token().is_none());
+}
+
+#[test]
+fn testIfTokenIsNotDeauthenticated() {
+    let bad_refreshed_user = user("foobar", "baz");
+    let good_refreshed_user = user("foobar", "bar");
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            supporting(Some(bad_refreshed_user)),
+            supporting(Some(good_refreshed_user.clone())),
+        ],
+        Some(good_refreshed_user.clone()),
+    )
+    .unwrap();
+    assert!(same_user(token_storage.get_token(), &good_refreshed_user));
+}
+
+/// A session with `$token` under `_security_context_key`, its request
+/// having the session cookie.
+fn previous_session_request(token: &TokenRef) -> RequestHandle {
+    let session = session();
+    session
+        .set("_security_context_key", serialized(token))
+        .unwrap();
+    request_with(&session, true)
+}
+
+fn authenticate(
+    providers: Vec<Arc<dyn UserProviderInterface>>,
+    request: &RequestHandle,
+) -> Arc<TokenStorage> {
+    let token_storage = Arc::new(TokenStorage::new());
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        providers,
+        "context_key",
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap()
+    .with_classes(allow_custom_user);
+    listener.authenticate(&mut request_event(request)).unwrap();
+    token_storage
+}
+
+fn switch_user_token(user: UserRef, roles: &[&str], original: TokenRef) -> TokenRef {
+    let roles = roles.iter().map(|r| (*r).to_owned()).collect();
+    Arc::new(SwitchUserToken::new(user, "context_key", roles, original, None).unwrap())
+}
+
+#[test]
+fn testSwitchUserTokenIsNotDeauthenticated() {
+    let impersonated = CustomUser::new_ref("user", &["ROLE_USER"], Some("pass"), Some(false));
+    let impersonator = CustomUser::new_ref(
+        "admin",
+        &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"],
+        Some("pass"),
+        Some(false),
+    );
+    let original_token = password_token(
+        impersonator.clone(),
+        "context_key",
+        &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"],
+    );
+    let token = switch_user_token(impersonated.clone(), &["ROLE_USER"], original_token);
+    let request = previous_session_request(&token);
+
+    let (a, b) = (impersonated.clone(), impersonator.clone());
+    let provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        supports: Box::new(|class| class == CUSTOM_USER),
+        refresh: Box::new(move |user| {
+            Ok(if b.get_user_identifier() == user.get_user_identifier() {
+                b.clone()
+            } else {
+                a.clone()
+            })
+        }),
+    });
+    let token_storage = authenticate(vec![provider], &request);
+
+    let token = token_storage.get_token().unwrap();
+    assert!(is_instance_of(
+        &*token,
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken"
+    ));
+    assert!(same_user(Some(token), &impersonated));
+}
+
+/// `RefreshTrackingUserProvider`: an `InMemoryUserProvider` recording
+/// the identifiers it refreshes.
+struct RefreshTrackingUserProvider {
+    inner: InMemoryUserProvider,
+    refreshed_identifiers: Mutex<Vec<String>>,
+}
+
+impl UserProviderInterface for RefreshTrackingUserProvider {
+    fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error> {
+        self.refreshed_identifiers
+            .lock()
+            .unwrap()
+            .push(user.get_user_identifier());
+        self.inner.refresh_user(user)
+    }
+
+    fn supports_class(&self, class: &str) -> bool {
+        self.inner.supports_class(class)
+    }
+
+    fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
+        self.inner.load_user_by_identifier(identifier)
+    }
+}
+
+fn in_memory(name: &str, password: &str, roles: &[&str]) -> UserRef {
+    let roles = roles.iter().map(|r| (*r).to_owned()).collect();
+    InMemoryUser::new(Some(name), Some(password), roles, true)
+        .unwrap()
+        .into_ref()
+}
+
+/// The `SwitchUserToken` of `user` impersonated by `admin`.
+fn impersonation_request() -> RequestHandle {
+    let original_token = password_token(
+        in_memory("admin", "admin-pass", &["ROLE_ADMIN"]),
+        "context_key",
+        &["ROLE_ADMIN"],
+    );
+    let token = switch_user_token(
+        in_memory("user", "user-pass", &["ROLE_USER"]),
+        &["ROLE_USER", "ROLE_PREVIOUS_ADMIN"],
+        original_token,
+    );
+    previous_session_request(&token)
+}
+
+#[test]
+fn testImpersonatorIsRefreshed() {
+    let user_provider = Arc::new(RefreshTrackingUserProvider {
+        inner: InMemoryUserProvider::new(&php_array! {
+            "admin" => php_array! { "password" => "admin-pass", "roles" => php_array!["ROLE_ADMIN"] },
+            "user" => php_array! { "password" => "user-pass", "roles" => php_array!["ROLE_USER"] },
+        })
+        .unwrap(),
+        refreshed_identifiers: Mutex::default(),
+    });
+
+    let token_storage = authenticate(vec![user_provider.clone()], &impersonation_request());
+
+    assert_eq!(
+        *user_provider.refreshed_identifiers.lock().unwrap(),
+        ["admin", "user"]
+    );
+    let token = token_storage.get_token().unwrap();
+    let switch = (&*token as &dyn php_value::PhpObject)
+        .downcast_ref::<SwitchUserToken>()
+        .unwrap();
+    assert_eq!(token.get_user_identifier(), "user");
+    assert_eq!(switch.get_original_token().get_user_identifier(), "admin");
+}
+
+#[test]
+fn testTokenIsDeauthenticatedWhenImpersonatorHasChanged() {
+    let user_provider = Arc::new(
+        InMemoryUserProvider::new(&php_array! {
+            "admin" => php_array! { "password" => "admin-pass", "roles" => php_array!["ROLE_ADMIN"], "enabled" => false },
+            "user" => php_array! { "password" => "user-pass", "roles" => php_array!["ROLE_USER"] },
+        })
+        .unwrap(),
+    );
+
+    let token_storage = authenticate(vec![user_provider], &impersonation_request());
+
+    assert!(token_storage.get_token().is_none());
+}
+
+#[test]
+fn testTryAllUserProvidersUntilASupportingUserProviderIsFound() {
+    let refreshed_user = user("foobar", "baz");
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(Some(refreshed_user.clone())),
+        ],
+        Some(refreshed_user.clone()),
+    )
+    .unwrap();
+    assert!(same_user(token_storage.get_token(), &refreshed_user));
+}
+
+#[test]
+fn testNextSupportingUserProviderIsTriedIfPreviousSupportingUserProviderDidNotLoadTheUser() {
+    let refreshed_user = user("foobar", "baz");
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(Some(refreshed_user.clone())),
+        ],
+        Some(refreshed_user.clone()),
+    )
+    .unwrap();
+    assert!(same_user(token_storage.get_token(), &refreshed_user));
+}
+
+#[test]
+fn testTokenIsSetToNullIfNoUserWasLoadedByTheRegisteredUserProviders() {
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(None),
+        ],
+        None,
+    )
+    .unwrap();
+    assert!(token_storage.get_token().is_none());
+}
+
+#[test]
+fn testRuntimeExceptionIsThrownIfNoSupportingUserProviderWasRegistered() {
+    let Err(e) =
+        handle_event_with_previous_session(vec![not_supporting(false), not_supporting(true)], None)
+    else {
+        panic!("an exception");
+    };
+    assert!(instance_of(&*e, "RuntimeException"));
+}
+
+#[test]
+fn testAcceptsProvidersAsTraversable() {
+    // an iterable of providers is a Vec here
+    let refreshed_user = user("foobar", "baz");
+    let token_storage = handle_event_with_previous_session(
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(Some(refreshed_user.clone())),
+        ],
+        Some(refreshed_user.clone()),
+    )
+    .unwrap();
+    assert!(same_user(token_storage.get_token(), &refreshed_user));
+}
+
+#[test]
+fn testWithPreviousNotStartedSession() {
+    let session = session();
+    let request = request_with(&session, true);
+    let usage_index = usage(&session);
+    let token_storage = Arc::new(TokenStorage::new());
+    let reader = token_storage.clone();
+
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "context_key",
+        None,
+        None,
+        None,
+        Some(Arc::new(move || {
+            reader.get_token();
+        })),
+    )
+    .unwrap();
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    assert_eq!(usage_index, usage(&session));
+}
+
+#[test]
+fn testSessionIsNotReported() {
+    let storage = Arc::new(MockArraySessionStorage::new("MOCKSESSID", None));
+    let session = Arc::new(
+        Session::new(
+            storage,
+            None,
+            None,
+            Some(Arc::new(|| panic!("This should not be called"))),
+        )
+        .unwrap(),
+    );
+    let request = request_with(&session, true);
+    let token_storage = Arc::new(TokenStorage::new());
+    let reader = token_storage.clone();
+
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "context_key",
+        None,
+        None,
+        None,
+        Some(Arc::new(move || {
+            reader.get_token();
+        })),
+    )
+    .unwrap();
+    listener.authenticate(&mut request_event(&request)).unwrap();
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+}
+
+#[test]
+fn testOnKernelResponseRemoveListener() {
+    let token_storage = Arc::new(TokenStorage::new());
+    token_storage.set_token(Some(password_token(
+        user("test1", "pass1"),
+        "phpunit",
+        &["ROLE_USER"],
+    )));
+    let session = session();
+    let request = request_with(&session, false);
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_security_firewall_run", Value::from("_security_session"));
+    });
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let reader = token_storage.clone();
+
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "session",
+        None,
+        Some(dispatcher.clone()),
+        None,
+        Some(Arc::new(move || {
+            reader.get_token();
+        })),
+    )
+    .unwrap();
+    assert!(!dispatcher.has_listeners(None));
+
+    listener.authenticate(&mut request_event(&request)).unwrap();
+    assert!(dispatcher.has_listeners(None));
+
+    listener
+        .on_kernel_response(&response_event(&request))
+        .unwrap();
+    assert!(!dispatcher.has_listeners(None));
+}
+
+#[rstest]
+#[case::hashed(Some(true), Some("pass"))]
+#[case::not_kept(Some(false), Some("pass"))]
+#[case::kept(None, Some("pass"))]
+#[case::hashed_null(Some(true), None)]
+fn testNullOrHashedPasswordInSessionDoesntInvalidateTheToken(
+    #[case] hash_password: Option<bool>,
+    #[case] password: Option<&str>,
+) {
+    let user = CustomUser::new_ref("user", &["ROLE_USER"], password, hash_password);
+    let calls = Arc::new(Mutex::new((0, 0)));
+    let (supports_calls, refresh_calls, refreshed) = (calls.clone(), calls.clone(), user.clone());
+    let user_provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        supports: Box::new(move |class| {
+            assert_eq!(class, CUSTOM_USER);
+            supports_calls.lock().unwrap().0 += 1;
+            true
+        }),
+        refresh: Box::new(move |_| {
+            refresh_calls.lock().unwrap().1 += 1;
+            Ok(refreshed.clone())
+        }),
+    });
+
+    let token_storage =
+        handle_event_with_previous_session(vec![user_provider], Some(user.clone())).unwrap();
+
+    assert_eq!(*calls.lock().unwrap(), (1, 1));
+    let token = token_storage.get_token();
+    assert!(token.as_ref().is_some_and(|t| is_instance_of(
+        &**t,
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken"
+    )));
+    assert!(same_user(token, &user));
+}
+
+#[rstest]
+#[case::other(Some("other"))]
+#[case::null(None)]
+fn testHashedPasswordInSessionInvalidatesTheTokenWhenThePasswordChanged(
+    #[case] refreshed_password: Option<&str>,
+) {
+    let user = CustomUser::new_ref("user", &["ROLE_USER"], Some("pass"), Some(true));
+    let refreshed = CustomUser::new_ref("user", &["ROLE_USER"], refreshed_password, Some(true));
+    let user_provider: Arc<dyn UserProviderInterface> = Arc::new(TestProvider {
+        supports: Box::new(|_| true),
+        refresh: Box::new(move |_| Ok(refreshed.clone())),
+    });
+    let token = password_token(user, "context_key", &["ROLE_USER"]);
+
+    let token_storage = authenticate(vec![user_provider], &previous_session_request(&token));
+
+    assert!(token_storage.get_token().is_none());
+}
+
+#[test]
+fn crc32c_is_php_hash_crc32c() {
+    // the check value of CRC-32C
+    assert_eq!(
+        symfony_security_http::firewall::context_listener::crc32c_hex(b"123456789"),
+        "e3069283"
+    );
+    let _: PhpString = PhpString::from("");
+}

@@ -23,7 +23,7 @@ symfony-http-foundation = { path = "../http-foundation" }
 # Kernel events, value resolvers and HttpException.
 symfony-http-kernel = { path = "../http-kernel" }
 # Tokens, users and the authorization checker.
-symfony-security-core = { path = "../security-core" }
+symfony-security-core = { path = "../security-core", features = ["http-foundation"] }
 
 [dev-dependencies]
 rstest = "0.26.1"

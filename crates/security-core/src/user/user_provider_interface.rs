@@ -17,4 +17,9 @@ pub trait UserProviderInterface: Send + Sync {
 
     /// `loadUserByIdentifier($identifier)`.
     fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error>;
+
+    /// `$provider::class`, as logs name the provider.
+    fn class(&self) -> &'static str {
+        "UserProviderInterface@anonymous"
+    }
 }

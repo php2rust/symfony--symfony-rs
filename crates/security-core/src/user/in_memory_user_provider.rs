@@ -111,6 +111,10 @@ fn copy(user: &InMemoryUser) -> Result<UserRef, Error> {
 }
 
 impl UserProviderInterface for InMemoryUserProvider {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Core\\User\\InMemoryUserProvider"
+    }
+
     fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
         copy(&self.get_user(identifier)?)
     }
