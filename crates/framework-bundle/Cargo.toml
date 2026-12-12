@@ -14,6 +14,10 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# TestBrowserToken and KernelBrowser::loginUser().
+symfony-security-core = { path = "../security-core" }
+# Declares TestBrowserToken to SecurityTokenValueResolver.
+symfony-security-http = { path = "../security-http" }
 # The `clock` service (clock_services.rs).
 symfony-clock = { path = "../clock" }
 # Console\Application and the console event listeners.
@@ -78,11 +82,8 @@ psr-cache = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 # HttpClientPass, for the asset-mapper test kernel (tests/test_kernel_recorded.rs).
 symfony-http-client = { path = "../http-client", features = ["dependency-injection"] }
-# The security kernel (tests/security_recorded.rs): SecurityBundle, the
-# #[IsGranted] and #[CurrentUser] attributes, the user of an action.
+# The security kernel (tests/security_recorded.rs): SecurityBundle.
 symfony-security-bundle = { path = "../security-bundle" }
-symfony-security-core = { path = "../security-core" }
-symfony-security-http = { path = "../security-http" }
 # PHPUnit's assertStringMatchesFormat() (tests/container_debug_command_test.rs).
 symfony-var-dumper = { path = "../var-dumper" }
 

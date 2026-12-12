@@ -6,12 +6,14 @@
 
 pub mod kernel_test_case;
 pub mod phpunit;
+pub mod test_browser_token;
 pub mod test_container;
 pub mod web_test_assertions;
 pub mod web_test_case;
 
 pub use kernel_test_case::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+pub use test_browser_token::TestBrowserToken;
 pub use test_container::TestContainer;
 pub use web_test_case::{SharedClient, WebTestCase};
 
