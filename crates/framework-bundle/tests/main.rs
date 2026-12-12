@@ -53,6 +53,7 @@ mod routing_attribute_route_controller_loader_test;
 mod routing_delegating_loader_test;
 mod routing_redirectable_compiled_url_matcher_test;
 mod routing_router_test;
+mod security_recorded;
 mod serializer_error_renderer_test;
 mod service_files_recorded;
 mod sodium_vault_test;

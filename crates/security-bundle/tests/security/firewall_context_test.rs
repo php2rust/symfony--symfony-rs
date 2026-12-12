@@ -36,7 +36,7 @@ fn testGetters() {
         Some(config.clone()),
     );
 
-    let got = context.get_listeners();
+    let got = context.get_listeners().unwrap();
     assert_eq!(listeners.len(), got.len());
     assert!(Arc::ptr_eq(&listeners[0], &got[0]));
     assert!(Arc::ptr_eq(

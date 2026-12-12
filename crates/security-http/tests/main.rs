@@ -22,4 +22,5 @@ mod fixtures;
 mod http_utils_test;
 mod is_granted_attribute_listener_test;
 mod logout_url_generator_test;
+mod security_token_value_resolver_test;
 mod user_value_resolver_test;

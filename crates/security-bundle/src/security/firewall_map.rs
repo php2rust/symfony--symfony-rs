@@ -34,20 +34,52 @@ pub trait FirewallContextLocator: Send + Sync {
     fn get(&self, context_id: &str) -> Result<Arc<dyn FirewallContextInterface>, Throwable>;
 }
 
+/// A context service id and the request matcher of its firewall.
+pub type MapEntry = (String, Option<Arc<dyn RequestMatcherInterface>>);
+
+/// An `iterable` map that is iterated anew at each use (the container's
+/// iterator, whose values are resolved only then).
+pub type MapFactory = dyn Fn() -> Result<Vec<MapEntry>, Throwable> + Send + Sync;
+
+/// The `$map` of a [`FirewallMap`].
+enum Map {
+    /// An array.
+    List(Vec<MapEntry>),
+    /// An iterator.
+    Iterable(Arc<MapFactory>),
+}
+
 /// `class FirewallMap implements FirewallMapInterface`.
 pub struct FirewallMap {
     container: Arc<dyn FirewallContextLocator>,
-    map: Vec<(String, Option<Arc<dyn RequestMatcherInterface>>)>,
+    map: Map,
 }
 
 impl FirewallMap {
     /// `new FirewallMap($container, $map)`: context service ids to the
     /// request matchers of their firewalls (`null` matches every request).
-    pub fn new(
-        container: Arc<dyn FirewallContextLocator>,
-        map: Vec<(String, Option<Arc<dyn RequestMatcherInterface>>)>,
-    ) -> Self {
-        Self { container, map }
+    pub fn new(container: Arc<dyn FirewallContextLocator>, map: Vec<MapEntry>) -> Self {
+        Self {
+            container,
+            map: Map::List(map),
+        }
+    }
+
+    /// `new FirewallMap($container, $map)` with an iterator as `$map`:
+    /// `map` gives its entries at each use.
+    pub fn lazy(container: Arc<dyn FirewallContextLocator>, map: Arc<MapFactory>) -> Self {
+        Self {
+            container,
+            map: Map::Iterable(map),
+        }
+    }
+
+    /// The entries of the map, iterated now.
+    fn entries(&self) -> Result<Vec<MapEntry>, Throwable> {
+        match &self.map {
+            Map::List(map) => Ok(map.clone()),
+            Map::Iterable(map) => map(),
+        }
     }
 
     /// `getFirewallConfig($request)`.
@@ -76,16 +108,16 @@ impl FirewallMap {
                 .then(|| attributes.get(FIREWALL_CONTEXT, Value::Null))
         });
         if let Some(stored_context_id) = stored {
-            for (context_id, _) in &self.map {
+            for (context_id, _) in self.entries()? {
                 if stored_context_id.identical(&Value::from(context_id.as_str())) {
-                    return self.container.get(context_id).map(Some);
+                    return self.container.get(&context_id).map(Some);
                 }
             }
 
             request.with_mut(|r| r.attributes_mut().remove(FIREWALL_CONTEXT));
         }
 
-        for (context_id, request_matcher) in &self.map {
+        for (context_id, request_matcher) in self.entries()? {
             let matches = match request_matcher {
                 None => true,
                 Some(matcher) => request.with_mut(|r| matcher.matches(r))?,
@@ -96,7 +128,7 @@ impl FirewallMap {
                         .set(FIREWALL_CONTEXT, Value::from(context_id.as_str()));
                 });
 
-                return self.container.get(context_id).map(Some);
+                return self.container.get(&context_id).map(Some);
             }
         }
 
@@ -111,7 +143,7 @@ impl FirewallMapInterface for FirewallMap {
         };
 
         Ok(FirewallListeners {
-            authentication: context.get_listeners(),
+            authentication: context.get_listeners()?,
             exception: context.get_exception_listener(),
             logout: context.get_logout_listener(),
         })

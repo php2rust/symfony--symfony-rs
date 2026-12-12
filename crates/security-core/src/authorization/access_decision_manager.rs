@@ -68,9 +68,28 @@ pub enum MultipleAttributes {
     Allow,
 }
 
+/// What gives the voters of an `iterable` (a container's iterator), at
+/// each use.
+pub type VoterFactory = dyn Fn() -> Result<Vec<Box<dyn VoterInterface>>, Error> + Send + Sync;
+
+/// The `$voters` of an [`AccessDecisionManager`]: an array, or an
+/// iterator iterated at each decision (as PHP's `foreach` does).
+pub enum Voters {
+    /// An array.
+    List(Vec<Box<dyn VoterInterface>>),
+    /// An iterator.
+    Iterable(Box<VoterFactory>),
+}
+
+impl From<Vec<Box<dyn VoterInterface>>> for Voters {
+    fn from(voters: Vec<Box<dyn VoterInterface>>) -> Self {
+        Self::List(voters)
+    }
+}
+
 /// `final class AccessDecisionManager`.
 pub struct AccessDecisionManager {
-    voters: Vec<Box<dyn VoterInterface>>,
+    voters: Voters,
     strategy: Box<dyn AccessDecisionStrategyInterface>,
     voters_cache_attributes: Mutex<HashMap<(String, usize), bool>>,
     voters_cache_object: Mutex<HashMap<(String, usize), bool>>,
@@ -80,6 +99,15 @@ impl AccessDecisionManager {
     /// `new AccessDecisionManager($voters, $strategy)`.
     pub fn new(
         voters: Vec<Box<dyn VoterInterface>>,
+        strategy: Option<Box<dyn AccessDecisionStrategyInterface>>,
+    ) -> Self {
+        Self::with_voters(Voters::List(voters), strategy)
+    }
+
+    /// `new AccessDecisionManager($voters, $strategy)` with `$voters` an
+    /// array or an iterator.
+    pub fn with_voters(
+        voters: Voters,
         strategy: Option<Box<dyn AccessDecisionStrategyInterface>>,
     ) -> Self {
         Self {
@@ -127,9 +155,16 @@ impl AccessDecisionManager {
             Value::Object(object) => object.class().to_owned(),
             other => other.debug_type(),
         };
+        let iterated;
+        let all_voters = match &self.voters {
+            Voters::List(list) => list.as_slice(),
+            Voters::Iterable(factory) => {
+                iterated = factory()?;
+                iterated.as_slice()
+            }
+        };
         let votes = &mut access_decision.votes;
-        let mut results = self
-            .voters
+        let mut results = all_voters
             .iter()
             .enumerate()
             .filter(|(key, voter)| self.supports(*key, &***voter, &key_attributes, &key_object))

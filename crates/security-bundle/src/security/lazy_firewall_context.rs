@@ -23,7 +23,9 @@ use symfony_security_http::firewall::FirewallListenerInterface;
 use symfony_security_http::firewall_map::RegisteredListener;
 
 use crate::security::firewall_config::FirewallConfig;
-use crate::security::firewall_context::{FirewallContext, FirewallContextInterface};
+use crate::security::firewall_context::{
+    FirewallContext, FirewallContextInterface, ListenerFactory,
+};
 
 /// `LazyFirewallContext::class`.
 pub const LAZY_FIREWALL_CONTEXT: &str =
@@ -55,15 +57,35 @@ impl LazyFirewallContext {
         config: Option<Arc<FirewallConfig>>,
         token_storage: Arc<TokenStorage>,
     ) -> Arc<Self> {
+        Self::with_parent(
+            FirewallContext::new(listeners, exception_listener, logout_listener, config),
+            token_storage,
+        )
+    }
+
+    /// `new LazyFirewallContext($listeners, ...)` with an iterable:
+    /// `listeners` makes them each time they are read.
+    pub fn lazy(
+        listeners: Arc<ListenerFactory>,
+        exception_listener: Option<Arc<dyn RegisteredListener>>,
+        logout_listener: Option<Arc<dyn FirewallListenerInterface>>,
+        config: Option<Arc<FirewallConfig>>,
+        token_storage: Arc<TokenStorage>,
+    ) -> Arc<Self> {
+        Self::with_parent(
+            FirewallContext::lazy(listeners, exception_listener, logout_listener, config),
+            token_storage,
+        )
+    }
+
+    fn with_parent(parent: FirewallContext, token_storage: Arc<TokenStorage>) -> Arc<Self> {
         Arc::new_cyclic(|this| Self {
-            parent: FirewallContext::new(listeners, exception_listener, logout_listener, config),
+            parent,
             token_storage,
             this: this.clone(),
         })
     }
-}
 
-impl LazyFirewallContext {
     /// The `FirewallContext` it extends.
     pub fn parent(&self) -> &FirewallContext {
         &self.parent
@@ -76,10 +98,10 @@ impl FirewallContextInterface for LazyFirewallContext {
     }
 
     /// `[$this]`.
-    fn get_listeners(&self) -> Vec<Arc<dyn FirewallListenerInterface>> {
-        self.this.upgrade().map_or_else(Vec::new, |this| {
+    fn get_listeners(&self) -> Result<Vec<Arc<dyn FirewallListenerInterface>>, Throwable> {
+        Ok(self.this.upgrade().map_or_else(Vec::new, |this| {
             vec![this as Arc<dyn FirewallListenerInterface>]
-        })
+        }))
     }
 
     fn get_exception_listener(&self) -> Option<Arc<dyn RegisteredListener>> {
@@ -105,7 +127,7 @@ impl FirewallListenerInterface for LazyFirewallContext {
         let request = event.get_request().clone();
         let mut lazy = true;
 
-        for listener in self.parent.get_listeners() {
+        for listener in self.parent.get_listeners()? {
             let supports = listener.supports(&request)?;
             if supports != Some(false) {
                 listeners.push(listener);

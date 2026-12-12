@@ -128,7 +128,7 @@ impl TraceableFirewallListener {
             if let Some(context) = downcast::<LazyFirewallContext>(listener) {
                 let mut context_wrapped_listeners = Vec::new();
                 let mut context_authenticator_manager_listener = None;
-                for listener in context.parent().get_listeners() {
+                for listener in context.parent().get_listeners()? {
                     if context_authenticator_manager_listener.is_none() {
                         context_authenticator_manager_listener =
                             downcast::<TraceableAuthenticatorManagerListener>(&listener);
