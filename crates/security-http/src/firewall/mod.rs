@@ -10,6 +10,7 @@ pub mod access_listener;
 pub mod authenticator_manager_listener;
 pub mod channel_listener;
 pub mod context_listener;
+pub mod exception_listener;
 pub mod firewall_listener_interface;
 
 use std::sync::{Arc, Mutex, PoisonError};
@@ -26,6 +27,7 @@ pub use crate::firewall::access_listener::AccessListener;
 pub use crate::firewall::authenticator_manager_listener::AuthenticatorManagerListener;
 pub use crate::firewall::channel_listener::ChannelListener;
 pub use crate::firewall::context_listener::ContextListener;
+pub use crate::firewall::exception_listener::{ExceptionListener, ExceptionListenerOptions};
 pub use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 use crate::firewall_map::{FirewallMapInterface, RegisteredListener};
 

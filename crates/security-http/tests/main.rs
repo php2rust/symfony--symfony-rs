@@ -16,6 +16,7 @@ mod authenticator_manager_test;
 mod channel_listener_test;
 mod common;
 mod context_listener_test;
+mod exception_listener_test;
 mod firewall_test;
 mod fixtures;
 mod http_utils_test;

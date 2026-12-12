@@ -14,12 +14,16 @@ struct ReadmeExample;
 pub mod access_map;
 pub mod attribute;
 pub mod authentication;
+pub mod authorization;
 pub mod controller;
+pub mod entry_point;
 pub mod event;
 pub mod event_listener;
+pub mod exception_object;
 pub mod firewall;
 pub mod firewall_map;
 pub mod http_utils;
 pub mod security_request_attributes;
+pub mod util;
 
 pub use firewall::{FIREWALL, Firewall};
