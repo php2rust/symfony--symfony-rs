@@ -100,6 +100,7 @@ mod mac_address_test;
 mod mac_address_validator_test;
 mod negative_or_zero_test;
 mod negative_test;
+mod no_suspicious_characters_validator_test;
 mod not_blank_test;
 mod not_blank_validator_test;
 mod not_compromised_password_test;

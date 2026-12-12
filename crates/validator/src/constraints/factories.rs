@@ -21,9 +21,9 @@ use crate::constraints::{
     choice, cidr, collection, comparisons, count, country, css_color, currency, date, date_time,
     divisible_by, email, existence, expression, expression_syntax, file, hostname, iban, image, ip,
     is_false, is_null, is_true, isbn, isin, issn, json, language, length, locale, luhn,
-    mac_address, not_blank, not_compromised_password, not_null, password_strength, range, regex,
-    sequentially, time, timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video,
-    week, when, word_count, xml, yaml,
+    mac_address, no_suspicious_characters, not_blank, not_compromised_password, not_null,
+    password_strength, range, regex, sequentially, time, timezone, traverse, type_constraint, ulid,
+    unique, url, uuid, valid, video, week, when, word_count, xml, yaml,
 };
 use crate::exception::{Class, Error};
 
@@ -431,6 +431,39 @@ pub fn built_in(class: &str) -> Option<Factory> {
                     charset_message: b.string("charsetMessage")?,
                     common: b.common()?,
                 })?))
+            }
+        ),
+        "nosuspiciouscharacters" => factory!(
+            "NoSuspiciousCharacters",
+            [
+                "options",
+                "restrictionLevelMessage",
+                "invisibleMessage",
+                "mixedNumbersMessage",
+                "hiddenOverlayMessage",
+                "checks",
+                "restrictionLevel",
+                "locales",
+                "groups",
+                "payload"
+            ],
+            0,
+            |b: &mut Bound| {
+                b.no_options("?array")?;
+                Ok(shared(
+                    no_suspicious_characters::NoSuspiciousCharacters::new(
+                        no_suspicious_characters::NoSuspiciousCharactersOptions {
+                            restriction_level_message: b.string("restrictionLevelMessage")?,
+                            invisible_message: b.string("invisibleMessage")?,
+                            mixed_numbers_message: b.string("mixedNumbersMessage")?,
+                            hidden_overlay_message: b.string("hiddenOverlayMessage")?,
+                            checks: b.int("checks")?,
+                            restriction_level: b.int("restrictionLevel")?,
+                            locales: b.array("locales")?,
+                            common: b.common()?,
+                        },
+                    ),
+                ))
             }
         ),
         "notblank" => factory!(

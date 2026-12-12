@@ -93,6 +93,11 @@ symfony-finder = { path = "../finder", optional = true }
 # boundaries for WordCount"); the same ICU4X line as php-intl's collator.
 icu_segmenter = "~2.3"
 icu_locale_core = "~2.3"
+# NoSuspiciousCharacters: Spoofchecker (PLAN.md stack row "Spoofchecker"):
+# Script and Script_Extensions, NFD and likely subtags.
+icu_locale = "~2.3"
+icu_normalizer = "~2.3"
+icu_properties = "~2.3"
 sha1 = "0.11.0"
 encoding_rs = "0.8.44"
 

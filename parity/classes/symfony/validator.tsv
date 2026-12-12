@@ -111,8 +111,8 @@ Constraints/MacAddress.php	MacAddress	55	ported	crates/validator/src/constraints
 Constraints/MacAddressValidator.php	MacAddressValidator	74	ported	crates/validator/src/constraints/mac_address.rs
 Constraints/Negative.php	Negative	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NegativeOrZero.php	NegativeOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/NoSuspiciousCharacters.php	NoSuspiciousCharacters	61	pending	
-Constraints/NoSuspiciousCharactersValidator.php	NoSuspiciousCharactersValidator	69	pending	
+Constraints/NoSuspiciousCharacters.php	NoSuspiciousCharacters	61	ported	crates/validator/src/constraints/no_suspicious_characters.rs
+Constraints/NoSuspiciousCharactersValidator.php	NoSuspiciousCharactersValidator	69	ported	crates/validator/src/constraints/no_suspicious_characters.rs
 Constraints/NotBlank.php	NotBlank	27	ported	crates/validator/src/constraints/not_blank.rs
 Constraints/NotBlankValidator.php	NotBlankValidator	25	ported	crates/validator/src/constraints/not_blank.rs
 Constraints/NotCompromisedPassword.php	NotCompromisedPassword	30	ported	crates/validator/src/constraints/not_compromised_password.rs

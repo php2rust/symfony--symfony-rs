@@ -9,4 +9,5 @@ pub mod filter_ip;
 pub mod filter_mac;
 pub mod getimagesize;
 pub mod mb_detect_encoding;
+pub mod spoofchecker;
 pub mod word_parts;
