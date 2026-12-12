@@ -39,6 +39,8 @@ mod css_color_validator_test;
 mod currency_test;
 mod currency_validator_test;
 mod date_test;
+mod date_time_test;
+mod date_time_validator_test;
 mod date_validator_test;
 mod disable_auto_mapping_test;
 mod divisible_by_test;

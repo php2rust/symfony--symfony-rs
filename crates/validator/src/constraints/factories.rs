@@ -18,12 +18,12 @@ use crate::constraints::expression::ExpressionSource;
 use crate::constraints::length::CountUnit;
 use crate::constraints::{
     Names, all, at_least_one_of, auto_mapping, bic, blank, callback, card_scheme, cascade, charset,
-    choice, cidr, collection, comparisons, count, country, css_color, currency, date, divisible_by,
-    email, existence, expression, expression_syntax, file, hostname, iban, image, ip, is_false,
-    is_null, is_true, isbn, isin, issn, json, language, length, locale, luhn, mac_address,
-    not_blank, not_compromised_password, not_null, password_strength, range, regex, sequentially,
-    time, timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video, week, when,
-    word_count, xml, yaml,
+    choice, cidr, collection, comparisons, count, country, css_color, currency, date, date_time,
+    divisible_by, email, existence, expression, expression_syntax, file, hostname, iban, image, ip,
+    is_false, is_null, is_true, isbn, isin, issn, json, language, length, locale, luhn,
+    mac_address, not_blank, not_compromised_password, not_null, password_strength, range, regex,
+    sequentially, time, timezone, traverse, type_constraint, ulid, unique, url, uuid, valid, video,
+    week, when, word_count, xml, yaml,
 };
 use crate::exception::{Class, Error};
 
@@ -859,6 +859,20 @@ pub fn built_in(class: &str) -> Option<Factory> {
         ),
         "currency" => message_only!("Currency", currency::Currency),
         "date" => message_only!("Date", date::Date),
+        "datetime" => factory!(
+            "DateTime",
+            ["format", "message", "groups", "payload"],
+            0,
+            |b: &mut Bound| {
+                let format = b.string("format")?;
+                let message = b.string("message")?;
+                Ok(shared(date_time::DateTime::new(
+                    format,
+                    message,
+                    b.common()?,
+                )))
+            }
+        ),
         "disableautomapping" => factory!(
             "DisableAutoMapping",
             ["options", "payload"],

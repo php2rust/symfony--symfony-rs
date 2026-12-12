@@ -78,6 +78,7 @@ $testFileClasses = [
     'Constraints/CssColorTest.php' => ['CssColorDummy'],
     'Constraints/CurrencyTest.php' => ['CurrencyDummy'],
     'Constraints/DateTest.php' => ['DateDummy'],
+    'Constraints/DateTimeTest.php' => ['DateTimeDummy'],
     'Constraints/DisableAutoMappingTest.php' => ['DisableAutoMappingDummy'],
     'Constraints/DivisibleByTest.php' => ['DivisibleByDummy'],
     'Constraints/EmailTest.php' => ['EmailDummy'],

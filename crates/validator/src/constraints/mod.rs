@@ -26,6 +26,7 @@ pub mod country;
 pub mod css_color;
 pub mod currency;
 pub mod date;
+pub mod date_time;
 pub mod divisible_by;
 pub mod email;
 pub mod existence;
@@ -134,6 +135,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "CountryValidator" => Arc::new(country::CountryValidator),
         "CssColorValidator" => Arc::new(css_color::CssColorValidator),
         "CurrencyValidator" => Arc::new(currency::CurrencyValidator),
+        "DateTimeValidator" => Arc::new(date_time::DateTimeValidator),
         "DateValidator" => Arc::new(date::DateValidator),
         "DivisibleByValidator" => Arc::new(divisible_by::DivisibleByValidator::default()),
         "EmailValidator" => Arc::new(email::EmailValidator::default()),
