@@ -3369,6 +3369,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-security-http"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "psr-log",
+ "rstest",
+ "symfony-event-dispatcher",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-security-core",
+]
+
+[[package]]
 name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [

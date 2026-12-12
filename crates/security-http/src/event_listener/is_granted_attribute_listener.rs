@@ -1,0 +1,262 @@
+//! Port of Symfony\Component\Security\Http\EventListener\IsGrantedAttributeListener.php:
+//! handles the `#[IsGranted]` attribute on controllers.
+//!
+//! The attribute and its subjects are strings (see
+//! [`crate::attribute::is_granted`]): an `Expression` or a closure is not
+//! ported, so there is no expression language to evaluate them with, and a
+//! subject that is not a string is refused with a `LogicException`.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-http EventListener/IsGrantedAttributeListener.php
+
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, Value};
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+};
+use symfony_http_foundation::request::Request;
+use symfony_http_kernel::controller_attribute_event::{
+    AttributeKernelEvent, ControllerAttributeEvent,
+};
+use symfony_http_kernel::event::ControllerArgumentsEvent;
+use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use symfony_security_core::Error;
+use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
+use symfony_security_core::exception::Class;
+
+use crate::attribute::is_granted::{IS_GRANTED, IsGranted};
+
+/// `IsGrantedAttributeListener::class`.
+pub const IS_GRANTED_ATTRIBUTE_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\IsGrantedAttributeListener";
+
+/// `KernelEvents::CONTROLLER_ARGUMENTS.'.'.IsGranted::class`: the event
+/// the listener subscribes to.
+pub const CONTROLLER_ARGUMENTS_IS_GRANTED: &str =
+    "kernel.controller_arguments.Symfony\\Component\\Security\\Http\\Attribute\\IsGranted";
+
+/// `IsGrantedAttributeListener`.
+pub struct IsGrantedAttributeListener {
+    auth_checker: Arc<dyn AuthorizationCheckerInterface>,
+}
+
+impl IsGrantedAttributeListener {
+    /// `new IsGrantedAttributeListener($authChecker)`.
+    pub fn new(auth_checker: Arc<dyn AuthorizationCheckerInterface>) -> Self {
+        Self { auth_checker }
+    }
+
+    /// `onKernelControllerAttribute($event)`: only a
+    /// `ControllerArgumentsEvent` is checked.
+    ///
+    /// # Errors
+    ///
+    /// `AccessDeniedException`, `HttpException` or `RuntimeException` (a
+    /// missing subject), as [`Self::on_kernel_controller_arguments`].
+    pub fn on_kernel_controller_attribute(
+        &self,
+        event: &ControllerAttributeEvent,
+    ) -> Result<(), Throwable> {
+        let AttributeKernelEvent::ControllerArguments(kernel_event) = &event.kernel_event else {
+            return Ok(());
+        };
+
+        self.process_attribute(&event.attribute, kernel_event)
+    }
+
+    /// `onKernelControllerArguments($event)` (internal since Symfony 8.1):
+    /// checks every `IsGranted` attribute of the controller.
+    ///
+    /// # Errors
+    ///
+    /// `AccessDeniedException` (a security-core [`Error`]) when access is
+    /// denied, an `HttpException` when the attribute has a status code,
+    /// `RuntimeException` when a subject names no argument.
+    pub fn on_kernel_controller_arguments(
+        &self,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<(), Throwable> {
+        let grouped = event.get_attributes(None);
+        for (_, attributes) in grouped.iter() {
+            let Value::Array(attributes) = attributes else {
+                continue;
+            };
+            let is_granted = attributes.iter().next().is_some_and(|(_, attribute)| {
+                attribute
+                    .as_object()
+                    .is_some_and(|object| object.instance_of(IS_GRANTED))
+            });
+            if !is_granted {
+                continue;
+            }
+            for (_, attribute) in attributes.iter() {
+                self.process_attribute(attribute, event)?;
+            }
+        }
+
+        Ok(())
+    }
+
+    fn process_attribute(
+        &self,
+        attribute: &Value,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<(), Throwable> {
+        let Some(attribute) = IsGranted::of(attribute) else {
+            return Err(not_ported(
+                "an IsGranted attribute that is not an IsGranted object",
+            ));
+        };
+
+        if !attribute.methods.is_empty() {
+            let method = event
+                .get_request()
+                .with_mut(Request::get_method)
+                .map_err(|e| Arc::new(e) as Throwable)?;
+            let method = String::from_utf8_lossy(method.as_bytes()).into_owned();
+            if !attribute.methods.contains(&method) {
+                return Ok(());
+            }
+        }
+
+        let subject = match &attribute.subject {
+            Value::Null => Value::Null,
+            Value::Array(references) if !references.is_empty() => {
+                let mut subject = PhpArray::new();
+                for (key, reference) in references.iter() {
+                    let key = match key {
+                        Key::Str(_) => key.clone(),
+                        Key::Int(_) => Key::from(subject_name(reference)?.as_str()),
+                    };
+                    subject.insert(key, Self::get_is_granted_subject(reference, event)?);
+                }
+                Value::Array(subject)
+            }
+            reference if reference.is_truthy() => Self::get_is_granted_subject(reference, event)?,
+            _ => Value::Null,
+        };
+        let mut access_decision = AccessDecision::default();
+
+        access_decision.is_granted = self
+            .auth_checker
+            .is_granted(&attribute.attribute, &subject, Some(&mut access_decision))
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        if access_decision.is_granted {
+            return Ok(());
+        }
+
+        let message = match attribute.message.as_deref() {
+            Some(message) if !message.is_empty() && message != "0" => message.to_owned(),
+            _ => access_decision.get_message(),
+        };
+
+        if let Some(status_code) = attribute.status_code.filter(|code| *code != 0) {
+            let args = HttpArgs {
+                code: attribute.exception_code.unwrap_or(0),
+                ..HttpArgs::message(message)
+            };
+            return Err(HttpException::new(status_code, args).throwable());
+        }
+
+        let mut e =
+            Error::access_denied(message).with_code(attribute.exception_code.unwrap_or(403));
+        if let Class::AccessDenied(denied) = &mut e.class {
+            denied.attributes = vec![attribute.attribute.clone()];
+            denied.subject = subject;
+            denied.access_decision = Some(access_decision);
+        }
+
+        Err(Arc::new(e))
+    }
+
+    /// `getSubscribedEvents()`: the `IsGranted` attribute event of
+    /// `kernel.controller_arguments`.
+    pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        vec![(
+            CONTROLLER_ARGUMENTS_IS_GRANTED,
+            Subscription::Method("onKernelControllerAttribute"),
+        )]
+    }
+
+    fn get_is_granted_subject(
+        reference: &Value,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<Value, Throwable> {
+        let name = subject_name(reference)?;
+        let arguments = event.get_named_arguments();
+
+        arguments.get(&Key::from(name.as_str())).cloned().ok_or_else(|| {
+            Arc::new(Error::new(
+                Class::Runtime,
+                format!(
+                    "Could not find the subject \"{name}\" for the #[IsGranted] attribute. Try adding a \"${name}\" argument to your controller method."
+                ),
+            )) as Throwable
+        })
+    }
+}
+
+/// A subject reference: the name of a controller argument.
+fn subject_name(reference: &Value) -> Result<String, Throwable> {
+    match reference {
+        Value::String(name) => Ok(String::from_utf8_lossy(name.as_bytes()).into_owned()),
+        _ => Err(not_ported(
+            "an #[IsGranted] subject that is an Expression or a closure",
+        )),
+    }
+}
+
+fn not_ported(what: &str) -> Throwable {
+    PhpException::new(
+        PhpClass::LogicException,
+        format!("{what} is not ported yet"),
+    )
+    .throwable()
+}
+
+impl Callable for IsGrantedAttributeListener {
+    fn class(&self) -> &'static str {
+        IS_GRANTED_ATTRIBUTE_LISTENER
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), symfony_event_dispatcher::Throwable> {
+        let result = match method {
+            "onKernelControllerAttribute" => match event.downcast_ref::<ControllerAttributeEvent>()
+            {
+                Some(event) => self.on_kernel_controller_attribute(event),
+                None => Err(type_error(method, ControllerAttributeEvent::CLASS)),
+            },
+            "onKernelControllerArguments" => match event.downcast_ref::<ControllerArgumentsEvent>()
+            {
+                Some(event) => self.on_kernel_controller_arguments(event),
+                None => Err(type_error(method, ControllerArgumentsEvent::CLASS)),
+            },
+            other => return Err(UndefinedMethod::error(IS_GRANTED_ATTRIBUTE_LISTENER, other)),
+        };
+        result.map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)
+    }
+}
+
+fn type_error(method: &str, class: &str) -> Throwable {
+    PhpException::new(
+        PhpClass::TypeError,
+        format!(
+            "{IS_GRANTED_ATTRIBUTE_LISTENER}::{method}(): Argument #1 ($event) must be of type {class}"
+        ),
+    )
+    .throwable()
+}
+
+impl EventSubscriber for IsGrantedAttributeListener {
+    fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
+        Self::get_subscribed_events()
+    }
+}
