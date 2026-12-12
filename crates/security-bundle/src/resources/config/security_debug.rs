@@ -1,0 +1,64 @@
+//! Port of Symfony\Bundle\SecurityBundle\Resources\config\security_debug.php: the
+//! service definitions `SecurityExtension` loads from it.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-bundle Resources/config/security_debug.php
+
+#![expect(
+    clippy::doc_markdown,
+    reason = "the Upstream line names files as scripts/sources.sh reads them"
+)]
+
+use php_value::{PhpArray, php_array};
+use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
+use symfony_dependency_injection::{InvalidBehavior, Result};
+
+/// `return static function (ContainerConfigurator $container) { ... }`.
+pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
+    let services = container.services()?;
+    services
+        .set(
+            Some("debug.security.access.decision_manager"),
+            Some(
+                "Symfony\\Component\\Security\\Core\\Authorization\\TraceableAccessDecisionManager",
+            ),
+        )?
+        .decorate(
+            Some("security.access.decision_manager"),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )?
+        .args(php_array![service(
+            "debug.security.access.decision_manager.inner"
+        )])?
+        .tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_invalid" => "ignore"],
+        )?;
+    services
+        .set(
+            Some("debug.security.voter.vote_listener"),
+            Some("Symfony\\Bundle\\SecurityBundle\\EventListener\\VoteListener"),
+        )?
+        .args(php_array![service(
+            "debug.security.access.decision_manager"
+        )])?
+        .tag("kernel.event_subscriber", PhpArray::new())?;
+    services
+        .set(
+            Some("debug.security.firewall"),
+            Some("Symfony\\Bundle\\SecurityBundle\\Debug\\TraceableFirewallListener"),
+        )?
+        .args(php_array![
+            service("security.firewall.map"),
+            service("event_dispatcher"),
+            service("security.logout_url_generator")
+        ])?
+        .tag("kernel.event_subscriber", PhpArray::new())?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
+    services.alias("security.firewall", "debug.security.firewall")?;
+
+    Ok(())
+}

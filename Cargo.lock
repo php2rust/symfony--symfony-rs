@@ -3355,8 +3355,12 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-event-dispatcher",
+ "symfony-finder",
+ "symfony-http-kernel",
  "symfony-security-http",
 ]
 

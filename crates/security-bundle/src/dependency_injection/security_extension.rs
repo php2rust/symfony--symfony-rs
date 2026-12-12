@@ -1,0 +1,1845 @@
+//! Port of Symfony\Bundle\SecurityBundle\DependencyInjection\SecurityExtension.php:
+//! the `security` extension, which loads the service files and builds the
+//! firewalls, user providers, password hashers and access control.
+//!
+//! What upstream asks PHP: `ContainerBuilder::willBeAvailable()` and
+//! `class_exists()` look the class up in the container's class registry.
+//! Libsodium and the `PASSWORD_ARGON2*` constants are available, as in
+//! the oracle's PHP (and in symfony-password-hasher).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-bundle DependencyInjection/SecurityExtension.php
+
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use symfony_config::definition::ConfigurationInterface;
+use symfony_config::loader::LoaderInterface;
+use symfony_config::{Class as ConfigClass, Error as ConfigError, FileLocator};
+use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::compiler::ServiceLocatorTagPass;
+use symfony_dependency_injection::container_builder::{EnvFormat, will_be_available};
+use symfony_dependency_injection::extension::extension_trait::with_shared;
+use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
+use symfony_dependency_injection::loader::{
+    PhpFileLoader, SharedContainer, from_config_error, lock,
+};
+use symfony_dependency_injection::{
+    Alias, ContainerBuilder, Definition, Error, ErrorKind, Reference, Result,
+};
+
+use super::main_configuration::{self, MainConfiguration};
+use super::security::factory::AuthenticatorFactoryInterface;
+use super::security::factory::authenticator_factory_interface::Authenticators;
+use super::security::user_provider::UserProviderFactoryInterface;
+use crate::resources::config::{CONFIG_DIR, php_files};
+
+/// `SecurityExtension::class`.
+pub const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\SecurityExtension";
+
+const LOGOUT_URL_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\LogoutUrlExtension";
+const EXPRESSION_LANGUAGE: &str = "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage";
+const PASSWORD_HASHER_EXTENSION: &str =
+    "Symfony\\Component\\Form\\Extension\\PasswordHasher\\PasswordHasherExtension";
+const APPLICATION: &str = "Symfony\\Component\\Console\\Application";
+const CONTAINER_LOADER: &str = "Symfony\\Component\\Routing\\Loader\\ContainerLoader";
+const VOTER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\VoterInterface";
+const USER_PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface";
+const USER_CHECKER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\UserCheckerInterface";
+const CHAIN_USER_PROVIDER: &str = "Symfony\\Component\\Security\\Core\\User\\ChainUserProvider";
+const CHAIN_USER_CHECKER: &str = "Symfony\\Component\\Security\\Core\\User\\ChainUserChecker";
+const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
+const CHECK_PASSPORT_EVENT: &str = "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent";
+const TRACEABLE_AUTHENTICATOR_MANAGER_LISTENER: &str = "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\TraceableAuthenticatorManagerListener";
+const TRACEABLE_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\TraceableAuthenticator";
+const PASSWORD_HASHER_INTERFACE: &str =
+    "Symfony\\Component\\PasswordHasher\\PasswordHasherInterface";
+const PLAINTEXT_PASSWORD_HASHER: &str =
+    "Symfony\\Component\\PasswordHasher\\Hasher\\PlaintextPasswordHasher";
+const PBKDF2_PASSWORD_HASHER: &str =
+    "Symfony\\Component\\PasswordHasher\\Hasher\\Pbkdf2PasswordHasher";
+const NATIVE_PASSWORD_HASHER: &str =
+    "Symfony\\Component\\PasswordHasher\\Hasher\\NativePasswordHasher";
+const SODIUM_PASSWORD_HASHER: &str =
+    "Symfony\\Component\\PasswordHasher\\Hasher\\SodiumPasswordHasher";
+const EXPRESSION: &str = "Symfony\\Component\\ExpressionLanguage\\Expression";
+const CHAIN_REQUEST_MATCHER: &str = "Symfony\\Component\\HttpFoundation\\ChainRequestMatcher";
+const METHOD_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\MethodRequestMatcher";
+const PATH_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\PathRequestMatcher";
+const HOST_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\HostRequestMatcher";
+const IPS_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\IpsRequestMatcher";
+const ATTRIBUTES_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\AttributesRequestMatcher";
+const PORT_REQUEST_MATCHER: &str =
+    "Symfony\\Component\\HttpFoundation\\RequestMatcher\\PortRequestMatcher";
+const AFFIRMATIVE_STRATEGY: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\Strategy\\AffirmativeStrategy";
+const CONSENSUS_STRATEGY: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\Strategy\\ConsensusStrategy";
+const UNANIMOUS_STRATEGY: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\Strategy\\UnanimousStrategy";
+const PRIORITY_STRATEGY: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\Strategy\\PriorityStrategy";
+
+/// `PASSWORD_BCRYPT`, `PASSWORD_ARGON2I`.
+const PASSWORD_BCRYPT: &str = "2y";
+const PASSWORD_ARGON2I: &str = "argon2i";
+
+/// The extension's state between calls (upstream's private properties).
+#[derive(Debug, Default)]
+struct State {
+    request_matchers: Vec<(String, Reference)>,
+    expressions: Vec<(String, Reference)>,
+    context_listeners: Vec<(String, String)>,
+    /// `[priority, factory]` in insertion order.
+    factories: Vec<(i64, Arc<dyn AuthenticatorFactoryInterface>)>,
+    user_provider_factories: Vec<Arc<dyn UserProviderFactoryInterface>>,
+}
+
+/// `class SecurityExtension extends Extension implements PrependExtensionInterface`.
+#[derive(Debug)]
+pub struct SecurityExtension {
+    base: Extension,
+    state: Mutex<State>,
+}
+
+impl Default for SecurityExtension {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// `$array[$key] ?? null`.
+pub(crate) fn get<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
+    static NULL: Value = Value::Null;
+    array.get(&Key::from(key)).unwrap_or(&NULL)
+}
+
+/// `$array[$key]` as an array (`[]` when missing or not an array).
+fn array(array: &PhpArray, key: &str) -> PhpArray {
+    get(array, key).as_array().cloned().unwrap_or_default()
+}
+
+/// `isset($array[$key])`.
+fn isset(array: &PhpArray, key: &str) -> bool {
+    !get(array, key).is_null()
+}
+
+/// A value as a string (PHP's string conversion of a scalar).
+pub(crate) fn string(v: &Value) -> String {
+    v.to_php_string().map_or_else(String::new, |s| {
+        String::from_utf8_lossy(s.as_bytes()).into_owned()
+    })
+}
+
+/// `str_replace('-', '_', $name)`.
+fn underscore(name: &str) -> String {
+    name.replace('-', "_")
+}
+
+pub(crate) fn invalid_configuration(message: impl Into<String>) -> Error {
+    from_config_error(&ConfigError::new(
+        ConfigClass::InvalidConfiguration,
+        message.into(),
+    ))
+}
+
+pub(crate) fn ref_value(id: &str) -> Value {
+    Value::from(Reference::new(id))
+}
+
+impl SecurityExtension {
+    /// `new SecurityExtension()`.
+    pub fn new() -> Self {
+        Self {
+            base: Extension::new(CLASS),
+            state: Mutex::new(State::default()),
+        }
+    }
+
+    /// The `Extension` base.
+    pub const fn base(&self) -> &Extension {
+        &self.base
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `addAuthenticatorFactory($factory)`.
+    pub fn add_authenticator_factory(&self, factory: Arc<dyn AuthenticatorFactoryInterface>) {
+        self.state()
+            .factories
+            .push((factory.get_priority(), factory));
+    }
+
+    /// `addUserProviderFactory($factory)`.
+    pub fn add_user_provider_factory(&self, factory: Arc<dyn UserProviderFactoryInterface>) {
+        self.state().user_provider_factories.push(factory);
+    }
+
+    /// `getSortedFactories()`: by priority, highest first, then in the
+    /// order they were added.
+    fn get_sorted_factories(&self) -> Vec<Arc<dyn AuthenticatorFactoryInterface>> {
+        let mut factories: Vec<(i64, usize, Arc<dyn AuthenticatorFactoryInterface>)> = self
+            .state()
+            .factories
+            .iter()
+            .enumerate()
+            .map(|(i, (priority, factory))| (*priority, i, Arc::clone(factory)))
+            .collect();
+        factories.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        factories.into_iter().map(|(_, _, f)| f).collect()
+    }
+
+    fn user_provider_factories(&self) -> Vec<Arc<dyn UserProviderFactoryInterface>> {
+        self.state().user_provider_factories.clone()
+    }
+
+    /// `getConfiguration($config, $container)`.
+    fn configuration(&self) -> MainConfiguration {
+        MainConfiguration::new(self.get_sorted_factories(), self.user_provider_factories())
+    }
+
+    /// `load()` on the shared container.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
+    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+        if !configs.iter().any(|c| !c.is_empty()) {
+            let hint = "Please define your settings for the \"security\" config section.";
+            return Err(invalid_configuration(format!(
+                "The SecurityBundle is enabled but is not configured. {hint}"
+            )));
+        }
+
+        let config = self
+            .base
+            .process_configuration(&self.configuration(), configs)?;
+
+        // load services
+        let ctx = Ctx::new(shared);
+        let classes = ctx.classes.clone();
+        let available = |package: &str, class: &str| {
+            will_be_available(&classes, package, class, &["symfony/security-bundle"])
+        };
+
+        ctx.load("security.php")?;
+        ctx.load("password_hasher.php")?;
+        ctx.load("security_listeners.php")?;
+        ctx.load("security_authenticator.php")?;
+        ctx.load("security_authenticator_access_token.php")?;
+
+        if available("symfony/twig-bridge", LOGOUT_URL_EXTENSION) {
+            ctx.load("templating_twig.php")?;
+        }
+
+        ctx.load("collectors.php")?;
+
+        {
+            let c = ctx.c();
+            let debug =
+                c.has_parameter("kernel.debug") && c.get_parameter("kernel.debug")?.is_truthy();
+            drop(c);
+            if debug {
+                ctx.load("security_debug.php")?;
+            }
+        }
+
+        {
+            let mut c = ctx.c();
+            if !available("symfony/expression-language", EXPRESSION_LANGUAGE) {
+                c.remove_definition("security.expression_language");
+                c.remove_definition("security.access.expression_voter");
+                c.remove_definition("security.is_granted_attribute_expression_language");
+                c.remove_definition("security.is_csrf_token_valid_attribute_expression_language");
+            }
+
+            if classes.class(PASSWORD_HASHER_EXTENSION).is_none() {
+                c.remove_definition("form.listener.password_hasher");
+                c.remove_definition("form.type_extension.form.password_hasher");
+                c.remove_definition("form.type_extension.password.password_hasher");
+            }
+
+            // set some global scalars
+            c.set_parameter(
+                "security.access.denied_url",
+                get(&config, "access_denied_url").clone(),
+            )?;
+            c.set_parameter(
+                "security.authentication.manager.erase_credentials",
+                get(&config, "erase_credentials").clone(),
+            )?;
+            c.deprecate_parameter(
+                "security.authentication.manager.erase_credentials",
+                "symfony/security-bundle",
+                "8.1",
+                Some("The \"%s\" parameter is deprecated since Symfony 8.1. It will be removed in Symfony 9.0, as the \"eraseCredentials()\" method was removed in Symfony 8.0."),
+            )?;
+            c.set_parameter(
+                "security.authentication.session_strategy.strategy",
+                get(&config, "session_fixation_strategy").clone(),
+            )?;
+
+            let adm = array(&config, "access_decision_manager");
+            if isset(&adm, "service") {
+                c.set_alias(
+                    "security.access.decision_manager",
+                    string(get(&adm, "service")).as_str(),
+                )?;
+            } else if isset(&adm, "strategy_service") {
+                c.get_definition("security.access.decision_manager")?
+                    .add_argument(ref_value(&string(get(&adm, "strategy_service"))));
+            } else {
+                let strategy = match get(&adm, "strategy") {
+                    Value::Null => MainConfiguration::STRATEGY_AFFIRMATIVE.to_owned(),
+                    v => string(v),
+                };
+                let definition = create_strategy_definition(
+                    &strategy,
+                    get(&adm, "allow_if_all_abstain").is_truthy(),
+                    get(&adm, "allow_if_equal_granted_denied").is_truthy(),
+                )?;
+                c.get_definition("security.access.decision_manager")?
+                    .add_argument(Value::from(definition));
+            }
+
+            c.set_parameter(
+                ".security.authentication.expose_security_errors",
+                get(&config, "expose_security_errors").clone(),
+            )?;
+        }
+
+        if classes.class(APPLICATION).is_some() {
+            ctx.load("debug_console.php")?;
+        }
+
+        {
+            let mut c = ctx.c();
+            self.create_firewalls(&config, &mut c)?;
+
+            if available("symfony/routing", CONTAINER_LOADER) {
+                create_logout_uris_parameter(&array(&config, "firewalls"), &mut c)?;
+            } else {
+                c.remove_definition("security.route_loader.logout");
+            }
+
+            self.create_authorization(&config, &mut c)?;
+            create_role_hierarchy(&config, &mut c)?;
+
+            let hashers = array(&config, "password_hashers");
+            if !hashers.is_empty() {
+                create_hashers(&hashers, &mut c, &classes)?;
+            }
+        }
+
+        if classes.class(APPLICATION).is_some() {
+            ctx.load("console.php")?;
+
+            let keys = PhpArray::list(array(&config, "password_hashers").keys().map(Key::to_value));
+            ctx.c()
+                .get_definition("security.command.user_password_hash")?
+                .replace_argument(1, Value::Array(keys))?;
+        }
+
+        if ctx.c().has_definition("security.role_hierarchy") {
+            ctx.load("security_role_hierarchy_dump_command.php")?;
+        }
+
+        ctx.c()
+            .register_for_autoconfiguration(VOTER_INTERFACE)
+            .add_tag("security.voter", PhpArray::new());
+        Ok(())
+    }
+
+    fn create_authorization(
+        &self,
+        config: &PhpArray,
+        container: &mut ContainerBuilder,
+    ) -> Result<()> {
+        for access in array(config, "access_control").values() {
+            let access = access.as_array().cloned().unwrap_or_default();
+            let matcher = if isset(&access, "request_matcher") {
+                let others = [
+                    "path",
+                    "host",
+                    "port",
+                    "ips",
+                    "methods",
+                    "attributes",
+                    "route",
+                ];
+                if others.iter().any(|k| get(&access, k).is_truthy()) {
+                    return Err(invalid_configuration(
+                        "The \"request_matcher\" option should not be specified alongside other options. Consider integrating your constraints inside your RequestMatcher directly.",
+                    ));
+                }
+                Reference::new(string(get(&access, "request_matcher")))
+            } else {
+                let mut attributes = array(&access, "attributes");
+
+                if get(&access, "route").is_truthy() {
+                    if attributes.contains_key(&Key::from("_route")) {
+                        return Err(invalid_configuration(
+                            "The \"route\" option should not be specified alongside \"attributes._route\" option. Use just one of the options.",
+                        ));
+                    }
+                    attributes.insert("_route", get(&access, "route").clone());
+                }
+
+                self.create_request_matcher(
+                    container,
+                    get(&access, "path"),
+                    get(&access, "host"),
+                    get(&access, "port"),
+                    &array(&access, "methods"),
+                    get(&access, "ips").as_array(),
+                    &attributes,
+                )?
+            };
+
+            let mut roles = array(&access, "roles");
+            if get(&access, "allow_if").is_truthy() {
+                let expression =
+                    self.create_expression(container, &string(get(&access, "allow_if")))?;
+                // A list from the configuration always has a next index.
+                let _ = roles.push(Value::from(expression));
+            }
+
+            let empty_access = access.values().all(|v| !v.is_truthy());
+
+            if empty_access {
+                return Err(invalid_configuration(
+                    "One or more access control items are empty. Did you accidentally add lines only containing a \"-\" under \"security.access_control\"?",
+                ));
+            }
+
+            container
+                .get_definition("security.access_map")?
+                .add_method_call(
+                    "add",
+                    php_array![
+                        Value::from(matcher),
+                        Value::Array(roles),
+                        get(&access, "requires_channel").clone()
+                    ],
+                    false,
+                )?;
+        }
+
+        // allow cache warm-up for expressions
+        let expressions: Vec<Reference> = self
+            .state()
+            .expressions
+            .iter()
+            .map(|(_, r)| r.clone())
+            .collect();
+        if expressions.is_empty() {
+            container.remove_definition("security.cache_warmer.expression");
+        } else {
+            container
+                .get_definition("security.cache_warmer.expression")?
+                .replace_argument(
+                    0,
+                    Value::from(IteratorArgument::new(PhpArray::list(
+                        expressions.into_iter().map(Value::from),
+                    ))),
+                )?;
+        }
+        Ok(())
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
+    fn create_firewalls(&self, config: &PhpArray, container: &mut ContainerBuilder) -> Result<()> {
+        let Some(firewalls) = get(config, "firewalls").as_array().cloned() else {
+            return Ok(());
+        };
+        let provider_ids = self.create_user_providers(config, container)?;
+
+        container.set_parameter(
+            "security.firewalls",
+            Value::Array(PhpArray::list(firewalls.keys().map(Key::to_value))),
+        )?;
+
+        // make the ContextListener aware of the configured user providers
+        let context_listener_definition = container.get_definition("security.context_listener")?;
+        let mut arguments = context_listener_definition.arguments();
+        let user_providers: Vec<Value> = provider_ids.iter().map(|(_, id)| ref_value(id)).collect();
+        let user_provider_iterators_argument =
+            IteratorArgument::new(PhpArray::list(user_providers.iter().cloned()));
+        arguments.insert(1, Value::from(user_provider_iterators_argument.clone()));
+        context_listener_definition.set_arguments(arguments);
+        let nb_user_providers = user_providers.len();
+
+        if nb_user_providers > 1 {
+            container.set_definition(
+                "security.user_providers",
+                Definition::new(
+                    Some(CHAIN_USER_PROVIDER),
+                    php_array![Value::from(user_provider_iterators_argument)],
+                ),
+            )?;
+        } else if nb_user_providers == 0 {
+            container.remove_definition("security.listener.user_provider");
+        } else {
+            let first = provider_ids[0].1.clone();
+            container.set_alias("security.user_providers", Alias::new(first, false))?;
+        }
+
+        if provider_ids.len() == 1 {
+            container.set_alias(USER_PROVIDER_INTERFACE, provider_ids[0].1.as_str())?;
+        }
+
+        let mut custom_user_checker = false;
+
+        // load firewall map
+        let map_def = container.get_definition("security.firewall.map")?;
+        let mut map = PhpArray::new();
+        let mut context_refs = PhpArray::new();
+        let mut authenticators = PhpArray::new();
+        let mut firewall_config_refs = PhpArray::new();
+        for (name, firewall) in firewalls.iter() {
+            let name = string(&name.to_value());
+            let firewall = firewall.as_array().cloned().unwrap_or_default();
+            if isset(&firewall, "user_checker")
+                && string(get(&firewall, "user_checker")) != "security.user_checker"
+            {
+                custom_user_checker = true;
+            }
+
+            let config_id = format!("security.firewall.map.config.{name}");
+
+            let (matcher, listeners, exception_listener, logout_listener, firewall_authenticators) =
+                self.create_firewall(container, &name, &firewall, &provider_ids, &config_id)?;
+
+            if firewall_authenticators.is_empty() {
+                authenticators.insert(name.as_str(), Value::Null);
+            } else {
+                let mut refs = PhpArray::new();
+                for original in &firewall_authenticators {
+                    refs.insert(original.as_str(), ref_value(original));
+                }
+                let locator = ServiceLocatorTagPass::register(container, &refs, None)?;
+                authenticators.insert(name.as_str(), Value::from(locator));
+            }
+            let context_id = format!("security.firewall.map.context.{name}");
+            let is_lazy =
+                !get(&firewall, "stateless").is_truthy() && get(&firewall, "lazy").is_truthy();
+            let context = container.set_definition(
+                &context_id,
+                Definition::child(if is_lazy {
+                    "security.firewall.lazy_context"
+                } else {
+                    "security.firewall.context"
+                }),
+            )?;
+            context.replace_argument(
+                0,
+                Value::from(IteratorArgument::new(PhpArray::list(listeners))),
+            )?;
+            context.replace_argument(1, exception_listener.map_or(Value::Null, Value::from))?;
+            context.replace_argument(2, logout_listener.map_or(Value::Null, Value::from))?;
+            context.replace_argument(3, ref_value(&config_id))?;
+
+            context_refs.insert(context_id.as_str(), ref_value(&context_id));
+            map.insert(
+                context_id.as_str(),
+                matcher.map_or(Value::Null, Value::from),
+            );
+            firewall_config_refs.insert(name.as_str(), ref_value(&config_id));
+        }
+        container
+            .get_definition("security.helper")?
+            .replace_argument(1, Value::Array(authenticators))?;
+
+        let context_locator = ServiceLocatorTagPass::register(container, &context_refs, None)?;
+        container.set_alias("security.firewall.context_locator", context_locator.id())?;
+        let config_locator =
+            ServiceLocatorTagPass::register(container, &firewall_config_refs, None)?;
+        container.set_alias("security.firewall_config_locator", config_locator.id())?;
+
+        map_def.replace_argument(0, ref_value("security.firewall.context_locator"))?;
+        map_def.replace_argument(1, Value::from(IteratorArgument::new(map)))?;
+
+        // register an autowire alias for the UserCheckerInterface if no custom user checker service is configured
+        if !custom_user_checker {
+            container.set_alias(
+                USER_CHECKER_INTERFACE,
+                Alias::new("security.user_checker", false),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// `createFirewall()`: the matcher, listeners, exception listener,
+    /// logout listener and authenticators of one firewall.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
+    #[expect(clippy::type_complexity, reason = "upstream's array of five values")]
+    fn create_firewall(
+        &self,
+        container: &mut ContainerBuilder,
+        id: &str,
+        firewall: &PhpArray,
+        provider_ids: &[(String, String)],
+        config_id: &str,
+    ) -> Result<(
+        Option<Reference>,
+        Vec<Value>,
+        Option<Reference>,
+        Option<Reference>,
+        Vec<String>,
+    )> {
+        let config =
+            container.set_definition(config_id, Definition::child("security.firewall.config"))?;
+        config.replace_argument(0, Value::from(id))?;
+        config.replace_argument(1, get(firewall, "user_checker").clone())?;
+
+        // Matcher
+        let mut matcher = None;
+        if isset(firewall, "request_matcher") {
+            matcher = Some(Reference::new(string(get(firewall, "request_matcher"))));
+        } else if isset(firewall, "pattern") || isset(firewall, "host") {
+            let methods = array(firewall, "methods");
+            matcher = Some(self.create_request_matcher(
+                container,
+                get(firewall, "pattern"),
+                get(firewall, "host"),
+                &Value::Null,
+                &methods,
+                None,
+                &PhpArray::new(),
+            )?);
+        }
+
+        config.replace_argument(
+            2,
+            matcher
+                .as_ref()
+                .map_or(Value::Null, |m| Value::from(m.id())),
+        )?;
+        config.replace_argument(3, get(firewall, "security").clone())?;
+
+        // Security disabled?
+        if !get(firewall, "security").is_truthy() {
+            return Ok((matcher, vec![], None, None, vec![]));
+        }
+
+        let stateless = get(firewall, "stateless").is_truthy();
+        config.replace_argument(4, get(firewall, "stateless").clone())?;
+
+        let firewall_event_dispatcher_id = format!("security.event_dispatcher.{id}");
+
+        // Provider id (must be configured explicitly per firewall/authenticator if more than one provider is set)
+        let mut default_provider: Option<String> = None;
+        if isset(firewall, "provider") {
+            let provider = string(get(firewall, "provider"));
+            let normalized_name = underscore(&provider);
+            let Some((_, found)) = provider_ids.iter().find(|(n, _)| *n == normalized_name) else {
+                return Err(invalid_configuration(format!(
+                    "Invalid firewall \"{id}\": user provider \"{provider}\" not found."
+                )));
+            };
+            default_provider = Some(found.clone());
+
+            container
+                .set_definition(
+                    &format!("security.listener.{id}.user_provider"),
+                    Definition::child("security.listener.user_provider.abstract"),
+                )?
+                .add_tag(
+                    "kernel.event_listener",
+                    php_array![
+                        "dispatcher" => firewall_event_dispatcher_id.as_str(),
+                        "event" => CHECK_PASSPORT_EVENT,
+                        "priority" => 2048,
+                        "method" => "checkPassport",
+                    ],
+                )
+                .replace_argument(0, ref_value(found))?;
+        } else if provider_ids.len() == 1 {
+            default_provider = Some(provider_ids[0].1.clone());
+        }
+
+        config.replace_argument(
+            5,
+            default_provider.as_deref().map_or(Value::Null, Value::from),
+        )?;
+
+        // Register Firewall-specific event dispatcher
+        container
+            .register(&firewall_event_dispatcher_id, Some(EVENT_DISPATCHER))?
+            .add_tag(
+                "event_dispatcher.dispatcher",
+                php_array!["name" => firewall_event_dispatcher_id.as_str()],
+            );
+
+        let event_dispatcher_locator =
+            container.get_definition("security.firewall.event_dispatcher_locator")?;
+        let mut locators = event_dispatcher_locator
+            .argument(0)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        locators.insert(
+            id,
+            ServiceClosureArgument::new(ref_value(&firewall_event_dispatcher_id)).to_value(),
+        );
+        event_dispatcher_locator.replace_argument(0, Value::Array(locators))?;
+
+        // Register Firewall-specific chained user checker
+        container
+            .register(
+                &format!("security.user_checker.chain.{id}"),
+                Some(CHAIN_USER_CHECKER),
+            )?
+            .add_argument(Value::from(IteratorArgument::tagged(
+                &format!("security.user_checker.{id}"),
+                None,
+                false,
+                Vec::new(),
+                true,
+            )));
+
+        // Register listeners
+        let mut listeners: Vec<Value> = Vec::new();
+        let mut listener_keys: Vec<Value> = Vec::new();
+
+        // Channel listener
+        listeners.push(ref_value("security.channel_listener"));
+
+        let mut context_key: Option<String> = None;
+        // Context serializer listener
+        let session_strategy_id = if stateless {
+            "security.authentication.session_strategy_noop"
+        } else {
+            let key = if isset(firewall, "context") {
+                string(get(firewall, "context"))
+            } else {
+                id.to_owned()
+            };
+            let listener_id =
+                self.create_context_listener(container, &key, Some(&firewall_event_dispatcher_id))?;
+            listeners.push(ref_value(&listener_id));
+            context_key = Some(key);
+
+            container
+                .set_definition(
+                    &format!("security.listener.session.{id}"),
+                    Definition::child("security.listener.session"),
+                )?
+                .add_tag(
+                    "kernel.event_subscriber",
+                    php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                );
+            "security.authentication.session_strategy"
+        };
+        container.set_alias(
+            &format!("security.authentication.session_strategy.{id}"),
+            Alias::new(session_strategy_id, false),
+        )?;
+
+        config.replace_argument(6, context_key.as_deref().map_or(Value::Null, Value::from))?;
+
+        // Logout listener
+        let logout_listener_id = if isset(firewall, "logout") {
+            let logout = array(firewall, "logout");
+            let listener_id = format!("security.logout_listener.{id}");
+            let logout_listener = container
+                .set_definition(&listener_id, Definition::child("security.logout_listener"))?;
+            logout_listener.replace_argument(2, ref_value(&firewall_event_dispatcher_id))?;
+            logout_listener.replace_argument(
+                3,
+                php_array![
+                    "csrf_parameter" => get(&logout, "csrf_parameter").clone(),
+                    "csrf_token_id" => get(&logout, "csrf_token_id").clone(),
+                    "logout_path" => get(&logout, "path").clone(),
+                ],
+            )?;
+
+            container
+                .set_definition(
+                    &format!("security.logout.listener.default.{id}"),
+                    Definition::child("security.logout.listener.default"),
+                )?
+                .replace_argument(1, get(&logout, "target").clone())?
+                .add_tag(
+                    "kernel.event_subscriber",
+                    php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                );
+
+            // add CSRF provider
+            if get(&logout, "enable_csrf").is_truthy() {
+                logout_listener
+                    .add_argument(ref_value(&string(get(&logout, "csrf_token_manager"))));
+            }
+
+            // add session logout listener
+            if get(&logout, "invalidate_session").is_truthy() && !stateless {
+                container
+                    .set_definition(
+                        &format!("security.logout.listener.session.{id}"),
+                        Definition::child("security.logout.listener.session"),
+                    )?
+                    .add_tag(
+                        "kernel.event_subscriber",
+                        php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                    );
+            }
+
+            // add cookie logout listener
+            if get(&logout, "delete_cookies").is_truthy() {
+                container
+                    .set_definition(
+                        &format!("security.logout.listener.cookie_clearing.{id}"),
+                        Definition::child("security.logout.listener.cookie_clearing"),
+                    )?
+                    .add_argument(get(&logout, "delete_cookies").clone())
+                    .add_tag(
+                        "kernel.event_subscriber",
+                        php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                    );
+            }
+
+            // add clear site data listener
+            if get(&logout, "clear_site_data").is_truthy() {
+                container
+                    .set_definition(
+                        &format!("security.logout.listener.clear_site_data.{id}"),
+                        Definition::child("security.logout.listener.clear_site_data"),
+                    )?
+                    .add_argument(get(&logout, "clear_site_data").clone())
+                    .add_tag(
+                        "kernel.event_subscriber",
+                        php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                    );
+            }
+
+            // register with LogoutUrlGenerator
+            let csrf_token_manager = if isset(&logout, "csrf_token_manager") {
+                ref_value(&string(get(&logout, "csrf_token_manager")))
+            } else {
+                Value::Null
+            };
+            let context = if !stateless && isset(firewall, "context") {
+                get(firewall, "context").clone()
+            } else {
+                Value::Null
+            };
+            container
+                .get_definition("security.logout_url_generator")?
+                .add_method_call(
+                    "registerListener",
+                    php_array![
+                        id,
+                        get(&logout, "path").clone(),
+                        get(&logout, "csrf_token_id").clone(),
+                        get(&logout, "csrf_parameter").clone(),
+                        csrf_token_manager,
+                        context,
+                    ],
+                    false,
+                )?;
+
+            config.replace_argument(12, Value::Array(logout))?;
+            Some(listener_id)
+        } else {
+            None
+        };
+
+        // Determine default entry point
+        let configured_entry_point = get(firewall, "entry_point").clone();
+
+        // Authentication listeners
+        let mut firewall_authentication_providers: Vec<String> = Vec::new();
+        let (auth_listeners, default_entry_point) = self.create_authentication_listeners(
+            container,
+            id,
+            firewall,
+            &mut firewall_authentication_providers,
+            default_provider.as_deref(),
+            provider_ids,
+            &configured_entry_point,
+        )?;
+
+        // $configuredEntryPoint is resolved into a service ID and stored in $defaultEntryPoint
+        let configured_entry_point = default_entry_point.clone();
+
+        // authenticator manager
+        let authenticators = PhpArray::list(
+            firewall_authentication_providers
+                .iter()
+                .map(|id| ref_value(id)),
+        );
+        let manager_id = format!("security.authenticator.manager.{id}");
+        container
+            .set_definition(
+                &manager_id,
+                Definition::child("security.authenticator.manager"),
+            )?
+            .replace_argument(0, Value::Array(authenticators.clone()))?
+            .replace_argument(2, ref_value(&firewall_event_dispatcher_id))?
+            .replace_argument(3, Value::from(id))?
+            .replace_argument(
+                6,
+                match get(firewall, "required_badges") {
+                    Value::Null => Value::Array(PhpArray::new()),
+                    v => v.clone(),
+                },
+            )?
+            .add_tag("monolog.logger", php_array!["channel" => "security"]);
+
+        let manager_locator =
+            container.get_definition("security.authenticator.managers_locator")?;
+        let mut managers = manager_locator
+            .argument(0)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        managers.insert(
+            id,
+            ServiceClosureArgument::new(ref_value(&manager_id)).to_value(),
+        );
+        manager_locator.replace_argument(0, Value::Array(managers))?;
+
+        // authenticator manager listener
+        container
+            .set_definition(
+                &format!("security.firewall.authenticator.{id}"),
+                Definition::child("security.firewall.authenticator"),
+            )?
+            .replace_argument(0, ref_value(&manager_id))?;
+
+        if container.has_definition("debug.security.firewall") {
+            container
+                .register(
+                    &format!("debug.security.firewall.authenticator.{id}"),
+                    Some(TRACEABLE_AUTHENTICATOR_MANAGER_LISTENER),
+                )?
+                .set_decorated_service(
+                    Some(&format!("security.firewall.authenticator.{id}")),
+                    None,
+                    0,
+                    symfony_dependency_injection::InvalidBehavior::Exception,
+                )?
+                .set_arguments(php_array![ref_value(&format!(
+                    "debug.security.firewall.authenticator.{id}.inner"
+                ))])
+                .add_tag("kernel.reset", php_array!["method" => "reset"]);
+        }
+
+        // user checker listener
+        container
+            .set_definition(
+                &format!("security.listener.user_checker.{id}"),
+                Definition::child("security.listener.user_checker"),
+            )?
+            .replace_argument(0, ref_value(&format!("security.user_checker.{id}")))?
+            .add_tag(
+                "kernel.event_subscriber",
+                php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+            );
+
+        listeners.push(ref_value(&format!("security.firewall.authenticator.{id}")));
+
+        // Add authenticators to the debug:firewall command
+        if container.has_definition("security.command.debug_firewall") {
+            let debug_command = container.get_definition("security.command.debug_firewall")?;
+            let mut by_firewall = debug_command
+                .argument(3)?
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            by_firewall.insert(id, Value::Array(authenticators));
+            debug_command.replace_argument(3, Value::Array(by_firewall))?;
+        }
+
+        config.replace_argument(
+            7,
+            configured_entry_point
+                .clone()
+                .or_else(|| default_entry_point.clone())
+                .map_or(Value::Null, Value::from),
+        )?;
+
+        listeners.extend(auth_listeners);
+
+        // Switch user listener
+        if isset(firewall, "switch_user") {
+            listener_keys.push(Value::from("switch_user"));
+            let listener_id = create_switch_user_listener(
+                container,
+                id,
+                &array(firewall, "switch_user"),
+                default_provider.as_deref(),
+                stateless,
+            )?;
+            listeners.push(ref_value(&listener_id));
+        }
+
+        // Access listener
+        listeners.push(ref_value("security.access_listener"));
+
+        // Exception listener
+        let exception_listener = Reference::new(create_exception_listener(
+            container,
+            firewall,
+            id,
+            configured_entry_point.or(default_entry_point).as_deref(),
+            stateless,
+        )?);
+
+        config.replace_argument(8, get(firewall, "access_denied_handler").clone())?;
+        config.replace_argument(9, get(firewall, "access_denied_url").clone())?;
+
+        container.set_alias(
+            &format!("security.user_checker.{id}"),
+            Alias::new(string(get(firewall, "user_checker")), false),
+        )?;
+
+        let user_checker_locator = container.get_definition("security.user_checker_locator")?;
+        let mut checkers = user_checker_locator
+            .argument(0)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        checkers.insert(
+            id,
+            ServiceClosureArgument::new(ref_value(&format!("security.user_checker.{id}")))
+                .to_value(),
+        );
+        user_checker_locator.replace_argument(0, Value::Array(checkers))?;
+
+        for factory in self.get_sorted_factories() {
+            let key = underscore(factory.get_key());
+            if key != "custom_authenticators" && firewall.contains_key(&Key::from(key.as_str())) {
+                listener_keys.push(Value::from(key));
+            }
+        }
+
+        if get(firewall, "custom_authenticators").is_truthy() {
+            for custom in array(firewall, "custom_authenticators").values() {
+                listener_keys.push(custom.clone());
+            }
+        }
+
+        config.replace_argument(10, Value::Array(PhpArray::list(listener_keys)))?;
+        config.replace_argument(11, get(firewall, "switch_user").clone())?;
+
+        Ok((
+            matcher,
+            listeners,
+            Some(exception_listener),
+            logout_listener_id.map(Reference::new),
+            firewall_authentication_providers,
+        ))
+    }
+
+    /// `createContextListener()`: one listener per context key writes the
+    /// token on the response.
+    fn create_context_listener(
+        &self,
+        container: &mut ContainerBuilder,
+        context_key: &str,
+        firewall_event_dispatcher_id: Option<&str>,
+    ) -> Result<String> {
+        let mut state = self.state();
+        let listener_id = format!(
+            "security.context_listener.{}",
+            state.context_listeners.len()
+        );
+        let listener = container
+            .set_definition(&listener_id, Definition::child("security.context_listener"))?;
+        listener.replace_argument(2, Value::from(context_key))?;
+        if let Some(dispatcher_id) = firewall_event_dispatcher_id {
+            listener.replace_argument(4, ref_value(dispatcher_id))?;
+
+            // the firewalls sharing a context share its session key, so one listener per context is enough to write it
+            if !state
+                .context_listeners
+                .iter()
+                .any(|(_, k)| k == context_key)
+            {
+                listener.add_tag(
+                    "kernel.event_listener",
+                    php_array!["event" => "kernel.response", "method" => "onKernelResponse"],
+                );
+            }
+        }
+
+        state
+            .context_listeners
+            .push((listener_id.clone(), context_key.to_owned()));
+        Ok(listener_id)
+    }
+
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn create_authentication_listeners(
+        &self,
+        container: &mut ContainerBuilder,
+        id: &str,
+        firewall: &PhpArray,
+        authentication_providers: &mut Vec<String>,
+        default_provider: Option<&str>,
+        provider_ids: &[(String, String)],
+        default_entry_point: &Value,
+    ) -> Result<(Vec<Value>, Option<String>)> {
+        let mut listeners = Vec::new();
+        let mut entry_points = PhpArray::new();
+
+        for factory in self.get_sorted_factories() {
+            let key = underscore(factory.get_key());
+
+            if isset(firewall, &key) {
+                let mut user_provider = get_user_provider(
+                    container,
+                    id,
+                    firewall,
+                    &key,
+                    default_provider,
+                    provider_ids,
+                )?;
+
+                if user_provider.is_none() && !factory.is_stateless() {
+                    user_provider = Some(create_missing_user_provider(container, id, &key)?);
+                }
+
+                let factory_config = array(firewall, &key);
+                match factory.create_authenticator(
+                    container,
+                    id,
+                    &factory_config,
+                    user_provider.as_deref(),
+                )? {
+                    Authenticators::Many(ids) => {
+                        for authenticator in ids {
+                            if !authentication_providers.contains(&authenticator) {
+                                authentication_providers.push(authenticator.clone());
+                            }
+                            let _ = entry_points.push(Value::from(authenticator));
+                        }
+                    }
+                    Authenticators::One(authenticator) => {
+                        if !authentication_providers.contains(&authenticator) {
+                            authentication_providers.push(authenticator.clone());
+                        }
+                        entry_points.insert(key.as_str(), Value::from(authenticator));
+                    }
+                }
+
+                if let Some(ids) = factory.create_listeners(container, id, &factory_config) {
+                    for firewall_listener_id in ids? {
+                        listeners.push(ref_value(&firewall_listener_id));
+                    }
+                }
+            }
+        }
+
+        if container.has_definition("debug.security.firewall") {
+            for authenticator_id in authentication_providers.iter_mut() {
+                let traceable_id = format!("debug.{authenticator_id}");
+                container
+                    .register(&traceable_id, Some(TRACEABLE_AUTHENTICATOR))?
+                    .set_arguments(php_array![ref_value(authenticator_id)]);
+                *authenticator_id = traceable_id;
+            }
+        }
+
+        // the actual entry point is configured by the RegisterEntryPointPass
+        container.set_parameter(
+            &format!("security.{id}._indexed_authenticators"),
+            Value::Array(entry_points),
+        )?;
+
+        Ok((
+            listeners,
+            (!default_entry_point.is_null()).then(|| string(default_entry_point)),
+        ))
+    }
+
+    /// `createUserProviders()`: `[normalized name, service id]` of each
+    /// provider.
+    fn create_user_providers(
+        &self,
+        config: &PhpArray,
+        container: &mut ContainerBuilder,
+    ) -> Result<Vec<(String, String)>> {
+        let mut provider_ids = Vec::new();
+        for (name, provider) in array(config, "providers").iter() {
+            let name = string(&name.to_value());
+            let provider = provider.as_array().cloned().unwrap_or_default();
+            let id = self.create_user_dao_provider(&name, &provider, container)?;
+            let normalized = underscore(&name);
+            if let Some(entry) = provider_ids
+                .iter_mut()
+                .find(|(n, _): &&mut (String, String)| *n == normalized)
+            {
+                entry.1 = id;
+            } else {
+                provider_ids.push((normalized, id));
+            }
+        }
+        Ok(provider_ids)
+    }
+
+    fn create_user_dao_provider(
+        &self,
+        name: &str,
+        provider: &PhpArray,
+        container: &mut ContainerBuilder,
+    ) -> Result<String> {
+        let name = get_user_provider_id(name);
+
+        // Doctrine Entity and In-memory DAO provider are managed by factories
+        for factory in self.user_provider_factories() {
+            let key = underscore(factory.get_key());
+
+            if provider.contains_key(&Key::from(key.as_str())) {
+                factory.create(container, &name, &array(provider, &key))?;
+
+                return Ok(name);
+            }
+        }
+
+        // Existing DAO service provider
+        if isset(provider, "id") {
+            let id = string(get(provider, "id"));
+            container.set_alias(&name, Alias::new(id.clone(), false))?;
+
+            return Ok(id);
+        }
+
+        // Chain provider
+        if isset(provider, "chain") {
+            let providers = PhpArray::list(
+                array(&array(provider, "chain"), "providers")
+                    .values()
+                    .map(|p| ref_value(&get_user_provider_id(&string(p)))),
+            );
+
+            container
+                .set_definition(&name, Definition::child("security.user.provider.chain"))?
+                .add_argument(Value::from(IteratorArgument::new(providers)));
+
+            return Ok(name);
+        }
+
+        Err(invalid_configuration(format!(
+            "Unable to create definition for \"{name}\" user provider."
+        )))
+    }
+
+    /// `createExpression()`: one `Expression` service per expression.
+    fn create_expression(
+        &self,
+        container: &mut ContainerBuilder,
+        expression: &str,
+    ) -> Result<Reference> {
+        let id = format!(
+            ".security.expression.{}",
+            ContainerBuilder::hash(&Value::from(expression))
+        );
+        if let Some((_, r)) = self.state().expressions.iter().find(|(i, _)| *i == id) {
+            return Ok(r.clone());
+        }
+
+        let classes = container.class_registry();
+        if !will_be_available(
+            &classes,
+            "symfony/expression-language",
+            EXPRESSION_LANGUAGE,
+            &["symfony/security-bundle"],
+        ) {
+            return Err(Error::new(
+                ErrorKind::Other("RuntimeException".to_owned()),
+                "Unable to use expressions as the Symfony ExpressionLanguage component is not installed. Try running \"composer require symfony/expression-language\".",
+            ));
+        }
+
+        container
+            .register(&id, Some(EXPRESSION))?
+            .add_argument(Value::from(expression));
+
+        let reference = Reference::new(id.clone());
+        self.state().expressions.push((id, reference.clone()));
+        Ok(reference)
+    }
+
+    /// `createRequestMatcher()`: a `ChainRequestMatcher` of the given
+    /// constraints, each matcher registered once.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn create_request_matcher(
+        &self,
+        container: &mut ContainerBuilder,
+        path: &Value,
+        host: &Value,
+        port: &Value,
+        methods: &PhpArray,
+        ips: Option<&PhpArray>,
+        attributes: &PhpArray,
+    ) -> Result<Reference> {
+        let methods =
+            PhpArray::list(methods.values().map(|m| {
+                Value::String(PhpString::from(string(m).to_ascii_uppercase().as_bytes()))
+            }));
+
+        if let Some(ips) = ips.filter(|i| !i.is_empty()) {
+            for ip in ips.values() {
+                let mut used_envs = Vec::new();
+                container.resolve_env_placeholders(
+                    ip.clone(),
+                    &EnvFormat::Placeholder,
+                    Some(&mut used_envs),
+                )?;
+
+                if used_envs.is_empty() && !is_valid_ips(&string(ip)) {
+                    return Err(Error::new(
+                        ErrorKind::Other("LogicException".to_owned()),
+                        format!(
+                            "The given value \"{}\" in the \"security.access_control\" config option is not a valid IP address.",
+                            string(ip)
+                        ),
+                    ));
+                }
+            }
+        }
+
+        let ips_value = ips.map_or(Value::Null, |i| Value::Array(i.clone()));
+        let id = format!(
+            ".security.request_matcher.{}",
+            ContainerBuilder::hash(&Value::Array(php_array![
+                CHAIN_REQUEST_MATCHER,
+                path.clone(),
+                host.clone(),
+                port.clone(),
+                Value::Array(methods.clone()),
+                ips_value.clone(),
+                Value::Array(attributes.clone()),
+            ]))
+        );
+
+        if let Some((_, r)) = self.state().request_matchers.iter().find(|(i, _)| *i == id) {
+            return Ok(r.clone());
+        }
+
+        let mut arguments = PhpArray::new();
+        let mut add =
+            |container: &mut ContainerBuilder, class: &str, argument: Value| -> Result<()> {
+                let lid = format!(
+                    ".security.request_matcher.{}",
+                    ContainerBuilder::hash(&Value::Array(php_array![class, argument.clone()]))
+                );
+                if !container.has_definition(&lid) {
+                    container
+                        .register(&lid, Some(class))?
+                        .set_arguments(php_array![argument]);
+                }
+                let _ = arguments.push(ref_value(&lid));
+                Ok(())
+            };
+        if !methods.is_empty() {
+            add(container, METHOD_REQUEST_MATCHER, Value::Array(methods))?;
+        }
+        if path.is_truthy() {
+            add(container, PATH_REQUEST_MATCHER, path.clone())?;
+        }
+        if host.is_truthy() {
+            add(container, HOST_REQUEST_MATCHER, host.clone())?;
+        }
+        if ips.is_some_and(|i| !i.is_empty()) {
+            add(container, IPS_REQUEST_MATCHER, ips_value)?;
+        }
+        if !attributes.is_empty() {
+            add(
+                container,
+                ATTRIBUTES_REQUEST_MATCHER,
+                Value::Array(attributes.clone()),
+            )?;
+        }
+        if port.is_truthy() {
+            add(container, PORT_REQUEST_MATCHER, port.clone())?;
+        }
+
+        container
+            .register(&id, Some(CHAIN_REQUEST_MATCHER))?
+            .set_arguments(php_array![Value::Array(arguments)]);
+
+        let reference = Reference::new(id.clone());
+        self.state().request_matchers.push((id, reference.clone()));
+        Ok(reference)
+    }
+}
+
+/// `createStrategyDefinition()`.
+#[expect(clippy::fn_params_excessive_bools, reason = "upstream's signature")]
+fn create_strategy_definition(
+    strategy: &str,
+    allow_if_all_abstain_decisions: bool,
+    allow_if_equal_granted_denied_decisions: bool,
+) -> Result<Definition> {
+    let all = Value::Bool(allow_if_all_abstain_decisions);
+    Ok(match strategy {
+        MainConfiguration::STRATEGY_AFFIRMATIVE => {
+            Definition::new(Some(AFFIRMATIVE_STRATEGY), php_array![all])
+        }
+        MainConfiguration::STRATEGY_CONSENSUS => Definition::new(
+            Some(CONSENSUS_STRATEGY),
+            php_array![all, Value::Bool(allow_if_equal_granted_denied_decisions)],
+        ),
+        MainConfiguration::STRATEGY_UNANIMOUS => {
+            Definition::new(Some(UNANIMOUS_STRATEGY), php_array![all])
+        }
+        MainConfiguration::STRATEGY_PRIORITY => {
+            Definition::new(Some(PRIORITY_STRATEGY), php_array![all])
+        }
+        _ => {
+            return Err(invalid_configuration(format!(
+                "The strategy \"{strategy}\" is not supported."
+            )));
+        }
+    })
+}
+
+/// `createRoleHierarchy()`.
+fn create_role_hierarchy(config: &PhpArray, container: &mut ContainerBuilder) -> Result<()> {
+    let hierarchy = get(config, "role_hierarchy");
+    if !hierarchy.is_truthy() {
+        container.remove_definition("security.access.role_hierarchy_voter");
+
+        return Ok(());
+    }
+
+    container.set_parameter("security.role_hierarchy.roles", hierarchy.clone())?;
+    container.remove_definition("security.access.simple_role_voter");
+    Ok(())
+}
+
+/// `getUserProvider()`.
+fn get_user_provider(
+    container: &mut ContainerBuilder,
+    id: &str,
+    firewall: &PhpArray,
+    factory_key: &str,
+    default_provider: Option<&str>,
+    provider_ids: &[(String, String)],
+) -> Result<Option<String>> {
+    let factory_config = array(firewall, factory_key);
+    if isset(&factory_config, "provider") {
+        let provider = string(get(&factory_config, "provider"));
+        let normalized_name = underscore(&provider);
+        let Some((_, found)) = provider_ids.iter().find(|(n, _)| *n == normalized_name) else {
+            return Err(invalid_configuration(format!(
+                "Invalid firewall \"{id}\": user provider \"{provider}\" not found."
+            )));
+        };
+
+        return Ok(Some(found.clone()));
+    }
+
+    if let Some(provider) = default_provider {
+        return Ok(Some(provider.to_owned()));
+    }
+
+    if provider_ids.is_empty() {
+        if get(firewall, "stateless").is_truthy() {
+            return Ok(None);
+        }
+
+        return create_missing_user_provider(container, id, factory_key).map(Some);
+    }
+
+    if factory_key == "remember_me" {
+        return Ok(Some("security.user_providers".to_owned()));
+    }
+
+    Err(invalid_configuration(format!(
+        "Not configuring explicitly the provider for the \"{factory_key}\" authenticator on \"{id}\" firewall is ambiguous as there is more than one registered provider. Set the \"provider\" key to one of the configured providers, even if your custom authenticators don't use it."
+    )))
+}
+
+/// `createMissingUserProvider()`.
+fn create_missing_user_provider(
+    container: &mut ContainerBuilder,
+    id: &str,
+    factory_key: &str,
+) -> Result<String> {
+    let user_provider = format!("security.user.provider.missing.{factory_key}");
+    let definition = Definition::child("security.user.provider.missing");
+    definition.replace_argument(0, Value::from(id))?;
+    container.set_definition(&user_provider, definition)?;
+
+    Ok(user_provider)
+}
+
+/// `createHashers()`.
+fn create_hashers(
+    hashers: &PhpArray,
+    container: &mut ContainerBuilder,
+    classes: &ClassRegistry,
+) -> Result<()> {
+    let mut hasher_map = PhpArray::new();
+    for (class, hasher) in hashers.iter() {
+        let hasher = hasher.as_array().cloned().unwrap_or_default();
+        hasher_map.insert(class.clone(), create_hasher(hasher)?);
+        // The key is not a class, so we register an alias for argument to
+        // ease getting the hasher
+        let class = string(&class.to_value());
+        if classes.class(&class).is_none() {
+            let id = format!("security.password_hasher.{class}");
+            container
+                .register(&id, Some(PASSWORD_HASHER_INTERFACE))?
+                .set_factory(Value::Array(php_array![
+                    ref_value("security.password_hasher_factory"),
+                    "getPasswordHasher"
+                ]))
+                .set_argument(0, Value::from(class.as_str()));
+            container.register_alias_for_argument(
+                &id,
+                PASSWORD_HASHER_INTERFACE,
+                Some(&class),
+                None,
+            )?;
+        }
+    }
+
+    container
+        .get_definition("security.password_hasher_factory")?
+        .set_arguments(php_array![Value::Array(hasher_map)]);
+    Ok(())
+}
+
+/// `createHasher()`: a hasher service reference or its configuration.
+fn create_hasher(mut config: PhpArray) -> Result<Value> {
+    // a custom hasher service
+    if isset(&config, "id") {
+        let reference = ref_value(&string(get(&config, "id")));
+        return Ok(if get(&config, "migrate_from").is_truthy() {
+            Value::Array(php_array![
+                "instance" => reference,
+                "migrate_from" => get(&config, "migrate_from").clone(),
+            ])
+        } else {
+            reference
+        });
+    }
+
+    if get(&config, "migrate_from").is_truthy() {
+        return Ok(Value::Array(config));
+    }
+
+    let algorithm = string(get(&config, "algorithm"));
+    match algorithm.as_str() {
+        // plaintext hasher
+        "plaintext" => Ok(Value::Array(php_array![
+            "class" => PLAINTEXT_PASSWORD_HASHER,
+            "arguments" => php_array![get(&config, "ignore_case").clone()],
+        ])),
+        // pbkdf2 hasher
+        "pbkdf2" => Ok(Value::Array(php_array![
+            "class" => PBKDF2_PASSWORD_HASHER,
+            "arguments" => php_array![
+                get(&config, "hash_algorithm").clone(),
+                get(&config, "encode_as_base64").clone(),
+                get(&config, "iterations").clone(),
+                get(&config, "key_length").clone(),
+            ],
+        ])),
+        // bcrypt hasher
+        "bcrypt" => {
+            config.insert("algorithm", Value::from("native"));
+            config.insert("native_algorithm", Value::from(PASSWORD_BCRYPT));
+            create_hasher(config)
+        }
+        // Argon2i hasher: libsodium has Argon2id, so PASSWORD_ARGON2I
+        "argon2i" => {
+            config.insert("algorithm", Value::from("native"));
+            config.insert("native_algorithm", Value::from(PASSWORD_ARGON2I));
+            create_hasher(config)
+        }
+        "argon2id" => {
+            config.insert("algorithm", Value::from("sodium"));
+            create_hasher(config)
+        }
+        "native" => {
+            let mut arguments = php_array![
+                get(&config, "time_cost").clone(),
+                memory_cost(&config),
+                get(&config, "cost").clone(),
+            ];
+            if isset(&config, "native_algorithm") {
+                arguments.insert(3, get(&config, "native_algorithm").clone());
+            }
+            Ok(Value::Array(php_array![
+                "class" => NATIVE_PASSWORD_HASHER,
+                "arguments" => arguments,
+            ]))
+        }
+        "sodium" => Ok(Value::Array(php_array![
+            "class" => SODIUM_PASSWORD_HASHER,
+            "arguments" => php_array![get(&config, "time_cost").clone(), memory_cost(&config)],
+        ])),
+        // run-time configured hasher
+        _ => Ok(Value::Array(config)),
+    }
+}
+
+/// `(($config['memory_cost'] ?? 0) << 10) ?: null`.
+fn memory_cost(config: &PhpArray) -> Value {
+    let cost = match get(config, "memory_cost") {
+        Value::Int(i) => *i,
+        Value::Null => 0,
+        v => string(v).trim().parse::<i64>().unwrap_or(0),
+    };
+    let shifted = cost.wrapping_shl(10);
+    if shifted == 0 {
+        Value::Null
+    } else {
+        Value::Int(shifted)
+    }
+}
+
+/// `getUserProviderId()`.
+fn get_user_provider_id(name: &str) -> String {
+    format!("security.user.provider.concrete.{}", name.to_lowercase())
+}
+
+/// `createExceptionListener()`.
+fn create_exception_listener(
+    container: &mut ContainerBuilder,
+    config: &PhpArray,
+    id: &str,
+    default_entry_point: Option<&str>,
+    stateless: bool,
+) -> Result<String> {
+    let exception_listener_id = format!("security.exception_listener.{id}");
+    let listener = container.set_definition(
+        &exception_listener_id,
+        Definition::child("security.exception_listener"),
+    )?;
+    listener.replace_argument(3, Value::from(id))?;
+    listener.replace_argument(4, default_entry_point.map_or(Value::Null, ref_value))?;
+    listener.replace_argument(8, Value::Bool(stateless))?;
+
+    // access denied handler setup
+    if isset(config, "access_denied_handler") {
+        listener.replace_argument(6, ref_value(&string(get(config, "access_denied_handler"))))?;
+    } else if isset(config, "access_denied_url") {
+        listener.replace_argument(5, get(config, "access_denied_url").clone())?;
+    }
+
+    Ok(exception_listener_id)
+}
+
+/// `createSwitchUserListener()`.
+fn create_switch_user_listener(
+    container: &mut ContainerBuilder,
+    id: &str,
+    config: &PhpArray,
+    default_provider: Option<&str>,
+    stateless: bool,
+) -> Result<String> {
+    let user_provider = if isset(config, "provider") {
+        Some(get_user_provider_id(&string(get(config, "provider"))))
+    } else {
+        default_provider.map(str::to_owned)
+    };
+
+    let Some(user_provider) = user_provider.filter(|p| !p.is_empty()) else {
+        return Err(invalid_configuration(format!(
+            "Not configuring explicitly the provider for the \"switch_user\" listener on \"{id}\" firewall is ambiguous as there is more than one registered provider."
+        )));
+    };
+    if stateless && !get(config, "target_route").is_null() {
+        return Err(invalid_configuration(format!(
+            "Cannot set a \"target_route\" for the \"switch_user\" listener on the \"{id}\" firewall as it is stateless."
+        )));
+    }
+
+    let switch_user_listener_id = format!("security.authentication.switchuser_listener.{id}");
+    let listener = container.set_definition(
+        &switch_user_listener_id,
+        Definition::child("security.authentication.switchuser_listener"),
+    )?;
+    listener.replace_argument(1, ref_value(&user_provider))?;
+    listener.replace_argument(2, ref_value(&format!("security.user_checker.{id}")))?;
+    listener.replace_argument(3, Value::from(id))?;
+    listener.replace_argument(6, get(config, "parameter").clone())?;
+    listener.replace_argument(7, get(config, "role").clone())?;
+    listener.replace_argument(9, Value::Bool(stateless))?;
+    listener.replace_argument(11, get(config, "target_route").clone())?;
+
+    Ok(switch_user_listener_id)
+}
+
+/// `isValidIps()`.
+fn is_valid_ips(ips: &str) -> bool {
+    let ips_list: Vec<String> = crate::php::split_commas(ips.as_bytes())
+        .into_iter()
+        .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned())
+        .collect();
+
+    if ips_list.is_empty() {
+        return false;
+    }
+
+    ips_list.iter().all(|cidr| is_valid_ip(cidr))
+}
+
+/// `isValidIp()`: an IP address, or one with a netmask in range.
+fn is_valid_ip(cidr: &str) -> bool {
+    let cidr_parts: Vec<&str> = cidr.split('/').collect();
+
+    if cidr_parts.len() == 1 {
+        return cidr_parts[0].parse::<IpAddr>().is_ok();
+    }
+
+    let ip = cidr_parts[0];
+    let netmask = cidr_parts[1];
+
+    if netmask.is_empty() || !netmask.bytes().all(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    let netmask: u128 = netmask.parse().unwrap_or(u128::MAX);
+
+    if ip.parse::<Ipv4Addr>().is_ok() {
+        return netmask <= 32;
+    }
+
+    if ip.parse::<Ipv6Addr>().is_ok() {
+        return netmask <= 128;
+    }
+
+    false
+}
+
+/// `createLogoutUrisParameter()`.
+fn create_logout_uris_parameter(
+    firewalls_config: &PhpArray,
+    container: &mut ContainerBuilder,
+) -> Result<()> {
+    let mut logout_uris = PhpArray::new();
+    for (name, config) in firewalls_config.iter() {
+        let path = config
+            .as_array()
+            .map(|c| array(c, "logout"))
+            .map_or(Value::Null, |l| get(&l, "path").clone());
+        if !path.is_truthy() {
+            continue;
+        }
+
+        if string(&path).starts_with('/') {
+            logout_uris.insert(name.clone(), path);
+        }
+    }
+
+    container.set_parameter("security.logout_uris", Value::Array(logout_uris))
+}
+
+/// The loader of the service files, over the shared container.
+struct Ctx {
+    shared: SharedContainer,
+    classes: Arc<ClassRegistry>,
+    loader: Arc<PhpFileLoader>,
+}
+
+impl Ctx {
+    /// `new PhpFileLoader($container, new FileLocator(\dirname(__DIR__).'/Resources/config'))`.
+    fn new(shared: &SharedContainer) -> Self {
+        let classes = lock(shared).class_registry();
+        let dir = format!("vendor://{CONFIG_DIR}");
+        let loader = PhpFileLoader::new(
+            shared.clone(),
+            Arc::new(FileLocator::new([dir.as_bytes()])),
+            None,
+            false,
+        );
+        for (path, php) in php_files() {
+            loader.register(&path, php);
+        }
+        Self {
+            shared: shared.clone(),
+            classes,
+            loader,
+        }
+    }
+
+    fn c(&self) -> MutexGuard<'_, ContainerBuilder> {
+        lock(&self.shared)
+    }
+
+    /// `$loader->load($file)`.
+    fn load(&self, file: &str) -> Result<()> {
+        self.loader
+            .load(&Value::from(file), None)
+            .map(|_| ())
+            .map_err(|e| from_config_error(&e))
+    }
+}
+
+impl ExtensionInterface for SecurityExtension {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    /// `load($configs, $container)`.
+    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+        with_shared(container, |shared| self.load_shared(configs, shared))
+    }
+
+    /// `getAlias()`: "security", by the naming convention.
+    fn get_alias(&self) -> String {
+        "security".to_owned()
+    }
+
+    /// `prepend()`: the factories that prepend configuration.
+    fn prepend(&self, container: &mut ContainerBuilder) -> Option<Result<()>> {
+        Some(
+            self.get_sorted_factories()
+                .iter()
+                .try_for_each(|factory| factory.prepend(container)),
+        )
+    }
+
+    fn is_extension(&self) -> bool {
+        true
+    }
+
+    fn get_processed_configs(&self) -> Option<Vec<PhpArray>> {
+        Some(self.base.get_processed_configs())
+    }
+
+    fn get_configuration_class(
+        &self,
+        _config: &[PhpArray],
+        _container: &mut ContainerBuilder,
+    ) -> Option<String> {
+        Some(main_configuration::CLASS.to_owned())
+    }
+
+    /// `getConfiguration($config, $container)`: a [`MainConfiguration`]
+    /// of the factories.
+    fn get_configuration(
+        &self,
+        _config: &[PhpArray],
+        _container: &ContainerBuilder,
+    ) -> Option<Box<dyn ConfigurationInterface>> {
+        Some(Box::new(self.configuration()))
+    }
+}

@@ -3,7 +3,10 @@
 //!
 //! Upstream: none
 
+pub mod compiler;
 pub mod main_configuration;
 pub mod security;
+pub mod security_extension;
 
 pub use main_configuration::MainConfiguration;
+pub use security_extension::SecurityExtension;
