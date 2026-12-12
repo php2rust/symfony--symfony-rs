@@ -3348,6 +3348,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-security-bundle"
+version = "0.1.0"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-security-http",
+]
+
+[[package]]
 name = "symfony-security-core"
 version = "0.1.0"
 dependencies = [
@@ -3545,6 +3558,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-test-support",
  "php2rust-value",
+ "serde_json",
 ]
 
 [[package]]

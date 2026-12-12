@@ -1,0 +1,9 @@
+//! User provider factories.
+//!
+//! Upstream: none
+
+pub mod in_memory_factory;
+pub mod user_provider_factory_interface;
+
+pub use in_memory_factory::InMemoryFactory;
+pub use user_provider_factory_interface::UserProviderFactoryInterface;

@@ -41,6 +41,7 @@ members = [
     "crates/browser-kit",
     "crates/security-core",
     "crates/security-csrf",
+    "crates/security-bundle",
     "crates/security-http",
     "crates/options-resolver",
     "crates/password-hasher",

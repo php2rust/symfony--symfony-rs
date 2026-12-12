@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+pub mod args_stub;
 #[expect(
     clippy::module_inception,
     reason = "Caster.php in the Caster directory"
@@ -13,8 +14,11 @@ pub mod const_stub;
 pub mod cut_array_stub;
 pub mod cut_stub;
 pub mod enum_stub;
+pub mod exception_caster;
+pub mod frame_stub;
 pub mod link_stub;
 pub mod scalar_stub;
 pub mod stub_caster;
+pub mod trace_stub;
 pub mod uninitialized_stub;
 pub mod virtual_stub;

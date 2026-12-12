@@ -25,8 +25,9 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 | `VarCloner::cloneVar()`: the breadth-first queue of items and stubs, `setMaxItems()`, `setMaxString()`, `setMinDepth()`, casters by class, parent, interface and `*` (an exception from a caster becomes a `ThrowingCasterException` entry) | `Cloner/VarCloner.php`, `Cloner/AbstractCloner.php`, `Exception/ThrowingCasterException.php` | VarClonerTest 5 of 8 (3 n/a) |
 | `Data`: `getType()`, `getValue()`, `seek()`, `__get()`, `ArrayAccess`, `count()`, iteration, `__toString()`, `with*()`, `dump()` through a `DumperInterface` | `Cloner/Data.php`, `Cloner/Cursor.php`, `Cloner/DumperInterface.php` | DataTest 4 of 5 (1 n/a) |
 | `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`, anonymous classes, class hierarchy order), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest 4 of 4 |
-| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 3 of 13 |
+| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 7 of 13 |
 | `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 9 of 19 (8 n/a) |
+| `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
 | `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
 
 ## Rust shape
@@ -39,7 +40,12 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 - Object handles are `spl_object_id()` numbers kept per live object
   (`cloner::var_cloner::object_id`).
 - A class's file and line (the `file`/`line` attributes) come from
-  `reflection::register_class`; Rust classes have no PHP file.
+  `reflection::register_class`; Rust classes have no PHP file. A
+  function's parameters, signature and location (for `ArgsStub` and the
+  source excerpts of a trace) come from `reflection::register_function`;
+  an unregistered function acts as one PHP cannot reflect.
+- `ExceptionCaster::$srcContext`, `$traceArgs` and its cache of source
+  excerpts are kept per thread.
 
 ## Differences
 
@@ -52,8 +58,12 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
   `php://stdout`, `php://stderr` and standard output can be a terminal.
 - A class's non-private properties come before its private ones in a
   dump (`ClassInfo` keeps the two apart); PHP keeps declaration order.
+- Rust errors are not PHP `\Exception`/`\Error` objects:
+  `castError()`, `castException()`, `castErrorException()` and
+  `castThrowingCasterException()` are not ported. A Twig template's frame
+  is not recognized (its excerpt is the PHP file's).
 - Not ported yet: `HtmlDumper`, `ServerDumper`, the casters
-  for dates, exceptions, reflection, SPL, resources and extensions,
-  `ClassDumpStub` and `castClassDump()`, `ArgsStub`, `TraceStub`,
-  `FrameStub`, `Stub::__serialize()`, `ClassStub::wrapCallable()` and the
-  signature of a callable in a `ClassStub`.
+  for dates, reflection, SPL, resources and extensions,
+  `ClassDumpStub` and `castClassDump()`, `Stub::__serialize()`,
+  `ClassStub::wrapCallable()` and the signature of a callable in a
+  `ClassStub`.
