@@ -10,6 +10,7 @@ mod command;
 mod common;
 mod constraint_test;
 mod constraint_validator_factory_test;
+mod constraint_validator_test;
 mod constraint_violation_list_test;
 mod constraint_violation_test;
 mod constraints;
