@@ -82,7 +82,7 @@ impl Email {
             "mode",
             self.mode.as_deref().map_or(Value::Null, Value::from),
         );
-        properties.insert("normalizer", Value::Null);
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties
     }
 }

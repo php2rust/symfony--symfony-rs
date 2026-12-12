@@ -13,6 +13,9 @@ use symfony_validator::constraints::traverse::Traverse;
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::Class;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
+use symfony_validator::mapping::serialization::{
+    serialize_class_metadata, unserialize_class_metadata,
+};
 use symfony_validator::mapping::{CascadingStrategy, MetadataInterface, TraversalStrategy};
 
 use crate::class_def::{declare_fixtures, fixture};
@@ -20,6 +23,7 @@ use crate::common::{TestResult, shared};
 use crate::fixtures::{
     ClassConstraint, ConstraintA, ConstraintB, NestedComposite, PropertyConstraint,
 };
+use crate::mapping::serialization_test::recorded;
 
 fn class_name() -> String {
     fixture("NestedAttribute\\Entity")
@@ -486,5 +490,27 @@ fn testCascadeConstraintWithExcludedProperties() -> TestResult {
         metadata.get_constrained_properties(),
         ["staticChild", "children"]
     );
+    Ok(())
+}
+
+#[test]
+fn testSerialize() -> TestResult {
+    let mut metadata = metadata();
+    metadata.add_constraint(shared(ConstraintA::new(
+        Value::from("A"),
+        Value::Null,
+        None,
+    )))?;
+    metadata.add_constraint(b_in(&["TestGroup"]))?;
+    metadata.add_property_constraint("firstName", a())?;
+    metadata.add_getter_constraint("lastName", shared(ConstraintB::default()))?;
+
+    let serialized = serialize_class_metadata(&metadata)?;
+    // the serialized form is PHP's (`scripts/record.sh validator-serialize`)
+    assert_eq!(
+        serialized.to_string_lossy(),
+        String::from_utf8_lossy(&recorded("class"))
+    );
+    assert_eq!(metadata, unserialize_class_metadata(serialized.as_bytes())?);
     Ok(())
 }

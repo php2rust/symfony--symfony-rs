@@ -412,6 +412,29 @@ impl Normalizer {
         self.name
     }
 
+    /// The option as PHP keeps it in the constraint's property: the
+    /// function name (`'trim'`), or a `Closure` for another callable.
+    pub fn to_value(normalizer: Option<&Self>) -> Value {
+        match normalizer {
+            None => Value::Null,
+            Some(normalizer) => normalizer
+                .name
+                .map_or_else(|| normalizer.closure(), Value::from),
+        }
+    }
+
+    /// `$normalizer(...)`: the callable as a `Closure` object.
+    pub fn closure(&self) -> Value {
+        let function = Arc::clone(&self.function);
+        php_value::object::Closure::object(move |arguments| {
+            let value = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            function(&value).unwrap_or(Value::Null)
+        })
+    }
+
     /// `($normalizer)($value)`.
     pub fn call(&self, value: &php_value::PhpString) -> Result<Value, Error> {
         (self.function)(value)

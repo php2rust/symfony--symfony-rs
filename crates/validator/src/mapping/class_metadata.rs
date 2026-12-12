@@ -34,23 +34,23 @@ pub const GROUP_SEQUENCE_PROVIDER_INTERFACE: &str =
 /// The identity of a member in its [`ClassMetadata`] (PHP's `===` on the
 /// member object).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MemberId(usize);
+pub struct MemberId(pub(crate) usize);
 
 /// `ClassMetadata`.
 #[derive(Debug, Clone)]
 pub struct ClassMetadata {
-    generic: GenericMetadata,
-    name: String,
-    default_group: String,
-    arena: Vec<Arc<MemberMetadata>>,
-    members: Vec<(String, Vec<MemberId>)>,
-    properties: Vec<(String, MemberId)>,
-    getters: Vec<(String, MemberId)>,
-    group_sequence: Option<GroupSequence>,
-    group_sequence_provider: bool,
-    group_provider: Option<String>,
-    cascading_strategy: CascadingStrategy,
-    traversal_strategy: TraversalStrategy,
+    pub(crate) generic: GenericMetadata,
+    pub(crate) name: String,
+    pub(crate) default_group: String,
+    pub(crate) arena: Vec<Arc<MemberMetadata>>,
+    pub(crate) members: Vec<(String, Vec<MemberId>)>,
+    pub(crate) properties: Vec<(String, MemberId)>,
+    pub(crate) getters: Vec<(String, MemberId)>,
+    pub(crate) group_sequence: Option<GroupSequence>,
+    pub(crate) group_sequence_provider: bool,
+    pub(crate) group_provider: Option<String>,
+    pub(crate) cascading_strategy: CascadingStrategy,
+    pub(crate) traversal_strategy: TraversalStrategy,
 }
 
 fn index_get(index: &[(String, MemberId)], property: &str) -> Option<MemberId> {

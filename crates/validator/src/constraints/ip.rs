@@ -139,13 +139,7 @@ impl Ip {
         self.base.properties(&mut properties);
         properties.insert("version", Value::from(self.version.as_str()));
         properties.insert("message", Value::from(self.message.as_str()));
-        properties.insert(
-            "normalizer",
-            self.normalizer
-                .as_ref()
-                .and_then(Normalizer::name)
-                .map_or(Value::Null, Value::from),
-        );
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties
     }
 }

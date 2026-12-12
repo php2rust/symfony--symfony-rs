@@ -32,12 +32,12 @@ pub enum MemberKind {
 /// `MemberMetadata` (a `PropertyMetadata` or a `GetterMetadata`).
 #[derive(Debug, Clone)]
 pub struct MemberMetadata {
-    generic: GenericMetadata,
-    class: String,
+    pub(crate) generic: GenericMetadata,
+    pub(crate) class: String,
     /// The property or the method name.
-    name: String,
-    property: String,
-    kind: MemberKind,
+    pub(crate) name: String,
+    pub(crate) property: String,
+    pub(crate) kind: MemberKind,
 }
 
 /// The declaration of `class`, as `new \ReflectionClass($class)` finds it.

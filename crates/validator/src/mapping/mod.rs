@@ -10,6 +10,7 @@ pub mod factory;
 pub mod generic_metadata;
 pub mod loader;
 pub mod member_metadata;
+pub mod serialization;
 
 use std::any::Any;
 use std::fmt;

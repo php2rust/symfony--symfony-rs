@@ -135,7 +135,7 @@ impl Regex {
                 .map_or(Value::Null, Value::from),
         );
         properties.insert("match", Value::Bool(self.r#match));
-        properties.insert("normalizer", Value::Null);
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties
     }
 }

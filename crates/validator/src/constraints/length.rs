@@ -153,7 +153,7 @@ impl Length {
         properties.insert("max", self.max.map_or(Value::Null, Value::Int));
         properties.insert("min", self.min.map_or(Value::Null, Value::Int));
         properties.insert("charset", Value::from(self.charset.as_str()));
-        properties.insert("normalizer", Value::Null);
+        properties.insert("normalizer", Normalizer::to_value(self.normalizer.as_ref()));
         properties.insert("countUnit", Value::from(self.count_unit.as_str()));
         properties
     }
