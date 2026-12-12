@@ -17,7 +17,7 @@ DependencyInjection/Compiler/RegisterLdapLocatorPass.php	RegisterLdapLocatorPass
 DependencyInjection/Compiler/RegisterTokenUsageTrackingPass.php	RegisterTokenUsageTrackingPass	30	pending	
 DependencyInjection/Compiler/ReplaceDecoratedRememberMeHandlerPass.php	ReplaceDecoratedRememberMeHandlerPass	28	pending	
 DependencyInjection/Compiler/SortFirewallListenersPass.php	SortFirewallListenersPass	47	pending	
-DependencyInjection/MainConfiguration.php	MainConfiguration	394	pending	
+DependencyInjection/MainConfiguration.php	MainConfiguration	394	ported	crates/security-bundle/src/dependency_injection/main_configuration.rs
 DependencyInjection/Security/AccessToken/CasTokenHandlerFactory.php	CasTokenHandlerFactory	45	pending	
 DependencyInjection/Security/AccessToken/OAuth2TokenHandlerFactory.php	OAuth2TokenHandlerFactory	19	pending	
 DependencyInjection/Security/AccessToken/OidcTokenHandlerFactory.php	OidcTokenHandlerFactory	165	pending	
@@ -26,9 +26,9 @@ DependencyInjection/Security/AccessToken/ServiceTokenHandlerFactory.php	ServiceT
 DependencyInjection/Security/AccessToken/TokenHandlerFactoryInterface.php	TokenHandlerFactoryInterface	9	pending	
 DependencyInjection/Security/Factory/AbstractFactory.php	AbstractFactory	84	pending	
 DependencyInjection/Security/Factory/AccessTokenFactory.php	AccessTokenFactory	106	pending	
-DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php	AuthenticatorFactoryInterface	10	pending	
+DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php	AuthenticatorFactoryInterface	10	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/CustomAuthenticatorFactory.php	CustomAuthenticatorFactory	37	pending	
-DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php	FirewallListenerFactoryInterface	6	pending	
+DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php	FirewallListenerFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/FormLoginFactory.php	FormLoginFactory	41	pending	
 DependencyInjection/Security/Factory/FormLoginLdapFactory.php	FormLoginLdapFactory	19	pending	
 DependencyInjection/Security/Factory/HttpBasicFactory.php	HttpBasicFactory	35	pending	
@@ -40,11 +40,11 @@ DependencyInjection/Security/Factory/LoginLinkFactory.php	LoginLinkFactory	127	p
 DependencyInjection/Security/Factory/LoginThrottlingFactory.php	LoginThrottlingFactory	92	pending	
 DependencyInjection/Security/Factory/RememberMeFactory.php	RememberMeFactory	195	pending	
 DependencyInjection/Security/Factory/RemoteUserFactory.php	RemoteUserFactory	37	pending	
-DependencyInjection/Security/Factory/StatelessAuthenticatorFactoryInterface.php	StatelessAuthenticatorFactoryInterface	6	pending	
+DependencyInjection/Security/Factory/StatelessAuthenticatorFactoryInterface.php	StatelessAuthenticatorFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/X509Factory.php	X509Factory	41	pending	
-DependencyInjection/Security/UserProvider/InMemoryFactory.php	InMemoryFactory	43	pending	
+DependencyInjection/Security/UserProvider/InMemoryFactory.php	InMemoryFactory	43	ported	crates/security-bundle/src/dependency_injection/security/user_provider/in_memory_factory.rs
 DependencyInjection/Security/UserProvider/LdapFactory.php	LdapFactory	51	pending	
-DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	UserProviderFactoryInterface	9	pending	
+DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	UserProviderFactoryInterface	9	ported	crates/security-bundle/src/dependency_injection/security/user_provider/user_provider_factory_interface.rs
 DependencyInjection/SecurityExtension.php	SecurityExtension	855	pending	
 EventListener/FirewallListener.php	FirewallListener	45	pending	
 EventListener/VoteListener.php	VoteListener	19	pending	
