@@ -1,5 +1,5 @@
-//! Port of EmailValidatorTest.php. testModeStrict and
-//! testStrictWithInvalidEmails wait for an egulias/email-validator port.
+//! Port of EmailValidatorTest.php. The strict mode tests need the
+//! `email-strict` feature (egulias/email-validator).
 //!
 //! Upstream: symfony/validator Tests/Constraints/EmailValidatorTest.php
 
@@ -246,6 +246,97 @@ fn testInvalidAllowNoTldEmails() -> Result<(), Error> {
             with_message(mode(Email::VALIDATION_MODE_HTML5_ALLOW_NO_TLD)),
             "myMessage",
         )?;
+    }
+    Ok(())
+}
+
+#[cfg(feature = "email-strict")]
+#[test]
+fn testModeStrict() -> Result<(), Error> {
+    assert_valid("example@mywebsite.tld", mode(Email::VALIDATION_MODE_STRICT))
+}
+
+/// `getInvalidEmailsForStrictChecks()`.
+#[cfg(feature = "email-strict")]
+fn invalid_emails_for_strict_checks() -> Vec<Vec<u8>> {
+    let mut emails: Vec<Vec<u8>> = [
+        "test@example.com test",
+        "user  name@example.com",
+        "user   name@example.com",
+        "example.@example.co.uk",
+        "example@example@example.co.uk",
+        "(test_exampel@example.fr)",
+        "example(example)example@example.co.uk",
+        ".example@localhost",
+        "ex\\ample@localhost",
+        "example@local\\host",
+        "example@localhost.",
+        "user name@example.com",
+        "username@ example . com",
+        "example@(fake).com",
+        "example@(fake.com",
+        "username@example,com",
+        "usern,ame@example.com",
+        "user[na]me@example.com",
+        "\"\"\"@iana.org",
+        "\"\\\"@iana.org",
+        "\"test\"test@iana.org",
+        "\"test\"\"test\"@iana.org",
+        "\"test\".\"test\"@iana.org",
+        "\"test\".test@iana.org",
+        "\"test\"\0@iana.org",
+        "\"test\\\"@iana.org",
+    ]
+    .iter()
+    .map(|email| email.as_bytes().to_vec())
+    .collect();
+    emails.push(b"\xE2@iana.org".to_vec());
+    emails.push(b"test@\xE2.org".to_vec());
+    emails.extend(
+        [
+            // single-quoted in PHP: a backslash and a letter, not CR LF
+            "\\r\\ntest@iana.org",
+            "\\r\\n test@iana.org",
+            "\\r\\n \\r\\ntest@iana.org",
+            "\\r\\n \\r\\ntest@iana.org",
+            "\\r\\n \\r\\n test@iana.org",
+            "test@iana.org \\r\\n",
+            "test@iana.org \\r\\n ",
+            "test@iana.org \\r\\n \\r\\n",
+            "test@iana.org \\r\\n\\r\\n",
+            "test@iana.org  \\r\\n\\r\\n ",
+            "test@iana/icann.org",
+            "test@foo;bar.com",
+            "test;123@foobar.com",
+            "test@example..com",
+            "email.email@email.\"",
+            "test@email>",
+            "test@email<",
+            "test@email{",
+        ]
+        .iter()
+        .map(|email| email.as_bytes().to_vec()),
+    );
+    // email with warnings
+    emails.push([&[b'x'; 254][..], b"@example.com"].concat());
+    emails
+}
+
+#[cfg(feature = "email-strict")]
+#[test]
+fn testStrictWithInvalidEmails() -> Result<(), Error> {
+    for email_bytes in invalid_emails_for_strict_checks() {
+        let constraint = email(with_message(mode(Email::VALIDATION_MODE_STRICT)));
+        let mut test = test_case();
+        test.validate(
+            &Value::String(PhpString::from(email_bytes.as_slice())),
+            &constraint,
+        )?;
+        let quoted = [&b"\""[..], &email_bytes, b"\""].concat();
+        test.build_violation("myMessage")
+            .set_parameter("{{ value }}", Value::String(PhpString::from(quoted)))
+            .set_code(Email::INVALID_FORMAT_ERROR)
+            .assert_raised();
     }
     Ok(())
 }

@@ -595,6 +595,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
+name = "egulias-email-validator"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/egulias--email-validator-rs?rev=457557bb775144b2cc014cc86fdb90e8a7425672#457557bb775144b2cc014cc86fdb90e8a7425672"
+dependencies = [
+ "encoding_rs",
+ "icu_properties",
+ "idna",
+ "php2rust-doctrine-lexer",
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1920,6 +1933,15 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=27d81b4e2438468ce0ca6c771d3206905faf4bab#27d81b4e2438468ce0ca6c771d3206905faf4bab"
 dependencies = [
  "jiff 1.0.3",
+ "php2rust-value",
+]
+
+[[package]]
+name = "php2rust-doctrine-lexer"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--lexer-rs?rev=da127be701f24b33c018fd4b1f97d99d1038dcdc#da127be701f24b33c018fd4b1f97d99d1038dcdc"
+dependencies = [
+ "php2rust-regex",
  "php2rust-value",
 ]
 
@@ -3563,6 +3585,7 @@ dependencies = [
 name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
+ "egulias-email-validator",
  "encoding_rs",
  "icu_locale",
  "icu_locale_core",

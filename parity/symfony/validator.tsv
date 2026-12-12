@@ -351,10 +351,10 @@ Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testInvalidEmails	p
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testInvalidHtml5Emails	ported	crates/validator/tests/constraints/email_validator_test.rs::testInvalidHtml5Emails
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testModeHtml5	ported	crates/validator/tests/constraints/email_validator_test.rs::testModeHtml5
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testModeHtml5AllowNoTld	ported	crates/validator/tests/constraints/email_validator_test.rs::testModeHtml5AllowNoTld
-Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testModeStrict	pending	
+Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testModeStrict	ported	crates/validator/tests/constraints/email_validator_test.rs::testModeStrict
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testNullIsValid	ported	crates/validator/tests/constraints/email_validator_test.rs::testNullIsValid
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testObjectEmptyStringIsValid	ported	crates/validator/tests/constraints/email_validator_test.rs::testObjectEmptyStringIsValid
-Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testStrictWithInvalidEmails	pending	
+Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testStrictWithInvalidEmails	ported	crates/validator/tests/constraints/email_validator_test.rs::testStrictWithInvalidEmails
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testUnknownDefaultModeTriggerException	ported	crates/validator/tests/constraints/email_validator_test.rs::testUnknownDefaultModeTriggerException
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testUnknownModesOnValidateTriggerException	ported	crates/validator/tests/constraints/email_validator_test.rs::testUnknownModesOnValidateTriggerException
 Tests/Constraints/EmailValidatorTest.php	EmailValidatorTest::testValidEmails	ported	crates/validator/tests/constraints/email_validator_test.rs::testValidEmails
