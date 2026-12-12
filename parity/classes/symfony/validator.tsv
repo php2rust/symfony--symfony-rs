@@ -26,8 +26,8 @@ Constraints/CallbackValidator.php	CallbackValidator	36	ported	crates/validator/s
 Constraints/CardScheme.php	CardScheme	36	ported	crates/validator/src/constraints/card_scheme.rs
 Constraints/CardSchemeValidator.php	CardSchemeValidator	81	ported	crates/validator/src/constraints/card_scheme.rs
 Constraints/Cascade.php	Cascade	16	ported	crates/validator/src/constraints/cascade.rs
-Constraints/Charset.php	Charset	22	pending	
-Constraints/CharsetValidator.php	CharsetValidator	27	pending	
+Constraints/Charset.php	Charset	22	ported	crates/validator/src/constraints/charset.rs
+Constraints/CharsetValidator.php	CharsetValidator	27	ported	crates/validator/src/constraints/charset.rs
 Constraints/Choice.php	Choice	58	ported	crates/validator/src/constraints/choice.rs
 Constraints/ChoiceValidator.php	ChoiceValidator	77	ported	crates/validator/src/constraints/choice.rs
 Constraints/Cidr.php	Cidr	72	ported	crates/validator/src/constraints/cidr.rs

@@ -101,13 +101,13 @@ Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValid
 Tests/Constraints/CardSchemeValidatorTest.php	CardSchemeValidatorTest::testValidNumbersWithNewLine	ported	crates/validator/tests/constraints/card_scheme_validator_test.rs::testValidNumbersWithNewLine
 Tests/Constraints/CascadeTest.php	CascadeTest::testCascadeAttribute	ported	crates/validator/tests/constraints/cascade_test.rs::testCascadeAttribute
 Tests/Constraints/CascadeTest.php	CascadeTest::testExcludeProperties	ported	crates/validator/tests/constraints/cascade_test.rs::testExcludeProperties
-Tests/Constraints/CharsetTest.php	CharsetTest::testAttributes	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testMultipleEncodingCanBeSet	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testSingleEncodingCanBeSet	pending	
-Tests/Constraints/CharsetTest.php	CharsetTest::testThrowsOnNoCharset	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testEncodingIsValid	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testInvalidValues	pending	
-Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testNonStringValues	pending	
+Tests/Constraints/CharsetTest.php	CharsetTest::testAttributes	ported	crates/validator/tests/constraints/charset_test.rs::testAttributes
+Tests/Constraints/CharsetTest.php	CharsetTest::testMultipleEncodingCanBeSet	ported	crates/validator/tests/constraints/charset_test.rs::testMultipleEncodingCanBeSet
+Tests/Constraints/CharsetTest.php	CharsetTest::testSingleEncodingCanBeSet	ported	crates/validator/tests/constraints/charset_test.rs::testSingleEncodingCanBeSet
+Tests/Constraints/CharsetTest.php	CharsetTest::testThrowsOnNoCharset	ported	crates/validator/tests/constraints/charset_test.rs::testThrowsOnNoCharset
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testEncodingIsValid	ported	crates/validator/tests/constraints/charset_validator_test.rs::testEncodingIsValid
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/charset_validator_test.rs::testInvalidValues
+Tests/Constraints/CharsetValidatorTest.php	CharsetValidatorTest::testNonStringValues	ported	crates/validator/tests/constraints/charset_validator_test.rs::testNonStringValues
 Tests/Constraints/ChoiceTest.php	ChoiceTest::testAttributes	ported	crates/validator/tests/constraints/choice_test.rs::testAttributes
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testChoicesOrCallbackExpected	ported	crates/validator/tests/constraints/choice_validator_test.rs::testChoicesOrCallbackExpected
 Tests/Constraints/ChoiceValidatorTest.php	ChoiceValidatorTest::testExpectArrayIfMultipleIsTrue	ported	crates/validator/tests/constraints/choice_validator_test.rs::testExpectArrayIfMultipleIsTrue

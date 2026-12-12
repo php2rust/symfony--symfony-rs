@@ -70,6 +70,7 @@ $testFileClasses = [
     'Constraints/RangeValidatorTest.php' => ['Limit', 'MinMax'],
     'Constraints/CardSchemeTest.php' => ['CardSchemeDummy'],
     'Constraints/CascadeTest.php' => ['CascadeDummy'],
+    'Constraints/CharsetTest.php' => ['CharsetDummy'],
     'Constraints/ChoiceTest.php' => ['ChoiceDummy'],
     'Constraints/CidrTest.php' => ['CidrDummy'],
     'Constraints/CountTest.php' => ['CountDummy'],

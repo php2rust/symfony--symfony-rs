@@ -994,7 +994,19 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     in PHP. The default locale `en_US_POSIX` (and `C`, `POSIX`) uses ICU
     word rules ICU4X lacks, so it is refused with an `Unsupported` error.
     Recommended: accept the hiragana difference, pinned by
-    `word_parts_as_php`. Asked on a decision card, December 11.
+    `word_parts_as_php`. **Accepted by the owner, December 11** ("port
+    WordCount with ICU4X word breaks and list the differences").
+25. **Encoding detection in `Charset` (validator, December 12).**
+    `mb_detect_encoding($s, $encodings, true)` picks between candidate
+    encodings by a score of the decoded text; the port has no such score.
+    It detects `ASCII`, `UTF-8` and `ISO-8859-1` (`7bit` and `8bit` are
+    never detected, as in PHP) and answers as PHP when the score cannot
+    decide: an ASCII string (the first listed candidate wins) or a single
+    candidate. A non-ASCII string that is valid both as UTF-8 and as
+    ISO-8859-1, when both are listed, and any other encoding mbstring
+    knows are refused with an `Unsupported` error (886 of the 930 recorded
+    detections answered, 44 refused, ValueErrors as PHP's; pinned by `mb_detect_encoding_as_php`).
+    Recommended: keep the refusal until a user needs a scored choice.
 
 ## M0 progress
 

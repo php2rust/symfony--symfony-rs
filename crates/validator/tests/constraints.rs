@@ -14,6 +14,8 @@ mod callback_validator_test;
 mod card_scheme_test;
 mod card_scheme_validator_test;
 mod cascade_test;
+mod charset_test;
+mod charset_validator_test;
 mod choice_test;
 mod choice_validator_test;
 mod cidr_test;

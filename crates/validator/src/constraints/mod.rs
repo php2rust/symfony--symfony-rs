@@ -14,6 +14,7 @@ pub mod blank;
 pub mod callback;
 pub mod card_scheme;
 pub mod cascade;
+pub mod charset;
 pub mod choice;
 pub mod cidr;
 pub mod collection;
@@ -124,6 +125,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "BlankValidator" => Arc::new(blank::BlankValidator),
         "CallbackValidator" => Arc::new(callback::CallbackValidator),
         "CardSchemeValidator" => Arc::new(card_scheme::CardSchemeValidator),
+        "CharsetValidator" => Arc::new(charset::CharsetValidator),
         "ChoiceValidator" => Arc::new(choice::ChoiceValidator),
         "CidrValidator" => Arc::new(cidr::CidrValidator),
         "CollectionValidator" => Arc::new(collection::CollectionValidator),
