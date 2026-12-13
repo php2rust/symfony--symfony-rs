@@ -48,4 +48,8 @@ impl LoaderInterface for LoaderChain {
         }
         Ok(success)
     }
+
+    fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {
+        Some(&self.loaders)
+    }
 }

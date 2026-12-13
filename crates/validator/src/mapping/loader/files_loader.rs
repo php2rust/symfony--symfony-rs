@@ -53,4 +53,8 @@ impl LoaderInterface for FilesLoader {
     fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool, Error> {
         self.chain.load_class_metadata(metadata)
     }
+
+    fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {
+        Some(self.chain.get_loaders())
+    }
 }
