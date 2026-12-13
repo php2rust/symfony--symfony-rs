@@ -166,9 +166,10 @@ pub struct PhpFileLoader {
     this: Weak<Self>,
 }
 
-/// The key of a path in the registry: `\` and `/` alike.
+/// The key of a path in the registry: `\` and `/` alike, and an
+/// embedded (`vendor://`) path with its `..` segments resolved.
 fn file_key(path: &str) -> String {
-    path.replace('\\', "/")
+    symfony_finder::embedded::resolve(&path.replace('\\', "/"))
 }
 
 impl PhpFileLoader {
