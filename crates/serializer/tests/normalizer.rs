@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+mod abstract_object_normalizer_test;
 mod array_denormalizer_test;
 mod backed_enum_normalizer_test;
 mod constraint_violation_list_normalizer_test;

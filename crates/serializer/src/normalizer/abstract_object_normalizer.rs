@@ -175,6 +175,26 @@ impl AbstractObjectNormalizer {
         })
     }
 
+    /// How many entries `$attributesCache` holds (its size is kept under
+    /// about 1,000).
+    pub fn attributes_cache_len(&self) -> usize {
+        self.attributes_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .map
+            .len()
+    }
+
+    /// How many entries `$typeCache` holds (its size is kept under about
+    /// 1,000).
+    pub fn type_cache_len(&self) -> usize {
+        self.type_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .map
+            .len()
+    }
+
     /// `($this->objectClassResolver)($object)`.
     ///
     /// # Errors
