@@ -1,0 +1,30 @@
+[package]
+name = "symfony-doctrine-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/doctrine-bridge component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
+php2rust-doctrine-collections = { workspace = true }
+php2rust-doctrine-dbal = { workspace = true }
+php2rust-doctrine-event-manager = { workspace = true }
+php2rust-doctrine-orm = { workspace = true }
+php2rust-doctrine-persistence = { workspace = true }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-form = { path = "../form" }
+symfony-options-resolver = { path = "../options-resolver" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

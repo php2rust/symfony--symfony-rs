@@ -1,0 +1,31 @@
+# Symfony DoctrineBridge
+
+Private workspace crate: a port of `symfony/doctrine-bridge` v8.1.9
+(`1ada49a9`), grown one part at a time. MIT; Symfony source and tests
+copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
+Symfony.
+
+The bridge runs on php2rust's Doctrine ports
+([php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs)
+and its dbal, persistence, collections and event-manager crates), at the
+commits doctrine--orm-rs pins. The ORM's API is asynchronous; the bridge
+runs it to completion where PHP's calls are synchronous (`run_now()`), as
+the ORM's own synchronous persistence interfaces do.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `IdReader`: single and composite ids, integer ids, ids through a single-field association, `getIdValue()` (`''` for `null`, upstream's `RuntimeException` for an object the manager does not hold); as a PHP object (`IdReaderObject`) | `Form/ChoiceList/IdReader.php` | DoctrineChoiceLoaderTest |
+| `DoctrineChoiceLoader`: choices from the object loader or the repository's `findAll()`, values and choices for ids through the id reader (a value callable bound to the id reader is known as `$idReader->getIdValue(...)`: `Callable::bound()`), upstream's `LogicException` and `InvalidArgumentException` | `Form/ChoiceList/DoctrineChoiceLoader.php`, `Form/ChoiceList/EntityLoaderInterface.php` | DoctrineChoiceLoaderTest 14 of 14 |
+| `ORMQueryBuilderLoader`: `getEntities()`, `getEntitiesByIds()` (an `IN` clause with integer or string array parameters; non-integer and empty values filtered out; a limit or an offset filters in PHP). A `QueryBuilder` is not `Send`, so the loader keeps what makes it (`MakeQueryBuilder`) | `Form/ChoiceList/ORMQueryBuilderLoader.php` | ORMQueryBuilderLoaderTest 5 of 7 (the 2 uid tests need symfony/uid) |
+| `CollectionToArrayTransformer` (the ORM's collections and other `ReadableCollection` objects) and `MergeDoctrineCollectionListener` (`clear()` when all items were removed; priority 5 on `SUBMIT`) | `Form/DataTransformer/CollectionToArrayTransformer.php`, `Form/EventListener/MergeDoctrineCollectionListener.php` | CollectionToArrayTransformerTest 8 of 8, MergeDoctrineCollectionListenerTest 2 of 2 |
+| `DoctrineType` (over `DoctrineTypeLoader`: `getLoader()` and `getQueryBuilderPartsForCachingHash()`) and `EntityType`: the `em`, `class`, `query_builder` (a `QueryBuilderObject` or a callable that gets an `EntityRepositoryObject`), `choice_loader`, `choice_label`, `choice_name`, `choice_value`, `id_reader` and `uid_format` options, cached id readers and entity loaders; `DoctrineOrmExtension`; the option values `ObjectManagerObject` (one object per manager), `QueryBuilderObject`, `EntityRepositoryObject` | `Form/Type/DoctrineType.php`, `Form/Type/EntityType.php`, `Form/DoctrineOrmExtension.php` | EntityTypeTest 12 of 92 (`tests/form/types/entity_type_test.rs`) |
+| `DoctrineOrmTypeGuesser`: type, required, max length and pattern guesses from the ORM's class metadata (`GuessedMetadata`) | `Form/DoctrineOrmTypeGuesser.php` | DoctrineOrmTypeGuesserTest 7 of 7 |
+| `test::recorded_classes`: declares recorded entity classes (the reflection a recorder writes in the format of doctrine--orm-rs's model recorder) in persistence's class registry and the ORM's attribute registry | none | the tests' fixtures (`tests/data/fixtures.json`, `scripts/record.sh doctrine-bridge-fixtures`) |
+
+## Known differences from PHP
+
+| Area | PHP | This port | Why |
+|---|---|---|---|
+| `uid_format` option, `UuidType`, `UlidType` | symfony/uid's formats and Doctrine types | A format other than `null` throws PHP's `Class "Symfony\Component\Uid\Uuid" not found`; the uid types are not registered | symfony/uid is not ported |
+| `query_builder` callables | Any method chain on the repository's `QueryBuilder` | The callable gets an `EntityRepositoryObject` whose `createQueryBuilder()` answers; Rust code makes other builders with `QueryBuilderObject::value()` | The ORM's `QueryBuilder` is not a PHP object here |
+| Value callables bound to an id reader | `[$idReader, 'getIdValue']` arrays and `$idReader->getIdValue(...)` | Only closures made with `Callable::bound()` | Callables are Rust closures |
