@@ -42,6 +42,8 @@ pub mod locale_aware_listener;
 pub mod locale_listener;
 pub mod log;
 pub mod program;
+pub mod query_parameter_value_resolver;
+pub mod request_header_value_resolver;
 pub mod response_listener;
 pub mod router_listener;
 pub mod service_value_resolver;
