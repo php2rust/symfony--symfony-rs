@@ -117,6 +117,11 @@ fn return_true(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::Bool(true))
 }
 
+/// `return '' !== $this->published;`
+fn published_not_empty(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(this.get("published")? != Value::from("")))
+}
+
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
 pub fn bodies() -> HashMap<String, RustBody> {
@@ -130,6 +135,7 @@ pub fn bodies() -> HashMap<String, RustBody> {
         ("Fixtures\\SiblingHolder", "__construct", sibling_holder_construct),
         ("Fixtures\\PropertySiblingHolder", "__construct", property_sibling_holder_construct),
         ("Fixtures\\OtherSerializedNameDummy", "getBuzForExport", buz_for_export),
+        ("Normalizer\\ObjectWithPublicPublishedPropertyAndIsser", "isPublished", published_not_empty),
         ("Fixtures\\MagicSetDummy", "__set", params_set),
         ("Fixtures\\MagicSetDummy", "__get", params_get),
         ("Fixtures\\MagicSetDummy", "__isset", return_true),

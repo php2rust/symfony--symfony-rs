@@ -1823,3 +1823,455 @@ fn testDenormalizeWithIgnoreAttributeAndPrivateProperties() {
     write(&expected, "foo", "set");
     assert_equals(Value::Object(expected), &obj);
 }
+
+/// `new ObjectNormalizer(new ClassMetadataFactory(new AttributeLoader()))`.
+fn attribute_normalizer() -> ObjectNormalizer {
+    declared::declare();
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+fn plain() -> ObjectNormalizer {
+    declared::declare();
+    ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()
+}
+
+#[test]
+fn testObjectNormalizerWithAttributeLoaderAndObjectHasStaticProperty() {
+    use php_value::reflection::{ClassInfo, PropertyKind};
+    let normalizer = attribute_normalizer();
+    let name = declared::anonymous(
+        "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
+        1449,
+    );
+    if !symfony_serializer::php::class_exists(&name) {
+        let mut foo = declared::declared_property(&name, "foo", php_value::reflection::Visibility::Public, Some("string"));
+        foo.kind = PropertyKind::Static;
+        declared::define(ClassInfo::new(&name).property(foo), &[], Default::default());
+    }
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        norm(&normalizer, &declared::value(&name, &[]), None, &PhpArray::new())
+    );
+}
+
+#[test]
+fn testDenormalizeDoesNotMixUpAttributesOfClassesWithSimilarNames() {
+    denorm(&plain(), php_array!["Lineid" => 1], &local("Order"), None, &PhpArray::new()).unwrap();
+    let line = denorm(&plain(), php_array!["id" => 5], &local("OrderLine"), None, &PhpArray::new()).unwrap();
+    assert_eq!(Value::from(5), read(&line, "id"));
+}
+
+#[test]
+fn testNormalizeDoesNotMixUpAttributesOfClassesWithSimilarNames() {
+    declared::declare();
+    let factory = class_metadata_factory();
+    let with_factory = || {
+        ObjectNormalizer::new(ObjectNormalizerArgs {
+            class_metadata_factory: Some(factory.clone()),
+            ..ObjectNormalizerArgs::default()
+        })
+        .unwrap()
+    };
+    norm(&with_factory(), &declared::value(&local("Order"), &[]), None, &PhpArray::new());
+    let line = declared::new(&local("OrderLine"), &[]);
+    write(&line, "id", 5);
+    assert_eq!(
+        Value::Array(php_array!["id" => 5]),
+        norm(&with_factory(), &Value::Object(line), None, &PhpArray::new())
+    );
+}
+
+/// `getNormalizerForAccessors($accessorPrefixes)`.
+fn get_normalizer_for_accessors(accessor_prefixes: Option<&[&str]>) -> ObjectNormalizer {
+    use symfony_property_info::extractor::reflection_extractor::{
+        ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PUBLIC,
+    };
+    declared::declare();
+    let prefixes = accessor_prefixes.map_or_else(
+        || {
+            symfony_property_info::extractor::reflection_extractor::DEFAULT_ACCESSOR_PREFIXES
+                .iter()
+                .map(|p| (*p).to_owned())
+                .collect()
+        },
+        |p| p.iter().map(|p| (*p).to_owned()).collect(),
+    );
+    let mut builder = symfony_property_access::PropertyAccessorBuilder::default();
+    builder.set_read_info_extractor(Some(Arc::new(ReflectionExtractor::new(
+        Some(vec![]),
+        Some(prefixes),
+        None,
+        false,
+        ALLOW_PUBLIC,
+        None,
+        ALLOW_MAGIC_GET | ALLOW_MAGIC_SET,
+    ))));
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        property_accessor: Some(Arc::new(builder.get_property_accessor())),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+#[test]
+fn testNormalizeWithMethodNamesSimilarToAccessors() {
+    let normalizer = get_normalizer_for_accessors(None);
+    let object = declared::value(&local("ObjectWithAccessorishMethods"), &[]);
+    let normalized = norm(&normalizer, &object, None, &PhpArray::new());
+    assert_eq!(Value::Bool(false), call(&object, "isAccessorishCalled"));
+    assert_eq!(
+        Value::Array(php_array![
+            "accessorishCalled" => false,
+            "tell" => true,
+            "class" => true,
+            "responsibility" => true,
+            123 => 321,
+        ]),
+        normalized
+    );
+}
+
+fn strings(values: &[&str]) -> Vec<Value> {
+    values.iter().map(|v| Value::from(*v)).collect()
+}
+
+#[test]
+fn testNormalizeObjectWithPublicPropertyAccessorPrecedence() {
+    let normalizer = get_normalizer_for_accessors(None);
+    let object = declared::value(&local("ObjectWithPropertyAndAllAccessorMethods"), &strings(&["foo"]));
+    assert_eq!(Value::Array(php_array!["foo" => "foo"]), norm(&normalizer, &object, None, &PhpArray::new()));
+}
+
+/// The checks of testNormalizeObjectWithPropertyAndAccessorMethodsWithSameName
+/// and testNormalizeChildExtendsObjectWithPropertyAndAccessorSameName.
+fn check_property_and_accessor_same_name(class: &str) {
+    let accessors = get_normalizer_for_accessors(None);
+    let object = declared::value(class, &strings(&["foo", "getFoo", "canFoo", "hasFoo", "isFoo"]));
+    let normalized = norm(&accessors, &object, None, &PhpArray::new());
+    assert_eq!(
+        Value::Array(php_array![
+            "getFoo" => "getFoo",
+            "canFoo" => "canFoo",
+            "hasFoo" => "hasFoo",
+            "isFoo" => "isFoo",
+            "foo" => "getFoo",
+        ]),
+        normalized
+    );
+
+    let (this_normalizer, _serializer) = normalizer();
+    let denormalized = this_normalizer.denormalize(normalized, class, None, &PhpArray::new()).unwrap();
+    assert_eq!(Value::from("getFoo"), call(&denormalized, "getFoo"));
+    assert_eq!(Value::from("foo"), read(&object, "foo"));
+    assert_eq!(Value::from("getFoo"), read(&denormalized, "foo"));
+    assert_eq!(Value::from("hasFoo"), call(&denormalized, "hasFoo"));
+    assert_eq!(Value::from("canFoo"), call(&denormalized, "canFoo"));
+    assert_eq!(Value::from("isFoo"), call(&denormalized, "isFoo"));
+}
+
+#[test]
+fn testNormalizeObjectWithPropertyAndAccessorMethodsWithSameName() {
+    check_property_and_accessor_same_name(&local("ObjectWithPropertyAndAccessorSameName"));
+}
+
+#[test]
+fn testNormalizeChildExtendsObjectWithPropertyAndAccessorSameName() {
+    check_property_and_accessor_same_name(&local("ChildExtendsObjectWithPropertyAndAccessorSameName"));
+}
+
+#[test]
+fn testNormalizeChildWithPropertySameAsParentMethod() {
+    let normalizer = get_normalizer_for_accessors(None);
+    let object = declared::value(&local("ChildWithPropertySameAsParentMethod"), &strings(&["foo"]));
+    assert_eq!(Value::Array(php_array!["foo" => "foo"]), norm(&normalizer, &object, None, &PhpArray::new()));
+}
+
+#[test]
+fn testNormalizeObjectWithMethodSameNameAsProperty() {
+    let normalizer = attribute_normalizer();
+    let object = declared::value(&local("ObjectWithMethodSameNameThanProperty"), &[true.into()]);
+    assert_eq!(Value::Array(php_array!["shouldDoThing" => true]), norm(&normalizer, &object, None, &PhpArray::new()));
+    assert_eq!(
+        Value::Array(php_array!["shouldDoThing" => true]),
+        norm(&normalizer, &object, None, &php_array!["groups" => "foo"])
+    );
+    assert_eq!(Value::Array(PhpArray::new()), norm(&normalizer, &object, None, &php_array!["groups" => "bar"]));
+}
+
+#[test]
+fn testIgnoreAttributeOnMethodWithSameNameAsProperty() {
+    let normalizer = attribute_normalizer();
+    let object = declared::value(
+        &local("ObjectWithIgnoredMethodSameNameAsProperty"),
+        &strings(&["should_be_ignored", "should_be_serialized"]),
+    );
+    assert_eq!(
+        Value::Array(php_array!["visible" => "should_be_serialized"]),
+        norm(&normalizer, &object, None, &PhpArray::new())
+    );
+}
+
+#[test]
+fn testIgnoreAttributeOnMethodWithSameNameAsPropertyWithGroups() {
+    let normalizer = attribute_normalizer();
+    let object = declared::value(
+        &local("ObjectWithIgnoredMethodSameNameAsPropertyWithGroups"),
+        &strings(&["ignored", "visible_default", "visible_group"]),
+    );
+    assert_eq!(
+        Value::Array(php_array!["visibleDefault" => "visible_default", "visibleGroup" => "visible_group"]),
+        norm(&normalizer, &object, None, &PhpArray::new())
+    );
+    assert_eq!(
+        Value::Array(php_array!["visibleGroup" => "visible_group"]),
+        norm(&normalizer, &object, None, &php_array!["groups" => php_array!["group1"]])
+    );
+}
+
+#[test]
+fn testIgnoreAttributeOnGetterWithSameNameAsProperty() {
+    let normalizer = attribute_normalizer();
+    let object = declared::value(&local("ObjectWithIgnoredGetterSameNameAsProperty"), &[]);
+    assert_eq!(Value::Array(php_array!["name" => "foo"]), norm(&normalizer, &object, None, &PhpArray::new()));
+}
+
+#[test]
+fn testPrecedenceOfAccessorMethods() {
+    let default_normalizer = get_normalizer_for_accessors(None);
+    let swapped_normalizer = get_normalizer_for_accessors(Some(&["has", "is"]));
+    let isser_hasser = declared::value(&local("ObjectWithPropertyIsserAndHasser"), &strings(&["foo"]));
+    let hasser_isser = declared::value(&local("ObjectWithPropertyHasserAndIsser"), &strings(&["foo"]));
+
+    let expected_is = Value::Array(php_array!["foo" => "isFoo"]);
+    assert_eq!(expected_is, norm(&default_normalizer, &isser_hasser, None, &PhpArray::new()));
+    assert_eq!(expected_is, norm(&default_normalizer, &hasser_isser, None, &PhpArray::new()));
+
+    let expected_has = Value::Array(php_array!["foo" => "hasFoo"]);
+    assert_eq!(expected_has, norm(&swapped_normalizer, &isser_hasser, None, &PhpArray::new()));
+    assert_eq!(expected_has, norm(&swapped_normalizer, &hasser_isser, None, &PhpArray::new()));
+}
+
+#[test]
+fn testIsserPrefersBaseNameWhenNoCollision() {
+    let object = declared::value(&local("ObjectWithIsPrefixedPropertyOnly"), &[true.into()]);
+    assert_eq!(Value::Array(php_array!["published" => true]), norm(&plain(), &object, None, &PhpArray::new()));
+}
+
+#[test]
+fn testIsserKeepsPrefixWhenBaseNameCollides() {
+    let object = declared::value(
+        &local("ObjectWithIsPrefixedPropertyAndPublishedGetter"),
+        &[true.into(), "live".into()],
+    );
+    assert_equals(
+        php_array!["published" => "live", "isPublished" => true],
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testIsserKeepsPrefixWhenPublicPropertyCollidesWithoutGetter() {
+    let object = declared::value(
+        &local("ObjectWithIsserAndPublicPropertyNoGetter"),
+        &[true.into(), "live".into()],
+    );
+    assert_equals(
+        php_array!["isPublished" => true, "published" => "live"],
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testIsserWithPublicPropertyCollision() {
+    let object = declared::value(&local("ObjectWithPublicPublishedPropertyAndIsser"), &strings(&["live"]));
+    assert_eq!(Value::Array(php_array!["published" => true]), norm(&plain(), &object, None, &PhpArray::new()));
+}
+
+#[test]
+fn testIsserWithPrivatePropertyNoMethodNamedProperty() {
+    let object = declared::value(&local("ObjectWithPrivatePublishedAndIsser"), &[true.into()]);
+    assert_eq!(Value::Array(php_array!["published" => true]), norm(&plain(), &object, None, &PhpArray::new()));
+}
+
+fn discriminator_normalizer(
+    name_converter: Option<Arc<dyn symfony_serializer::name_converter::NameConverterInterface>>,
+    factory: Arc<ClassMetadataFactory>,
+) -> ObjectNormalizer {
+    declared::declare();
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_discriminator_resolver: Some(Arc::new(
+            symfony_serializer::mapping::ClassDiscriminatorFromClassMetadata::new(factory.clone()),
+        )),
+        class_metadata_factory: Some(factory),
+        name_converter,
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+#[test]
+fn testDiscriminatorWithAllowExtraAttributesFalse() {
+    let normalizer = discriminator_normalizer(None, class_metadata_factory());
+    let obj = denorm(
+        &normalizer,
+        php_array!["type" => "type_a"],
+        &local("DiscriminatorDummyInterface"),
+        None,
+        &php_array!["allow_extra_attributes" => false],
+    )
+    .unwrap();
+    assert_eq!(local("DiscriminatorDummyTypeA"), obj.as_object().unwrap().class());
+}
+
+#[test]
+fn testDiscriminatorTypePropertyRenamedByNameConverter() {
+    let normalizer = discriminator_normalizer(
+        Some(Arc::new(symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true))),
+        class_metadata_factory(),
+    );
+    let serializer = serializer(vec![component(normalizer)]);
+    let object = declared::new(&local("CamelCaseDiscriminatorDummyTypeA"), &[]);
+    write(&object, "someValue", "foo");
+    let object = Value::Object(object);
+
+    let data = serializer.normalize(&object, None, &PhpArray::new()).unwrap();
+    assert_eq!(Value::Array(php_array!["object_type" => "type_a", "some_value" => "foo"]), data);
+
+    let base = local("CamelCaseDiscriminatorDummy");
+    assert_equals(object.clone(), &serializer.denormalize(data.clone(), &base, None, &PhpArray::new()).unwrap());
+    assert_equals(
+        object.clone(),
+        &serializer.denormalize(data, &base, None, &php_array!["allow_extra_attributes" => false]).unwrap(),
+    );
+    assert_equals(
+        object,
+        &serializer
+            .denormalize(
+                php_array!["objectType" => "type_a", "some_value" => "foo"].into(),
+                &base,
+                None,
+                &PhpArray::new(),
+            )
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testDiscriminatorTypePropertyWithSerializedName() {
+    let factory = class_metadata_factory();
+    let normalizer = discriminator_normalizer(
+        Some(Arc::new(MetadataAwareNameConverter::new(factory.clone(), None))),
+        factory,
+    );
+    let serializer = serializer(vec![component(normalizer)]);
+    let data = serializer
+        .normalize(&declared::value(&local("SerializedNameDiscriminatorDummyTypeA"), &[]), None, &PhpArray::new())
+        .unwrap();
+    assert_eq!(Value::Array(php_array!["@kind" => "type_a"]), data);
+    let obj = serializer
+        .denormalize(data, &local("SerializedNameDiscriminatorDummy"), None, &PhpArray::new())
+        .unwrap();
+    assert_eq!(local("SerializedNameDiscriminatorDummyTypeA"), obj.as_object().unwrap().class());
+}
+
+fn snake_case_normalizer() -> ObjectNormalizer {
+    declared::declare();
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        name_converter: Some(Arc::new(
+            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+        )),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+#[test]
+fn testNameConverterWithWrongCaseAndAllowExtraAttributesFalse() {
+    let normalizer = snake_case_normalizer();
+    let context = php_array!["allow_extra_attributes" => false];
+    let result = denorm(
+        &normalizer,
+        php_array!["some_camel_case_property" => 1],
+        &local("NameConverterTestDummy"),
+        None,
+        &context,
+    )
+    .unwrap();
+    assert_eq!(Value::from(1), read(&result, "someCamelCaseProperty"));
+
+    crate::normalizer::support::expect_error(
+        denorm(&normalizer, php_array!["someCamelCaseProperty" => 1], &local("NameConverterTestDummy"), None, &context),
+        "ExtraAttributesException",
+        Some("someCamelCaseProperty"),
+    );
+}
+
+#[test]
+fn testNameConverterWithWrongCaseAndAllowExtraAttributesTrue() {
+    let normalizer = snake_case_normalizer();
+    let context = php_array!["allow_extra_attributes" => true];
+    let result = denorm(
+        &normalizer,
+        php_array!["someCamelCaseProperty" => 999],
+        &local("NameConverterTestDummy"),
+        None,
+        &context,
+    )
+    .unwrap();
+    assert_eq!(Value::from(0), read(&result, "someCamelCaseProperty"));
+    let result = denorm(
+        &normalizer,
+        php_array!["some_camel_case_property" => 42],
+        &local("NameConverterTestDummy"),
+        None,
+        &context,
+    )
+    .unwrap();
+    assert_eq!(Value::from(42), read(&result, "someCamelCaseProperty"));
+}
+
+/// `$normalizer = new ObjectNormalizer($classMetadataFactory); $serializer
+/// = new Serializer([$normalizer]); $normalizer->setSerializer($serializer);`
+fn attribute_normalizer_with_serializer() -> (Component, Arc<Serializer>) {
+    let normalizer = component(attribute_normalizer());
+    let serializer = serializer(vec![normalizer.clone()]);
+    (normalizer, serializer)
+}
+
+#[test]
+fn testNormalizeObjectWithGroupsAndIsPrefixedProperty() {
+    let (normalizer, _serializer) = attribute_normalizer_with_serializer();
+    let object = declared::value(&declared::fixture("Attributes\\GroupDummyWithIsPrefixedProperty"), &[]);
+    let without_groups = crate::normalizer::support::normalize(&normalizer, &object, None, &PhpArray::new()).unwrap();
+    assert!(without_groups.as_array().unwrap().contains_key(&php_value::Key::from("something")));
+    let with_groups = crate::normalizer::support::normalize(
+        &normalizer,
+        &object,
+        None,
+        &php_array!["groups" => php_array!["test"]],
+    )
+    .unwrap();
+    assert!(with_groups.as_array().unwrap().contains_key(&php_value::Key::from("something")));
+}
+
+#[test]
+fn testNormalizeObjectWithGroupsAndIsPrefixedPropertyWithCollision() {
+    let (normalizer, _serializer) = attribute_normalizer_with_serializer();
+    let object = declared::value(&local("GroupDummyWithIsPrefixedPropertyAndPublishedGetter"), &[]);
+    let with_groups = crate::normalizer::support::normalize(
+        &normalizer,
+        &object,
+        None,
+        &php_array!["groups" => php_array!["test"]],
+    )
+    .unwrap();
+    let with_groups = with_groups.as_array().unwrap();
+    assert!(with_groups.contains_key(&php_value::Key::from("isPublished")));
+    assert!(!with_groups.contains_key(&php_value::Key::from("published")));
+}
