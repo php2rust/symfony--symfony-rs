@@ -21,6 +21,7 @@ mod glob;
 pub mod iterator;
 pub use php_pcre as pcre;
 pub mod php;
+pub mod spl_file;
 mod spl_file_info;
 
 pub use comparator::{Comparator, DateComparator, NumberComparator, Operator};

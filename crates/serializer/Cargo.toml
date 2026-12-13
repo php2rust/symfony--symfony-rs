@@ -43,6 +43,14 @@ data-collector = [
 # (symfony/http-kernel uses symfony/serializer when it is installed).
 http-kernel = ["dep:symfony-http-kernel"]
 
+# DataUriNormalizer's default MIME type guesser, MimeTypes::getDefault()
+# (symfony/mime is in upstream's require-dev only).
+mime = ["dep:symfony-mime"]
+
+# DataUriNormalizer's HttpFoundation\File\File (symfony/http-foundation
+# is in upstream's require-dev only).
+http-foundation = ["dep:symfony-http-foundation"]
+
 [dependencies]
 # base64_encode() of DataUriNormalizer (PLAN.md stack table).
 base64 = "0.23.1"
@@ -56,6 +64,9 @@ symfony-config = { path = "../config", optional = true }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
+# PHP's \SplFileInfo and \SplFileObject (DataUriNormalizer).
+symfony-finder = { path = "../finder" }
+symfony-mime = { path = "../mime", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 psr-cache = { workspace = true }
 symfony-property-access = { path = "../property-access" }
@@ -77,7 +88,7 @@ symfony-http-kernel = { path = "../http-kernel" }
 symfony-var-dumper = { path = "../var-dumper" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }
-symfony-serializer = { path = ".", features = ["data-collector", "dependency-injection", "xml-mapping", "yaml"] }
+symfony-serializer = { path = ".", features = ["data-collector", "dependency-injection", "http-foundation", "mime", "xml-mapping", "yaml"] }
 # `ConstraintViolationList` for ConstraintViolationListNormalizerTest.
 symfony-validator = { path = "../validator" }
 

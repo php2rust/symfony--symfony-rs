@@ -18,7 +18,7 @@
 //! Upstream: symfony/http-foundation File/File.php
 
 use symfony_filesystem::php as fs_php;
-use symfony_finder::fs;
+use symfony_finder::{fs, spl_file};
 use symfony_mime::{MimeTypeGuesser, MimeTypes};
 
 use crate::exception::{Class, Error, Result};
@@ -133,6 +133,7 @@ pub(crate) const FILE_METHODS: &[&str] = &[
     "getMimeType",
     "guessExtension",
     "getContent",
+    "openFile",
     "__toString",
 ];
 
@@ -161,6 +162,7 @@ pub(crate) fn call_file_method(
         "isreadable" => Ok(Value::Bool(file.is_readable())),
         "getmimetype" => optional(file.get_mime_type()),
         "guessextension" => optional(file.guess_extension()),
+        "openfile" => file.open_file().map(Value::new_object),
         "getcontent" => match file.get_content() {
             Ok(content) => bytes(&content),
             Err(e) => Err(crate::request_object::thrown(&e)),
@@ -324,6 +326,17 @@ impl File {
     /// `getContent()`. A directory reads as `""`, as PHP's
     /// `file_get_contents()` gives it (with a notice).
     pub fn get_content(&self) -> Result<Vec<u8>> {
+        if self.pathname.starts_with(b"data:") {
+            return spl_file::file_get_contents(&self.pathname).ok_or_else(|| {
+                Error::new(
+                    Class::File,
+                    format!(
+                        "Could not get the content of the file \"{}\".",
+                        shown(&self.pathname)
+                    ),
+                )
+            });
+        }
         if fs::is_dir(&self.pathname) {
             return Ok(Vec::new());
         }
@@ -336,6 +349,15 @@ impl File {
                 ),
             )
         })
+    }
+
+    /// `openFile()`: the `\SplFileObject` of the file, mode `r`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `RuntimeException` when the file cannot be opened.
+    pub fn open_file(&self) -> std::result::Result<spl_file::FileObject, php_value::Thrown> {
+        spl_file::open_file(&self.pathname)
     }
 
     /// `getTargetFile($directory, $name)`.

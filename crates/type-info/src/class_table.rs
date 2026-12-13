@@ -182,6 +182,30 @@ const INTERNAL: &[(&str, ClassKind, &[&str], &[&str])] = &[
     ("DateTimeZone", ClassKind::Class, &[], &[]),
     ("SplFileInfo", ClassKind::Class, &[], &["Stringable"]),
     (
+        "SplFileObject",
+        ClassKind::Class,
+        &["SplFileInfo"],
+        &[
+            "RecursiveIterator",
+            "Traversable",
+            "Iterator",
+            "SeekableIterator",
+            "Stringable",
+        ],
+    ),
+    (
+        "SplTempFileObject",
+        ClassKind::Class,
+        &["SplFileObject", "SplFileInfo"],
+        &[
+            "RecursiveIterator",
+            "Traversable",
+            "Iterator",
+            "SeekableIterator",
+            "Stringable",
+        ],
+    ),
+    (
         "Exception",
         ClassKind::Class,
         &[],
