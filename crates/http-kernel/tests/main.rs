@@ -11,6 +11,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/http_cache.rs"]
+mod http_cache;
 #[path = "common/method_mock.rs"]
 mod method_mock;
 #[path = "common/request_equals.rs"]
@@ -48,6 +50,7 @@ mod http_kernel_browser_test;
 mod http_kernel_test;
 mod inline_fragment_renderer_test;
 mod kernel_test;
+mod store_test;
 mod lifecycle;
 mod lifecycle_recorded;
 mod locale_aware_listener_test;

@@ -91,6 +91,12 @@ pub trait HttpKernelInterface: Send + Sync {
         request_type: i64,
         catch: bool,
     ) -> Result<ResponseHandle, Throwable>;
+
+    /// `$kernel instanceof TerminableInterface`: the kernel as one, when
+    /// it is.
+    fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
+        None
+    }
 }
 
 impl dyn HttpKernelInterface {
@@ -531,6 +537,10 @@ impl HttpKernelInterface for HttpKernel {
         catch: bool,
     ) -> Result<ResponseHandle, Throwable> {
         self.handle_request(request, request_type, catch)
+    }
+
+    fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
     }
 }
 
