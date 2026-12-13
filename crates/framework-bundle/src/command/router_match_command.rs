@@ -1,0 +1,246 @@
+//! Port of Symfony\Bundle\FrameworkBundle\Command\RouterMatchCommand.php:
+//! `router:match`, which shows which routes match a path and why the
+//! others do not.
+//!
+//! The router is a `RouterInterface` object: its `getContext()` is a
+//! request context object, changed in place by the `--method`,
+//! `--scheme` and `--host` options as PHP's is. The expression language
+//! providers are not taken: the matcher does not evaluate route
+//! conditions.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/framework-bundle Command/RouterMatchCommand.php
+
+use php_value::value::Thrown;
+use php_value::{PhpArray, Value};
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::{InputArgument, REQUIRED};
+use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use symfony_console::output::output::OutputInterface;
+use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_routing::request_context_object::RequestContextObject;
+use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use symfony_routing::traceable_url_matcher::{
+    ROUTE_ALMOST_MATCHES, ROUTE_MATCHES, TraceableUrlMatcher,
+};
+
+use super::{call_method, text};
+
+/// `RouterMatchCommand::class`.
+pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\RouterMatchCommand";
+
+/// `Symfony\Component\Routing\RouterInterface`.
+const ROUTER_INTERFACE: &str = "Symfony\\Component\\Routing\\RouterInterface";
+
+/// `final class RouterMatchCommand extends Command`.
+pub struct RouterMatchCommand {
+    router: Value,
+}
+
+impl RouterMatchCommand {
+    /// `new RouterMatchCommand($router)`: the router is a
+    /// `RouterInterface` object.
+    pub fn command(router: Value) -> Result<Command> {
+        Command::with_handler(Self { router }, None)
+    }
+
+    /// `$this->router->getRouteCollection()`.
+    fn route_collection(&self) -> Result<RouteCollection> {
+        let collection = call_method(&self.router, "getRouteCollection", &[])?;
+        RouteCollectionObject::of(&collection)
+            .map(|collection| collection.lock().clone())
+            .ok_or_else(|| {
+                return_type_error(
+                    "getRouteCollection",
+                    "Symfony\\Component\\Routing\\RouteCollection",
+                    &collection,
+                )
+            })
+    }
+
+    /// `$this->router->getContext()`.
+    fn context(&self) -> Result<std::sync::Arc<RequestContextObject>> {
+        let context = call_method(&self.router, "getContext", &[])?;
+        RequestContextObject::of(&context).ok_or_else(|| {
+            return_type_error(
+                "getContext",
+                "Symfony\\Component\\Routing\\RequestContext",
+                &context,
+            )
+        })
+    }
+}
+
+/// PHP's `\TypeError` for a router method's return value.
+fn return_type_error(method: &str, class: &str, value: &Value) -> ConsoleError {
+    ConsoleError::Thrown(Thrown::new(
+        "TypeError",
+        format!(
+            "{ROUTER_INTERFACE}::{method}(): Return value must be of type {class}, {} returned",
+            value.value_name()
+        ),
+        0,
+    ))
+}
+
+/// `lcfirst($string)`.
+fn lcfirst(string: &str) -> String {
+    let mut chars = string.chars();
+    match chars.next() {
+        Some(first) if first.is_ascii() => {
+            format!("{}{}", first.to_ascii_lowercase(), chars.as_str())
+        }
+        Some(first) => format!("{first}{}", chars.as_str()),
+        None => String::new(),
+    }
+}
+
+impl CommandHandler for RouterMatchCommand {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::with(
+            "router:match",
+            Some("Help debug routes by simulating a path info match"),
+            &[],
+            false,
+            None,
+            &[],
+        ))
+    }
+
+    fn configure(&mut self, command: &mut Command) -> Result<()> {
+        command.set_definition_items(vec![
+            InputArgument::new(
+                "path_info",
+                Some(REQUIRED),
+                "A path info",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .into(),
+            InputOption::new(
+                "method",
+                Shortcut::None,
+                Some(VALUE_REQUIRED),
+                "Set the HTTP method",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .into(),
+            InputOption::new(
+                "scheme",
+                Shortcut::None,
+                Some(VALUE_REQUIRED),
+                "Set the URI scheme (usually http or https)",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .into(),
+            InputOption::new(
+                "host",
+                Shortcut::None,
+                Some(VALUE_REQUIRED),
+                "Set the URI host",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .into(),
+        ])?;
+        command.set_help(concat!(
+            "The <info>%command.name%</info> shows which routes match a given request and which don't and for what reason:\n",
+            "\n",
+            "  <info>php %command.full_name% /foo</info>\n",
+            "\n",
+            "or\n",
+            "\n",
+            "  <info>php %command.full_name% /foo --method POST --scheme https --host symfony.com --verbose</info>\n",
+        ));
+        Ok(())
+    }
+
+    fn execute(
+        &mut self,
+        command: &mut Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        let context = self.context()?;
+        let method = input.get_option("method")?;
+        let scheme = input.get_option("scheme")?;
+        let host = input.get_option("host")?;
+        context.with_mut(|context| {
+            if !method.is_null() {
+                context.set_method(text(&method));
+            }
+            if !scheme.is_null() {
+                context.set_scheme(text(&scheme));
+            }
+            if !host.is_null() {
+                context.set_host(text(&host));
+            }
+        });
+
+        let matcher = TraceableUrlMatcher::new(self.route_collection()?, context.get());
+
+        let path_info = text(&input.get_argument("path_info")?);
+        let traces = matcher.get_traces(path_info.as_bytes()).map_err(|e| {
+            ConsoleError::Thrown(Thrown::new(e.class().name(), e.message().clone(), 0))
+        })?;
+        let verbose = input.get_option("verbose")?.is_truthy();
+
+        SymfonyStyle::new(input, output)?.new_line(1)?;
+
+        let mut found = false;
+        for trace in traces {
+            let name = trace
+                .name
+                .as_ref()
+                .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+            if trace.level == ROUTE_ALMOST_MATCHES {
+                SymfonyStyle::new(input, output)?.text(&[&format!(
+                    "Route <info>\"{name}\"</> almost matches but {}",
+                    lcfirst(&trace.log)
+                )])?;
+            } else if trace.level == ROUTE_MATCHES {
+                SymfonyStyle::new(input, output)?
+                    .success(&[&format!("Route \"{name}\" matches")])?;
+
+                let application = command.get_application().cloned().ok_or_else(|| {
+                    ConsoleError::Thrown(Thrown::new(
+                        "Error",
+                        "Call to a member function find() on null",
+                        0,
+                    ))
+                })?;
+                let router_debug_command = application.application().find("debug:router")?;
+                let mut arguments = PhpArray::new();
+                arguments.insert("name", Value::from(name.as_str()));
+                let mut debug_input = Input::array(arguments, None)?;
+                router_debug_command.lock().run(&mut debug_input, output)?;
+
+                found = true;
+            } else if verbose {
+                SymfonyStyle::new(input, output)?
+                    .text(&[&format!("Route \"{name}\" does not match: {}", trace.log)])?;
+            }
+        }
+
+        if !found {
+            SymfonyStyle::new(input, output)?.error(&[&format!(
+                "None of the routes match the path \"{path_info}\""
+            )])?;
+
+            return Ok(1);
+        }
+
+        Ok(0)
+    }
+}
