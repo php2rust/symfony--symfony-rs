@@ -23,12 +23,87 @@ fn other_method(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     Err(runtime_exception("Dummy::otherMethod() should not be called"))
 }
 
+/// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
+fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    if args[0] == Value::from("foo") {
+        this.set("foo", Value::Int(123))?;
+        return Ok(Value::Int(123));
+    }
+    Ok(Value::Null)
+}
+
+/// `return 'foo' === $name;`
+fn name_is_foo(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(args[0] == Value::from("foo")))
+}
+
+/// `return 'foo';`
+fn return_foo(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("foo"))
+}
+
+/// `SerializerConstructorTypeConversionDummy::__construct(string $attributes = '')`.
+fn constructor_type_conversion(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let list = match args[0].as_string() {
+        Some(text) if args[0].is_truthy() => php_value::PhpArray::list(
+            text.as_bytes()
+                .split(|b| *b == b',')
+                .map(|part| Value::String(part.into())),
+        ),
+        _ => php_value::PhpArray::new(),
+    };
+    this.set("attributes", Value::Array(list))?;
+    Ok(Value::Null)
+}
+
+/// `return !\in_array($attribute, $this->attributes, true);`
+fn is_attribute_allowed(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let attributes = this.get("attributes")?;
+    let found = attributes
+        .as_array()
+        .is_some_and(|list| list.values().any(|v| v == &args[0]));
+    Ok(Value::Bool(!found))
+}
+
+/// `$sibling = new $class(); $this->sibling0 = $this->sibling1 = $this->sibling2 = $sibling;`
+fn siblings(this: &This<'_>, class: &str) -> Result<Value, Thrown> {
+    let sibling = Value::Object(super::try_new(&format!("{}{class}", super::FIXTURES), &[])?);
+    for name in ["sibling0", "sibling1", "sibling2"] {
+        this.set(name, sibling.clone())?;
+    }
+    Ok(Value::Null)
+}
+
+fn sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    siblings(this, "Sibling")
+}
+
+fn property_sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    siblings(this, "PropertySibling")
+}
+
+/// `return $this->buz.' Rocks';`
+fn buz_for_export(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    ops::concat(&this.get("buz")?, &Value::from(" Rocks"))
+}
+
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
 pub fn bodies() -> HashMap<String, RustBody> {
     let list: Vec<(&str, &str, RustBody)> = vec![
         ("Normalizer\\Features\\ObjectDummy", "getFooBar", foo_dot_bar),
         ("Normalizer\\Features\\ObjectDummy", "otherMethod", other_method),
+        ("Normalizer\\ObjectConstructorDummy", "otherMethod", other_method),
+        ("Normalizer\\ObjectConstructorOptionalArgsDummy", "otherMethod", other_method),
+        ("Normalizer\\ObjectConstructorArgsWithDefaultValueDummy", "otherMethod", other_method),
+        ("Normalizer\\LazyObjectInner", "__get", lazy_object_inner_get),
+        ("Fixtures\\SiblingHolder", "__construct", sibling_holder_construct),
+        ("Fixtures\\PropertySiblingHolder", "__construct", property_sibling_holder_construct),
+        ("Fixtures\\OtherSerializedNameDummy", "getBuzForExport", buz_for_export),
+        ("Normalizer\\LazyObjectInner", "__isset", name_is_foo),
+        ("Normalizer\\ObjectWithGroupedMagicGetPrivateProperty", "__get", return_foo),
+        ("Normalizer\\SerializerConstructorTypeConversionDummy", "__construct", constructor_type_conversion),
+        ("Normalizer\\SerializerConstructorTypeConversionDummy", "isAttributeAllowed", is_attribute_allowed),
     ];
     list.into_iter()
         .map(|(class, method, body)| {

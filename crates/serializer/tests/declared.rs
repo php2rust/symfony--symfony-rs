@@ -853,6 +853,7 @@ pub fn upstream_tests() -> std::path::PathBuf {
 fn load() -> HashMap<String, Arc<ClassDef>> {
     let classes = &*RECORDS;
     let rust = bodies::bodies();
+    let mut unused: Vec<&String> = rust.keys().collect();
     let by_name = |name: &str| classes.iter().find(|c| c["name"] == name);
     let mut out = HashMap::new();
     for class in classes {
@@ -897,7 +898,9 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
             }
             let method_name = text(m, "name");
             let lower = method_name.to_ascii_lowercase();
-            let body = if let Some(f) = rust.get(&format!("{}::{lower}", name.to_ascii_lowercase())) {
+            let rust_key = format!("{}::{lower}", name.to_ascii_lowercase());
+            let body = if let Some(f) = rust.get(&rust_key) {
+                unused.retain(|k| **k != rust_key);
                 Body::Rust(*f)
             } else if m["body"].is_array() {
                 Body::Statements(statements(&m["body"]))
@@ -920,6 +923,7 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
             }),
         );
     }
+    assert!(unused.is_empty(), "Rust bodies of no recorded method: {unused:?}");
     out
 }
 
