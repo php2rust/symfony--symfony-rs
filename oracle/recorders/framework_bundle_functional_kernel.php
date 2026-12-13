@@ -54,6 +54,11 @@
 // - "ContainerDebug" (ContainerDebugCommandTest): symfony/console
 //   installed too, config.yml without and with debug, no_dump.yml with
 //   debug, and debug:container's runs and completions that need no intl.
+// - "Serializer" (SerializerTest): symfony/serializer, translation,
+//   property-access, property-info, uid and the two PHPDoc parsers
+//   (as FrameworkBundle's require-dev) installed too, the test file's
+//   SerializerKernel (a compiler pass), config.yml and
+//   default_context.yaml without debug, and what the tests read.
 // - "ContainerLint" (ContainerLintCommandTest): symfony/console installed
 //   too, config.yml, escaped_percent.yml and missing_env_var.yml with
 //   debug, and the fixture classes lint:container reflects.
@@ -405,6 +410,22 @@ $cases = [
             'testValueResolverAutoconfiguration' => [['command' => 'app:resolver-test', 'scenario' => 'auto-tagged'], ['command' => 'app:resolver-test', 'scenario' => 'targeted']],
         ],
     ],
+    'Serializer' => [
+        'requires' => ['symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info', 'symfony/uid', 'phpstan/phpdoc-parser', 'phpdocumentor/reflection-docblock'],
+        'var_dir' => 'FBSerializerTest',
+        // SerializerKernel and the Foo, Bar classes.
+        'test_file' => 'SerializerTest.php',
+        'kernel_class' => 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\SerializerKernel',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbserializertestserializer', false],
+            'default_context.yaml' => ['default_context.yaml', 'fbserializertestserializer', false],
+        ],
+        // SerializerTest's calls: the deserialized object (serialize()),
+        // the YAML of TranslatableBackedEnum::Get, and the default
+        // contexts the tests read (null for a service the container does
+        // not have).
+        'serializer' => true,
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -459,7 +480,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
-    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+    $kernelClass = $case['kernel_class'] ?? AppKernel::class;
+    $kernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
     $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));
@@ -646,6 +668,38 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 'date' => date('Y-m-d'),
             ];
         }
+    }
+    // SerializerTest: what each test reads of the test container.
+    if (isset($case['serializer'])) {
+        $test = $container->get('test.service_container');
+        $defaultContext = static function (object $object): array {
+            return (new ReflectionObject($object))->getProperty('defaultContext')->getValue($object);
+        };
+        $run = static function (callable $call): array {
+            try {
+                return ['value' => $call()];
+            } catch (Throwable $e) {
+                return ['exception' => [get_class($e), $e->getMessage()]];
+            }
+        };
+        $serializer = [];
+        if ('config.yml' === $rootConfig) {
+            $serializer['deserialize'] = $run(static fn () => serialize($test->get('serializer.alias')->deserialize('{"bars": [{"id": 1}, {"id": 2}]}', Symfony\Bundle\FrameworkBundle\Tests\Functional\Foo::class, 'json')));
+            $serializer['translatable_enum_yaml'] = $run(static fn () => $test->get('serializer.alias')->serialize(Symfony\Bundle\FrameworkBundle\Tests\Fixtures\TranslatableBackedEnum::Get, 'yaml'));
+        } else {
+            foreach ($test->getParameter('serializer_test.normalizers_and_encoders') as $id) {
+                $serializer['default_contexts'][] = [$id, $test->has($id) ? $run(static fn () => $defaultContext($test->get($id))) : null];
+            }
+            $serializer['property_tagged_api'] = $run(static fn () => (new ReflectionProperty($test->get('serializer.normalizer.property.tagged.api.alias'), 'defaultContext'))->getValue($test->get('serializer.normalizer.property.tagged.api.alias')));
+            foreach (['api', 'minimal'] as $name) {
+                $serializer['autowired_nested'][$name] = $run(static function () use ($test, $name) {
+                    $normalizer = $test->get('serializer.normalizer.autowired_nested.'.$name.'.alias')->normalizer;
+
+                    return [get_class($normalizer), (new ReflectionProperty($normalizer, 'defaultContext'))->getValue($normalizer)];
+                });
+            }
+        }
+        $kernels[$key]['serializer'] = $serializer;
     }
     // ConsoleCommandAssertionsTrait::runCommand(): an application of the
     // container's kernel with its argument resolver, then the command's

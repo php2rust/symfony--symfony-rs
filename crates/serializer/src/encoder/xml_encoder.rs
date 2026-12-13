@@ -926,6 +926,10 @@ impl SerializerAwareInterface for XmlEncoder {
 }
 
 impl SerializerComponent for XmlEncoder {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         CLASS.to_owned()
     }

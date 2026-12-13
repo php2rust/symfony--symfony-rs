@@ -417,6 +417,10 @@ impl DenormalizerInterface for DateTimeNormalizer {
 }
 
 impl SerializerComponent for DateTimeNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer".to_owned()
     }

@@ -116,6 +116,12 @@ pub trait SerializerComponent: Send + Sync + fmt::Debug {
         None
     }
 
+    /// `$this->defaultContext`, for a class that has one (what reflection
+    /// reads of it: the context the constructor merged).
+    fn default_context(&self) -> Option<PhpArray> {
+        None
+    }
+
     /// `$this instanceof $class` for another class or interface the
     /// object declares (a user interface, `CacheableSupportsMethodInterface`,
     /// ...); the component's interfaces are the `as_*` methods.
