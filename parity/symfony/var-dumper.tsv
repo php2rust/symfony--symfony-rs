@@ -216,18 +216,18 @@ Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllNamedArgsInArray
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstArg	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsFirstArg
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstNamedArgWithoutSectionName	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsFirstNamedArgWithoutSectionName
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpWithoutArg	ported	crates/var-dumper/tests/functions_test.rs::testDumpWithoutArg
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testAppend	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testC1ControlCharsAreEscaped	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testCharset	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testDistinctScriptAndStyleNonces	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testDumpString	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testGet	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonce	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceCanBeAClosureResolvedPerDump	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMayReturnNullToSkipInjection	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMustReturnStringOrNull	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceIsEscaped	pending	
-Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualProperties	pending	
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testAppend	ported	crates/var-dumper/tests/html_dumper_test.rs::testAppend
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testC1ControlCharsAreEscaped	ported	crates/var-dumper/tests/html_dumper_test.rs::testC1ControlCharsAreEscaped
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testCharset	ported	crates/var-dumper/tests/html_dumper_test.rs::testCharset
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testDistinctScriptAndStyleNonces	ported	crates/var-dumper/tests/html_dumper_test.rs::testDistinctScriptAndStyleNonces
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testDumpString	ported	crates/var-dumper/tests/html_dumper_test.rs::testDumpString
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testGet	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonce	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonce
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceCanBeAClosureResolvedPerDump	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceCanBeAClosureResolvedPerDump
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMayReturnNullToSkipInjection	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceClosureMayReturnNullToSkipInjection
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMustReturnStringOrNull	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceClosureMustReturnStringOrNull
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceIsEscaped	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceIsEscaped
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/html_dumper_test.rs::testVirtualProperties
 Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDump	pending	
 Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDumpForwardsToWrappedDumperWhenServerIsUnavailable	pending	
 Tests/Server/ConnectionTest.php	ConnectionTest::testDump	pending	

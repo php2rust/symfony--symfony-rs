@@ -16,6 +16,7 @@ pub mod cut_stub;
 pub mod enum_stub;
 pub mod exception_caster;
 pub mod frame_stub;
+pub mod img_stub;
 pub mod link_stub;
 pub mod resource_caster;
 pub mod scalar_stub;

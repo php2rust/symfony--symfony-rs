@@ -101,6 +101,7 @@ pub enum Kind {
     /// `CutArrayStub::$preservedSubset`.
     CutArrayStub(PhpArray),
     ConstStub,
+    ImgStub,
     ClassStub,
     /// `LinkStub::$inVendor`.
     LinkStub(bool),
@@ -150,6 +151,7 @@ impl Kind {
             Self::CutStub => "Symfony\\Component\\VarDumper\\Caster\\CutStub",
             Self::CutArrayStub(_) => "Symfony\\Component\\VarDumper\\Caster\\CutArrayStub",
             Self::ConstStub => "Symfony\\Component\\VarDumper\\Caster\\ConstStub",
+            Self::ImgStub => "Symfony\\Component\\VarDumper\\Caster\\ImgStub",
             Self::ClassStub => "Symfony\\Component\\VarDumper\\Caster\\ClassStub",
             Self::LinkStub(_) => "Symfony\\Component\\VarDumper\\Caster\\LinkStub",
             Self::EnumStub(_) => "Symfony\\Component\\VarDumper\\Caster\\EnumStub",
@@ -169,6 +171,7 @@ impl Kind {
             Self::CutStub,
             Self::CutArrayStub(PhpArray::new()),
             Self::ConstStub,
+            Self::ImgStub,
             Self::ClassStub,
             Self::LinkStub(false),
             Self::EnumStub(true),
@@ -203,9 +206,11 @@ impl Kind {
             | Self::TraceStub(_) => &[STUB],
             Self::FrameStub { .. } | Self::ArgsStub(_) => &[ENUM, STUB],
             Self::CutArrayStub(_) => &[CUT, STUB],
-            Self::ClassStub | Self::LinkStub(_) | Self::UninitializedStub | Self::VirtualStub => {
-                &[CONST, STUB]
-            }
+            Self::ClassStub
+            | Self::ImgStub
+            | Self::LinkStub(_)
+            | Self::UninitializedStub
+            | Self::VirtualStub => &[CONST, STUB],
         }
     }
 
@@ -223,6 +228,7 @@ impl Kind {
         matches!(
             self,
             Self::ConstStub
+                | Self::ImgStub
                 | Self::ClassStub
                 | Self::LinkStub(_)
                 | Self::UninitializedStub

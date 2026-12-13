@@ -3,7 +3,7 @@
 Private workspace crate: a port of the cloner and the CLI dumper of
 `symfony/var-dumper` (the commit pinned in
 `parity/symfony/var-dumper.tsv`): `VarCloner`, the `Data` it makes, the
-`Stub` model, `Caster`, the stub casters, `CliDumper` and
+`Stub` model, `Caster`, the stub casters, `CliDumper`, `HtmlDumper` and
 `VarDumperTestTrait`. It is
 what `DataCollector::cloneVar()` in symfony-http-kernel uses. MIT;
 Symfony source and tests copyright Fabien Potencier. Unofficial, not
@@ -27,6 +27,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 | `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`, anonymous classes, class hierarchy order), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest 4 of 4 |
 | `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 7 of 13 |
 | `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 9 of 19 (8 n/a) |
+| `HtmlDumper`: the JavaScript and CSS header (written once per output; themes, styles, display options as JSON), the dump boundaries and id, HTML styles (references with anchors, titles, ellipses, control and invisible characters, source links, virtual properties), compact or expanded hashes by `maxDepth`, `ImgStub` images, numeric entities for non-ASCII, CSP nonces (static or a closure, separate style nonce); `ImgStub`; `utf8Encode()` from CP1251 | `Dumper/HtmlDumper.php`, `Caster/ImgStub.php` | HtmlDumperTest 11 of 12 (1 n/a); 4 dumps recorded from PHP 8.4.27 (`scripts/record.sh var-dumper-html`, `tests/data/html_dumper.json`) byte for byte |
 | `var_dumper` (`VarDumper::dump()`, `setHandler()`), `functions::dump()` (the global `dump()`): the handler and what `dump()` returns (nothing, its one argument, or all of them with labels) | `VarDumper.php`, `Resources/functions/dump.php` | FunctionsTest 5 of 5 |
 | `ResourceCaster::castStream()` (the `:stream` default caster): `stream_get_meta_data()` plus the stream context's parameters (`['options' => []]`: php-value has no stream contexts), the `uri` as a `LinkStub` | `Caster/ResourceCaster.php` | http-kernel RequestDataCollectorTest `testCollect` (PHP 8.4.27's meta data and context parameters of a plain file stream) |
 | `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
@@ -53,7 +54,8 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 
 - PHP references (`&$value`) do not exist in `php_value::Value`: no hard
   reference stubs.
-- `VarDumper`'s handler is kept per thread (a static property in PHP). Its default handler is a `VarCloner` and a `CliDumper` on standard output: `HtmlDumper`, `ServerDumper` and the context providers are not ported. `VAR_DUMPER_FORMAT` is read from the environment. `dd()` (it exits the process) is not ported.
+- `VarDumper`'s handler is kept per thread (a static property in PHP). Its default handler is a `VarCloner` and a `CliDumper` on standard output: `ServerDumper` and the context providers are not ported. `VAR_DUMPER_FORMAT` is read from the environment. `dd()` (it exits the process) is not ported.
+- `HtmlDumper` holds a `CliDumper` (it extends it upstream); the `fileLinkFormat` display option is `false` (no `xdebug.file_link_format`), a format string, or a `FileLinkFormatter` callback, which the header's JSON shows as `{}`. The dump id is random, as with `mt_rand()`. The header template is `src/dumper/resources/html_dumper_header.html`, upstream's heredoc.
 - `CliDumper::$defaultOutput` is always standard output, and
   `php://output` is standard output too (there is no output buffering).
   The `fileLinkFormat` display option is a `%f`/`%l` format string,
