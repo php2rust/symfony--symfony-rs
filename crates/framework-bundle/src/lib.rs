@@ -19,6 +19,7 @@ pub mod cache_warmer;
 pub mod clock_services;
 pub mod command;
 pub mod console;
+pub mod controller;
 pub mod data_collector;
 pub mod dependency_injection;
 pub mod error_handler;

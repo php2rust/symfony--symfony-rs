@@ -68,10 +68,22 @@ psr-container = { workspace = true }
 psr-log = { workspace = true }
 # SodiumVault's derived secret env var: hash('sha256').
 sha2 = { version = "0.11.2", default-features = false }
+# The CSRF token manager of AbstractController::isCsrfTokenValid().
+symfony-security-csrf = { path = "../security-csrf" }
+# AbstractController::addLink() and sendEarlyHints().
+symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
 symfony-string = { path = "../string" }
 
+[build-dependencies]
+# Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
+twig = { workspace = true }
+
 [dev-dependencies]
+# A real `Twig\Environment` for TemplateControllerTest.
+twig = { workspace = true }
+# Parameterized tests (each controller test runs for AbstractController and ControllerHelper).
+rstest = "0.26.1"
 # TranslatorPass, which FrameworkExtensionTestCase runs before removing.
 symfony-translation = { path = "../translation", features = ["dependency-injection"] }
 # md5() for AppKernel::getContainerClass() (tests/functional_app.rs).

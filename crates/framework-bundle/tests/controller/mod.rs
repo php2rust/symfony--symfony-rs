@@ -1,0 +1,7 @@
+//! The tests of the controller helpers.
+//!
+//! Upstream: none
+
+mod abstract_controller_test;
+mod redirect_controller_test;
+mod template_controller_test;

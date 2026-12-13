@@ -702,6 +702,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_security_core::authentication::token::storage::token_storage::register_token_storage_of(
         token_storage_of,
     );
+    symfony_security_core::authorization::authorization_checker::register_authorization_checker_of(
+        authorization_checker_of,
+    );
 }
 
 /// The `$tokenStorage` argument at `position`.

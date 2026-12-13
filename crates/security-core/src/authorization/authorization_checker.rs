@@ -163,3 +163,86 @@ impl UserAuthorizationCheckerInterface for AuthorizationChecker {
         result
     }
 }
+
+/// `AuthorizationCheckerInterface::class`.
+pub const AUTHORIZATION_CHECKER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface";
+
+/// Any authorization checker as a PHP object (`$checker instanceof
+/// AuthorizationCheckerInterface`), for code that keeps services as PHP
+/// values (a container, a controller's service locator).
+pub struct AuthorizationCheckerObject {
+    class: String,
+    checker: Arc<dyn AuthorizationCheckerInterface>,
+}
+
+impl std::fmt::Debug for AuthorizationCheckerObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationCheckerObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl AuthorizationCheckerObject {
+    /// `checker` as an object of `class`.
+    #[must_use]
+    pub fn value(
+        class: impl Into<String>,
+        checker: Arc<dyn AuthorizationCheckerInterface>,
+    ) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            checker,
+        })
+    }
+}
+
+impl php_value::PhpObject for AuthorizationCheckerObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(AUTHORIZATION_CHECKER_INTERFACE)
+            || class.eq_ignore_ascii_case(&self.class)
+    }
+}
+
+/// What reads the authorization checker a PHP value holds: the code that
+/// makes checker services registers it ([`register_authorization_checker_of`]).
+pub type AuthorizationCheckerOf = fn(&Value) -> Option<Arc<dyn AuthorizationCheckerInterface>>;
+
+static AUTHORIZATION_CHECKER_OF: std::sync::RwLock<Vec<AuthorizationCheckerOf>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers `of`, which [`authorization_checker_of`] asks.
+pub fn register_authorization_checker_of(of: AuthorizationCheckerOf) {
+    let mut readers = AUTHORIZATION_CHECKER_OF
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !readers.iter().any(|r| std::ptr::fn_addr_eq(*r, of)) {
+        readers.push(of);
+    }
+}
+
+/// The authorization checker a PHP value holds: an
+/// [`AuthorizationCheckerObject`], or what a registered reader gives.
+pub fn authorization_checker_of(value: &Value) -> Option<Arc<dyn AuthorizationCheckerInterface>> {
+    if let Some(object) = value
+        .as_object()
+        .and_then(|object| object.downcast_ref::<AuthorizationCheckerObject>())
+    {
+        return Some(Arc::clone(&object.checker));
+    }
+    AUTHORIZATION_CHECKER_OF
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find_map(|of| of(value))
+}
