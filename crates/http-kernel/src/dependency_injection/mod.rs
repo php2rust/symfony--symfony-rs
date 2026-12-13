@@ -13,6 +13,8 @@ pub mod merge_extension_configuration_pass;
 pub mod register_controller_argument_locators_pass;
 pub mod register_locale_aware_services_pass;
 pub mod remove_empty_controller_argument_locators_pass;
+pub mod resettable_service_pass;
+pub mod services_resetter;
 
 pub use configurable_extension::{ConfigurableExtension, ConfigurableExtensionSubclass};
 pub use controller_argument_value_resolver_pass::ControllerArgumentValueResolverPass;
