@@ -446,9 +446,9 @@ Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::tes
 Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConsoleEvent	pending	
 Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testReplaceExistingExceptionHandler	pending	
 Tests/EventListener/DisallowRobotsIndexingListenerTest.php	DisallowRobotsIndexingListenerTest::testInvoke	ported	crates/http-kernel/tests/disallow_robots_indexing_listener_test.rs::testInvoke
-Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigure	pending	
-Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigureWithProfilerDumper	pending	
-Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testSubscribedEvents	pending	
+Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigure	ported	crates/http-kernel/tests/dump_listener_test.rs::testConfigure
+Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigureWithProfilerDumper	ported	crates/http-kernel/tests/dump_listener_test.rs::testConfigureWithProfilerDumper
+Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testSubscribedEvents	ported	crates/http-kernel/tests/dump_listener_test.rs::testSubscribedEvents
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testCSPHeaderIsRemoved	ported	crates/http-kernel/tests/error_listener_test.rs::testCSPHeaderIsRemoved
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testConstruct	ported	crates/http-kernel/tests/error_listener_test.rs::testConstruct
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testHandleClassImplementingInterfaceWithLogLevelAttribute	ported	crates/http-kernel/tests/error_listener_test.rs::testHandleClassImplementingInterfaceWithLogLevelAttribute

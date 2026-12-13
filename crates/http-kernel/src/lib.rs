@@ -33,6 +33,7 @@ pub mod debug;
 pub mod debug_handlers_listener;
 pub mod dependency_injection;
 pub mod disallow_robots_indexing_listener;
+pub mod dump_listener;
 pub mod error_controller;
 pub mod error_listener;
 pub mod event;

@@ -12,8 +12,10 @@ pub mod caster;
 pub mod cloner;
 pub mod dumper;
 pub mod exception;
+pub mod functions;
 pub mod reflection;
 pub mod test;
+pub mod var_dumper;
 
 pub use cloner::abstract_cloner::{CasterFn, ClonerInterface, caster};
 pub use cloner::data::Data;

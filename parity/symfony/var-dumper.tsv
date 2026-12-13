@@ -211,11 +211,11 @@ Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProvid
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	pending	
 Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	pending	
 Tests/Dumper/ContextualizedDumperTest.php	ContextualizedDumperTest::testContextualizedCliDumper	pending	
-Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllArgsInArray	pending	
-Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllNamedArgsInArray	pending	
-Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstArg	pending	
-Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstNamedArgWithoutSectionName	pending	
-Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpWithoutArg	pending	
+Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllArgsInArray
+Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllNamedArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllNamedArgsInArray
+Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstArg	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsFirstArg
+Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstNamedArgWithoutSectionName	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsFirstNamedArgWithoutSectionName
+Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpWithoutArg	ported	crates/var-dumper/tests/functions_test.rs::testDumpWithoutArg
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testAppend	pending	
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testC1ControlCharsAreEscaped	pending	
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testCharset	pending	
