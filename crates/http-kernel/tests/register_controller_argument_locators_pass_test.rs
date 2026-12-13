@@ -4,25 +4,29 @@
 //! at the bottom of the upstream file are class metadata, with their
 //! `#[Target]` and `#[Autowire]` attributes.
 //!
-//! Not ported (pending): the tests that compile the container and then
-//! fetch the locators, which need `ContainerBuilder` to create
-//! `ServiceLocator` services (testBindScalarValueToControllerArgument,
-//! testAutowireAttribute, testAutowireAttributeNullableInvalidReferenceResolvesToNull,
-//! testAutowireIteratorAndAutowireLocatorAttributes).
+//! The tests that compile the container and then fetch the locators use
+//! a shared builder whose class registry has `ServiceLocator`'s
+//! constructor and PHP's `current()` ([`compiled`]).
+//!
+//! Not ported (pending): testAutowireAttribute, whose `expression:` and
+//! `@=` arguments need an `ExpressionLanguage` in `ContainerBuilder`
+//! (symfony-dependency-injection has none).
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::array::Key;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::argument::{RewindableGenerator, ServiceClosureArgument};
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
-    Visibility,
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
+    MethodMetadata, ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, new_autowire_attribute};
+use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS, ServiceLocator};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
@@ -36,6 +40,10 @@ const CONTAINER_INTERFACE: &str = "Symfony\\Component\\DependencyInjection\\Cont
 const RESPONSE: &str = "Symfony\\Component\\HttpFoundation\\Response";
 const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
 const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
+const AUTOWIRE_ITERATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireIterator";
+const AUTOWIRE_LOCATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireLocator";
 
 fn c(short: &str) -> String {
     format!("{NS}{short}")
@@ -77,6 +85,22 @@ fn registry() -> Arc<ClassRegistry> {
     registry.add_class(ClassMetadata::class(&dummy));
     registry.add_class(ClassMetadata::class(DUMMY_CONTROLLER));
     registry.add_class(ClassMetadata::interface("UnitEnum"));
+    service_locator::register_classes(&mut registry);
+    // PHP's built-in `current($array)`, the factory of the locator entries
+    // that are not references.
+    registry.add_function(FunctionMetadata {
+        name: "current".to_owned(),
+        implementation: Some(Implementation::new(|arguments| {
+            Ok(match arguments.get(&Key::Int(0)) {
+                Some(Value::Array(array)) => array
+                    .iter()
+                    .next()
+                    .map_or(Value::Bool(false), |(_, v)| v.clone()),
+                _ => Value::Null,
+            })
+        })),
+        ..FunctionMetadata::default()
+    });
     let mut suit = ClassMetadata::class(SUIT);
     suit.kind = ClassKind::Enum;
     suit.interfaces = vec!["UnitEnum".to_string()];
@@ -170,6 +194,51 @@ fn registry() -> Arc<ClassRegistry> {
             vec![
                 p("response", RESPONSE),
                 p("nullableResponse", &format!("?{RESPONSE}")),
+            ],
+        )],
+    ));
+    registry.add_class(class(
+        "WithAutowireAttributeNullableInvalidReference",
+        vec![method(
+            "invalidReference",
+            vec![with(
+                p("service", "?stdClass"),
+                AUTOWIRE,
+                php_array!["service" => "invalid.id"],
+            )],
+        )],
+    ));
+    registry.add_class(class(
+        "WithAutowireIteratorAndAutowireLocator",
+        vec![method(
+            "fooAction",
+            vec![
+                with(
+                    p("iterator1", "iterable"),
+                    AUTOWIRE_ITERATOR,
+                    php_array!["foobar"],
+                ),
+                with(
+                    p("locator1", SERVICE_LOCATOR_CLASS),
+                    AUTOWIRE_LOCATOR,
+                    php_array!["foobar"],
+                ),
+                with(
+                    p("container1", CONTAINER_INTERFACE),
+                    AUTOWIRE_LOCATOR,
+                    php_array![Value::Array(php_array!["bar", "baz"])],
+                ),
+                with(
+                    p("container2", CONTAINER_INTERFACE),
+                    AUTOWIRE_LOCATOR,
+                    php_array![Value::Array(php_array![
+                        "foo" => new_autowire_attribute(&AttributeMetadata {
+                            class: AUTOWIRE.to_string(),
+                            arguments: php_array!["%some.parameter%"],
+                        })
+                        .unwrap()
+                    ])],
+                ),
             ],
         )],
     ));
@@ -856,4 +925,175 @@ fn testTaggedControllersAreRegisteredInControllerResolver() {
         php_array![php_array![c("RegisterTestController")]],
     ]];
     assert_eq!(expected, controller_resolver.method_calls());
+}
+
+/// `(string) $resolver->getArgument(0)`, made public, then
+/// `$container->compile()`: the shared compiled builder and the locator id.
+fn compiled(mut container: ContainerBuilder) -> (Arc<Mutex<ContainerBuilder>>, String) {
+    let locator_id = id(&container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .argument(0)
+        .unwrap());
+    container
+        .get_definition(&locator_id)
+        .unwrap()
+        .set_public(true);
+    container.compile(false).unwrap();
+
+    let shared = Arc::new(Mutex::new(container));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    (shared, locator_id)
+}
+
+/// The `ServiceLocator` (or `Argument\ServiceLocator`) in `value`.
+fn locator_of(value: &Value) -> &ServiceLocator {
+    value
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ServiceLocator>())
+        .expect("a ServiceLocator")
+}
+
+/// `$container->get($locatorId)->get($key)`.
+fn action_service_locator(
+    container: &Arc<Mutex<ContainerBuilder>>,
+    locator_id: &str,
+    key: &str,
+) -> Value {
+    let locator = container
+        .get(locator_id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    locator_of(&locator).get(key).unwrap()
+}
+
+#[test]
+fn testBindScalarValueToControllerArgument() {
+    // provideBindScalarValueToControllerArgument
+    for binding_key in ["$someArg", "string $someArg"] {
+        let mut container = container();
+        container
+            .get_definition("argument_resolver.service")
+            .unwrap()
+            .set_class(Some("stdClass"));
+        let foo = tagged(&mut container, "foo", "ArgumentWithoutTypeController");
+        foo.set_bindings(&php_array![binding_key => "%foo%"]);
+        container.set_parameter("foo", "foo_val").unwrap();
+
+        process(&mut container).unwrap();
+        let (container, locator_id) = compiled(container);
+
+        let action = action_service_locator(&container, &locator_id, "foo::fooAction");
+        assert_eq!(
+            locator_of(&action).get("someArg").unwrap(),
+            Value::from("foo_val"),
+            "{binding_key}"
+        );
+    }
+}
+
+#[test]
+fn testAutowireAttributeNullableInvalidReferenceResolvesToNull() {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    tagged(
+        &mut container,
+        "foo",
+        "WithAutowireAttributeNullableInvalidReference",
+    );
+
+    process(&mut container).unwrap();
+    let (container, locator_id) = compiled(container);
+
+    let locator = action_service_locator(&container, &locator_id, "foo::invalidReference");
+    assert_eq!(locator_of(&locator).get("service").unwrap(), Value::Null);
+}
+
+#[test]
+fn testAutowireIteratorAndAutowireLocatorAttributes() {
+    let mut container = container();
+    container.set_parameter("some.parameter", "bar").unwrap();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    for id in ["bar", "baz"] {
+        container
+            .register(id, Some("stdClass"))
+            .unwrap()
+            .add_tag("foobar", PhpArray::new());
+    }
+    tagged(
+        &mut container,
+        "foo",
+        "WithAutowireIteratorAndAutowireLocator",
+    );
+
+    process(&mut container).unwrap();
+    let (container, locator_id) = compiled(container);
+
+    let action = action_service_locator(&container, &locator_id, "foo::fooAction");
+    let locator = locator_of(&action);
+
+    let iterator1 = locator.get("iterator1").unwrap();
+    let generator = iterator1
+        .as_object()
+        .and_then(|o| o.downcast_ref::<RewindableGenerator>())
+        .expect("a RewindableGenerator");
+    let iterated: Vec<Value> = generator
+        .get_iterator()
+        .map(|item| item.unwrap().1)
+        .collect();
+
+    let locator1 = locator.get("locator1").unwrap();
+    let locator1 = locator_of(&locator1);
+    let located = vec![locator1.get("bar").unwrap(), locator1.get("baz").unwrap()];
+
+    let container1 = locator.get("container1").unwrap();
+    let container1 = locator_of(&container1);
+    let container2 = locator.get("container2").unwrap();
+    let container2 = locator_of(&container2);
+
+    let same = iterated.len() == located.len()
+        && iterated.iter().zip(&located).all(
+            |(a, b)| matches!((a, b), (Value::Object(a), Value::Object(b)) if Arc::ptr_eq(a, b)),
+        );
+
+    assert_eq!(
+        (
+            (
+                locator.get_provided_services().len(),
+                locator.has("iterator1"),
+                generator.count().unwrap(),
+            ),
+            (
+                locator.has("locator1"),
+                locator1.count(),
+                locator1.has("bar"),
+                locator1.has("baz"),
+                same,
+            ),
+            (
+                locator.has("container1"),
+                container1.count(),
+                container1.has("bar"),
+                container1.has("baz"),
+            ),
+            (
+                locator.has("container2"),
+                container2.count(),
+                container2.has("foo"),
+                container2.get("foo").unwrap(),
+            ),
+        ),
+        (
+            (4, true, 2),
+            (true, 2, true, true, true),
+            (true, 2, true, true),
+            (true, 1, true, Value::from("bar")),
+        )
+    );
 }
