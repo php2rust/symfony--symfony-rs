@@ -25,6 +25,7 @@ symfony-form = { path = "../form" }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-options-resolver = { path = "../options-resolver" }
+symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
 symfony-type-info = { path = "../type-info" }
 symfony-validator = { path = "../validator", features = ["property-info"] }
