@@ -32,6 +32,7 @@ mod argument_resolver_test;
 mod backed_enum_value_resolver_test;
 mod bundle_recorded;
 mod bundle_test;
+mod cache_attribute_listener_test;
 mod cache_warmer_aggregate_test;
 mod chain_cache_clearer_test;
 mod container_controller_resolver_test;

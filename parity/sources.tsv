@@ -2228,6 +2228,8 @@ crates/http-kernel/src/bundle/abstract_bundle.rs	symfony/http-kernel	Bundle/Abst
 crates/http-kernel/src/bundle/bundle.rs	symfony/http-kernel	Bundle/Bundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_adapter.rs	symfony/http-kernel	Bundle/BundleAdapter.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_interface.rs	symfony/http-kernel	Bundle/BundleInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_attribute.rs	symfony/http-kernel	Attribute/Cache.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_attribute_listener.rs	symfony/http-kernel	EventListener/CacheAttributeListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/chain_cache_clearer.rs	symfony/http-kernel	CacheClearer/ChainCacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/mod.rs	symfony/http-kernel	CacheClearer/CacheClearerInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/psr6_cache_clearer.rs	symfony/http-kernel	CacheClearer/Psr6CacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -2365,6 +2367,7 @@ crates/http-kernel/tests/backed_enum_value_resolver_test.rs	symfony/http-kernel	
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Bundle/BundleTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/cache_attribute_listener_test.rs	symfony/http-kernel	Tests/EventListener/CacheAttributeListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/cache_warmer_aggregate_test.rs	symfony/http-kernel	Tests/CacheWarmer/CacheWarmerAggregateTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/chain_cache_clearer_test.rs	symfony/http-kernel	Tests/CacheClearer/ChainCacheClearerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/common/controller_resolver_test_class.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -3345,6 +3348,8 @@ crates/serializer/src/mapping/loader.rs	symfony/serializer	Mapping/Loader/Loader
 crates/serializer/src/mapping/loader.rs	symfony/serializer	Mapping/Loader/LoaderChain.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/loader/accessor_collision_resolver.rs	symfony/serializer	Mapping/Loader/AccessorCollisionResolverTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/loader/attribute_loader.rs	symfony/serializer	Mapping/Loader/AttributeLoader.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/src/mapping/loader/file_loader.rs	symfony/serializer	Mapping/Loader/FileLoader.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/src/mapping/loader/yaml_file_loader.rs	symfony/serializer	Mapping/Loader/YamlFileLoader.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/name_converter.rs	symfony/serializer	NameConverter/NameConverterInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/name_converter.rs	symfony/serializer	NameConverter/CamelCaseToSnakeCaseNameConverter.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/name_converter.rs	symfony/serializer	NameConverter/SnakeCaseToCamelCaseNameConverter.php	64876a1e359955e31b7de07d795249e49bc4e7d0
@@ -3403,6 +3408,9 @@ crates/serializer/tests/fixtures.rs	symfony/serializer	Tests/Dummy/DummyClassOne
 crates/serializer/tests/fixtures.rs	symfony/serializer	Tests/Dummy/DummyClassTwo.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/attribute_metadata_test.rs	symfony/serializer	Tests/Mapping/AttributeMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/class_metadata_test.rs	symfony/serializer	Tests/Mapping/ClassMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/mapping/loader/context_mapping.rs	symfony/serializer	Tests/Mapping/Loader/Features/ContextMappingTestTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/mapping/loader/yaml_file_loader_test.rs	symfony/serializer	Tests/Mapping/Loader/YamlFileLoaderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/mapping/test_class_metadata_factory.rs	symfony/serializer	Tests/Mapping/TestClassMetadataFactory.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/name_converter/camel_case_to_snake_case_name_converter_test.rs	symfony/serializer	Tests/NameConverter/CamelCaseToSnakeCaseNameConverterTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/name_converter/snake_case_to_camel_case_name_converter_test.rs	symfony/serializer	Tests/NameConverter/SnakeCaseToCamelCaseNameConverterTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/normalizer/array_denormalizer_test.rs	symfony/serializer	Tests/Normalizer/ArrayDenormalizerTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0

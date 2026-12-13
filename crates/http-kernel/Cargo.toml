@@ -47,6 +47,8 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 getrandom = "0.4"
 # ESI and SSI tags (preg_*()).
 php-pcre = { workspace = true }
+# #[Cache] expressions (CacheAttributeListener).
+symfony-expression-language = { path = "../expression-language" }
 
 [dev-dependencies]
 # The kernel's $_ENV and $_SERVER in the Kernel tests.

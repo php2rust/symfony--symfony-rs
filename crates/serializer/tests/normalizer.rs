@@ -18,6 +18,6 @@ mod object_normalizer_test;
 mod problem_normalizer_test;
 mod property_normalizer_test;
 mod stubs;
-mod support;
+pub mod support;
 mod translatable_normalizer_test;
 mod unwrapping_denormalizer_test;
