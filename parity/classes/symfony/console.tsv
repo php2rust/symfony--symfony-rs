@@ -9,7 +9,7 @@ ArgumentResolver/ValueResolver/BackedEnumValueResolver.php	BackedEnumValueResolv
 ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php	BuiltinTypeValueResolver	54	ported	crates/console/src/argument_resolver/value_resolver/builtin_type_value_resolver.rs
 ArgumentResolver/ValueResolver/DateTimeValueResolver.php	DateTimeValueResolver	96	ported	crates/console/src/argument_resolver/value_resolver/date_time_value_resolver.rs
 ArgumentResolver/ValueResolver/DefaultValueResolver.php	DefaultValueResolver	16	ported	crates/console/src/argument_resolver/value_resolver/default_value_resolver.rs
-ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver	36	pending	
+ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver	36	ported	crates/console/src/argument_resolver/value_resolver/input_file_value_resolver.rs
 ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	ported	crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs
 ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	ported	crates/console/src/argument_resolver/value_resolver/service_value_resolver.rs
 ArgumentResolver/ValueResolver/TraceableValueResolver.php	TraceableValueResolver	22	ported	crates/console/src/argument_resolver/value_resolver/traceable_value_resolver.rs
@@ -80,7 +80,7 @@ Exception/CommandNotFoundException.php	CommandNotFoundException	16	ported	crates
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/console/src/exception.rs
 Exception/InputValidationFailedException.php	InputValidationFailedException	15	ported	crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	16	ported	crates/console/src/exception.rs
-Exception/InvalidFileException.php	InvalidFileException	11	pending	
+Exception/InvalidFileException.php	InvalidFileException	11	ported	crates/console/src/input/file/input_file.rs
 Exception/InvalidOptionException.php	InvalidOptionException	16	ported	crates/console/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/console/src/exception.rs
 Exception/MissingInputException.php	MissingInputException	4	ported	crates/console/src/exception.rs
@@ -122,7 +122,7 @@ Helper/TreeNode.php	TreeNode	67	pending
 Helper/TreeStyle.php	TreeStyle	50	pending	
 Input/ArgvInput.php	ArgvInput	254	ported	crates/console/src/input/input.rs
 Input/ArrayInput.php	ArrayInput	124	ported	crates/console/src/input/input.rs
-Input/File/InputFile.php	InputFile	182	pending	
+Input/File/InputFile.php	InputFile	182	ported	crates/console/src/input/file/input_file.rs
 Input/Input.php	Input	136	ported	crates/console/src/input/input.rs
 Input/InputArgument.php	InputArgument	80	ported	crates/console/src/input/input_argument.rs
 Input/InputAwareInterface.php	InputAwareInterface	5	pending	

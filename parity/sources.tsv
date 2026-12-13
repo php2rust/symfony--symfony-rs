@@ -523,6 +523,7 @@ crates/console/src/argument_resolver/value_resolver/backed_enum_value_resolver.r
 crates/console/src/argument_resolver/value_resolver/builtin_type_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/argument_resolver/value_resolver/date_time_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/DateTimeValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/argument_resolver/value_resolver/default_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/DefaultValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/argument_resolver/value_resolver/input_file_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/InputFileValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/MapInputValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs	symfony/console	Exception/InputValidationFailedException.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/argument_resolver/value_resolver/service_value_resolver.rs	symfony/console	ArgumentResolver/ValueResolver/ServiceValueResolver.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -597,6 +598,8 @@ crates/console/src/helper/table_cell.rs	symfony/console	Helper/TableCellStyle.ph
 crates/console/src/helper/table_cell.rs	symfony/console	Helper/TableSeparator.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/table_style.rs	symfony/console	Helper/TableStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/terminal_input_helper.rs	symfony/console	Helper/TerminalInputHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/input/file/input_file.rs	symfony/console	Input/File/InputFile.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/input/file/input_file.rs	symfony/console	Exception/InvalidFileException.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/Input.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/ArrayInput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/ArgvInput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -680,6 +683,8 @@ crates/console/tests/input_argv.rs	symfony/console	Tests/Input/ArgvInputTest.php
 crates/console/tests/input_array.rs	symfony/console	Tests/Input/InputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_array.rs	symfony/console	Tests/Input/ArrayInputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_definition.rs	symfony/console	Tests/Input/InputDefinitionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/input_file.rs	symfony/console	Tests/Input/File/InputFileTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/input_file_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_command.rs	symfony/console	Tests/Command/InvokableCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/list_command.rs	symfony/console	Tests/Command/ListCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/list_command.rs	symfony/console	Tests/Fixtures/FooCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
