@@ -13,12 +13,16 @@ use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
+use symfony_security_core::Error;
+use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_http::authentication::{
     AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
     AuthenticatorObject, ExposeSecurityLevel,
 };
+use symfony_security_http::authenticator::passport::Passport;
 
 use crate::common::request;
 
@@ -40,6 +44,44 @@ impl AuthenticatorInterface for DummySupportsAuthenticator {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(self.supports)
     }
+
+    fn authenticate(&self, _request: &RequestHandle) -> Result<Passport, Throwable> {
+        Err(no_return("authenticate", "Passport"))
+    }
+
+    fn create_token(
+        &self,
+        _passport: &mut Passport,
+        _firewall_name: &str,
+    ) -> Result<TokenRef, Throwable> {
+        Err(no_return("createToken", "TokenInterface"))
+    }
+
+    fn on_authentication_success(
+        &self,
+        _request: &RequestHandle,
+        _token: &TokenRef,
+        _firewall_name: &str,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        Ok(None)
+    }
+
+    fn on_authentication_failure(
+        &self,
+        _request: &RequestHandle,
+        _exception: &Error,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        Ok(None)
+    }
+}
+
+/// The `TypeError` PHP throws when a method with an empty body returns.
+fn no_return(method: &str, class: &str) -> Throwable {
+    PhpException::new(
+        PhpClass::TypeError,
+        format!("{DUMMY_SUPPORTS_AUTHENTICATOR}::{method}(): Return value must be of type {class}, none returned"),
+    )
+    .throwable()
 }
 
 fn create_dummy_supports_authenticator(supports: Option<bool>) -> Arc<DummySupportsAuthenticator> {

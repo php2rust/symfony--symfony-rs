@@ -3,8 +3,8 @@
 //! authenticators that support a request and runs them.
 //!
 //! Only the steps up to the choice of authenticators are ported:
-//! `executeAuthenticator()` (passports, badges, login events) needs the
-//! authenticators, which are not ported, so an authenticator that still
+//! `executeAuthenticator()` (the passport events, login events) is not
+//! ported, so an authenticator that still
 //! supports the request at `authenticateRequest()` gives a `LogicException`.
 //! `authenticateUser()` is not ported for the same reason.
 //!
@@ -21,10 +21,14 @@ use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_security_core::Error;
+use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
 
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
+use crate::authenticator::passport::Passport;
 
 /// `AuthenticatorManager::class`.
 pub const AUTHENTICATOR_MANAGER: &str =
@@ -37,8 +41,7 @@ pub const AUTHENTICATOR_INTERFACE: &str =
 const AUTHENTICATORS: &str = "_security_authenticators";
 const SKIPPED_AUTHENTICATORS: &str = "_security_skipped_authenticators";
 
-/// `interface AuthenticatorInterface`: only `supports()`; the
-/// authentication methods are not ported.
+/// `interface AuthenticatorInterface`.
 pub trait AuthenticatorInterface: Send + Sync {
     /// The authenticator's class, as `$authenticator::class` gives it.
     fn class(&self) -> &str;
@@ -50,6 +53,51 @@ pub trait AuthenticatorInterface: Send + Sync {
     ///
     /// What the authenticator throws.
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable>;
+
+    /// `authenticate($request)`: the passport of the request.
+    ///
+    /// # Errors
+    ///
+    /// An `AuthenticationException` when the request cannot be
+    /// authenticated, or what the authenticator throws.
+    fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable>;
+
+    /// `createToken($passport, $firewallName)`: the token of an
+    /// authenticated passport.
+    ///
+    /// # Errors
+    ///
+    /// What loading the user throws.
+    fn create_token(
+        &self,
+        passport: &mut Passport,
+        firewall_name: &str,
+    ) -> Result<TokenRef, Throwable>;
+
+    /// `onAuthenticationSuccess($request, $token, $firewallName)`: a
+    /// response, or `None` to let the request go on.
+    ///
+    /// # Errors
+    ///
+    /// What the authenticator throws.
+    fn on_authentication_success(
+        &self,
+        request: &RequestHandle,
+        token: &TokenRef,
+        firewall_name: &str,
+    ) -> Result<Option<ResponseHandle>, Throwable>;
+
+    /// `onAuthenticationFailure($request, $exception)`: a response, or
+    /// `None` to let the request go on.
+    ///
+    /// # Errors
+    ///
+    /// What the authenticator throws.
+    fn on_authentication_failure(
+        &self,
+        request: &RequestHandle,
+        exception: &Error,
+    ) -> Result<Option<ResponseHandle>, Throwable>;
 }
 
 /// An authenticator as the PHP object request attributes hold.

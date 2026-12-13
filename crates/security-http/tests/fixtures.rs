@@ -1,4 +1,5 @@
-//! Port of the fixture `Tests/Fixtures/CustomUser.php`.
+//! Port of the fixtures `Tests/Fixtures/CustomUser.php` and
+//! `Tests/Authenticator/Fixtures/PasswordUpgraderProvider.php`.
 //!
 //! Upstream: none
 
@@ -6,10 +7,14 @@ use std::sync::Arc;
 
 use php_value::serialize::{Classes, TryConstructor};
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use symfony_security_core::Error;
+use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
+use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
 use symfony_security_core::user::user_interface::{
     PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordAuthenticatedUserInterface, USER_INTERFACE,
     UserInterface, UserRef, register_user_class,
 };
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::firewall::context_listener::crc32c_hex;
 
 /// `CustomUser::class`.
@@ -142,5 +147,33 @@ impl UserInterface for CustomUser {
 impl PasswordAuthenticatedUserInterface for CustomUser {
     fn get_password(&self) -> Option<String> {
         self.password.clone()
+    }
+}
+
+/// `class PasswordUpgraderProvider extends InMemoryUserProvider implements
+/// PasswordUpgraderInterface`.
+pub struct PasswordUpgraderProvider(pub InMemoryUserProvider);
+
+impl UserProviderInterface for PasswordUpgraderProvider {
+    fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error> {
+        self.0.refresh_user(user)
+    }
+
+    fn supports_class(&self, class: &str) -> bool {
+        self.0.supports_class(class)
+    }
+
+    fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
+        self.0.load_user_by_identifier(identifier)
+    }
+
+    fn as_password_upgrader(&self) -> Option<&dyn PasswordUpgraderInterface> {
+        Some(self)
+    }
+}
+
+impl PasswordUpgraderInterface for PasswordUpgraderProvider {
+    fn upgrade_password(&self, _user: &UserRef, _new_hashed_password: &str) -> Result<(), Error> {
+        Ok(())
     }
 }

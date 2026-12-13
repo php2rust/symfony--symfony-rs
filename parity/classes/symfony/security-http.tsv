@@ -19,41 +19,41 @@ Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribu
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
 Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
 Attribute/IsGrantedContext.php	IsGrantedContext	31	ported	crates/security-http/src/attribute/is_granted_context.rs
-Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	pending	
-Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	pending	
+Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	ported	crates/security-http/src/authentication/authentication_handlers.rs
+Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	ported	crates/security-http/src/authentication/authentication_handlers.rs
 Authentication/AuthenticationUtils.php	AuthenticationUtils	42	pending	
 Authentication/AuthenticatorManager.php	AuthenticatorManager	184	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authentication/AuthenticatorManagerInterface.php	AuthenticatorManagerInterface	9	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authentication/CustomAuthenticationFailureHandler.php	CustomAuthenticationFailureHandler	19	pending	
 Authentication/CustomAuthenticationSuccessHandler.php	CustomAuthenticationSuccessHandler	23	pending	
-Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFailureHandler	58	pending	
-Authentication/DefaultAuthenticationSuccessHandler.php	DefaultAuthenticationSuccessHandler	75	pending	
+Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFailureHandler	58	ported	crates/security-http/src/authentication/default_authentication_failure_handler.rs
+Authentication/DefaultAuthenticationSuccessHandler.php	DefaultAuthenticationSuccessHandler	75	ported	crates/security-http/src/authentication/default_authentication_success_handler.rs
 Authentication/ExposeSecurityLevel.php	ExposeSecurityLevel	7	ported	crates/security-http/src/authentication/expose_security_level.rs
 Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	pending	
 Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	pending	
-Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	pending	
+Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	pending	
 Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
 Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	93	pending	
 Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	ported	crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs
 Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
-Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	pending	
-Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	pending	
-Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	pending	
+Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
+Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
+Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	pending	
 Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending	
-Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	pending	
-Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	pending	
-Authenticator/Passport/Badge/PasswordUpgradeBadge.php	PasswordUpgradeBadge	30	pending	
+Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
+Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	ported	crates/security-http/src/authenticator/passport/badge/csrf_token_badge.rs
+Authenticator/Passport/Badge/PasswordUpgradeBadge.php	PasswordUpgradeBadge	30	ported	crates/security-http/src/authenticator/passport/badge/password_upgrade_badge.rs
 Authenticator/Passport/Badge/PreAuthenticatedUserBadge.php	PreAuthenticatedUserBadge	9	pending	
-Authenticator/Passport/Badge/RememberMeBadge.php	RememberMeBadge	28	pending	
-Authenticator/Passport/Badge/UserBadge.php	UserBadge	83	pending	
-Authenticator/Passport/Credentials/CredentialsInterface.php	CredentialsInterface	5	pending	
+Authenticator/Passport/Badge/RememberMeBadge.php	RememberMeBadge	28	ported	crates/security-http/src/authenticator/passport/badge/remember_me_badge.rs
+Authenticator/Passport/Badge/UserBadge.php	UserBadge	83	ported	crates/security-http/src/authenticator/passport/badge/user_badge.rs
+Authenticator/Passport/Credentials/CredentialsInterface.php	CredentialsInterface	5	ported	crates/security-http/src/authenticator/passport/credentials/mod.rs
 Authenticator/Passport/Credentials/CustomCredentials.php	CustomCredentials	26	pending	
-Authenticator/Passport/Credentials/PasswordCredentials.php	PasswordCredentials	27	pending	
-Authenticator/Passport/Passport.php	Passport	59	pending	
-Authenticator/Passport/SelfValidatingPassport.php	SelfValidatingPassport	13	pending	
+Authenticator/Passport/Credentials/PasswordCredentials.php	PasswordCredentials	27	ported	crates/security-http/src/authenticator/passport/credentials/password_credentials.rs
+Authenticator/Passport/Passport.php	Passport	59	ported	crates/security-http/src/authenticator/passport/mod.rs
+Authenticator/Passport/SelfValidatingPassport.php	SelfValidatingPassport	13	ported	crates/security-http/src/authenticator/passport/mod.rs
 Authenticator/RememberMeAuthenticator.php	RememberMeAuthenticator	75	pending	
 Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	pending	
 Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	pending	
@@ -112,7 +112,7 @@ LoginLink/LoginLinkHandler.php	LoginLinkHandler	92	pending
 LoginLink/LoginLinkHandlerInterface.php	LoginLinkHandlerInterface	8	pending	
 LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending	
 Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
-ParameterBagUtils.php	ParameterBagUtils	48	pending	
+ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs
 RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	pending	
 RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	pending	
 RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	pending	
