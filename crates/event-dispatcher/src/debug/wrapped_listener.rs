@@ -201,6 +201,7 @@ fn describe(listener: &Listener) -> (String, String) {
             let class = factory.name().unwrap_or("Closure").to_owned();
             (class.clone(), format!("{class}::{method}"))
         }
+        Listener::Function(name, _) => ((*name).to_owned(), (*name).to_owned()),
         Listener::Closure(closure) => match closure_method(closure) {
             Some((class, method)) => (class.to_owned(), format!("{class}::{method}")),
             None => ("closure".to_owned(), "closure".to_owned()),
