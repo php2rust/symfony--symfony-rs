@@ -22,12 +22,18 @@ pdo = ["dep:php2rust-doctrine-dbal"]
 doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # DataCollector/CacheDataCollector.php (symfony/http-kernel is in upstream's
 # require-dev only).
+# Adapter/RedisAdapter.php and RedisTagAwareAdapter.php over the redis
+# crate (PLAN.md stack row "Redis client").
+redis = ["dep:crc32fast", "dep:redis"]
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-stopwatch", "dep:symfony-var-dumper"]
 
 [dependencies]
 # SodiumMarshaller: crypto_box_seal() and crypto_box_seal_open() (PLAN.md
 # stack row "Sealed boxes for SodiumMarshaller").
 crypto_box = { version = "0.9.1", default-features = false, features = ["alloc", "getrandom", "salsa20", "seal"], optional = true }
+# RedisArray: crc32() of the keys spreads them over the hosts (PLAN.md stack
+# row "Asset").
+crc32fast = { version = "1.5.0", optional = true }
 # DeflateMarshaller: gzdeflate()/gzinflate() (PLAN.md stack row "gzip and
 # deflate for HttpClient").
 flate2 = "1.1.11"
@@ -37,6 +43,9 @@ getrandom = "0.4.3"
 # for PHP's \PDO (synchronous; pdo_sqlite on rusqlite).
 php2rust-doctrine-dbal = { workspace = true, optional = true }
 indexmap = "2"
+# The Redis pools: RESP over TCP or a Unix socket (PLAN.md stack row "Redis
+# client"); phpredis' \Redis API is ported on top of it.
+redis = { version = "1.8.5", default-features = false, optional = true }
 php-date = { workspace = true }
 php-value = { workspace = true }
 psr-cache = { workspace = true }
@@ -61,7 +70,7 @@ symfony-var-exporter = { path = "../var-exporter" }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
-symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "pdo", "sodium"] }
+symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "pdo", "redis", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1"
