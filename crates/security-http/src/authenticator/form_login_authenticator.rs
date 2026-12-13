@@ -305,6 +305,14 @@ impl symfony_security_core::user::password_upgrader_interface::PasswordUpgraderI
 }
 
 impl AuthenticatorInterface for FormLoginAuthenticator {
+    fn as_entry_point(&self) -> Option<&dyn AuthenticationEntryPointInterface> {
+        Some(self)
+    }
+
+    fn is_interactive(&self) -> bool {
+        login_form::is_interactive()
+    }
+
     fn class(&self) -> &str {
         CLASS
     }
@@ -444,14 +452,5 @@ impl FormLoginAuthenticator {
     ) -> Result<ResponseHandle, Throwable> {
         let login_url = request.with_mut(|r| self.get_login_url(r))?;
         login_form::on_authentication_failure(request, exception, login_url)
-    }
-
-    /// `isInteractive()`.
-    #[expect(
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
-    pub const fn is_interactive(&self) -> bool {
-        login_form::is_interactive()
     }
 }

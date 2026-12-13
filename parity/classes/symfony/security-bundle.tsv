@@ -24,14 +24,14 @@ DependencyInjection/Security/AccessToken/OidcTokenHandlerFactory.php	OidcTokenHa
 DependencyInjection/Security/AccessToken/OidcUserInfoTokenHandlerFactory.php	OidcUserInfoTokenHandlerFactory	80	pending	
 DependencyInjection/Security/AccessToken/ServiceTokenHandlerFactory.php	ServiceTokenHandlerFactory	19	pending	
 DependencyInjection/Security/AccessToken/TokenHandlerFactoryInterface.php	TokenHandlerFactoryInterface	9	pending	
-DependencyInjection/Security/Factory/AbstractFactory.php	AbstractFactory	84	pending	
+DependencyInjection/Security/Factory/AbstractFactory.php	AbstractFactory	84	ported	crates/security-bundle/src/dependency_injection/security/factory/abstract_factory.rs
 DependencyInjection/Security/Factory/AccessTokenFactory.php	AccessTokenFactory	106	pending	
 DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php	AuthenticatorFactoryInterface	10	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/CustomAuthenticatorFactory.php	CustomAuthenticatorFactory	37	pending	
 DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php	FirewallListenerFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
-DependencyInjection/Security/Factory/FormLoginFactory.php	FormLoginFactory	41	pending	
+DependencyInjection/Security/Factory/FormLoginFactory.php	FormLoginFactory	41	ported	crates/security-bundle/src/dependency_injection/security/factory/form_login_factory.rs
 DependencyInjection/Security/Factory/FormLoginLdapFactory.php	FormLoginLdapFactory	19	pending	
-DependencyInjection/Security/Factory/HttpBasicFactory.php	HttpBasicFactory	35	pending	
+DependencyInjection/Security/Factory/HttpBasicFactory.php	HttpBasicFactory	35	ported	crates/security-bundle/src/dependency_injection/security/factory/http_basic_factory.rs
 DependencyInjection/Security/Factory/HttpBasicLdapFactory.php	HttpBasicLdapFactory	55	pending	
 DependencyInjection/Security/Factory/JsonLoginFactory.php	JsonLoginFactory	35	pending	
 DependencyInjection/Security/Factory/JsonLoginLdapFactory.php	JsonLoginLdapFactory	19	pending	
