@@ -5,6 +5,7 @@
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
+mod command;
 mod factory;
 mod ulid_test;
 mod uuid47_transformer_test;

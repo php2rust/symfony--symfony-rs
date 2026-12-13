@@ -39,9 +39,11 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | `CsvEncoder`: dotted headers for nested arrays, formulas escaping, BOM, the depth and size limits; `fgetcsv()`/`fputcsv()` in `php::csv` | `Encoder/CsvEncoder.php` | CsvEncoderTest; `tests/php/csv_test.rs` (recorded `fgetcsv()`/`fputcsv()`) |
 | `XmlEncoder`: elements and `@` attributes, `#` text, `#comment`, CDATA wrapping, numeric keys as `item`, namespaces, `DOMNode` and `SimpleXMLElement` values; a `DOMDocument` model with libxml's `saveXML()` (`php::dom`, from probes of PHP 8.4.27 on libxml 2.9.14) and php-dom's `loadXML()` for decoding | `Encoder/XmlEncoder.php` | XmlEncoderTest |
 | `ConstraintViolationListNormalizer`: a validator violation list (any object that is a `ConstraintViolationListInterface`; its violations through their getters) as an RFC 7807 problem, with the name converter on each segment of a property path | `Normalizer/ConstraintViolationListNormalizer.php` | ConstraintViolationListNormalizerTest |
-| `DateIntervalNormalizer` (php-value's `DateInterval`, `dateinterval_format`) and `NumberNormalizer` (php-value's `BcMath\Number`; no `\GMP` class, as PHP without the gmp extension: the gmp tests stay pending) | `Normalizer/DateIntervalNormalizer.php`, `Normalizer/NumberNormalizer.php` | DateIntervalNormalizerTest, NumberNormalizerTest |
+| `DateIntervalNormalizer` (php-value's `DateInterval`, `dateinterval_format`) and `NumberNormalizer` (php-value's `BcMath\Number`, and `\GMP` objects of `php::gmp` on num-bigint) | `Normalizer/DateIntervalNormalizer.php`, `Normalizer/NumberNormalizer.php` | DateIntervalNormalizerTest, NumberNormalizerTest |
 | `CustomNormalizer`: an object's own `normalize()`/`denormalize()`, called with the serializer as a `ComponentObject` | `Normalizer/CustomNormalizer.php` | CustomNormalizerTest |
-| `FormErrorNormalizer` (a form's errors and its children's, through the form's methods), `PropertyNormalizer` (properties through reflection, `normalize_visibility`; readonly and typed properties) and `UidNormalizer` and `MimeMessageNormalizer` (duck-typed; their tests need symfony/uid and symfony/mime objects and stay pending) | `Normalizer/FormErrorNormalizer.php`, `Normalizer/PropertyNormalizer.php`, `Normalizer/UidNormalizer.php`, `Normalizer/MimeMessageNormalizer.php` | FormErrorNormalizerTest, PropertyNormalizerTest (7 tests on `PropertyDummy`) |
+| `FormErrorNormalizer` (a form's errors and its children's, through the form's methods), `PropertyNormalizer` (properties through reflection, `normalize_visibility`; readonly and typed properties) and `UidNormalizer` and `MimeMessageNormalizer` (duck-typed; the MimeMessageNormalizer tests need symfony/mime messages and stay pending) | `Normalizer/FormErrorNormalizer.php`, `Normalizer/PropertyNormalizer.php`, `Normalizer/UidNormalizer.php`, `Normalizer/MimeMessageNormalizer.php` | FormErrorNormalizerTest, PropertyNormalizerTest (7 tests on `PropertyDummy`), UidNormalizerTest |
+| `DebugCommand` (feature `console`): `debug:serializer`, a class's attribute metadata dumped with the console `Dumper` (var-dumper) in a table | `Command/DebugCommand.php` | DebugCommandTest |
+| symfony/uid objects as PHP values (feature `uid`): `UidObject` over the `symfony-uid` crate's `Uuid` and `Ulid`, the component's classes in the class table with their `fromString()`, and applications' subclasses | none | UidNormalizerTest, SerializerTest (uid denormalization errors) |
 | `DataUriNormalizer` (duck-typed: PHP's `\SplFileInfo`/`\SplFileObject` and http-foundation's `File` through their methods, created with the classes a port registers; the MIME type guesser is any object with `guessMimeType()`, no `MimeTypes::getDefault()` without one) | `Normalizer/DataUriNormalizer.php` | DataUriNormalizerTest (5: the tests that need no file object) |
 | `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
 | `GetSetMethodNormalizer`: getters (`get`, `is`, `has`, `can`) and setters through the class table, the constructor for objects without setters, `#[Ignore]` and the legacy `Annotation\Ignore` name, the shared setter cache | `Normalizer/GetSetMethodNormalizer.php` | GetSetMethodNormalizerTest; the discriminator provider tests of AbstractObjectNormalizerTest |
@@ -63,9 +65,10 @@ How the Rust form differs from PHP's:
   instance (PHP keeps some of them static).
 - `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
   it throws upstream's `UnsupportedException`.
-- `DateTimeNormalizer` knows only `DateTimeImmutable` and `DateTime`:
-  a user class that extends them gives a `LogicException` (the tests
-  with `DateTimeChild` and `DateTimeImmutableChild` are pending).
+- `DateTimeNormalizer` creates `DateTimeImmutable`, `DateTime` and the
+  subclasses of them that the class table declares
+  (`php::date_child::DateChild`: the php-date object under the
+  subclass's name); another class gives a `LogicException`.
 - PHP finds an enum's cases from its class name; Rust needs them
   registered: `php::register_enum` declares the enum in the class table
   and keeps its case objects for `BackedEnumNormalizer`.

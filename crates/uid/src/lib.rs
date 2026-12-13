@@ -6,6 +6,8 @@
 
 pub mod abstract_uid;
 pub mod binary_util;
+#[cfg(feature = "console")]
+pub mod command;
 pub mod exception;
 pub mod factory;
 mod generator;

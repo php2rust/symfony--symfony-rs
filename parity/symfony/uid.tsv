@@ -1,42 +1,42 @@
 # symfony/uid at cb487cf30380f0b0b090973bb9c0588193c06685: upstream test	method	status	rust test
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testComplete	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testCount	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testDefaults	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testFormat	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testInvalidFormat	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testTimestamp	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testTimestampBeforeUnixEpoch	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testUlidsAreDifferentWhenGeneratingSeveralNow	pending	
-Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testUnparsableTimestamp	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testComplete	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testCount	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testDefaults	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testExtraNamespaceOption	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testExtraNodeOption	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testFormat	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testInvalidCombinationOfBasedOptions	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testInvalidFormat	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBased	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBasedWithInvalidNamespace	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBasedWithoutNamespace	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNamespacePredefinedKeyword	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testRandomBased	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBased	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithInvalidNode	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithTimestampBeforeUUIDEpoch	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithUnparsableTimestamp	pending	
-Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimestampIncrementWhenGeneratingSeveralTimeBasedUuids	pending	
-Tests/Command/InspectUlidCommandTest.php	InspectUlidCommandTest::test	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testInvalid	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testNil	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testUnknown	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV1	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV3	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV4	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV5	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV6	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV7	pending	
-Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV8	pending	
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testComplete	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testComplete
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testCount	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testCount
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testDefaults	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testDefaults
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testFormat	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testFormat
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testInvalidFormat	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testInvalidFormat
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testTimestamp	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testTimestamp
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testTimestampBeforeUnixEpoch	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testTimestampBeforeUnixEpoch
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testUlidsAreDifferentWhenGeneratingSeveralNow	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testUlidsAreDifferentWhenGeneratingSeveralNow
+Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testUnparsableTimestamp	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testUnparsableTimestamp
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testComplete	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testComplete
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testCount	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testCount
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testDefaults	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testDefaults
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testExtraNamespaceOption	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testExtraNamespaceOption
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testExtraNodeOption	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testExtraNodeOption
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testFormat	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testFormat
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testInvalidCombinationOfBasedOptions	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testInvalidCombinationOfBasedOptions
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testInvalidFormat	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testInvalidFormat
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBased	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testNameBased
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBasedWithInvalidNamespace	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testNameBasedWithInvalidNamespace
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNameBasedWithoutNamespace	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testNameBasedWithoutNamespace
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testNamespacePredefinedKeyword	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testNamespacePredefinedKeyword
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testRandomBased	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testRandomBased
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBased	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testTimeBased
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithInvalidNode	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testTimeBasedWithInvalidNode
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithTimestampBeforeUUIDEpoch	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testTimeBasedWithTimestampBeforeUUIDEpoch
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimeBasedWithUnparsableTimestamp	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testTimeBasedWithUnparsableTimestamp
+Tests/Command/GenerateUuidCommandTest.php	GenerateUuidCommandTest::testTimestampIncrementWhenGeneratingSeveralTimeBasedUuids	ported	crates/uid/tests/command/generate_uuid_command_test.rs::testTimestampIncrementWhenGeneratingSeveralTimeBasedUuids
+Tests/Command/InspectUlidCommandTest.php	InspectUlidCommandTest::test	ported	crates/uid/tests/command/inspect_ulid_command_test.rs::test
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testInvalid	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testInvalid
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testNil	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testNil
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testUnknown	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testUnknown
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV1	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV1
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV3	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV3
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV4	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV4
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV5	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV5
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV6	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV6
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV7	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV7
+Tests/Command/InspectUuidCommandTest.php	InspectUuidCommandTest::testV8	ported	crates/uid/tests/command/inspect_uuid_command_test.rs::testV8
 Tests/Factory/MockUuidFactoryTest.php	MockUuidFactoryTest::testCreate	ported	crates/uid/tests/factory/mock_uuid_factory_test.rs::testCreate
 Tests/Factory/MockUuidFactoryTest.php	MockUuidFactoryTest::testCreateThrowsExceptionOnInvalidUuidType	ported	crates/uid/tests/factory/mock_uuid_factory_test.rs::testCreateThrowsExceptionOnInvalidUuidType
 Tests/Factory/MockUuidFactoryTest.php	MockUuidFactoryTest::testCreateThrowsExceptionWhenSequenceIsEmpty	ported	crates/uid/tests/factory/mock_uuid_factory_test.rs::testCreateThrowsExceptionWhenSequenceIsEmpty

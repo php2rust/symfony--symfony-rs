@@ -311,3 +311,171 @@ impl ClassMetadata {
         self.class_discriminator_mapping = mapping;
     }
 }
+
+/// `AttributeMetadataInterface`: what an attribute's metadata gives.
+/// [`AttributeMetadata`] is its one implementation.
+pub trait AttributeMetadataInterface {
+    /// `getName()`.
+    fn get_name(&self) -> &str;
+    /// `addGroup($group)`.
+    fn add_group(&mut self, group: &str);
+    /// `getGroups()`.
+    fn get_groups(&self) -> &[String];
+    /// `setMaxDepth($maxDepth)`.
+    fn set_max_depth(&mut self, max_depth: Option<i64>);
+    /// `getMaxDepth()`.
+    fn get_max_depth(&self) -> Option<i64>;
+    /// `setSerializedName($serializedName)`.
+    fn set_serialized_name(&mut self, serialized_name: Option<String>);
+    /// `getSerializedName()`.
+    fn get_serialized_name(&self) -> Option<&str>;
+    /// `setSerializedPath($serializedPath)`.
+    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>);
+    /// `getSerializedPath()`.
+    fn get_serialized_path(&self) -> Option<&PropertyPath>;
+    /// `setIgnore($ignore)`.
+    fn set_ignore(&mut self, ignore: bool);
+    /// `isIgnored()`.
+    fn is_ignored(&self) -> bool;
+    /// `merge($attributeMetadata)`.
+    fn merge(&mut self, other: &Self)
+    where
+        Self: Sized;
+    /// `getNormalizationContexts()`.
+    fn get_normalization_contexts(&self) -> &PhpArray;
+    /// `getNormalizationContextForGroups($groups)`.
+    fn get_normalization_context_for_groups(&self, groups: &[String]) -> PhpArray;
+    /// `setNormalizationContextForGroups($context, $groups)`.
+    fn set_normalization_context_for_groups(&mut self, context: &PhpArray, groups: &[String]);
+    /// `getDenormalizationContexts()`.
+    fn get_denormalization_contexts(&self) -> &PhpArray;
+    /// `getDenormalizationContextForGroups($groups)`.
+    fn get_denormalization_context_for_groups(&self, groups: &[String]) -> PhpArray;
+    /// `setDenormalizationContextForGroups($context, $groups)`.
+    fn set_denormalization_context_for_groups(&mut self, context: &PhpArray, groups: &[String]);
+}
+
+impl AttributeMetadataInterface for AttributeMetadata {
+    fn get_name(&self) -> &str {
+        Self::get_name(self)
+    }
+
+    fn add_group(&mut self, group: &str) {
+        Self::add_group(self, group);
+    }
+
+    fn get_groups(&self) -> &[String] {
+        Self::get_groups(self)
+    }
+
+    fn set_max_depth(&mut self, max_depth: Option<i64>) {
+        Self::set_max_depth(self, max_depth);
+    }
+
+    fn get_max_depth(&self) -> Option<i64> {
+        Self::get_max_depth(self)
+    }
+
+    fn set_serialized_name(&mut self, serialized_name: Option<String>) {
+        Self::set_serialized_name(self, serialized_name);
+    }
+
+    fn get_serialized_name(&self) -> Option<&str> {
+        Self::get_serialized_name(self)
+    }
+
+    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>) {
+        Self::set_serialized_path(self, serialized_path);
+    }
+
+    fn get_serialized_path(&self) -> Option<&PropertyPath> {
+        Self::get_serialized_path(self)
+    }
+
+    fn set_ignore(&mut self, ignore: bool) {
+        Self::set_ignore(self, ignore);
+    }
+
+    fn is_ignored(&self) -> bool {
+        Self::is_ignored(self)
+    }
+
+    fn merge(&mut self, other: &Self) {
+        Self::merge(self, other);
+    }
+
+    fn get_normalization_contexts(&self) -> &PhpArray {
+        Self::get_normalization_contexts(self)
+    }
+
+    fn get_normalization_context_for_groups(&self, groups: &[String]) -> PhpArray {
+        Self::get_normalization_context_for_groups(self, groups)
+    }
+
+    fn set_normalization_context_for_groups(&mut self, context: &PhpArray, groups: &[String]) {
+        Self::set_normalization_context_for_groups(self, context, groups);
+    }
+
+    fn get_denormalization_contexts(&self) -> &PhpArray {
+        Self::get_denormalization_contexts(self)
+    }
+
+    fn get_denormalization_context_for_groups(&self, groups: &[String]) -> PhpArray {
+        Self::get_denormalization_context_for_groups(self, groups)
+    }
+
+    fn set_denormalization_context_for_groups(&mut self, context: &PhpArray, groups: &[String]) {
+        Self::set_denormalization_context_for_groups(self, context, groups);
+    }
+}
+
+/// `ClassMetadataInterface`: what a class's metadata gives.
+/// [`ClassMetadata`] is its one implementation.
+pub trait ClassMetadataInterface {
+    /// `getName()`.
+    fn get_name(&self) -> &str;
+    /// `addAttributeMetadata($attributeMetadata)`.
+    fn add_attribute_metadata(&mut self, metadata: AttributeMetadata);
+    /// `getAttributesMetadata()`.
+    fn get_attributes_metadata(&self) -> &[AttributeMetadata];
+    /// `merge($classMetadata)`.
+    fn merge(&mut self, other: &Self)
+    where
+        Self: Sized;
+    /// `getReflectionClass()`.
+    fn get_reflection_class(&self) -> Option<ClassInfo>;
+    /// `getClassDiscriminatorMapping()`.
+    fn get_class_discriminator_mapping(&self) -> Option<&ClassDiscriminatorMapping>;
+    /// `setClassDiscriminatorMapping($mapping)`.
+    fn set_class_discriminator_mapping(&mut self, mapping: Option<ClassDiscriminatorMapping>);
+}
+
+impl ClassMetadataInterface for ClassMetadata {
+    fn get_name(&self) -> &str {
+        Self::get_name(self)
+    }
+
+    fn add_attribute_metadata(&mut self, metadata: AttributeMetadata) {
+        Self::add_attribute_metadata(self, metadata);
+    }
+
+    fn get_attributes_metadata(&self) -> &[AttributeMetadata] {
+        Self::get_attributes_metadata(self)
+    }
+
+    fn merge(&mut self, other: &Self) {
+        Self::merge(self, other);
+    }
+
+    fn get_reflection_class(&self) -> Option<ClassInfo> {
+        Self::get_reflection_class(self)
+    }
+
+    fn get_class_discriminator_mapping(&self) -> Option<&ClassDiscriminatorMapping> {
+        Self::get_class_discriminator_mapping(self)
+    }
+
+    fn set_class_discriminator_mapping(&mut self, mapping: Option<ClassDiscriminatorMapping>) {
+        Self::set_class_discriminator_mapping(self, mapping);
+    }
+}

@@ -21,7 +21,8 @@ assert_eq!("1BihbxwwQ4NZZpKRH9JDCz", uuid.to_base58());
 | `BinaryUtil` (base conversions, UUID timestamps before and after 1970) | `BinaryUtil.php` | UuidTest |
 | `Uuid47Transformer` (SipHash-2-4 = `sodium_crypto_shorthash()`) | `Uuid47Transformer.php` | Uuid47TransformerTest (the reference C implementation's vectors) |
 | The factories, `MockUuidFactory` and its three anonymous factories | `Factory/*.php` | UuidFactoryTest, UlidFactoryTest, MockUuidFactoryTest |
+| `uuid:generate`, `uuid:inspect`, `ulid:generate`, `ulid:inspect` (feature `console`) | `Command/*.php` | the four command tests |
 
 `BinaryUtil::hexToDateTime()` reads `U.u?`; the `?` takes the digit of
 hundreds of nanoseconds, so the port leaves that digit out and reads
-`U.u`. The `uuid:*` and `ulid:*` commands are not ported yet.
+`U.u`.
