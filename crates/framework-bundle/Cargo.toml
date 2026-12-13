@@ -95,6 +95,8 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 twig = { workspace = true }
 
 [dev-dependencies]
+# XmlFileLoader for SerializerCacheWarmerTest.
+symfony-serializer = { path = "../serializer", features = ["xml-mapping"] }
 # The XML and YAML mappings of ValidatorCacheWarmerTest.
 symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
 # A real `Twig\Environment` for TemplateControllerTest.

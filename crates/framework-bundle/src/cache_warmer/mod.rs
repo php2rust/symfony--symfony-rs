@@ -11,18 +11,20 @@ mod abstract_php_file_cache_warmer;
 mod cache_pool_clearer_cache_warmer;
 mod router_cache_warmer;
 mod serializer_cache_warmer;
+mod translations_cache_warmer;
 mod validator_cache_warmer;
 
 pub use cache_pool_clearer_cache_warmer::{
     CACHE_POOL_CLEARER_CACHE_WARMER, CachePoolClearerCacheWarmer,
 };
-use php_value::Value;
 use php_value::array::Key;
+use php_value::{PhpArray, Value};
 pub use router_cache_warmer::{ROUTER_CACHE_WARMER, RouterCacheWarmer};
 pub use serializer_cache_warmer::{SERIALIZER_CACHE_WARMER, SerializerCacheWarmer};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_kernel::cache_warmer::CACHE_WARMER_INTERFACE;
+pub use translations_cache_warmer::{TRANSLATIONS_CACHE_WARMER, TranslationsCacheWarmer};
 pub use validator_cache_warmer::{VALIDATOR_CACHE_WARMER, ValidatorCacheWarmer};
 
 /// The constructors of `FrameworkBundle`'s run-time classes this port has,
@@ -33,35 +35,18 @@ pub use validator_cache_warmer::{VALIDATOR_CACHE_WARMER, ValidatorCacheWarmer};
 /// position or by name. The metadata the registry already has
 /// (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let class = registry
-        .class(ROUTER_CACHE_WARMER)
-        .map_or_else(
-            || {
-                ClassMetadata::class(ROUTER_CACHE_WARMER)
-                    .with_interfaces(&[
-                        CACHE_WARMER_INTERFACE,
-                        "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
-                    ])
-                    .with_method(
-                        MethodMetadata::public("getSubscribedServices")
-                            .with_static(true)
-                            .with_return_type("array")
-                            .with_returns(Value::Array(
-                                RouterCacheWarmer::get_subscribed_services(),
-                            )),
-                    )
-            },
-            |c| (*c).clone(),
-        )
-        .with_constructor(|arguments| {
-            let container = arguments
-                .get(&Key::Int(0))
-                .or_else(|| arguments.get(&Key::from("container")))
-                .cloned()
-                .unwrap_or_default();
-            Ok(Value::new_object(RouterCacheWarmer::new(container)))
-        });
-    registry.add_class(class);
+    add_locator_warmer(
+        registry,
+        ROUTER_CACHE_WARMER,
+        RouterCacheWarmer::get_subscribed_services(),
+        |container| Value::new_object(RouterCacheWarmer::new(container)),
+    );
+    add_locator_warmer(
+        registry,
+        TRANSLATIONS_CACHE_WARMER,
+        TranslationsCacheWarmer::get_subscribed_services(),
+        |container| Value::new_object(TranslationsCacheWarmer::new(container)),
+    );
 
     let class = registry
         .class(CACHE_POOL_CLEARER_CACHE_WARMER)
@@ -145,6 +130,43 @@ fn add_php_file_warmer(
                 .to_php_string()
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
             Ok(make(argument(0, first), file))
+        });
+    registry.add_class(class);
+}
+
+/// The constructor of a warmer taking a service locator (`$container`),
+/// by position or by name.
+fn add_locator_warmer(
+    registry: &mut ClassRegistry,
+    class_name: &'static str,
+    subscribed: PhpArray,
+    make: fn(Value) -> Value,
+) {
+    let class = registry
+        .class(class_name)
+        .map_or_else(
+            || {
+                ClassMetadata::class(class_name)
+                    .with_interfaces(&[
+                        CACHE_WARMER_INTERFACE,
+                        "Symfony\\Contracts\\Service\\ServiceSubscriberInterface",
+                    ])
+                    .with_method(
+                        MethodMetadata::public("getSubscribedServices")
+                            .with_static(true)
+                            .with_return_type("array")
+                            .with_returns(Value::Array(subscribed)),
+                    )
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(move |arguments| {
+            let container = arguments
+                .get(&Key::Int(0))
+                .or_else(|| arguments.get(&Key::from("container")))
+                .cloned()
+                .unwrap_or_default();
+            Ok(make(container))
         });
     registry.add_class(class);
 }

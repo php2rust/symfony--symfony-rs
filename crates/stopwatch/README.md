@@ -22,6 +22,7 @@ assert_eq!(stopwatch.get_section_events("request").len(), 2); // + __section__
 |---|---|---|
 | Events by name and category (`default` when none), started, stopped and lapped; `is_started`, `get_event` | `Stopwatch.php`, `Section.php` | StopwatchTest (15) |
 | Sections: open, re-open by id at the same level, stop by id; `__section__` and `__section__.child` events; events in first-started order, sections in first-stopped order | `Stopwatch.php`, `Section.php` | StopwatchTest; oracle vectors |
+| `StopwatchSubclass` (`with_subclass()`): the `isStarted()` and `stop()` a PHP subclass or a PHPUnit mock overrides; `stopSection()` calls `stop()` through it, as PHP's `$this->stop()` does | `Stopwatch.php` | http-kernel TraceableEventDispatcherTest (mocked `isStarted()` and `stop()`, 3 calls of `stop()` for one request) |
 | Periods, overlapping starts, duration including running periods, start/end times, `ensureStopped` | `StopwatchEvent.php` | StopwatchEventTest (15), on a mocked clock as upstream |
 | Times rounded with PHP's `round($t, 1)`; `int` milliseconds by default, `float` with more precision (`int|float` kept as `Number`) | `StopwatchEvent.php`, `StopwatchPeriod.php` | StopwatchPeriodTest (3 providers); `round()` vectors (see Differences) |
 | `category/name: 0.00 MiB - 0 ms` and `0.00 MiB - 0 ms` strings: PHP's `%.2F` (ties to even) and `%d` (truncating, wrapping) | `StopwatchEvent.php`, `StopwatchPeriod.php` | `testHumanRepresentation`; `%d`/`%.2F`/`(int)` vectors |

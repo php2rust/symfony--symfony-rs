@@ -22,7 +22,7 @@ pub const ROUTER_CACHE_WARMER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\RouterCacheWarmer";
 
 /// `Symfony\Contracts\Service\ServiceSubscriberInterface`.
-const SERVICE_SUBSCRIBER_INTERFACE: &str =
+pub(super) const SERVICE_SUBSCRIBER_INTERFACE: &str =
     "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";
 
 /// `RouterCacheWarmer`.
@@ -31,12 +31,12 @@ pub struct RouterCacheWarmer {
     container: Value,
 }
 
-fn thrown(error: &Error) -> Thrown {
+pub(super) fn thrown(error: &Error) -> Thrown {
     Thrown::new(error.class(), error.message(), error.code())
 }
 
 /// `$container->get($id)`.
-fn get(container: &Value, id: &str) -> Result<Value, Thrown> {
+pub(super) fn get(container: &Value, id: &str) -> Result<Value, Thrown> {
     let Value::Object(object) = container else {
         return Err(Thrown::new(
             "Error",
@@ -110,7 +110,7 @@ impl RouterCacheWarmer {
     }
 }
 
-fn string_of(value: &Value) -> Option<String> {
+pub(super) fn string_of(value: &Value) -> Option<String> {
     value
         .to_php_string()
         .map(|s: PhpString| s.to_string_lossy().into_owned())

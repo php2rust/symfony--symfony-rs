@@ -11,12 +11,12 @@ Command/TranslationTrait.php	TranslationTrait	50	pending
 Command/XliffLintCommand.php	XliffLintCommand	212	pending	
 DataCollector/TranslationDataCollector.php	TranslationDataCollector	107	pending	
 DataCollectorTranslator.php	DataCollectorTranslator	103	pending	
-DependencyInjection/DataCollectorTranslatorPass.php	DataCollectorTranslatorPass	18	pending	
-DependencyInjection/LoggingTranslatorPass.php	LoggingTranslatorPass	37	pending	
-DependencyInjection/TranslationDumperPass.php	TranslationDumperPass	17	pending	
-DependencyInjection/TranslationExtractorPass.php	TranslationExtractorPass	17	pending	
+DependencyInjection/DataCollectorTranslatorPass.php	DataCollectorTranslatorPass	18	ported	crates/translation/src/dependency_injection/data_collector_translator_pass.rs
+DependencyInjection/LoggingTranslatorPass.php	LoggingTranslatorPass	37	ported	crates/translation/src/dependency_injection/logging_translator_pass.rs
+DependencyInjection/TranslationDumperPass.php	TranslationDumperPass	17	ported	crates/translation/src/dependency_injection/translation_dumper_pass.rs
+DependencyInjection/TranslationExtractorPass.php	TranslationExtractorPass	17	ported	crates/translation/src/dependency_injection/translation_extractor_pass.rs
 DependencyInjection/TranslatorPass.php	TranslatorPass	66	ported	crates/translation/src/dependency_injection/translator_pass.rs
-DependencyInjection/TranslatorPathsPass.php	TranslatorPathsPass	98	pending	
+DependencyInjection/TranslatorPathsPass.php	TranslatorPathsPass	98	ported	crates/translation/src/dependency_injection/translator_paths_pass.rs
 Dumper/CsvFileDumper.php	CsvFileDumper	27	ported	crates/translation/src/dumper/csv_file_dumper.rs
 Dumper/DumperInterface.php	DumperInterface	6	ported	crates/translation/src/dumper/mod.rs
 Dumper/FileDumper.php	FileDumper	53	ported	crates/translation/src/dumper/file_dumper.rs

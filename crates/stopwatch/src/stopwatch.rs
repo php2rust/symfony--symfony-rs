@@ -25,11 +25,27 @@ struct State {
     active: Vec<Section>,
 }
 
+/// The methods a PHP subclass (or a PHPUnit mock) of `Stopwatch`
+/// overrides; `None` runs `Stopwatch`'s own. `stopSection()` calls
+/// `stop()` through it, as PHP's `$this->stop()` does.
+pub trait StopwatchSubclass: Send + Sync {
+    /// `isStarted($name)`.
+    fn is_started(&self, _name: &str) -> Option<bool> {
+        None
+    }
+
+    /// `stop($name)`.
+    fn stop(&self, _name: &str) -> Option<Result<StopwatchEvent, LogicException>> {
+        None
+    }
+}
+
 /// Profiles code: named events, grouped in sections.
 pub struct Stopwatch {
     more_precision: bool,
     host: Arc<dyn Host>,
     state: Mutex<State>,
+    subclass: Option<Arc<dyn StopwatchSubclass>>,
 }
 
 impl Default for Stopwatch {
@@ -53,7 +69,15 @@ impl Stopwatch {
             more_precision,
             host,
             state: Mutex::new(state),
+            subclass: None,
         }
+    }
+
+    /// With the methods a PHP subclass overrides.
+    #[must_use]
+    pub fn with_subclass(mut self, subclass: Arc<dyn StopwatchSubclass>) -> Self {
+        self.subclass = Some(subclass);
+        self
     }
 
     fn fresh(host: &Arc<dyn Host>, more_precision: bool) -> State {
@@ -131,10 +155,16 @@ impl Stopwatch {
     }
 
     pub fn is_started(&self, name: &str) -> bool {
+        if let Some(started) = self.subclass.as_ref().and_then(|s| s.is_started(name)) {
+            return started;
+        }
         self.current().is_event_started(name)
     }
 
     pub fn stop(&self, name: &str) -> Result<StopwatchEvent, LogicException> {
+        if let Some(stopped) = self.subclass.as_ref().and_then(|s| s.stop(name)) {
+            return stopped;
+        }
         self.current().stop_event(name)
     }
 
