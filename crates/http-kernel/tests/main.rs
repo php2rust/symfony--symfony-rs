@@ -56,6 +56,7 @@ mod error_listener_test;
 mod esi_fragment_renderer_test;
 mod esi_test;
 mod event_data_collector_test;
+mod exception_data_collector_test;
 mod exception_event_test;
 mod file_profiler_storage_test;
 mod flatten_exception_test;
