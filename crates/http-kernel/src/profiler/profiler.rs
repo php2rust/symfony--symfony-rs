@@ -238,7 +238,7 @@ impl Profiler {
 
         for (_, shared) in &self.collectors {
             let mut collector_ref = shared.lock().unwrap_or_else(PoisonError::into_inner);
-            request.with(|r| collector_ref.collect(r, response, exception));
+            collector_ref.collect_handle(request, response, exception);
 
             // we need to clone for sub-requests
             profile.add_collector(collector(collector_ref.clone_collector()));
