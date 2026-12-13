@@ -20,3 +20,4 @@ mod mapping;
 mod name_converter;
 mod normalizer;
 mod php;
+mod serializer_test;
