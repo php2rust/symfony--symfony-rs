@@ -21,7 +21,7 @@ use std::fmt;
 
 pub use php::{Host, Number, SystemHost};
 pub use section::Section;
-pub use stopwatch::{ROOT, Stopwatch};
+pub use stopwatch::{ROOT, Stopwatch, StopwatchSubclass};
 pub use stopwatch_event::StopwatchEvent;
 pub use stopwatch_period::StopwatchPeriod;
 
