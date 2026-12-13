@@ -34,6 +34,8 @@ pub mod filesystem_common;
 pub mod filesystem_tag_aware_adapter;
 pub mod lock_registry;
 pub mod marshaller;
+#[cfg(feature = "messenger")]
+pub mod messenger;
 pub mod null_adapter;
 #[cfg(feature = "pdo")]
 pub mod pdo_adapter;

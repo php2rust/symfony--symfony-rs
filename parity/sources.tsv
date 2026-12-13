@@ -191,6 +191,7 @@ crates/cache/src/lib.rs	symfony/cache	PruneableInterface.php	385f37a95296a9d4bc0
 crates/cache/src/lock_registry.rs	symfony/cache	LockRegistry.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/marshaller.rs	symfony/cache	Marshaller/MarshallerInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/marshaller.rs	symfony/cache	Marshaller/DefaultMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/messenger/early_expiration_message.rs	symfony/cache	Messenger/EarlyExpirationMessage.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/null_adapter.rs	symfony/cache	Adapter/NullAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/pdo_adapter.rs	symfony/cache	Adapter/PdoAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_array_adapter.rs	symfony/cache	Adapter/PhpArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -225,6 +226,7 @@ crates/cache/tests/default_marshaller_test.rs	symfony/cache	Tests/Marshaller/Def
 crates/cache/tests/deflate_marshaller_test.rs	symfony/cache	Tests/Marshaller/DeflateMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/doctrine_dbal_adapter_test.rs	symfony/cache	Tests/Adapter/DoctrineDbalAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/doctrine_dbal_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/early_expiration_message_test.rs	symfony/cache	Tests/Messenger/EarlyExpirationMessageTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/external_adapter.rs	symfony/cache	Tests/Fixtures/ExternalAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/FilesystemAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
