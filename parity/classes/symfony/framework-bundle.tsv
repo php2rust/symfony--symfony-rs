@@ -5,7 +5,7 @@ CacheWarmer/RouterCacheWarmer.php	RouterCacheWarmer	34	ported	crates/framework-b
 CacheWarmer/SerializerCacheWarmer.php	SerializerCacheWarmer	50	ported	crates/framework-bundle/src/cache_warmer/serializer_cache_warmer.rs
 CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	32	ported	crates/framework-bundle/src/cache_warmer/translations_cache_warmer.rs
 CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	56	ported	crates/framework-bundle/src/cache_warmer/validator_cache_warmer.rs
-Command/AboutCommand.php	AboutCommand	97	pending	
+Command/AboutCommand.php	AboutCommand	97	ported	crates/framework-bundle/src/command/about_command.rs
 Command/AbstractConfigCommand.php	AbstractConfigCommand	140	ported	crates/framework-bundle/src/command/abstract_config_command.rs
 Command/AssetsInstallCommand.php	AssetsInstallCommand	190	ported	crates/framework-bundle/src/command/assets_install_command.rs
 Command/BuildDebugContainerTrait.php	BuildDebugContainerTrait	39	ported	crates/framework-bundle/src/command/build_debug_container_trait.rs

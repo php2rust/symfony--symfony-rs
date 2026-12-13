@@ -97,6 +97,9 @@ and other Unix only; stage log
   register what `InstalledVersions::isInstalled($package, false)` and
   `getRootPackage()` answer, for `ContainerBuilder::willBeAvailable()`;
   without them every package is installed for production.
+- `composer::set_pretty_versions()` registers what
+  `InstalledVersions::getPrettyVersion()` answers (FrameworkBundle's
+  `about`); a package registered without one gives null.
 - A [`CustomNode`] whose `extends_base_node()` is false stands for a
   class that implements NodeInterface without extending BaseNode:
   `is_base_node()` (`instanceof BaseNode`) is false, `getNode()` does not
