@@ -12,7 +12,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-value = { workspace = true }
+php-value = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
 php2rust-doctrine-collections = { workspace = true }
 php2rust-doctrine-dbal = { workspace = true }
 php2rust-doctrine-event-manager = { workspace = true }

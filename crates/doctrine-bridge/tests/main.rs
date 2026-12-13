@@ -10,5 +10,6 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod doctrine_test_helper;
 mod form;
 mod mocks;

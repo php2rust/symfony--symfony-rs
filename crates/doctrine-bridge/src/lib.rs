@@ -5,3 +5,4 @@
 //! Upstream: none
 
 pub mod form;
+pub mod test;

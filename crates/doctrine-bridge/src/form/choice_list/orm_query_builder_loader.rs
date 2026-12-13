@@ -1,0 +1,290 @@
+//! Port of Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader.php:
+//! loads entities using a Doctrine ORM `QueryBuilder`.
+//!
+//! A `QueryBuilder` is bound to its thread (it is not `Send`), while a
+//! loader is shared like the choice lists that use it: the loader keeps
+//! what makes its builder ([`MakeQueryBuilder`], such as
+//! `$repository->createQueryBuilder('e')`) and makes it for each call.
+//! The query the builder makes runs through [`EntityQuery`], so that a
+//! test can stand in for it, as upstream's tests mock `getQuery()`
+//! ([`OrmQueryBuilderLoader::with_get_query`]). The uid types
+//! (`AbstractUidType` subclasses of symfony/uid) are not ported: a field
+//! of type `uuid`, `ulid` or `guid` is converted with the DBAL type of that
+//! name, when one is registered.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/doctrine-bridge Form/ChoiceList/ORMQueryBuilderLoader.php
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "the builder and query factories are shared with the loader's clones (Arc), as PHP shares objects"
+)]
+
+use std::fmt;
+use std::sync::Arc;
+
+use php_value::{PhpArray, Thrown, Value};
+use php2rust_doctrine_dbal::types::get_type_registry;
+use php2rust_doctrine_dbal::{ArrayParameterType, WrapperParameterType};
+use php2rust_doctrine_orm::query::Query;
+use php2rust_doctrine_orm::query_builder::QueryBuilder;
+use php2rust_doctrine_orm::run_now::run_now;
+use php2rust_doctrine_persistence::mapping::ClassMetadata as _;
+use symfony_form::exception::Error;
+
+use super::entity_loader_interface::EntityLoaderInterface;
+
+/// The part of `Doctrine\ORM\Query` the loader uses.
+pub trait EntityQuery {
+    /// `setParameter($key, $value, $type)`.
+    ///
+    /// # Errors
+    ///
+    /// What the query throws.
+    fn set_parameter(&self, key: &str, value: PhpArray, r#type: ArrayParameterType)
+    -> Result<(), Thrown>;
+
+    /// `execute()`.
+    ///
+    /// # Errors
+    ///
+    /// What the query throws.
+    fn execute(&self) -> Result<Value, Thrown>;
+
+    /// `getResult()`.
+    ///
+    /// # Errors
+    ///
+    /// What the query throws.
+    fn get_result(&self) -> Result<Value, Thrown>;
+}
+
+impl EntityQuery for Query {
+    fn set_parameter(
+        &self,
+        key: &str,
+        value: PhpArray,
+        r#type: ArrayParameterType,
+    ) -> Result<(), Thrown> {
+        Query::set_parameter(self, key, value, Some(WrapperParameterType::Array(r#type)));
+        Ok(())
+    }
+
+    fn execute(&self) -> Result<Value, Thrown> {
+        run_now(Query::execute(self, None, None))
+    }
+
+    fn get_result(&self) -> Result<Value, Thrown> {
+        run_now(Query::get_object_result(self))
+    }
+}
+
+/// `$queryBuilder->getQuery()`.
+pub type GetQuery =
+    Arc<dyn Fn(&QueryBuilder) -> Result<Box<dyn EntityQuery>, Thrown> + Send + Sync>;
+
+/// What makes the loader's `QueryBuilder`.
+pub type MakeQueryBuilder = Arc<dyn Fn() -> Result<QueryBuilder, Thrown> + Send + Sync>;
+
+/// `ORMQueryBuilderLoader`.
+#[derive(Clone)]
+pub struct OrmQueryBuilderLoader {
+    query_builder: MakeQueryBuilder,
+    get_query: GetQuery,
+}
+
+impl fmt::Debug for OrmQueryBuilderLoader {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OrmQueryBuilderLoader").finish_non_exhaustive()
+    }
+}
+
+/// `ORMQueryBuilderLoader::class`.
+pub const CLASS: &str = "Symfony\\Bridge\\Doctrine\\Form\\ChoiceList\\ORMQueryBuilderLoader";
+
+fn php(error: Thrown) -> Error {
+    Error::php(error)
+}
+
+/// A query result (a list of entities) as an array.
+fn entities(result: Value) -> PhpArray {
+    match result {
+        Value::Array(array) => array,
+        _ => PhpArray::new(),
+    }
+}
+
+/// `(string) $value`.
+fn string_of(value: &Value) -> Result<String, Error> {
+    value
+        .to_php_string()
+        .map(|s| s.to_string_lossy().into_owned())
+        .ok_or_else(|| Error::unexpected_type(value, "string"))
+}
+
+/// `\is_string($v) && ctype_digit($v) || (string) $v === (string) (int) $v`.
+fn is_integer_like(value: &Value) -> bool {
+    if let Value::String(s) = value {
+        let bytes = s.as_bytes();
+        if !bytes.is_empty() && bytes.iter().all(u8::is_ascii_digit) {
+            return true;
+        }
+    }
+    let Some(text) = value.to_php_string() else {
+        return false;
+    };
+    let int = php_value::ops::to_int(value);
+    text.as_bytes() == int.to_string().as_bytes()
+}
+
+impl OrmQueryBuilderLoader {
+    /// `new ORMQueryBuilderLoader($queryBuilder)`.
+    #[must_use]
+    pub fn new(query_builder: MakeQueryBuilder) -> Self {
+        Self::with_get_query(
+            query_builder,
+            Arc::new(|qb: &QueryBuilder| Ok(Box::new(qb.get_query()?) as Box<dyn EntityQuery>)),
+        )
+    }
+
+    /// A loader whose builder makes its queries with `get_query`.
+    #[must_use]
+    pub fn with_get_query(query_builder: MakeQueryBuilder, get_query: GetQuery) -> Self {
+        Self {
+            query_builder,
+            get_query,
+        }
+    }
+
+    /// `$this->queryBuilder`: a new builder.
+    ///
+    /// # Errors
+    ///
+    /// What making the builder throws.
+    pub fn query_builder(&self) -> Result<QueryBuilder, Thrown> {
+        (self.query_builder)()
+    }
+
+    fn root_entity(qb: &QueryBuilder) -> Result<String, Error> {
+        qb.get_root_entities()
+            .map_err(php)?
+            .into_iter()
+            .next()
+            .ok_or_else(|| Error::new(symfony_form::exception::Class::Logic, "No root entity"))
+    }
+}
+
+impl EntityLoaderInterface for OrmQueryBuilderLoader {
+    fn get_entities(&self) -> Result<PhpArray, Error> {
+        let query_builder = self.query_builder().map_err(php)?;
+        let query = (self.get_query)(&query_builder).map_err(php)?;
+        Ok(entities(query.execute().map_err(php)?))
+    }
+
+    fn get_entities_by_ids(&self, identifier: &str, values: &PhpArray) -> Result<PhpArray, Error> {
+        let mut qb = self.query_builder().map_err(php)?;
+        if qb.get_max_results().is_some() || 0 < qb.get_first_result() {
+            // an offset or a limit would apply on results including the where clause with submitted id values
+            // that could make invalid choices valid
+            let mut choices = Vec::new();
+            let metadata = qb
+                .get_entity_manager()
+                .get_class_metadata(&Self::root_entity(&qb)?)
+                .map_err(php)?;
+            let wanted: Vec<&Value> = values.values().collect();
+            for entity in self.get_entities()?.values() {
+                let Value::Object(object) = entity else {
+                    continue;
+                };
+                let id = metadata.get_identifier_values(object).map_err(php)?;
+                let id = string_of(id.values().next().unwrap_or(&Value::Bool(false)))?;
+                if wanted
+                    .iter()
+                    .any(|v| matches!(v, Value::String(s) if s.as_bytes() == id.as_bytes()))
+                {
+                    choices.push(entity.clone());
+                }
+            }
+            return Ok(PhpArray::list(choices));
+        }
+
+        let alias = qb
+            .get_root_aliases()
+            .map_err(php)?
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        let parameter = format!("ORMQueryBuilderLoader_getEntitiesByIds_{identifier}").replace('.', "_");
+        let r#where = qb
+            .expr()
+            .r#in(&format!("{alias}.{identifier}"), format!(":{parameter}"))
+            .map_err(php)?;
+
+        // Guess type
+        let entity = Self::root_entity(&qb)?;
+        let metadata = qb
+            .get_entity_manager()
+            .get_class_metadata(&entity)
+            .map_err(php)?;
+        let types = get_type_registry();
+        let r#type = metadata.get_type_of_field(identifier).map_err(php)?;
+        let mut values: Vec<Value> = values.values().cloned().collect();
+        let parameter_type = match r#type.as_deref() {
+            Some("integer" | "bigint" | "smallint") => {
+                // Filter out non-integer values (e.g. ""). If we don't, some
+                // databases such as PostgreSQL fail.
+                values.retain(is_integer_like);
+                ArrayParameterType::Integer
+            }
+            Some(name @ ("ulid" | "uuid" | "guid")) => {
+                // Like above, but we just filter out empty strings.
+                let mut kept = Vec::new();
+                for value in values {
+                    if !string_of(&value)?.is_empty() {
+                        kept.push(value);
+                    }
+                }
+                values = kept;
+
+                // Convert values into right type
+                if types.has(name) {
+                    let doctrine_type = types
+                        .get(name)
+                        .map_err(|e| Error::php(Thrown::new("Doctrine\\DBAL\\Exception", e.to_string(), 0)))?;
+                    let platform = qb.get_entity_manager().get_database_platform();
+                    let mut converted = Vec::new();
+                    for value in values {
+                        match doctrine_type.convert_to_database_value(&value, platform) {
+                            Ok(value) => converted.push(value),
+                            Err(e) => {
+                                return Err(Error::transformation_failed(format!(
+                                    "Failed to transform \"{}\" into \"{name}\".",
+                                    string_of(&value)?
+                                ))
+                                .with_previous(Error::php(Thrown::new(
+                                    "Doctrine\\DBAL\\Types\\ConversionException",
+                                    e.to_string(),
+                                    0,
+                                ))));
+                            }
+                        }
+                    }
+                    values = converted;
+                }
+                ArrayParameterType::String
+            }
+            _ => ArrayParameterType::String,
+        };
+        if values.is_empty() {
+            return Ok(PhpArray::new());
+        }
+
+        qb.and_where(vec![Value::from(r#where)]).map_err(php)?;
+        let query = (self.get_query)(&qb).map_err(php)?;
+        query
+            .set_parameter(&parameter, PhpArray::list(values), parameter_type)
+            .map_err(php)?;
+        Ok(entities(query.get_result().map_err(php)?))
+    }
+}
