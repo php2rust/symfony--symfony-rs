@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Console\Helper\Helper.php's static functions
-//! `width()`, `length()`, `substr()` and `removeDecoration()`. Not ported:
-//! `formatTime()`, `formatMemory()` (no M1-B caller).
+//! `width()`, `length()`, `substr()`, `removeDecoration()` and
+//! `formatMemory()`. Not ported: `formatTime()` (no caller).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,6 +14,28 @@ use crate::formatter::output_formatter::OutputFormatter;
 pub struct Helper;
 
 impl Helper {
+    /// `formatMemory($memory)`.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP's int / int division gives a float"
+    )]
+    pub fn format_memory(memory: i64) -> String {
+        if memory >= 1024 * 1024 * 1024 {
+            return format!("{:.1} GiB", memory as f64 / 1024.0 / 1024.0 / 1024.0);
+        }
+
+        if memory >= 1024 * 1024 {
+            return format!("{:.1} MiB", memory as f64 / 1024.0 / 1024.0);
+        }
+
+        if memory >= 1024 {
+            // %d of a float: truncated
+            return format!("{} KiB", memory / 1024);
+        }
+
+        format!("{memory} B")
+    }
+
     /// `width($string)`: terminal columns; each run of control characters
     /// counts as one.
     pub fn width(string: &str) -> usize {

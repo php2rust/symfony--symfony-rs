@@ -60,7 +60,7 @@ const PHP_PROJECT_DIR: &str = "/tmp/project";
 /// The classes PHP declared, with the Rust constructors of the run-time
 /// classes (the kernel's passes run before `FrameworkBundle::build()`
 /// adds them).
-fn classes() -> ClassRegistry {
+pub(crate) fn classes() -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
     validator_files();
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
@@ -84,7 +84,7 @@ fn validator_files() {
 }
 
 /// `vendor/composer/installed.php` of the recorded install.
-fn install() {
+pub(crate) fn install() {
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
     symfony_config::composer::set_installed_versions(
         versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),

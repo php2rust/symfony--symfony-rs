@@ -3,8 +3,9 @@
 //! exact output and exit code recorded from PHP 8.4.27
 //! (`oracle/recorders/translation_xliff_lint.php`, `scripts/record.sh
 //! translation-xliff-lint`), for what the test checks only in part. The
-//! replay writes its files to the relative directory the recorder used,
-//! from this crate's directory, with COLUMNS=80 as there.
+//! replay writes the recorder's files to a temporary directory of its own,
+//! with COLUMNS=80 as there; the outputs are compared with that directory
+//! shown as the recorder's and without the spaces that end lines.
 //!
 //! Each test writes its files to its own directory under
 //! `sys_get_temp_dir().'/translation-xliff-lint-test'` (PHPUnit runs tests
@@ -445,15 +446,38 @@ fn testValidateDoesNotResolveExternalEntitiesByDefault() -> R {
     Ok(())
 }
 
-const BASE: &str = "../../target/xl";
+/// The directory the recorder wrote its files to, as the outputs show it.
+const RECORDED_BASE: &str = "../../target/xl";
+
+/// The directory of this run's files: a directory of its own (two runs
+/// of the tests, or a cleaning of `target/`, must not meet), with a short
+/// name, so no output line wraps where PHP's does not.
+static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    std::env::temp_dir()
+        .join(format!("xl{}", std::process::id()))
+        .to_string_lossy()
+        .replace('\\', "/")
+});
 
 fn recorded_value(json: &Json) -> Value {
     match json {
         Json::Bool(b) => Value::Bool(*b),
-        Json::String(s) => Value::string(s.replace("BASE", BASE)),
+        Json::String(s) => Value::string(s.replace("BASE", &BASE)),
         Json::Array(items) => Value::Array(PhpArray::list(items.iter().map(recorded_value))),
         _ => Value::Null,
     }
+}
+
+/// An output with this run's directory as the recorded one, without the
+/// spaces that end its lines (`SymfonyStyle` pads a block's lines to the
+/// width, after the path).
+fn normalized(output: &str, base: &str) -> String {
+    output
+        .replace(base, RECORDED_BASE)
+        .lines()
+        .map(str::trim_end)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Writes the recorder's files: `files` gives each one's directory, name
@@ -461,7 +485,8 @@ fn recorded_value(json: &Json) -> Value {
 fn write_recorded_files(files: &Json) -> std::io::Result<()> {
     for file in files.as_array().into_iter().flatten() {
         let path = format!(
-            "{BASE}/{}/{}",
+            "{}/{}/{}",
+            *BASE,
             file["dir"].as_str().unwrap_or_default(),
             file["name"].as_str().unwrap_or_default()
         );
@@ -511,7 +536,7 @@ fn lint_output_matches_php() -> Result<(), Box<dyn std::error::Error>> {
                 case["display"].as_str().unwrap_or_default()
             ),
         };
-        if ours != expected {
+        if normalized(&ours, &BASE) != normalized(&expected, &BASE) {
             failures.push(format!(
                 "{} (verbosity {}, strict {}):\n--- ours\n{ours}\n--- PHP\n{expected}",
                 case["input"], case["verbosity"], case["strict"]
@@ -520,6 +545,7 @@ fn lint_output_matches_php() -> Result<(), Box<dyn std::error::Error>> {
     }
     putenv("GITHUB_ACTIONS", None);
     putenv("COLUMNS", None);
+    let _ = std::fs::remove_dir_all(&*BASE);
     assert!(
         failures.is_empty(),
         "{} of {} differ:\n{}",

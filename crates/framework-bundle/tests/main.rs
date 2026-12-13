@@ -10,6 +10,9 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+// chmod() of the fixture files: Unix permissions.
+#[cfg(unix)]
+mod about_command_test;
 mod annotated_controller_test;
 mod bundle_paths_test;
 mod cache_attribute_listener_test;
