@@ -253,6 +253,22 @@ impl fmt::Debug for MetadataAwareNameConverter {
 }
 
 impl MetadataAwareNameConverter {
+    /// How many classes `$denormalizeCache` holds.
+    pub fn denormalize_cache_len(&self) -> usize {
+        self.denormalize_cache
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
+    }
+
+    /// How many classes `$attributesMetadataCache` holds.
+    pub fn attributes_metadata_cache_len(&self) -> usize {
+        self.attributes_metadata_cache
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
+    }
+
     /// `new MetadataAwareNameConverter($metadataFactory,
     /// $fallbackNameConverter)`.
     pub fn new(
