@@ -4,9 +4,9 @@ Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	pending
 Attribute/Cache.php	Cache	24	ported	crates/http-kernel/src/cache_attribute.rs
 Attribute/IsSignatureValid.php	IsSignatureValid	14	pending	
 Attribute/MapDateTime.php	MapDateTime	14	pending	
-Attribute/MapQueryParameter.php	MapQueryParameter	18	pending	
+Attribute/MapQueryParameter.php	MapQueryParameter	18	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Attribute/MapQueryString.php	MapQueryString	21	pending	
-Attribute/MapRequestHeader.php	MapRequestHeader	14	pending	
+Attribute/MapRequestHeader.php	MapRequestHeader	14	ported	crates/http-kernel/src/request_header_value_resolver.rs
 Attribute/MapRequestPayload.php	MapRequestPayload	22	pending	
 Attribute/MapUploadedFile.php	MapUploadedFile	18	pending	
 Attribute/RateLimit.php	RateLimit	21	pending	
@@ -30,10 +30,10 @@ Controller/ArgumentResolver.php	ArgumentResolver	101	ported	crates/http-kernel/s
 Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	36	ported	crates/http-kernel/src/backed_enum_value_resolver.rs
 Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	83	pending	
 Controller/ArgumentResolver/DefaultValueResolver.php	DefaultValueResolver	17	ported	crates/http-kernel/src/value_resolver.rs
-Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	pending	
-Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	96	pending	
+Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	ported	crates/http-kernel/src/not_tagged_controller_value_resolver.rs
+Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	96	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Controller/ArgumentResolver/RequestAttributeValueResolver.php	RequestAttributeValueResolver	47	ported	crates/http-kernel/src/value_resolver.rs
-Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	44	pending	
+Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	44	ported	crates/http-kernel/src/request_header_value_resolver.rs
 Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	285	pending	
 Controller/ArgumentResolver/RequestValueResolver.php	RequestValueResolver	21	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	ported	crates/http-kernel/src/service_value_resolver.rs

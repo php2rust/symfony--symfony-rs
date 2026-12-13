@@ -17,6 +17,8 @@ use php_value::object::{GenericObject, StdClass};
 use php_value::{Handle, PhpArray, Value, php_array};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session_object::{SESSION, SESSION_INTERFACE, declare_session_class};
 use symfony_http_kernel::argument_resolver::{
     ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
 };
@@ -25,10 +27,10 @@ use symfony_http_kernel::controller_metadata::{ArgumentMetadata, ArgumentMetadat
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
 use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
 
+use crate::sessions::{self, EXTENDING_SESSION, ExtendingSession, is_same_session};
+
 const TEST_CONTROLLER: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolverTestController";
-const EXTENDING_SESSION: &str =
-    "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Controller\\ExtendingSession";
 const POST: &str = "Symfony\\Component\\HttpKernel\\Tests\\Controller\\Post";
 
 fn get_resolver(
@@ -427,6 +429,75 @@ fn testGetNullableArgumentsWithDefaults() {
             &nullable_controller()
         )
     );
+}
+
+/// `Request::create('/')` with `setSession($session)`.
+fn with_session(session: &Arc<dyn SessionInterface>) -> RequestHandle {
+    let request = create("/");
+    request.with_mut(|r| r.set_session(Arc::clone(session)));
+    request
+}
+
+fn session_method(method_name: &str, type_name: &str) -> Controller {
+    method(method_name, vec![p("session").typed(type_name)])
+}
+
+#[test]
+fn testGetSessionArguments() {
+    let session: Arc<dyn SessionInterface> = Arc::new(sessions::session());
+    let request = with_session(&session);
+    let controller = session_method("controllerWithSession", SESSION);
+
+    assert!(is_same_session(
+        &arguments(&get_resolver(Vec::new(), None), &request, &controller),
+        &session
+    ));
+}
+
+#[test]
+fn testGetSessionArgumentsWithExtendedSession() {
+    let session: Arc<dyn SessionInterface> = Arc::new(ExtendingSession::new());
+    let request = with_session(&session);
+    let controller = session_method("controllerWithExtendingSession", EXTENDING_SESSION);
+
+    assert!(is_same_session(
+        &arguments(&get_resolver(Vec::new(), None), &request, &controller),
+        &session
+    ));
+}
+
+#[test]
+fn testGetSessionArgumentsWithInterface() {
+    let session: Arc<dyn SessionInterface> = Arc::new(sessions::session());
+    let request = with_session(&session);
+    let controller = session_method("controllerWithSessionInterface", SESSION_INTERFACE);
+
+    assert!(is_same_session(
+        &arguments(&get_resolver(Vec::new(), None), &request, &controller),
+        &session
+    ));
+}
+
+#[test]
+fn testGetSessionMissMatchWithInterface() {
+    declare_session_class(EXTENDING_SESSION);
+    let session: Arc<dyn SessionInterface> = Arc::new(sessions::session());
+    let request = with_session(&session);
+    let controller = session_method("controllerWithExtendingSession", EXTENDING_SESSION);
+
+    let e = error(&get_resolver(Vec::new(), None), &request, &controller);
+    assert!(instance_of(e.as_ref(), "RuntimeException"));
+}
+
+#[test]
+fn testGetSessionMissMatchWithImplementation() {
+    declare_session_class(EXTENDING_SESSION);
+    let session: Arc<dyn SessionInterface> = Arc::new(sessions::session());
+    let request = with_session(&session);
+    let controller = session_method("controllerWithExtendingSession", EXTENDING_SESSION);
+
+    let e = error(&get_resolver(Vec::new(), None), &request, &controller);
+    assert!(instance_of(e.as_ref(), "RuntimeException"));
 }
 
 #[test]
