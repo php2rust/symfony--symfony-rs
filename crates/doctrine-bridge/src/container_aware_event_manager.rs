@@ -26,12 +26,12 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::Thrown;
 use php2rust_doctrine_event_manager::{
     EmptyEventArgs, EventArgs, EventDispatcher, EventListener, EventListenerIntrospector,
     EventListenerRegistry, EventManagerInterface, EventSubscriber, EventSubscriberRegistry,
     ListenerError, ListenerId, Listeners, undefined_method,
 };
-use php_value::Thrown;
 
 /// `$container->get($id)` for a listener service.
 pub type ListenerLocator =
@@ -133,7 +133,8 @@ pub struct ContainerAwareEventManager {
 
 impl fmt::Debug for ContainerAwareEventManager {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ContainerAwareEventManager").finish_non_exhaustive()
+        f.debug_struct("ContainerAwareEventManager")
+            .finish_non_exhaustive()
     }
 }
 
@@ -155,7 +156,9 @@ fn call(
     event_args: &dyn EventArgs,
 ) -> Result<(), ListenerError> {
     match listener.call(event_name, event_args) {
-        Err(error) if listener.is_invokable() && is_undefined_method(&*error, listener, event_name) => {
+        Err(error)
+            if listener.is_invokable() && is_undefined_method(&*error, listener, event_name) =>
+        {
             listener.call("__invoke", event_args)
         }
         result => result,
@@ -169,7 +172,10 @@ fn is_undefined_method(
     event_name: &str,
 ) -> bool {
     let expected = undefined_method(listener.class(), event_name);
-    match (error.downcast_ref::<Thrown>(), expected.downcast_ref::<Thrown>()) {
+    match (
+        error.downcast_ref::<Thrown>(),
+        expected.downcast_ref::<Thrown>(),
+    ) {
         (Some(error), Some(expected)) => {
             error.class == expected.class && error.message == expected.message
         }
@@ -242,7 +248,12 @@ impl ContainerAwareEventManager {
     pub fn try_get_all_listeners(&self) -> Result<Vec<(String, Listeners)>, ListenerError> {
         self.initialize_subscribers()?;
 
-        let events: Vec<String> = self.lock().listeners.iter().map(|(e, _)| e.clone()).collect();
+        let events: Vec<String> = self
+            .lock()
+            .listeners
+            .iter()
+            .map(|(e, _)| e.clone())
+            .collect();
         for event in events {
             if !self.lock().initialized.contains(&event) {
                 self.initialize_listeners(&event)?;

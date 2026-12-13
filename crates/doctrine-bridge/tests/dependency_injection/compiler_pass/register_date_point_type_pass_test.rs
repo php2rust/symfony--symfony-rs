@@ -27,7 +27,9 @@ fn testRegistered() {
             Value::from(php_array!["foo" => "bar"]),
         )
         .unwrap();
-    RegisterDatePointTypePass::new().process(&mut container).unwrap();
+    RegisterDatePointTypePass::new()
+        .process(&mut container)
+        .unwrap();
 
     let expected = Value::from(php_array![
         "foo" => "bar",
@@ -37,6 +39,8 @@ fn testRegistered() {
     ]);
     assert_eq!(
         expected,
-        container.get_parameter("doctrine.dbal.connection_factory.types").unwrap()
+        container
+            .get_parameter("doctrine.dbal.connection_factory.types")
+            .unwrap()
     );
 }

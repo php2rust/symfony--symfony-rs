@@ -19,7 +19,10 @@ fn process(container: &mut ContainerBuilder, manager_param_names: &[&str]) -> Re
         "Symfony\\Bridge\\Doctrine\\Tests\\DependencyInjection\\CompilerPass\\ConcreteMappingsPass",
         Value::from(Definition::new(Some("\\stdClass"), PhpArray::new())),
         Vec::new(),
-        manager_param_names.iter().map(|p| (*p).to_owned()).collect(),
+        manager_param_names
+            .iter()
+            .map(|p| (*p).to_owned())
+            .collect(),
         "some.%s.metadata_driver",
         None,
     );
@@ -32,7 +35,10 @@ fn testNoDriverParmeterException() {
     let mut container = ContainerBuilder::new();
 
     let error = process(&mut container, &["manager.param.one", "manager.param.two"]).unwrap_err();
-    assert!(matches!(error.kind(), ErrorKind::InvalidArgument), "{error}");
+    assert!(
+        matches!(error.kind(), ErrorKind::InvalidArgument),
+        "{error}"
+    );
     assert!(
         error.to_string().contains(
             "Could not find the manager name parameter in the container. Tried the following parameter names: \"manager.param.one\", \"manager.param.two\""

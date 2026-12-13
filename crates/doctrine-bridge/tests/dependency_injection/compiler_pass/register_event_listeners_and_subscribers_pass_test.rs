@@ -91,7 +91,10 @@ fn assert_locator_argument(ids: &[&str], locator: &Definition) {
             .values()
             .map(|r| Reference::from_value(r).unwrap().id().to_owned())
             .collect();
-        actual.push((String::from_utf8_lossy(&key.bytes()).into_owned(), references));
+        actual.push((
+            String::from_utf8_lossy(&key.bytes()).into_owned(),
+            references,
+        ));
     }
     let expected: Vec<(String, Vec<String>)> = ids
         .iter()
@@ -121,7 +124,10 @@ fn testExceptionOnAbstractTaggedListener(mut container: ContainerBuilder) {
     container.set_definition("a", abstract_definition).unwrap();
 
     let error = process(&mut container).unwrap_err();
-    assert!(matches!(error.kind(), ErrorKind::InvalidArgument), "{error}");
+    assert!(
+        matches!(error.kind(), ErrorKind::InvalidArgument),
+        "{error}"
+    );
 }
 
 #[rstest]
@@ -153,7 +159,10 @@ fn testProcessEventListenersWithPriorities(mut container: ContainerBuilder) {
     assert_eq!(PhpArray::new(), event_manager_def.method_calls());
 
     let service_locator_def = locator_definition(&container, &event_manager_def);
-    assert_eq!(Some(SERVICE_LOCATOR), service_locator_def.class().as_deref());
+    assert_eq!(
+        Some(SERVICE_LOCATOR),
+        service_locator_def.class().as_deref()
+    );
     assert_locator_argument(&["c", "a", "b"], &service_locator_def);
 }
 
@@ -161,16 +170,27 @@ fn testProcessEventListenersWithPriorities(mut container: ContainerBuilder) {
 fn testProcessEventListenersWithMultipleConnections() {
     let mut container = create_builder(true);
 
-    container.set_parameter("connection_param", "second").unwrap();
+    container
+        .set_parameter("connection_param", "second")
+        .unwrap();
 
     let a = container.register("a", Some("stdClass")).unwrap();
     tag(&a, php_array!["event" => "onFlush"]);
     let b = container.register("b", Some("stdClass")).unwrap();
-    tag(&b, php_array!["event" => "onFlush", "connection" => "default"]);
+    tag(
+        &b,
+        php_array!["event" => "onFlush", "connection" => "default"],
+    );
     let c = container.register("c", Some("stdClass")).unwrap();
-    tag(&c, php_array!["event" => "onFlush", "connection" => "second"]);
+    tag(
+        &c,
+        php_array!["event" => "onFlush", "connection" => "second"],
+    );
     let d = container.register("d", Some("stdClass")).unwrap();
-    tag(&d, php_array!["event" => "onFlush", "connection" => "%connection_param%"]);
+    tag(
+        &d,
+        php_array!["event" => "onFlush", "connection" => "%connection_param%"],
+    );
 
     process(&mut container).unwrap();
 
@@ -180,13 +200,19 @@ fn testProcessEventListenersWithMultipleConnections() {
 
     // first connection
     assert_eq!(
-        Value::from(PhpArray::list([listener("onFlush", "a"), listener("onFlush", "b")])),
+        Value::from(PhpArray::list([
+            listener("onFlush", "a"),
+            listener("onFlush", "b")
+        ])),
         event_manager_def.argument(1).unwrap()
     );
     assert_eq!(PhpArray::new(), event_manager_def.method_calls());
 
     let service_locator_def = locator_definition(&container, &event_manager_def);
-    assert_eq!(Some(SERVICE_LOCATOR), service_locator_def.class().as_deref());
+    assert_eq!(
+        Some(SERVICE_LOCATOR),
+        service_locator_def.class().as_deref()
+    );
     assert_locator_argument(&["a", "b"], &service_locator_def);
 
     // second connection
@@ -204,7 +230,10 @@ fn testProcessEventListenersWithMultipleConnections() {
     assert_eq!(PhpArray::new(), second_event_manager_def.method_calls());
 
     let service_locator_def = locator_definition(&container, &second_event_manager_def);
-    assert_eq!(Some(SERVICE_LOCATOR), service_locator_def.class().as_deref());
+    assert_eq!(
+        Some(SERVICE_LOCATOR),
+        service_locator_def.class().as_deref()
+    );
     assert_locator_argument(&["a", "c", "d"], &service_locator_def);
 }
 

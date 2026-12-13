@@ -66,9 +66,17 @@ impl RegisterEventListenersAndSubscribersPass {
                         .get_parameter_bag()
                         .resolve_value(connection, &[])?,
                 )],
-                None => self.connections.keys().map(|k| String::from_utf8_lossy(&k.bytes()).into_owned()).collect(),
+                None => self
+                    .connections
+                    .keys()
+                    .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
+                    .collect(),
             };
-            let Some(event) = tag.get(&Key::from("event")).filter(|e| !e.is_null()).cloned() else {
+            let Some(event) = tag
+                .get(&Key::from("event"))
+                .filter(|e| !e.is_null())
+                .cloned()
+            else {
                 return Err(Error::invalid_argument(format!(
                     "Doctrine event listener \"{id}\" must specify the \"event\" attribute."
                 )));
@@ -90,27 +98,28 @@ impl RegisterEventListenersAndSubscribersPass {
                     )));
                 }
 
-                let (manager_def, manager_class) =
-                    if let Some((_, def, class)) = manager_defs.iter().find(|(c, _, _)| *c == con) {
-                        (def.clone(), class.clone())
-                    } else {
-                        let manager_def = self.get_event_manager_def(container, &con)?;
-                        let mut parent_def = manager_def.clone();
-                        while parent_def.class().is_none() && parent_def.is_child() {
-                            let parent = parent_def.parent().unwrap_or_default();
-                            parent_def = container.find_definition(&parent)?;
-                        }
-                        let manager_class = match parent_def.class() {
-                            Some(class) => Some(string(
-                                &container
-                                    .get_parameter_bag()
-                                    .resolve_value(&Value::from(class), &[])?,
-                            )),
-                            None => None,
-                        };
-                        manager_defs.push((con.clone(), manager_def.clone(), manager_class.clone()));
-                        (manager_def, manager_class)
+                let (manager_def, manager_class) = if let Some((_, def, class)) =
+                    manager_defs.iter().find(|(c, _, _)| *c == con)
+                {
+                    (def.clone(), class.clone())
+                } else {
+                    let manager_def = self.get_event_manager_def(container, &con)?;
+                    let mut parent_def = manager_def.clone();
+                    while parent_def.class().is_none() && parent_def.is_child() {
+                        let parent = parent_def.parent().unwrap_or_default();
+                        parent_def = container.find_definition(&parent)?;
+                    }
+                    let manager_class = match parent_def.class() {
+                        Some(class) => Some(string(
+                            &container
+                                .get_parameter_bag()
+                                .resolve_value(&Value::from(class), &[])?,
+                        )),
+                        None => None,
                     };
+                    manager_defs.push((con.clone(), manager_def.clone(), manager_class.clone()));
+                    (manager_def, manager_class)
+                };
 
                 let events = Value::Array(PhpArray::list([event.clone()]));
                 if manager_class.as_deref() == Some(CONTAINER_AWARE_EVENT_MANAGER) {
@@ -165,7 +174,10 @@ impl RegisterEventListenersAndSubscribersPass {
     /// `findAndSortTags($container)`: the tags of `<prefix>.event_listener`
     /// by priority, highest first, in the order they were added within a
     /// priority.
-    fn find_and_sort_tags(&self, container: &mut ContainerBuilder) -> Result<Vec<(String, PhpArray)>> {
+    fn find_and_sort_tags(
+        &self,
+        container: &mut ContainerBuilder,
+    ) -> Result<Vec<(String, PhpArray)>> {
         let mut sorted_tags: BTreeMap<i64, Vec<(String, PhpArray)>> = BTreeMap::new();
 
         let tagged = container
@@ -184,7 +196,11 @@ impl RegisterEventListenersAndSubscribersPass {
         }
 
         // krsort()
-        Ok(sorted_tags.into_iter().rev().flat_map(|(_, tags)| tags).collect())
+        Ok(sorted_tags
+            .into_iter()
+            .rev()
+            .flat_map(|(_, tags)| tags)
+            .collect())
     }
 }
 

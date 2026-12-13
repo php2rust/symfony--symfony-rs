@@ -51,16 +51,28 @@ impl CompilerPassInterface for RegisterDatePointTypePass {
             .cloned()
             .unwrap_or_default();
         for (name, class) in [
-            ("date_point", "Symfony\\Bridge\\Doctrine\\Types\\DatePointType"),
-            ("day_point", "Symfony\\Bridge\\Doctrine\\Types\\DayPointType"),
-            ("time_point", "Symfony\\Bridge\\Doctrine\\Types\\TimePointType"),
+            (
+                "date_point",
+                "Symfony\\Bridge\\Doctrine\\Types\\DatePointType",
+            ),
+            (
+                "day_point",
+                "Symfony\\Bridge\\Doctrine\\Types\\DayPointType",
+            ),
+            (
+                "time_point",
+                "Symfony\\Bridge\\Doctrine\\Types\\TimePointType",
+            ),
         ] {
             // `??=`
             if types.get(&Key::from(name)).is_none_or(Value::is_null) {
                 types.insert(name, Value::from(php_array!["class" => class]));
             }
         }
-        container.set_parameter("doctrine.dbal.connection_factory.types", Value::Array(types))?;
+        container.set_parameter(
+            "doctrine.dbal.connection_factory.types",
+            Value::Array(types),
+        )?;
         Ok(())
     }
 }
