@@ -12,9 +12,12 @@
 )]
 
 mod attribute;
+mod context;
 mod declared;
 mod dependency_injection;
+mod deserialize_nested_array_of_objects_test;
 mod encoder;
+mod extractor;
 mod fixtures;
 mod mapping;
 mod name_converter;
