@@ -28,6 +28,7 @@ pub(crate) fn check_file(file: &str) -> Result<()> {
 }
 
 /// `stream_is_local($file)`: a path, or a `file://` URL.
+#[cfg(feature = "yaml")]
 pub(crate) fn stream_is_local(file: &str) -> bool {
     match file.split_once("://") {
         Some((scheme, _)) => scheme.eq_ignore_ascii_case("file"),
