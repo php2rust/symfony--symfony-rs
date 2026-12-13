@@ -22,6 +22,8 @@ pub mod array_adapter;
 pub mod cache_item;
 pub mod chain_adapter;
 mod contracts_trait;
+#[cfg(feature = "couchbase")]
+pub mod couchbase_collection_adapter;
 #[cfg(feature = "data-collector")]
 pub mod data_collector;
 pub mod deflate_marshaller;
@@ -45,6 +47,8 @@ pub mod null_adapter;
 pub mod pdo_adapter;
 pub mod php_apcu;
 pub mod php_array_adapter;
+#[cfg(feature = "couchbase")]
+pub mod php_couchbase;
 pub mod php_files_adapter;
 #[cfg(feature = "memcached")]
 pub mod php_memcached;

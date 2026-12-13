@@ -1,0 +1,291 @@
+{
+    "php": "8.4.27",
+    "couchbase": "3.2.1",
+    "stored": [
+        {
+            "value": "",
+            "stored": [
+                null,
+                67108864,
+                0
+            ],
+            "content": {
+                "result": ""
+            }
+        },
+        {
+            "value": "616263",
+            "stored": [
+                "616263",
+                67108864,
+                0
+            ],
+            "content": {
+                "result": "616263"
+            }
+        },
+        {
+            "value": "00ff80",
+            "stored": [
+                "00ff80",
+                67108864,
+                0
+            ],
+            "content": {
+                "result": "00ff80"
+            }
+        },
+        {
+            "value": "787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+            "stored": [
+                "787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+                67108864,
+                0
+            ],
+            "content": {
+                "result": "787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+            }
+        },
+        {
+            "value": "7b2261223a317d",
+            "stored": [
+                "7b2261223a317d",
+                67108864,
+                1
+            ],
+            "content": {
+                "result": "7b2261223a317d"
+            }
+        },
+        {
+            "value": "313233",
+            "stored": [
+                "313233",
+                67108864,
+                1
+            ],
+            "content": {
+                "result": "313233"
+            }
+        },
+        {
+            "value": "74727565",
+            "stored": [
+                "74727565",
+                67108864,
+                1
+            ],
+            "content": {
+                "result": "74727565"
+            }
+        }
+    ],
+    "decoded": [
+        {
+            "stored": [
+                "616263",
+                67108864,
+                0
+            ],
+            "content": {
+                "string": "616263"
+            }
+        },
+        {
+            "stored": [
+                "00ff",
+                50331648,
+                0
+            ],
+            "content": {
+                "string": "00ff"
+            }
+        },
+        {
+            "stored": [
+                "616263",
+                0,
+                0
+            ],
+            "content": {
+                "string": "616263"
+            }
+        },
+        {
+            "stored": [
+                "22616222",
+                0,
+                0
+            ],
+            "content": {
+                "string": "6162"
+            }
+        }
+    ],
+    "exists": {
+        "present": {
+            "result": true
+        },
+        "missing": {
+            "result": false
+        },
+        "removed": {
+            "result": false
+        }
+    },
+    "tokens": {
+        "upsert": {
+            "bucket": "cache"
+        },
+        "remove": {
+            "bucket": "cache"
+        }
+    },
+    "expiry": {
+        "expiry-day": {
+            "exists": {
+                "result": true
+            },
+            "get": {
+                "result": "v"
+            }
+        },
+        "expiry-31-days": {
+            "exists": {
+                "result": true
+            },
+            "get": {
+                "result": "v"
+            }
+        }
+    },
+    "errors": {
+        "get_missing": {
+            "error": {
+                "class": "Couchbase\\DocumentNotFoundException",
+                "message": "LCB_ERR_DOCUMENT_NOT_FOUND (301)",
+                "code": 301,
+                "parents": [
+                    "Couchbase\\KeyValueException",
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "remove_missing": {
+            "error": {
+                "class": "Couchbase\\DocumentNotFoundException",
+                "message": "LCB_ERR_DOCUMENT_NOT_FOUND (301)",
+                "code": 301,
+                "parents": [
+                    "Couchbase\\KeyValueException",
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "get_key_251": {
+            "error": {
+                "class": "Couchbase\\BindingsException",
+                "message": "LCB_ERR_KVENGINE_INVALID_PACKET (1031)",
+                "code": 1031,
+                "parents": [
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "upsert_21_mib": {
+            "error": {
+                "class": "Couchbase\\ValueTooBigException",
+                "message": "LCB_ERR_VALUE_TOO_LARGE (304)",
+                "code": 304,
+                "parents": [
+                    "Couchbase\\KeyValueException",
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "named_collection_get": {
+            "error": {
+                "class": "Couchbase\\InvalidConfigurationException",
+                "message": "LCB_ERR_SDK_FEATURE_UNAVAILABLE (1029)",
+                "code": 1029,
+                "parents": [
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "named_collection_upsert": {
+            "error": {
+                "class": "Couchbase\\InvalidConfigurationException",
+                "message": "LCB_ERR_SDK_FEATURE_UNAVAILABLE (1029)",
+                "code": 1029,
+                "parents": [
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "default_collection_by_name": {
+            "result": "Couchbase\\StoreResultImpl"
+        }
+    },
+    "connections": {
+        "not_couchbase": {
+            "error": {
+                "class": "Symfony\\Component\\Cache\\Exception\\InvalidArgumentException",
+                "message": "Invalid Couchbase DSN: it does not start with \"couchbase:\".",
+                "code": 0,
+                "parents": [
+                    "InvalidArgumentException",
+                    "LogicException",
+                    "Exception"
+                ]
+            }
+        },
+        "wrong_password": {
+            "error": {
+                "class": "Couchbase\\AuthenticationException",
+                "message": "LCB_ERR_AUTHENTICATION_FAILURE (206)",
+                "code": 206,
+                "parents": [
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        },
+        "credentials_in_dsn": {
+            "result": "Couchbase\\Collection"
+        },
+        "port_dropped": {
+            "result": "Couchbase\\Collection"
+        },
+        "unparsable": {
+            "error": {
+                "class": "ErrorException",
+                "message": "Trying to access array offset on false",
+                "code": 0,
+                "parents": [
+                    "Exception"
+                ]
+            }
+        },
+        "two_dsns": {
+            "result": "Couchbase\\Collection"
+        },
+        "missing_bucket": {
+            "error": {
+                "class": "Couchbase\\BucketMissingException",
+                "message": "LCB_ERR_BUCKET_NOT_FOUND (210)",
+                "code": 210,
+                "parents": [
+                    "Couchbase\\BaseException",
+                    "Exception"
+                ]
+            }
+        }
+    }
+}

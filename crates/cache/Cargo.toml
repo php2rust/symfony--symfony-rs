@@ -32,6 +32,9 @@ redis = ["dep:predis", "dep:redis"]
 # (php_memcached; PLAN.md stack row "Memcached client"); MD5 places keys
 # on libketama's continuum.
 memcached = ["dep:md-5"]
+# Adapter/CouchbaseCollectionAdapter.php over an ext-couchbase 3 client of
+# our own (php_couchbase; PLAN.md stack row "Couchbase client").
+couchbase = ["dep:snap"]
 # Psr16Cache.php and Adapter/Psr16Adapter.php (psr/simple-cache is in
 # upstream's require-dev only).
 simple-cache = ["dep:psr-simple-cache"]
@@ -49,6 +52,9 @@ crc32fast = "1.5.0"
 flate2 = "1.1.11"
 # Memcached: libketama's MD5 continuum (feature memcached).
 md-5 = { version = "0.11.0", optional = true }
+# Couchbase: values go Snappy-compressed, as libcouchbase sends them
+# (feature couchbase; PLAN.md stack row "Couchbase client").
+snap = { version = "1.1.2", optional = true }
 getrandom = "0.4.3"
 # PdoAdapter and DoctrineDbalAdapter: the connections of the Doctrine DBAL
 # port; PdoAdapter: the driver-level connections of the Doctrine DBAL port stand
@@ -90,7 +96,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 psr-simple-cache = { workspace = true }
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "simple-cache", "sodium"] }
+symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "simple-cache", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
 symfony-di-emitter = { path = "../di-emitter" }

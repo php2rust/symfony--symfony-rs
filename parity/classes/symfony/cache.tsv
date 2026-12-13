@@ -5,7 +5,7 @@ Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter
 Adapter/ApcuAdapter.php	ApcuAdapter	76	ported	crates/cache/src/apcu_adapter.rs
 Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
 Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.rs
-Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
+Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	ported	crates/cache/src/couchbase_collection_adapter.rs
 Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	ported	crates/cache/src/doctrine_dbal_adapter.rs
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
