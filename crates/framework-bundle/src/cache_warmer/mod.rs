@@ -7,6 +7,7 @@
 //!
 //! Upstream: symfony/framework-bundle CacheWarmer/RouterCacheWarmer.php
 
+mod abstract_php_file_cache_warmer;
 mod cache_pool_clearer_cache_warmer;
 mod router_cache_warmer;
 mod serializer_cache_warmer;

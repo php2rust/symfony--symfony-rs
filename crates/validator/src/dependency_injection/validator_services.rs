@@ -334,6 +334,14 @@ impl ValidatorBuilderObject {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// A builder as the object a container holds.
+    pub fn value(builder: ValidatorBuilder) -> Value {
+        Value::new_object(Self {
+            builder: Mutex::new(builder),
+            mapping_cache: Mutex::new(None),
+        })
+    }
+
     /// The loaders of the builder a value holds (`getLoaders()`).
     pub fn loaders_of(value: &Value) -> Option<Vec<Arc<dyn LoaderInterface>>> {
         let object = value.as_object()?.downcast_ref::<Self>()?;

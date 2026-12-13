@@ -56,6 +56,10 @@ symfony-validator = { path = "../validator", features = ["dependency-injection",
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
 symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml"] }
 symfony-yaml = { path = "../yaml", features = ["console"] }
+# The cache warmers' ArrayAdapter pool (Psr\Cache errors).
+psr-cache = { workspace = true }
+# Whether a mapped class exists (AbstractPhpFileCacheWarmer::ignoreAutoloadException()).
+symfony-type-info = { path = "../type-info" }
 # The mime_types service and AddMimeTypeGuesserPass (FrameworkBundle::boot()
 # gets mime_types when symfony/mime is installed).
 symfony-mime = { path = "../mime", features = ["dependency-injection"] }
@@ -91,6 +95,8 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 twig = { workspace = true }
 
 [dev-dependencies]
+# The XML and YAML mappings of ValidatorCacheWarmerTest.
+symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
 # A real `Twig\Environment` for TemplateControllerTest.
 twig = { workspace = true }
 # Parameterized tests (each controller test runs for AbstractController and ControllerHelper).

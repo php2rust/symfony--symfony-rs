@@ -3565,6 +3565,7 @@ dependencies = [
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-type-info",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-var-exporter",
