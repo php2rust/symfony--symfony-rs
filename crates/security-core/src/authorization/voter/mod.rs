@@ -4,6 +4,8 @@
 
 pub mod authenticated_voter;
 pub mod closure_voter;
+#[cfg(feature = "expression-language")]
+pub mod expression_voter;
 pub mod role_voter;
 #[cfg(feature = "event-dispatcher")]
 pub mod traceable_voter;

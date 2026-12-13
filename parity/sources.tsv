@@ -1810,6 +1810,7 @@ crates/framework-bundle/src/translation/mod.rs	symfony/framework-bundle	Translat
 crates/framework-bundle/src/translation/translator.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AnnotatedControllerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AbstractAttributeRoutingTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/cache_attribute_listener_test.rs	symfony/framework-bundle	Tests/Functional/CacheAttributeListenerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_pool_clear_command_test.rs	symfony/framework-bundle	Tests/Command/CachePoolClearCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_pool_clear_functional_test.rs	symfony/framework-bundle	Tests/Functional/CachePoolClearCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_pool_delete_command_test.rs	symfony/framework-bundle	Tests/Command/CachePoolDeleteCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1847,6 +1848,7 @@ crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/F
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Extension/TestDumpExtension.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/TestServiceContainer/PublicService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/TestServiceContainer/ResettableService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_cache_attribute_controller.rs	symfony/framework-bundle	Tests/Functional/CacheAttributeListenerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_config_bundles.rs	symfony/framework-bundle	Tests/Functional/Bundle/DefaultConfigTestBundle/DefaultConfigTestBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_config_bundles.rs	symfony/framework-bundle	Tests/Functional/Bundle/DefaultConfigTestBundle/DependencyInjection/Configuration.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_config_bundles.rs	symfony/framework-bundle	Tests/Functional/Bundle/DefaultConfigTestBundle/DependencyInjection/DefaultConfigTestExtension.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -3180,6 +3182,8 @@ crates/security-core/src/authorization/access_decision_manager.rs	symfony/securi
 crates/security-core/src/authorization/authorization_checker.rs	symfony/security-core	Authorization/AuthorizationChecker.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/authorization_checker.rs	symfony/security-core	Authorization/AuthorizationCheckerInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/authorization_checker.rs	symfony/security-core	Authorization/UserAuthorizationCheckerInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/expression_language.rs	symfony/security-core	Authorization/ExpressionLanguage.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/expression_language.rs	symfony/security-core	Authorization/ExpressionLanguageProvider.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/AccessDecisionStrategyInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/AffirmativeStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Authorization/Strategy/ConsensusStrategy.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -3188,6 +3192,7 @@ crates/security-core/src/authorization/strategy/mod.rs	symfony/security-core	Aut
 crates/security-core/src/authorization/traceable_access_decision_manager.rs	symfony/security-core	Authorization/TraceableAccessDecisionManager.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/authenticated_voter.rs	symfony/security-core	Authorization/Voter/AuthenticatedVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/closure_voter.rs	symfony/security-core	Authorization/Voter/ClosureVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authorization/voter/expression_voter.rs	symfony/security-core	Authorization/Voter/ExpressionVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/role_voter.rs	symfony/security-core	Authorization/Voter/RoleHierarchyVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/voter/traceable_voter.rs	symfony/security-core	Authorization/Voter/TraceableVoter.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -3244,6 +3249,8 @@ crates/security-core/tests/access_decision_manager_test.rs	symfony/security-core
 crates/security-core/tests/access_decision_manager_test.rs	symfony/security-core	Test/AccessDecisionStrategyTestCase.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/authentication_trust_resolver_test.rs	symfony/security-core	Tests/Authentication/AuthenticationTrustResolverTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/authorization_checker_test.rs	symfony/security-core	Tests/Authorization/AuthorizationCheckerTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/expression_language_test.rs	symfony/security-core	Tests/Authorization/ExpressionLanguageTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/tests/expression_voter_test.rs	symfony/security-core	Tests/Authorization/Voter/ExpressionVoterTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/AbstractTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/PreAuthenticatedTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/tests/token_test.rs	symfony/security-core	Tests/Authentication/Token/RememberMeTokenTest.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448

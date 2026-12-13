@@ -185,6 +185,17 @@ $cases = [
         // SecurityTest's loginUser() scenarios.
         'logins' => true,
     ],
+    'CacheAttributeListener' => [
+        'requires' => ['symfony/browser-kit', 'symfony/security-bundle', 'symfony/expression-language'],
+        'var_dir' => 'FBCacheAttributeListenerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbcacheattributelistenertestcacheattributelistener', false],
+        ],
+        // The test file declares the controller, its argument and the
+        // value resolver.
+        'test_file' => 'CacheAttributeListenerTest.php',
+        'cache_attribute' => true,
+    ],
     'ControllerServiceResolution' => [
         'requires' => ['symfony/browser-kit'],
         'var_dir' => 'FBSubRequestsTest',
@@ -381,6 +392,12 @@ $fs->copy($source.'/AppKernel.php', $app.'/AppKernel.php');
 $fs->mirror($source.'/config', $app.'/config');
 $fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
 require $app.'/AppKernel.php';
+// PHPUnit is not installed: the test file's test case class needs a
+// parent, its other classes are what the kernel uses.
+if (isset($case['test_file'])) {
+    eval('namespace PHPUnit\\Framework; abstract class TestCase {}');
+    require_once '/work/upstream/symfony/framework-bundle/Tests/Functional/'.$case['test_file'];
+}
 
 $varDir = $case['var_dir'];
 $tmp = sys_get_temp_dir().'/'.$varDir;
@@ -389,7 +406,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
@@ -404,7 +421,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // createClient(): a request per path to the test client, each in a
     // fresh kernel (KernelBrowser reboots it between requests), then the
     // router's URL for AnnotatedController::createTransaction().
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute'])) {
         $client = $container->get('test.client');
         foreach ($case['requests'] ?? [] as $path) {
             $client->request('GET', $path);
@@ -512,6 +529,25 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             $client->loginUser($user('no-role-username'));
             $logins['multiple_times'][] = $get($client, '/main/user_profile');
             $kernels[$key]['logins'] = $logins;
+        }
+        // CacheAttributeListenerTest: anonymous, then logged in, each
+        // without and with the post's ETag; a response is [status,
+        // content, location, etag, cache-control].
+        if (isset($case['cache_attribute'])) {
+            $etag = sprintf('"%s"', hash('sha256', '12345'));
+            foreach ([false, true] as $loggedIn) {
+                foreach ([null, $etag] as $ifNoneMatch) {
+                    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+                    $kernel->boot();
+                    $client = $kernel->getContainer()->get('test.client');
+                    if ($loggedIn) {
+                        $client->loginUser(new Symfony\Component\Security\Core\User\InMemoryUser('the-username', 'the-password', ['ROLE_USER']));
+                    }
+                    $client->request('GET', '/', [], [], null === $ifNoneMatch ? [] : ['HTTP_IF_NONE_MATCH' => $ifNoneMatch]);
+                    $response = $client->getResponse();
+                    $kernels[$key]['cache_attribute'][] = [$loggedIn, $ifNoneMatch, $response->getStatusCode(), $response->getContent(), $response->headers->get('location'), $response->headers->get('etag'), $response->headers->get('cache-control')];
+                }
+            }
         }
         if (isset($case['generate'])) {
             $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate($case['generate']);

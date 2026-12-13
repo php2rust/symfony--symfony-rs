@@ -1,0 +1,151 @@
+//! Port of Symfony\Bundle\FrameworkBundle\Tests\Functional\CacheAttributeListenerTest.php.
+//!
+//! The kernel is upstream's functional `AppKernel` with the
+//! `CacheAttributeListener` test case (`functional_app`); the classes the
+//! test file declares are `functional_cache_attribute_controller`. Each
+//! response is also compared with PHP's
+//! (`data/functional/CacheAttributeListener.json`).
+//!
+//! Upstream: symfony/framework-bundle Tests/Functional/CacheAttributeListenerTest.php
+#![allow(non_snake_case)]
+
+use std::fmt::Write as _;
+use std::sync::Arc;
+
+use php_value::{PhpArray, php_array};
+use serde_json::Value as Json;
+use sha2::{Digest, Sha256};
+use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use symfony_framework_bundle::test::{SharedClient, WebTestCase};
+use symfony_http_kernel::program;
+use symfony_security_core::user::InMemoryUser;
+
+use super::functional_app::{AbstractWebTestCase, data, with_test_case};
+use super::functional_cache_attribute_controller::with_attributes_controller_program;
+
+const CLASS: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\CacheAttributeListenerTest";
+
+/// `sprintf('"%s"', hash('sha256', '12345'))`.
+fn etag() -> String {
+    let mut etag = String::from("\"");
+    for byte in Sha256::digest(b"12345") {
+        let _ = write!(etag, "{byte:02x}");
+    }
+    etag.push('"');
+    etag
+}
+
+/// PHP's response for a logged in (or anonymous) user, with (or without)
+/// the post's `ETag`: `[logged in, If-None-Match, status, content,
+/// location, etag, cache-control]`.
+fn recorded(logged_in: bool, if_none_match: Option<&str>) -> &'static Json {
+    data("CacheAttributeListener").expect("recorded")["kernels"]["config.yml"]["cache_attribute"]
+        .as_array()
+        .expect("the recorded requests")
+        .iter()
+        .find(|r| r[0] == logged_in && r[1].as_str() == if_none_match)
+        .expect("a recorded request")
+}
+
+/// `self::createClient(['test_case' => 'CacheAttributeListener'])`, an
+/// optional `loginUser()`, then `$client->request('GET', '/', [], [],
+/// $server)`; the response as PHP's recording gives it.
+fn request(
+    case: &WebTestCase<AbstractWebTestCase>,
+    logged_in: bool,
+    if_none_match: Option<&str>,
+) -> Json {
+    let client: SharedClient = case
+        .create_client(
+            &php_array!["test_case" => "CacheAttributeListener"],
+            &PhpArray::new(),
+        )
+        .expect("createClient");
+    if logged_in {
+        let user = InMemoryUser::new(
+            Some("the-username"),
+            Some("the-password"),
+            vec!["ROLE_USER".to_owned()],
+            true,
+        )
+        .expect("user");
+        client
+            .with_mut(|browser| browser.login_user(Arc::new(user), "main", PhpArray::new()))
+            .expect("loginUser");
+    }
+    let mut options = RequestOptions::default();
+    if let Some(if_none_match) = if_none_match {
+        options.server = php_array!["HTTP_IF_NONE_MATCH" => if_none_match];
+    }
+    client.with_mut(|browser| {
+        browser.request("GET", "/", options).expect("request");
+        let response = browser.get_response().expect("getResponse");
+        response.with(|r| {
+            let header = |name: &str| {
+                r.headers()
+                    .get(name, None)
+                    .map(|v| v.to_string_lossy().into_owned())
+            };
+            serde_json::json!([
+                logged_in,
+                if_none_match,
+                r.get_status_code(),
+                r.get_content()
+                    .map(|c| String::from_utf8_lossy(c.as_bytes()).into_owned()),
+                header("location"),
+                header("etag"),
+                header("cache-control"),
+            ])
+        })
+    })
+}
+
+/// Runs `f` with the test case `name` and the controller program.
+fn with_case(name: &str, f: impl FnOnce(&WebTestCase<AbstractWebTestCase>)) {
+    program::declare(with_attributes_controller_program());
+    with_test_case(CLASS, name, f);
+}
+
+#[test]
+fn testAnonymousUserWithEtag() {
+    with_case("testAnonymousUserWithEtag", |case| {
+        let etag = etag();
+        let response = request(case, false, Some(&etag));
+        assert_eq!(302, response[2]);
+        assert_eq!("http://localhost/login", response[4]);
+        assert_eq!(*recorded(false, Some(&etag)), response);
+    });
+}
+
+#[test]
+fn testAnonymousUserWithoutEtag() {
+    with_case("testAnonymousUserWithoutEtag", |case| {
+        let response = request(case, false, None);
+        assert_eq!(302, response[2]);
+        assert_eq!("http://localhost/login", response[4]);
+        assert_eq!(*recorded(false, None), response);
+    });
+}
+
+#[test]
+fn testLoggedInUserWithEtag() {
+    with_case("testLoggedInUserWithEtag", |case| {
+        let etag = etag();
+        let response = request(case, true, Some(&etag));
+        assert_eq!(304, response[2]);
+        assert_eq!("", response[3]);
+        assert_eq!(*recorded(true, Some(&etag)), response);
+    });
+}
+
+#[test]
+fn testLoggedInUserWithoutEtag() {
+    with_case("testLoggedInUserWithoutEtag", |case| {
+        let response = request(case, true, None);
+        assert_eq!(200, response[2]);
+        assert_eq!("Hi there!", response[3]);
+        assert_eq!(*recorded(true, None), response);
+    });
+}
