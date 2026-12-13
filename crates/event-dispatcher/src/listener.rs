@@ -178,8 +178,7 @@ impl Closure {
     }
 
     /// For `$object->method(...)`: the object's class and the method.
-    #[cfg(feature = "debug")]
-    pub(crate) fn bound_method(&self) -> Option<(&'static str, &'static str)> {
+    pub fn bound_method(&self) -> Option<(&'static str, &'static str)> {
         self.bound
             .as_ref()
             .map(|(object, method)| (object.class(), *method))
@@ -203,6 +202,9 @@ impl Closure {
 pub enum Listener {
     /// A `\Closure`.
     Closure(Closure),
+    /// A function's name, `'var_dump'`, with what calling the function
+    /// does.
+    Function(&'static str, Closure),
     /// `[$object, 'method']`.
     Method(Object, &'static str),
     /// An invokable object, `$object`.
@@ -228,6 +230,21 @@ impl Listener {
         Self::Closure(Closure::new(function))
     }
 
+    /// `'name'`: the function `name`, which `function` runs.
+    pub fn function(
+        name: &'static str,
+        function: impl Fn(
+            &mut dyn EventObject,
+            &str,
+            &dyn EventDispatcherInterface,
+        ) -> Result<(), Throwable>
+        + Send
+        + Sync
+        + 'static,
+    ) -> Self {
+        Self::Function(name, Closure::new(function))
+    }
+
     pub fn method(object: &Object, method: &'static str) -> Self {
         Self::Method(object.clone(), method)
     }
@@ -243,7 +260,7 @@ impl Listener {
     pub fn object(&self) -> Option<&Object> {
         match self {
             Self::Method(object, _) | Self::Invokable(object) => Some(object),
-            Self::Closure(_) | Self::Lazy(..) => None,
+            Self::Closure(_) | Self::Function(..) | Self::Lazy(..) => None,
         }
     }
 
@@ -251,7 +268,7 @@ impl Listener {
     pub fn method_name(&self) -> Option<&'static str> {
         match self {
             Self::Method(_, method) | Self::Lazy(_, method) => Some(method),
-            Self::Closure(_) | Self::Invokable(_) => None,
+            Self::Closure(_) | Self::Function(..) | Self::Invokable(_) => None,
         }
     }
 
@@ -259,6 +276,7 @@ impl Listener {
     pub fn identical(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Closure(a), Self::Closure(b)) => a.identical(b),
+            (Self::Function(a, _), Self::Function(b, _)) => a == b,
             (Self::Method(a, m), Self::Method(b, n)) => same(a, b) && m == n,
             (Self::Invokable(a), Self::Invokable(b)) => same(a, b),
             (Self::Lazy(a, m), Self::Lazy(b, n)) => a.same(b) && m == n,
@@ -294,7 +312,9 @@ impl Listener {
         dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable> {
         match self {
-            Self::Closure(closure) => closure.call(event, event_name, dispatcher),
+            Self::Closure(closure) | Self::Function(_, closure) => {
+                closure.call(event, event_name, dispatcher)
+            }
             Self::Method(object, method) => object.call(method, event, event_name, dispatcher),
             Self::Invokable(object) => object.call("__invoke", event, event_name, dispatcher),
             Self::Lazy(factory, method) => {
@@ -329,6 +349,7 @@ impl fmt::Debug for Listener {
                 "closure@{:p}",
                 Arc::as_ptr(&closure.function).cast::<()>()
             ),
+            Self::Function(name, _) => write!(f, "{name:?}"),
             Self::Method(object, method) => write!(f, "[{}, {method:?}]", object.class()),
             Self::Invokable(object) => write!(f, "{}", object.class()),
             Self::Lazy(_, method) => write!(f, "[lazy, {method:?}]"),

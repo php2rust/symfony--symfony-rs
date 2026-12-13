@@ -1,8 +1,10 @@
 //! What upstream's descriptor tests share: the routes of
 //! `ObjectsProvider`, `RouteStub`, the fixture files and
 //! `assertDescription()`. Each format's test class is a file here, with
-//! upstream's test names. The event dispatcher and callable tests are
-//! not ported.
+//! upstream's test names.
+//!
+//! `CallableClass` is a PHP object with its three methods for the
+//! callables, and an event-dispatcher object for the listener.
 //!
 //! The fixture files are upstream's, copied to `tests/data/descriptor`.
 //!
@@ -31,10 +33,16 @@ use symfony_dependency_injection::compiler::AS_TAGGED_ITEM;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, ContainerBuilder, Definition};
+use symfony_event_dispatcher::{
+    Callable, EventDispatcher, EventDispatcherInterface, EventObject, Listener, Throwable,
+    UndefinedMethod,
+};
 use symfony_framework_bundle::console::descriptor::descriptor::{
     CONTAINER_INTERFACE, Describable, DescribeOptions, Descriptor, DescriptorOutput, RouteSubclass,
     describe,
 };
+use symfony_http_kernel::controller::{Controller, ControllerResult};
+use symfony_http_kernel::controller_resolver::ClosureObject;
 use symfony_routing::compiled_route::CompiledRoute;
 use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::RouteCollection;
@@ -987,6 +995,181 @@ pub fn get_deprecations(format: &str, assert: Assert) {
                 deprecations: true,
                 ..raw_text()
             },
+        );
+    }
+}
+
+/// `CallableClass::class`.
+const CALLABLE_CLASS: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Console\\Descriptor\\CallableClass";
+
+/// `new CallableClass()`, as a PHP value.
+#[derive(Debug)]
+struct CallableClass;
+
+impl php_value::value::PhpObject for CallableClass {
+    fn class(&self) -> &str {
+        CALLABLE_CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec![
+            "__invoke".to_owned(),
+            "staticMethod".to_owned(),
+            "method".to_owned(),
+        ]
+    }
+}
+
+/// `new CallableClass()`, as an event listener.
+struct CallableClassListener;
+
+impl Callable for CallableClassListener {
+    fn class(&self) -> &'static str {
+        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Console\\Descriptor\\CallableClass"
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> std::result::Result<(), Throwable> {
+        if ["__invoke", "staticMethod", "method"]
+            .iter()
+            .any(|m| m.eq_ignore_ascii_case(method))
+        {
+            Ok(())
+        } else {
+            Err(UndefinedMethod::error(Callable::class(self), method))
+        }
+    }
+}
+
+/// `static fn () => 'Closure'`.
+fn anonymous_closure() -> Value {
+    ClosureObject::anonymous(
+        Controller::new(|_| Ok(ControllerResult::Value(Value::from("Closure")))),
+        Vec::<String>::new(),
+    )
+    .object()
+}
+
+/// `getEventDispatchers()`.
+pub fn event_dispatchers() -> Vec<(&'static str, EventDispatcher)> {
+    let event_dispatcher = EventDispatcher::new();
+
+    event_dispatcher
+        .add_listener(
+            "event1",
+            Listener::function("var_dump", |_, _, _| Ok(())),
+            255,
+        )
+        .unwrap();
+    event_dispatcher
+        .add_listener("event1", Listener::closure(|_, _, _| Ok(())), -1)
+        .unwrap();
+    event_dispatcher
+        .add_listener(
+            "event2",
+            Listener::Invokable(Arc::new(CallableClassListener)),
+            0,
+        )
+        .unwrap();
+
+    vec![("event_dispatcher_1", event_dispatcher)]
+}
+
+/// `getCallables()`.
+pub fn callables() -> Vec<(&'static str, Value)> {
+    let object = || Value::Object(Arc::new(CallableClass));
+    vec![
+        ("callable_1", Value::from("array_key_exists")),
+        (
+            "callable_2",
+            Value::Array(PhpArray::list([
+                Value::from(CALLABLE_CLASS),
+                Value::from("staticMethod"),
+            ])),
+        ),
+        (
+            "callable_3",
+            Value::Array(PhpArray::list([object(), Value::from("method")])),
+        ),
+        (
+            "callable_4",
+            Value::from(format!("{CALLABLE_CLASS}::staticMethod").as_str()),
+        ),
+        ("callable_6", anonymous_closure()),
+        ("callable_7", object()),
+        (
+            "callable_from_callable",
+            ClosureObject::new(
+                "__invoke",
+                Some(CALLABLE_CLASS.to_owned()),
+                false,
+                Vec::<String>::new(),
+                Controller::new(|_| Ok(ControllerResult::Value(Value::Null))),
+            )
+            .with_this(object())
+            .object(),
+        ),
+    ]
+}
+
+/// `getDeprecatedCallables()`.
+pub fn deprecated_callables() -> Vec<(&'static str, Value)> {
+    vec![(
+        "callable_5",
+        Value::Array(PhpArray::list([
+            Value::from(
+                "Symfony\\Bundle\\FrameworkBundle\\Tests\\Console\\Descriptor\\ExtendedCallableClass",
+            ),
+            Value::from("parent::staticMethod"),
+        ])),
+    )]
+}
+
+/// `testDescribeEventDispatcher`: each dispatcher with the `events` and
+/// `event1` variations.
+pub fn describe_event_dispatcher(format: &str, assert: Assert) {
+    for (name, event_dispatcher) in event_dispatchers() {
+        for (suffix, event) in [("events", None), ("event1", Some("event1"))] {
+            assert(
+                &fixture(&format!("{name}_{suffix}.{format}")),
+                Describable::EventDispatcher(&event_dispatcher),
+                DescribeOptions {
+                    event,
+                    ..raw_text()
+                },
+            );
+        }
+    }
+}
+
+/// `testDescribeCallable`.
+pub fn describe_callable(format: &str, assert: Assert) {
+    for (name, callable) in callables() {
+        assert(
+            &fixture(&fixture_name(name, format)),
+            Describable::Callable(&callable),
+            raw_text(),
+        );
+    }
+}
+
+/// `testDescribeDeprecatedCallable`.
+pub fn describe_deprecated_callable(format: &str, assert: Assert) {
+    for (name, callable) in deprecated_callables() {
+        assert(
+            &fixture(&fixture_name(name, format)),
+            Describable::Callable(&callable),
+            raw_text(),
         );
     }
 }
