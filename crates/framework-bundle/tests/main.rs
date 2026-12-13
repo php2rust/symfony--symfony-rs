@@ -88,4 +88,5 @@ mod unused_tags_pass;
 mod validator_cache_warmer_test;
 mod web_test_case_create_client;
 mod web_test_case_test;
+mod xliff_lint_command_test;
 mod yaml_lint_command_test;

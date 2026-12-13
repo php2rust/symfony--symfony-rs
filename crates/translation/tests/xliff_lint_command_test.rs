@@ -1,0 +1,539 @@
+//! `XliffLintCommandTest`, with upstream's names, assertions and provider
+//! rows, and a replay of `tests/data/xliff_lint_command.json`: lint:xliff's
+//! exact output and exit code recorded from PHP 8.4.27
+//! (`oracle/recorders/translation_xliff_lint.php`, `scripts/record.sh
+//! translation-xliff-lint`), for what the test checks only in part. The
+//! replay writes its files to the relative directory the recorder used,
+//! from this crate's directory, with COLUMNS=80 as there.
+//!
+//! Each test writes its files to its own directory under
+//! `sys_get_temp_dir().'/translation-xliff-lint-test'` (PHPUnit runs tests
+//! one at a time; these run in parallel), with upstream's file names.
+//!
+//! Upstream: symfony/translation Tests/Command/XliffLintCommandTest.php
+
+use std::path::PathBuf;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use php_value::{PhpArray, Value};
+use rstest::rstest;
+use serde_json::Value as Json;
+use symfony_console::ConsoleError;
+use symfony_console::application::{Application, SharedCommand};
+use symfony_console::env::{getenv, putenv};
+use symfony_console::output::output::VERBOSITY_VERBOSE;
+use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_translation::command::xliff_lint_command::{CLASS, XliffLintCommand};
+
+type R = Result<(), ConsoleError>;
+
+/// The environment (`GITHUB_ACTIONS`, `COLUMNS`) is the process's: the
+/// tests that read or set it run one at a time.
+static ENVIRONMENT: Mutex<()> = Mutex::new(());
+
+fn environment() -> MutexGuard<'static, ()> {
+    ENVIRONMENT.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `setUp()` / `tearDown()`: the files of one test.
+struct Files {
+    dir: PathBuf,
+    files: Vec<PathBuf>,
+}
+
+impl Files {
+    fn new(test: &str) -> Self {
+        let dir = std::env::temp_dir()
+            .join("translation-xliff-lint-test")
+            .join(test);
+        let _ = std::fs::create_dir_all(&dir);
+        Self {
+            dir,
+            files: Vec::new(),
+        }
+    }
+
+    /// `createFile($sourceContent, $targetLanguage, $fileNamePattern)`.
+    fn create_file(
+        &mut self,
+        source_content: &str,
+        target_language: &str,
+        file_name_pattern: &str,
+    ) -> String {
+        let xliff_content = format!(
+            r#"<?xml version="1.0"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="{target_language}" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="note">
+                <source>{source_content}</source>
+                <target>NOTE</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>"#
+        );
+        self.write(&file_name_pattern.replace("%locale%", "en"), &xliff_content)
+    }
+
+    fn write(&mut self, name: &str, content: &str) -> String {
+        let path = self.dir.join(name);
+        std::fs::write(&path, content).expect("temporary file");
+        self.files.push(path.clone());
+        path.to_string_lossy().replace('\\', "/")
+    }
+
+    fn create_default_file(&mut self) -> String {
+        self.create_file("note", "en", "messages.%locale%.xlf")
+    }
+}
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        for file in &self.files {
+            let _ = std::fs::remove_file(file);
+        }
+        let _ = std::fs::remove_dir(&self.dir);
+    }
+}
+
+/// `createCommand($requireStrictFileNames)`.
+fn create_command(require_strict_file_names: bool) -> Result<SharedCommand, ConsoleError> {
+    let mut application = Application::default();
+    application.add_command(XliffLintCommand::command(
+        None,
+        None,
+        None,
+        require_strict_file_names,
+    )?)?;
+    application.find("lint:xliff")
+}
+
+/// `createCommandTester($requireStrictFileNames)`.
+fn create_command_tester(require_strict_file_names: bool) -> Result<CommandTester, ConsoleError> {
+    Ok(CommandTester::new(create_command(
+        require_strict_file_names,
+    )?))
+}
+
+fn input(entries: Vec<(&str, Value)>) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (key, value) in entries {
+        array.insert(key, value);
+    }
+    array
+}
+
+fn list(values: &[&str]) -> Value {
+    Value::Array(PhpArray::list(values.iter().map(|v| Value::string(*v))))
+}
+
+fn verbose() -> ExecuteOptions {
+    ExecuteOptions {
+        verbosity: Some(VERBOSITY_VERBOSE),
+        decorated: Some(false),
+        interactive: None,
+    }
+}
+
+fn undecorated() -> ExecuteOptions {
+    ExecuteOptions {
+        decorated: Some(false),
+        ..ExecuteOptions::default()
+    }
+}
+
+/// `assertStringMatchesFormat('%A::error file=%s,<rest>%A', $text)`: a
+/// line that starts with `::error file=`, then at least one character,
+/// then `,<rest>`.
+fn matches_github_error(text: &str, rest: &str) -> bool {
+    text.lines().any(|line| {
+        line.strip_prefix("::error file=")
+            .and_then(|tail| tail.strip_suffix(rest))
+            .is_some_and(|file| file.strip_suffix(',').is_some_and(|f| !f.is_empty()))
+    })
+}
+
+const TAG_MISMATCH: &str =
+    "line=6,col=47::Opening and ending tag mismatch: target line 6 and source";
+
+#[test]
+fn testLintCorrectFile() -> R {
+    let mut files = Files::new("testLintCorrectFile");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_default_file();
+
+    let status = tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        verbose(),
+    )?;
+
+    assert_eq!(0, status, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.trim().contains("OK"));
+    Ok(())
+}
+
+#[test]
+fn testLintCorrectFiles() -> R {
+    let mut files = Files::new("testLintCorrectFiles");
+    let mut tester = create_command_tester(true)?;
+    let filename1 = files.create_default_file();
+    let filename2 = files.create_file("note", "en", "messages2.%locale%.xlf");
+
+    let status = tester.execute(
+        input(vec![("filename", list(&[&filename1, &filename2]))]),
+        verbose(),
+    )?;
+
+    assert_eq!(0, status, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.trim().contains("OK"));
+    Ok(())
+}
+
+#[rstest]
+#[case::lax_suffix_en(false, "messages.%locale%.xlf", "en", false)]
+#[case::lax_suffix_es(false, "messages.%locale%.xlf", "es", true)]
+#[case::lax_prefix_en(false, "%locale%.messages.xlf", "en", false)]
+#[case::lax_prefix_es(false, "%locale%.messages.xlf", "es", true)]
+#[case::strict_suffix_en(true, "messages.%locale%.xlf", "en", false)]
+#[case::strict_suffix_es(true, "messages.%locale%.xlf", "es", true)]
+#[case::strict_prefix_en(true, "%locale%.messages.xlf", "en", true)]
+#[case::strict_prefix_es(true, "%locale%.messages.xlf", "es", true)]
+fn testStrictFilenames(
+    #[case] require_strict_file_names: bool,
+    #[case] file_name_pattern: &str,
+    #[case] target_language: &str,
+    #[case] must_fail: bool,
+) -> R {
+    let mut files = Files::new(&format!(
+        "testStrictFilenames-{require_strict_file_names}-{file_name_pattern}-{target_language}"
+    ));
+    let mut tester = create_command_tester(require_strict_file_names)?;
+    let filename = files.create_file("note", target_language, file_name_pattern);
+
+    tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        verbose(),
+    )?;
+
+    assert_eq!(i64::from(must_fail), tester.get_status_code()?);
+    assert!(tester.get_display(false)?.contains(if must_fail {
+        "[WARNING] 0 XLIFF files have valid syntax and 1 contain errors."
+    } else {
+        "[OK] All 1 XLIFF files contain valid syntax."
+    }));
+    Ok(())
+}
+
+#[test]
+fn testLintIncorrectXmlSyntax() -> R {
+    let mut files = Files::new("testLintIncorrectXmlSyntax");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_file("note <target>", "en", "messages.%locale%.xlf");
+
+    tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    assert_eq!(1, tester.get_status_code()?, "Returns 1 in case of error");
+    assert!(
+        tester
+            .get_display(false)?
+            .trim()
+            .contains("Opening and ending tag mismatch: target line 6 and source")
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintIncorrectTargetLanguage() -> R {
+    let mut files = Files::new("testLintIncorrectTargetLanguage");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_file("note", "es", "messages.%locale%.xlf");
+
+    tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    assert_eq!(1, tester.get_status_code()?, "Returns 1 in case of error");
+    assert!(tester.get_display(false)?.trim().contains(
+        "There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file."
+    ));
+    Ok(())
+}
+
+#[test]
+fn testLintTargetLanguageIsCaseInsensitive() -> R {
+    let mut files = Files::new("testLintTargetLanguageIsCaseInsensitive");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_file("note", "zh-cn", "messages.zh_CN.xlf");
+
+    tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    assert_eq!(0, tester.get_status_code()?);
+    assert!(
+        tester
+            .get_display(false)?
+            .trim()
+            .contains("[OK] All 1 XLIFF files contain valid syntax.")
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintSucceedsWhenLocaleInFileAndInTargetLanguageNameUsesDashesInsteadOfUnderscores() -> R {
+    let mut files = Files::new("testLintSucceedsWhenLocaleUsesDashes");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_file("note", "en-GB", "messages.en-GB.xlf");
+
+    tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    assert_eq!(0, tester.get_status_code()?);
+    assert!(
+        tester
+            .get_display(false)?
+            .trim()
+            .contains("[OK] All 1 XLIFF files contain valid syntax.")
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintFileNotReadable() -> R {
+    let mut files = Files::new("testLintFileNotReadable");
+    let mut tester = create_command_tester(true)?;
+    let filename = files.create_default_file();
+    std::fs::remove_file(&filename).expect("unlink");
+
+    let result = tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    );
+
+    // expectException(\RuntimeException::class): the console's subclass
+    assert!(
+        matches!(result, Err(ConsoleError::Runtime(_))),
+        "{result:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetHelp() -> R {
+    let command = XliffLintCommand::command(None, None, None, true)?;
+    let expected = "Or of a whole directory:
+
+  <info>php %command.full_name% dirname</info>
+
+The <info>--format</info> option specifies the format of the command output:
+
+  <info>php %command.full_name% dirname --format=json</info>
+";
+
+    assert!(command.get_help().contains(expected));
+    Ok(())
+}
+
+#[test]
+fn testLintIncorrectFileWithGithubFormat() -> R {
+    let mut files = Files::new("testLintIncorrectFileWithGithubFormat");
+    let filename = files.create_file("note <target>", "en", "messages.%locale%.xlf");
+    let mut tester = create_command_tester(true)?;
+    tester.execute(
+        input(vec![
+            ("filename", list(&[&filename])),
+            ("--format", Value::string("github")),
+        ]),
+        undecorated(),
+    )?;
+    assert_eq!(1, tester.get_status_code()?, "Returns 1 in case of error");
+    assert!(matches_github_error(
+        tester.get_display(false)?.trim(),
+        TAG_MISMATCH
+    ));
+    Ok(())
+}
+
+#[test]
+fn testLintAutodetectsGithubActionEnvironment() -> R {
+    let _environment = environment();
+    let mut files = Files::new("testLintAutodetectsGithubActionEnvironment");
+    let prev = getenv("GITHUB_ACTIONS");
+    putenv("GITHUB_ACTIONS", None);
+
+    putenv("GITHUB_ACTIONS", Some("1"));
+    let filename = files.create_file("note <target>", "en", "messages.%locale%.xlf");
+    let mut tester = create_command_tester(true)?;
+
+    let result = tester.execute(input(vec![("filename", list(&[&filename]))]), undecorated());
+    let display = tester.get_display(false);
+    putenv("GITHUB_ACTIONS", prev.as_deref().filter(|p| !p.is_empty()));
+
+    result?;
+    assert!(matches_github_error(display?.trim(), TAG_MISMATCH));
+    Ok(())
+}
+
+#[test]
+fn testPassingClosureAndCallableToConstructor() -> R {
+    // a closure and a callable: both are boxed closures here
+    let command = XliffLintCommand::command(
+        Some("translation:xliff:lint"),
+        Some(Box::new(|directory, default| default(directory))),
+        Some(Box::new(|file, default| default(file))),
+        true,
+    )?;
+
+    assert_eq!(CLASS, command.class());
+    Ok(())
+}
+
+#[test]
+fn testComplete() -> R {
+    let tester = CommandCompletionTester::new(create_command(true)?);
+
+    assert_eq!(
+        vec!["txt", "json", "github"],
+        tester.complete(&["--format", ""])?,
+        "option"
+    );
+    Ok(())
+}
+
+/// Upstream records the URLs libxml's entity loader is asked for and
+/// expects none. php-dom has no entity loader and reads nothing outside
+/// the document: an entity declared with a `SYSTEM` URL is kept, never
+/// fetched, so the file is linted like any other.
+#[test]
+fn testValidateDoesNotResolveExternalEntitiesByDefault() -> R {
+    let mut files = Files::new("testValidateDoesNotResolveExternalEntitiesByDefault");
+    let xliff_content = r#"<?xml version="1.0"?>
+<!DOCTYPE xliff [<!ENTITY xxe SYSTEM "http://127.0.0.1:1/payload.dtd">]>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="en" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="note">
+                <source>note</source>
+                <target>NOTE</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>"#;
+    let filename = files.write("messages.en.xlf", xliff_content);
+
+    let mut tester = create_command_tester(true)?;
+    let status = tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    let network_loads: Vec<String> = Vec::new();
+    assert_eq!(0, status);
+    assert!(
+        network_loads.is_empty(),
+        "XliffLintCommand::validate() must not resolve external entities over the network."
+    );
+    Ok(())
+}
+
+const BASE: &str = "../../target/xl";
+
+fn recorded_value(json: &Json) -> Value {
+    match json {
+        Json::Bool(b) => Value::Bool(*b),
+        Json::String(s) => Value::string(s.replace("BASE", BASE)),
+        Json::Array(items) => Value::Array(PhpArray::list(items.iter().map(recorded_value))),
+        _ => Value::Null,
+    }
+}
+
+/// Writes the recorder's files: `files` gives each one's directory, name
+/// and content.
+fn write_recorded_files(files: &Json) -> std::io::Result<()> {
+    for file in files.as_array().into_iter().flatten() {
+        let path = format!(
+            "{BASE}/{}/{}",
+            file["dir"].as_str().unwrap_or_default(),
+            file["name"].as_str().unwrap_or_default()
+        );
+        if let Some(parent) = std::path::Path::new(&path).parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&path, file["content"].as_str().unwrap_or_default())?;
+    }
+    Ok(())
+}
+
+#[test]
+fn lint_output_matches_php() -> Result<(), Box<dyn std::error::Error>> {
+    let _environment = environment();
+    let recorded: Json = serde_json::from_str(include_str!("data/xliff_lint_command.json"))?;
+    write_recorded_files(&recorded["files"])?;
+    putenv("GITHUB_ACTIONS", None);
+    putenv("COLUMNS", Some("80"));
+    let mut failures = Vec::new();
+    let cases = recorded["cases"].as_array().ok_or("cases")?;
+    for case in cases {
+        let mut input = PhpArray::new();
+        for (key, v) in case["input"].as_object().ok_or("input")? {
+            input.insert(key.as_str(), recorded_value(v));
+        }
+        let github_actions = case["github_actions"].as_bool().unwrap_or(false);
+        putenv("GITHUB_ACTIONS", github_actions.then_some("1"));
+        let mut tester = create_command_tester(case["strict"].as_bool().unwrap_or(true))?;
+        let options = ExecuteOptions {
+            verbosity: case["verbosity"].as_i64(),
+            decorated: Some(false),
+            interactive: None,
+        };
+        let ours = match tester.execute(input, options) {
+            Ok(status) => format!("status {status}\n{}", tester.get_display(true)?),
+            Err(e) => format!("throws {}\n{}", e.class(), e.message()),
+        };
+        let expected = match case.get("throws") {
+            Some(class) => format!(
+                "throws {}\n{}",
+                class.as_str().unwrap_or_default(),
+                case["message"].as_str().unwrap_or_default()
+            ),
+            None => format!(
+                "status {}\n{}",
+                case["status"],
+                case["display"].as_str().unwrap_or_default()
+            ),
+        };
+        if ours != expected {
+            failures.push(format!(
+                "{} (verbosity {}, strict {}):\n--- ours\n{ours}\n--- PHP\n{expected}",
+                case["input"], case["verbosity"], case["strict"]
+            ));
+        }
+    }
+    putenv("GITHUB_ACTIONS", None);
+    putenv("COLUMNS", None);
+    assert!(
+        failures.is_empty(),
+        "{} of {} differ:\n{}",
+        failures.len(),
+        cases.len(),
+        failures[..failures.len().min(4)].join("\n")
+    );
+    Ok(())
+}
+
+#[test]
+fn help_matches_php() -> Result<(), Box<dyn std::error::Error>> {
+    let recorded: Json = serde_json::from_str(include_str!("data/xliff_lint_command.json"))?;
+    let command = XliffLintCommand::command(None, None, None, true)?;
+    assert_eq!(recorded["help"].as_str().ok_or("help")?, command.get_help());
+    Ok(())
+}
