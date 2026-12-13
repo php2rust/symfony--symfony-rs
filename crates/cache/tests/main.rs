@@ -27,6 +27,7 @@ mod filesystem_tag_aware_adapter_test;
 mod max_id_length_adapter_test;
 mod namespaced_proxy_adapter_test;
 mod null_adapter;
+mod pdo_adapter_test;
 mod php;
 mod php_array_adapter_test;
 mod php_array_adapter_with_fallback_test;

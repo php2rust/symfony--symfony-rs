@@ -32,6 +32,8 @@ pub mod filesystem_common;
 pub mod filesystem_tag_aware_adapter;
 pub mod marshaller;
 pub mod null_adapter;
+#[cfg(feature = "pdo")]
+pub mod pdo_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
 pub mod proxy_adapter;
