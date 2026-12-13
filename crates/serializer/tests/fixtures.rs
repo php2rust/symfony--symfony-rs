@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyStore};
+use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use symfony_serializer::normalizer::custom_normalizer::{
     DENORMALIZABLE_INTERFACE, NORMALIZABLE_INTERFACE,
@@ -132,8 +132,21 @@ fn declare(
     interfaces: &'static [&'static str],
     make: fn() -> Fixture,
 ) -> &'static str {
+    declare_with_properties(short, interfaces, &[], make)
+}
+
+/// [`declare`] with the public `properties` the class declares.
+fn declare_with_properties(
+    short: &str,
+    interfaces: &'static [&'static str],
+    properties: &[&str],
+    make: fn() -> Fixture,
+) -> &'static str {
     let class: &'static str = Box::leak(format!("{FIXTURES}{short}").into_boxed_str());
     let mut info = ClassInfo::new(class);
+    for name in properties {
+        info = info.property(PropertyInfo::new(name));
+    }
     info.interfaces = interfaces.iter().map(|i| (*i).to_owned()).collect();
     class_table::declare_class(info);
     symfony_serializer::php::register_class(
@@ -236,7 +249,12 @@ pub fn new_dummy() -> Object {
         }),
         traversable: false,
     };
-    declare("Dummy", NORMALIZABLE_BOTH, make);
+    declare_with_properties(
+        "Dummy",
+        NORMALIZABLE_BOTH,
+        &["foo", "bar", "baz", "qux"],
+        make,
+    );
     php_value::value::new_object(make())
 }
 

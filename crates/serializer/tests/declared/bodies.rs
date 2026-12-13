@@ -80,6 +80,44 @@ fn magic_call_not_called(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> 
     ))
 }
 
+/// `VirtualPropertiesDummy::$readOnly { get => strtoupper($this->name); }`
+fn upper_name(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let name = ops::to_string(&this.get("name")?)?;
+    Ok(Value::from(name.to_string_lossy().to_ascii_uppercase()))
+}
+
+/// `VirtualPropertiesDummy::$writeOnly { set (string $value) { $this->name = $value; } }`
+fn set_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("name", args[0].clone())?;
+    Ok(Value::Null)
+}
+
+/// `get => null;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_null(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Null)
+}
+
+/// `get => 'secret';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_secret(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("secret"))
+}
+
+/// `get => 'virtual';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_virtual(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("virtual"))
+}
+
+/// `$this->occurredOn = new \DateTimeImmutable();`
+fn occurred_now(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let now = php_date::DateTimeImmutable::new("now", None)
+        .map_err(|e| Thrown::new(e.class(), e.message(), 0))?;
+    this.set("occurredOn", Value::new_object(now))?;
+    Ok(Value::Null)
+}
+
 /// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
 fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     if args[0] == Value::from("foo") {
@@ -308,6 +346,41 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "Normalizer\\ObjectWithMagicMethod",
             "__call",
             magic_call_not_called,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$readOnly::get",
+            upper_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$writeOnly::set",
+            set_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$untypedNull::get",
+            return_null,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$privateUntyped::get",
+            return_secret,
+        ),
+        (
+            "Fixtures\\VirtualDiscriminatorDummy",
+            "$type::get",
+            return_virtual,
+        ),
+        (
+            "Normalizer\\LazyPropertyDummy",
+            "__get",
+            lazy_object_inner_get,
+        ),
+        (
+            "Normalizer\\InheritedPrivatePropertyParent",
+            "__construct",
+            occurred_now,
         ),
         (
             "Normalizer\\LazyObjectInner",

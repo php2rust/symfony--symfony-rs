@@ -532,13 +532,7 @@ impl AbstractObjectNormalizer {
 
 /// `property_exists($class, $attribute)`.
 fn property_exists(class: &str, attribute: &str) -> bool {
-    php::class_info(class).is_some_and(|info| {
-        info.has_property(attribute)
-            || info
-                .parent_private_properties
-                .iter()
-                .any(|p| p.name == attribute)
-    })
+    php::class_info(class).is_some_and(|info| info.has_property(attribute))
 }
 
 /// `preg_match('/^[A-Z]{2,}/', $name)`.
