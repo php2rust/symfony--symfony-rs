@@ -8,6 +8,7 @@
 )]
 pub mod data_collector;
 pub mod data_collector_interface;
+pub mod dump_data_collector;
 pub mod event_data_collector;
 pub mod exception_data_collector;
 pub mod late_data_collector_interface;
@@ -19,6 +20,7 @@ pub mod time_data_collector;
 
 pub use data_collector::DataCollector;
 pub use data_collector_interface::DataCollectorInterface;
+pub use dump_data_collector::DumpDataCollector;
 pub use event_data_collector::EventDataCollector;
 pub use exception_data_collector::ExceptionDataCollector;
 pub use late_data_collector_interface::LateDataCollectorInterface;
