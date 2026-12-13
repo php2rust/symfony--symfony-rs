@@ -1,0 +1,102 @@
+//! Port of Symfony\Component\Cache\Adapter\Psr16Adapter.php: an
+//! [`AbstractAdapter`] over a PSR-16 cache (psr/simple-cache's
+//! `CacheInterface`), with `_` between the namespace and the keys.
+//!
+//! The cache gets the values as the pools store them (a `ValueWrapper`
+//! object when an item has metadata). Upstream's `ProxyTrait::prune()` and
+//! `reset()` reach the cache only when it is pruneable or resettable,
+//! which a `dyn CacheInterface` does not say: this adapter does neither
+//! (upstream's tests skip `testPrune`: "Psr16adapter just proxies").
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/cache Adapter/Psr16Adapter.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+use php_value::object::StdClass;
+use psr_cache::Throwable;
+use psr_simple_cache::{CacheInterface, Ttl};
+
+use crate::abstract_adapter::{AbstractAdapter, Backend};
+use crate::marshaller;
+use crate::value_wrapper::Packed;
+
+/// `Psr16Adapter::class`.
+pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\Psr16Adapter";
+
+/// `Symfony\Component\Cache\Adapter\Psr16Adapter`.
+pub type Psr16Adapter = AbstractAdapter<Psr16>;
+
+/// The PSR-16 cache behind a [`Psr16Adapter`].
+#[derive(Clone)]
+pub struct Psr16 {
+    pool: Arc<dyn CacheInterface>,
+    /// `miss`: the default `getMultiple()` gives for a miss, told apart
+    /// from every stored value by identity.
+    miss: Value,
+}
+
+impl std::fmt::Debug for Psr16 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Psr16").finish_non_exhaustive()
+    }
+}
+
+impl AbstractAdapter<Psr16> {
+    /// `new Psr16Adapter($pool, $namespace, $defaultLifetime)`.
+    pub fn create(
+        pool: Arc<dyn CacheInterface>,
+        namespace: &[u8],
+        default_lifetime: i64,
+    ) -> Result<Self, Throwable> {
+        let miss = StdClass::object(php_value::PhpArray::new());
+        Self::new(Psr16 { pool, miss }, namespace, default_lifetime)
+    }
+}
+
+impl Backend for Psr16 {
+    const CLASS: &'static str = CLASS;
+    const NS_SEPARATOR: u8 = b'_';
+
+    fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
+        let keys: Vec<&[u8]> = ids.iter().map(Vec::as_slice).collect();
+        let mut values = Vec::new();
+        for (key, value) in self.pool.get_multiple(&keys, self.miss.clone())? {
+            if value.identical(&self.miss) {
+                continue;
+            }
+            if let Some(packed) = marshaller::unpack(value) {
+                values.push((key, packed));
+            }
+        }
+        Ok(values)
+    }
+
+    fn do_have(&self, id: &[u8]) -> Result<bool, Throwable> {
+        self.pool.has(id)
+    }
+
+    fn do_clear(&self, _namespace: &[u8]) -> Result<bool, Throwable> {
+        Ok(self.pool.clear())
+    }
+
+    fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
+        let keys: Vec<&[u8]> = ids.iter().map(Vec::as_slice).collect();
+        self.pool.delete_multiple(&keys)
+    }
+
+    fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable> {
+        let values: Vec<(&[u8], Value)> = values
+            .iter()
+            .map(|(id, packed)| (id.as_slice(), marshaller::pack(packed)))
+            .collect();
+        let ttl = (lifetime != 0).then_some(Ttl::Seconds(lifetime));
+        self.pool.set_multiple(&values, ttl)
+    }
+
+    fn duplicate(&self) -> Self {
+        self.clone()
+    }
+}

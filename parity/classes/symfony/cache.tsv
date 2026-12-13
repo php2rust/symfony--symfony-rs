@@ -16,7 +16,7 @@ Adapter/PdoAdapter.php	PdoAdapter	310	ported	crates/cache/src/pdo_adapter.rs
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
 Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
-Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
+Adapter/Psr16Adapter.php	Psr16Adapter	41	ported	crates/cache/src/psr16_adapter.rs
 Adapter/RedisAdapter.php	RedisAdapter	11	ported	crates/cache/src/redis_adapter.rs
 Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	ported	crates/cache/src/redis_tag_aware_adapter.rs
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
@@ -43,14 +43,14 @@ Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	pending
 Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	pending	
 Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	ported	crates/cache/src/messenger/early_expiration_message.rs
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
-Psr16Cache.php	Psr16Cache	217	pending	
+Psr16Cache.php	Psr16Cache	217	ported	crates/cache/src/psr16_cache.rs
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
 Traits/AbstractAdapterTrait.php	AbstractAdapterTrait	272	ported	crates/cache/src/abstract_adapter.rs
 Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/php_files_adapter.rs
 Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs
 Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/filesystem_common.rs crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	ported	crates/cache/src/filesystem_adapter.rs
-Traits/ProxyTrait.php	ProxyTrait	17	ported	crates/cache/src/proxy_adapter.rs
+Traits/ProxyTrait.php	ProxyTrait	17	ported	crates/cache/src/proxy_adapter.rs crates/cache/src/psr16_cache.rs
 Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	pending	
 Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	pending	
 Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	pending	
