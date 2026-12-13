@@ -180,7 +180,18 @@ fn get_value(object: &Object, property: &PropertyInfo) -> std::result::Result<Va
     if property.hooks.has_get() {
         return object.hook(&property.name, None).unwrap_or(Ok(Value::Null));
     }
-    Ok(stored_value(object, &property.name).unwrap_or(Value::Null))
+    if let Some(value) = stored_value(object, &property.name) {
+        return Ok(value);
+    }
+    // An unset property: PHP runs `__get()`.
+    if object
+        .class_info()
+        .is_some_and(|info| info.has_method("__get"))
+        && let Some(result) = object.call_method("__get", &[Value::from(property.name.as_str())])
+    {
+        return result;
+    }
+    Ok(Value::Null)
 }
 
 impl PropertyNormalizer {
