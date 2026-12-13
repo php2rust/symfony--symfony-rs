@@ -97,3 +97,8 @@ argument, rather than claiming to implement an unbounded PHP regex integer.
 All lookup is in memory and case-sensitive. No filesystem-dependent resource
 lookup is introduced. Focused tests cover these contracts; there is no
 extensive OS/filesystem test matrix.
+
+`resources/schema/routing.schema.json` is upstream's
+`Loader/schema/routing.schema.json`. The two `YamlFileLoaderTest::testSchema*`
+tests check it with the opis/json-schema port
+(php2rust/opis--json-schema-rs, a dev-dependency).

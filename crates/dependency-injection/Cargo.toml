@@ -39,6 +39,9 @@ serde_json = { version = "1.0.154", optional = true }
 vectors = ["php-value/vectors", "dep:serde_json"]
 
 [dev-dependencies]
+# testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
+# the JSON schema of resources/schema (opis/json-schema).
+opis-json-schema = { workspace = true }
 # Tests of `recorded_classes`.
 symfony-dependency-injection = { path = ".", features = ["vectors"] }
 # Replaying the vectors recorded from PHP (tests/data/*.json).

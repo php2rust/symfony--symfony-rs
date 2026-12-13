@@ -40,8 +40,12 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 # Command/DebugCommand.php (symfony/console and symfony/finder are in
 # upstream's require-dev only); the options are dumped with var-dumper.
 console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder"]
+# Email's strict mode (egulias/email-validator is in upstream's suggest
+# only); without it a strict validation is an error.
+email-strict = ["dep:egulias-email-validator"]
 
 [dependencies]
+egulias-email-validator = { workspace = true, optional = true }
 # Values under validation, objects and their reflection.
 php-value = { workspace = true }
 # The declared classes: class_exists(), parents, interfaces, members.
@@ -102,6 +106,10 @@ sha1 = "0.11.0"
 encoding_rs = "0.8.44"
 
 [dev-dependencies]
+# testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
+# the JSON schema of resources/schema (opis/json-schema).
+opis-json-schema = { workspace = true }
+symfony-yaml = { path = "../yaml" }
 # The metadata cache tests keep metadata in an ArrayAdapter.
 symfony-cache = { path = "../cache" }
 # The tests cover the YAML and XML loaders too.

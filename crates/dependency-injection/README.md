@@ -76,3 +76,11 @@ Not yet ported:
 `PhpDumper` and `Preloader` (the Rust emitter replaces them),
 the attributes, and the kernel classes `KernelTrait`, `AbstractKernel`
 and `ServicesBundle`.
+
+`resources/schema/services.schema.json` is upstream's
+`Loader/schema/services.schema.json`. The two `YamlFileLoaderTest::testSchema*`
+tests check it with the opis/json-schema port
+(php2rust/opis--json-schema-rs, a dev-dependency). This loader refuses
+`@=` expressions, so `services6.yml` and `services9.yml` are checked
+without loading them first (PHP's test loads them with
+symfony/expression-language).

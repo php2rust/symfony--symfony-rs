@@ -1,15 +1,20 @@
 //! Port of YamlFileLoaderTest.php.
 //!
-//! `testSchemaAcceptsTheFilesTheLoaderAccepts` checks
-//! `Mapping/Loader/schema/validation.schema.json` with opis/json-schema,
-//! which has no Rust port here: it stays pending.
+//! `testSchemaAcceptsTheFilesTheLoaderAccepts` checks the mapping files
+//! with `resources/schema/validation.schema.json` (upstream's
+//! `Mapping/Loader/schema/validation.schema.json`) and the opis/json-schema
+//! port.
 //!
 //! Upstream: symfony/validator Tests/Mapping/Loader/YamlFileLoaderTest.php
 
-use php_value::{PhpArray, Value};
+use opis_json_schema::error_formatter::Multiple;
+use opis_json_schema::{ErrorFormatter, StopAt, Validator};
+use php_value::object::{EnumCase, StdClass};
+use php_value::{PhpArray, Value, json};
 use symfony_validator::constraints::range::RangeOptions;
 use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::{LoaderInterface, YamlFileLoader};
+use symfony_yaml::{Flags, TaggedValue};
 
 use super::file_loader_common::{entity, expected_entity, mapping_file, range};
 use crate::class_def::{declare_fixtures, fixture};
@@ -177,4 +182,94 @@ fn testLoadGroupProvider() -> TestResult {
 
     assert_eq!(metadata, expected);
     Ok(())
+}
+
+#[test]
+fn testSchemaAcceptsTheFilesTheLoaderAccepts() -> TestResult {
+    declare_fixtures();
+    let validator = Validator::new(None, 100, StopAt::MaxErrors);
+    let schema = json::decode_object(
+        &std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/resources/schema/validation.schema.json"
+        ))?,
+        512,
+        false,
+    )?;
+    let mut failures = PhpArray::new();
+
+    let mut files: Vec<_> = std::fs::read_dir(mapping_file(""))?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<Result<_, _>>()?;
+    files.sort();
+    for file in files {
+        if file.extension().is_none_or(|ext| ext != "yml") {
+            continue;
+        }
+        let path = file.to_string_lossy().into_owned();
+        let loader = YamlFileLoader::new(path.clone());
+        let accepted = loader.get_mapped_classes().and_then(|classes| {
+            classes.iter().try_for_each(|class| {
+                loader
+                    .load_class_metadata(&mut ClassMetadata::new(class))
+                    .map(drop)
+            })
+        });
+        if accepted.is_err() {
+            continue;
+        }
+
+        let Ok(data) = symfony_yaml::parse_file(
+            &path,
+            Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS | Flags::PARSE_OBJECT_FOR_MAP,
+        ) else {
+            // A file that does not parse made the loader fail above.
+            continue;
+        };
+        if data.is_null() {
+            continue;
+        }
+
+        let result = validator.validate(&to_json_data(&data), schema.clone(), None, None)?;
+
+        if let Some(error) = result.error() {
+            let name = file
+                .file_name()
+                .map_or_default(|name| name.to_string_lossy().into_owned());
+            failures.insert(
+                name,
+                Value::Array(ErrorFormatter::new().format(error, Multiple::First, None, None)),
+            );
+        }
+    }
+
+    assert_eq!(failures, PhpArray::new());
+    Ok(())
+}
+
+/// `self::toJsonData($value)`.
+fn to_json_data(value: &Value) -> Value {
+    let object = value.as_object();
+    if let Some(tagged) = object.and_then(|o| o.downcast_ref::<TaggedValue>()) {
+        return to_json_data(tagged.get_value());
+    }
+    if let Some(case) = object.and_then(|o| o.downcast_ref::<EnumCase>()) {
+        return Value::from(case.name());
+    }
+    if let Some(object) = object.filter(|o| o.downcast_ref::<StdClass>().is_some()) {
+        return StdClass::object(map(&object.properties()));
+    }
+    match value {
+        Value::Array(array) => Value::Array(map(array)),
+        _ => value.clone(),
+    }
+}
+
+/// `array_map(self::toJsonData(...), $array)`.
+fn map(array: &PhpArray) -> PhpArray {
+    let mut out = PhpArray::new();
+    for (key, value) in array.iter() {
+        out.insert(key.clone(), to_json_data(value));
+    }
+    out
 }
