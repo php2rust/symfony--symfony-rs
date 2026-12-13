@@ -1141,7 +1141,12 @@ impl Inline {
                     ));
                 };
                 let name = constant.to_string_lossy();
-                if let Some(value) = self.environment.constants.constant(&name) {
+                // `constant()` ignores a leading `\` (fully qualified name).
+                if let Some(value) = self
+                    .environment
+                    .constants
+                    .constant(name.trim_start_matches('\\'))
+                {
                     return Ok(value.clone());
                 }
                 return Err(self.error(

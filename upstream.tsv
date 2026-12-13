@@ -39,3 +39,17 @@ symfony/web-link	https://github.com/symfony/web-link.git	v8.1.0
 symfony/polyfill-php85	https://github.com/symfony/polyfill-php85.git	v1.44.0
 symfony/polyfill-deepclone	https://github.com/symfony/polyfill-deepclone.git	v1.44.1
 symfony/polyfill-mbstring	https://github.com/symfony/polyfill-mbstring.git	v1.44.1
+
+# What FrameworkBundle's own install (its require-dev, recursively) has
+# beyond the packages above, for FrameworkExtensionTestCase run by
+# oracle/recorders/framework_bundle_extension_test_case.php.
+twig/twig	https://github.com/twigphp/Twig.git	v3.30.0
+symfony/uid	https://github.com/symfony/uid.git	v8.1.9
+symfony/object-mapper	https://github.com/symfony/object-mapper.git	v8.1.9
+phpstan/phpdoc-parser	https://github.com/phpstan/phpdoc-parser.git	2.6.1
+phpdocumentor/reflection-common	https://github.com/phpDocumentor/ReflectionCommon.git	2.2.1
+phpdocumentor/type-resolver	https://github.com/phpDocumentor/TypeResolver.git	2.1.0
+phpdocumentor/reflection-docblock	https://github.com/phpDocumentor/ReflectionDocBlock.git	6.0.3
+webmozart/assert	https://github.com/webmozarts/assert.git	1.12.1
+doctrine/deprecations	https://github.com/doctrine/deprecations.git	1.1.5
+symfony/polyfill-uuid	https://github.com/symfony/polyfill-uuid.git	v1.43.0
