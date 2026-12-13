@@ -8,6 +8,7 @@
 
 use std::sync::{PoisonError, RwLock};
 
+use php_value::Thrown;
 use php_value::reflection::ClassInfo;
 
 use crate::attribute::{self, SerializerAttribute};
@@ -20,6 +21,17 @@ use crate::mapping::loader::accessor_collision_resolver::{
 use crate::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 use crate::php::attribute::{self as declared, Attribute};
 use crate::{Result, php};
+
+/// `Context::class`, the only repeatable attribute of the component.
+const CONTEXT: &str = "Symfony\\Component\\Serializer\\Attribute\\Context";
+
+/// Whether `name` is one of the component's own attribute classes, whose
+/// `#[\Attribute]` flags are known (a user subclass declares its own).
+fn is_component_attribute(name: &str) -> bool {
+    name.get(..attribute::NAMESPACE.len())
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(attribute::NAMESPACE))
+        && SerializerAttribute::known_class(name).is_some()
+}
 
 /// `AttributeLoader`.
 #[derive(Debug)]
@@ -80,23 +92,48 @@ impl AttributeLoader {
 
     /// `loadAttributes($reflector)`: the component's attributes among
     /// `attributes`, instantiated.
+    ///
+    /// PHP yields the attributes one by one: an attribute that cannot be
+    /// instantiated fails only when the loop reaches it, so each one is
+    /// its own result.
     fn load_attributes(
         attributes: &[Attribute],
         on: &Reflector<'_>,
-    ) -> Result<Vec<SerializerAttribute>> {
+    ) -> Vec<Result<SerializerAttribute>> {
         let mut loaded = Vec::new();
         for attribute in attributes {
             let Some(instance) = SerializerAttribute::new_instance(attribute) else {
                 continue;
             };
+            // `ReflectionAttribute::newInstance()` refuses an attribute
+            // that is repeated without `Attribute::IS_REPEATABLE`: only
+            // `Context` is repeatable.
+            let repeated = is_component_attribute(&attribute.name)
+                && !attribute.name.eq_ignore_ascii_case(CONTEXT)
+                && attributes
+                    .iter()
+                    .filter(|other| other.name.eq_ignore_ascii_case(&attribute.name))
+                    .count()
+                    > 1;
+            let instance = if repeated {
+                Err(Error::php(Thrown::new(
+                    "Error",
+                    format!("Attribute \"{}\" must not be repeated", attribute.name),
+                    0,
+                )))
+            } else {
+                instance
+            };
             match instance {
-                Ok(instance) => loaded.push(instance),
+                Ok(instance) => loaded.push(Ok(instance)),
                 Err(error) => {
                     let Class::Php(thrown) = &error.class else {
-                        return Err(error);
+                        loaded.push(Err(error));
+                        break;
                     };
                     if thrown.class != "Error" {
-                        return Err(error);
+                        loaded.push(Err(error));
+                        break;
                     }
                     let on = match on {
                         Reflector::Class(class) => format!(" on class {class}"),
@@ -105,15 +142,16 @@ impl AttributeLoader {
                             format!(" on \"{class}::${property}\"")
                         }
                     };
-                    return Err(Error::mapping(format!(
+                    loaded.push(Err(Error::mapping(format!(
                         "Could not instantiate attribute \"{}\"{on}.",
                         attribute.name
                     ))
-                    .with_previous(error));
+                    .with_previous(error)));
+                    break;
                 }
             }
         }
-        Ok(loaded)
+        loaded
     }
 
     fn set_attribute_contexts_for_groups(
@@ -163,8 +201,8 @@ impl AttributeLoader {
         let mut loaded = false;
         let mut class_groups: Vec<String> = Vec::new();
         let mut class_context_attribute = None;
-        for attribute in Self::load_attributes(&declared.class, &Reflector::Class(class_name))? {
-            match attribute {
+        for attribute in Self::load_attributes(&declared.class, &Reflector::Class(class_name)) {
+            match attribute? {
                 SerializerAttribute::DiscriminatorMap(map) => {
                     class_metadata.set_class_discriminator_mapping(Some(
                         ClassDiscriminatorMapping::new(
@@ -194,7 +232,8 @@ impl AttributeLoader {
             for attribute in Self::load_attributes(
                 declared.property(&property.name),
                 &Reflector::Property(class_name, &property.name),
-            )? {
+            ) {
+                let attribute = attribute?;
                 loaded = true;
                 match attribute {
                     SerializerAttribute::Groups(groups) => {
@@ -252,14 +291,14 @@ impl AttributeLoader {
                 Self::attribute_metadata(class_metadata, &attribute_name);
             }
             let attributes =
-                Self::load_attributes(declared.method(name), &Reflector::Method(class_name, name))?;
+                Self::load_attributes(declared.method(name), &Reflector::Method(class_name, name));
             let missing = |kind: &str| {
                 Error::mapping(format!(
                     "{kind} on \"{class_name}::{name}()\" cannot be added. {kind} can only be added on methods beginning with \"get\", \"is\", \"has\", \"can\" or \"set\"."
                 ))
             };
             for attribute in attributes {
-                match attribute {
+                match attribute? {
                     SerializerAttribute::Groups(groups) => {
                         if !has_metadata {
                             return Err(missing("Groups"));

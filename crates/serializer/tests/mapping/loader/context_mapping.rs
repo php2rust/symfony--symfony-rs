@@ -11,9 +11,21 @@ use crate::mapping::test_class_metadata_factory::ATTRIBUTES;
 
 /// `assertLoadedContexts()` with `ContextDummy` and `ContextDummyParent`.
 pub fn assert_loaded_contexts(loader: &dyn LoaderInterface) {
-    let mut class_metadata = ClassMetadata::new(&format!("{ATTRIBUTES}ContextDummy"), None);
-    let mut parent_class_metadata =
-        ClassMetadata::new(&format!("{ATTRIBUTES}ContextDummyParent"), None);
+    assert_loaded_contexts_of(
+        loader,
+        &format!("{ATTRIBUTES}ContextDummy"),
+        &format!("{ATTRIBUTES}ContextDummyParent"),
+    );
+}
+
+/// `assertLoadedContexts($dummyClass, $parentClass)`.
+pub fn assert_loaded_contexts_of(
+    loader: &dyn LoaderInterface,
+    dummy_class: &str,
+    parent_class: &str,
+) {
+    let mut class_metadata = ClassMetadata::new(dummy_class, None);
+    let mut parent_class_metadata = ClassMetadata::new(parent_class, None);
 
     loader
         .load_class_metadata(&mut parent_class_metadata)
