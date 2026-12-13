@@ -4,6 +4,8 @@
 //! Level 1 below 64 KiB, level 2 from there, as `fastlz_compress()`
 //! chooses. The bytes are checked against values PHP 8.4.27 with
 //! php-memcached 3.4.0 stored (`tests/data/memcached.json`).
+//!
+//! Upstream: none
 
 /// Literal runs: at most 32 bytes.
 const MAX_COPY: usize = 32;

@@ -21,6 +21,8 @@
 //! the socket buffer sizes libmemcached reads from a live connection
 //! (`OPT_SOCKET_SEND_SIZE`/`OPT_SOCKET_RECV_SIZE` give what was set, else
 //! 0).
+//!
+//! Upstream: none
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
