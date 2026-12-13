@@ -24,7 +24,7 @@ const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Annota
 const TEST_CASE_APP: &str = "AnnotatedController";
 
 /// `getRoutes()`.
-const ROUTES: [(&str, &str); 6] = [
+pub const ROUTES: [(&str, &str); 6] = [
     (
         "/null_request",
         "Symfony\\Component\\HttpFoundation\\Request",
@@ -36,15 +36,21 @@ const ROUTES: [(&str, &str); 6] = [
     ("/argument_with_route_param_and_default/custom", "custom"),
 ];
 
-/// `testAnnotatedController($path, $expectedValue)` for one route: the
-/// response's status code and content, and the URL the router generates
-/// for `createTransaction()`.
-fn annotated_controller(name: &str, path: &str) -> Option<(i64, String, String)> {
+/// `testAnnotatedController($path, $expectedValue)` for one route of the
+/// test class `class` whose `getTestCaseApp()` is `app`: the response's
+/// status code and content, and the URL the router generates for
+/// `createTransaction()`.
+pub fn annotated_controller(
+    class: &'static str,
+    app: &str,
+    name: &str,
+    path: &str,
+) -> Option<(i64, String, String)> {
     program::declare(annotated_controller_program());
-    with_test_case(CLASS, name, |case| {
+    with_test_case(class, name, |case| {
         let client = case
             .create_client(
-                &php_array!["test_case" => TEST_CASE_APP, "root_config" => "config.yml"],
+                &php_array!["test_case" => app, "root_config" => "config.yml"],
                 &PhpArray::new(),
             )
             .expect("createClient");
@@ -94,7 +100,9 @@ fn annotated_controller(name: &str, path: &str) -> Option<(i64, String, String)>
 #[test]
 fn testAnnotatedController() {
     for (i, (path, expected_value)) in ROUTES.into_iter().enumerate() {
-        let Some((status, content, url)) = annotated_controller(&format!("route{i}"), path) else {
+        let Some((status, content, url)) =
+            annotated_controller(CLASS, TEST_CASE_APP, &format!("route{i}"), path)
+        else {
             return;
         };
         assert_eq!(200, status, "{path}");
@@ -109,7 +117,8 @@ fn testAnnotatedController() {
 fn the_responses_are_php_s() {
     let recorded = &data(TEST_CASE_APP).expect("recorded")["kernels"]["config.yml"];
     for (i, (path, _)) in ROUTES.into_iter().enumerate() {
-        let Some((status, content, url)) = annotated_controller(&format!("recorded{i}"), path)
+        let Some((status, content, url)) =
+            annotated_controller(CLASS, TEST_CASE_APP, &format!("recorded{i}"), path)
         else {
             return;
         };

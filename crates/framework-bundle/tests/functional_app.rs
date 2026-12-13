@@ -72,6 +72,12 @@ static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/AnnotatedController.json")
 });
 
+/// What PHP gave for the test case `Psr4Routing`.
+static PSR4_ROUTING: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Psr4Routing.json"))
+        .expect("data/functional/Psr4Routing.json")
+});
+
 /// What PHP gave for the test case `Session`.
 static SESSION: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Session.json"))
@@ -122,10 +128,11 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 11] = [
+const TEST_CASES: [&str; 12] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
+    "Psr4Routing",
     "RoutingConditionService",
     "Session",
     "CachePoolClear",
@@ -145,6 +152,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
         "Session" => Some(&SESSION),
+        "Psr4Routing" => Some(&PSR4_ROUTING),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
         "RouterDebug" => Some(&ROUTER_DEBUG),

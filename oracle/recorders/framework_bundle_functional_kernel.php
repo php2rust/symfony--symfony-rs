@@ -25,8 +25,10 @@
 // - "AnnotatedController" (AnnotatedControllerTest): symfony/browser-kit
 //   installed too (the test client), config.yml without debug, and the
 //   requests of AbstractAttributeRoutingTestCase. (Psr4RoutingTest's case
-//   loads every TestBundle controller, which needs symfony/uid, not in
-//   upstream/.)
+//   is recorded apart.)
+// - "Psr4Routing" (Psr4RoutingTest): as AnnotatedController with
+//   symfony/uid installed too (the PSR-4 directory loader reads every
+//   TestBundle controller, UidController included);
 // - "RoutingConditionService" (RoutingConditionServiceTest): as
 //   AnnotatedController with symfony/expression-language installed too
 //   (route conditions), the requests of its provideRoutes(), and
@@ -129,6 +131,15 @@ $cases = [
         'var_dir' => 'FBAnnotatedControllerTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbannotatedcontrollertestannotatedcontroller', false],
+        ],
+        'requests' => $attributeRoutes,
+        'generate' => 'symfony_framework_tests_functional_test_annotated_createtransaction',
+    ],
+    'Psr4Routing' => [
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBPsr4RoutingTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbpsr4routingtestpsr4routing', false],
         ],
         'requests' => $attributeRoutes,
         'generate' => 'symfony_framework_tests_functional_test_annotated_createtransaction',
