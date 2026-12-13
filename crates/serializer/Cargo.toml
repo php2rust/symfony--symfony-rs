@@ -53,6 +53,10 @@ mime = ["dep:symfony-mime"]
 # is in upstream's require-dev only).
 http-foundation = ["dep:symfony-http-foundation"]
 
+# Uuid and Ulid objects as PHP values for UidNormalizer (symfony/uid is
+# in upstream's require-dev only).
+uid = ["dep:symfony-uid"]
+
 [dependencies]
 # base64_encode() of DataUriNormalizer (PLAN.md stack table).
 base64 = "0.23.1"
@@ -74,6 +78,7 @@ psr-cache = { workspace = true }
 symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
 symfony-type-info = { path = "../type-info" }
+symfony-uid = { path = "../uid", optional = true }
 symfony-yaml = { path = "../yaml", optional = true }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
@@ -94,7 +99,7 @@ symfony-http-kernel = { path = "../http-kernel" }
 symfony-var-dumper = { path = "../var-dumper" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }
-symfony-serializer = { path = ".", features = ["data-collector", "dependency-injection", "http-foundation", "mime", "xml-mapping", "yaml"] }
+symfony-serializer = { path = ".", features = ["data-collector", "dependency-injection", "http-foundation", "mime", "uid", "xml-mapping", "yaml"] }
 # `ConstraintViolationList` for ConstraintViolationListNormalizerTest.
 symfony-validator = { path = "../validator" }
 

@@ -3980,6 +3980,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-yaml",

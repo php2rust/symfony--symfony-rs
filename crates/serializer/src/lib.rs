@@ -32,6 +32,8 @@ pub mod name_converter;
 pub mod normalizer;
 pub mod php;
 pub mod serializer;
+#[cfg(feature = "uid")]
+pub mod uid;
 
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
