@@ -647,3 +647,65 @@ pub fn rmdir(dirname: &[u8]) -> Boxed<bool> {
         Err(e) => failed(reason(&e)),
     }
 }
+
+/// `symlink($target, $link)`: a symbolic link at `link` to `target`
+/// (kept as given, relative or not).
+pub fn symlink(target: &[u8], link: &[u8]) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!("symlink(): {reason}")),
+    };
+    let (Some(target), Some(link)) = (php_value::path::to_path(target), local_path(link)) else {
+        return failed("No such file or directory".into());
+    };
+    #[cfg(unix)]
+    let created = std::os::unix::fs::symlink(&target, &link);
+    #[cfg(windows)]
+    let created = if target.is_dir() {
+        std::os::windows::fs::symlink_dir(&target, &link)
+    } else {
+        std::os::windows::fs::symlink_file(&target, &link)
+    };
+    match created {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(reason(&e)),
+    }
+}
+
+/// `link($target, $link)`: a hard link at `link` to the file `target`.
+pub fn link(target: &[u8], link: &[u8]) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!("link(): {reason}")),
+    };
+    let (Some(target), Some(link)) = (local_path(target), local_path(link)) else {
+        return failed("No such file or directory".into());
+    };
+    match std::fs::hard_link(target, link) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(reason(&e)),
+    }
+}
+
+/// `fileinode($filename)`: the inode number, `None` (PHP's `false`)
+/// for a missing file. Windows has no inode number here: the file index
+/// is not read, so every file gives 0.
+pub fn fileinode(filename: &[u8]) -> Option<u64> {
+    let metadata = std::fs::metadata(local_path(filename)?).ok()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some(metadata.ino())
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = metadata;
+        Some(0)
+    }
+}

@@ -4,6 +4,7 @@
 //! Upstream: none
 
 pub mod abstract_config_command;
+pub mod assets_install_command;
 pub mod build_debug_container_trait;
 pub mod cache_pool_clear_command;
 pub mod cache_pool_delete_command;
