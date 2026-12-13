@@ -1,7 +1,7 @@
 # symfony/http-kernel at 460658504e26a2794aa614b4fbe6cf9bac2076fe: upstream file	classes	code lines	status	rust files
 Attribute/AsController.php	AsController	5	ported	crates/http-kernel/src/controller_resolver.rs
 Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	pending	
-Attribute/Cache.php	Cache	24	pending	
+Attribute/Cache.php	Cache	24	ported	crates/http-kernel/src/cache_attribute.rs
 Attribute/IsSignatureValid.php	IsSignatureValid	14	pending	
 Attribute/MapDateTime.php	MapDateTime	14	pending	
 Attribute/MapQueryParameter.php	MapQueryParameter	18	pending	
@@ -97,7 +97,7 @@ Event/TerminateEvent.php	TerminateEvent	18	ported	crates/http-kernel/src/event.r
 Event/ViewEvent.php	ViewEvent	40	ported	crates/http-kernel/src/event.rs
 EventListener/AbstractSessionListener.php	AbstractSessionListener	188	ported	crates/http-kernel/src/session_listener.rs
 EventListener/AddRequestFormatsListener.php	AddRequestFormatsListener	22	ported	crates/http-kernel/src/add_request_formats_listener.rs
-EventListener/CacheAttributeListener.php	CacheAttributeListener	212	pending	
+EventListener/CacheAttributeListener.php	CacheAttributeListener	212	ported	crates/http-kernel/src/cache_attribute_listener.rs
 EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	ported	crates/http-kernel/src/controller_attributes_listener.rs
 EventListener/DebugHandlersListener.php	DebugHandlersListener	88	ported	crates/http-kernel/src/debug_handlers_listener.rs
 EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	ported	crates/http-kernel/src/disallow_robots_indexing_listener.rs

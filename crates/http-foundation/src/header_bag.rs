@@ -483,6 +483,14 @@ impl HeaderBag {
             .contains_key(&Key::from_bytes(key.as_bytes()))
     }
 
+    /// `array_key_exists($key, $this->cacheControl)`: the directive was
+    /// set (added or in a `Cache-Control` header), where a response's
+    /// [`Self::has_cache_control_directive`] reads the computed ones.
+    pub fn has_own_cache_control_directive(&self, key: &str) -> bool {
+        self.cache_control
+            .contains_key(&Key::from_bytes(key.as_bytes()))
+    }
+
     /// `getCacheControlDirective($key)`: `true`, a string, or null.
     pub fn get_cache_control_directive(&self, key: &str) -> Value {
         self.directives()
