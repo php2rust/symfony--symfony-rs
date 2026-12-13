@@ -28,6 +28,7 @@ use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, Namespa
 
 use crate::abstract_tag_aware_adapter::TagStorage;
 use crate::cache_item::{CacheItem, microtime};
+use crate::contracts_trait::CallbackWrapper;
 use crate::exception::Exception;
 use crate::php_files_adapter::PhpFiles;
 use crate::value_wrapper::{self, Packed, ValueWrapper};
@@ -113,6 +114,8 @@ pub struct AbstractAdapter<B: Backend> {
     logger: Mutex<Option<Arc<dyn LoggerInterface>>>,
     /// `$this->computing`: the keys `get()` is computing.
     computing: Mutex<HashSet<Vec<u8>>>,
+    /// `$this->callbackWrapper`.
+    callback_wrapper: Mutex<Option<CallbackWrapper>>,
 }
 
 impl<B: Backend> std::fmt::Debug for AbstractAdapter<B> {
@@ -208,12 +211,23 @@ impl<B: Backend> AbstractAdapter<B> {
             }),
             logger: Mutex::new(None),
             computing: Mutex::new(HashSet::new()),
+            callback_wrapper: Mutex::new(None),
         })
     }
 
     /// The storage.
     pub const fn backend(&self) -> &B {
         &self.backend
+    }
+
+    /// `setCallbackWrapper($callbackWrapper)` (`ContractsTrait`): the
+    /// wrapper of the callbacks `get()` calls, `None` to call them
+    /// directly; returns the previous one.
+    pub fn set_callback_wrapper(
+        &self,
+        wrapper: Option<CallbackWrapper>,
+    ) -> Option<CallbackWrapper> {
+        std::mem::replace(&mut *lock(&self.callback_wrapper), wrapper)
     }
 
     /// `setLogger($logger)` (`LoggerAwareTrait`).
@@ -813,6 +827,7 @@ impl<B: Backend> CacheInterface for AbstractAdapter<B> {
         metadata: &mut PhpArray,
     ) -> Result<Value, Throwable> {
         let logger = lock(&self.logger).clone();
+        let wrapper = lock(&self.callback_wrapper).clone();
         contracts_trait::do_get(
             self,
             B::CLASS,
@@ -822,7 +837,7 @@ impl<B: Backend> CacheInterface for AbstractAdapter<B> {
             callback,
             beta,
             metadata,
-            None,
+            wrapper.as_ref(),
         )
     }
 
@@ -844,6 +859,7 @@ impl<B: Backend> NamespacedPoolInterface for AbstractAdapter<B> {
             state: Mutex::new(state),
             logger: Mutex::new(lock(&self.logger).clone()),
             computing: Mutex::new(lock(&self.computing).clone()),
+            callback_wrapper: Mutex::new(lock(&self.callback_wrapper).clone()),
         })
     }
 }

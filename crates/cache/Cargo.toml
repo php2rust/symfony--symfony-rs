@@ -15,7 +15,7 @@ description = "Port of symfony/cache: CacheItem, the exceptions, the adapter int
 dependency-injection = ["dep:symfony-dependency-injection"]
 # Messenger/EarlyExpirationMessage.php, whose ids come from a
 # ReverseContainer.
-messenger = ["dep:symfony-dependency-injection"]
+messenger = ["dependency-injection"]
 # SodiumMarshaller: libsodium's sealed boxes (ext-sodium is optional
 # upstream too).
 sodium = ["dep:crypto_box"]

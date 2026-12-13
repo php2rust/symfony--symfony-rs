@@ -1,7 +1,7 @@
 //! PhpArrayAdapterTest.php at symfony/cache
 //! 385f37a95296a9d4bc0204c9c49ee4765d4fe989: the tests that need no
-//! objects (`VarExporter` exports none here). Names and assertions are
-//! PHPUnit's. `testGetMetadata`, `testClearPrefix` and
+//! objects (`VarExporter` exports none here) and `testNotUnserializable`.
+//! Names and assertions are PHPUnit's. `testGetMetadata`, `testClearPrefix` and
 //! `testClearPrefixWithUnderscore` use a `FilesystemAdapter` fallback, as
 //! upstream's `createCachePool()` does for them. `PhpArrayAdapterWrapper`
 //! is the test's subclass whose `save()` warms the file up again with
@@ -18,7 +18,7 @@ use std::sync::Mutex;
 
 use php_value::constants::Registry;
 use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, PhpObject, Value, php_array};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::exception::Exception;
 use symfony_cache::{ArrayAdapter, CacheItem, NullAdapter, PhpArrayAdapter};
@@ -65,16 +65,20 @@ impl PhpArrayAdapterWrapper {
     }
 
     /// `save()`: `$this->data[$key] = $item->get()`, then
-    /// `$this->warmUp($this->data)`.
+    /// `$this->warmUp($this->data)`. A value `warmUp()` cannot export
+    /// throws there; here `save()` gives false for it.
     fn save(&self, item: &CacheItem) -> bool {
         let mut data = self.data.lock().unwrap();
         data.insert(Key::from_bytes(item.get_key()), item.get());
-        self.adapter.warm_up(&data).unwrap();
-        true
+        self.adapter.warm_up(&data).is_ok()
     }
 
     fn get_item(&self, key: &[u8]) -> CacheItem {
         self.adapter.get_item(key).unwrap()
+    }
+
+    fn get_items(&self, keys: &[&[u8]]) -> Vec<CacheItem> {
+        self.adapter.get_items(keys).unwrap()
     }
 }
 
@@ -154,6 +158,43 @@ fn testDeleteItemsOnUninitializedAdapter() {
         adapter.pool().has_item(b"foo").unwrap(),
         "A stored key must not be deleted from the fallback pool."
     );
+}
+
+/// `NotUnserializable`: upstream exports it and its `__unserialize()`
+/// throws when the value is read, so the item is a miss. This port's
+/// `VarExporter` cannot export an object of this class, so `warmUp()`
+/// refuses it ("non-serializable") and the item is a miss as well.
+#[derive(Debug)]
+struct NotUnserializable;
+
+impl PhpObject for NotUnserializable {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Cache\\Tests\\Adapter\\NotUnserializable"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+#[test]
+fn testNotUnserializable() {
+    let dir = TempDir::new("testNotUnserializable");
+    let cache = create_cache_pool(&dir);
+
+    let mut item = cache.get_item(b"foo");
+    item.set(Value::new_object(NotUnserializable));
+    cache.save(&item);
+
+    let item = cache.get_item(b"foo");
+    assert!(!item.is_hit());
+
+    let mut item = cache.get_items(&[b"foo"]).pop().unwrap();
+    item.set(Value::new_object(NotUnserializable));
+    cache.save(&item);
+
+    let item = cache.get_items(&[b"foo"]).pop().unwrap();
+    assert!(!item.is_hit());
 }
 
 #[test]
