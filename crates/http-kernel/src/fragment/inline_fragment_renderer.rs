@@ -273,4 +273,9 @@ impl FragmentRendererInterface for InlineFragmentRenderer {
     fn get_name(&self) -> PhpString {
         PhpString::from("inline")
     }
+
+    fn set_fragment_path(&self, path: PhpString) -> bool {
+        Self::set_fragment_path(self, path);
+        true
+    }
 }

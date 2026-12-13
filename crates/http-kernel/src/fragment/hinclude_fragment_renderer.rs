@@ -196,6 +196,11 @@ impl FragmentRendererInterface for HIncludeFragmentRenderer {
     fn get_name(&self) -> PhpString {
         PhpString::from("hinclude")
     }
+
+    fn set_fragment_path(&self, path: PhpString) -> bool {
+        Self::set_fragment_path(self, path);
+        true
+    }
 }
 
 /// `isset($options[$key]) && $options[$key]`.
