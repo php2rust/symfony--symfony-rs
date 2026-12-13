@@ -3281,6 +3281,7 @@ dependencies = [
  "flate2",
  "getrandom 0.4.3",
  "indexmap",
+ "md-5",
  "php2rust-date",
  "php2rust-doctrine-dbal",
  "php2rust-value",

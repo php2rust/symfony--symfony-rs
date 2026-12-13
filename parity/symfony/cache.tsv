@@ -169,34 +169,34 @@ Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::t
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKey	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKey
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKeyVersioning	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKeyVersioning
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testTooLongNamespace	ported	crates/cache/tests/max_id_length_adapter_test.rs::testTooLongNamespace
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testBadOptions	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClear	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefix	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultOptions	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testExpiration	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGet	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGetMetadata	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testKeyEncoding	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testMultiServerDsn	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNamespaces	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionSerializer	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptions	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionsFromDsnAndAdditionallyPassedOptionsAreMerged	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionsFromDsnWinOverAdditionallyPassedOptions	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testPrune	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testServersSetting	pending	
-Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testBadOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testBadOptions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClear	ported	crates/cache/tests/memcached_adapter_test.rs::testClear
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefix	n/a: upstream skips it: Memcached cannot clear by prefix	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefixWithUnderscore	n/a: upstream skips it: Memcached cannot clear by prefix	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Memcached cannot clear by prefix	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testDefaultOptions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/memcached_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/memcached_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testExpiration	ported	crates/cache/tests/memcached_adapter_test.rs::testExpiration
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGet	ported	crates/cache/tests/memcached_adapter_test.rs::testGet
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGetMetadata	ported	crates/cache/tests/memcached_adapter_test.rs::testGetMetadata
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testKeyEncoding	ported	crates/cache/tests/memcached_adapter_test.rs::testKeyEncoding
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testMultiServerDsn	ported	crates/cache/tests/memcached_adapter_test.rs::testMultiServerDsn
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNamespaces	ported	crates/cache/tests/memcached_adapter_test.rs::testNamespaces
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNotUnserializable	ported	crates/cache/tests/memcached_adapter_test.rs::testNotUnserializable
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNullByteInKey	ported	crates/cache/tests/memcached_adapter_test.rs::testNullByteInKey
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/memcached_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionSerializer	ported	crates/cache/tests/memcached_adapter_test.rs::testOptionSerializer
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testOptions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionsFromDsnAndAdditionallyPassedOptionsAreMerged	ported	crates/cache/tests/memcached_adapter_test.rs::testOptionsFromDsnAndAdditionallyPassedOptionsAreMerged
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testOptionsFromDsnWinOverAdditionallyPassedOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testOptionsFromDsnWinOverAdditionallyPassedOptions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testRecursiveGet	ported	crates/cache/tests/memcached_adapter_test.rs::testRecursiveGet
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testServersSetting	ported	crates/cache/tests/memcached_adapter_test.rs::testServersSetting
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/memcached_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefix	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testClearPrefix
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Inner ArrayAdapter does not validate the prefix	
