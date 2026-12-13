@@ -4,14 +4,15 @@
 //! a key being computed is neither wrapped nor saved; a computed item that
 //! expires gets its expiry and computation time as metadata. The callback
 //! is called directly, as upstream does on the command line, where no
-//! `LockRegistry` wraps it.
+//! `LockRegistry` wraps it, unless the pool was given a [`CallbackWrapper`]
+//! (`setCallbackWrapper()`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/cache Traits/ContractsTrait.php
 
 use std::collections::HashSet;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
@@ -20,6 +21,17 @@ use symfony_cache_contracts::{Callback, METADATA_CTIME, METADATA_EXPIRY, METADAT
 
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::Exception;
+
+/// `setCallbackWrapper($callbackWrapper)`'s callable: called in place of
+/// the callback of `get()` with the callback, the item and the `save`
+/// flag. Upstream also passes the pool, `$setMetadata`, the logger and
+/// `$beta`, which only `LockRegistry::compute()` reads; it is not ported
+/// (the command line does not use it).
+pub type CallbackWrapper = Arc<
+    dyn Fn(&mut Callback<'_, CacheItem>, &mut CacheItem, &mut bool) -> Result<Value, Throwable>
+        + Send
+        + Sync,
+>;
 
 /// What `$setMetadata` did to `$metadata`.
 enum MetadataChange {
@@ -48,7 +60,9 @@ fn set_metadata(item: &mut CacheItem, start_time: f64) -> MetadataChange {
 }
 
 /// `ContractsTrait::doGet($pool, $key, $callback, $beta, &$metadata)`.
-/// `class` is `static::class`, `computing` is `$this->computing`.
+/// `class` is `static::class`, `computing` is `$this->computing`,
+/// `callback_wrapper` is `$this->callbackWrapper` (`None`: the callback is called
+/// directly).
 #[expect(
     clippy::too_many_arguments,
     reason = "the pool's state that the trait reads, then get()'s arguments"
@@ -62,6 +76,7 @@ pub(crate) fn do_get<P>(
     callback: &mut Callback<'_, CacheItem>,
     beta: Option<f64>,
     metadata: &mut PhpArray,
+    callback_wrapper: Option<&CallbackWrapper>,
 ) -> Result<Value, Throwable>
 where
     P: CacheItemPoolInterface<Item = CacheItem> + ?Sized,
@@ -82,7 +97,10 @@ where
         }
         lock(computing).insert(key.to_vec());
         let start_time = microtime();
-        let result = callback(item, save);
+        let result = match callback_wrapper {
+            Some(callback_wrapper) => callback_wrapper(callback, item, save),
+            None => callback(item, save),
+        };
         lock(computing).remove(key);
         let value = result?;
         change = Some(set_metadata(item, start_time));

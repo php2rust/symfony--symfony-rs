@@ -236,3 +236,33 @@ fn key_bytes(key: &Key) -> Vec<u8> {
         Key::Str(s) => s.as_bytes().to_vec(),
     }
 }
+
+/// `CacheItem::METADATA_EXPIRY_OFFSET`, for the packed metadata of pools
+/// written before Symfony 6.1.
+pub(crate) const METADATA_EXPIRY_OFFSET: i64 = 1_527_506_807;
+
+/// `unpack()` of a value packed before Symfony 6.1: an array of one
+/// element under a 10-byte key `"\x9D" . pack('VN', $expiry, $ctime) .
+/// "\x5F"`.
+pub(crate) fn unpack_legacy(value: &Value) -> Option<(Value, PhpArray)> {
+    let Value::Array(array) = value else {
+        return None;
+    };
+    if array.len() != 1 {
+        return None;
+    }
+    let (key, inner) = array.first()?;
+    let k = match key {
+        Key::Int(i) => i.to_string().into_bytes(),
+        Key::Str(s) => s.as_bytes().to_vec(),
+    };
+    if k.len() != 10 || k[0] != 0x9d || k[5] != 0 || k[9] != 0x5f {
+        return None;
+    }
+    let expiry = i64::from(u32::from_le_bytes([k[1], k[2], k[3], k[4]]));
+    let ctime = i64::from(u32::from_be_bytes([k[5], k[6], k[7], k[8]]));
+    let mut metadata = PhpArray::new();
+    metadata.insert(METADATA_EXPIRY, Value::Int(expiry + METADATA_EXPIRY_OFFSET));
+    metadata.insert(METADATA_CTIME, Value::Int(ctime));
+    Some((inner.clone(), metadata))
+}
