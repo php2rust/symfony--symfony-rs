@@ -16,13 +16,15 @@
 //! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
 //! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
 //! testKernelReset, testWarmupIsNotRunOnSubsequentBoot, testSourceDateEpoch
-//! and testSourceDateEpochWithKernelContainerBuildTime are not ported;
-//! testKernelExtension and testKernelPass need a kernel that is an
-//! extension or a compiler pass; testServicesResetter and
-//! testServicesAreNotResetBetweenHttpCacheFragments need the container
-//! to create a service with an `IteratorArgument` (the
-//! `services_resetter`); testTerminateGoesThroughHttpCache needs
-//! `HttpCache`.
+//! and testSourceDateEpochWithKernelContainerBuildTime are not ported.
+//!
+//! A kernel that is an `ExtensionInterface` or a `CompilerPassInterface`
+//! (the anonymous kernel of testKernelExtension, `PassKernel`) is a
+//! [`TestKernel`] whose hooks return a separate extension or pass object.
+//! The services the tests' containers create (`HttpCache`, `Store`,
+//! `ResettableService`, `FragmentRenderingHttpCache`) are constructors in
+//! the kernel's class registry; `ResettableService::$counter` is a
+//! counter of the test's own.
 //!
 //! Upstream: symfony/http-kernel Tests/KernelTest.php Tests/Fixtures/KernelWithoutBundles.php
 #![allow(
@@ -38,17 +40,23 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::value::PhpObject;
-use php_value::{Handle, Key, Value};
+use php_value::{Handle, Key, PhpArray, Value};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, Pass, PassType, ResettableServicePass,
+};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
     AbstractKernel, BundleInterface as BaseBundleInterface, KernelInterface as _,
 };
 use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dependency_injection::reference::Reference;
+use symfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
 use symfony_dotenv::Globals;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
@@ -57,6 +65,9 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleSubclass};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_cache::http_cache::{HttpCache, Options};
+use symfony_http_kernel::http_cache::store::Store;
+use symfony_http_kernel::http_cache::store_interface::StoreInterface;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
 use symfony_http_kernel::kernel::{
     AppKernel, HttpKernelObject, Kernel, KernelMethods, KernelSubclass,
@@ -410,6 +421,12 @@ struct TestKernel {
     mocks: Mocks,
     calls: Calls,
     classes: Option<Arc<ClassRegistry>>,
+    /// `$this`, for a kernel that implements `ExtensionInterface`.
+    extension: Option<Arc<dyn ExtensionInterface>>,
+    /// `$this`, for a kernel that implements `CompilerPassInterface`.
+    compiler_pass: Option<Pass>,
+    /// The class of a subclass of the variant's class.
+    class: Option<String>,
 }
 
 impl TestKernel {
@@ -425,6 +442,9 @@ impl TestKernel {
             mocks: Mocks::default(),
             calls: Calls::default(),
             classes: None,
+            extension: None,
+            compiler_pass: None,
+            class: None,
         }
     }
 
@@ -441,6 +461,9 @@ impl TestKernel {
             mocks: Mocks::default(),
             calls: Calls::default(),
             classes: self.classes.clone(),
+            extension: self.extension.clone(),
+            compiler_pass: self.compiler_pass.clone(),
+            class: self.class.clone(),
         }
     }
 
@@ -464,6 +487,9 @@ impl Clone for TestKernel {
 
 impl KernelSubclass for TestKernel {
     fn class(&self) -> &str {
+        if let Some(class) = &self.class {
+            return class;
+        }
         match self.variant {
             Variant::ForTest => "Symfony\\Component\\HttpKernel\\Tests\\KernelForTest",
             Variant::ForTestWithLoadClassCache => {
@@ -596,6 +622,14 @@ impl KernelSubclass for TestKernel {
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         self.classes.clone()
+    }
+
+    fn extension(&self, _kernel: &AppKernel<Self>) -> Option<Arc<dyn ExtensionInterface>> {
+        self.extension.clone()
+    }
+
+    fn compiler_pass(&self, _kernel: &AppKernel<Self>) -> Option<Pass> {
+        self.compiler_pass.clone()
     }
 }
 
@@ -1518,4 +1552,464 @@ fn testAnonymousKernelGeneratesValidContainerClass() {
             && !name.is_empty(),
         "{class}"
     );
+}
+
+// ---- kernels as extension or compiler pass ----
+
+/// The anonymous kernel of testKernelExtension, as an extension.
+struct KernelExtension;
+
+impl ExtensionInterface for KernelExtension {
+    fn class(&self) -> &str {
+        "Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel@anonymous"
+    }
+
+    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+        container.set_parameter("test.extension-registered", true)
+    }
+
+    fn get_alias(&self) -> String {
+        "test-extension".to_owned()
+    }
+}
+
+#[test]
+fn testKernelExtension() {
+    let dir = VarDir::new("kernel_extension");
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    // PHP's name of the anonymous class.
+    let class = format!(
+        "Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel@anonymous\0{}/KernelTest.php:506$0",
+        tests_dir()
+    );
+    let mut classes = ClassRegistry::new();
+    classes.add_class(
+        ClassMetadata::class(&class)
+            .with_parent("Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel")
+            .with_interfaces(&[
+                "Symfony\\Component\\DependencyInjection\\Extension\\ExtensionInterface",
+            ]),
+    );
+    subclass.classes = Some(Arc::new(classes));
+    subclass.class = Some(class);
+    subclass.extension = Some(Arc::new(KernelExtension));
+    let kernel = app("custom", true, subclass).unwrap();
+    kernel.boot().unwrap();
+
+    assert!(
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("test.extension-registered")
+            .unwrap()
+            .identical(&Value::Bool(true))
+    );
+}
+
+const PASS_KERNEL: &str = "Symfony\\Component\\HttpKernel\\Tests\\PassKernel";
+
+/// `PassKernel`, as a compiler pass.
+struct PassKernelPass;
+
+impl CompilerPassInterface for PassKernelPass {
+    fn class(&self) -> &str {
+        PASS_KERNEL
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        container.set_parameter("test.processed", true)
+    }
+}
+
+#[test]
+fn testKernelPass() {
+    let dir = VarDir::new("kernel_pass");
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.class = Some(PASS_KERNEL.to_owned());
+    subclass.compiler_pass = Some(Pass::new(PassKernelPass));
+    let kernel = app("pass", true, subclass).unwrap();
+    kernel.boot().unwrap();
+
+    assert!(
+        kernel
+            .get_container()
+            .unwrap()
+            .get_parameter("test.processed")
+            .unwrap()
+            .identical(&Value::Bool(true))
+    );
+}
+
+// ---- services the containers create ----
+
+const HTTP_CACHE: &str = "Symfony\\Component\\HttpKernel\\HttpCache\\HttpCache";
+const STORE: &str = "Symfony\\Component\\HttpKernel\\HttpCache\\Store";
+const RESETTABLE_SERVICE: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\ResettableService";
+const FRAGMENT_RENDERING_HTTP_CACHE: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\FragmentRenderingHttpCache";
+
+/// The kernel a constructor argument (`new Reference('kernel')`) holds.
+fn kernel_argument(arguments: &PhpArray) -> Result<Arc<AppKernel<TestKernel>>> {
+    match arguments.get(&Key::Int(0)) {
+        Some(Value::Object(object)) => match object.downcast_ref::<AppKernel<TestKernel>>() {
+            Some(kernel) => kernel.arc(),
+            None => panic!("not a test kernel: {}", object.class()),
+        },
+        other => panic!("not a kernel: {other:?}"),
+    }
+}
+
+/// A `Store` service.
+struct StoreObject(Arc<Store>);
+
+impl std::fmt::Debug for StoreObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Store")
+    }
+}
+
+impl PhpObject for StoreObject {
+    fn class(&self) -> &str {
+        STORE
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// `new HttpCache(new Reference('kernel'), new Definition(Store::class,
+/// [$root]))`.
+fn http_cache_classes() -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(ClassMetadata::class(STORE).with_constructor(|arguments| {
+        let root = arguments
+            .get(&Key::Int(0))
+            .and_then(Value::to_php_string)
+            .unwrap_or_default();
+        let store = Store::new(root, None).unwrap();
+        Ok(Value::Object(Arc::new(StoreObject(Arc::new(store)))))
+    }));
+    registry.add_class(
+        ClassMetadata::class(HTTP_CACHE).with_constructor(|arguments| {
+            let kernel: Arc<dyn HttpKernelInterface> = kernel_argument(arguments)?;
+            let store: Arc<dyn StoreInterface> = match arguments.get(&Key::Int(1)) {
+                Some(Value::Object(object)) => {
+                    object.downcast_ref::<StoreObject>().unwrap().0.clone()
+                }
+                other => panic!("not a store: {other:?}"),
+            };
+            let http_cache = HttpCache::new(kernel, store, None, Options::default());
+            Ok(HttpKernelObject::terminable(HTTP_CACHE, http_cache).into_value())
+        }),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testTerminateGoesThroughHttpCache() {
+    let dir = VarDir::new("http_cache_terminate");
+    let http_kernel = Arc::new(RoutingTerminableHttpKernel::default());
+    let store_root = format!("{}/Fixtures/var/http_cache", dir.path());
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(move |container: &mut ContainerBuilder| {
+        container
+            .register(
+                "kernel",
+                Some("Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel"),
+            )?
+            .set_synthetic(true)
+            .set_public(true);
+        container
+            .register("http_cache", Some(HTTP_CACHE))?
+            .set_public(true)
+            .set_arguments(PhpArray::list([
+                Value::from(Reference::new("kernel")),
+                Definition::new(
+                    Some(STORE),
+                    PhpArray::list([Value::from(store_root.as_str())]),
+                )
+                .to_value(),
+            ]));
+        Ok(())
+    }));
+    subclass.http_kernel = Some(HttpKernelObject::terminable(
+        "Symfony\\Component\\HttpKernel\\Tests\\RoutingTerminableHttpKernel",
+        http_kernel.clone(),
+    ));
+    subclass.classes = Some(http_cache_classes());
+    let kernel = app("http_cache_terminate", true, subclass).unwrap();
+
+    let request = create("/page");
+    let response = kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+    kernel.terminate_request(&request, &response).unwrap();
+
+    assert_eq!(1, http_kernel.handle_count.load(Ordering::SeqCst));
+    assert_eq!(
+        vec![Value::from("page")],
+        *http_kernel.terminated_routes.lock().unwrap()
+    );
+
+    let request = create("/page");
+    let response = kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+    kernel.terminate_request(&request, &response).unwrap();
+
+    assert_eq!(1, http_kernel.handle_count.load(Ordering::SeqCst));
+    assert_eq!(
+        vec![Value::from("page")],
+        *http_kernel.terminated_routes.lock().unwrap()
+    );
+}
+
+/// `ResettableService`: `reset()` increments `ResettableService::$counter`.
+#[derive(Debug)]
+struct ResettableService(Arc<AtomicUsize>);
+
+impl PhpObject for ResettableService {
+    fn class(&self) -> &str {
+        RESETTABLE_SERVICE
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["reset".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+        name.eq_ignore_ascii_case("reset").then(|| {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Ok(Value::Null)
+        })
+    }
+}
+
+/// A registry with `ServicesResetter` and `ResettableService`, whose
+/// instances share `counter`.
+fn resetting_classes(counter: &Arc<AtomicUsize>) -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    services_resetter::register_classes(&mut registry);
+    let counter = counter.clone();
+    registry.add_class(
+        ClassMetadata::class(RESETTABLE_SERVICE).with_constructor(move |_| {
+            Ok(Value::Object(Arc::new(ResettableService(counter.clone()))))
+        }),
+    );
+    registry
+}
+
+/// `addCompilerPass(new ResettableServicePass())`, the tagged `one`
+/// service and `services_resetter`.
+fn register_resettable_services(container: &mut ContainerBuilder) -> Result<()> {
+    container.add_compiler_pass(
+        Pass::new(ResettableServicePass),
+        PassType::BeforeOptimization,
+        0,
+    )?;
+    container
+        .register("one", Some(RESETTABLE_SERVICE))?
+        .set_public(true)
+        .add_tag("kernel.reset", php_value::php_array!["method" => "reset"]);
+    container
+        .register("services_resetter", Some(SERVICES_RESETTER_CLASS))?
+        .set_public(true);
+    Ok(())
+}
+
+#[test]
+fn testServicesResetter() {
+    let dir = VarDir::new("resetting");
+    let http_kernel_mock = Arc::new(MockHttpKernel::default());
+    let counter = Arc::new(AtomicUsize::new(0));
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(register_resettable_services));
+    subclass.http_kernel = Some(HttpKernelObject::new(
+        "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+        http_kernel_mock.clone(),
+    ));
+    subclass.classes = Some(Arc::new(resetting_classes(&counter)));
+    let kernel = app("resetting", true, subclass).unwrap();
+
+    let request = Handle::new(Request::default());
+
+    kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+    kernel
+        .get_container()
+        .unwrap()
+        .get("one", InvalidBehavior::Exception)
+        .unwrap();
+
+    assert_eq!(
+        (0, false),
+        (
+            counter.load(Ordering::SeqCst),
+            kernel
+                .get_container()
+                .unwrap()
+                .initialized("services_resetter")
+        )
+    );
+
+    kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+
+    assert_eq!(
+        (1, 2),
+        (
+            counter.load(Ordering::SeqCst),
+            http_kernel_mock.handled.lock().unwrap().len()
+        )
+    );
+}
+
+/// `FragmentHandlingKernel`.
+struct FragmentHandlingKernel {
+    handled_paths: Mutex<Vec<(String, i64)>>,
+    reset_counters: Mutex<Vec<usize>>,
+    counter: Arc<AtomicUsize>,
+}
+
+impl HttpKernelInterface for FragmentHandlingKernel {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        let path = path_info(request);
+        self.handled_paths
+            .lock()
+            .unwrap()
+            .push((path.clone(), request_type));
+        self.reset_counters
+            .lock()
+            .unwrap()
+            .push(self.counter.load(Ordering::SeqCst));
+        Ok(response(&path))
+    }
+}
+
+/// `FragmentRenderingHttpCache`, with `$trackedServiceId = 'one'`.
+struct FragmentRenderingHttpCache {
+    kernel: Arc<AppKernel<TestKernel>>,
+    tracked_service_id: String,
+}
+
+impl HttpKernelInterface for FragmentRenderingHttpCache {
+    fn handle(
+        &self,
+        _request: &RequestHandle,
+        _request_type: i64,
+        catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        let thrown = |e: symfony_dependency_injection::exception::Error| {
+            PhpException::new(PhpClass::LogicException, e.message()).throwable()
+        };
+        self.kernel.boot().map_err(thrown)?;
+        self.kernel
+            .get_container()
+            .map_err(thrown)?
+            .get(&self.tracked_service_id, InvalidBehavior::Exception)
+            .map_err(thrown)?;
+
+        let mut contents = String::new();
+        for path in ["/first-fragment", "/second-fragment"] {
+            let response = self
+                .kernel
+                .handle_request(&create(path), MAIN_REQUEST, catch)?;
+            contents.push_str(&content(&response));
+        }
+        Ok(response(&contents))
+    }
+}
+
+#[test]
+fn testServicesAreNotResetBetweenHttpCacheFragments() {
+    let dir = VarDir::new("http_cache_fragments");
+    let counter = Arc::new(AtomicUsize::new(0));
+    let fragment_kernel = Arc::new(FragmentHandlingKernel {
+        handled_paths: Mutex::new(Vec::new()),
+        reset_counters: Mutex::new(Vec::new()),
+        counter: counter.clone(),
+    });
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(|container: &mut ContainerBuilder| {
+        register_resettable_services(container)?;
+        container
+            .register(
+                "kernel",
+                Some("Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel"),
+            )?
+            .set_synthetic(true)
+            .set_public(true);
+        container
+            .register("http_cache", Some(FRAGMENT_RENDERING_HTTP_CACHE))?
+            .set_public(true)
+            .add_argument(Reference::new("kernel"));
+        Ok(())
+    }));
+    subclass.http_kernel = Some(HttpKernelObject::new(
+        "Symfony\\Component\\HttpKernel\\Tests\\FragmentHandlingKernel",
+        fragment_kernel.clone(),
+    ));
+    let mut classes = resetting_classes(&counter);
+    classes.add_class(
+        ClassMetadata::class(FRAGMENT_RENDERING_HTTP_CACHE).with_constructor(|arguments| {
+            let http_cache = FragmentRenderingHttpCache {
+                kernel: kernel_argument(arguments)?,
+                tracked_service_id: "one".to_owned(),
+            };
+            Ok(
+                HttpKernelObject::new(FRAGMENT_RENDERING_HTTP_CACHE, Arc::new(http_cache))
+                    .into_value(),
+            )
+        }),
+    );
+    subclass.classes = Some(Arc::new(classes));
+    let kernel = app("http_cache_fragments", true, subclass).unwrap();
+
+    kernel
+        .handle_request(&Handle::new(Request::default()), MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(
+        (
+            vec![
+                ("/first-fragment".to_owned(), MAIN_REQUEST),
+                ("/second-fragment".to_owned(), MAIN_REQUEST),
+            ],
+            vec![0, 0],
+            0,
+        ),
+        (
+            fragment_kernel.handled_paths.lock().unwrap().clone(),
+            fragment_kernel.reset_counters.lock().unwrap().clone(),
+            counter.load(Ordering::SeqCst),
+        )
+    );
+
+    kernel.boot().unwrap();
+
+    assert_eq!(1, counter.load(Ordering::SeqCst));
 }

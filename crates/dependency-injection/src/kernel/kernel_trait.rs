@@ -29,7 +29,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
 use super::abstract_kernel::{AbstractKernel, BundleClasses, KernelSubclass, global};
-use crate::compiler::{MergeExtensionConfigurationPass, Pass};
+use crate::compiler::{MergeExtensionConfigurationPass, Pass, PassType};
 use crate::container_builder::{ContainerBuilder, TrackContents};
 use crate::container_interface::ContainerInterface;
 use crate::exception::Result;
@@ -352,6 +352,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         container.get_parameter_bag_mut().add(&parameters)?;
         if let Some(extension) = self.subclass().extension(self) {
             container.register_extension(extension);
+        }
+        if let Some(pass) = self.subclass().compiler_pass(self) {
+            container.add_compiler_pass(pass, PassType::BeforeOptimization, -10000)?;
         }
 
         Ok(container)
