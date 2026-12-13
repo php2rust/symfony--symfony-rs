@@ -14,11 +14,6 @@
 //!
 //! [`IdReader`]: super::id_reader::IdReader
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the object manager is a shared object (Arc), as PHP shares objects"
-)]
-
 use std::any::Any;
 use std::sync::Arc;
 
@@ -75,7 +70,10 @@ impl DoctrineChoiceLoader {
         id_reader: Option<IdReaderRef>,
         object_loader: Option<EntityLoaderRef>,
     ) -> Result<Self, Error> {
-        if id_reader.as_ref().is_some_and(|reader| !reader.is_single_id()) {
+        if id_reader
+            .as_ref()
+            .is_some_and(|reader| !reader.is_single_id())
+        {
             return Err(Error::php(php_value::Thrown::new(
                 "InvalidArgumentException",
                 format!(

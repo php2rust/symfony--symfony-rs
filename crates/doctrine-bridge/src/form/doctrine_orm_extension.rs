@@ -4,11 +4,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/DoctrineOrmExtension.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the registry is shared with the types and the guesser (Arc), as PHP shares objects"
-)]
-
 use std::sync::Arc;
 
 use php2rust_doctrine_persistence::ManagerRegistry;
@@ -41,7 +36,9 @@ impl ExtensionLoader for DoctrineOrmLoader {
     }
 
     fn load_type_guesser(&self) -> Result<Option<FormTypeGuesserRef>, Error> {
-        Ok(Some(Arc::new(DoctrineOrmTypeGuesser::new(Arc::clone(&self.registry)))))
+        Ok(Some(Arc::new(DoctrineOrmTypeGuesser::new(Arc::clone(
+            &self.registry,
+        )))))
     }
 }
 

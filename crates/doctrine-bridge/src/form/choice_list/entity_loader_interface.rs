@@ -5,11 +5,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/ChoiceList/EntityLoaderInterface.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "a loader is shared by the choice loaders that use it (Arc), as PHP shares objects"
-)]
-
 use std::sync::Arc;
 
 use php_value::PhpArray;

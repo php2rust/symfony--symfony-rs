@@ -10,11 +10,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/ChoiceList/IdReader.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the object manager and the id readers are shared objects (Arc), as PHP shares objects"
-)]
-
 use std::fmt;
 use std::sync::Arc;
 
@@ -52,6 +47,11 @@ pub trait IdReaderInterface: Send + Sync {
 pub type IdReaderRef = Arc<dyn IdReaderInterface>;
 
 /// `class IdReader`.
+#[expect(
+    clippy::struct_excessive_bools,
+    clippy::struct_field_names,
+    reason = "upstream's properties"
+)]
 pub struct IdReader {
     om: Arc<dyn ObjectManager>,
     class_metadata: Arc<dyn ClassMetadata>,
@@ -78,11 +78,10 @@ impl IdReader {
             .map_err(Error::php)?;
 
         let mut single_id = 1 == ids.len();
-        let int_id;
         let mut association_id_reader = None;
 
         // single field association are resolved, since the schema column could be an int
-        if single_id && class_metadata.has_association(&id_field) {
+        let int_id = if single_id && class_metadata.has_association(&id_field) {
             let target = class_metadata
                 .get_association_target_class(&id_field)
                 .map_err(Error::php)?
@@ -92,15 +91,12 @@ impl IdReader {
                 om.get_class_metadata(&target).map_err(Error::php)?,
             )?;
             single_id = reader.is_single_id();
-            int_id = reader.is_int_id();
+            let int_id = reader.is_int_id();
             association_id_reader = Some(Box::new(reader));
+            int_id
         } else {
-            int_id = single_id
-                && matches!(
-                    id_type.as_deref(),
-                    Some("integer" | "smallint" | "bigint")
-                );
-        }
+            single_id && matches!(id_type.as_deref(), Some("integer" | "smallint" | "bigint"))
+        };
 
         Ok(Self {
             om,
@@ -137,8 +133,7 @@ impl IdReader {
             .map_err(Error::php)?
             .iter()
             .next()
-            .map(|(_, value)| value.clone())
-            .unwrap_or(Value::Bool(false));
+            .map_or(Value::Bool(false), |(_, value)| value.clone());
 
         if let Some(reader) = &self.association_id_reader {
             return reader.id_value_of(&id_value);

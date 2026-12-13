@@ -85,6 +85,7 @@ pub fn declare(json: &str) -> Result<(), Thrown> {
     Ok(())
 }
 
+#[expect(clippy::too_many_lines, reason = "one step per part of a class")]
 fn declare_class(class: &Json) -> Result<(), Thrown> {
     let name = text(&class["name"])?;
     let key = name.to_ascii_lowercase();
@@ -160,7 +161,8 @@ fn declare_class(class: &Json) -> Result<(), Thrown> {
     }
     for method in list(&class["methods"])? {
         let method_name = text(&method["name"])?;
-        let mut m = MethodInfo::new(method_name.as_str()).visibility(visibility(&method["visibility"]));
+        let mut m =
+            MethodInfo::new(method_name.as_str()).visibility(visibility(&method["visibility"]));
         if flag(&method["static"])? {
             m = m.static_method();
         }
@@ -179,8 +181,9 @@ fn declare_class(class: &Json) -> Result<(), Thrown> {
     if kind == "class" {
         let instance_class = name.clone();
         info = info.new_instance(Arc::new(move || {
-            EntityObject::object(&instance_class)
-                .ok_or_else(|| Thrown::new("Error", format!("Class \"{instance_class}\" not found"), 0))
+            EntityObject::object(&instance_class).ok_or_else(|| {
+                Thrown::new("Error", format!("Class \"{instance_class}\" not found"), 0)
+            })
         }));
     }
     if !register_class(info) {
@@ -212,7 +215,11 @@ fn php_text(value: &Value) -> Result<String, Thrown> {
     value
         .to_php_string()
         .map(|s| s.to_string_lossy().into_owned())
-        .ok_or_else(|| error(format!("recorded classes: a string expected, got {value:?}")))
+        .ok_or_else(|| {
+            error(format!(
+                "recorded classes: a string expected, got {value:?}"
+            ))
+        })
 }
 
 fn get<'a>(props: &'a PhpArray, key: &str) -> &'a Value {
@@ -254,12 +261,7 @@ fn array(props: &PhpArray, key: &str) -> PhpArray {
 
 fn opt_strings(props: &PhpArray, key: &str) -> Result<Option<Vec<String>>, Thrown> {
     opt_array(props, key)
-        .map(|array| {
-            array
-                .values()
-                .map(php_text)
-                .collect()
-        })
+        .map(|array| array.values().map(php_text).collect())
         .transpose()
 }
 
@@ -268,7 +270,9 @@ fn objects(props: &PhpArray, key: &str) -> Result<Vec<PhpArray>, Thrown> {
         .values()
         .map(|v| match v {
             Value::Object(object) => Ok(object.properties()),
-            _ => Err(error(format!("recorded classes: \"{key}\" holds a non-object"))),
+            _ => Err(error(format!(
+                "recorded classes: \"{key}\" holds a non-object"
+            ))),
         })
         .collect()
 }
@@ -529,7 +533,11 @@ pub fn from_object(class: &str, props: &PhpArray) -> Result<MappingAttribute, Th
                         name: string(o, "name")?,
                         column: match get(o, "column") {
                             Value::Object(object) => column(&object.properties())?,
-                            _ => return Err(error("recorded classes: an override without a Column")),
+                            _ => {
+                                return Err(error(
+                                    "recorded classes: an override without a Column",
+                                ));
+                            }
                         },
                     })
                 })

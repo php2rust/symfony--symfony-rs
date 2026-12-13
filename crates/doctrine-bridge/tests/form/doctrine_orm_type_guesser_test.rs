@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Form/DoctrineOrmTypeGuesserTest.php
 
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, Thrown, Value, php_array};
 use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
@@ -31,6 +31,10 @@ struct Metadata {
     nullable: Option<bool>,
     /// A many-to-one association with one join column of this
     /// `nullable` (`None`: not set).
+    #[expect(
+        clippy::option_option,
+        reason = "not set, or nullable set to null or a bool"
+    )]
     single_join_column: Option<Option<bool>>,
     get_type_of_field_calls: AtomicUsize,
     is_nullable_calls: AtomicUsize,
@@ -81,6 +85,10 @@ impl GuessedMetadata for Metadata {
 
 /// `getGuesser($classMetadata)`: the manager's `getClassMetadata('TestEntity')`
 /// is expected once, the registry's `getManagers()` once.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the metadata moves into the stub manager"
+)]
 fn with_guesser(class_metadata: Arc<Metadata>, test: impl FnOnce(&DoctrineOrmTypeGuesser)) {
     let em = Arc::new(StubObjectManager {
         repository: Arc::new(MockRepository::default()),
@@ -132,7 +140,10 @@ fn testTypeGuesser(#[case] r#type: &str, #[case] expected_type: &str, #[case] op
 
 /// `assertEquals(new ValueGuess($value, $confidence), $guess)`.
 fn assert_required(guesser: &DoctrineOrmTypeGuesser, value: bool, confidence: i64) {
-    let guess = guesser.guess_required("TestEntity", "field").unwrap().unwrap();
+    let guess = guesser
+        .guess_required("TestEntity", "field")
+        .unwrap()
+        .unwrap();
     assert!(guess.get_value().identical(&Value::Bool(value)));
     assert_eq!(confidence, guess.get_confidence());
 }
@@ -145,7 +156,9 @@ fn testRequiredGuesserSimpleFieldNotNullable() {
         ..Metadata::default()
     });
     let metadata = Arc::clone(&class_metadata);
-    with_guesser(class_metadata, |guesser| assert_required(guesser, true, HIGH_CONFIDENCE));
+    with_guesser(class_metadata, |guesser| {
+        assert_required(guesser, true, HIGH_CONFIDENCE);
+    });
     assert_eq!(1, metadata.is_nullable_calls.load(Ordering::SeqCst));
 }
 
@@ -157,7 +170,9 @@ fn testRequiredGuesserSimpleFieldNullable() {
         ..Metadata::default()
     });
     let metadata = Arc::clone(&class_metadata);
-    with_guesser(class_metadata, |guesser| assert_required(guesser, false, MEDIUM_CONFIDENCE));
+    with_guesser(class_metadata, |guesser| {
+        assert_required(guesser, false, MEDIUM_CONFIDENCE);
+    });
     assert_eq!(1, metadata.is_nullable_calls.load(Ordering::SeqCst));
 }
 
@@ -167,7 +182,9 @@ fn required_one_to_one(nullable: Option<bool>, required: bool) {
         single_join_column: Some(nullable),
         ..Metadata::default()
     });
-    with_guesser(class_metadata, |guesser| assert_required(guesser, required, HIGH_CONFIDENCE));
+    with_guesser(class_metadata, |guesser| {
+        assert_required(guesser, required, HIGH_CONFIDENCE);
+    });
 }
 
 #[test]
@@ -190,7 +207,12 @@ fn testRequiredGuesserOneToMany() {
     let class_metadata = Arc::new(Metadata::default());
     let metadata = Arc::clone(&class_metadata);
     with_guesser(class_metadata, |guesser| {
-        assert!(guesser.guess_required("TestEntity", "field").unwrap().is_none());
+        assert!(
+            guesser
+                .guess_required("TestEntity", "field")
+                .unwrap()
+                .is_none()
+        );
     });
     assert_eq!(
         1,

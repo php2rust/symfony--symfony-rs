@@ -9,12 +9,11 @@ use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use rstest::{fixture, rstest};
 use symfony_doctrine_bridge::form::event_listener::MergeDoctrineCollectionListener;
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface as _, EventDispatcher};
-use symfony_form::FormBuilder;
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_event::{FormEvent, Kind};
-use symfony_form::form_events;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
+use symfony_form::{FormBuilder, form_events};
 
 struct Case {
     collection: Value,

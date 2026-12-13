@@ -16,11 +16,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/ChoiceList/ORMQueryBuilderLoader.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the builder and query factories are shared with the loader's clones (Arc), as PHP shares objects"
-)]
-
 use std::fmt;
 use std::sync::Arc;
 
@@ -42,8 +37,12 @@ pub trait EntityQuery {
     /// # Errors
     ///
     /// What the query throws.
-    fn set_parameter(&self, key: &str, value: PhpArray, r#type: ArrayParameterType)
-    -> Result<(), Thrown>;
+    fn set_parameter(
+        &self,
+        key: &str,
+        value: PhpArray,
+        r#type: ArrayParameterType,
+    ) -> Result<(), Thrown>;
 
     /// `execute()`.
     ///
@@ -67,16 +66,16 @@ impl EntityQuery for Query {
         value: PhpArray,
         r#type: ArrayParameterType,
     ) -> Result<(), Thrown> {
-        Query::set_parameter(self, key, value, Some(WrapperParameterType::Array(r#type)));
+        Self::set_parameter(self, key, value, Some(WrapperParameterType::Array(r#type)));
         Ok(())
     }
 
     fn execute(&self) -> Result<Value, Thrown> {
-        run_now(Query::execute(self, None, None))
+        run_now(Self::execute(self, None, None))
     }
 
     fn get_result(&self) -> Result<Value, Thrown> {
-        run_now(Query::get_object_result(self))
+        run_now(Self::get_object_result(self))
     }
 }
 
@@ -96,7 +95,8 @@ pub struct OrmQueryBuilderLoader {
 
 impl fmt::Debug for OrmQueryBuilderLoader {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("OrmQueryBuilderLoader").finish_non_exhaustive()
+        f.debug_struct("OrmQueryBuilderLoader")
+            .finish_non_exhaustive()
     }
 }
 
@@ -215,7 +215,8 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
             .into_iter()
             .next()
             .unwrap_or_default();
-        let parameter = format!("ORMQueryBuilderLoader_getEntitiesByIds_{identifier}").replace('.', "_");
+        let parameter =
+            format!("ORMQueryBuilderLoader_getEntitiesByIds_{identifier}").replace('.', "_");
         let r#where = qb
             .expr()
             .r#in(&format!("{alias}.{identifier}"), format!(":{parameter}"))
@@ -249,9 +250,9 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
 
                 // Convert values into right type
                 if types.has(name) {
-                    let doctrine_type = types
-                        .get(name)
-                        .map_err(|e| Error::php(Thrown::new("Doctrine\\DBAL\\Exception", e.to_string(), 0)))?;
+                    let doctrine_type = types.get(name).map_err(|e| {
+                        Error::php(Thrown::new("Doctrine\\DBAL\\Exception", e.to_string(), 0))
+                    })?;
                     let platform = qb.get_entity_manager().get_database_platform();
                     let mut converted = Vec::new();
                     for value in values {

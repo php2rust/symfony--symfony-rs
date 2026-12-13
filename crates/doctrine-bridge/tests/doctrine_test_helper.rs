@@ -43,7 +43,9 @@ fn read(this: &Object, property: &str) -> Value {
 
 /// `(string) $value`.
 fn string(value: &Value) -> Value {
-    value.to_php_string().map_or_else(|| Value::from(""), Value::from)
+    value
+        .to_php_string()
+        .map_or_else(|| Value::from(""), Value::from)
 }
 
 /// The fixtures' `__toString()` bodies.
@@ -100,7 +102,10 @@ pub fn fixture(short: &str, properties: &[(&str, Value)]) -> Object {
     let object = EntityObject::object(&format!("{FIXTURES}{short}")).unwrap();
     let entity = downcast::<EntityObject>(&object).unwrap();
     for (name, value) in properties {
-        assert!(entity.assign(name, value.clone()).unwrap(), "no property {name}");
+        assert!(
+            entity.assign(name, value.clone()).unwrap(),
+            "no property {name}"
+        );
     }
     object
 }

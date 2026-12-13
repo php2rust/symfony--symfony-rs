@@ -14,27 +14,26 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/Type/DoctrineType.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the registry and the type state are shared with the option closures (Arc), as PHP's closures share $this"
-)]
-
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use php_value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use symfony_form::callable::Callable;
-use symfony_form::choice_list::factory::caching_factory_decorator::CachingFactoryDecorator;
 use symfony_form::choice_list::facade::ChoiceList;
+use symfony_form::choice_list::factory::caching_factory_decorator::CachingFactoryDecorator;
 use symfony_form::choice_list::values::choice_loader_value;
 use symfony_form::exception::{Class, Error};
 use symfony_form::extension::core::types::choice_type;
 use symfony_form::form_builder_interface::FormBuilderInterface;
-use symfony_options_resolver::{DefaultValue, Error as ResolverError, OptionClosure, OptionsResolver};
+use symfony_options_resolver::{
+    DefaultValue, Error as ResolverError, OptionClosure, OptionsResolver,
+};
 
 use crate::form::choice_list::id_reader::{id_reader_of, id_reader_value};
-use crate::form::choice_list::{DoctrineChoiceLoader, EntityLoaderRef, IdReader, IdReaderInterface};
+use crate::form::choice_list::{
+    DoctrineChoiceLoader, EntityLoaderRef, IdReader, IdReaderInterface,
+};
 use crate::form::data_transformer::CollectionToArrayTransformer;
 use crate::form::event_listener::MergeDoctrineCollectionListener;
 use crate::form::values::ObjectManagerObject;
@@ -109,8 +108,9 @@ impl<L> std::fmt::Debug for DoctrineType<L> {
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    #[expect(clippy::disallowed_methods, reason = "the maps stay valid when a holder panicked")]
-    mutex.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// A form error thrown through an option closure.
@@ -120,7 +120,11 @@ pub(crate) fn closure_error(error: &Error) -> ResolverError {
 
 /// An options resolver error thrown through a type's method.
 pub(crate) fn resolver_error(error: &ResolverError) -> Error {
-    Error::php(Thrown::new(error.class().name(), error.message().clone(), 0))
+    Error::php(Thrown::new(
+        error.class().name(),
+        error.message().clone(),
+        0,
+    ))
 }
 
 fn thrown(error: Thrown) -> ResolverError {
@@ -132,15 +136,17 @@ fn string_option(options: &OptionsResolver, name: &str) -> Result<String, Resolv
     Ok(options
         .offset_get(name)?
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default())
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned()))
 }
 
 /// `$options['em']` as an object manager.
 fn manager_option(options: &OptionsResolver) -> Result<Arc<dyn ObjectManager>, ResolverError> {
     let em = options.offset_get("em")?;
     ObjectManagerObject::manager_of(&em).ok_or_else(|| {
-        closure_error(&Error::unexpected_type(&em, "Doctrine\\Persistence\\ObjectManager"))
+        closure_error(&Error::unexpected_type(
+            &em,
+            "Doctrine\\Persistence\\ObjectManager",
+        ))
     })
 }
 
@@ -160,19 +166,20 @@ fn create_choice_label(arguments: &[Value]) -> Result<Value, Error> {
             0,
         )));
     }
-    Ok(choice
-        .to_php_string()
-        .map_or(Value::Null, Value::from))
+    Ok(choice.to_php_string().map_or(Value::Null, Value::from))
 }
 
 /// `DoctrineType::createChoiceName($choice, $key, $value)`:
 /// `str_replace('-', '_', $value)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a choice callable returns a result"
+)]
 fn create_choice_name(arguments: &[Value]) -> Result<Value, Error> {
     let value = arguments
         .get(2)
         .and_then(Value::to_php_string)
-        .map(|s| s.to_string_lossy().replace('-', "_"))
-        .unwrap_or_default();
+        .map_or_else(String::new, |s| s.to_string_lossy().replace('-', "_"));
     Ok(Value::from(value))
 }
 
@@ -200,6 +207,7 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
     /// # Errors
     ///
     /// What the builder throws.
+    #[expect(clippy::unused_self, reason = "upstream's method")]
     pub fn build_form(
         &self,
         builder: &dyn FormBuilderInterface,
@@ -220,7 +228,10 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
     /// # Errors
     ///
     /// What the resolver throws.
-    #[expect(clippy::too_many_lines, reason = "upstream's method, closure by closure")]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "upstream's method, closure by closure"
+    )]
     pub fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let state = Arc::clone(&self.state);
         let choice_loader = DefaultValue::lazy(move |options| {
@@ -247,9 +258,8 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
             let vary = Value::from(PhpArray::list(vary));
             let manager = manager_option(options)?;
             let query_builder = if query_builder.is_null() {
-                let repository = ObjectManagerObject::entity_manager_of(&em).map(|em| {
-                    crate::form::values::EntityRepositoryObject::value(em, &class)
-                });
+                let repository = ObjectManagerObject::entity_manager_of(&em)
+                    .map(|em| crate::form::values::EntityRepositoryObject::value(em, &class));
                 match repository {
                     Some(Value::Object(repository)) => repository
                         .call_method("createQueryBuilder", &[Value::from("e")])
@@ -260,8 +270,9 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
             } else {
                 query_builder
             };
-            let entity_loader = Self::cached_entity_loader(&state, &manager, &query_builder, &class, &vary)
-                .map_err(|e| closure_error(&e))?;
+            let entity_loader =
+                Self::cached_entity_loader(&state, &manager, &query_builder, &class, &vary)
+                    .map_err(|e| closure_error(&e))?;
             let id_reader = id_reader_of(&options.offset_get("id_reader")?);
             let loader = DoctrineChoiceLoader::new(manager, &class, id_reader, Some(entity_loader))
                 .map_err(|e| closure_error(&e))?;
@@ -296,7 +307,8 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
         let choice_value = DefaultValue::lazy(move |options| {
             let id_reader_object = options.offset_get("id_reader")?;
             // If the entity has a single-column ID, use that ID as value
-            let Some(id_reader) = id_reader_of(&id_reader_object).filter(|r| r.is_single_id()) else {
+            let Some(id_reader) = id_reader_of(&id_reader_object).filter(|r| r.is_single_id())
+            else {
                 // Otherwise, an incrementing integer is used as value automatically
                 return Ok(Value::Null);
             };
@@ -308,11 +320,13 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
                 )));
             }
             let get_id_value = Callable::bound(id_reader_object.clone(), move |arguments| {
-                id_reader
-                    .get_id_value(arguments.first())
-                    .map(Value::from)
+                id_reader.get_id_value(arguments.first()).map(Value::from)
             });
-            Ok(ChoiceList::value(&*state, get_id_value.to_value(), &id_reader_object))
+            Ok(ChoiceList::value(
+                &*state,
+                get_id_value.to_value(),
+                &id_reader_object,
+            ))
         });
 
         let registry = Arc::clone(&self.state.registry);
@@ -382,7 +396,10 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
             resolver.set_normalizer("em", em_normalizer)?;
             resolver.set_normalizer("query_builder", query_builder_normalizer)?;
             resolver.set_normalizer("id_reader", id_reader_normalizer)?;
-            resolver.set_allowed_types("em", ["null", "string", "Doctrine\\Persistence\\ObjectManager"])?;
+            resolver.set_allowed_types(
+                "em",
+                ["null", "string", "Doctrine\\Persistence\\ObjectManager"],
+            )?;
             resolver.set_allowed_values(
                 "uid_format",
                 Value::from(PhpArray::list([
@@ -401,6 +418,11 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
 
     /// `getParent()`.
     #[must_use]
+    #[expect(
+        clippy::unused_self,
+        clippy::unnecessary_wraps,
+        reason = "upstream's method"
+    )]
     pub fn get_parent(&self) -> Option<String> {
         Some(choice_type::CLASS.to_owned())
     }
@@ -465,7 +487,10 @@ fn repository_option(options: &OptionsResolver) -> Result<Value, ResolverError> 
     ObjectManagerObject::entity_manager_of(&em)
         .map(|em| crate::form::values::EntityRepositoryObject::value(em, &class))
         .ok_or_else(|| {
-            closure_error(&Error::unexpected_type(&em, "Doctrine\\ORM\\EntityManagerInterface"))
+            closure_error(&Error::unexpected_type(
+                &em,
+                "Doctrine\\ORM\\EntityManagerInterface",
+            ))
         })
 }
 

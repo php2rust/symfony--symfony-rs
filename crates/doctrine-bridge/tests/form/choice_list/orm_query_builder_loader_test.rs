@@ -78,6 +78,10 @@ fn loader(class: &str) -> (OrmQueryBuilderLoader, Arc<Mutex<Calls>>) {
     (loader, calls)
 }
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the cases build the values inline"
+)]
 fn check(class: &str, identifier: &str, values: PhpArray, expected: SetParameterCall) {
     let (loader, calls) = loader(class);
     loader.get_entities_by_ids(identifier, &values).unwrap();

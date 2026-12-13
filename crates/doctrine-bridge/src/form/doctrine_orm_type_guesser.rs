@@ -10,11 +10,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/DoctrineOrmTypeGuesser.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the registry, metadata and guesses are shared (Arc), as PHP shares objects"
-)]
-
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -25,8 +20,9 @@ use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use symfony_form::exception::Error;
 use symfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
-use symfony_form::guess::{TypeGuess, ValueGuess};
-use symfony_form::guess::{HIGH_CONFIDENCE, LOW_CONFIDENCE, MEDIUM_CONFIDENCE};
+use symfony_form::guess::{
+    HIGH_CONFIDENCE, LOW_CONFIDENCE, MEDIUM_CONFIDENCE, TypeGuess, ValueGuess,
+};
 
 use crate::form::types::entity_type;
 
@@ -64,7 +60,11 @@ impl GuessedMetadata for ClassMetadata {
     }
 
     fn association_target_entity(&self, property: &str) -> Result<String, Thrown> {
-        Ok(self.read().get_association_mapping(property)?.target_entity.clone())
+        Ok(self
+            .read()
+            .get_association_mapping(property)?
+            .target_entity
+            .clone())
     }
 
     fn get_type_of_field(&self, property: &str) -> Option<String> {
@@ -99,9 +99,7 @@ impl GuessedMetadata for ClassMetadata {
 
 /// A manager's metadata of a class (`$em->getClassMetadata($class)`).
 pub type MetadataSource = Arc<
-    dyn Fn(&Arc<dyn ObjectManager>, &str) -> Result<Arc<dyn GuessedMetadata>, Thrown>
-        + Send
-        + Sync,
+    dyn Fn(&Arc<dyn ObjectManager>, &str) -> Result<Arc<dyn GuessedMetadata>, Thrown> + Send + Sync,
 >;
 
 type Cached = Option<(Arc<dyn GuessedMetadata>, String)>;
@@ -115,7 +113,8 @@ pub struct DoctrineOrmTypeGuesser {
 
 impl std::fmt::Debug for DoctrineOrmTypeGuesser {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("DoctrineOrmTypeGuesser").finish_non_exhaustive()
+        f.debug_struct("DoctrineOrmTypeGuesser")
+            .finish_non_exhaustive()
     }
 }
 
@@ -125,7 +124,9 @@ fn orm_metadata(
     class: &str,
 ) -> Result<Arc<dyn GuessedMetadata>, Thrown> {
     match entity_manager_of(Arc::clone(manager)) {
-        Some(em) => em.get_class_metadata(class).map(|m| m as Arc<dyn GuessedMetadata>),
+        Some(em) => em
+            .get_class_metadata(class)
+            .map(|m| m as Arc<dyn GuessedMetadata>),
         None => Err(Thrown::new(
             "Doctrine\\Persistence\\Mapping\\MappingException",
             format!("Class '{class}' is not managed by an ORM entity manager."),
@@ -144,7 +145,11 @@ fn is_mapping_exception(error: &Thrown) -> bool {
     )
 }
 
-fn type_guess(r#type: &str, options: PhpArray, confidence: i64) -> Result<Option<Arc<TypeGuess>>, Error> {
+fn type_guess(
+    r#type: &str,
+    options: PhpArray,
+    confidence: i64,
+) -> Result<Option<Arc<TypeGuess>>, Error> {
     TypeGuess::new(r#type, options, confidence).map(|guess| Some(Arc::new(guess)))
 }
 
@@ -179,8 +184,10 @@ impl DoctrineOrmTypeGuesser {
     pub fn get_metadata(&self, class: &str) -> Result<Cached, Error> {
         // normalize class name
         let class = get_real_class(class.trim_start_matches('\\'));
-        #[expect(clippy::disallowed_methods, reason = "the cache stays valid when a holder panicked")]
-        let mut cache = self.cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut cache = self
+            .cache
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(cached) = cache.get(&class) {
             return Ok(cached.clone());
         }
@@ -220,7 +227,9 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
 
         if metadata.has_association(property) {
             let multiple = metadata.is_collection_valued_association(property);
-            let target = metadata.association_target_entity(property).map_err(Error::php)?;
+            let target = metadata
+                .association_target_entity(property)
+                .map_err(Error::php)?;
 
             return type_guess(
                 entity_type::CLASS,
@@ -231,7 +240,9 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
 
         let immutable = || php_array!["input" => "datetime_immutable"];
         match metadata.get_type_of_field(property).as_deref() {
-            Some("simple_array") => type_guess(&core("CollectionType"), PhpArray::new(), MEDIUM_CONFIDENCE),
+            Some("simple_array") => {
+                type_guess(&core("CollectionType"), PhpArray::new(), MEDIUM_CONFIDENCE)
+            }
             Some("boolean") => type_guess(&core("CheckboxType"), PhpArray::new(), HIGH_CONFIDENCE),
             Some("datetime" | "datetimetz" | "vardatetime") => {
                 type_guess(&core("DateTimeType"), PhpArray::new(), HIGH_CONFIDENCE)
@@ -239,12 +250,18 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
             Some("datetime_immutable" | "datetimetz_immutable") => {
                 type_guess(&core("DateTimeType"), immutable(), HIGH_CONFIDENCE)
             }
-            Some("dateinterval") => type_guess(&core("DateIntervalType"), PhpArray::new(), HIGH_CONFIDENCE),
+            Some("dateinterval") => {
+                type_guess(&core("DateIntervalType"), PhpArray::new(), HIGH_CONFIDENCE)
+            }
             Some("date") => type_guess(&core("DateType"), PhpArray::new(), HIGH_CONFIDENCE),
             Some("date_immutable") => type_guess(&core("DateType"), immutable(), HIGH_CONFIDENCE),
             Some("time") => type_guess(&core("TimeType"), PhpArray::new(), HIGH_CONFIDENCE),
             Some("time_immutable") => type_guess(&core("TimeType"), immutable(), HIGH_CONFIDENCE),
-            Some("decimal") => type_guess(&core("NumberType"), php_array!["input" => "string"], MEDIUM_CONFIDENCE),
+            Some("decimal") => type_guess(
+                &core("NumberType"),
+                php_array!["input" => "string"],
+                MEDIUM_CONFIDENCE,
+            ),
             Some("float") => type_guess(&core("NumberType"), PhpArray::new(), MEDIUM_CONFIDENCE),
             Some("integer" | "bigint" | "smallint") => {
                 type_guess(&core("IntegerType"), PhpArray::new(), MEDIUM_CONFIDENCE)
@@ -255,7 +272,11 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
         }
     }
 
-    fn guess_required(&self, class: &str, property: &str) -> Result<Option<Arc<ValueGuess>>, Error> {
+    fn guess_required(
+        &self,
+        class: &str,
+        property: &str,
+    ) -> Result<Option<Arc<ValueGuess>>, Error> {
         let Some((class_metadata, _)) = self.get_metadata(class)? else {
             return Ok(None);
         };
@@ -288,7 +309,11 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
         Ok(None)
     }
 
-    fn guess_max_length(&self, class: &str, property: &str) -> Result<Option<Arc<ValueGuess>>, Error> {
+    fn guess_max_length(
+        &self,
+        class: &str,
+        property: &str,
+    ) -> Result<Option<Arc<ValueGuess>>, Error> {
         if let Some((metadata, _)) = self.get_metadata(class)?
             && metadata.has_field_mapping(property)
         {
@@ -296,7 +321,10 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
                 return value_guess(Value::Int(length), HIGH_CONFIDENCE);
             }
 
-            if matches!(metadata.get_type_of_field(property).as_deref(), Some("decimal" | "float")) {
+            if matches!(
+                metadata.get_type_of_field(property).as_deref(),
+                Some("decimal" | "float")
+            ) {
                 return value_guess(Value::Null, MEDIUM_CONFIDENCE);
             }
         }
@@ -307,7 +335,10 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
     fn guess_pattern(&self, class: &str, property: &str) -> Result<Option<Arc<ValueGuess>>, Error> {
         if let Some((metadata, _)) = self.get_metadata(class)?
             && metadata.has_field_mapping(property)
-            && matches!(metadata.get_type_of_field(property).as_deref(), Some("decimal" | "float"))
+            && matches!(
+                metadata.get_type_of_field(property).as_deref(),
+                Some("decimal" | "float")
+            )
         {
             return value_guess(Value::Null, MEDIUM_CONFIDENCE);
         }

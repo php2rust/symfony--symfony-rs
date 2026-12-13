@@ -20,7 +20,10 @@ fn array() -> PhpArray {
 
 #[track_caller]
 fn assert_same(expected: &Value, actual: &Value) {
-    assert!(expected.identical(actual), "expected {expected:?}, got {actual:?}");
+    assert!(
+        expected.identical(actual),
+        "expected {expected:?}, got {actual:?}"
+    );
 }
 
 /// `assertEquals(new ArrayCollection($elements), $actual)`.
@@ -34,23 +37,31 @@ fn assert_array_collection(elements: &PhpArray, actual: &Value) {
 fn testTransform(transformer: CollectionToArrayTransformer) {
     assert_same(
         &Value::from(array()),
-        &transformer.transform(&ArrayCollectionObject::value(array())).unwrap(),
+        &transformer
+            .transform(&ArrayCollectionObject::value(array()))
+            .unwrap(),
     );
 }
 
-/// This test is needed for cases when getXxxs() in the entity returns the
-/// result of $collection->toArray(), in order to prevent modifications of
+/// This test is needed for cases when `getXxxs()` in the entity returns the
+/// result of `$collection->toArray()`, in order to prevent modifications of
 /// the inner collection.
 ///
-/// See https://github.com/symfony/symfony/pull/9308
+/// See <https://github.com/symfony/symfony/pull/9308>
 #[rstest]
 fn testTransformArray(transformer: CollectionToArrayTransformer) {
-    assert_same(&Value::from(array()), &transformer.transform(&Value::from(array())).unwrap());
+    assert_same(
+        &Value::from(array()),
+        &transformer.transform(&Value::from(array())).unwrap(),
+    );
 }
 
 #[rstest]
 fn testTransformNull(transformer: CollectionToArrayTransformer) {
-    assert_same(&Value::from(PhpArray::new()), &transformer.transform(&Value::Null).unwrap());
+    assert_same(
+        &Value::from(PhpArray::new()),
+        &transformer.transform(&Value::Null).unwrap(),
+    );
 }
 
 #[rstest]
@@ -65,6 +76,7 @@ fn testTransformExpectsArrayOrCollection(transformer: CollectionToArrayTransform
 struct AnonymousReadableCollection(PhpArray);
 
 impl PhpObject for AnonymousReadableCollection {
+    #[expect(clippy::unnecessary_literal_bound, reason = "the trait's signature")]
     fn class(&self) -> &str {
         "Doctrine\\Common\\Collections\\ReadableCollection@anonymous"
     }
@@ -89,20 +101,34 @@ impl PhpObject for AnonymousReadableCollection {
 #[rstest]
 fn testTransformReadableCollection(transformer: CollectionToArrayTransformer) {
     let collection = Value::new_object(AnonymousReadableCollection(array()));
-    assert_same(&Value::from(array()), &transformer.transform(&collection).unwrap());
+    assert_same(
+        &Value::from(array()),
+        &transformer.transform(&collection).unwrap(),
+    );
 }
 
 #[rstest]
 fn testReverseTransform(transformer: CollectionToArrayTransformer) {
-    assert_array_collection(&array(), &transformer.reverse_transform(&Value::from(array())).unwrap());
+    assert_array_collection(
+        &array(),
+        &transformer
+            .reverse_transform(&Value::from(array()))
+            .unwrap(),
+    );
 }
 
 #[rstest]
 fn testReverseTransformEmpty(transformer: CollectionToArrayTransformer) {
-    assert_array_collection(&PhpArray::new(), &transformer.reverse_transform(&Value::from("")).unwrap());
+    assert_array_collection(
+        &PhpArray::new(),
+        &transformer.reverse_transform(&Value::from("")).unwrap(),
+    );
 }
 
 #[rstest]
 fn testReverseTransformNull(transformer: CollectionToArrayTransformer) {
-    assert_array_collection(&PhpArray::new(), &transformer.reverse_transform(&Value::Null).unwrap());
+    assert_array_collection(
+        &PhpArray::new(),
+        &transformer.reverse_transform(&Value::Null).unwrap(),
+    );
 }

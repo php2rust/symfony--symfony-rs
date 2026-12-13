@@ -111,15 +111,14 @@ impl Case {
         id_reader: Option<IdReaderRef>,
         object_loader: Option<EntityLoaderRef>,
     ) -> DoctrineChoiceLoader {
-        DoctrineChoiceLoader::new(
-            Arc::clone(&self.om) as _,
-            CLASS,
-            id_reader,
-            object_loader,
-        )
-        .unwrap()
+        DoctrineChoiceLoader::new(Arc::clone(&self.om) as _, CLASS, id_reader, object_loader)
+            .unwrap()
     }
 
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "the loader takes an optional id reader"
+    )]
     fn id_reader(&self) -> Option<IdReaderRef> {
         Some(Arc::clone(&self.id_reader) as IdReaderRef)
     }
@@ -130,18 +129,27 @@ fn testLoadChoiceList(case: Case) {
     let loader = case.loader(case.id_reader(), None);
     let value = name();
 
-    let expected = php_array!["A" => case.obj1.clone(), "B" => case.obj2.clone(), "C" => case.obj3.clone()];
+    let expected =
+        php_array!["A" => case.obj1.clone(), "B" => case.obj2.clone(), "C" => case.obj3.clone()];
 
     assert_same(
         &expected,
-        &loader.load_choice_list(Some(&value)).unwrap().get_choices().unwrap(),
+        &loader
+            .load_choice_list(Some(&value))
+            .unwrap()
+            .get_choices()
+            .unwrap(),
     );
 
     // no further loads on subsequent calls
 
     assert_same(
         &expected,
-        &loader.load_choice_list(Some(&value)).unwrap().get_choices().unwrap(),
+        &loader
+            .load_choice_list(Some(&value))
+            .unwrap()
+            .get_choices()
+            .unwrap(),
     );
     assert_eq!(1, case.repository.find_all_calls());
 }
@@ -154,15 +162,25 @@ fn testLoadChoiceListUsesObjectLoaderIfAvailable(case: Case) {
     });
     let loader = case.loader(case.id_reader(), Some(Arc::clone(&object_loader) as _));
 
-    let choice_list = ArrayChoiceList::new(&list(&[&case.obj1, &case.obj2, &case.obj3]), None).unwrap();
+    let choice_list =
+        ArrayChoiceList::new(&list(&[&case.obj1, &case.obj2, &case.obj3]), None).unwrap();
 
     let loaded = loader.load_choice_list(None).unwrap();
-    assert_same(&choice_list.get_choices().unwrap(), &loaded.get_choices().unwrap());
-    assert_same(&choice_list.get_values().unwrap(), &loaded.get_values().unwrap());
+    assert_same(
+        &choice_list.get_choices().unwrap(),
+        &loaded.get_choices().unwrap(),
+    );
+    assert_same(
+        &choice_list.get_values().unwrap(),
+        &loaded.get_values().unwrap(),
+    );
 
     // no further loads on subsequent calls
     let again = loader.load_choice_list(None).unwrap();
-    assert_same(&loaded.get_choices().unwrap(), &again.get_choices().unwrap());
+    assert_same(
+        &loaded.get_choices().unwrap(),
+        &again.get_choices().unwrap(),
+    );
 
     assert_eq!(0, case.repository.find_all_calls());
     assert_eq!(1, object_loader.get_entities_calls.load(Ordering::SeqCst));
@@ -173,11 +191,17 @@ fn testLoadValuesForChoices(case: Case) {
     let loader = case.loader(None, None);
 
     let choices = list(&[&case.obj2, &case.obj3]);
-    assert_same(&strings(&["1", "2"]), &loader.load_values_for_choices(&choices, None).unwrap());
+    assert_same(
+        &strings(&["1", "2"]),
+        &loader.load_values_for_choices(&choices, None).unwrap(),
+    );
 
     // no further loads on subsequent calls
 
-    assert_same(&strings(&["1", "2"]), &loader.load_values_for_choices(&choices, None).unwrap());
+    assert_same(
+        &strings(&["1", "2"]),
+        &loader.load_values_for_choices(&choices, None).unwrap(),
+    );
     assert_eq!(1, case.repository.find_all_calls());
 }
 
@@ -185,7 +209,12 @@ fn testLoadValuesForChoices(case: Case) {
 fn testLoadValuesForChoicesDoesNotLoadIfEmptyChoices(case: Case) {
     let loader = case.loader(case.id_reader(), None);
 
-    assert_same(&PhpArray::new(), &loader.load_values_for_choices(&PhpArray::new(), None).unwrap());
+    assert_same(
+        &PhpArray::new(),
+        &loader
+            .load_values_for_choices(&PhpArray::new(), None)
+            .unwrap(),
+    );
     assert_eq!(0, case.repository.find_all_calls());
 }
 
@@ -247,11 +276,17 @@ fn testLoadChoicesForValues(case: Case) {
 
     let values = strings(&["1", "2"]);
     let expected = list(&[&case.obj2, &case.obj3]);
-    assert_same(&expected, &loader.load_choices_for_values(&values, None).unwrap());
+    assert_same(
+        &expected,
+        &loader.load_choices_for_values(&values, None).unwrap(),
+    );
 
     // no further loads on subsequent calls
 
-    assert_same(&expected, &loader.load_choices_for_values(&values, None).unwrap());
+    assert_same(
+        &expected,
+        &loader.load_choices_for_values(&values, None).unwrap(),
+    );
     assert_eq!(1, case.repository.find_all_calls());
 }
 
@@ -259,7 +294,12 @@ fn testLoadChoicesForValues(case: Case) {
 fn testLoadChoicesForValuesDoesNotLoadIfEmptyValues(case: Case) {
     let loader = case.loader(case.id_reader(), None);
 
-    assert_same(&PhpArray::new(), &loader.load_choices_for_values(&PhpArray::new(), None).unwrap());
+    assert_same(
+        &PhpArray::new(),
+        &loader
+            .load_choices_for_values(&PhpArray::new(), None)
+            .unwrap(),
+    );
     assert_eq!(0, case.repository.find_all_calls());
 }
 
@@ -271,7 +311,10 @@ fn testLegacyLoadChoicesForValuesLoadsOnlyChoicesIfValueUseIdReader(case: Case) 
         id_field: "idField".to_owned(),
         ..MockIdReader::default()
     });
-    let loader = case.loader(Some(Arc::clone(&id_reader) as _), Some(Arc::clone(&object_loader) as _));
+    let loader = case.loader(
+        Some(Arc::clone(&id_reader) as _),
+        Some(Arc::clone(&object_loader) as _),
+    );
 
     let error = loader
         .load_choices_for_values(&php_array![4 => "3", 7 => "2"], None)
@@ -292,10 +335,16 @@ fn testLoadChoicesForValuesLoadsOnlyChoicesIfValueUseIdReader(case: Case) {
     let id_reader = Arc::new(MockIdReader {
         single_id: true,
         id_field: "idField".to_owned(),
-        id_values: vec![(case.obj2.clone(), "2".to_owned()), (case.obj3.clone(), "3".to_owned())],
+        id_values: vec![
+            (case.obj2.clone(), "2".to_owned()),
+            (case.obj3.clone(), "3".to_owned()),
+        ],
         ..MockIdReader::default()
     });
-    let loader = case.loader(Some(Arc::clone(&id_reader) as _), Some(Arc::clone(&object_loader) as _));
+    let loader = case.loader(
+        Some(Arc::clone(&id_reader) as _),
+        Some(Arc::clone(&object_loader) as _),
+    );
 
     let values = php_array![4 => "3", 7 => "2"];
     assert_same(
@@ -334,10 +383,16 @@ fn testLoadChoicesForValuesLoadsOnlyChoicesIfValueIsIdReader(case: Case) {
     let id_reader = Arc::new(MockIdReader {
         single_id: true,
         id_field: "idField".to_owned(),
-        id_values: vec![(case.obj2.clone(), "2".to_owned()), (case.obj3.clone(), "3".to_owned())],
+        id_values: vec![
+            (case.obj2.clone(), "2".to_owned()),
+            (case.obj3.clone(), "3".to_owned()),
+        ],
         ..MockIdReader::default()
     });
-    let loader = case.loader(Some(Arc::clone(&id_reader) as _), Some(Arc::clone(&object_loader) as _));
+    let loader = case.loader(
+        Some(Arc::clone(&id_reader) as _),
+        Some(Arc::clone(&object_loader) as _),
+    );
 
     assert_same(
         &list(&[&case.obj2]),

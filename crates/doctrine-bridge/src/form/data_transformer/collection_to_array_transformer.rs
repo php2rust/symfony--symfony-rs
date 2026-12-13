@@ -11,7 +11,9 @@
 //! Upstream: symfony/doctrine-bridge Form/DataTransformer/CollectionToArrayTransformer.php
 
 use php_value::{PhpArray, Value};
-use php2rust_doctrine_orm::collection_object::{self as collection, ArrayCollectionObject, CollectionRef};
+use php2rust_doctrine_orm::collection_object::{
+    self as collection, ArrayCollectionObject, CollectionRef,
+};
 use php2rust_doctrine_orm::run_now::run_now;
 use symfony_form::data_transformer_interface::DataTransformerInterface;
 use symfony_form::exception::Error;
@@ -36,10 +38,11 @@ impl DataTransformerInterface for CollectionToArrayTransformer {
                         .map(Value::from)
                         .map_err(Error::php);
                 }
-                if object.class() == READABLE_COLLECTION || object.instance_of(READABLE_COLLECTION) {
-                    if let Some(result) = object.call_method("toArray", &[]) {
-                        return result.map_err(Error::php);
-                    }
+                if (object.class() == READABLE_COLLECTION
+                    || object.instance_of(READABLE_COLLECTION))
+                    && let Some(result) = object.call_method("toArray", &[])
+                {
+                    return result.map_err(Error::php);
                 }
                 Err(expected())
             }

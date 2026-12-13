@@ -4,11 +4,6 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/Type/EntityType.php
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "the registry and the loaders are shared (Arc), as PHP shares objects"
-)]
-
 use std::any::Any;
 use std::sync::Arc;
 
@@ -61,7 +56,8 @@ impl DoctrineTypeLoader for EntityTypeLoader {
         query_builder: &Value,
         _class: &str,
     ) -> Result<EntityLoaderRef, Error> {
-        let make = QueryBuilderObject::make_of(query_builder).ok_or_else(|| type_error(query_builder))?;
+        let make =
+            QueryBuilderObject::make_of(query_builder).ok_or_else(|| type_error(query_builder))?;
         Ok(Arc::new(OrmQueryBuilderLoader::new(make)))
     }
 
@@ -71,9 +67,15 @@ impl DoctrineTypeLoader for EntityTypeLoader {
         &self,
         query_builder: &Value,
     ) -> Result<Option<Value>, Error> {
-        let make = QueryBuilderObject::make_of(query_builder).ok_or_else(|| type_error(query_builder))?;
+        let make =
+            QueryBuilderObject::make_of(query_builder).ok_or_else(|| type_error(query_builder))?;
         let query_builder = make().map_err(Error::php)?;
-        let sql = match query_builder.get_query().map_err(Error::php)?.get_sql().map_err(Error::php)? {
+        let sql = match query_builder
+            .get_query()
+            .map_err(Error::php)?
+            .get_sql()
+            .map_err(Error::php)?
+        {
             php2rust_doctrine_orm::query::exec::SqlStatements::One(sql) => Value::from(sql),
             php2rust_doctrine_orm::query::exec::SqlStatements::Many(list) => {
                 Value::from(PhpArray::list(list.into_iter().map(Value::from)))
@@ -121,7 +123,11 @@ impl FormTypeInterface for EntityType {
         self.0.get_parent()
     }
 
-    fn build_form(&self, builder: &dyn FormBuilderInterface, options: &PhpArray) -> Result<(), Error> {
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        options: &PhpArray,
+    ) -> Result<(), Error> {
         self.0.build_form(builder, options)
     }
 
@@ -136,7 +142,10 @@ impl FormTypeInterface for EntityType {
             };
             let query_builder = call_query_builder(options, &callable)?;
             if !query_builder.is_null() && QueryBuilderObject::make_of(&query_builder).is_none() {
-                return Err(closure_error(&Error::unexpected_type(&query_builder, QUERY_BUILDER)));
+                return Err(closure_error(&Error::unexpected_type(
+                    &query_builder,
+                    QUERY_BUILDER,
+                )));
             }
             Ok(query_builder)
         });

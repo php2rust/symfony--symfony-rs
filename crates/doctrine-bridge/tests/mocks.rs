@@ -144,8 +144,7 @@ impl IdReaderInterface for MockIdReader {
             .id_values
             .iter()
             .find(|(o, _)| o.identical(&object))
-            .map(|(_, id)| id.clone())
-            .unwrap_or_default())
+            .map_or_else(String::new, |(_, id)| id.clone()))
     }
 
     fn get_id_field(&self) -> String {

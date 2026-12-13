@@ -56,11 +56,7 @@ impl Callable {
     /// `(new \ReflectionFunction($callable))->getClosureThis()`: the object
     /// a closure made with [`Callable::bound`] is bound to.
     pub fn closure_this(&self) -> Option<Value> {
-        self.0
-            .as_object()?
-            .downcast_ref::<FormClosure>()?
-            .1
-            .clone()
+        self.0.as_object()?.downcast_ref::<FormClosure>()?.1.clone()
     }
 
     /// The callable a value holds: a closure, or an object with

@@ -43,6 +43,11 @@ impl MergeDoctrineCollectionListener {
     /// # Errors
     ///
     /// What the form or the collection throws.
+    #[expect(
+        clippy::unused_self,
+        clippy::trivially_copy_pass_by_ref,
+        reason = "upstream's listener method"
+    )]
     pub fn on_submit(&self, event: &mut FormEvent) -> Result<(), Error> {
         let collection = event.get_form().get_data()?;
         let data = event.get_data().clone();
@@ -82,6 +87,9 @@ impl EventSubscriber for MergeDoctrineCollectionListener {
     fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
         // Higher priority than core MergeCollectionListener so that this one
         // is called before
-        vec![(form_events::SUBMIT, Subscription::Methods(vec![("onSubmit", 5)]))]
+        vec![(
+            form_events::SUBMIT,
+            Subscription::Methods(vec![("onSubmit", 5)]),
+        )]
     }
 }

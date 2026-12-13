@@ -49,7 +49,10 @@ struct Case {
 /// `new $class($id, $name)` of a fixture whose constructor promotes `id`
 /// and `name`.
 fn entity(short: &str, id: i64, name: &str) -> Object {
-    fixture(short, &[("id", Value::Int(id)), ("name", Value::from(name))])
+    fixture(
+        short,
+        &[("id", Value::Int(id)), ("name", Value::from(name))],
+    )
 }
 
 /// The factory over `registry`, as `getExtensions()` makes it.
@@ -109,7 +112,10 @@ impl Case {
 
 #[track_caller]
 fn assert_same(expected: &Value, actual: &Value) {
-    assert!(expected.identical(actual), "expected {expected:?}, got {actual:?}");
+    assert!(
+        expected.identical(actual),
+        "expected {expected:?}, got {actual:?}"
+    );
 }
 
 /// `assertEquals(new ArrayCollection($elements), $actual)`.
@@ -130,17 +136,28 @@ fn testClassOptionIsRequired(case: Case) {
         .create_named("name", TESTED_TYPE, Value::Null, PhpArray::new())
         .err()
         .unwrap();
-    assert!(error.is_a("Symfony\\Component\\OptionsResolver\\Exception\\MissingOptionsException"), "{error:?}");
+    assert!(
+        error.is_a("Symfony\\Component\\OptionsResolver\\Exception\\MissingOptionsException"),
+        "{error:?}"
+    );
 }
 
 #[rstest]
 fn testInvalidClassOption(case: Case) {
     let error = case
         .factory
-        .create_named("name", TESTED_TYPE, Value::Null, php_array!["class" => "foo"])
+        .create_named(
+            "name",
+            TESTED_TYPE,
+            Value::Null,
+            php_array!["class" => "foo"],
+        )
         .err()
         .unwrap();
-    assert!(error.is_a("Symfony\\Component\\Form\\Exception\\RuntimeException"), "{error:?}");
+    assert!(
+        error.is_a("Symfony\\Component\\Form\\Exception\\RuntimeException"),
+        "{error:?}"
+    );
 }
 
 #[rstest]
@@ -156,10 +173,16 @@ fn testChoiceTranslationDomainIsDisabledByDefault(case: Case, #[case] expanded: 
         "expanded" => expanded,
     ]);
     if expanded {
-        let option = field.get("1").unwrap().get_config().get_option("translation_domain", Value::Null);
+        let option = field
+            .get("1")
+            .unwrap()
+            .get_config()
+            .get_option("translation_domain", Value::Null);
         assert_same(&Value::Bool(false), &option);
     } else {
-        let option = field.get_config().get_option("choice_translation_domain", Value::Null);
+        let option = field
+            .get_config()
+            .get_option("choice_translation_domain", Value::Null);
         assert_same(&Value::Bool(false), &option);
     }
 }
@@ -176,10 +199,8 @@ fn testSetDataSingleNull(case: Case) {
     assert_same(&Value::from(""), &field.get_view_data().unwrap());
 }
 
-#[rstest]
-#[case::testSetDataMultipleExpandedNull(true)]
-#[case::testSetDataMultipleNonExpandedNull(false)]
-fn set_data_multiple_null(case: Case, #[case] expanded: bool) {
+/// `setData(null)` on a multiple field.
+fn set_data_multiple_null(case: &Case, expanded: bool) {
     let field = case.create(php_array![
         "multiple" => true,
         "expanded" => expanded,
@@ -188,7 +209,20 @@ fn set_data_multiple_null(case: Case, #[case] expanded: bool) {
     ]);
     field.set_data(Value::Null).unwrap();
     assert_same(&Value::Null, &field.get_data().unwrap());
-    assert_same(&Value::from(PhpArray::new()), &field.get_view_data().unwrap());
+    assert_same(
+        &Value::from(PhpArray::new()),
+        &field.get_view_data().unwrap(),
+    );
+}
+
+#[rstest]
+fn testSetDataMultipleExpandedNull(case: Case) {
+    set_data_multiple_null(&case, true);
+}
+
+#[rstest]
+fn testSetDataMultipleNonExpandedNull(case: Case) {
+    set_data_multiple_null(&case, false);
 }
 
 #[rstest]
@@ -222,10 +256,15 @@ fn testSubmitMultipleNonExpandedSingleIdentifier(case: Case) {
         "class" => single_ident_class(),
         "choice_label" => "name",
     ]);
-    field.submit(Value::from(php_array!["1", "3"]), true).unwrap();
+    field
+        .submit(Value::from(php_array!["1", "3"]), true)
+        .unwrap();
     assert!(field.is_synchronized());
     assert_collection(&[&entity1, &entity3], &field.get_data().unwrap());
-    assert_same(&Value::from(php_array!["1", "3"]), &field.get_view_data().unwrap());
+    assert_same(
+        &Value::from(php_array!["1", "3"]),
+        &field.get_view_data().unwrap(),
+    );
 }
 
 #[rstest]
@@ -243,10 +282,22 @@ fn testSubmitSingleExpanded(case: Case) {
     field.submit(Value::from("2"), true).unwrap();
     assert!(field.is_synchronized());
     assert_same(&Value::Object(entity2), &field.get_data().unwrap());
-    assert_same(&Value::Bool(false), &field.get("1").unwrap().get_data().unwrap());
-    assert_same(&Value::Bool(true), &field.get("2").unwrap().get_data().unwrap());
-    assert_same(&Value::Null, &field.get("1").unwrap().get_view_data().unwrap());
-    assert_same(&Value::from("2"), &field.get("2").unwrap().get_view_data().unwrap());
+    assert_same(
+        &Value::Bool(false),
+        &field.get("1").unwrap().get_data().unwrap(),
+    );
+    assert_same(
+        &Value::Bool(true),
+        &field.get("2").unwrap().get_data().unwrap(),
+    );
+    assert_same(
+        &Value::Null,
+        &field.get("1").unwrap().get_view_data().unwrap(),
+    );
+    assert_same(
+        &Value::from("2"),
+        &field.get("2").unwrap().get_view_data().unwrap(),
+    );
 }
 
 #[rstest]
@@ -262,20 +313,40 @@ fn testSubmitMultipleExpanded(case: Case) {
         "class" => single_ident_class(),
         "choice_label" => "name",
     ]);
-    field.submit(Value::from(php_array!["1", "3"]), true).unwrap();
+    field
+        .submit(Value::from(php_array!["1", "3"]), true)
+        .unwrap();
     assert!(field.is_synchronized());
     assert_collection(&[&entity1, &entity3], &field.get_data().unwrap());
-    assert_same(&Value::Bool(true), &field.get("1").unwrap().get_data().unwrap());
-    assert_same(&Value::Bool(false), &field.get("2").unwrap().get_data().unwrap());
-    assert_same(&Value::Bool(true), &field.get("3").unwrap().get_data().unwrap());
-    assert_same(&Value::from("1"), &field.get("1").unwrap().get_view_data().unwrap());
-    assert_same(&Value::Null, &field.get("2").unwrap().get_view_data().unwrap());
-    assert_same(&Value::from("3"), &field.get("3").unwrap().get_view_data().unwrap());
+    assert_same(
+        &Value::Bool(true),
+        &field.get("1").unwrap().get_data().unwrap(),
+    );
+    assert_same(
+        &Value::Bool(false),
+        &field.get("2").unwrap().get_data().unwrap(),
+    );
+    assert_same(
+        &Value::Bool(true),
+        &field.get("3").unwrap().get_data().unwrap(),
+    );
+    assert_same(
+        &Value::from("1"),
+        &field.get("1").unwrap().get_view_data().unwrap(),
+    );
+    assert_same(
+        &Value::Null,
+        &field.get("2").unwrap().get_view_data().unwrap(),
+    );
+    assert_same(
+        &Value::from("3"),
+        &field.get("3").unwrap().get_view_data().unwrap(),
+    );
 }
 
 #[rstest]
 fn testGetManagerForClassIfNoEm(case: Case) {
-    let manager: Arc<dyn ObjectManager> = case.em.clone();
+    let manager: Arc<dyn ObjectManager> = case.em;
     let registry = Arc::new(StubRegistry {
         manager_for_class: Some(manager),
         ..StubRegistry::default()
@@ -289,12 +360,15 @@ fn testGetManagerForClassIfNoEm(case: Case) {
         )
         .unwrap();
     assert_eq!(0, registry.get_manager_calls.load(Ordering::SeqCst));
-    assert_eq!(vec![single_ident_class()], *registry.get_manager_for_class_calls.lock().unwrap());
+    assert_eq!(
+        vec![single_ident_class()],
+        *registry.get_manager_for_class_calls.lock().unwrap()
+    );
 }
 
 #[rstest]
 fn testExplicitEm(case: Case) {
-    let manager: Arc<dyn ObjectManager> = case.em.clone();
+    let manager: Arc<dyn ObjectManager> = case.em;
     let registry = Arc::new(StubRegistry::default());
     factory_with(Arc::clone(&registry))
         .create_named(
@@ -309,5 +383,11 @@ fn testExplicitEm(case: Case) {
         )
         .unwrap();
     assert_eq!(0, registry.get_manager_calls.load(Ordering::SeqCst));
-    assert!(registry.get_manager_for_class_calls.lock().unwrap().is_empty());
+    assert!(
+        registry
+            .get_manager_for_class_calls
+            .lock()
+            .unwrap()
+            .is_empty()
+    );
 }

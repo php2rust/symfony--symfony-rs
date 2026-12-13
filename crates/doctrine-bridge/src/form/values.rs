@@ -9,11 +9,6 @@
 //!
 //! Upstream: none
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "managers and builder factories are shared (Arc), as PHP shares objects"
-)]
-
 use std::fmt;
 use std::sync::{Arc, Mutex, Weak};
 
@@ -104,7 +99,11 @@ impl ObjectManagerObject {
 
 impl PhpObject for ObjectManagerObject {
     fn class(&self) -> &str {
-        if self.is_orm { ENTITY_MANAGER } else { OBJECT_MANAGER }
+        if self.is_orm {
+            ENTITY_MANAGER
+        } else {
+            OBJECT_MANAGER
+        }
     }
 
     fn properties(&self) -> PhpArray {
@@ -221,8 +220,9 @@ impl PhpObject for EntityRepositoryObject {
         let alias = arguments
             .first()
             .and_then(Value::to_php_string)
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        Some(Ok(QueryBuilderObject::value(self.create_query_builder(&alias))))
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+        Some(Ok(QueryBuilderObject::value(
+            self.create_query_builder(&alias),
+        )))
     }
 }
